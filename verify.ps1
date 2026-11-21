@@ -191,6 +191,7 @@ if ($Preset -eq 'linux-coverage') {
 }
 
 # Duplication does not depend on the OS: it is checked once, where Node and the jscpd of package.json run.
+# Comments are skipped: every file opens with the same GPL notice, which is licence text, not duplicated code.
 if ($onWindows) {
     if (-not $npx -or -not (Test-Path (Join-Path $root 'node_modules/jscpd'))) {
         Skip-Step '5/7 Duplication' 'jscpd missing (npm install)'
@@ -198,7 +199,7 @@ if ($onWindows) {
         Push-Location $root
         Invoke-Step '5/7 Duplication (jscpd)' {
             & $npx --no-install jscpd --format cpp --formats-exts 'cpp:cpp,h' --min-tokens $minimumCloneTokens `
-                --threshold $maximumDuplication --reporters console ($strictRelative + 'tests')
+                --threshold $maximumDuplication --skip-comments --reporters console ($strictRelative + 'tests')
         }
         Pop-Location
     }
