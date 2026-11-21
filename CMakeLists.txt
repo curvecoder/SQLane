@@ -47,7 +47,6 @@ target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options)
 # but not judged yet (no warnings as errors, no coverage threshold). Each one moves to the strict list
 # once it passes the strict rules.
 add_library(sqltools_core STATIC
-    SQLTools/Common/JsonWriter.cpp
     SQLTools/Common/SqlFormat.cpp
     SQLTools/Common/SqlNumber.cpp
     SQLTools/Common/SqlValue.cpp

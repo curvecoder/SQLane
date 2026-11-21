@@ -4,3 +4,5 @@
 # rule; it is never removed. The rest of the code base is compiled and counted, not judged.
 SQLTools/OpenGrid/GridRowIdEdit.cpp
 SQLTools/OpenGrid/GridRowIdEdit.h
+SQLTools/Common/JsonWriter.cpp
+SQLTools/Common/JsonWriter.h

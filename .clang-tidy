@@ -4,6 +4,9 @@
 # - misc-non-private-member-variables-in-classes: kept, but a struct whose members are all public is plain
 #   data, not a class with an invariant to protect (IgnoreClassesWithAllMemberVariablesBeingPublic).
 # - portability-avoid-pragma-once: #pragma once is supported by MSVC, GCC and Clang, the only target compilers.
+# - bugprone-empty-catch: kept, except for std::ios_base::failure. A destructor that flushes a stream cannot
+#   rethrow; basic_ios sets the failure bit before it throws, so the stream still reports it. The catch
+#   block must say so (charter, rule 2).
 #
 # verify.ps1 runs these checks as errors on the files of quality/strict-files.txt only; the rest of the
 # code base is not analyzed yet. A file enters that list once it passes, and never leaves it.
@@ -25,10 +28,11 @@ Checks: >
   -portability-avoid-pragma-once
 WarningsAsErrors: '*'
 # Headers of the strict files and of the tests only: legacy headers pulled in by them are not judged here.
-HeaderFilterRegex: '.*[/\\](OpenGrid[/\\]GridRowIdEdit\.h|tests[/\\].*)$'
+HeaderFilterRegex: '.*[/\\](OpenGrid[/\\]GridRowIdEdit\.h|Common[/\\]JsonWriter\.h|tests[/\\].*)$'
 FormatStyle: file
 # Thresholds of the charter: cognitive complexity of Sonar, 50 lines per function.
 CheckOptions:
   readability-function-cognitive-complexity.Threshold: 15
   readability-function-size.LineThreshold: 50
   misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
+  bugprone-empty-catch.AllowEmptyCatchForExceptions: 'std::ios_base::failure'

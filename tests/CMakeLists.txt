@@ -10,8 +10,10 @@ FetchContent_MakeAvailable(doctest)
 
 add_executable(sqltools_strict_tests
     TestMain.cpp
-    GridRowIdEditTests.cpp)
-target_link_libraries(sqltools_strict_tests PRIVATE sqltools_strict doctest::doctest)
+    GridRowIdEditTests.cpp
+    JsonWriterTests.cpp)
+# sqltools_core too: a file is put under test before it enters the strict list (quality/strict-files.txt).
+target_link_libraries(sqltools_strict_tests PRIVATE sqltools_strict sqltools_core doctest::doctest)
 # doctest 2.5.3 under MSVC 14.5x: errors C2027 on std::basic_ostream without the standard headers.
 target_compile_definitions(sqltools_strict_tests PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:DOCTEST_CONFIG_USE_STD_HEADERS>)
