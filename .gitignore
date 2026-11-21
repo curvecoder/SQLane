@@ -1,0 +1,48 @@
+# Sorties de compilation
+/build/
+/out/
+_output_/
+[Dd]ebug/
+[Rr]elease/
+[Dd]ebug.x64/
+[Rr]elease.x64/
+x64/
+Win32/
+ipch/
+*.obj
+*.pch
+*.pdb
+*.ilk
+*.idb
+*.tlog
+*.lastbuildstate
+*.exe
+*.dll
+*.lib
+*.exp
+*.res
+*.aps
+*.ncb
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+
+# Environnement de développement
+.vs/
+.vscode/
+*.user
+*.suo
+CMakeUserPresets.json
+.cache/
+
+# Qualité et analyse
+.sonarqube/
+.scannerwork/
+.sonar-token
+.codegraph/
+coverage/
+node_modules/
+
+# Journaux
+*.log
