@@ -18,47 +18,45 @@
 */
 
 #pragma once
-#ifndef __SqlNumber_h__
-#define __SqlNumber_h__
 
+#include <array>
 #include <string>
+#include <type_traits>
 
-namespace Common
-{
+namespace Common {
 
 // Exact decimal, our copy of Oracle NUMBER: value = 0.d1d2...dk (base 100) * 100^exp.
 // On the wire the exponent byte's high bit is the sign and negatives carry a 102 terminator.
-struct SqlNumber
-{
-    enum
-    {
-        MaxDigits  = 20,    // 20 base-100 digits; Oracle caps precision at 38 decimal digits
-        MaxBytes   = 21,    // exponent byte + 20 mantissa bytes (terminator dropped when full)
-        ZeroByte   = 0x80,  // the whole encoding of zero
-        Terminator = 102    // appended to a negative unless the mantissa is already full
-    };
+//
+// Stored as raw bytes in the value arena, which interns by hashing them: the type stays trivially
+// copyable, and every byte of it is a member (no padding), so equal values have equal bytes.
+struct SqlNumber {
+    static constexpr int MaxDigits = 20; // 20 base-100 digits; Oracle caps precision at 38 decimal digits
+    static constexpr int MaxBytes = 21;  // exponent byte + 20 mantissa bytes (terminator dropped when full)
+    static constexpr unsigned ZeroByte = 0x80;  // the whole encoding of zero
+    static constexpr unsigned Terminator = 102; // appended to a negative unless the mantissa is already full
 
-    unsigned char len;                  // significant base-100 digits, 0 == zero
-    signed char   exp;                  // base-100 exponent, -64..63
-    unsigned char neg : 1;
-    unsigned char digits[MaxDigits];    // 0..99, most significant first, no trailing zeros
+    unsigned char len = 0; // significant base-100 digits, 0 == zero
+    signed char exp = 0;   // base-100 exponent, -64..63
+    bool neg = false;
+    std::array<unsigned char, MaxDigits> digits{}; // 0..99, most significant first, no trailing zeros
 
-    SqlNumber ();
-    void SetZero ();
-    bool IsZero () const { return 0 == len; }
+    void SetZero() { *this = SqlNumber(); }
+    [[nodiscard]] bool IsZero() const { return 0 == len; }
 
     // Decode reports malformed bytes instead of quietly producing a wrong number;
     // FromOciBytes is the convenience form and decodes them as zero.
-    static bool Decode (const unsigned char* num, int size, SqlNumber& out);
-    static SqlNumber FromOciBytes (const unsigned char* num, int size);
+    static bool Decode(const unsigned char* num, int size, SqlNumber& out);
+    static SqlNumber FromOciBytes(const unsigned char* num, int size);
 
-    int ToOciBytes (unsigned char* num, int size) const;    // bytes written, 0 when it does not fit
+    int ToOciBytes(unsigned char* num, int size) const; // bytes written, 0 when it does not fit
 
-    int  Compare (const SqlNumber& other) const;            // <0, 0, >0
-    bool ToDouble (double& out) const;                      // autofit and quick math only
-    std::string ToCanonical () const;                       // plain decimal, '.', no grouping
+    [[nodiscard]] int Compare(const SqlNumber& other) const; // <0, 0, >0
+    bool ToDouble(double& out) const;                        // autofit and quick math only
+    [[nodiscard]] std::string ToCanonical() const;           // plain decimal, '.', no grouping
 };
 
-}
+static_assert(std::is_trivially_copyable_v<SqlNumber>, "the arena copies SqlNumber as raw bytes");
+static_assert(sizeof(SqlNumber) == 3 + SqlNumber::MaxDigits, "padding would make equal values hash apart");
 
-#endif // __SqlNumber_h__
+} // namespace Common

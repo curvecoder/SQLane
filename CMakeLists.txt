@@ -48,7 +48,6 @@ target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options)
 # once it passes the strict rules.
 add_library(sqltools_core STATIC
     SQLTools/Common/SqlFormat.cpp
-    SQLTools/Common/SqlNumber.cpp
     SQLTools/Common/SqlValue.cpp
     SQLTools/Common/ValueDict.cpp
     SQLTools/OpenGrid/ValueTable.cpp

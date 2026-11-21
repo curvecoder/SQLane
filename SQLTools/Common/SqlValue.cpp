@@ -198,7 +198,7 @@ SqlArena::CellOffset SqlValue::StoreNumber (SqlArena& arena, const SqlNumber& nu
     n.len = num.len;
     n.exp = num.exp;
     n.neg = num.neg;
-    memcpy(n.digits, num.digits, SqlNumber::MaxDigits);
+    n.digits = num.digits;
     return Store(arena, SqlValueKind::Number, &n, sizeof(n));
 }
 
