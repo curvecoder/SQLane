@@ -46,3 +46,6 @@ node_modules/
 
 # Journaux
 *.log
+
+# Aide compilée par l'étape de build du projet
+SQLTools/Help/sqltools.chm

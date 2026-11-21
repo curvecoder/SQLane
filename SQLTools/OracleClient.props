@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Location of the Oracle Call Interface SDK (oci.h, oci.lib). It is a property of the machine, not of
+  the project: set the SQLTOOLS_OCI_SDK environment variable to the "sdk" folder of an Instant Client
+  (for example C:\Apps\instantclient_19\sdk), or pass /p:OciSdkDir=... to MSBuild.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Condition="'$(OciSdkDir)' == ''">
+    <OciSdkDir>$(SQLTOOLS_OCI_SDK)</OciSdkDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(OciSdkDir)' != ''">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(OciSdkDir)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(OciSdkDir)\lib\msvc;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+</Project>
