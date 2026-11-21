@@ -179,7 +179,7 @@ SqlArena::CellOffset ValueDict::Intern (SqlArena& arena, unsigned col, const voi
         // the difference and nothing above the arena has to know which policy was used. The
         // caller's flags still have to travel with it: a value too long to intern is exactly
         // the value most likely to have been cut by a fetch limit.
-        const SqlArena::CellOffset off = SqlValue::Store(arena, kind, bytes, len, valueFlags);
+        const SqlArena::CellOffset off = SqlValue::Store(arena, kind, SqlValueBody{bytes, len}, valueFlags);
         if (SqlArena::NullOffset != off)
             ++m_stored;
         return off;
@@ -187,7 +187,7 @@ SqlArena::CellOffset ValueDict::Intern (SqlArena& arena, unsigned col, const voi
 
     if (0 == m_table && !Alloc(InitialSlots))
     {
-        const SqlArena::CellOffset off = SqlValue::Store(arena, kind, bytes, len, valueFlags);
+        const SqlArena::CellOffset off = SqlValue::Store(arena, kind, SqlValueBody{bytes, len}, valueFlags);
         if (SqlArena::NullOffset != off)
             ++m_stored;
         return off;
@@ -207,7 +207,7 @@ SqlArena::CellOffset ValueDict::Intern (SqlArena& arena, unsigned col, const voi
         i = (i + 1) & mask;
     }
 
-    const SqlArena::CellOffset off = SqlValue::Store(arena, kind, bytes, len, valueFlags | evfInterned);
+    const SqlArena::CellOffset off = SqlValue::Store(arena, kind, SqlValueBody{bytes, len}, valueFlags | evfInterned);
     if (SqlArena::NullOffset == off)
         return off;
 

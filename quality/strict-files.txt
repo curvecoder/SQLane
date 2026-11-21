@@ -10,3 +10,5 @@ SQLTools/Common/SqlNumber.cpp
 SQLTools/Common/SqlNumber.h
 SQLTools/Common/SqlFormat.cpp
 SQLTools/Common/SqlFormat.h
+SQLTools/Common/SqlValue.cpp
+SQLTools/Common/SqlValue.h

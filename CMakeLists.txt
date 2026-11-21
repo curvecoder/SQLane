@@ -49,7 +49,6 @@ target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options)
 # SqlArena reserves its address space with VirtualAlloc on Windows and falls back to malloc elsewhere.
 add_library(sqltools_core STATIC
     SQLTools/Common/SqlArena.cpp
-    SQLTools/Common/SqlValue.cpp
     SQLTools/Common/ValueDict.cpp
     SQLTools/OpenGrid/ValueTable.cpp
     SQLTools/OpenGrid/XlsxCellMap.cpp)

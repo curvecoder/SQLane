@@ -1814,7 +1814,7 @@ namespace
     Common::SqlArena::CellOffset StoreRendered (Common::SqlArena& arena, Common::SqlValueKind kind,
                                                 const string& text)
     {
-        return Common::SqlValue::Store(arena, kind, text.data(), text.size());
+        return Common::SqlValue::Store(arena, kind, Common::SqlValueBody{text.data(), text.size()});
     }
 }
 

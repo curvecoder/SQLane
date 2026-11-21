@@ -428,7 +428,7 @@ ValueTable::CellOffset ValueTable::AdoptCell (int col, const Common::SqlArena& s
     {
         // No ordinal to key a dictionary entry on, so copy without interning. Flags travel with
         // the payload, so one the cursor marked stays marked rather than taking this table's default.
-        return SqlValue::Store(m_arena, src.Kind(), src.Body(), header->len, header->flags);
+        return SqlValue::Store(m_arena, src.Kind(), Common::SqlValueBody{src.Body(), header->len}, header->flags);
     }
 
     const unsigned c = static_cast<unsigned>(col);

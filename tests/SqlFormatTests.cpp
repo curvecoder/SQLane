@@ -35,7 +35,7 @@ std::string RenderedPod(const Common::SqlFormat& format, SqlValueKind kind, cons
 std::string RenderedBytes(const Common::SqlFormat& format, SqlValueKind kind, const Bytes& bytes)
 {
     return Rendered(format, [&](Common::SqlArena& arena) {
-        return Common::SqlValue::Store(arena, kind, bytes.data(), bytes.size());
+        return Common::SqlValue::Store(arena, kind, Common::SqlValueBody{bytes.data(), bytes.size()});
     });
 }
 

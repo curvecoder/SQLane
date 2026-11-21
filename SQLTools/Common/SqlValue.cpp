@@ -1,34 +1,354 @@
 /*
     SQLTools is a tool for Oracle database developers and DBAs.
-    Copyright (C) 1997-2004 Aleksey Kochetov
+    Copyright (C) 1997-2004 Aleksey
+ * Kochetov
 
     This program is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
+    it under the terms
+ * of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the
+ * License, or
     (at your option) any later version.
 
-    This program is distributed in the hope that it will be useful,
+    This program is distributed in the hope that it
+ * will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE.  See the
     GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program; if not, write to the Free Software
+    You should
+ * have received a copy of the GNU General Public License
+    along with this program; if not, write to the
+ * Free Software
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 #include "SqlValue.h"
+
+#include "SqlArena.h"
+#include "SqlNumber.h"
+
+#include <algorithm>
 #include <cmath>
-#include <cstdio>
+#include <cstddef>
+#include <cstdlib>
 #include <cstring>
+#include <iomanip>
+#include <ios>
+#include <iterator>
+#include <limits>
+#include <locale>
+#include <ostream>
+#include <sstream>
+#include <string>
+#include <string_view>
+#include <tuple>
 
-namespace Common
-{
+namespace Common {
 
-int SqlValueBand (SqlValueKind kind)
+namespace {
+
+template <typename T> int ThreeWay(const T& left, const T& right)
 {
-    switch (kind)
-    {
+    if (left < right) {
+        return -1;
+    }
+    if (right < left) {
+        return 1;
+    }
+    return 0;
+}
+
+// Byte order as memcmp gives it (char_traits<char> compares as unsigned char), then the shorter first.
+int CompareBytes(std::string_view left, std::string_view right)
+{
+    return ThreeWay(left.compare(right), 0);
+}
+
+// NaN sorts after every real value and -0.0 equals 0.0 - the order a grid reader expects.
+template <typename T> int CompareReal(T left, T right)
+{
+    const bool leftNan = std::isnan(left);
+    const bool rightNan = std::isnan(right);
+    if (leftNan || rightNan) {
+        return ThreeWay(leftNan, rightNan);
+    }
+    return ThreeWay(left, right);
+}
+
+// A malformed body reads as nullptr: it sorts before a well-formed one, and two of them tie.
+template <typename T, typename Order> int ComparePresent(const T* left, const T* right, Order order)
+{
+    if (left == right) {
+        return 0;
+    }
+    if (nullptr == left) {
+        return -1;
+    }
+    if (nullptr == right) {
+        return 1;
+    }
+    return order(*left, *right);
+}
+
+template <typename Key> auto ByKey(Key key)
+{
+    return [key](const auto& left, const auto& right) { return ThreeWay(key(left), key(right)); };
+}
+
+// tzRegion is a fixed field with a separate length byte; never trust the length past the field,
+// whatever wrote it.
+std::string_view RegionOf(const SqlTimestamp& timestamp)
+{
+    return {timestamp.tzRegion.data(),
+            std::min<std::size_t>(timestamp.tzRegion.size(), timestamp.tzRegionLen)};
+}
+
+auto DateKey(const SqlDate& date)
+{
+    return std::make_tuple(date.year, date.month, date.day, date.hour, date.minute, date.second);
+}
+
+// Wall-clock order first, the offset only as a tiebreak; the region by length, then by bytes.
+auto TimestampKey(const SqlTimestamp& timestamp)
+{
+    const std::string_view region = RegionOf(timestamp);
+    return std::tuple_cat(DateKey(timestamp),
+                          std::make_tuple(timestamp.fsec, timestamp.tzHour, timestamp.tzMinute,
+                                          timestamp.tzFlags, region.size(), region));
+}
+
+auto IntervalYmKey(const SqlIntervalYm& interval)
+{
+    return std::make_tuple(interval.years, interval.months);
+}
+
+auto IntervalDsKey(const SqlIntervalDs& interval)
+{
+    return std::make_tuple(interval.days, interval.hours, interval.minutes, interval.seconds, interval.fsec);
+}
+
+// Called for kinds other than Null only, which always have a header (see SqlValue::m_kind).
+std::string_view BodyOf(const SqlValue& value)
+{
+    return {static_cast<const char*>(value.Body()), value.Header()->len};
+}
+
+// A BINARY_FLOAT or BINARY_DOUBLE whose body has the wrong size sorts before a readable one, and
+// two of them by their bytes.
+template <typename T>
+int CompareBinary(const SqlValue& left, const SqlValue& right, bool (SqlValue::*read)(T&) const)
+{
+    T leftValue{};
+    T rightValue{};
+    const bool leftRead = (left.*read)(leftValue);
+    const bool rightRead = (right.*read)(rightValue);
+    if (leftRead && rightRead) {
+        return CompareReal(leftValue, rightValue);
+    }
+    if (leftRead || rightRead) {
+        return ThreeWay(leftRead, rightRead);
+    }
+    return CompareBytes(BodyOf(left), BodyOf(right));
+}
+
+// The typed body when the kind matches and the size is the struct's, nullptr otherwise. A kind
+// other than Null implies a header (see SqlValue::m_kind).
+template <typename T> const T* BodyAs(const SqlValue& value, bool kindMatches)
+{
+    if (!kindMatches || sizeof(T) != value.Header()->len) {
+        return nullptr;
+    }
+    return static_cast<const T*>(value.Body());
+}
+
+template <typename T> bool CopyBody(const SqlValue& value, bool kindMatches, T& out)
+{
+    const T* body = BodyAs<T>(value, kindMatches);
+    if (nullptr == body) {
+        return false;
+    }
+    std::memcpy(&out, body, sizeof(out));
+    return true;
+}
+
+SqlArena::CellOffset StoreHeader(SqlArena& arena, const SqlValueHeader& header)
+{
+    const SqlArena::CellOffset offset = arena.Allocate(sizeof(SqlValueHeader) + header.len);
+    if (SqlArena::NullOffset != offset) {
+        std::memcpy(arena.At(offset), &header, sizeof(header));
+    }
+    return offset;
+}
+
+// printf's %0<width>d: the zeros go between the sign and the digits, the sign counting in the width.
+struct ZeroPadded {
+    int value = 0;
+    int width = 0;
+};
+
+std::ostream& operator<<(std::ostream& out, ZeroPadded number)
+{
+    return out << std::setfill('0') << std::internal << std::setw(number.width) << number.value;
+}
+
+// Numbers written the same way whatever the global locale: no grouping, '.' as the decimal point.
+std::ostringstream ClassicStream()
+{
+    std::ostringstream out;
+    out.imbue(std::locale::classic());
+    return out;
+}
+
+// YYYY-MM-DD.
+std::ostream& operator<<(std::ostream& out, const SqlDate& date)
+{
+    return out << ZeroPadded{date.year, 4} << '-' << ZeroPadded{date.month, 2} << '-'
+               << ZeroPadded{date.day, 2};
+}
+
+// YYYY-MM-DD HH24:MI:SS.
+std::string WallClock(const SqlDate& date)
+{
+    std::ostringstream out = ClassicStream();
+    out << date << ' ' << ZeroPadded{date.hour, 2} << ':' << ZeroPadded{date.minute, 2} << ':'
+        << ZeroPadded{date.second, 2};
+    return out.str();
+}
+
+// YYYY-MM-DD HH24:MI:SS.FF9.
+std::string WallClock(const SqlTimestamp& timestamp)
+{
+    std::ostringstream out = ClassicStream();
+    out << WallClock(static_cast<const SqlDate&>(timestamp)) << '.' << ZeroPadded{timestamp.fsec, 9};
+    return out.str();
+}
+
+std::string DateLiteral(const SqlDate& date, bool ansi)
+{
+    // An ANSI DATE literal carries no time part - Oracle accepts only 'YYYY-MM-DD' between the
+    // quotes - so it is available exactly for a midnight DATE, which is the common shape of a
+    // column that really holds a day. Anything with a time keeps the explicit format model.
+    if (ansi && 0 == date.hour && 0 == date.minute && 0 == date.second) {
+        std::ostringstream out = ClassicStream();
+        out << "DATE '" << date << '\'';
+        return out.str();
+    }
+    return "TO_DATE('" + WallClock(date) + "','YYYY-MM-DD HH24:MI:SS')";
+}
+
+// ANSI TIMESTAMP takes the same wall-clock text and needs no format model, so it is always
+// available for a zone-less timestamp. There is no ANSI literal that carries a zone, which is why
+// ZonedTimestampLiteral ignores the option entirely.
+std::string TimestampLiteral(const SqlTimestamp& timestamp, bool ansi)
+{
+    const std::string wall = WallClock(timestamp);
+    if (ansi) {
+        return "TIMESTAMP '" + wall + "'";
+    }
+    return "TO_TIMESTAMP('" + wall + "','YYYY-MM-DD HH24:MI:SS.FF')";
+}
+
+std::string ZonedTimestampLiteral(const SqlTimestamp& timestamp)
+{
+    const std::string_view region = RegionOf(timestamp);
+    std::ostringstream out = ClassicStream();
+    out << "TO_TIMESTAMP_TZ('" << WallClock(timestamp) << ' ';
+    if (0 != (timestamp.tzFlags & etfRegion) && !region.empty()) {
+        out << region << "','YYYY-MM-DD HH24:MI:SS.FF TZR')";
+        return out.str();
+    }
+    // OCI puts the sign of an offset on both tzHour and tzMinute, so a -05:30 zone arrives as
+    // tzHour=-5, tzMinute=-30: the hour carries the sign, and both are written as magnitudes.
+    out << (timestamp.tzHour < 0 ? '-' : '+') << ZeroPadded{std::abs(timestamp.tzHour), 2} << ':'
+        << ZeroPadded{std::abs(timestamp.tzMinute), 2} << "','YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')";
+    return out.str();
+}
+
+std::string IntervalYmLiteral(const SqlIntervalYm& interval)
+{
+    const bool negative = std::min(interval.years, interval.months) < 0;
+    std::ostringstream out = ClassicStream();
+    out << "INTERVAL '" << (negative ? "-" : "") << std::abs(interval.years) << '-'
+        << std::abs(interval.months) << "' YEAR(9) TO MONTH";
+    return out.str();
+}
+
+std::string IntervalDsLiteral(const SqlIntervalDs& interval)
+{
+    const bool negative =
+        std::min({interval.days, interval.hours, interval.minutes, interval.seconds, interval.fsec}) < 0;
+    std::ostringstream out = ClassicStream();
+    out << "INTERVAL '" << (negative ? "-" : "") << std::abs(interval.days) << ' ' << std::abs(interval.hours)
+        << ':' << std::abs(interval.minutes) << ':' << std::abs(interval.seconds) << '.'
+        << ZeroPadded{std::abs(interval.fsec), 9} << "' DAY(9) TO SECOND(9)";
+    return out.str();
+}
+
+// Oracle spells out NaN and the infinities; there is no %g form that would round-trip them.
+// max_digits10 significant digits (9 for a float, 17 for a double) do round-trip every other value.
+template <typename T> std::string RealLiteral(T value, std::string_view type, char suffix)
+{
+    if (std::isnan(value)) {
+        return std::string(type) + "_NAN";
+    }
+    if (std::isinf(value)) {
+        return (value < 0 ? "-" : "") + std::string(type) + "_INFINITY";
+    }
+    std::ostringstream out = ClassicStream();
+    out << std::setprecision(std::numeric_limits<T>::max_digits10) << value << suffix;
+    return out.str();
+}
+
+template <typename T>
+std::string BinaryLiteral(const SqlValue& value, bool (SqlValue::*read)(T&) const, std::string_view type,
+                          char suffix)
+{
+    T number{};
+    if (!(value.*read)(number)) {
+        return "NULL";
+    }
+    return RealLiteral(number, type, suffix);
+}
+
+template <typename T, typename Literal> std::string LiteralOf(const T* body, Literal literal)
+{
+    return nullptr == body ? std::string("NULL") : literal(*body);
+}
+
+std::string QuotedLiteral(std::string_view text)
+{
+    std::string out = "'";
+    out.reserve(text.size() + 2);
+    for (const char character : text) {
+        if ('\'' == character) {
+            out += '\''; // Oracle escapes a quote by doubling it
+        }
+        out += character;
+    }
+    out += '\'';
+    return out;
+}
+
+std::string HexLiteral(std::string_view bytes)
+{
+    constexpr std::string_view digits = "0123456789ABCDEF";
+    std::string out = "HEXTORAW('";
+    for (const char character : bytes) {
+        const auto byte = static_cast<unsigned char>(character);
+        out += digits[byte >> 4U];
+        out += digits[byte & 0x0FU];
+    }
+    out += "')";
+    return out;
+}
+
+} // namespace
+
+int SqlValueBand(SqlValueKind kind)
+{
+    switch (kind) {
     case SqlValueKind::Null:
         return evbNull;
     case SqlValueKind::Number:
@@ -52,536 +372,192 @@ int SqlValueBand (SqlValueKind kind)
     }
 }
 
-SqlValue::SqlValue ()
-    : m_data(0)
-    , m_kind(SqlValueKind::Null)
+SqlValue::SqlValue(const void* payload)
+    : m_data(payload),
+      m_kind(nullptr == payload
+                 ? SqlValueKind::Null
+                 : static_cast<SqlValueKind>(static_cast<const SqlValueHeader*>(payload)->kind))
 {
 }
 
-SqlValue::SqlValue (const void* payload)
-    : m_data(payload)
-    , m_kind(0 == payload ? SqlValueKind::Null
-                          : static_cast<SqlValueKind>(static_cast<const SqlValueHeader*>(payload)->kind))
-{
-}
-
-const SqlValueHeader* SqlValue::Header () const
+const SqlValueHeader* SqlValue::Header() const
 {
     return static_cast<const SqlValueHeader*>(m_data);
 }
 
-const void* SqlValue::Body () const
+const void* SqlValue::Body() const
 {
-    return 0 == m_data ? 0 : static_cast<const char*>(m_data) + sizeof(SqlValueHeader);
-}
-
-size_t SqlValue::PayloadBytes () const
-{
-    const SqlValueHeader* h = Header();
-    return 0 == h ? 0 : sizeof(SqlValueHeader) + h->len;
-}
-
-bool SqlValue::IsTruncated () const
-{
-    const SqlValueHeader* h = Header();
-    return 0 != h && 0 != (h->flags & evfTruncated);
-}
-
-const char* SqlValue::Text (size_t& len) const
-{
-    const SqlValueHeader* h = Header();
-    const bool textual = SqlValueKind::Text == m_kind || SqlValueKind::Raw == m_kind
-                      || SqlValueKind::Unsupported == m_kind;
-    if (0 == h || !textual)
-    {
-        len = 0;
-        return 0;
+    if (nullptr == m_data) {
+        return nullptr;
     }
+    return std::next(static_cast<const char*>(m_data), static_cast<std::ptrdiff_t>(sizeof(SqlValueHeader)));
+}
 
-    len = h->len;
+std::size_t SqlValue::PayloadBytes() const
+{
+    return nullptr == m_data ? 0 : sizeof(SqlValueHeader) + Header()->len;
+}
+
+bool SqlValue::IsTruncated() const
+{
+    return nullptr != m_data && 0 != (Header()->flags & evfTruncated);
+}
+
+const char* SqlValue::Text(std::size_t& len) const
+{
+    const bool textual =
+        SqlValueKind::Text == m_kind || SqlValueKind::Raw == m_kind || SqlValueKind::Unsupported == m_kind;
+    if (!textual) {
+        len = 0;
+        return nullptr;
+    }
+    len = Header()->len;
     return static_cast<const char*>(Body());
 }
 
-const SqlNumber* SqlValue::Number () const
+const SqlNumber* SqlValue::Number() const
 {
-    const SqlValueHeader* h = Header();
-    if (0 == h || SqlValueKind::Number != m_kind || sizeof(SqlNumber) != h->len)
-        return 0;
-    return static_cast<const SqlNumber*>(Body());
+    return BodyAs<SqlNumber>(*this, SqlValueKind::Number == m_kind);
 }
 
-const SqlDate* SqlValue::Date () const
+const SqlDate* SqlValue::Date() const
 {
-    const SqlValueHeader* h = Header();
-    if (0 == h || SqlValueKind::Date != m_kind || sizeof(SqlDate) != h->len)
-        return 0;
-    return static_cast<const SqlDate*>(Body());
+    return BodyAs<SqlDate>(*this, SqlValueKind::Date == m_kind);
 }
 
-const SqlTimestamp* SqlValue::Timestamp () const
+const SqlTimestamp* SqlValue::Timestamp() const
 {
-    const SqlValueHeader* h = Header();
-    const bool temporal = SqlValueKind::Timestamp == m_kind || SqlValueKind::TimestampTz == m_kind
-                       || SqlValueKind::TimestampLtz == m_kind;
-    if (0 == h || !temporal || sizeof(SqlTimestamp) != h->len)
-        return 0;
-    return static_cast<const SqlTimestamp*>(Body());
+    const bool temporal = SqlValueKind::Timestamp == m_kind || SqlValueKind::TimestampTz == m_kind ||
+                          SqlValueKind::TimestampLtz == m_kind;
+    return BodyAs<SqlTimestamp>(*this, temporal);
 }
 
-const SqlIntervalYm* SqlValue::IntervalYm () const
+const SqlIntervalYm* SqlValue::IntervalYm() const
 {
-    const SqlValueHeader* h = Header();
-    if (0 == h || SqlValueKind::IntervalYm != m_kind || sizeof(SqlIntervalYm) != h->len)
-        return 0;
-    return static_cast<const SqlIntervalYm*>(Body());
+    return BodyAs<SqlIntervalYm>(*this, SqlValueKind::IntervalYm == m_kind);
 }
 
-const SqlIntervalDs* SqlValue::IntervalDs () const
+const SqlIntervalDs* SqlValue::IntervalDs() const
 {
-    const SqlValueHeader* h = Header();
-    if (0 == h || SqlValueKind::IntervalDs != m_kind || sizeof(SqlIntervalDs) != h->len)
-        return 0;
-    return static_cast<const SqlIntervalDs*>(Body());
+    return BodyAs<SqlIntervalDs>(*this, SqlValueKind::IntervalDs == m_kind);
 }
 
-bool SqlValue::BinaryFloat (float& out) const
+bool SqlValue::BinaryFloat(float& out) const
 {
-    const SqlValueHeader* h = Header();
-    if (0 == h || SqlValueKind::BinaryFloat != m_kind || sizeof(float) != h->len)
-        return false;
-    memcpy(&out, Body(), sizeof(out));
-    return true;
+    return CopyBody(*this, SqlValueKind::BinaryFloat == m_kind, out);
 }
 
-bool SqlValue::BinaryDouble (double& out) const
+bool SqlValue::BinaryDouble(double& out) const
 {
-    const SqlValueHeader* h = Header();
-    if (0 == h || SqlValueKind::BinaryDouble != m_kind || sizeof(double) != h->len)
-        return false;
-    memcpy(&out, Body(), sizeof(out));
-    return true;
+    return CopyBody(*this, SqlValueKind::BinaryDouble == m_kind, out);
 }
 
-SqlArena::CellOffset SqlValue::Store (SqlArena& arena, SqlValueKind kind,
-                                      const void* body, size_t len, unsigned flags)
+SqlArena::CellOffset SqlValue::Store(SqlArena& arena, SqlValueKind kind, SqlValueBody body, unsigned flags)
 {
-    if (SqlValueKind::Null == kind)
-        return SqlArena::NullOffset;                    // use StoreNull(); a NULL has no body
-    if (SqlValueHeader::MaxLen < len || (0 != len && 0 == body))
+    if (SqlValueKind::Null == kind) {
+        return SqlArena::NullOffset; // use StoreNull(); a NULL has no body
+    }
+    if (SqlValueHeader::MaxLen < body.size || (0 != body.size && nullptr == body.data)) {
         return SqlArena::NullOffset;
+    }
 
-    const SqlArena::CellOffset off = arena.Allocate(sizeof(SqlValueHeader) + len);
-    if (SqlArena::NullOffset == off)
-        return SqlArena::NullOffset;
-
-    SqlValueHeader* h = static_cast<SqlValueHeader*>(arena.At(off));
-    h->kind = static_cast<unsigned char>(kind);
-    h->flags = static_cast<unsigned char>(flags);
-    h->len = static_cast<unsigned short>(len);
-    h->textOffset = SqlArena::NullOffset;
-    if (0 != len)
-        memcpy(h + 1, body, len);
-
-    return off;
+    const SqlArena::CellOffset offset =
+        StoreHeader(arena, SqlValueHeader{static_cast<unsigned char>(kind), static_cast<unsigned char>(flags),
+                                          static_cast<unsigned short>(body.size), SqlArena::NullOffset});
+    if (SqlArena::NullOffset != offset && 0 != body.size) {
+        std::memcpy(arena.At(offset + static_cast<SqlArena::CellOffset>(sizeof(SqlValueHeader))), body.data,
+                    body.size);
+    }
+    return offset;
 }
 
-SqlArena::CellOffset SqlValue::StoreText (SqlArena& arena, const char* text, size_t len,
-                                          unsigned flags)
+SqlArena::CellOffset SqlValue::StoreText(SqlArena& arena, const char* text, std::size_t len, unsigned flags)
 {
-    return Store(arena, SqlValueKind::Text, text, len, flags);
+    return Store(arena, SqlValueKind::Text, SqlValueBody{text, len}, flags);
 }
 
-SqlArena::CellOffset SqlValue::StoreNumber (SqlArena& arena, const SqlNumber& num)
+// SqlNumber has no padding (asserted in SqlNumber.h), so its bytes are its value.
+SqlArena::CellOffset SqlValue::StoreNumber(SqlArena& arena, const SqlNumber& num)
 {
-    SqlNumber n;
-    n.SetZero();                        // zeroes padding too, so equal values intern to equal bytes
-    n.len = num.len;
-    n.exp = num.exp;
-    n.neg = num.neg;
-    n.digits = num.digits;
-    return Store(arena, SqlValueKind::Number, &n, sizeof(n));
+    return StorePod(arena, SqlValueKind::Number, num);
 }
 
 // The Null kind is deliberately unreachable through Store(): a NULL has no body, and letting one
-// through here would produce a payload that claims a kind of Null while carrying bytes that no
+// through there would produce a payload that claims a kind of Null while carrying bytes that no
 // reader knows how to interpret. StoreNull is the only door, and it opens onto a header-only
-// payload - 8 bytes, allocated once and shared by every NULL cell that points at it.
-SqlArena::CellOffset SqlValue::StoreNull (SqlArena& arena, unsigned flags)
+// payload - 8 bytes, allocated once and shared by every NULL cell that points at it. textOffset
+// starts empty: the caller decides which marker to park there.
+SqlArena::CellOffset SqlValue::StoreNull(SqlArena& arena, unsigned flags)
 {
-    const SqlArena::CellOffset off = arena.Allocate(sizeof(SqlValueHeader));
-    if (SqlArena::NullOffset == off)
-        return SqlArena::NullOffset;
-
-    SqlValueHeader* h = static_cast<SqlValueHeader*>(arena.At(off));
-    h->kind       = static_cast<unsigned char>(SqlValueKind::Null);
-    h->flags      = static_cast<unsigned char>(flags);
-    h->len        = 0;
-    h->textOffset = SqlArena::NullOffset;    // no marker parked yet; the caller decides
-
-    return off;
+    return StoreHeader(arena, SqlValueHeader{static_cast<unsigned char>(SqlValueKind::Null),
+                                             static_cast<unsigned char>(flags), 0, SqlArena::NullOffset});
 }
 
-static int CompareBytes (const void* a, size_t alen, const void* b, size_t blen)
+int SqlValue::Compare(const SqlValue& other) const
 {
-    const size_t n = (alen < blen) ? alen : blen;
-    const int c = (0 == n) ? 0 : memcmp(a, b, n);
-    if (0 != c)
-        return (c < 0) ? -1 : 1;
-    if (alen == blen)
-        return 0;
-    return (alen < blen) ? -1 : 1;
-}
-
-// NaN sorts after every real value and -0.0 equals 0.0 - the order a grid reader expects.
-template <typename T>
-static int CompareReal (T a, T b)
-{
-    const bool aNan = (0 != std::isnan(a)), bNan = (0 != std::isnan(b));
-    if (aNan || bNan)
-        return (aNan == bNan) ? 0 : (aNan ? 1 : -1);
-    if (a < b) return -1;
-    if (b < a) return 1;
-    return 0;
-}
-
-static int CompareDate (const SqlDate& a, const SqlDate& b)
-{
-    if (a.year != b.year)     return (a.year < b.year) ? -1 : 1;
-    if (a.month != b.month)   return (a.month < b.month) ? -1 : 1;
-    if (a.day != b.day)       return (a.day < b.day) ? -1 : 1;
-    if (a.hour != b.hour)     return (a.hour < b.hour) ? -1 : 1;
-    if (a.minute != b.minute) return (a.minute < b.minute) ? -1 : 1;
-    if (a.second != b.second) return (a.second < b.second) ? -1 : 1;
-    return 0;
-}
-
-// tzRegion is a fixed 32-byte field with a separate length byte; never trust the length
-// past the field, whatever wrote it.
-static size_t RegionLen (const SqlTimestamp& t)
-{
-    return (sizeof(t.tzRegion) < t.tzRegionLen) ? sizeof(t.tzRegion) : t.tzRegionLen;
-}
-
-static int CompareTimestamp (const SqlTimestamp& a, const SqlTimestamp& b)
-{
-    const int c = CompareDate(a, b);      // wall-clock order first, offset only as a tiebreak
-    if (0 != c) return c;
-    if (a.fsec != b.fsec)           return (a.fsec < b.fsec) ? -1 : 1;
-    if (a.tzHour != b.tzHour)       return (a.tzHour < b.tzHour) ? -1 : 1;
-    if (a.tzMinute != b.tzMinute)   return (a.tzMinute < b.tzMinute) ? -1 : 1;
-    if (a.tzFlags != b.tzFlags)     return (a.tzFlags < b.tzFlags) ? -1 : 1;
-    const size_t alen = RegionLen(a), blen = RegionLen(b);
-    if (alen != blen)               return (alen < blen) ? -1 : 1;
-    return CompareBytes(a.tzRegion, alen, b.tzRegion, blen);
-}
-
-int SqlValue::Compare (const SqlValue& other) const
-{
-    if (m_kind != other.m_kind)
-    {
-        const int band = SqlValueBand(m_kind), otherBand = SqlValueBand(other.m_kind);
-        if (band != otherBand)
-            return (band < otherBand) ? -1 : 1;
-
-        const int k = static_cast<int>(m_kind), otherK = static_cast<int>(other.m_kind);
-        return (k < otherK) ? -1 : 1;     // same band, different kind: ordinal decides
+    if (m_kind != other.m_kind) {
+        // Different bands order by band; the same band with different kinds by kind ordinal.
+        return ThreeWay(std::make_tuple(SqlValueBand(m_kind), m_kind),
+                        std::make_tuple(SqlValueBand(other.m_kind), other.m_kind));
     }
 
-    switch (m_kind)
-    {
-    case SqlValueKind::Null:
-        return 0;
-
+    switch (m_kind) {
     case SqlValueKind::Number:
-    {
-        const SqlNumber* a = Number();
-        const SqlNumber* b = other.Number();
-        if (a == b) return 0;
-        if (0 == a) return -1;
-        if (0 == b) return 1;
-        return a->Compare(*b);
-    }
-
+        return ComparePresent(Number(), other.Number(), [](const SqlNumber& left, const SqlNumber& right) {
+            return left.Compare(right);
+        });
     case SqlValueKind::BinaryFloat:
-    {
-        float a = 0, b = 0;
-        const bool okA = BinaryFloat(a), okB = other.BinaryFloat(b);
-        if (okA != okB) return okA ? 1 : -1;
-        return okA ? CompareReal(a, b)
-                   : CompareBytes(Body(), Header()->len, other.Body(), other.Header()->len);
-    }
-
+        return CompareBinary(*this, other, &SqlValue::BinaryFloat);
     case SqlValueKind::BinaryDouble:
-    {
-        double a = 0, b = 0;
-        const bool okA = BinaryDouble(a), okB = other.BinaryDouble(b);
-        if (okA != okB) return okA ? 1 : -1;
-        return okA ? CompareReal(a, b)
-                   : CompareBytes(Body(), Header()->len, other.Body(), other.Header()->len);
-    }
-
+        return CompareBinary(*this, other, &SqlValue::BinaryDouble);
     case SqlValueKind::Date:
-    {
-        const SqlDate* a = Date();
-        const SqlDate* b = other.Date();
-        if (a == b) return 0;
-        if (0 == a) return -1;
-        if (0 == b) return 1;
-        return CompareDate(*a, *b);
-    }
-
+        return ComparePresent(Date(), other.Date(), ByKey(DateKey));
     case SqlValueKind::Timestamp:
     case SqlValueKind::TimestampTz:
     case SqlValueKind::TimestampLtz:
-    {
-        const SqlTimestamp* a = Timestamp();
-        const SqlTimestamp* b = other.Timestamp();
-        if (a == b) return 0;
-        if (0 == a) return -1;
-        if (0 == b) return 1;
-        return CompareTimestamp(*a, *b);
-    }
-
+        return ComparePresent(Timestamp(), other.Timestamp(), ByKey(TimestampKey));
     case SqlValueKind::IntervalYm:
-    {
-        const SqlIntervalYm* a = IntervalYm();
-        const SqlIntervalYm* b = other.IntervalYm();
-        if (a == b) return 0;
-        if (0 == a) return -1;
-        if (0 == b) return 1;
-        if (a->years != b->years)   return (a->years < b->years) ? -1 : 1;
-        if (a->months != b->months) return (a->months < b->months) ? -1 : 1;
-        return 0;
-    }
-
+        return ComparePresent(IntervalYm(), other.IntervalYm(), ByKey(IntervalYmKey));
     case SqlValueKind::IntervalDs:
-    {
-        const SqlIntervalDs* a = IntervalDs();
-        const SqlIntervalDs* b = other.IntervalDs();
-        if (a == b) return 0;
-        if (0 == a) return -1;
-        if (0 == b) return 1;
-        if (a->days != b->days)       return (a->days < b->days) ? -1 : 1;
-        if (a->hours != b->hours)     return (a->hours < b->hours) ? -1 : 1;
-        if (a->minutes != b->minutes) return (a->minutes < b->minutes) ? -1 : 1;
-        if (a->seconds != b->seconds) return (a->seconds < b->seconds) ? -1 : 1;
-        if (a->fsec != b->fsec)       return (a->fsec < b->fsec) ? -1 : 1;
-        return 0;
-    }
-
+        return ComparePresent(IntervalDs(), other.IntervalDs(), ByKey(IntervalDsKey));
     case SqlValueKind::Text:
     case SqlValueKind::Raw:
     case SqlValueKind::Unsupported:
-    {
-        // Sequenced on purpose: Text() writes the length that the call below then reads.
-        size_t alen = 0, blen = 0;
-        const char* a = Text(alen);
-        const char* b = other.Text(blen);
-        return CompareBytes(a, alen, b, blen);
-    }
-
+        return CompareBytes(BodyOf(*this), BodyOf(other));
     default:
-        break;
+        return 0; // two NULLs
     }
-
-    return 0;
 }
 
-static void AppendQuoted (std::string& out, const char* s, size_t len)
+std::string SqlValue::ToSqlLiteral(unsigned options) const
 {
-    out += '\'';
-    for (size_t i = 0; i < len; ++i)
-    {
-        if ('\'' == s[i])
-            out += '\'';              // Oracle escapes a quote by doubling it
-        out += s[i];
-    }
-    out += '\'';
-}
-
-static std::string WallClock (const SqlTimestamp& t, int fsecDigits)
-{
-    char buf[80];
-    if (0 < fsecDigits)
-        snprintf(buf, sizeof(buf), "%04d-%02u-%02u %02u:%02u:%02u.%09d",
-                 static_cast<int>(t.year), t.month, t.day, t.hour, t.minute, t.second, t.fsec);
-    else
-        snprintf(buf, sizeof(buf), "%04d-%02u-%02u %02u:%02u:%02u",
-                 static_cast<int>(t.year), t.month, t.day, t.hour, t.minute, t.second);
-
-    std::string out = buf;
-    if (0 < fsecDigits && 9 > fsecDigits && out.size() > static_cast<size_t>(fsecDigits))
-        out.erase(out.size() - (9 - fsecDigits));   // trim to the precision we actually have
-    return out;
-}
-
-std::string SqlValue::ToSqlLiteral (unsigned options) const
-{
-    if (IsNull())
-        return "NULL";
-
-    char buf[128];
-    switch (m_kind)
-    {
-    case SqlValueKind::Null:
-        return "NULL";
-
+    const bool ansi = 0 != (options & evlAnsiTemporal);
+    switch (m_kind) {
     case SqlValueKind::Number:
-    {
-        const SqlNumber* n = Number();
-        return 0 == n ? std::string("NULL") : n->ToCanonical();
-    }
-
+        return LiteralOf(Number(), [](const SqlNumber& number) { return number.ToCanonical(); });
     case SqlValueKind::BinaryFloat:
-    {
-        float v = 0;
-        if (!BinaryFloat(v))
-            return "NULL";
-        // Oracle spells these out; there is no %g form that would round-trip them.
-        if (std::isnan(v))
-            return "BINARY_FLOAT_NAN";
-        if (std::isinf(v))
-            return std::string(0 < v ? "" : "-") + "BINARY_FLOAT_INFINITY";
-        snprintf(buf, sizeof(buf), "%.*gF", 9, static_cast<double>(v));
-        return buf;
-    }
-
+        return BinaryLiteral(*this, &SqlValue::BinaryFloat, "BINARY_FLOAT", 'F');
     case SqlValueKind::BinaryDouble:
-    {
-        double v = 0;
-        if (!BinaryDouble(v))
-            return "NULL";
-        if (std::isnan(v))
-            return "BINARY_DOUBLE_NAN";
-        if (std::isinf(v))
-            return std::string(0 < v ? "" : "-") + "BINARY_DOUBLE_INFINITY";
-        snprintf(buf, sizeof(buf), "%.*gD", 17, v);
-        return buf;
-    }
-
+        return BinaryLiteral(*this, &SqlValue::BinaryDouble, "BINARY_DOUBLE", 'D');
     case SqlValueKind::Date:
-    {
-        const SqlDate* d = Date();
-        if (0 == d)
-            return "NULL";
-        // An ANSI DATE literal carries no time part - Oracle accepts only 'YYYY-MM-DD' between the
-        // quotes - so it is available exactly for a midnight DATE, which is the common shape of a
-        // column that really holds a day. Anything with a time keeps the explicit format model.
-        if (0 != (options & evlAnsiTemporal) && 0 == d->hour && 0 == d->minute && 0 == d->second)
-        {
-            snprintf(buf, sizeof(buf), "DATE '%04d-%02u-%02u'",
-                     static_cast<int>(d->year), d->month, d->day);
-            return buf;
-        }
-        snprintf(buf, sizeof(buf), "TO_DATE('%04d-%02u-%02u %02u:%02u:%02u','YYYY-MM-DD HH24:MI:SS')",
-                 static_cast<int>(d->year), d->month, d->day, d->hour, d->minute, d->second);
-        return buf;
-    }
-
+        return LiteralOf(Date(), [ansi](const SqlDate& date) { return DateLiteral(date, ansi); });
     case SqlValueKind::Timestamp:
+        return LiteralOf(Timestamp(),
+                         [ansi](const SqlTimestamp& timestamp) { return TimestampLiteral(timestamp, ansi); });
     case SqlValueKind::TimestampTz:
     case SqlValueKind::TimestampLtz:
-    {
-        const SqlTimestamp* t = Timestamp();
-        if (0 == t)
-            return "NULL";
-
-        if (SqlValueKind::Timestamp == m_kind)
-        {
-            // ANSI TIMESTAMP takes the same wall-clock text and needs no format model, so it is
-            // always available for a zone-less timestamp. There is no ANSI literal that carries a
-            // zone, which is why the TZ and LTZ kinds below ignore the option entirely.
-            const std::string wall = WallClock(*t, 9);
-            if (0 != (options & evlAnsiTemporal))
-                return "TIMESTAMP '" + wall + "'";
-            return "TO_TIMESTAMP('" + wall + "','YYYY-MM-DD HH24:MI:SS.FF')";
-        }
-
-        std::string out = "TO_TIMESTAMP_TZ('" + WallClock(*t, 9);
-        const size_t regionLen = RegionLen(*t);
-        if (0 != (t->tzFlags & etfRegion) && 0 < regionLen)
-        {
-            out += ' ';
-            out.append(t->tzRegion, regionLen);
-            out += "','YYYY-MM-DD HH24:MI:SS.FF TZR')";
-        }
-        else
-        {
-            // tzHour/tzMinute are signed chars and OCI puts the sign on *both*, so a -05:30
-            // zone arrives as tzHour=-5, tzMinute=-30. Printing tzMinute with %u promoted it
-            // to 4294967266; the sign is already carried by the hour, so emit the magnitude.
-            snprintf(buf, sizeof(buf), " %c%02d:%02d", (0 > t->tzHour ? '-' : '+'),
-                     (0 > t->tzHour ? -static_cast<int>(t->tzHour) : static_cast<int>(t->tzHour)),
-                     (0 > t->tzMinute ? -static_cast<int>(t->tzMinute)
-                                      : static_cast<int>(t->tzMinute)));
-            out += buf;
-            out += "','YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')";
-        }
-        return out;
-    }
-
+        return LiteralOf(Timestamp(), ZonedTimestampLiteral);
     case SqlValueKind::IntervalYm:
-    {
-        const SqlIntervalYm* v = IntervalYm();
-        if (0 == v)
-            return "NULL";
-        const bool neg = (0 > v->years) || (0 > v->months);
-        const int y = 0 > v->years ? -v->years : v->years;
-        const int m = 0 > v->months ? -v->months : v->months;
-        snprintf(buf, sizeof(buf), "INTERVAL '%s%d-%d' YEAR(9) TO MONTH", neg ? "-" : "", y, m);
-        return buf;
-    }
-
+        return LiteralOf(IntervalYm(), IntervalYmLiteral);
     case SqlValueKind::IntervalDs:
-    {
-        const SqlIntervalDs* v = IntervalDs();
-        if (0 == v)
-            return "NULL";
-        const bool neg = (0 > v->days) || (0 > v->hours) || (0 > v->minutes)
-                      || (0 > v->seconds) || (0 > v->fsec);
-        snprintf(buf, sizeof(buf), "INTERVAL '%s%d %d:%d:%d.%09d' DAY(9) TO SECOND(9)",
-                 neg ? "-" : "",
-                 (0 > v->days ? -v->days : v->days),
-                 (0 > v->hours ? -v->hours : v->hours),
-                 (0 > v->minutes ? -v->minutes : v->minutes),
-                 (0 > v->seconds ? -v->seconds : v->seconds),
-                 (0 > v->fsec ? -v->fsec : v->fsec));
-        return buf;
-    }
-
+        return LiteralOf(IntervalDs(), IntervalDsLiteral);
     case SqlValueKind::Text:
-    {
-        size_t len = 0;
-        const char* s = Text(len);
-        std::string out;
-        out.reserve(len + 2);
-        AppendQuoted(out, 0 == s ? "" : s, len);
-        return out;
-    }
-
+        return QuotedLiteral(BodyOf(*this));
     case SqlValueKind::Raw:
-    {
-        size_t len = 0;
-        const unsigned char* s = reinterpret_cast<const unsigned char*>(Text(len));
-        if (0 == s)
-            len = 0;
-        std::string out = "HEXTORAW('";
-        static const char hex[] = "0123456789ABCDEF";
-        for (size_t i = 0; i < len; ++i)
-        {
-            out += hex[s[i] >> 4];
-            out += hex[s[i] & 0x0F];
-        }
-        out += "')";
-        return out;
-    }
-
+        return HexLiteral(BodyOf(*this));
     default:
-        break;
+        return "NULL"; // a NULL, or Unsupported: there is no literal that would round-trip it
     }
-
-    return "NULL";      // Unsupported: there is no literal that would round-trip it
 }
 
-}
-
+} // namespace Common
