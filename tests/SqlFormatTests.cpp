@@ -65,6 +65,21 @@ Bytes FiveHundredths()
     return {0xC0, 6};
 }
 
+Bytes OneHalf()
+{
+    return {0xC0, 51};
+}
+
+Bytes MinusOneHalf()
+{
+    return {0x3F, 51, 102};
+}
+
+Bytes OneHundredTwentyThreeTenThousandths() // 0.0123
+{
+    return {0xC0, 2, 24};
+}
+
 Bytes OneThousandTwoHundredThirtyFour()
 {
     return {0xC2, 13, 35};
@@ -378,6 +393,14 @@ TEST_CASE("Render_WhenScientificRoundingCarries_RaisesTheExponent")
     CHECK(NumberAs("9.99EEEE", NinePointNineNineSix()) == "1.00E+001");
 }
 
+TEST_CASE("Render_WhenScientificValueIsBelowOne_WritesTheNegativePowerOfItsFirstDigit")
+{
+    CHECK(NumberAs("9.9EEEE", OneHalf()) == "5.0E-001");
+    CHECK(NumberAs("9.9EEEE", MinusOneHalf()) == "-5.0E-001");
+    CHECK(NumberAs("9.9EEEE", FiveHundredths()) == "5.0E-002");
+    CHECK(NumberAs("9.99EEEE", OneHundredTwentyThreeTenThousandths()) == "1.23E-002");
+}
+
 TEST_CASE("Render_WhenScientificValueIsZero_WritesAZeroExponent")
 {
     CHECK(NumberAs("9.9EEEE", Zero()) == "0.0E+000");
@@ -458,6 +481,16 @@ TEST_CASE("Render_WhenDatePictureAsksSecondsPastMidnight_WritesThemUnpadded")
 TEST_CASE("Render_WhenDatePictureHasYearForms_WritesTheMatchingDigits")
 {
     CHECK(DateAs("YYYY YYY YY RR RRRR IYYY", SampleDate()) == "2024 024 24 24 2024 2024");
+}
+
+TEST_CASE("Render_WhenDatePictureHasASignedYear_WritesASpaceOrAMinusBeforeFourDigits")
+{
+    Common::SqlDate date = SampleDate();
+    CHECK(DateAs("SYYYY", date) == " 2024");
+    CHECK(DateAs("syyyy-MM", date) == " 2024-03");
+
+    date.year = -44;
+    CHECK(DateAs("SYYYY", date) == "-0044");
 }
 
 TEST_CASE("Render_WhenDatePictureHasAnEra_WritesAdOrBc")

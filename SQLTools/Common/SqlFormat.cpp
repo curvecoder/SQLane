@@ -307,13 +307,18 @@ std::string DottedEra(const TemporalFields& f)
     return f.year > 0 ? "A.D." : "B.C.";
 }
 
+// As Oracle writes SYYYY: a minus before the years before Christ, a space in its place otherwise.
+std::string SignedYear4(const TemporalFields& f)
+{
+    return (f.year < 0 ? '-' : ' ') + Year4(f);
+}
+
 std::string Era(const TemporalFields& f)
 {
     return f.year > 0 ? "AD" : "BC";
 }
 
-// A datetime picture element. `length` is the number of picture characters consumed; it differs from
-// the token's own length for SYYYY only, which consumes four and leaves its last Y as a literal.
+// A datetime picture element. `length` is the number of picture characters consumed.
 struct TemporalToken {
     std::string_view text;
     std::size_t length = 0;
@@ -327,7 +332,7 @@ constexpr std::array<TemporalToken, 31> TemporalTokens{{
      [](const TemporalFields& f) { return std::to_string((f.hour * 3600) + (f.minute * 60) + f.second); }},
     {"HH24", 4, [](const TemporalFields& f) { return PaddedDecimal(f.hour, Width{2}); }},
     {"HH12", 4, Hour12Field},
-    {"SYYYY", 4, Year4},
+    {"SYYYY", 5, SignedYear4},
     {"IYYY", 4, Year4},
     {"RRRR", 4, Year4},
     {"YYYY", 4, Year4},
@@ -602,19 +607,16 @@ struct Scaled {
     int exponent = 0;
 };
 
-// For a value below 1, the leading-zero count includes the zero of the integer part, so 0.5 gets the
-// exponent -2 rather than -1. Kept as found: listed with the review's anomalies in docs/progress.md.
+// The first significant digit sits `lead` places after the first integer digit, the integer part of a
+// value below 1 being a single zero: 0.5 gives 5E-1, 0.05 gives 5E-2.
 Scaled ToScaled(const Decimal& value)
 {
     const std::string digits = value.integer + value.fraction;
-    if ('0' != digits.front()) {
-        return {digits, static_cast<int>(value.integer.size()) - 1};
-    }
     const std::size_t lead = digits.find_first_not_of('0');
     if (std::string::npos == lead) {
         return {"0", 0};
     }
-    return {digits.substr(lead), -static_cast<int>(lead) - 1};
+    return {digits.substr(lead), static_cast<int>(value.integer.size()) - 1 - static_cast<int>(lead)};
 }
 
 // Scientific (EEEE): exactly one integer digit before the decimal point, then an uppercase E and a
