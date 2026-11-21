@@ -18,152 +18,187 @@
 */
 
 #include "ValueDict.h"
-#include <cstdlib>
-#include <cstring>
 
-namespace Common
+#include "SqlArena.h"
+#include "SqlValue.h"
+
+#include <cstddef>
+#include <new>
+#include <numeric>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace Common {
+
+namespace {
+
+// 32-bit FNV-1a.
+constexpr unsigned FnvPrime = 16777619U;
+constexpr unsigned FnvOffset = 2166136261U;
+
+constexpr unsigned Mix(unsigned hash, unsigned char byte)
 {
-
-static const unsigned FnvPrime = 16777619u;
-static const unsigned FnvOffset = 2166136261u;
-
-ValueDict::ValueDict ()
-    : m_table(0)
-    , m_slots(0)
-    , m_count(0)
-    , m_hits(0)
-    , m_misses(0)
-    , m_stored(0)
-{
+    return (hash ^ byte) * FnvPrime;
 }
 
-ValueDict::~ValueDict ()
+std::string_view BytesOf(const void* bytes, std::size_t len)
 {
-    Clear();
+    return {static_cast<const char*>(bytes), len};
 }
 
-void ValueDict::Clear ()
-{
-    // The table dies; the payloads it pointed at do not. Every offset already published
-    // into a cell stays resolvable, because resolution is base + offset with no dictionary.
-    free(m_table);
-    m_table = 0;
-    m_slots = 0;
-    m_count = 0;
-    m_hits = 0;
-    m_misses = 0;
-    m_stored = 0;
-    m_internable.clear();
-}
+} // namespace
 
-void ValueDict::BeginColumn (unsigned col, bool internable)
+void ValueDict::BeginColumn(unsigned col, bool internable)
 {
-    if (m_internable.size() <= static_cast<size_t>(col))
-        m_internable.resize(static_cast<size_t>(col) + 1, 0);
-
+    if (m_internable.size() <= col) {
+        m_internable.resize(std::size_t{col} + 1, 0);
+    }
     m_internable[col] = internable ? 1 : 0;
 }
 
-bool ValueDict::IsInternable (unsigned col) const
+bool ValueDict::IsInternable(unsigned col) const
 {
     return col < m_internable.size() && 0 != m_internable[col];
 }
 
-bool ValueDict::Alloc (size_t slots)
+// The table dies; the payloads it pointed at do not. Every offset already published into a cell
+// stays resolvable, because resolution is base + offset with no dictionary.
+void ValueDict::Clear()
 {
-    Entry* table = static_cast<Entry*>(calloc(slots, sizeof(Entry)));
-    if (0 == table)
+    *this = ValueDict();
+}
+
+// The three refusals: the Null kind stores no payload, a column switched off is one payload per cell
+// by decision, and past MaxInternLen the probe costs more than the payload it might save.
+bool ValueDict::Admits(unsigned col, SqlValueKind kind, std::size_t len) const
+{
+    return SqlValueKind::Null != kind && IsInternable(col) && len <= MaxInternLen;
+}
+
+bool ValueDict::EnsureTable()
+{
+    return !m_table.empty() || Allocate(m_table, InitialSlots);
+}
+
+// A table that cannot be allocated is not a fetch error: without one, or with the smaller one
+// already there, every value is still stored, only interned less. The caller degrades to that.
+bool ValueDict::Allocate(std::vector<Entry>& table, std::size_t slots)
+{
+    try {
+        table.assign(slots, Entry{});
+        return true;
+    } catch (const std::bad_alloc&) {
         return false;
-
-    free(m_table);
-    m_table = table;
-    m_slots = slots;
-    return true;
+    }
 }
 
-void ValueDict::Grow ()
+// Linear probing; the caller guarantees a free slot exists.
+std::size_t ValueDict::FreeSlot(const std::vector<Entry>& table, unsigned hash)
 {
-    if (static_cast<size_t>(MaxSlots) <= m_slots)
+    const std::size_t mask = table.size() - 1;
+    std::size_t slot = hash & mask;
+    while (SqlArena::NullOffset != table[slot].offset) {
+        slot = (slot + 1) & mask;
+    }
+    return slot;
+}
+
+void ValueDict::Grow()
+{
+    if (MaxSlots <= m_table.size()) {
         return;
-
-    const size_t newSlots = m_slots * 2;
-    Entry* table = static_cast<Entry*>(calloc(newSlots, sizeof(Entry)));
-    if (0 == table)
-        return;                     // keep the old table: it still works, just probes longer
-
-    const size_t mask = newSlots - 1;
-    for (size_t i = 0; i < m_slots; ++i)
-    {
-        const Entry e = m_table[i];
-        if (SqlArena::NullOffset == e.offset)
-            continue;
-
-        size_t j = e.hash & mask;
-        while (SqlArena::NullOffset != table[j].offset)
-            j = (j + 1) & mask;
-        table[j] = e;
     }
-
-    free(m_table);
-    m_table = table;
-    m_slots = newSlots;
+    std::vector<Entry> table;
+    if (!Allocate(table, m_table.size() * 2)) {
+        return; // keep the old table: it still works, just probes longer
+    }
+    for (const Entry& entry : m_table) {
+        if (SqlArena::NullOffset != entry.offset) {
+            table[FreeSlot(table, entry.hash)] = entry;
+        }
+    }
+    m_table = std::move(table);
 }
 
-unsigned ValueDict::HashOf (unsigned col, SqlValueKind kind, const void* bytes, size_t len,
-                            bool truncated)
+unsigned ValueDict::HashOf(const Key& key)
 {
-    unsigned h = FnvOffset;
-
-    const unsigned char* c = reinterpret_cast<const unsigned char*>(&col);
-    for (size_t i = 0; i < sizeof(col); ++i)
-    {
-        h ^= c[i];
-        h *= FnvPrime;
+    unsigned hash = FnvOffset;
+    // The column's four bytes in little-endian order, as the original byte-wise read of the
+    // unsigned gave them on every platform SQLTools builds for.
+    for (unsigned shift = 0; shift < 32; shift += 8) {
+        hash = Mix(hash, static_cast<unsigned char>(key.col >> shift));
     }
-
-    h ^= static_cast<unsigned char>(kind);
-    h *= FnvPrime;
+    hash = Mix(hash, static_cast<unsigned char>(key.kind));
 
     // The truncated bit joins the key up here, beside col and kind and ahead of the bytes, because
     // it is known before the probe and a value cut down to N bytes must not collide with a genuine
     // N-byte one. evfInterned stays out: it is decided by this probe's own outcome.
-    h ^= truncated ? static_cast<unsigned char>(evfTruncated)
-                   : static_cast<unsigned char>(evfNone);
-    h *= FnvPrime;
+    hash = Mix(hash, static_cast<unsigned char>(key.truncated ? evfTruncated : evfNone));
 
     // Content-addressed, not column-kind-addressed: a NaN among floats and an Unsupported
     // among named types hash on their own bytes and need no special case.
-    const unsigned char* p = static_cast<const unsigned char*>(bytes);
-    for (size_t i = 0; i < len; ++i)
-    {
-        h ^= p[i];
-        h *= FnvPrime;
+    return std::accumulate(key.bytes.begin(), key.bytes.end(), hash, [](unsigned partial, char byte) {
+        return Mix(partial, static_cast<unsigned char>(byte));
+    });
+}
+
+// The column is not in the payload, so it enters the key through the hash only: two columns holding
+// the same value share a payload only if their hashes collide.
+bool ValueDict::Matches(const SqlArena& arena, SqlArena::CellOffset offset, const Key& key)
+{
+    const SqlValue candidate(arena.At(offset));
+    if (candidate.Kind() != key.kind || candidate.IsTruncated() != key.truncated) {
+        return false;
     }
-
-    return h;
+    // The key's kind is never Null (see Admits), so a matching candidate has a header.
+    return BytesOf(candidate.Body(), candidate.Header()->len) == key.bytes;
 }
 
-bool ValueDict::Matches (SqlArena& arena, SqlArena::CellOffset offset,
-                         SqlValueKind kind, const void* bytes, size_t len, bool truncated) const
+SqlArena::CellOffset ValueDict::Find(const SqlArena& arena, const Key& key, unsigned hash) const
 {
-    const SqlValueHeader* h = static_cast<const SqlValueHeader*>(arena.At(offset));
-    if (0 == h)
-        return false;
-    if (h->kind != static_cast<unsigned char>(kind))
-        return false;
-    if (truncated != (0 != (h->flags & evfTruncated)))
-        return false;
-    if (static_cast<size_t>(h->len) != len)
-        return false;
-
-    return 0 == len || 0 == memcmp(h + 1, bytes, len);
+    const std::size_t mask = m_table.size() - 1;
+    for (std::size_t slot = hash & mask; SqlArena::NullOffset != m_table[slot].offset;
+         slot = (slot + 1) & mask) {
+        const Entry& entry = m_table[slot];
+        if (entry.hash == hash && Matches(arena, entry.offset, key)) {
+            return entry.offset;
+        }
+    }
+    return SqlArena::NullOffset;
 }
 
-SqlArena::CellOffset ValueDict::Intern (SqlArena& arena, unsigned col, const void* bytes,
-                                        size_t len, SqlValueKind kind, unsigned flags)
+// A first sighting. The table grows at three quarters full and the slot is found after growing,
+// since the table may have moved. Once MaxSlots is reached it stops growing and keeps filling:
+// listed with the review's anomalies in docs/progress.md.
+void ValueDict::Record(unsigned hash, SqlArena::CellOffset offset)
 {
-    const bool truncated = 0 != (flags & evfTruncated);
+    ++m_stored;
+    ++m_misses;
+    if ((m_count + 1) * 4 >= m_table.size() * 3) {
+        Grow();
+    }
+    if (m_count < m_table.size()) {
+        m_table[FreeSlot(m_table, hash)] = Entry{hash, offset};
+        ++m_count;
+    }
+}
 
+// One payload per cell. The layout is identical, so the resolve side cannot tell the difference
+// and nothing above the arena has to know which policy was used.
+SqlArena::CellOffset ValueDict::StoreAlone(SqlArena& arena, SqlValueKind kind, SqlValueBody body,
+                                           unsigned flags)
+{
+    const SqlArena::CellOffset offset = SqlValue::Store(arena, kind, body, flags);
+    if (SqlArena::NullOffset != offset) {
+        ++m_stored;
+    }
+    return offset;
+}
+
+SqlArena::CellOffset ValueDict::Intern(SqlArena& arena, unsigned col, const void* bytes, std::size_t len,
+                                       SqlValueKind kind, unsigned flags)
+{
     // evfInterned is this dictionary's bit to set and no caller's to pass in: it asserts that
     // several cells of `arena` share the payload, which only the probe below can establish. A
     // caller forwarding the flags of a payload that lives in some other arena - AdoptCell() does
@@ -171,144 +206,68 @@ SqlArena::CellOffset ValueDict::Intern (SqlArena& arena, unsigned col, const voi
     // here that nothing else points at. That is not cosmetic: SetText() refuses an interned
     // payload, so the cell would become unrenderable. Stripped once, up front, so every path below
     // stores value properties only and the interned path below is the sole writer of the bit.
-    const unsigned valueFlags = flags & ~static_cast<unsigned>(evfInterned);
+    const unsigned valueFlags = flags & ~evfInterned;
+    const SqlValueBody body{bytes, len};
 
-    if (SqlValueKind::Null == kind || !IsInternable(col) || static_cast<size_t>(MaxInternLen) < len)
-    {
-        // One payload per cell. The layout is identical, so the resolve side cannot tell
-        // the difference and nothing above the arena has to know which policy was used. The
-        // caller's flags still have to travel with it: a value too long to intern is exactly
-        // the value most likely to have been cut by a fetch limit.
-        const SqlArena::CellOffset off = SqlValue::Store(arena, kind, SqlValueBody{bytes, len}, valueFlags);
-        if (SqlArena::NullOffset != off)
-            ++m_stored;
-        return off;
+    // The caller's flags travel with a payload stored alone too: a value too long to intern is
+    // exactly the value most likely to have been cut by a fetch limit.
+    if (!Admits(col, kind, len) || !EnsureTable()) {
+        return StoreAlone(arena, kind, body, valueFlags);
     }
 
-    if (0 == m_table && !Alloc(InitialSlots))
-    {
-        const SqlArena::CellOffset off = SqlValue::Store(arena, kind, SqlValueBody{bytes, len}, valueFlags);
-        if (SqlArena::NullOffset != off)
-            ++m_stored;
-        return off;
+    const Key key{col, kind, 0 != (flags & evfTruncated), BytesOf(bytes, len)};
+    const unsigned hash = HashOf(key);
+    const SqlArena::CellOffset found = Find(arena, key, hash);
+    if (SqlArena::NullOffset != found) {
+        ++m_hits;
+        return found;
     }
 
-    const unsigned hash = HashOf(col, kind, bytes, len, truncated);
-    const size_t mask = m_slots - 1;
-
-    size_t i = hash & mask;
-    while (SqlArena::NullOffset != m_table[i].offset)
-    {
-        if (m_table[i].hash == hash && Matches(arena, m_table[i].offset, kind, bytes, len, truncated))
-        {
-            ++m_hits;
-            return m_table[i].offset;
-        }
-        i = (i + 1) & mask;
+    const SqlArena::CellOffset offset = SqlValue::Store(arena, kind, body, valueFlags | evfInterned);
+    if (SqlArena::NullOffset != offset) {
+        Record(hash, offset);
     }
-
-    const SqlArena::CellOffset off = SqlValue::Store(arena, kind, SqlValueBody{bytes, len}, valueFlags | evfInterned);
-    if (SqlArena::NullOffset == off)
-        return off;
-
-    ++m_stored;
-    ++m_misses;
-
-    if ((m_count + 1) * 4 >= m_slots * 3)
-        Grow();                     // the table may have moved, so the slot is found again below
-
-    if (m_count < m_slots)          // always leaves one slot empty, so the probes terminate
-    {
-        const size_t newMask = m_slots - 1;
-        size_t j = hash & newMask;
-        while (SqlArena::NullOffset != m_table[j].offset)
-            j = (j + 1) & newMask;
-
-        m_table[j].hash = hash;
-        m_table[j].offset = off;
-        ++m_count;
-    }
-
-    return off;
+    return offset;
 }
 
-SqlArena::CellOffset ValueDict::InternStored (SqlArena& arena, unsigned col,
-                                              SqlArena::CellOffset stored, size_t mark)
+SqlArena::CellOffset ValueDict::InternStored(SqlArena& arena, unsigned col, FreshPayload fresh)
 {
-    if (SqlArena::NullOffset == stored)
-        return stored;              // a NULL: nothing was stored, so there is nothing to probe or give back
+    if (SqlArena::NullOffset == fresh.offset) {
+        return fresh.offset; // a NULL: nothing was stored, so there is nothing to probe or give back
+    }
+    auto* header = static_cast<SqlValueHeader*>(arena.At(fresh.offset));
+    if (nullptr == header) {
+        return fresh.offset; // not a payload this arena handed out; leave the caller's offset alone
+    }
 
-    SqlValueHeader* h = static_cast<SqlValueHeader*>(arena.At(stored));
-    if (0 == h)
-        return stored;              // not a payload this arena handed out; leave the caller's offset alone
-
-    const SqlValueKind kind = static_cast<SqlValueKind>(h->kind);
-    const size_t       len  = h->len;
-    const void*        body = h + 1;
-
-    // The fetch layer wrote this before it stored the payload, so it arrives already set and has to
-    // join the probe. Left out, a hit could hand back a table payload whose truncated bit disagrees
-    // with the one this cell just stored, and both cells would then display whichever flag the
-    // shared payload happens to carry.
-    const bool         truncated = 0 != (h->flags & evfTruncated);
-
-    // The same three refusals Intern() makes, for the same reasons. The Null kind cannot reach the
-    // probe (a NULL stores no payload), a column switched off is one payload per cell by decision,
-    // and past MaxInternLen the probe costs more than the payload it might save. In every case the
-    // caller keeps exactly what it stored, so the resolve side cannot tell which policy ran.
-    if (SqlValueKind::Null == kind || !IsInternable(col) || static_cast<size_t>(MaxInternLen) < len)
-    {
+    // The same refusals Intern() makes, for the same reasons. In every case the caller keeps
+    // exactly what it stored, so the resolve side cannot tell which policy ran.
+    const SqlValue value(header);
+    if (!Admits(col, value.Kind(), header->len) || !EnsureTable()) {
         ++m_stored;
-        return stored;
+        return fresh.offset;
     }
 
-    if (0 == m_table && !Alloc(InitialSlots))
-    {
-        ++m_stored;                 // no table to probe: the payload stands on its own
-        return stored;
+    // The fetch layer wrote the truncated bit before it stored the payload, so it arrives already
+    // set and has to join the probe. Left out, a hit could hand back a table payload whose bit
+    // disagrees with the one this cell just stored, and both cells would then display whichever
+    // flag the shared payload happens to carry.
+    const Key key{col, value.Kind(), value.IsTruncated(), BytesOf(value.Body(), header->len)};
+    const unsigned hash = HashOf(key);
+    const SqlArena::CellOffset found = Find(arena, key, hash);
+    if (SqlArena::NullOffset != found) {
+        ++m_hits;
+        arena.Retract(fresh.mark); // the duplicate goes back before anything else can allocate over it
+        return found;
     }
 
-    const unsigned hash = HashOf(col, kind, body, len, truncated);
-    const size_t mask = m_slots - 1;
-
-    size_t i = hash & mask;
-    while (SqlArena::NullOffset != m_table[i].offset)
-    {
-        if (m_table[i].hash == hash && Matches(arena, m_table[i].offset, kind, body, len, truncated))
-        {
-            ++m_hits;
-            arena.Retract(mark);    // the duplicate goes back before anything else can allocate over it
-            return m_table[i].offset;
-        }
-        i = (i + 1) & mask;
-    }
-
-    // A first sighting. Unlike Intern() there is nothing left to store - the payload is already in
-    // the arena - only to flag, so a payload reached either way reads the same to everybody who
-    // cares that it is shared by several cells. evfInterned is not part of the key, which is what
-    // makes setting it here safe: HashOf and Matches look at (col, kind, bytes, truncated), so no
-    // later probe can miss on account of a flag written after its own key was computed.
-    h->flags |= static_cast<unsigned char>(evfInterned);
-
-    ++m_stored;
-    ++m_misses;
-
-    if ((m_count + 1) * 4 >= m_slots * 3)
-        Grow();                     // the table may have moved, so the slot is found again below
-
-    if (m_count < m_slots)          // always leaves one slot empty, so the probes terminate
-    {
-        const size_t newMask = m_slots - 1;
-        size_t j = hash & newMask;
-        while (SqlArena::NullOffset != m_table[j].offset)
-            j = (j + 1) & newMask;
-
-        m_table[j].hash = hash;
-        m_table[j].offset = stored;
-        ++m_count;
-    }
-
-    return stored;
+    // Unlike Intern() there is nothing left to store - the payload is already in the arena - only
+    // to flag, so a payload reached either way reads the same to everybody who cares that it is
+    // shared by several cells. evfInterned is not part of the key, which is what makes setting it
+    // here safe: no later probe can miss on account of a flag written after its own key was computed.
+    header->flags = static_cast<unsigned char>(header->flags | evfInterned);
+    Record(hash, fresh.offset);
+    return fresh.offset;
 }
 
-}
+} // namespace Common

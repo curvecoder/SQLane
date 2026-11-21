@@ -28,7 +28,7 @@ Checks: >
   -portability-avoid-pragma-once
 WarningsAsErrors: '*'
 # Headers of the strict files and of the tests only: legacy headers pulled in by them are not judged here.
-HeaderFilterRegex: '.*[/\\](OpenGrid[/\\]GridRowIdEdit\.h|Common[/\\](JsonWriter|SqlNumber|SqlFormat|SqlValue)\.h|tests[/\\].*)$'
+HeaderFilterRegex: '.*[/\\](OpenGrid[/\\]GridRowIdEdit\.h|Common[/\\](JsonWriter|SqlNumber|SqlFormat|SqlValue|ValueDict)\.h|tests[/\\].*)$'
 FormatStyle: file
 # Thresholds of the charter: cognitive complexity of Sonar, 50 lines per function.
 CheckOptions:

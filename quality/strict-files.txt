@@ -12,3 +12,5 @@ SQLTools/Common/SqlFormat.cpp
 SQLTools/Common/SqlFormat.h
 SQLTools/Common/SqlValue.cpp
 SQLTools/Common/SqlValue.h
+SQLTools/Common/ValueDict.cpp
+SQLTools/Common/ValueDict.h

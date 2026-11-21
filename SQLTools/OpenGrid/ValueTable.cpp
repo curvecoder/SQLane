@@ -367,7 +367,7 @@ ValueTable::CellOffset ValueTable::InternCell (int col, CellOffset stored, size_
     const unsigned c = static_cast<unsigned>(col);
     BeginSampling(c);
 
-    const CellOffset published = m_dict.InternStored(m_arena, c, stored, mark);
+    const CellOffset published = m_dict.InternStored(m_arena, c, Common::ValueDict::FreshPayload{stored, mark});
 
     // Comparing the two offsets is valid here and only here: both name m_arena, so equality means
     // the dictionary handed back the payload it was given and the cell kept one of its own.
