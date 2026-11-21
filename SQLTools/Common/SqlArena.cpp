@@ -20,9 +20,11 @@
 #include "SqlArena.h"
 #include <cstdlib>
 
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#endif
 
 namespace Common
 {
@@ -47,7 +49,10 @@ bool SqlArena::Reserve (size_t bytes)
     if (Align >= bytes || MaxReserve < bytes)
         return false;
 
+#ifdef _WIN32
     m_base = static_cast<char*>(VirtualAlloc(0, bytes, MEM_RESERVE, PAGE_READWRITE));
+#endif
+    // Without VirtualAlloc (the Linux build of the tests), the arena always takes the malloc path below.
     if (0 != m_base)
     {
         m_reserved = bytes;
@@ -100,6 +105,7 @@ bool SqlArena::Grow (size_t needed)
         return true;
     }
 
+#ifdef _WIN32
     size_t commit = (needed + (BlockSize - 1)) & ~static_cast<size_t>(BlockSize - 1);
     if (m_reserved < commit)
         commit = m_reserved;
@@ -109,6 +115,10 @@ bool SqlArena::Grow (size_t needed)
 
     m_committed = commit;
     return true;
+#else
+    (void)needed;
+    return false;   // unreachable: without VirtualAlloc every arena is a fallback one
+#endif
 }
 
 const void* SqlArena::At (CellOffset offset) const
@@ -149,8 +159,10 @@ void SqlArena::Free ()
     {
         if (m_fallback)
             free(m_base);
+#ifdef _WIN32
         else
             VirtualFree(m_base, 0, MEM_RELEASE);
+#endif
     }
 
     m_base = 0;

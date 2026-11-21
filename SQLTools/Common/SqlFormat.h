@@ -18,24 +18,24 @@
 */
 
 #pragma once
-#ifndef __SqlFormat_h__
-#define __SqlFormat_h__
 
+#include "SqlNumber.h"
 #include "SqlValue.h"
-#include <string>
 
-namespace Common
-{
+#include <string>
+#include <string_view>
+
+namespace Common {
 
 // Oracle format-model subset plus the grid's display state, the piece Stage 5 (plan $4.3) adds.
 // Renders a typed SqlValue to UTF-8 the way the grid draws it: the six GridNls*Format strings
-// (Number, Date, Timestamp, TimestampTz, IntervalYm, IntervalDs), the null marker GridNullRepresentation, the
-// BLOB hex row limit GridBlobHexRowLength, and the two NLS numeric characters.
+// (Number, Date, Timestamp, TimestampTz, IntervalYm, IntervalDs), the null marker GridNullRepresentation,
+// the BLOB hex row limit GridBlobHexRowLength, and the two NLS numeric characters.
 //
 // Deliberately free of MFC and oci.h so the console harness compiles it next to SqlValue, and so
 // the whole reader is one place rather than the per-kind literals SqlValue already knows how to
 // spell on the wire. The subset is deliberately written down rather than inferred from a live
-// server: the tokens it resolves are listed in FormatDate/FormatTimestamp/FormatNumber, and any
+// server: the tokens it resolves are listed in the token tables of SqlFormat.cpp, and any
 // token outside them is emitted literally, never silently dropped.
 //
 // This is a subset, not an OCI clone: English month/day names only, a fixed interpretation of the
@@ -43,75 +43,70 @@ namespace Common
 // both render as '$', and TZR falls back to the numeric offset when no region is present. A live
 // client compares the results against OCI (Tests/grid/live) and can fall back to the eager GetString
 // path behind ValueTable::SetLazyRender, so a deviation is a measured choice, never a silent one.
-class SqlFormat
-{
+class SqlFormat {
 public:
-    SqlFormat();
-
     // Format strings, one per kind the grid draws. Time is not a kind: SqlValueKind::Date carries
     // both date and time-of-day, so Date's picture is the only one a DATE consults. Intervals get
     // two pictures because they are two unrelated types with two disjoint token sets - see
     // FormatIntervalYm/FormatIntervalDs. A token outside the set its formatter resolves is emitted
     // literally, so sharing one picture between them rendered values as the picture's own text.
-    void SetNumberFormat    (const std::string& f) { m_numberFormat = f; }
-    void SetDateFormat      (const std::string& f) { m_dateFormat = f; }
-    void SetTimestampFormat (const std::string& f) { m_timestampFormat = f; }
+    void SetNumberFormat(const std::string& f) { m_numberFormat = f; }
+    void SetDateFormat(const std::string& f) { m_dateFormat = f; }
+    void SetTimestampFormat(const std::string& f) { m_timestampFormat = f; }
     void SetTimestampTzFormat(const std::string& f) { m_timestampTzFormat = f; }
     void SetIntervalYmFormat(const std::string& f) { m_intervalYmFormat = f; }
     void SetIntervalDsFormat(const std::string& f) { m_intervalDsFormat = f; }
 
-    const std::string& NumberFormat     () const { return m_numberFormat; }
-    const std::string& DateFormat       () const { return m_dateFormat; }
-    const std::string& TimestampFormat  () const { return m_timestampFormat; }
-    const std::string& TimestampTzFormat() const { return m_timestampTzFormat; }
-    const std::string& IntervalYmFormat () const { return m_intervalYmFormat; }
-    const std::string& IntervalDsFormat () const { return m_intervalDsFormat; }
+    [[nodiscard]] const std::string& NumberFormat() const { return m_numberFormat; }
+    [[nodiscard]] const std::string& DateFormat() const { return m_dateFormat; }
+    [[nodiscard]] const std::string& TimestampFormat() const { return m_timestampFormat; }
+    [[nodiscard]] const std::string& TimestampTzFormat() const { return m_timestampTzFormat; }
+    [[nodiscard]] const std::string& IntervalYmFormat() const { return m_intervalYmFormat; }
+    [[nodiscard]] const std::string& IntervalDsFormat() const { return m_intervalDsFormat; }
 
     // True when the number picture asks for the shortest canonical text (TM/TM9), which is the form
     // the server's own implicit conversion reads back unchanged. A write-back bind needs no TO_NUMBER
     // wrapper then, and naming TM as an input format model would only add a way to fail.
-    bool IsMinimalNumberFormat () const;
+    [[nodiscard]] bool IsMinimalNumberFormat() const;
 
     // GridNullRepresentation. An empty marker is legal and blanks NULLs.
-    void SetNullText (const std::string& t)                 { m_nullText = t; }
-    const std::string& NullText () const                    { return m_nullText; }
+    void SetNullText(const std::string& t) { m_nullText = t; }
+    [[nodiscard]] const std::string& NullText() const { return m_nullText; }
 
     // GridBlobHexRowLength. 0 means "no limit"; a positive value caps a RAW's hex dump at that many
     // bytes (so the grid's long-BLOB preview has a single source of truth here too).
-    void SetBlobHexRowLength (int rows)                     { m_blobHexRowLength = rows; }
-    int  BlobHexRowLength () const                          { return m_blobHexRowLength; }
+    void SetBlobHexRowLength(int rows) { m_blobHexRowLength = rows; }
+    [[nodiscard]] int BlobHexRowLength() const { return m_blobHexRowLength; }
 
-    void SetDecimalChar (char c)                            { m_decimal = c; }
-    void SetGroupChar   (char c)                            { m_group = c; }
-    char DecimalChar () const                               { return m_decimal; }
-    char GroupChar   () const                               { return m_group; }
+    void SetDecimalChar(char c) { m_decimal = c; }
+    void SetGroupChar(char c) { m_group = c; }
+    [[nodiscard]] char DecimalChar() const { return m_decimal; }
+    [[nodiscard]] char GroupChar() const { return m_group; }
 
     // The display text for one arena value. Only the kinds a grid actually draws are specialised;
     // Text passes its bytes through (ValueTable short-circuits this to avoid a duplicate copy) and
     // Unsupported returns its raw bytes, so both stay readable even though neither has a picture.
-    std::string Render (const SqlValue& v) const;
+    [[nodiscard]] std::string Render(const SqlValue& v) const;
 
 private:
-    std::string FormatNumber    (const SqlNumber& n) const;
-    std::string FormatReal      (double v, int sigDigits) const;
-    std::string FormatDate      (const SqlDate& d) const;
-    std::string FormatTimestamp (const SqlTimestamp& t, bool withZone) const;
-    std::string FormatIntervalYm(const SqlIntervalYm& v) const;
-    std::string FormatIntervalDs(const SqlIntervalDs& v) const;
-    std::string FormatRaw       (const char* bytes, size_t len) const;
+    [[nodiscard]] std::string FormatNumber(const SqlNumber& n) const;
+    [[nodiscard]] std::string FormatReal(double v, int sigDigits) const;
+    [[nodiscard]] std::string FormatDate(const SqlDate& d) const;
+    [[nodiscard]] std::string FormatTimestamp(const SqlTimestamp& t, bool withZone) const;
+    [[nodiscard]] std::string FormatIntervalYm(const SqlIntervalYm& v) const;
+    [[nodiscard]] std::string FormatIntervalDs(const SqlIntervalDs& v) const;
+    [[nodiscard]] std::string FormatRaw(std::string_view bytes) const;
 
-    std::string m_numberFormat;
-    std::string m_dateFormat;
-    std::string m_timestampFormat;
-    std::string m_timestampTzFormat;
+    std::string m_numberFormat = "TM9";
+    std::string m_dateFormat = "YYYY-MM-DD HH24:MI:SS";
+    std::string m_timestampFormat = "YYYY-MM-DD HH24:MI:SS.FF";
+    std::string m_timestampTzFormat = "YYYY-MM-DD HH24:MI:SS.FF TZR";
     std::string m_intervalYmFormat;
     std::string m_intervalDsFormat;
     std::string m_nullText;
-    int         m_blobHexRowLength;
-    char        m_decimal;
-    char        m_group;
+    int m_blobHexRowLength = 0;
+    char m_decimal = '.';
+    char m_group = ',';
 };
 
-}
-
-#endif // __SqlFormat_h__
+} // namespace Common

@@ -46,16 +46,13 @@ target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options)
 # The other MFC-free files: compiled here so that a change breaking them on either compiler is seen,
 # but not judged yet (no warnings as errors, no coverage threshold). Each one moves to the strict list
 # once it passes the strict rules.
+# SqlArena reserves its address space with VirtualAlloc on Windows and falls back to malloc elsewhere.
 add_library(sqltools_core STATIC
-    SQLTools/Common/SqlFormat.cpp
+    SQLTools/Common/SqlArena.cpp
     SQLTools/Common/SqlValue.cpp
     SQLTools/Common/ValueDict.cpp
     SQLTools/OpenGrid/ValueTable.cpp
     SQLTools/OpenGrid/XlsxCellMap.cpp)
-if(WIN32)
-    # The arena reserves its address space with VirtualAlloc: Windows only.
-    target_sources(sqltools_core PRIVATE SQLTools/Common/SqlArena.cpp)
-endif()
 target_compile_features(sqltools_core PUBLIC cxx_std_17)
 target_include_directories(sqltools_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools")
 if(MSVC)

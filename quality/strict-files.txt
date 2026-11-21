@@ -8,3 +8,5 @@ SQLTools/Common/JsonWriter.cpp
 SQLTools/Common/JsonWriter.h
 SQLTools/Common/SqlNumber.cpp
 SQLTools/Common/SqlNumber.h
+SQLTools/Common/SqlFormat.cpp
+SQLTools/Common/SqlFormat.h
