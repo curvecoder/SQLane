@@ -1,0 +1,264 @@
+﻿<#
+.SYNOPSIS
+    SQLTools validation pipeline: tools, formatting, configuration, build, tests, static analysis, SonarQube.
+.DESCRIPTION
+    Runs under Windows PowerShell 5.1 and under pwsh (Linux). Exit code 0 only if every executed step
+    succeeds; a skipped step is reported as "not run".
+
+    The strict rules (formatting, warnings as errors, clang-tidy as errors, coverage and duplication
+    thresholds) apply to the files of quality/strict-files.txt and to the tests. The rest of the code base
+    is compiled: the MFC-free files by CMake on both systems, the application by MSBuild on Windows.
+.PARAMETER Preset
+    CMake preset (CMakePresets.json). Default: windows-msvc on Windows, linux-gcc on Linux. The coverage
+    thresholds are checked by the linux-coverage preset; the duplication threshold on Windows, where Node runs.
+.PARAMETER SkipApplication
+    Skips the MSBuild build of the application (several minutes).
+.PARAMETER SkipStaticAnalysis
+    Skips clang-tidy and cppcheck.
+.PARAMETER SkipSonar
+    Skips the SonarQube analysis.
+#>
+[CmdletBinding()]
+param(
+    [string]$Preset,
+    [switch]$SkipApplication,
+    [switch]$SkipStaticAnalysis,
+    [switch]$SkipSonar
+)
+
+# 'Continue': Windows PowerShell 5.1 turns the stderr of a native executable into a terminating error;
+# a step's success is judged on $LASTEXITCODE.
+$ErrorActionPreference = 'Continue'
+$root = $PSScriptRoot
+$onWindows = [System.Environment]::OSVersion.Platform -eq 'Win32NT'
+if (-not $Preset) {
+    if ($onWindows) { $Preset = 'windows-msvc' } else { $Preset = 'linux-gcc' }
+}
+$buildDir = Join-Path (Join-Path $root 'build') $Preset
+$skipped = New-Object System.Collections.Generic.List[string]
+
+function Invoke-Step([string]$label, [scriptblock]$action) {
+    Write-Host "[$label]" -ForegroundColor Cyan
+    & $action
+    if ($LASTEXITCODE -ne 0) { throw "Step '$label' failed (exit code $LASTEXITCODE)." }
+}
+
+function Skip-Step([string]$label, [string]$reason) {
+    Write-Host "[$label] not run: $reason" -ForegroundColor Yellow
+    $skipped.Add("$label ($reason)")
+}
+
+function Find-Tool([string]$name, [string[]]$candidates) {
+    $command = Get-Command $name -ErrorAction SilentlyContinue
+    if ($command) { return $command.Source }
+    foreach ($candidate in $candidates) {
+        if ($candidate -and (Test-Path $candidate)) { return $candidate }
+    }
+    return $null
+}
+
+# --- 1/7 Tools --------------------------------------------------------------------------------
+Write-Host '[1/7 Tools]' -ForegroundColor Cyan
+$llvmBin = $null
+$msbuild = $null
+$hasMfc = $false
+if ($onWindows) {
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    $cppTools = 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64'
+    # The application targets the v143 toolset, so Visual Studio 2022 is preferred: one installation then
+    # provides the compiler, its standard library and the clang-tidy that understands that library.
+    # Among several 2022 installations (Community, Build Tools), the one that has MFC can build the application.
+    $vsPath = & $vswhere -products * -version '[17.0,18.0)' -requires $cppTools 'Microsoft.VisualStudio.Component.VC.ATLMFC' `
+        -property installationPath | Select-Object -First 1
+    if (-not $vsPath) {
+        $vsPath = & $vswhere -products * -version '[17.0,18.0)' -requires $cppTools -property installationPath |
+            Select-Object -First 1
+    }
+    if (-not $vsPath) { $vsPath = & $vswhere -latest -products * -requires $cppTools -property installationPath }
+    if (-not $vsPath) { throw 'Visual Studio with the C++ tools not found.' }
+    Write-Host "  Visual Studio: $vsPath"
+    if (-not (Get-Command cl -ErrorAction SilentlyContinue)) {
+        # The developer environment script calls vswhere.exe by name.
+        $env:PATH = $env:PATH + [System.IO.Path]::PathSeparator + (Split-Path $vswhere)
+        # Ninja + MSVC need the compiler's INCLUDE, LIB and PATH, which only the developer environment provides.
+        Import-Module (Join-Path $vsPath 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+        Enter-VsDevShell -VsInstallPath $vsPath -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
+    }
+    $llvmBin = Join-Path $vsPath 'VC\Tools\Llvm\x64\bin'
+    $msbuild = Find-Tool 'msbuild' @((Join-Path $vsPath 'MSBuild\Current\Bin\MSBuild.exe'))
+    $hasMfc = [bool](Get-ChildItem (Join-Path $vsPath 'VC\Tools\MSVC\*\atlmfc\include\afxwin.h') -ErrorAction SilentlyContinue)
+    # The Oracle Call Interface SDK is not part of the repository: its location is a property of the machine.
+    if (-not $env:SQLTOOLS_OCI_SDK) { $env:SQLTOOLS_OCI_SDK = 'C:\Apps\instantclient_19\sdk' }
+}
+$hasOciSdk = $onWindows -and (Test-Path (Join-Path $env:SQLTOOLS_OCI_SDK 'include\oci.h'))
+
+$cmake = Find-Tool 'cmake' @()
+$ctest = Find-Tool 'ctest' @()
+if (-not $cmake -or -not $ctest) { throw 'cmake/ctest not found.' }
+$clangFormat = Find-Tool 'clang-format' @($(if ($llvmBin) { Join-Path $llvmBin 'clang-format.exe' }))
+$clangTidy = Find-Tool 'clang-tidy' @($(if ($llvmBin) { Join-Path $llvmBin 'clang-tidy.exe' }))
+$cppcheck = Find-Tool 'cppcheck' @($(if ($onWindows) { Join-Path $env:ProgramFiles 'Cppcheck\cppcheck.exe' }))
+$gcovr = Find-Tool 'gcovr' @()
+$npx = if ($onWindows) { Find-Tool 'npx' @() } else { $null }
+$scannerCandidates = @()
+if ($env:SONAR_SCANNER_HOME) { $scannerCandidates += Join-Path $env:SONAR_SCANNER_HOME 'bin\sonar-scanner.bat' }
+if ($onWindows) {
+    $scannerCandidates += Get-ChildItem 'C:\Tools' -Directory -Filter 'sonar-scanner-*' -ErrorAction SilentlyContinue |
+        Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'bin\sonar-scanner.bat' }
+}
+$sonarScanner = Find-Tool 'sonar-scanner' $scannerCandidates
+foreach ($tool in @(@('clang-format', $clangFormat), @('clang-tidy', $clangTidy), @('cppcheck', $cppcheck), @('sonar-scanner', $sonarScanner))) {
+    if ($tool[1]) { Write-Host "  $($tool[0]): $($tool[1])" } else { Write-Host "  $($tool[0]): missing" -ForegroundColor Yellow }
+}
+if ($onWindows) {
+    Write-Host "  MFC: $(if ($hasMfc) { 'found' } else { 'missing' })"
+    Write-Host "  OCI SDK: $(if ($hasOciSdk) { $env:SQLTOOLS_OCI_SDK } else { 'missing (SQLTOOLS_OCI_SDK)' })"
+}
+
+# The files judged by the strict rules, and the tests, which are always judged.
+$strictList = Join-Path (Join-Path $root 'quality') 'strict-files.txt'
+$strictRelative = @(Get-Content $strictList | Where-Object { $_ -and -not $_.StartsWith('#') })
+$strictFiles = @($strictRelative | ForEach-Object { Join-Path $root $_ })
+foreach ($file in $strictFiles) {
+    if (-not (Test-Path $file)) { throw "quality/strict-files.txt names a missing file: $file" }
+}
+$strictSources = @($strictFiles | Where-Object { $_ -like '*.cpp' })
+$testFiles = @(Get-ChildItem (Join-Path $root 'tests') -Recurse -Include '*.cpp', '*.h' | ForEach-Object { $_.FullName })
+$testSources = @($testFiles | Where-Object { $_ -like '*.cpp' })
+Write-Host "  strict files: $($strictFiles.Count), test files: $($testFiles.Count)"
+
+# --- 2/7 Formatting ---------------------------------------------------------------------------
+if (-not $clangFormat) {
+    Skip-Step '2/7 Formatting' 'clang-format missing'
+} else {
+    Invoke-Step '2/7 Formatting (clang-format)' { & $clangFormat --dry-run --Werror ($strictFiles + $testFiles) }
+}
+
+# --- 3/7 to 5/7 Configuration, build, tests ---------------------------------------------------
+Invoke-Step "3/7 Configuration ($Preset)" { & $cmake --preset $Preset -DWARNINGS_AS_ERRORS=ON --log-level=WARNING }
+Invoke-Step '4/7 Build of the MFC-free files (warnings as errors on the strict files)' { & $cmake --build --preset $Preset }
+
+# The application is built with the options of its own project file: its warnings are counted, not judged.
+if (-not $onWindows) {
+    Write-Host '[4/7 Application] built on Windows (MFC)' -ForegroundColor DarkGray
+} elseif ($SkipApplication) {
+    Skip-Step '4/7 Application (MSBuild)' '-SkipApplication'
+} elseif (-not $msbuild -or -not $hasMfc) {
+    Skip-Step '4/7 Application (MSBuild)' 'MFC missing (Visual Studio component VC.ATLMFC)'
+} elseif (-not $hasOciSdk) {
+    Skip-Step '4/7 Application (MSBuild)' 'OCI SDK missing (SQLTOOLS_OCI_SDK)'
+} else {
+    $applicationLog = Join-Path $buildDir 'application-build.log'
+    Invoke-Step '4/7 Application (MSBuild, Release x64)' {
+        & $msbuild (Join-Path $root 'SQLTools\SQLTools.sln') /t:Build /p:Configuration=Release /p:Platform=x64 `
+            /m /nologo /verbosity:minimal "/flp:LogFile=$applicationLog;Verbosity=normal;Encoding=UTF-8" `
+            '/clp:ErrorsOnly;Summary'
+    }
+    $warningLine = Select-String -Path $applicationLog -Pattern '^\s*(\d+) (Warning\(s\)|Avertissement\(s\))' |
+        Select-Object -Last 1
+    if ($warningLine) { Write-Host "  application warnings (counted, not judged): $($warningLine.Matches[0].Groups[1].Value)" }
+}
+
+Invoke-Step '5/7 Tests' { & $ctest --preset $Preset }
+
+# Thresholds of the charter: 85 % of the lines and 70 % of the branches of the strict files, at most 2 %
+# of duplicated lines (blocks of 75 tokens or more). SonarQube Community Build does not analyze C++, so these
+# checks fail the pipeline themselves.
+$minimumLineCoverage = 85
+$minimumBranchCoverage = 70
+$maximumDuplication = 2
+$minimumCloneTokens = 75
+
+$coverageReport = Join-Path (Join-Path $root 'coverage') 'sonarqube.xml'
+if ($Preset -eq 'linux-coverage') {
+    if (-not $gcovr) { throw 'gcovr missing: coverage impossible for the linux-coverage preset.' }
+    New-Item -ItemType Directory -Force (Split-Path $coverageReport) | Out-Null
+    # One filter per strict source: the legacy files compiled next to them are not instrumented and must
+    # not dilute the figure. The branches gcov adds for exceptions and destructors are not decisions of the code.
+    $coverageFilters = @()
+    foreach ($source in ($strictRelative | Where-Object { $_ -like '*.cpp' })) {
+        $coverageFilters += '--filter'
+        $coverageFilters += [regex]::Escape($source.Replace('\', '/')) + '$'
+    }
+    Invoke-Step '5/7 Coverage (gcovr)' {
+        & $gcovr --root $root $coverageFilters `
+            --exclude-throw-branches --exclude-unreachable-branches `
+            --fail-under-line $minimumLineCoverage --fail-under-branch $minimumBranchCoverage `
+            --print-summary --sonarqube $coverageReport $buildDir
+    }
+} else {
+    Write-Host '[5/7 Coverage] checked by the linux-coverage preset' -ForegroundColor DarkGray
+}
+
+# Duplication does not depend on the OS: it is checked once, where Node and the jscpd of package.json run.
+if ($onWindows) {
+    if (-not $npx -or -not (Test-Path (Join-Path $root 'node_modules/jscpd'))) {
+        Skip-Step '5/7 Duplication' 'jscpd missing (npm install)'
+    } else {
+        Push-Location $root
+        Invoke-Step '5/7 Duplication (jscpd)' {
+            & $npx --no-install jscpd --format cpp --formats-exts 'cpp:cpp,h' --min-tokens $minimumCloneTokens `
+                --threshold $maximumDuplication --reporters console ($strictRelative + 'tests')
+        }
+        Pop-Location
+    }
+} else {
+    Write-Host '[5/7 Duplication] checked on Windows' -ForegroundColor DarkGray
+}
+
+# --- 6/7 Static analysis ----------------------------------------------------------------------
+if ($SkipStaticAnalysis) {
+    Skip-Step '6/7 Static analysis' '-SkipStaticAnalysis'
+} else {
+    if ($clangTidy) {
+        # The MSVC compilation database contains options the clang-cl driver does not know
+        # (/external:anglebrackets): this diagnostic concerns the command line, not the analyzed code.
+        Invoke-Step '6/7 clang-tidy' {
+            & $clangTidy -p $buildDir --quiet --extra-arg=-Wno-unused-command-line-argument ($strictSources + $testSources)
+        }
+    } else {
+        Skip-Step '6/7 clang-tidy' 'missing'
+    }
+    if ($cppcheck) {
+        Invoke-Step '6/7 cppcheck' {
+            & $cppcheck --enable=warning,performance,portability,style --std=c++17 `
+                --error-exitcode=1 --quiet -I (Join-Path $root 'SQLTools') $strictSources
+        }
+    } else {
+        Skip-Step '6/7 cppcheck' 'missing'
+    }
+}
+
+# --- 7/7 SonarQube ----------------------------------------------------------------------------
+$token = $env:SONAR_TOKEN
+$tokenFile = Join-Path $root '.sonar-token'
+if (-not $token -and (Test-Path $tokenFile)) { $token = (Get-Content $tokenFile -Raw).Trim() }
+$sonarHost = $env:SONAR_HOST_URL
+if (-not $sonarHost) { $sonarHost = 'http://localhost:9000' }
+
+if ($SkipSonar) {
+    Skip-Step '7/7 SonarQube' '-SkipSonar'
+} elseif (-not $sonarScanner) {
+    Skip-Step '7/7 SonarQube' 'sonar-scanner missing'
+} elseif (-not $token) {
+    Skip-Step '7/7 SonarQube' 'no token (SONAR_TOKEN or .sonar-token)'
+} else {
+    $sonarArgs = @(
+        "-Dsonar.host.url=$sonarHost",
+        "-Dsonar.token=$token",
+        '-Dsonar.qualitygate.wait=true')
+    if (Test-Path $coverageReport) { $sonarArgs += "-Dsonar.coverageReportPaths=$coverageReport" }
+    Push-Location $root
+    Invoke-Step '7/7 SonarQube' { & $sonarScanner $sonarArgs }
+    Pop-Location
+    Write-Host 'QUALITY GATE STATUS: PASSED' -ForegroundColor Green
+}
+
+Write-Host ''
+if ($skipped.Count -eq 0) {
+    Write-Host "verify.ps1 ($Preset): all steps succeeded." -ForegroundColor Green
+} else {
+    Write-Host "verify.ps1 ($Preset): executed steps succeeded. Steps not run:" -ForegroundColor Yellow
+    $skipped | ForEach-Object { Write-Host "  - $_" -ForegroundColor Yellow }
+    Write-Host 'Do not conclude without reporting this to the user.' -ForegroundColor Yellow
+}

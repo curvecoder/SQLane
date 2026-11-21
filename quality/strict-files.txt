@@ -1,0 +1,6 @@
+# Files held to the strict rules of verify.ps1: clang-format, clang-tidy as errors, warnings as
+# errors, coverage thresholds (85 % of the lines, 70 % of the branches) and duplication threshold.
+# Paths are relative to the repository root, one per line. A file is added once it passes every
+# rule; it is never removed. The rest of the code base is compiled and counted, not judged.
+SQLTools/OpenGrid/GridRowIdEdit.cpp
+SQLTools/OpenGrid/GridRowIdEdit.h

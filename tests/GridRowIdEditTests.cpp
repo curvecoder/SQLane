@@ -1,0 +1,262 @@
+#include "OpenGrid/GridRowIdEdit.h"
+
+#include <doctest/doctest.h>
+
+#include <string>
+#include <vector>
+
+namespace {
+
+using Headers = std::vector<std::string>;
+
+} // namespace
+
+TEST_CASE("DetectRowIdColumn_WhenNoHeaderIsRowId_ReturnsNone")
+{
+    CHECK(OG2::DetectRowIdColumn(Headers{"EMPNO", "ENAME"}) == OG2::ercNone);
+    CHECK(OG2::DetectRowIdColumn(Headers{}) == OG2::ercNone);
+}
+
+TEST_CASE("DetectRowIdColumn_WhenOneHeaderIsRowId_ReturnsItsIndex")
+{
+    CHECK(OG2::DetectRowIdColumn(Headers{"EMPNO", "ROWID"}) == 1);
+    CHECK(OG2::DetectRowIdColumn(Headers{"rowid", "EMPNO"}) == 0);
+}
+
+TEST_CASE("DetectRowIdColumn_WhenRowIdIsQualifiedOrQuoted_ReturnsItsIndex")
+{
+    CHECK(OG2::DetectRowIdColumn(Headers{"EMPNO", "E.ROWID"}) == 1);
+    CHECK(OG2::DetectRowIdColumn(Headers{"\"S\".\"T\".\"ROWID\"", "EMPNO"}) == 0);
+}
+
+TEST_CASE("DetectRowIdColumn_WhenDotIsInsideQuotes_DoesNotSplitTheName")
+{
+    CHECK(OG2::DetectRowIdColumn(Headers{"\"A.ROWID\""}) == OG2::ercNone);
+}
+
+TEST_CASE("DetectRowIdColumn_WhenTwoHeadersAreRowId_ReturnsAmbiguous")
+{
+    CHECK(OG2::DetectRowIdColumn(Headers{"ROWID", "E.ROWID"}) == OG2::ercAmbiguous);
+}
+
+TEST_CASE("ResolveSingleTable_WhenQueryReadsOneTable_ReturnsTheTable")
+{
+    CHECK(OG2::ResolveSingleTable("select rowid, e.* from emp e where deptno = 10") == "emp");
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp") == "emp");
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp;") == "emp");
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp ORDER BY 1") == "emp");
+}
+
+TEST_CASE("ResolveSingleTable_WhenTableIsQualifiedOrQuoted_ReturnsItVerbatim")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM scott.emp") == "scott.emp");
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM \"My Schema\".\"Emp\" t") == "\"My Schema\".\"Emp\"");
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM \"A\"\"B\"") == "\"A\"\"B\"");
+}
+
+TEST_CASE("ResolveSingleTable_WhenAliasFollowsAs_ReturnsTheTable")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp AS e") == "emp");
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp AS \"E\" WHERE 1 = 1") == "emp");
+}
+
+TEST_CASE("ResolveSingleTable_WhenAsHasNoAlias_ReturnsEmpty")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp AS").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp AS (").empty());
+}
+
+TEST_CASE("ResolveSingleTable_WhenQueryReadsSeveralTables_ReturnsEmpty")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp e, dept d").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp e JOIN dept d ON e.deptno = d.deptno").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp JOIN dept USING (deptno)").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp@remote").empty());
+}
+
+TEST_CASE("ResolveSingleTable_WhenQueryHasSetOperator_ReturnsEmpty")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp UNION SELECT * FROM emp2").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT 1 MINUS SELECT 2 FROM dual").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM a INTERSECT SELECT * FROM b").empty());
+}
+
+TEST_CASE("ResolveSingleTable_WhenSetOperatorIsInsideParentheses_IgnoresIt")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT (SELECT 1 FROM a UNION SELECT 2 FROM b) x FROM emp") == "emp");
+}
+
+TEST_CASE("ResolveSingleTable_WhenFromIsInsideParentheses_UsesTheOuterFrom")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT EXTRACT(YEAR FROM hiredate) FROM emp") == "emp");
+}
+
+TEST_CASE("ResolveSingleTable_WhenFromReadsASubqueryOrALiteral_ReturnsEmpty")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM (SELECT * FROM emp)").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM 'emp'").empty());
+}
+
+TEST_CASE("ResolveSingleTable_WhenQueryIsNotASelect_ReturnsEmpty")
+{
+    CHECK(OG2::ResolveSingleTable("").empty());
+    CHECK(OG2::ResolveSingleTable("   ").empty());
+    CHECK(OG2::ResolveSingleTable("UPDATE emp SET sal = 1").empty());
+    CHECK(OG2::ResolveSingleTable("WITH q AS (SELECT 1 FROM dual) SELECT * FROM q").empty());
+}
+
+TEST_CASE("ResolveSingleTable_WhenFromIsMissingOrLast_ReturnsEmpty")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT 1").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM").empty());
+}
+
+TEST_CASE("ResolveSingleTable_WhenParenthesesAreUnbalanced_ReturnsEmpty")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT ) FROM emp").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT ( FROM emp").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp )").empty());
+}
+
+TEST_CASE("ResolveSingleTable_WhenCommentsSurroundTheQuery_SkipsThem")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT /* hint */ * -- trailing\n FROM emp -- end") == "emp");
+    CHECK(OG2::ResolveSingleTable("SELECT a - b FROM emp") == "emp");
+    CHECK(OG2::ResolveSingleTable("SELECT a / b FROM emp") == "emp");
+}
+
+TEST_CASE("ResolveSingleTable_WhenCommentOrLiteralIsUnterminated_ReturnsEmpty")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM emp /* open").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT 'open FROM emp").empty());
+    CHECK(OG2::ResolveSingleTable("SELECT * FROM \"emp").empty());
+}
+
+TEST_CASE("ResolveSingleTable_WhenLiteralHoldsKeywordsOrEscapedQuotes_IgnoresItsContent")
+{
+    CHECK(OG2::ResolveSingleTable("SELECT 'it''s FROM dept UNION' FROM emp") == "emp");
+}
+
+TEST_CASE("IsUpdatableColumnName_WhenHeaderIsOneBareIdentifier_ReturnsTrue")
+{
+    CHECK(OG2::IsUpdatableColumnName("SALARY"));
+    CHECK(OG2::IsUpdatableColumnName("COL$1#_X"));
+    CHECK(OG2::IsUpdatableColumnName("PR\xC3\x89NOM"));
+}
+
+TEST_CASE("IsUpdatableColumnName_WhenHeaderIsAnExpressionOrQualified_ReturnsFalse")
+{
+    CHECK_FALSE(OG2::IsUpdatableColumnName(""));
+    CHECK_FALSE(OG2::IsUpdatableColumnName("UPPER(ENAME)"));
+    CHECK_FALSE(OG2::IsUpdatableColumnName("E.ENAME"));
+    CHECK_FALSE(OG2::IsUpdatableColumnName("FIRST NAME"));
+    CHECK_FALSE(OG2::IsUpdatableColumnName("1ST"));
+}
+
+TEST_CASE("IsUpdatableColumnName_WhenHeaderIsQuoted_AcceptsOnlyAPlainQuotedName")
+{
+    CHECK(OG2::IsUpdatableColumnName("\"First Name\""));
+    CHECK_FALSE(OG2::IsUpdatableColumnName("\""));
+    CHECK_FALSE(OG2::IsUpdatableColumnName("\"\""));
+    CHECK_FALSE(OG2::IsUpdatableColumnName("\"open"));
+    CHECK_FALSE(OG2::IsUpdatableColumnName("\"A\"\"B\""));
+}
+
+TEST_CASE("IsUpdatableColumnName_WhenHeaderIsRowId_ReturnsFalse")
+{
+    CHECK_FALSE(OG2::IsUpdatableColumnName("ROWID"));
+    CHECK_FALSE(OG2::IsUpdatableColumnName("rowid"));
+    CHECK_FALSE(OG2::IsUpdatableColumnName("\"ROWID\""));
+}
+
+TEST_CASE("BuildValueExpr_WhenBindOrFunctionIsEmpty_ReturnsTheBindUnchanged")
+{
+    CHECK(OG2::BuildValueExpr("", "TO_DATE", "YYYY").empty());
+    CHECK(OG2::BuildValueExpr(":newval", "", "YYYY") == ":newval");
+}
+
+TEST_CASE("BuildValueExpr_WhenPictureIsEmpty_WrapsTheBindAlone")
+{
+    CHECK(OG2::BuildValueExpr(":newval", "TO_NUMBER", "") == "TO_NUMBER(:newval)");
+}
+
+TEST_CASE("BuildValueExpr_WhenPictureIsGiven_PassesItAsAQuotedLiteral")
+{
+    CHECK(OG2::BuildValueExpr(":newval", "TO_DATE", "YYYY-MM-DD") == "TO_DATE(:newval, 'YYYY-MM-DD')");
+    CHECK(OG2::BuildValueExpr(":v", "TO_DATE", "DD \"d'\" MM") == "TO_DATE(:v, 'DD \"d''\" MM')");
+}
+
+TEST_CASE("BuildValueExpr_WhenNlsParameterIsGiven_AppendsItAsAQuotedLiteral")
+{
+    CHECK(OG2::BuildValueExpr(":v", "TO_NUMBER", "9G999D99", "NLS_NUMERIC_CHARACTERS=',.'") ==
+          "TO_NUMBER(:v, '9G999D99', 'NLS_NUMERIC_CHARACTERS='',.''')");
+}
+
+TEST_CASE("BuildUpdateSql_WhenTableOrColumnIsEmpty_ReturnsEmpty")
+{
+    CHECK(OG2::BuildUpdateSql("", "SAL", false).empty());
+    CHECK(OG2::BuildUpdateSql("emp", "", true).empty());
+}
+
+TEST_CASE("BuildUpdateSql_WhenNoValueExpression_BindsTheNewValueDirectly")
+{
+    CHECK(OG2::BuildUpdateSql("emp", "SAL", false) ==
+          "UPDATE emp SET SAL = :newval WHERE ROWID = CHARTOROWID(:rid)");
+}
+
+TEST_CASE("BuildUpdateSql_WhenReturningRowId_AppendsTheReturningClause")
+{
+    CHECK(OG2::BuildUpdateSql("emp", "SAL", true, "TO_NUMBER(:newval)") ==
+          "UPDATE emp SET SAL = TO_NUMBER(:newval) WHERE ROWID = CHARTOROWID(:rid)"
+          " RETURNING ROWIDTOCHAR(ROWID) INTO :newrid");
+}
+
+TEST_CASE("BuildDeleteSql_WhenTableIsGiven_AddressesTheRowByRowId")
+{
+    CHECK(OG2::BuildDeleteSql("").empty());
+    CHECK(OG2::BuildDeleteSql("scott.emp") == "DELETE FROM scott.emp WHERE ROWID = CHARTOROWID(:rid)");
+}
+
+TEST_CASE("BuildLockSql_WhenTableIsGiven_LocksTheRowWithoutWaiting")
+{
+    CHECK(OG2::BuildLockSql("").empty());
+    CHECK(OG2::BuildLockSql("emp") ==
+          "SELECT ROWID FROM emp WHERE ROWID = CHARTOROWID(:rid) FOR UPDATE NOWAIT");
+}
+
+TEST_CASE("BuildInsertSql_WhenTableOrColumnsAreMissing_ReturnsEmpty")
+{
+    CHECK(OG2::BuildInsertSql("", Headers{"A"}).empty());
+    CHECK(OG2::BuildInsertSql("emp", Headers{}).empty());
+    CHECK(OG2::BuildInsertSql("emp", Headers{"A", ""}).empty());
+}
+
+TEST_CASE("BuildInsertSql_WhenNoValueExpressions_NumbersTheBindsFromOne")
+{
+    CHECK(OG2::BuildInsertSql("emp", Headers{"A", "B"}) ==
+          "INSERT INTO emp (A, B) VALUES (:v1, :v2) RETURNING ROWIDTOCHAR(ROWID) INTO :newrid");
+}
+
+TEST_CASE("BuildInsertSql_WhenSomeValueExpressionsAreGiven_UsesThemAndFallsBackToTheBind")
+{
+    CHECK(OG2::BuildInsertSql("emp", Headers{"A", "B", "C"}, Headers{"TO_DATE(:v1, 'YYYY')", ""}) ==
+          "INSERT INTO emp (A, B, C) VALUES (TO_DATE(:v1, 'YYYY'), :v2, :v3)"
+          " RETURNING ROWIDTOCHAR(ROWID) INTO :newrid");
+}
+
+TEST_CASE("SelectInsertColumns_WhenValuesAreStaged_KeepsOnlyFilledUpdatableColumns")
+{
+    const Headers headers{"ROWID", "ENAME", "UPPER(JOB)", "SAL", "COMM"};
+    const Headers staged{"AAAB", "SMITH", "CLERK", "", "10"};
+
+    CHECK(OG2::SelectInsertColumns(headers, 0, staged) == std::vector<int>{1, 4});
+}
+
+TEST_CASE("SelectInsertColumns_WhenStagedRowIsShorterThanHeaders_StopsAtItsEnd")
+{
+    const Headers headers{"ENAME", "SAL", "COMM"};
+    const Headers staged{"SMITH"};
+
+    CHECK(OG2::SelectInsertColumns(headers, OG2::ercNone, staged) == std::vector<int>{0});
+    CHECK(OG2::SelectInsertColumns(headers, OG2::ercNone, Headers{}).empty());
+}

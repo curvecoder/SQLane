@@ -20,199 +20,351 @@
 #include "GridRowIdEdit.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
-#include <cstring>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
-namespace OG2
+namespace OG2 {
+
+namespace {
+
+bool SameNoCase(const std::string& text, std::string_view word)
 {
-
-namespace
-{
-
-bool SameNoCase (const std::string& s, const char* word)
-{
-    const size_t n = strlen(word);
-    if (s.size() != n)
-        return false;
-
-    for (size_t i = 0; i < n; ++i)
-        if (toupper(static_cast<unsigned char>(s[i])) != toupper(static_cast<unsigned char>(word[i])))
-            return false;
-
-    return true;
+    return text.size() == word.size() &&
+           std::equal(text.begin(), text.end(), word.begin(), [](char a, char b) {
+               return std::toupper(static_cast<unsigned char>(a)) ==
+                      std::toupper(static_cast<unsigned char>(b));
+           });
 }
 
-bool IsNameChar (char c)
+bool IsNameChar(char c)
 {
-    return isalnum(static_cast<unsigned char>(c)) != 0
-        || c == '_' || c == '$' || c == '#'
-        || static_cast<unsigned char>(c) >= 0x80;
+    const auto byte = static_cast<unsigned char>(c);
+    return std::isalnum(byte) != 0 || c == '_' || c == '$' || c == '#' || byte >= 0x80;
+}
+
+bool IsSpace(char c)
+{
+    return std::isspace(static_cast<unsigned char>(c)) != 0;
 }
 
 // After the last unquoted dot, unquoted: S.T, "S"."T" and s.t all give T.
-std::string TrailingName (const std::string& s)
+std::string TrailingName(const std::string& s)
 {
-    size_t start = 0;
+    std::size_t start = 0;
     bool inQuotes = false;
 
-    for (size_t i = 0; i < s.size(); ++i)
-    {
-        if (s[i] == '"')
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (s[i] == '"') {
             inQuotes = !inQuotes;
-        else if (s[i] == '.' && !inQuotes)
+        } else if (s[i] == '.' && !inQuotes) {
             start = i + 1;
+        }
     }
 
     std::string name = s.substr(start);
-    if (name.size() >= 2 && name.front() == '"' && name.back() == '"')
+    if (name.size() >= 2 && name.front() == '"' && name.back() == '"') {
         name = name.substr(1, name.size() - 2);
+    }
 
     return name;
 }
 
-struct Token
-{
-    std::string text;   // verbatim, quotes included
-    bool quoted;        // a "..." identifier
-    bool literal;       // a '...' string
-    bool word;          // a bare identifier, keyword or number
-
-    Token () : quoted(false), literal(false), word(false) {}
+enum class TokenKind : std::uint8_t {
+    Symbol,     // one character that is neither a name nor a quote
+    Word,       // a bare identifier, keyword or number
+    QuotedName, // a "..." identifier
+    Literal,    // a '...' string
 };
 
-// False on anything unterminated, so a malformed query refuses rather than half-parses.
-bool Tokenize (const std::string& sql, std::vector<Token>& out)
-{
-    const size_t n = sql.size();
-    size_t i = 0;
+struct Token {
+    std::string text; // verbatim, quotes included
+    TokenKind kind = TokenKind::Symbol;
+};
 
-    while (i < n)
+// Splits a query into tokens, comments dropped.
+class SqlTokenizer {
+public:
+    explicit SqlTokenizer(std::string_view sql) : m_sql(sql) {}
+
+    // False on anything unterminated, so a malformed query refuses rather than half-parses.
+    bool Run(std::vector<Token>& out)
     {
-        const char c = sql[i];
-
-        if (isspace(static_cast<unsigned char>(c)))
-        {
-            ++i;
-            continue;
-        }
-
-        if (c == '-' && i + 1 < n && sql[i + 1] == '-')
-        {
-            while (i < n && sql[i] != '\n')
-                ++i;
-            continue;
-        }
-
-        if (c == '/' && i + 1 < n && sql[i + 1] == '*')
-        {
-            const size_t end = sql.find("*/", i + 2);
-            if (end == std::string::npos)
+        while (m_pos < m_sql.size()) {
+            if (!ReadNext(out)) {
                 return false;
-            i = end + 2;
-            continue;
+            }
         }
 
-        if (c == '\'' || c == '"')
-        {
-            Token t;
-            t.quoted = (c == '"');
-            t.literal = (c == '\'');
-            t.text = c;
+        return true;
+    }
 
-            size_t j = i + 1;
-            for (;;)
-            {
-                if (j >= n)
-                    return false;
+private:
+    [[nodiscard]] bool StartsWith(std::string_view prefix) const
+    {
+        return m_sql.substr(m_pos, prefix.size()) == prefix;
+    }
 
-                t.text += sql[j];
+    bool ReadNext(std::vector<Token>& out)
+    {
+        const char c = m_sql[m_pos];
 
-                if (sql[j] == c)
-                {
-                    if (j + 1 < n && sql[j + 1] == c)     // '' and "" are an escaped quote
-                    {
-                        t.text += c;
-                        j += 2;
-                        continue;
-                    }
-                    ++j;
-                    break;
-                }
+        if (IsSpace(c)) {
+            ++m_pos;
+            return true;
+        }
+        if (StartsWith("--")) {
+            SkipLineComment();
+            return true;
+        }
+        if (StartsWith("/*")) {
+            return SkipBlockComment();
+        }
+        if (c == '\'' || c == '"') {
+            return ReadQuoted(out);
+        }
+        if (IsNameChar(c)) {
+            ReadWord(out);
+            return true;
+        }
+
+        out.push_back(Token{std::string(1, c), TokenKind::Symbol});
+        ++m_pos;
+        return true;
+    }
+
+    void SkipLineComment()
+    {
+        const std::size_t end = m_sql.find('\n', m_pos);
+        m_pos = end == std::string_view::npos ? m_sql.size() : end;
+    }
+
+    bool SkipBlockComment()
+    {
+        const std::size_t end = m_sql.find("*/", m_pos + 2);
+        if (end == std::string_view::npos) {
+            return false;
+        }
+
+        m_pos = end + 2;
+        return true;
+    }
+
+    // A '...' string or a "..." identifier. False when the closing quote is missing.
+    bool ReadQuoted(std::vector<Token>& out)
+    {
+        const char quote = m_sql[m_pos];
+        std::string text(1, quote);
+        std::size_t j = m_pos + 1;
+
+        while (j < m_sql.size()) {
+            text += m_sql[j];
+
+            if (m_sql[j] != quote) {
                 ++j;
+                continue;
+            }
+            if (j + 1 < m_sql.size() && m_sql[j + 1] == quote) { // '' and "" are an escaped quote
+                text += quote;
+                j += 2;
+                continue;
             }
 
-            out.push_back(t);
-            i = j;
-            continue;
+            out.push_back(Token{std::move(text), quote == '"' ? TokenKind::QuotedName : TokenKind::Literal});
+            m_pos = j + 1;
+            return true;
         }
 
-        if (IsNameChar(c))
-        {
-            size_t j = i;
-            while (j < n && IsNameChar(sql[j]))
-                ++j;
+        return false;
+    }
 
-            Token t;
-            t.word = true;
-            t.text = sql.substr(i, j - i);
-            out.push_back(t);
-            i = j;
-            continue;
+    void ReadWord(std::vector<Token>& out)
+    {
+        std::size_t j = m_pos;
+        while (j < m_sql.size() && IsNameChar(m_sql[j])) {
+            ++j;
         }
 
-        Token t;
-        t.text = std::string(1, c);
-        out.push_back(t);
-        ++i;
+        out.push_back(Token{std::string(m_sql.substr(m_pos, j - m_pos)), TokenKind::Word});
+        m_pos = j;
+    }
+
+    std::string_view m_sql;
+    std::size_t m_pos = 0;
+};
+
+bool IsSymbol(const Token& t, std::string_view symbol)
+{
+    return t.kind == TokenKind::Symbol && t.text == symbol;
+}
+
+bool IsName(const Token& t)
+{
+    return t.kind == TokenKind::Word || t.kind == TokenKind::QuotedName;
+}
+
+bool IsKeyword(const Token& t, std::string_view word)
+{
+    return t.kind == TokenKind::Word && SameNoCase(t.text, word);
+}
+
+template <std::size_t N> bool IsAnyKeyword(const Token& t, const std::array<std::string_view, N>& words)
+{
+    return std::any_of(words.begin(), words.end(),
+                       [&t](std::string_view word) { return IsKeyword(t, word); });
+}
+
+// Where a FROM clause can legally stop. Deliberately not a comma and not a JOIN keyword: those are
+// answered by falling through to the refusal in ResolveSingleTable, not by being listed here.
+constexpr std::array<std::string_view, 14> ClauseEndKeywords{
+    "WHERE", "GROUP",  "ORDER", "HAVING", "CONNECT",   "START",  "FETCH",
+    "FOR",   "OFFSET", "MINUS", "UNION",  "INTERSECT", "SAMPLE", "PARTITION"};
+
+constexpr std::array<std::string_view, 3> SetOperators{"UNION", "MINUS", "INTERSECT"};
+
+bool IsClauseEnd(const Token& t)
+{
+    return IsAnyKeyword(t, ClauseEndKeywords) || IsSymbol(t, ")") || IsSymbol(t, ";");
+}
+
+int ParenthesisDepthChange(const Token& t)
+{
+    if (IsSymbol(t, "(")) {
+        return 1;
+    }
+
+    return IsSymbol(t, ")") ? -1 : 0;
+}
+
+// The index of the first FROM outside any parenthesis, or the token count when the rows cannot be
+// attributed to one table: unbalanced parentheses, no FROM, or a set operator - a UNION row could have
+// come from either side of it.
+std::size_t FindOuterFrom(const std::vector<Token>& tokens)
+{
+    const std::size_t none = tokens.size();
+    std::size_t from = none;
+    int depth = 0;
+
+    for (std::size_t i = 1; i < tokens.size(); ++i) {
+        depth += ParenthesisDepthChange(tokens[i]);
+
+        if (depth < 0 || (depth == 0 && IsAnyKeyword(tokens[i], SetOperators))) {
+            return none;
+        }
+        if (depth == 0 && from == none && IsKeyword(tokens[i], "FROM")) {
+            from = i;
+        }
+    }
+
+    return depth == 0 ? from : none;
+}
+
+// The table named at `next`, schema qualifiers included; empty when FROM reads something else, such as
+// a subquery. `next` is left on the first token after the name.
+std::string ReadTableName(const std::vector<Token>& tokens, std::size_t& next)
+{
+    std::string table;
+    if (next >= tokens.size() || !IsName(tokens[next])) {
+        return table;
+    }
+
+    table = tokens[next].text;
+    ++next;
+
+    while (next + 1 < tokens.size() && IsSymbol(tokens[next], ".") && IsName(tokens[next + 1])) {
+        table += '.';
+        table += tokens[next + 1].text;
+        next += 2;
+    }
+
+    return table;
+}
+
+// Moves `next` past the table alias, if there is one. False when AS is not followed by a name.
+bool SkipTableAlias(const std::vector<Token>& tokens, std::size_t& next)
+{
+    if (next >= tokens.size()) {
+        return true;
+    }
+
+    if (IsKeyword(tokens[next], "AS")) {
+        ++next;
+        if (next >= tokens.size() || !IsName(tokens[next])) {
+            return false;
+        }
+        ++next;
+        return true;
+    }
+
+    if (IsName(tokens[next]) && !IsClauseEnd(tokens[next])) {
+        ++next; // a bare alias
     }
 
     return true;
 }
 
-bool IsKeyword (const Token& t, const char* word)
+// A format model reaches the server as a string literal, so a quote inside it has to be doubled or it
+// would close the literal early and leave the rest of the picture as SQL for the server to parse.
+std::string QuoteLiteral(const std::string& text)
 {
-    return t.word && SameNoCase(t.text, word);
+    std::string out;
+    out.reserve(text.size() + 2);
+    out += '\'';
+
+    for (const char c : text) {
+        if (c == '\'') {
+            out += '\'';
+        }
+        out += c;
+    }
+
+    return out + '\'';
 }
 
-bool IsAnyKeyword (const Token& t, const char* const* words, size_t count)
+// The name a quoted header stands for; empty when the header is not one plain quoted name. A doubled
+// quote is Oracle's escape rather than a terminator, and is refused: a name that unusual is not worth
+// guessing.
+std::string QuotedHeaderName(const std::string& rawHeader)
 {
-    for (size_t i = 0; i < count; ++i)
-        if (IsKeyword(t, words[i]))
-            return true;
-    return false;
+    std::string name;
+    if (rawHeader.size() < 3 || rawHeader.back() != '"') {
+        return name;
+    }
+
+    name = rawHeader.substr(1, rawHeader.size() - 2);
+    if (name.find('"') != std::string::npos) {
+        name.clear();
+    }
+
+    return name;
 }
 
-// Where a FROM clause can legally stop. Deliberately not a comma and not a JOIN keyword: those are
-// answered by falling through to the refusal below, not by being listed here.
-const char* const g_clauseEnd[] =
+// Exactly one identifier. IsNameChar admits no dot, space, parenthesis or operator, which turns
+// `UPPER(x)`, `a b` and `t.COL` all into refusals.
+bool IsBareIdentifier(const std::string& rawHeader)
 {
-    "WHERE", "GROUP", "ORDER", "HAVING", "CONNECT", "START", "FETCH", "FOR", "OFFSET",
-    "MINUS", "UNION", "INTERSECT", "SAMPLE", "PARTITION"
-};
-
-bool IsClauseEnd (const Token& t)
-{
-    if (IsAnyKeyword(t, g_clauseEnd, sizeof(g_clauseEnd) / sizeof(g_clauseEnd[0])))
-        return true;
-
-    return (!t.word && !t.quoted && !t.literal) && (t.text == ")" || t.text == ";");
+    return std::isdigit(static_cast<unsigned char>(rawHeader.front())) == 0 &&
+           std::all_of(rawHeader.begin(), rawHeader.end(), IsNameChar);
 }
 
-const char* const g_setOp[] = { "UNION", "MINUS", "INTERSECT" };
+} // namespace
 
-}
-
-int DetectRowIdColumn (const std::vector<std::string>& rawHeaders)
+int DetectRowIdColumn(const std::vector<std::string>& rawHeaders)
 {
     int found = ercNone;
 
-    for (size_t i = 0; i < rawHeaders.size(); ++i)
-    {
-        if (!SameNoCase(TrailingName(rawHeaders[i]), "ROWID"))
+    for (std::size_t i = 0; i < rawHeaders.size(); ++i) {
+        if (!SameNoCase(TrailingName(rawHeaders[i]), "ROWID")) {
             continue;
-
-        if (found != ercNone)
+        }
+        if (found != ercNone) {
             return ercAmbiguous;
+        }
 
         found = static_cast<int>(i);
     }
@@ -220,172 +372,109 @@ int DetectRowIdColumn (const std::vector<std::string>& rawHeaders)
     return found;
 }
 
-std::string ResolveSingleTable (const std::string& sql)
+std::string ResolveSingleTable(const std::string& sql)
 {
-    std::vector<Token> tok;
-    if (!Tokenize(sql, tok) || tok.empty())
-        return std::string();
-
-    if (!IsKeyword(tok[0], "SELECT"))
-        return std::string();
-
-    // One pass for the three things that decide it: the first FROM outside any parenthesis, balanced
-    // parentheses, and no set operator - a UNION row could have come from either side of it.
-    size_t from = tok.size();
-    int depth = 0;
-    bool balanced = true;
-
-    for (size_t i = 1; i < tok.size(); ++i)
-    {
-        const Token& t = tok[i];
-
-        if (!t.word && !t.quoted && !t.literal)
-        {
-            if (t.text == "(") { ++depth; continue; }
-            if (t.text == ")") { if (--depth < 0) balanced = false; continue; }
-        }
-
-        if (depth != 0)
-            continue;
-
-        if (IsAnyKeyword(t, g_setOp, sizeof(g_setOp) / sizeof(g_setOp[0])))
-            return std::string();
-
-        if (from == tok.size() && IsKeyword(t, "FROM"))
-            from = i;
+    std::string table;
+    std::vector<Token> tokens;
+    if (!SqlTokenizer(sql).Run(tokens) || tokens.empty() || !IsKeyword(tokens.front(), "SELECT")) {
+        return table;
     }
 
-    if (!balanced || depth != 0 || from == tok.size())
-        return std::string();
-
-    size_t i = from + 1;
-    if (i >= tok.size() || (!tok[i].word && !tok[i].quoted))
-        return std::string();
-
-    std::string table = tok[i].text;
-    ++i;
-
-    while (i + 1 < tok.size() && !tok[i].word && !tok[i].quoted && !tok[i].literal && tok[i].text == "."
-        && (tok[i + 1].word || tok[i + 1].quoted))
-    {
-        table += ".";
-        table += tok[i + 1].text;
-        i += 2;
+    const std::size_t from = FindOuterFrom(tokens);
+    if (from == tokens.size()) {
+        return table;
     }
 
-    if (i < tok.size() && IsKeyword(tok[i], "AS"))
-    {
-        ++i;
-        if (i >= tok.size() || (!tok[i].word && !tok[i].quoted))
-            return std::string();
-        ++i;
-    }
-    else if (i < tok.size() && (tok[i].word || tok[i].quoted) && !IsClauseEnd(tok[i]))
-    {
-        ++i;        // a bare alias
-    }
+    std::size_t next = from + 1;
+    table = ReadTableName(tokens, next);
 
     // Past the alias only a clause end or the end of the query is acceptable, so a comma and a JOIN
     // both land here and are refused - which is what stops a two-table query writing to the first one.
-    if (i < tok.size() && !IsClauseEnd(tok[i]))
-        return std::string();
+    const bool readsOneTable = !table.empty() && SkipTableAlias(tokens, next) &&
+                               (next >= tokens.size() || IsClauseEnd(tokens[next]));
+    if (!readsOneTable) {
+        table.clear();
+    }
 
     return table;
 }
 
-namespace {
-
-// A format model reaches the server as a string literal, so a quote inside it has to be doubled or it
-// would close the literal early and leave the rest of the picture as SQL for the server to parse.
-std::string QuoteLiteral (const std::string& text)
-{
-    std::string out;
-    out.reserve(text.size() + 2);
-    out += '\'';
-
-    for (size_t i = 0; i < text.size(); ++i)
-    {
-        if ('\'' == text[i])
-            out += '\'';
-        out += text[i];
-    }
-
-    return out + '\'';
-}
-
-}
-
-std::string BuildValueExpr (const std::string& bind, const std::string& func,
-                            const std::string& picture, const std::string& nlsParam)
+std::string BuildValueExpr(const std::string& bind, const std::string& func, const std::string& picture,
+                           const std::string& nlsParam)
 {
     // No function named means no conversion wanted, and an empty bind has nothing to wrap. Either way
     // the caller gets the bind back exactly as it stands.
-    if (bind.empty() || func.empty())
+    if (bind.empty() || func.empty()) {
         return bind;
+    }
 
     // An empty picture still wraps: besides naming the format model, the wrapper gives the SQLT_LVC bind
     // a character argument position, Oracle not coercing one into NUMBER/DATE/INTERVAL on its own.
-    if (picture.empty())
+    if (picture.empty()) {
         return func + "(" + bind + ")";
+    }
 
     std::string expr = func + "(" + bind + ", " + QuoteLiteral(picture);
 
-    if (!nlsParam.empty())
+    if (!nlsParam.empty()) {
         expr += ", " + QuoteLiteral(nlsParam);
+    }
 
     return expr + ")";
 }
 
-std::string BuildUpdateSql (const std::string& table, const std::string& column, bool returningRowId,
-                            const std::string& valueExpr)
+std::string BuildUpdateSql(const std::string& table, const std::string& column, bool returningRowId,
+                           const std::string& valueExpr)
 {
-    if (table.empty() || column.empty())
-        return std::string();
+    std::string sql;
+    if (table.empty() || column.empty()) {
+        return sql;
+    }
 
-    std::string sql = "UPDATE " + table + " SET " + column + " = "
-                    + (valueExpr.empty() ? std::string(":newval") : valueExpr)
-                    + " WHERE ROWID = CHARTOROWID(:rid)";
+    sql = "UPDATE " + table + " SET " + column + " = " +
+          (valueExpr.empty() ? std::string(":newval") : valueExpr) + " WHERE ROWID = CHARTOROWID(:rid)";
 
-    if (returningRowId)
+    if (returningRowId) {
         sql += " RETURNING ROWIDTOCHAR(ROWID) INTO :newrid";
+    }
 
     return sql;
 }
 
-std::string BuildDeleteSql (const std::string& table)
+std::string BuildDeleteSql(const std::string& table)
 {
-    if (table.empty())
-        return std::string();
+    if (table.empty()) {
+        return {};
+    }
 
     return "DELETE FROM " + table + " WHERE ROWID = CHARTOROWID(:rid)";
 }
 
-std::string BuildLockSql (const std::string& table)
+std::string BuildLockSql(const std::string& table)
 {
-    if (table.empty())
-        return std::string();
+    if (table.empty()) {
+        return {};
+    }
 
     // Addressed by CHARTOROWID(:rid) for the same reason the writes are: the grid holds the ROWID as
     // display text. NOWAIT keeps a locked row an instant answer, not a wait on the shared connection.
     return "SELECT ROWID FROM " + table + " WHERE ROWID = CHARTOROWID(:rid) FOR UPDATE NOWAIT";
 }
 
-std::string BuildInsertSql (const std::string& table, const std::vector<std::string>& columns,
-                            const std::vector<std::string>& valueExprs)
+std::string BuildInsertSql(const std::string& table, const std::vector<std::string>& columns,
+                           const std::vector<std::string>& valueExprs)
 {
-    if (table.empty() || columns.empty())
-        return std::string();
+    const bool anyUnnamedColumn =
+        std::any_of(columns.begin(), columns.end(), [](const std::string& column) { return column.empty(); });
+    if (table.empty() || columns.empty() || anyUnnamedColumn) {
+        return {};
+    }
 
     std::string names;
     std::string values;
 
-    for (size_t i = 0; i < columns.size(); ++i)
-    {
-        if (columns[i].empty())
-            return std::string();
-
-        if (i)
-        {
+    for (std::size_t i = 0; i < columns.size(); ++i) {
+        if (i != 0) {
             names += ", ";
             values += ", ";
         }
@@ -394,77 +483,49 @@ std::string BuildInsertSql (const std::string& table, const std::vector<std::str
 
         // The bind name stays the same either way, which is what lets the caller bind by name without
         // knowing whether a conversion ended up wrapped around it.
-        values += (i < valueExprs.size() && !valueExprs[i].empty())
-                ? valueExprs[i]
-                : ":v" + std::to_string(i + 1);
+        const bool hasValueExpr = i < valueExprs.size() && !valueExprs[i].empty();
+        values += hasValueExpr ? valueExprs[i] : ":v" + std::to_string(i + 1);
     }
 
-    return "INSERT INTO " + table + " (" + names + ") VALUES (" + values
-        + ") RETURNING ROWIDTOCHAR(ROWID) INTO :newrid";
+    return "INSERT INTO " + table + " (" + names + ") VALUES (" + values +
+           ") RETURNING ROWIDTOCHAR(ROWID) INTO :newrid";
 }
 
-std::vector<int> SelectInsertColumns (const std::vector<std::string>& rawHeaders,
-                                      int rowIdColumn,
-                                      const std::vector<std::string>& staged)
+std::vector<int> SelectInsertColumns(const std::vector<std::string>& rawHeaders, int rowIdColumn,
+                                     const std::vector<std::string>& staged)
 {
     std::vector<int> cols;
 
     // Indexed by table column, and `staged` may be shorter than the header list - a row staged
     // before every column was known - so the walk stops at whichever ran out first.
-    const size_t n = std::min(rawHeaders.size(), staged.size());
+    const std::size_t n = std::min(rawHeaders.size(), staged.size());
 
-    for (size_t c = 0; c < n; ++c)
-    {
+    for (std::size_t c = 0; c < n; ++c) {
         // Blank is "the user never filled this in", which is left out rather than bound as NULL so
         // the column's own DEFAULT still applies. Writing NULL here would silently override it.
-        if (staged[c].empty())
-            continue;
-
         // The address comes from the server, so it is never a column an INSERT may name.
-        if (static_cast<int>(c) == rowIdColumn)
-            continue;
-
         // The same test SET applies: an unaliased expression, a qualified name or ROWID has no place here.
-        if (!IsUpdatableColumnName(rawHeaders[c]))
-            continue;
-
-        cols.push_back(static_cast<int>(c));
+        const bool insertable =
+            !staged[c].empty() && static_cast<int>(c) != rowIdColumn && IsUpdatableColumnName(rawHeaders[c]);
+        if (insertable) {
+            cols.push_back(static_cast<int>(c));
+        }
     }
 
     return cols;
 }
 
-bool IsUpdatableColumnName (const std::string& rawHeader)
+bool IsUpdatableColumnName(const std::string& rawHeader)
 {
-    if (rawHeader.empty())
+    if (rawHeader.empty()) {
         return false;
-
-    std::string name;
-
-    if ('"' == rawHeader.front())
-    {
-        // Quoted, so the bytes between the quotes are the whole name. A doubled quote is Oracle's
-        // escape rather than a terminator, and is refused: a name that unusual is not worth guessing.
-        if (rawHeader.size() < 3 || '"' != rawHeader.back())
-            return false;
-
-        name = rawHeader.substr(1, rawHeader.size() - 2);
-
-        if (name.empty() || std::string::npos != name.find('"'))
-            return false;
     }
-    else
-    {
-        // Bare, so it must be exactly one identifier. IsNameChar admits no dot, space, parenthesis
-        // or operator, which turns `UPPER(x)`, `a b` and `t.COL` all into refusals.
-        if (isdigit(static_cast<unsigned char>(rawHeader.front())))
-            return false;
 
-        for (size_t i = 0; i < rawHeader.size(); ++i)
-            if (!IsNameChar(rawHeader[i]))
-                return false;
-
-        name = rawHeader;
+    // Quoted, the bytes between the quotes are the whole name; bare, it must be exactly one identifier.
+    const bool quoted = rawHeader.front() == '"';
+    const std::string name = quoted ? QuotedHeaderName(rawHeader) : rawHeader;
+    if (name.empty() || (!quoted && !IsBareIdentifier(rawHeader))) {
+        return false;
     }
 
     // ROWID is the address this module updates by, so it is never a column SET may target - and the
@@ -472,5 +533,4 @@ bool IsUpdatableColumnName (const std::string& rawHeader)
     return !SameNoCase(name, "ROWID");
 }
 
-}
-
+} // namespace OG2

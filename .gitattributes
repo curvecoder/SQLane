@@ -1,0 +1,14 @@
+# No "* text=auto" here: the sources were imported byte for byte, and a global rule would mark the
+# whole legacy tree as needing line-ending normalization. Only the files the harness adds are declared.
+*.sh text eol=lf
+*.yml text eol=lf
+*.ps1 text eol=crlf
+/CMakeLists.txt text eol=crlf
+/CMakePresets.json text eol=crlf
+/tests/** text eol=crlf
+/quality/** text eol=crlf
+*.png binary
+*.ico binary
+*.bmp binary
+*.cur binary
+*.chm binary

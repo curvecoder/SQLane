@@ -18,8 +18,6 @@
  */
 
 #pragma once
-#ifndef __GridRowIdEdit_h__
-#define __GridRowIdEdit_h__
 
 #include <string>
 #include <vector>
@@ -30,23 +28,22 @@ namespace OG2 /* OG = OpenGrid */
 // The ROWID write-back path. No MFC and no oci.h, so every rule can be exercised offline - which
 // matters because these are the rules that fail silently.
 
-enum ERowIdColumn
-{
-    ercNone      = -1,
-    ercAmbiguous = -2,
-};
+// What DetectRowIdColumn answers in place of a column index. Plain int constants, the function
+// returning an index or one of these in the same int.
+inline constexpr int ercNone = -1;
+inline constexpr int ercAmbiguous = -2;
 
 // Over the raw names the cursor reported, before GetSafeDatabaseObjectName rewrites them. Answers with
-// the column index, or an ERowIdColumn negative when there is none or more than one.
-int DetectRowIdColumn (const std::vector<std::string>& rawHeaders);
+// the column index, or ercNone or ercAmbiguous when there is none or more than one.
+int DetectRowIdColumn(const std::vector<std::string>& rawHeaders);
 
 // The one table a query reads, kept verbatim; empty is the refusal and there is no partial answer.
 // Accepts a single-table SELECT only - a join, a comma list or an inline view leaves the grid read-only.
-std::string ResolveSingleTable (const std::string& sql);
+std::string ResolveSingleTable(const std::string& sql);
 
 // Whether a raw column header can appear in `SET <column> = :newval`. Refuses anything that is not one
 // bare identifier (`UPPER(x)`, `t.COL`) plus ROWID; a named alias passes and the server must rule on it.
-bool IsUpdatableColumnName (const std::string& rawHeader);
+bool IsUpdatableColumnName(const std::string& rawHeader);
 
 // The value expression a write-back binds. Two faults, one cure. The editor holds what SqlFormat
 // rendered under the grid's own NLS pictures, so a bare bind lets the server parse that text with the
@@ -58,33 +55,30 @@ bool IsUpdatableColumnName (const std::string& rawHeader);
 // `func` names the conversion, `picture` its format model, `nlsParam` the third argument TO_NUMBER
 // needs for the decimal and group characters. An empty `func` leaves the bind bare, which is right for
 // a character column and for nothing else; an empty `picture` still wraps, emitting `func(bind)`.
-std::string BuildValueExpr (const std::string& bind, const std::string& func,
-                            const std::string& picture, const std::string& nlsParam = std::string());
+std::string BuildValueExpr(const std::string& bind, const std::string& func, const std::string& picture,
+                           const std::string& nlsParam = std::string());
 
 // Addressed by CHARTOROWID(:rid) because the grid holds the ROWID as display text. `returningRowId`
 // appends the ROWIDTOCHAR clause, which the live probe confirms binds and reads back as 18 characters.
 // An empty `valueExpr` binds `:newval` bare, as it always has.
-std::string BuildUpdateSql (const std::string& table, const std::string& column, bool returningRowId,
-                            const std::string& valueExpr = std::string());
+std::string BuildUpdateSql(const std::string& table, const std::string& column, bool returningRowId,
+                           const std::string& valueExpr = std::string());
 
-std::string BuildDeleteSql (const std::string& table);
+std::string BuildDeleteSql(const std::string& table);
 
 // Locks the row a write is about to address, so one another session holds answers ORA-00054 at once
 // instead of blocking the shared background connection. NOWAIT: WAIT n needs 9i, 7.x is still opened.
-std::string BuildLockSql (const std::string& table);
+std::string BuildLockSql(const std::string& table);
 
 // Empty `columns` returns empty rather than emitting `INSERT INTO t () VALUES ()`. Values bind as
 // `:v1..:vN`; the clause returns the new ROWID, so an inserted row need not be refetched. `valueExprs`
 // runs parallel to `columns`, so a shorter vector leaves the columns it does not reach binding bare.
-std::string BuildInsertSql (const std::string& table, const std::vector<std::string>& columns,
-                            const std::vector<std::string>& valueExprs = std::vector<std::string>());
+std::string BuildInsertSql(const std::string& table, const std::vector<std::string>& columns,
+                           const std::vector<std::string>& valueExprs = std::vector<std::string>());
 
 // Columns that INSERT names, as indices into `rawHeaders` so the caller can zip them with `staged`.
 // A blank staged cell is skipped, not bound NULL, so the column's own DEFAULT answers. Empty = none.
-std::vector<int> SelectInsertColumns (const std::vector<std::string>& rawHeaders,
-                                      int rowIdColumn,
-                                      const std::vector<std::string>& staged);
+std::vector<int> SelectInsertColumns(const std::vector<std::string>& rawHeaders, int rowIdColumn,
+                                     const std::vector<std::string>& staged);
 
-}
-
-#endif // __GridRowIdEdit_h__
+} // namespace OG2
