@@ -23,6 +23,7 @@
 #include "COMMON/GUICommandDictionary.h"
 #include "App/SQLTools.h"
 #include "App/MainFrm.h"
+#include "App/FlatVisualStyle.h"
 #include "Utilities/Grep/GrepDlg.h"
 #include "App/ConnectionTasks.h"
 #include "OpenEditor/RecentFileList.h"
@@ -204,7 +205,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         return -1;
 
     // FRM
-    CMFCVisualManager::SetDefaultManager(RUNTIME_CLASS(CMFCVisualManagerWindows7));
+    CMFCVisualManager::SetDefaultManager(RUNTIME_CLASS(FlatVisualStyle));
     CDockingManager::SetDockingMode(DT_SMART);
     EnableAutoHidePanes(CBRS_ALIGN_ANY);
 

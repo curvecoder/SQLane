@@ -22,6 +22,14 @@
     <supportedOS Id="{e2011457-1546-43c5-a5fe-008deee3d3f0}"/>
   </application>
 </compatibility>
+<!-- The application is not DPI aware: above 100 % Windows scales its window as a bitmap. GDI scaling
+     makes Windows draw its GDI text and lines at the monitor's resolution instead, so they stay sharp;
+     only the bitmaps (toolbar images) are still stretched. -->
+<application xmlns="urn:schemas-microsoft-com:asm.v3">
+  <windowsSettings>
+    <gdiScaling xmlns="http://schemas.microsoft.com/SMI/2017/WindowsSettings">true</gdiScaling>
+  </windowsSettings>
+</application>
 <dependency>
   <dependentAssembly>
     <assemblyIdentity
