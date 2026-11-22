@@ -21,6 +21,7 @@
 #include "App/SQLTools.h"
 #include "App/ConnectionBar.h"
 #include "App/ConnectionButton.h"
+#include "App/ToolbarImageList.h"
 
 // ConnectionBar
 /*
@@ -36,13 +37,10 @@ ConnectionBar::~ConnectionBar()
 
 BOOL ConnectionBar::Create (CWnd* pParent, UINT id)
 {
-    CMFCToolBarInfo images;
-    images.m_uiLargeHotResID = IDT_CONNECT_LARGE;
-
 	if (!CreateEx(pParent, TBSTYLE_FLAT, 
         WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC, 
         CRect(4, 2, 4, 2), id)
-    || !LoadToolBarEx(IDT_CONNECT, images)
+    || !LoadScaledToolBar(*this, IDT_CONNECT, IDT_CONNECT_LARGE)
     )
 	{
         TRACE0("ConnectionBar::Create: CreateEx failed\n");

@@ -24,6 +24,7 @@
 #include "App/SQLTools.h"
 #include "App/MainFrm.h"
 #include "App/FlatVisualStyle.h"
+#include "App/ToolbarImageList.h"
 #include "Utilities/Grep/GrepDlg.h"
 #include "App/ConnectionTasks.h"
 #include "OpenEditor/RecentFileList.h"
@@ -210,19 +211,19 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     CMFCVisualManager::SetDefaultManager(RUNTIME_CLASS(FlatVisualStyle));
     // The large toolbar images are drawn at 24 px for the 16 px ones, not at MFC's default double size.
     CMFCToolBar::m_dblLargeImageRatio = 1.5;
+    // From 150 % the toolbars load their 24 px images, which MFC would otherwise enlarge by the
+    // screen's scale as well (menu icons included).
+    CMFCToolBar::m_bDontScaleImages = UsesLargeToolbarImages();
     CDockingManager::SetDockingMode(DT_SMART);
     EnableAutoHidePanes(CBRS_ALIGN_ANY);
 
     SetupMDITabbedGroups();
 
-    CMFCToolBarInfo fileImages;
-    fileImages.m_uiLargeHotResID = IDT_FILE_LARGE;
-
     if (!m_wndToolBar.CreateEx(
            this, TBSTYLE_FLAT,
             WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC, 
             CRect(4, 2, 4, 2), AFX_IDW_CONTROLBAR_FIRST - 1)
-    || !m_wndToolBar.LoadToolBarEx(IDT_FILE, fileImages))
+    || !LoadScaledToolBar(m_wndToolBar, IDT_FILE, IDT_FILE_LARGE))
     {
         TRACE0("Failed to create tool bar\n");
         return -1;
@@ -252,14 +253,11 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
             CMFCToolBarMenuButton(ID_WORKSPACE_OPEN_AUTOSAVED, menu.GetSafeHmenu(), 6, nullptr, FALSE));
     }
 
-    CMFCToolBarInfo sqlImages;
-    sqlImages.m_uiLargeHotResID = IDT_SQL_LARGE;
-
     if (!m_wndSqlToolBar.CreateEx(
            this, TBSTYLE_FLAT,
             WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC, 
             CRect(4, 2, 4, 2), AFX_IDW_CONTROLBAR_FIRST - 2)
-    || !m_wndSqlToolBar.LoadToolBarEx(IDT_SQL, sqlImages))
+    || !LoadScaledToolBar(m_wndSqlToolBar, IDT_SQL, IDT_SQL_LARGE))
     {
         TRACE0("Failed to create tool bar\n");
         return -1;

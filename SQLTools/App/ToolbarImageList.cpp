@@ -20,18 +20,48 @@
 #include "stdafx.h"
 #include "App/ToolbarImageList.h"
 
-bool LoadToolbarImages(CImageList& images, UINT bitmapId, int imageSize)
+namespace
 {
-    const HINSTANCE module = AfxFindResourceHandle(MAKEINTRESOURCE(bitmapId), RT_BITMAP);
+    constexpr int kSmallImageSize = 16;
+    constexpr int kLargeImageSize = 24;
+    // The scale at which the 24 px images are drawn at their nominal size.
+    constexpr double kLargeImageScale = 1.5;
+}
+
+bool UsesLargeToolbarImages()
+{
+    // MFC's own measure of the screen's scale (LOGPIXELSX / 96), the factor CMFCToolBar enlarges its images by.
+    return GetGlobalData()->GetRibbonImageScale() >= kLargeImageScale;
+}
+
+ToolbarImageSet SelectToolbarImageSet(UINT smallBitmapId, UINT largeBitmapId)
+{
+    if (UsesLargeToolbarImages())
+        return { largeBitmapId, kLargeImageSize };
+    return { smallBitmapId, kSmallImageSize };
+}
+
+bool LoadScaledToolBar(CMFCToolBar& toolbar, UINT smallToolbarId, UINT largeToolbarId)
+{
+    const ToolbarImageSet set = SelectToolbarImageSet(smallToolbarId, largeToolbarId);
+    CMFCToolBarInfo images;
+    if (set.bitmapId == smallToolbarId)
+        images.m_uiLargeHotResID = largeToolbarId;
+    return toolbar.LoadToolBarEx(set.bitmapId, images) != FALSE;
+}
+
+bool LoadToolbarImages(CImageList& images, const ToolbarImageSet& set)
+{
+    const HINSTANCE module = AfxFindResourceHandle(MAKEINTRESOURCE(set.bitmapId), RT_BITMAP);
     // A DIB section keeps the bitmap's own pixels: a device-dependent bitmap would lose the alpha channel.
-    const auto bitmap = static_cast<HBITMAP>(::LoadImage(module, MAKEINTRESOURCE(bitmapId), IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION));
+    const auto bitmap = static_cast<HBITMAP>(::LoadImage(module, MAKEINTRESOURCE(set.bitmapId), IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION));
     if (bitmap == nullptr)
         return false;
 
     CBitmap strip;
     strip.Attach(bitmap);
 
-    if (!images.Create(imageSize, imageSize, ILC_COLOR32, 0, 4))
+    if (!images.Create(set.imageSize, set.imageSize, ILC_COLOR32, 0, 4))
         return false;
 
     return images.Add(&strip, static_cast<CBitmap*>(nullptr)) != -1;

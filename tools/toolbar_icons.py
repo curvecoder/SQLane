@@ -127,13 +127,14 @@ GRID_POPUP_TOOLBAR = [
     Icon("ID_GRIDPOPUP_WORDWRAP", "text_wrap"),
 ]
 
-# The strips loaded by CMFCToolBar also get a 24 px set, shown with the large icons option.
+# Every strip gets a 24 px set: the toolbars load it from 150 % (CMFCToolBar also shows it with
+# the large icons option below 150 %).
 STRIPS = [
     ("FileToolbar", FILE_TOOLBAR, (16, 24)),
     ("SqlToolbar", SQL_TOOLBAR, (16, 24)),
     ("ConnectToolbar", CONNECT_TOOLBAR, (16, 24)),
-    ("BookletToolbar", BOOKLET_TOOLBAR, (16,)),
-    ("GridPopupToolbar", GRID_POPUP_TOOLBAR, (16,)),
+    ("BookletToolbar", BOOKLET_TOOLBAR, (16, 24)),
+    ("GridPopupToolbar", GRID_POPUP_TOOLBAR, (16, 24)),
 ]
 
 # A badge covers the lower right part of the glyph, drawn from the design size just below it.

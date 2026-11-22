@@ -529,18 +529,22 @@ int PopupFrameWnd::OnCreate (LPCREATESTRUCT lpCreateStruct)
 {
 	int retval = CFrameWnd::OnCreate(lpCreateStruct);
 
+    const ToolbarImageSet images = SelectToolbarImageSet(IDT_GRIDPOPUP, IDT_GRIDPOPUP_LARGE);
+
     if (!m_toolbar.CreateEx(this, 0,
                                   WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_TOOLTIPS | CBRS_SIZE_DYNAMIC | CBRS_FLYBY,
                                   CRect(1, 1, 1, 1),
                                   AFX_IDW_CONTROLBAR_FIRST - 1)
-    || !LoadToolbarImages(m_toolbarImages, IDT_GRIDPOPUP, 16)
+    || !LoadToolbarImages(m_toolbarImages, images)
     || !m_toolbar.SetButtons(nullptr, _countof(g_buttons)))
     {
 		TRACE0("Failed to create tool bar\n");
         return -1;
     }
     m_toolbar.GetToolBarCtrl().SetImageList(&m_toolbarImages);
-    m_toolbar.SetSizes(CSize(23, 22), CSize(16, 16));
+    const CSize imageSize(images.imageSize, images.imageSize);
+    // The button keeps the 7 x 6 px margin it had around the 16 px images.
+    m_toolbar.SetSizes(imageSize + CSize(7, 6), imageSize);
     m_toolbar.GetToolBarCtrl().ModifyStyle(0, TBSTYLE_FLAT|TBSTYLE_LIST);
 
     for (int i = 0; i < sizeof(g_buttons)/sizeof(g_buttons[0]); i++)
@@ -562,7 +566,7 @@ int PopupFrameWnd::OnCreate (LPCREATESTRUCT lpCreateStruct)
 		sizeMax.cx = __max(rc.Size().cx, sizeMax.cx);
 		sizeMax.cy = __max(rc.Size().cy, sizeMax.cy);
 	}
-	m_toolbar.SetSizes(sizeMax, CSize(16,16));
+	m_toolbar.SetSizes(sizeMax, imageSize);
 
     EnableDocking(CBRS_ALIGN_TOP);
     m_toolbar.EnableDocking(CBRS_ALIGN_TOP);
