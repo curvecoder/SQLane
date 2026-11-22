@@ -320,19 +320,19 @@ TEST_CASE("Render_WhenNumberPictureHasFractionDigits_RoundsHalfUp")
     CHECK(NumberAs("9999D99", value) == "1234.57");
     CHECK(NumberAs("99 99.9", value) == "1234.6");
     CHECK(NumberAs("9999", value) == "1235");
-    CHECK(NumberAs("9999.", value) == "1235");
+    CHECK(NumberAs("9999.", value) == "1235.");
 }
 
-TEST_CASE("Render_WhenRoundingCarriesIntoANewDigit_WidensTheIntegerPart")
+TEST_CASE("Render_WhenRoundingCarriesPastTheIntegerDigits_WritesHashesAsWideAsTheModel")
 {
-    CHECK(NumberAs("999.9", NineHundredNinetyNinePointNineSix()) == "1000.0");
+    CHECK(NumberAs("999.9", NineHundredNinetyNinePointNineSix()) == "######");
 }
 
 TEST_CASE("Render_WhenNumberHasFewerDigitsThanThePicture_PadsTheFractionWithZeros")
 {
     CHECK(NumberAs("9999.99", OneThousandTwoHundredThirtyFour()) == "1234.00");
     CHECK(NumberAs("0.99", FiveHundredths()) == "0.05");
-    CHECK(NumberAs("9.99", Zero()) == "0.00");
+    CHECK(NumberAs("9.99", Zero()) == ".00");
 }
 
 TEST_CASE("Render_WhenNumberPictureGroupsDigits_InsertsTheGroupCharEveryThreeDigits")
@@ -362,48 +362,62 @@ TEST_CASE("Render_WhenNumberPictureHasACurrency_WritesADollarFirst")
 {
     CHECK(NumberAs("$9,999.99", OneThousandTwoHundredThirtyFourPointFiveSixSevenEight()) == "$1,234.57");
     CHECK(NumberAs("L9999", OneThousandTwoHundredThirtyFourPointFiveSixSevenEight()) == "$1235");
-    CHECK(NumberAs("$S9999", MinusOneThousandTwoHundredThirtyFourPointFive()) == "$-1235");
+    // Oracle refuses $S (ORA-01481); the grid writes the sign before the currency, as without S.
+    CHECK(NumberAs("$S9999", MinusOneThousandTwoHundredThirtyFourPointFive()) == "-$1235");
 }
 
 TEST_CASE("Render_WhenNumberPictureHasV_ShiftsTheFractionIntoTheIntegerField")
 {
     CHECK(NumberAs("9999V99", OneThousandTwoHundredThirtyFourPointFiveSixSevenEight()) == "123457");
-    CHECK(NumberAs("9999.V99", OneThousandTwoHundredThirtyFourPointFiveSixSevenEight()) == "123457");
-    CHECK(NumberAs("99V.99", OneThousandTwoHundredThirtyFourPointFiveSixSevenEight()) == "1234.57");
 }
 
-TEST_CASE("Render_WhenNumberPictureIsScientific_WritesOneIntegerDigitAndAThreeDigitExponent")
+// Oracle refuses both models (ORA-01481). The grid writes the point, and the digits after V or the point
+// are fraction digits.
+TEST_CASE("Render_WhenNumberPictureHasVAndAPoint_WritesThePointAndCountsTheDigitsAfterEitherAsFraction")
+{
+    CHECK(NumberAs("9999.V99", OneThousandTwoHundredThirtyFourPointFiveSixSevenEight()) == "1234.57");
+    CHECK(NumberAs("99V.99", OneThousandTwoHundredThirtyFourPointFiveSixSevenEight()) == "######");
+}
+
+TEST_CASE("Render_WhenNumberPictureIsScientific_WritesOneIntegerDigitAndATwoDigitExponent")
 {
     const Bytes value = OneThousandTwoHundredThirtyFourPointFiveSixSevenEight();
 
-    CHECK(NumberAs("9.99EEEE", value) == "1.23E+003");
-    CHECK(NumberAs("9.99eeee", value) == "1.23E+003");
-    CHECK(NumberAs("9EEEE", value) == "1E+003");
-    CHECK(NumberAs("9.9EEEE", MinusOneThousandTwoHundredThirtyFourPointFive()) == "-1.2E+003");
-    CHECK(NumberAs("9.9EEEE", OneThousandTwoHundredThirtyFour()) == "1.2E+003");
+    CHECK(NumberAs("9.99EEEE", value) == "1.23E+03");
+    CHECK(NumberAs("9.99eeee", value) == "1.23E+03");
+    CHECK(NumberAs("9EEEE", value) == "1E+03");
+    CHECK(NumberAs("9.9EEEE", MinusOneThousandTwoHundredThirtyFourPointFive()) == "-1.2E+03");
+    CHECK(NumberAs("9.9EEEE", OneThousandTwoHundredThirtyFour()) == "1.2E+03");
+}
 
+TEST_CASE("Render_WhenScientificPictureHasDOrAPoint_WritesTheDecimalCharOnlyForD")
+{
+    const Bytes value = OneThousandTwoHundredThirtyFourPointFiveSixSevenEight();
     Common::SqlFormat format;
-    format.SetNumberFormat("9.99EEEE");
     format.SetDecimalChar(',');
-    CHECK(RenderedNumber(format, value) == "1,23E+003");
+
+    format.SetNumberFormat("9D99EEEE");
+    CHECK(RenderedNumber(format, value) == "1,23E+03");
+    format.SetNumberFormat("9.99EEEE");
+    CHECK(RenderedNumber(format, value) == "1.23E+03");
 }
 
 TEST_CASE("Render_WhenScientificRoundingCarries_RaisesTheExponent")
 {
-    CHECK(NumberAs("9.99EEEE", NinePointNineNineSix()) == "1.00E+001");
+    CHECK(NumberAs("9.99EEEE", NinePointNineNineSix()) == "1.00E+01");
 }
 
 TEST_CASE("Render_WhenScientificValueIsBelowOne_WritesTheNegativePowerOfItsFirstDigit")
 {
-    CHECK(NumberAs("9.9EEEE", OneHalf()) == "5.0E-001");
-    CHECK(NumberAs("9.9EEEE", MinusOneHalf()) == "-5.0E-001");
-    CHECK(NumberAs("9.9EEEE", FiveHundredths()) == "5.0E-002");
-    CHECK(NumberAs("9.99EEEE", OneHundredTwentyThreeTenThousandths()) == "1.23E-002");
+    CHECK(NumberAs("9.9EEEE", OneHalf()) == "5.0E-01");
+    CHECK(NumberAs("9.9EEEE", MinusOneHalf()) == "-5.0E-01");
+    CHECK(NumberAs("9.9EEEE", FiveHundredths()) == "5.0E-02");
+    CHECK(NumberAs("9.99EEEE", OneHundredTwentyThreeTenThousandths()) == "1.23E-02");
 }
 
-TEST_CASE("Render_WhenScientificValueIsZero_WritesAZeroExponent")
+TEST_CASE("Render_WhenScientificValueIsZero_WritesAZeroExponentAndNoIntegerDigit")
 {
-    CHECK(NumberAs("9.9EEEE", Zero()) == "0.0E+000");
+    CHECK(NumberAs("9.9EEEE", Zero()) == ".0E+00");
 }
 
 TEST_CASE("Render_WhenValueIsBinaryFloatOrDouble_WritesItsShortestRoundTripDigits")

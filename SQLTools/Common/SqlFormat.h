@@ -27,7 +27,7 @@
 
 namespace Common {
 
-// Oracle format-model subset plus the grid's display state, the piece Stage 5 (plan $4.3) adds.
+// Oracle format models plus the grid's display state, the piece Stage 5 (plan $4.3) adds.
 // Renders a typed SqlValue to UTF-8 the way the grid draws it: the six GridNls*Format strings
 // (Number, Date, Timestamp, TimestampTz, IntervalYm, IntervalDs), the null marker GridNullRepresentation,
 // the BLOB hex row limit GridBlobHexRowLength, and the two NLS numeric characters.
@@ -38,11 +38,17 @@ namespace Common {
 // server: the tokens it resolves are listed in the token tables of SqlFormat.cpp, and any
 // token outside them is emitted literally, never silently dropped.
 //
-// This is a subset, not an OCI clone: English month/day names only, a fixed interpretation of the
-// numeric picture ('9' and '0' both zero-fill so no leading-blank padding is produced), '$' and 'L'
-// both render as '$', and TZR falls back to the numeric offset when no region is present. A live
-// client compares the results against OCI (Tests/grid/live) and can fall back to the eager GetString
-// path behind ValueTable::SetLazyRender, so a deviation is a measured choice, never a silent one.
+// A number is written as TO_CHAR writes it for the same model, in an AMERICAN_AMERICA session: the corpus
+// of tests/oracle, generated from a live database by Export-ToCharCorpus.ps1, checks it. One difference is
+// deliberate: the leading blanks (the sign position, the padding to the width of the model) are dropped.
+// A value too wide for its model writes '#'s, as Oracle does. L writes '$', the grid having no currency
+// setting. Outside the subset: the elements C, U, RN, X and TME. A model Oracle refuses (ORA-01481) still
+// renders, its unknown characters ignored.
+//
+// Datetimes are a subset: English month/day names only, and TZR falls back to the numeric offset when no
+// region is present. A live client compares the results against OCI (Tests/grid/live) and can fall back
+// to the eager GetString path behind ValueTable::SetLazyRender, so a deviation is a measured choice,
+// never a silent one.
 class SqlFormat {
 public:
     // Format strings, one per kind the grid draws. Time is not a kind: SqlValueKind::Date carries

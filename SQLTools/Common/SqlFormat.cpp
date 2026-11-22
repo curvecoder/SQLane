@@ -41,6 +41,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace Common {
 namespace {
@@ -484,54 +485,173 @@ bool IsMinimalPicture(std::string_view picture)
     return "TM" == compact || "TM9" == compact;
 }
 
-struct NumberPicture {
-    bool scientific = false; // EEEE
-    bool sign = false;       // S
-    bool grouped = false;    // G or ','
-    bool separated = false;  // a decimal point (D or '.') or V
-    bool shifted = false;    // V: the fraction is multiplied into the integer field, no separator
-    std::size_t fractionDigits = 0;
-    std::string prefix; // currency, written before the number
+// Where a number model writes the sign.
+enum class SignPlace : unsigned char {
+    Floating, // no sign element: a minus before the first character, nothing for a positive value
+    Leading,  // S first: + or -
+    Trailing, // S last: + or -
+    Minus,    // MI: - or a blank
+    Brackets, // PR: <value> or a trailing blank
 };
 
-NumberPicture ParseNumberPicture(std::string_view picture)
+// A group separator, after `integerDigits` digit positions of the integer part.
+struct GroupSeparator {
+    std::size_t integerDigits = 0;
+    char character = ',';
+};
+
+// A number format model, read once, in the terms TO_CHAR applies it.
+struct NumberModel {
+    bool fillMode = false;   // FM: no blank padding, no trailing zero under a 9 of the fraction
+    bool blankZero = false;  // B: a value rounded to zero writes nothing
+    bool scientific = false; // EEEE
+    bool shifted = false;    // V: the fraction digits follow the integer digits, without a point
+    bool pointed = false;    // a decimal point, '.' or D
+    char point = '.';
+    SignPlace sign = SignPlace::Floating;
+    std::string currency; // '$' or L, written before the number
+    std::size_t currencyWidth = 0;
+    std::size_t integerDigits = 0;
+    std::size_t fractionDigits = 0;
+    std::size_t firstIntegerZero = std::string::npos; // a 0 shows every integer position from there on
+    std::size_t lastFractionZero = 0; // FM keeps the fraction digits up to the last 0 of the model
+    std::vector<GroupSeparator> groups;
+};
+
+void AddDigit(NumberModel& model, bool zero)
 {
-    NumberPicture result;
-    for (const char c : picture) {
-        switch (ToUpper(c)) {
-        case 'S':
-            result.sign = true;
-            break;
-        case '$':
-        case 'L':
-            result.prefix += '$';
-            break;
-        case ',':
-        case 'G':
-            result.grouped = true;
-            break;
-        case '.':
-        case 'D':
-            result.separated = true;
-            result.shifted = false;
-            break;
-        case 'V':
-            result.separated = true;
-            result.shifted = true;
-            break;
-        case '9':
-        case '0':
-            result.fractionDigits += result.separated ? 1 : 0;
-            break;
-        case 'E':
-            result.scientific = true;
-            break;
-        default:
-            // Oracle requires quotes for a literal in a number picture: any other character is ignored.
-            break;
-        }
+    if (model.pointed || model.shifted) {
+        ++model.fractionDigits;
+        model.lastFractionZero = zero ? model.fractionDigits : model.lastFractionZero;
+        return;
     }
-    return result;
+    if (zero && std::string::npos == model.firstIntegerZero) {
+        model.firstIntegerZero = model.integerDigits;
+    }
+    ++model.integerDigits;
+}
+
+// A separator of the fraction is refused by Oracle; the grid ignores it.
+void AddGroup(NumberModel& model, char character)
+{
+    if (!model.pointed && !model.shifted) {
+        model.groups.push_back({model.integerDigits, character});
+    }
+}
+
+void AddPoint(NumberModel& model, char character)
+{
+    model.pointed = true;
+    model.point = character;
+}
+
+// The NLS characters G and D write.
+struct NumericCharacters {
+    char decimal = '.';
+    char group = ',';
+};
+
+// One character of the model. Oracle refuses a model with any other character; the grid ignores it.
+void ReadNumberCharacter(NumberModel& model, char c, NumericCharacters nls)
+{
+    switch (ToUpper(c)) {
+    case '9':
+    case '0':
+        AddDigit(model, '0' == c);
+        break;
+    case ',':
+        AddGroup(model, ',');
+        break;
+    case 'G':
+        AddGroup(model, nls.group);
+        break;
+    case '.':
+        AddPoint(model, '.');
+        break;
+    case 'D':
+        AddPoint(model, nls.decimal);
+        break;
+    case 'V':
+        model.shifted = true;
+        break;
+    case '$':
+        model.currency = "$";
+        model.currencyWidth = 1;
+        break;
+    case 'L': // the grid has no currency setting: L writes the dollar too, in the ten characters of L
+        model.currency = "$";
+        model.currencyWidth = 10;
+        break;
+    case 'S':
+        model.sign =
+            0 == model.integerDigits + model.fractionDigits ? SignPlace::Leading : SignPlace::Trailing;
+        break;
+    case 'B':
+        model.blankZero = true;
+        break;
+    default:
+        break;
+    }
+}
+
+// The elements of more than one character.
+struct NumberElement {
+    std::string_view text;
+    void (*apply)(NumberModel&) = nullptr;
+};
+
+constexpr std::array<NumberElement, 4> NumberElements{{
+    {"FM", [](NumberModel& m) { m.fillMode = true; }},
+    {"EEEE", [](NumberModel& m) { m.scientific = true; }},
+    {"MI", [](NumberModel& m) { m.sign = SignPlace::Minus; }},
+    {"PR", [](NumberModel& m) { m.sign = SignPlace::Brackets; }},
+}};
+
+NumberModel ReadNumberModel(std::string_view picture, NumericCharacters nls)
+{
+    NumberModel model;
+    PictureCursor cursor(picture);
+    while (!cursor.AtEnd()) {
+        if (const NumberElement* element = FirstMatch(NumberElements, cursor)) {
+            element->apply(model);
+            cursor.Skip(element->text.size());
+            continue;
+        }
+        ReadNumberCharacter(model, cursor.Take(), nls);
+    }
+    return model;
+}
+
+// A value that does not fit writes one # per character of the model, plus one for the sign when the
+// model has no sign element of its own: the width TO_CHAR pads to.
+std::string Overflow(const NumberModel& model)
+{
+    const std::size_t sign = SignPlace::Brackets == model.sign ? 2 : 1;
+    const std::size_t exponent = model.scientific ? 5 : 0;
+    const std::size_t point = model.pointed ? 1 : 0;
+    const std::size_t width = model.integerDigits + model.fractionDigits + model.groups.size() + point +
+                              model.currencyWidth + exponent + sign;
+    std::string hashes(width, '#');
+    return hashes;
+}
+
+std::string Signed(const std::string& body, bool negative, const NumberModel& model)
+{
+    const std::string text = model.currency + body;
+    const std::string blank = model.fillMode ? "" : " ";
+    switch (model.sign) {
+    case SignPlace::Leading:
+        return (negative ? '-' : '+') + text;
+    case SignPlace::Trailing:
+        return text + (negative ? '-' : '+');
+    case SignPlace::Minus:
+        return text + (negative ? std::string("-") : blank);
+    case SignPlace::Brackets:
+        return negative ? '<' + text + '>' : text + blank;
+    case SignPlace::Floating:
+        break;
+    }
+    return negative ? '-' + text : text;
 }
 
 // The canonical decimal text of a SqlNumber, split at its point.
@@ -582,23 +702,77 @@ std::string RoundHalfUp(std::string digits, std::size_t keep)
     return up ? AddOne(digits) : digits;
 }
 
-// The group character every three integer digits, counted from the decimal point.
-std::string Grouped(std::string_view integer, char group)
+// The magnitude rounded half up to the fraction digits of the model: the integer digits without leading
+// zeros (none for zero), then exactly `fractionDigits` digits.
+struct RoundedDigits {
+    std::string integer;
+    std::string fraction;
+};
+
+RoundedDigits Rounded(const Decimal& value, std::size_t fractionDigits)
 {
+    const std::string integer = "0" == value.integer ? std::string() : value.integer;
+    const std::string digits = RoundHalfUp(integer + value.fraction, integer.size() + fractionDigits);
+    const std::size_t split = digits.size() - fractionDigits;
+    const std::size_t lead = std::min(digits.find_first_not_of('0'), split);
+    return {digits.substr(lead, split - lead), digits.substr(split)};
+}
+
+// FM drops the trailing zeros under the 9s of the fraction; those up to the model's last 0 stay.
+std::string FilledFraction(std::string fraction, const NumberModel& model)
+{
+    if (!model.fillMode || !model.pointed) {
+        return fraction;
+    }
+    const std::size_t last = fraction.find_last_not_of('0');
+    const std::size_t significant = std::string::npos == last ? 0 : last + 1;
+    fraction.resize(std::max(significant, model.lastFractionZero));
+    return fraction;
+}
+
+std::string SeparatorAfter(const NumberModel& model, std::size_t integerDigits)
+{
+    const auto group =
+        std::find_if(model.groups.cbegin(), model.groups.cend(),
+                     [integerDigits](const GroupSeparator& g) { return integerDigits == g.integerDigits; });
+    return model.groups.cend() == group ? std::string() : std::string(1, group->character);
+}
+
+// The integer digits under the positions of the model, a group separator after any written digit. The
+// positions before the first digit and before the model's first 0 are blank, so they are not written; a
+// zero integer part still writes one 0 when no fraction digit follows it.
+std::string IntegerPart(const std::string& integer, const NumberModel& model, bool showZero)
+{
+    const std::size_t width = model.integerDigits;
+    const std::string digits = std::string(width - integer.size(), '0') + integer;
+    std::size_t start = std::min(width - integer.size(), model.firstIntegerZero);
+    if (width == start && showZero && 0 < width) {
+        start = width - 1;
+    }
     std::string out;
-    for (std::size_t i = 0; i < integer.size(); ++i) {
-        if (0 < i && 0 == (integer.size() - i) % 3) {
-            out += group;
+    for (std::size_t position = start; position < width; ++position) {
+        out += digits[position];
+        if (position + 1 < width) {
+            out += SeparatorAfter(model, position + 1);
         }
-        out += integer[i];
     }
     return out;
 }
 
-std::string WithDecimalChar(std::string text, char decimal)
+std::string FixedNumber(const Decimal& value, const NumberModel& model)
 {
-    std::replace(text.begin(), text.end(), '.', decimal);
-    return text;
+    const RoundedDigits digits = Rounded(value, model.fractionDigits);
+    if (digits.integer.size() > model.integerDigits) {
+        return Overflow(model);
+    }
+    const bool zero = digits.integer.empty() && std::string::npos == digits.fraction.find_first_not_of('0');
+    if (model.blankZero && zero) {
+        return {};
+    }
+    const std::string fraction = FilledFraction(digits.fraction, model);
+    std::string body = IntegerPart(digits.integer, model, fraction.empty());
+    body += model.pointed ? std::string(1, model.point) : std::string();
+    return Signed(body + fraction, value.negative, model);
 }
 
 // Significant digits and the power of ten of the first one, as EEEE writes them.
@@ -619,29 +793,59 @@ Scaled ToScaled(const Decimal& value)
     return {digits.substr(lead), static_cast<int>(value.integer.size()) - 1 - static_cast<int>(lead)};
 }
 
-// Scientific (EEEE): exactly one integer digit before the decimal point, then an uppercase E and a
-// sign-plus-three-digit exponent.
-std::string ScientificNumber(const SqlNumber& number, const NumberPicture& picture, char decimal)
+// "E+05", "E-130": at least two exponent digits.
+std::string ExponentText(int exponent)
 {
-    const Decimal value = ToDecimal(number);
+    return std::string("E") + (exponent < 0 ? '-' : '+') + PaddedDecimal(std::abs(exponent), Width{2});
+}
+
+// The largest NUMBER is below 1E126: a mantissa that rounds up past it does not fit.
+constexpr int LargestExponent = 125;
+
+// EEEE: one integer digit, the fraction digits of the model, then the exponent.
+std::string ScientificNumber(const Decimal& value, const NumberModel& model)
+{
     Scaled scaled = ToScaled(value);
-    const std::size_t keep = 1 + picture.fractionDigits;
+    const std::size_t keep = 1 + model.fractionDigits;
     std::string digits = RoundHalfUp(scaled.digits, keep);
     if (digits.size() > keep) { // 9.99 -> 1.00E+..
         digits.resize(keep);
         ++scaled.exponent;
     }
-
-    std::string out = value.negative ? "-" : "";
-    out += digits.front();
-    if (0 < picture.fractionDigits) {
-        out += decimal;
-        out.append(digits, 1);
+    if (scaled.exponent > LargestExponent) {
+        return Overflow(model);
     }
-    out += 'E';
-    out += scaled.exponent < 0 ? '-' : '+';
-    out += PaddedDecimal(std::abs(scaled.exponent), Width{3});
-    return out;
+    const std::string fraction = FilledFraction(digits.substr(1), model);
+    const bool zero = "0" == scaled.digits;
+    std::string body = zero && !fraction.empty() ? std::string() : digits.substr(0, 1);
+    body += model.pointed ? std::string(1, model.point) : std::string();
+    return Signed(body + fraction + ExponentText(scaled.exponent), value.negative, model);
+}
+
+// TM writes the shortest text, without a zero before the point, while it fits in 64 characters; past
+// that, every significant digit in scientific notation.
+constexpr std::size_t MinimalWidth = 64;
+
+std::string MinimalNumber(const Decimal& value, char decimal)
+{
+    const std::string sign = value.negative ? "-" : "";
+    const bool fractional = "0" == value.integer && !value.fraction.empty();
+    std::string fixed = sign + (fractional ? std::string() : value.integer);
+    fixed += value.fraction.empty() ? std::string() : decimal + value.fraction;
+    if (fixed.size() <= MinimalWidth) {
+        return fixed;
+    }
+    const Scaled scaled = ToScaled(value);
+    const std::string mantissa = scaled.digits.substr(0, scaled.digits.find_last_not_of('0') + 1);
+    std::string out = sign + mantissa.front();
+    out += 1 < mantissa.size() ? decimal + mantissa.substr(1) : std::string();
+    return out + ExponentText(scaled.exponent);
+}
+
+std::string WithDecimalChar(std::string text, char decimal)
+{
+    std::replace(text.begin(), text.end(), '.', decimal);
+    return text;
 }
 
 template <typename Value, typename Format> std::string FormatIfPresent(const Value* value, Format format)
@@ -706,33 +910,12 @@ bool SqlFormat::IsMinimalNumberFormat() const
 
 std::string SqlFormat::FormatNumber(const SqlNumber& n) const
 {
-    if (IsMinimalPicture(m_numberFormat)) { // TM has no grouping: only the decimal char is swapped
-        return WithDecimalChar(n.ToCanonical(), m_decimal);
-    }
-    const NumberPicture picture = ParseNumberPicture(m_numberFormat);
-    if (picture.scientific) {
-        return ScientificNumber(n, picture, m_decimal);
-    }
-
     const Decimal value = ToDecimal(n);
-    const std::string digits =
-        RoundHalfUp(value.integer + value.fraction, value.integer.size() + picture.fractionDigits);
-    const std::size_t integerLength = digits.size() - picture.fractionDigits;
-    const std::string_view integer = std::string_view(digits).substr(0, integerLength);
-    const std::string_view fraction = std::string_view(digits).substr(integerLength);
-
-    std::string out = picture.prefix;
-    if (picture.sign || value.negative) {
-        out += value.negative ? '-' : '+';
+    if (IsMinimalPicture(m_numberFormat)) {
+        return MinimalNumber(value, m_decimal);
     }
-    out += picture.grouped ? Grouped(integer, m_group) : std::string(integer);
-    if (picture.shifted) {
-        out += fraction;
-    } else if (picture.separated && 0 < picture.fractionDigits) {
-        out += m_decimal;
-        out += fraction;
-    }
-    return out;
+    const NumberModel model = ReadNumberModel(m_numberFormat, NumericCharacters{m_decimal, m_group});
+    return model.scientific ? ScientificNumber(value, model) : FixedNumber(value, model);
 }
 
 std::string SqlFormat::FormatReal(double v, int sigDigits) const
