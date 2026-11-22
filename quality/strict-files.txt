@@ -18,3 +18,5 @@ SQLTools/Common/SqlArena.cpp
 SQLTools/Common/SqlArena.h
 SQLTools/OpenGrid/ValueTable.cpp
 SQLTools/OpenGrid/ValueTable.h
+SQLTools/OpenGrid/XlsxCellMap.cpp
+SQLTools/OpenGrid/XlsxCellMap.h

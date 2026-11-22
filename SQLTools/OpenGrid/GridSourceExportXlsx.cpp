@@ -407,11 +407,11 @@ bool ExportXlsx (const IGridTextSource& source, std::ostream& of,
 
                 switch (cell.Type)
                 {
-                case xlsxNumber:
+                case XlsxCellType::Number:
                     err = worksheet_write_number(sheet, sheetRow, sheetCol, cell.Number, NULL);
                     break;
 
-                case xlsxDateTime:
+                case XlsxCellType::DateTime:
                 {
                     lxw_datetime when;
                     when.year   = cell.When.year;
@@ -429,13 +429,13 @@ bool ExportXlsx (const IGridTextSource& source, std::ostream& of,
                     break;
                 }
 
-                case xlsxString:
+                case XlsxCellType::String:
                     if (cell.Cut)
                         cutCells++;
                     err = worksheet_write_string(sheet, sheetRow, sheetCol, cell.Text.c_str(), NULL);
                     break;
 
-                case xlsxBlank:
+                case XlsxCellType::Blank:
                 default:
                     // A NULL. With no format the library writes no cell at all, which is what an
                     // empty cell is; the column format would only matter if one were set.
