@@ -81,6 +81,14 @@ COLORREF FlatVisualStyle::CaptionColor(BOOL bActive) const
     return bActive ? kAccent : GetGlobalData()->clrBarFace;
 }
 
+// The Windows renderer paints a floating frame with the theme's small caption, the light blue frame of
+// Windows 7, around a flat caption and flat content.
+void FlatVisualStyle::DrawFloatingFrameBorder(CDC* pDC, const CRect& rectBorder)
+{
+    pDC->FillRect(rectBorder, &m_brChrome);
+    pDC->FrameRect(rectBorder, &m_brBorder);
+}
+
 void FlatVisualStyle::OnUpdateSystemColors()
 {
     CMFCVisualManagerWindows7::OnUpdateSystemColors();
@@ -267,4 +275,26 @@ void FlatVisualStyle::OnDrawCaptionButton(CDC* pDC, CMFCCaptionButton* pButton, 
                                          : bActive   ? CMenuImages::ImageWhite
                                                      : CMenuImages::ImageDkGray;
     CMenuImages::Draw(pDC, id, rect, state);
+}
+
+void FlatVisualStyle::OnDrawMiniFrameBorder(CDC* pDC, CPaneFrameWnd* pFrameWnd, CRect rectBorder, CRect rectBorderSize)
+{
+    if (UsesSystemColors())
+    {
+        CMFCVisualManagerWindows7::OnDrawMiniFrameBorder(pDC, pFrameWnd, rectBorder, rectBorderSize);
+        return;
+    }
+
+    DrawFloatingFrameBorder(pDC, rectBorder);
+}
+
+void FlatVisualStyle::OnDrawFloatingToolbarBorder(CDC* pDC, CMFCBaseToolBar* pToolBar, CRect rectBorder, CRect rectBorderSize)
+{
+    if (UsesSystemColors())
+    {
+        CMFCVisualManagerWindows7::OnDrawFloatingToolbarBorder(pDC, pToolBar, rectBorder, rectBorderSize);
+        return;
+    }
+
+    DrawFloatingFrameBorder(pDC, rectBorder);
 }

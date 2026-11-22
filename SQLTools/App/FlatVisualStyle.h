@@ -46,6 +46,8 @@ public:
     COLORREF OnDrawPaneCaption(CDC* pDC, CDockablePane* pBar, BOOL bActive, CRect rectCaption, CRect rectButtons) override;
     COLORREF OnFillMiniFrameCaption(CDC* pDC, CRect rectCaption, CPaneFrameWnd* pFrameWnd, BOOL bActive) override;
     void OnDrawCaptionButton(CDC* pDC, CMFCCaptionButton* pButton, BOOL bActive, BOOL bHorz, BOOL bMaximized, BOOL bDisabled, int nImageID = -1) override;
+    void OnDrawMiniFrameBorder(CDC* pDC, CPaneFrameWnd* pFrameWnd, CRect rectBorder, CRect rectBorderSize) override;
+    void OnDrawFloatingToolbarBorder(CDC* pDC, CMFCBaseToolBar* pToolBar, CRect rectBorder, CRect rectBorderSize) override;
 
 private:
     static bool UsesSystemColors();
@@ -54,6 +56,7 @@ private:
 
     void CreateBrushes();
     COLORREF CaptionColor(BOOL bActive) const;
+    void DrawFloatingFrameBorder(CDC* pDC, const CRect& rectBorder);
 
     CBrush m_brChrome;
     CBrush m_brBorder;
