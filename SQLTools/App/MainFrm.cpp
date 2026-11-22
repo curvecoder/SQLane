@@ -25,6 +25,7 @@
 #include "App/MainFrm.h"
 #include "App/FlatVisualStyle.h"
 #include "App/ToolbarImageList.h"
+#include "Common/ScreenScale.h"
 #include "Utilities/Grep/GrepDlg.h"
 #include "App/ConnectionTasks.h"
 #include "OpenEditor/RecentFileList.h"
@@ -630,6 +631,12 @@ void CMDIMainFrame::SetIndicators ()
         }
 
         m_wndStatusBar.SetIndicators(indicators.GetData(), indicators.GetCount());
+
+        // MFC reserves a quarter of the screen width for the message pane before laying out the
+        // indicators, and clips the last ones when the window is narrower than that sum: at 125 %
+        // the wider indicator text pushed "OVR" under the size grip. The message pane stretches
+        // over the free space anyway, so it only needs room for a short message.
+        m_wndStatusBar.SetPaneWidth(0, ScaleToScreen(150));
     }
 }
 
