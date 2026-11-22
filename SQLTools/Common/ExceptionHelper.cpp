@@ -316,7 +316,7 @@ void CheckExceptionFrame (const char* file, int line)
 //#endif
 }
 
-__declspec(noreturn) void __cdecl terminate ()
+[[noreturn]] void terminate ()
 {
     string programName, infoText, reportPrefix;
     if (g_AppInfoFn)

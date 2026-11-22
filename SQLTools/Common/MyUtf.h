@@ -13,7 +13,9 @@ std::wstring wstr_from_ansi (const std::string& str);
 std::string str (const std::wstring& wstr);
 std::string str (const wchar_t* wstr);
 std::string str (const wchar_t* wstr, int len);
+#ifdef _AFX
 std::string str (const CString& wstr);
+#endif//_AFX
 
 inline
 bool is_right_to_left_lang (wchar_t ch)

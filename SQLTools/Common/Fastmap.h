@@ -21,6 +21,7 @@
 #define __FASTMAP_H__
 
 #include <map>
+#include <vector>
 
 namespace Common
 {

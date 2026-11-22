@@ -25,8 +25,18 @@
 
 #include <string>
 #include <exception>
+#include <stdexcept>
 #include <COMMON/SEException.h>
 #include <COMMON/MyUtf.h>
+
+// _ASSERTE comes from the MSVC debug CRT. The lexers and the editor helpers that use it are also
+// compiled by GCC and Clang for the tests, where the standard assert carries the same meaning.
+#if defined(_MSC_VER)
+#include <crtdbg.h>
+#elif !defined(_ASSERTE)
+#include <cassert>
+#define _ASSERTE(expr) assert(expr)
+#endif
 
 
 namespace Common
@@ -36,13 +46,16 @@ namespace Common
     //      we don't call TraceStackOnThrow
     //      we don't show a bug report dialog in catch block
     // We should use it to break execution of a procedure and an show error message
-    class AppException : public std::exception
+    //
+    // It derives from std::runtime_error rather than std::exception: constructing std::exception from
+    // a message is an MSVC extension, and runtime_error keeps the message for what() everywhere.
+    class AppException : public std::runtime_error
     {
     public:
-        explicit AppException (const char* what)          : std::exception(what) {}
-        explicit AppException (const std::string& what)   : std::exception(what.c_str()) {}
-        explicit AppException (const wchar_t* what)       : std::exception(str(what).c_str()) {}
-        explicit AppException (const std::wstring& what)  : std::exception(str(what).c_str()) {}
+        explicit AppException (const char* what)          : std::runtime_error(what) {}
+        explicit AppException (const std::string& what)   : std::runtime_error(what) {}
+        explicit AppException (const wchar_t* what)       : std::runtime_error(str(what)) {}
+        explicit AppException (const std::wstring& what)  : std::runtime_error(str(what)) {}
     };
 
     typedef void (*AppInfoFn)(std::string& programName, std::string& infoText, std::string& reportPrefix);
@@ -90,7 +103,7 @@ namespace Common
 
     void CheckExceptionFrame (const char* file, int line);
 
-     __declspec(noreturn) void __cdecl terminate(void);
+     [[noreturn]] void terminate();
 
      class StackOverflowGuard {
         int& m_counter;
@@ -110,8 +123,8 @@ namespace Common
     Common::StackOverflowGuard __LINE__##StackOverflowGuard(__LINE__##counter, limit, __FILE__, __LINE__);
 
 #define THROW_APP_EXCEPTION(msg)    do { ASSERT_EXCEPTION_FRAME; throw Common::AppException((msg)); } while(false)
-#define THROW_STD_EXCEPTION(msg)    do { ASSERT_EXCEPTION_FRAME; throw std::exception((msg)); } while(false)
-#define _CHECK_AND_THROW_(x, msg)   { ASSERT_EXCEPTION_FRAME; if (!(x)) { _ASSERTE(0); throw std::exception((msg)); } }
+#define THROW_STD_EXCEPTION(msg)    do { ASSERT_EXCEPTION_FRAME; throw std::runtime_error((msg)); } while(false)
+#define _CHECK_AND_THROW_(x, msg)   { ASSERT_EXCEPTION_FRAME; if (!(x)) { _ASSERTE(0); throw std::runtime_error((msg)); } }
 
 #define DEFAULT_HANDLER(x)          Common::DefaultHandler(x, __FILE__, __LINE__);
 #define DEFAULT_HANDLER_ALL         Common::DefaultHandler(__FILE__, __LINE__);

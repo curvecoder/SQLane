@@ -20,6 +20,9 @@
 #ifndef __STRHELPERS_H__
 #define __STRHELPERS_H__
 
+#include <string>
+#include <vector>
+
 namespace Common
 {
     using std::string;
@@ -46,14 +49,18 @@ namespace Common
 
     void make_safe_filename (const char* from, string& to);
     void make_safe_filename (const wchar_t* from, wstring& to);
+#ifdef _AFX
     void make_safe_filename (const char* from, CString& to);
     void make_safe_filename (const wchar_t* from, CString& to);
+#endif//_AFX
 
     string sub_str (const string& text, int startLine, int startCol, int length = -1);
     string sub_str (const string& text, int startLine, int startCol, int endLine, int endCol);
 
+#ifdef _AFX
     void filetime_to_string (FILETIME& filetime, CString& str);
     void format_number (CString& str, unsigned int number, const wchar_t* units, bool noZero);
+#endif//_AFX
     
     bool is_blank_line (const char *str, int len);
     bool is_blank_line (const wchar_t *str, int len);

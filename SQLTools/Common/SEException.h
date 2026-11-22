@@ -19,7 +19,6 @@
 #pragma once
 #include <stdexcept>
 #include <string>
-#include <Windows.h>
 
 namespace Common
 {

@@ -23,6 +23,7 @@
 #include <stdexcept>
 #include <string.h>
 #include <malloc.h>
+#include <COMMON/ExceptionHelper.h>
 
 namespace Common
 {
@@ -184,7 +185,7 @@ namespace Common
         ASSERT_EXCEPTION_FRAME;
         //_ASSERTE(i < m_size && m_data);
         if (!(i < m_size && m_data))
-            _RAISE(std::out_of_range("invalid QuickArray<T> subscript"));
+            throw std::out_of_range("invalid QuickArray<T> subscript");
 
         return m_data[i];
     }
@@ -195,7 +196,7 @@ namespace Common
         ASSERT_EXCEPTION_FRAME;
         //_ASSERTE(i < m_size && m_data);
         if (!(i < m_size && m_data))
-            _RAISE(std::out_of_range("invalid QuickArray<T> subscript"));
+            throw std::out_of_range("invalid QuickArray<T> subscript");
 
         return m_data[i];
     }
@@ -300,7 +301,7 @@ namespace Common
         ASSERT_EXCEPTION_FRAME;
 
         if (!(index < m_size && m_data))
-            _RAISE(std::out_of_range("invalid QuickArray<T> subscript"));
+            throw std::out_of_range("invalid QuickArray<T> subscript");
 
         size_t i = index;
         for (size_t end = index + count; i < end && i < m_size; i++)

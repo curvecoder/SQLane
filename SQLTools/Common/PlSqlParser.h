@@ -26,6 +26,7 @@
 #define __PlSqlParser_h__
 
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include "Common/Fastmap.h"

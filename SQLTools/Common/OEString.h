@@ -20,6 +20,10 @@
 #ifndef __OEString_h__
 #define __OEString_h__
 
+#include <algorithm>
+#include <climits>
+#include <cstddef>
+#include <cwctype>
 #include <COMMON/ExceptionHelper.h>
 
 namespace Common
@@ -29,7 +33,7 @@ template <typename T = char>
 class OEString
 {
 public:
-    typedef typename size_t size_type;
+    typedef std::size_t size_type;
 
     static const size_type maxlen = (INT_MAX-1);
     static const size_type BYTES_PER_PARA = 16;
@@ -432,7 +436,7 @@ private:
     template <typename T>
     void OEString<T>::reallocate (size_type length1, size_type length2, bool exact)
     {
-        _reallocate(max(length1, length2), exact);
+        _reallocate((std::max)(length1, length2), exact);
     }
 
     template <typename T>
@@ -470,7 +474,7 @@ private:
     template <typename T>
     void OEString<T>::_Xran(const char* where) // report an out_of_range error
     {
-        _THROW2(std::out_of_range, std::string(where) + ": invalid subscript.");
+        throw std::out_of_range(std::string(where) + ": invalid subscript.");
     }
 
     typedef OEString<char> OEStringA;

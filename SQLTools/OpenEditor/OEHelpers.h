@@ -26,6 +26,10 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <memory>
+#include <algorithm>
+#include <climits>
+#include <cwctype>
 #include <COMMON/QuickArray.h>
 #include <COMMON/OEString.h>
 #include <COMMON/Fastmap.h>
@@ -838,7 +842,7 @@ namespace OpenEditor
     {
         _ASSERTE(from_line >= 0);
         if (from_line < m_nQuotesValidLimit)
-            m_nQuotesValidLimit = max(0, from_line);
+            m_nQuotesValidLimit = (std::max)(0, from_line);
     }
 
     inline

@@ -21,8 +21,8 @@
     16.03.2003 bug fix, plsql match sometimes fails after some edit operations
 */
 
-#include "stdafx.h"
 #include <map>
+#include <cwctype>
 #include "OpenEditor/OEHelpers.h"
 #include "ExceptionHelper.h"
 #include "PlSqlParser.h"
