@@ -27,6 +27,7 @@
 #include <OpenGrid/GridView.h>
 #include "ExplainPlanView2.h"
 #include "ExplainPlanTextView.h"
+#include "App/ToolbarImageList.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -222,7 +223,9 @@ int CBooklet::OnCreate(LPCREATESTRUCT lpCreateStruct)
     m_toolbar.SetBitmapSize(CSize(16, 16));
     m_toolbar.SetIndent(4);
 
-    VERIFY(m_toolbar.AddBitmap(17, IDT_BOOKLET) != -1);
+    if (!LoadToolbarImages(m_toolbarImages, IDT_BOOKLET, 16))
+        return -1;
+    m_toolbar.SetImageList(&m_toolbarImages);
 
     TBBUTTONINFO btnInfo;
     memset(&btnInfo, 0, sizeof(btnInfo));

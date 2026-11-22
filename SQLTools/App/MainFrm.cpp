@@ -98,6 +98,8 @@ BEGIN_MESSAGE_MAP(CMDIMainFrame, CWorkbookMDIFrame)
     ON_UPDATE_COMMAND_UI(ID_VIEW_FILE_TOOLBAR, OnUpdate_FileToolbar)
     ON_UPDATE_COMMAND_UI(ID_VIEW_SQL_TOOLBAR, OnUpdate_SqlToolbar)
     ON_UPDATE_COMMAND_UI(ID_VIEW_CONNECT_TOOLBAR, OnUpdate_ConnectToolbar)
+    ON_COMMAND(ID_VIEW_LARGE_TOOLBAR_ICONS, OnViewLargeToolbarIcons)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_LARGE_TOOLBAR_ICONS, OnUpdate_LargeToolbarIcons)
     // Global help commands
     ON_COMMAND(ID_HELP, CWorkbookMDIFrame::OnHelp)
     ON_COMMAND(ID_HELP_FINDER, CWorkbookMDIFrame::OnHelpFinder)
@@ -206,16 +208,21 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
     // FRM
     CMFCVisualManager::SetDefaultManager(RUNTIME_CLASS(FlatVisualStyle));
+    // The large toolbar images are drawn at 24 px for the 16 px ones, not at MFC's default double size.
+    CMFCToolBar::m_dblLargeImageRatio = 1.5;
     CDockingManager::SetDockingMode(DT_SMART);
     EnableAutoHidePanes(CBRS_ALIGN_ANY);
 
     SetupMDITabbedGroups();
 
+    CMFCToolBarInfo fileImages;
+    fileImages.m_uiLargeHotResID = IDT_FILE_LARGE;
+
     if (!m_wndToolBar.CreateEx(
            this, TBSTYLE_FLAT,
             WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC, 
             CRect(4, 2, 4, 2), AFX_IDW_CONTROLBAR_FIRST - 1)
-    || !m_wndToolBar.LoadToolBar(IDT_FILE))
+    || !m_wndToolBar.LoadToolBarEx(IDT_FILE, fileImages))
     {
         TRACE0("Failed to create tool bar\n");
         return -1;
@@ -245,11 +252,14 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
             CMFCToolBarMenuButton(ID_WORKSPACE_OPEN_AUTOSAVED, menu.GetSafeHmenu(), 6, nullptr, FALSE));
     }
 
+    CMFCToolBarInfo sqlImages;
+    sqlImages.m_uiLargeHotResID = IDT_SQL_LARGE;
+
     if (!m_wndSqlToolBar.CreateEx(
            this, TBSTYLE_FLAT,
             WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC, 
             CRect(4, 2, 4, 2), AFX_IDW_CONTROLBAR_FIRST - 2)
-    || !m_wndSqlToolBar.LoadToolBar(IDT_SQL))
+    || !m_wndSqlToolBar.LoadToolBarEx(IDT_SQL, sqlImages))
     {
         TRACE0("Failed to create tool bar\n");
         return -1;
@@ -582,6 +592,18 @@ void CMDIMainFrame::OnUpdate_SqlToolbar (CCmdUI* pCmdUI)
 void CMDIMainFrame::OnUpdate_ConnectToolbar (CCmdUI* pCmdUI)
 {
     pCmdUI->SetCheck(m_wndConnectionBar.IsVisible());
+}
+
+// The choice is saved with the other toolbar parameters (MFCToolBarParameters) when the application closes.
+void CMDIMainFrame::OnViewLargeToolbarIcons ()
+{
+    CMFCToolBar::SetLargeIcons(!CMFCToolBar::IsLargeIcons());
+    RecalcLayout();
+}
+
+void CMDIMainFrame::OnUpdate_LargeToolbarIcons (CCmdUI* pCmdUI)
+{
+    pCmdUI->SetCheck(CMFCToolBar::IsLargeIcons());
 }
 
 CObjectViewerWnd& CMDIMainFrame::ShowTreeViewer ()

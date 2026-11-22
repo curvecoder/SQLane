@@ -70,6 +70,7 @@ class PopupFrameWnd : public CFrameWnd
     friend GridPopupEdit;
 	DECLARE_DYNCREATE(PopupFrameWnd)
     CToolBar      m_toolbar;
+    CImageList    m_toolbarImages;
 	GridPopupEdit m_EditBox;
     HtmlView      m_hmlViewer;
 

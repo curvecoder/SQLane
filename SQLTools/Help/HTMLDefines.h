@@ -81,6 +81,7 @@
 #define HID_GRID_COPY_COL_HEADER                0x1950F
 #define HID_GRID_COPY_HEADERS                   0x19510
 #define HID_VIEW_CONNECT_TOOLBAR                0x19516
+#define HID_VIEW_LARGE_TOOLBAR_ICONS            0x19586
 #define HID_BOOKLET_RESULT                      0x19517
 #define HID_BOOKLET_STATISTICS                  0x19518
 #define HID_BOOKLET_OUTPUT                      0x19519

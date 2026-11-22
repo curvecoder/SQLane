@@ -77,6 +77,7 @@ private:
     int m_nActiveItem;
     std::vector<CView*> m_Tabs;
     CToolBarCtrl m_toolbar;
+    CImageList m_toolbarImages;
     CPLSWorksheetDoc* m_pDocument;
 public:
     virtual void OnInitialUpdate();

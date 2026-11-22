@@ -584,6 +584,12 @@ IDT_GRIDPOPUP           BITMAP                  "res\\GridPopupToolbar.bmp"
 
 IDT_CONNECT             BITMAP                  "res\\ConnectToolbar.bmp"
 
+IDT_FILE_LARGE          BITMAP                  "res\\FileToolbar24.bmp"
+
+IDT_SQL_LARGE           BITMAP                  "res\\SqlToolbar24.bmp"
+
+IDT_CONNECT_LARGE       BITMAP                  "res\\ConnectToolbar24.bmp"
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -653,6 +659,7 @@ BEGIN
         MENUITEM "F&ile Toolbar",               ID_VIEW_FILE_TOOLBAR
         MENUITEM "&SQL Toolbar",                ID_VIEW_SQL_TOOLBAR
         MENUITEM "&Connection Toolbar",         ID_VIEW_CONNECT_TOOLBAR
+        MENUITEM "&Large Toolbar Icons",        ID_VIEW_LARGE_TOOLBAR_ICONS
         MENUITEM SEPARATOR
         MENUITEM "Object &Viewer",              ID_SQL_OBJ_VIEWER
         MENUITEM "&Properties",                 ID_VIEW_PROPERTIES
@@ -805,6 +812,7 @@ BEGIN
         MENUITEM "F&ile Toolbar",               ID_VIEW_FILE_TOOLBAR
         MENUITEM "&SQL Toolbar",                ID_VIEW_SQL_TOOLBAR
         MENUITEM "&Connection Toolbar",         ID_VIEW_CONNECT_TOOLBAR
+        MENUITEM "&Large Toolbar Icons",        ID_VIEW_LARGE_TOOLBAR_ICONS
         MENUITEM SEPARATOR
         MENUITEM "Object &Viewer",              ID_SQL_OBJ_VIEWER
         MENUITEM "&Properties",                 ID_VIEW_PROPERTIES
@@ -1266,7 +1274,7 @@ END
 // Toolbar
 //
 
-IDT_SQL TOOLBAR 19, 19
+IDT_SQL TOOLBAR 16, 16
 BEGIN
     BUTTON      ID_SQL_CANCEL
     BUTTON      ID_SQL_COMMIT
@@ -1289,7 +1297,7 @@ BEGIN
     BUTTON      ID_SQL_SUBSTITUTION_VARIABLES
 END
 
-IDT_FILE TOOLBAR 19, 19
+IDT_FILE TOOLBAR 16, 16
 BEGIN
     BUTTON      ID_FILE_NEW
     BUTTON      ID_FILE_OPEN
@@ -1369,7 +1377,7 @@ BEGIN
     BUTTON      ID_GRIDPOPUP_WORDWRAP
 END
 
-IDT_CONNECT TOOLBAR 19, 19
+IDT_CONNECT TOOLBAR 16, 16
 BEGIN
     BUTTON      ID_SQL_CONNECT
     BUTTON      ID_SQL_DISCONNECT
@@ -1608,6 +1616,7 @@ END
 STRINGTABLE
 BEGIN
     ID_VIEW_CONNECT_TOOLBAR "Show or hide the toolbar\nToggle ToolBar"
+    ID_VIEW_LARGE_TOOLBAR_ICONS "Show the toolbars with large icons\nLarge Toolbar Icons"
     ID_BOOKLET_RESULT       "Results Window"
     ID_BOOKLET_STATISTICS   "Statistics Window"
     ID_BOOKLET_OUTPUT       "Output Window"

@@ -27,6 +27,7 @@
 #include "COMMON/VisualAttributes.h"
 #include "COMMON/GUICommandDictionary.h"
 #include "GridView.h"
+#include "App/ToolbarImageList.h"
 #include <regex>
 
 #include <MultiMon.h>
@@ -532,11 +533,14 @@ int PopupFrameWnd::OnCreate (LPCREATESTRUCT lpCreateStruct)
                                   WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_TOOLTIPS | CBRS_SIZE_DYNAMIC | CBRS_FLYBY,
                                   CRect(1, 1, 1, 1),
                                   AFX_IDW_CONTROLBAR_FIRST - 1)
-    || !m_toolbar.LoadToolBar(IDT_GRIDPOPUP))
+    || !LoadToolbarImages(m_toolbarImages, IDT_GRIDPOPUP, 16)
+    || !m_toolbar.SetButtons(nullptr, _countof(g_buttons)))
     {
 		TRACE0("Failed to create tool bar\n");
         return -1;
     }
+    m_toolbar.GetToolBarCtrl().SetImageList(&m_toolbarImages);
+    m_toolbar.SetSizes(CSize(23, 22), CSize(16, 16));
     m_toolbar.GetToolBarCtrl().ModifyStyle(0, TBSTYLE_FLAT|TBSTYLE_LIST);
 
     for (int i = 0; i < sizeof(g_buttons)/sizeof(g_buttons[0]); i++)

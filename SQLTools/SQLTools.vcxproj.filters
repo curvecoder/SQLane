@@ -836,6 +836,9 @@
     <ClInclude Include="App\FlatVisualStyle.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="App\ToolbarImageList.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClInclude Include="App\MainFrm.h">
       <Filter>App</Filter>
     </ClInclude>
@@ -1950,6 +1953,9 @@
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="App\FlatVisualStyle.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="App\ToolbarImageList.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="App\MainFrm.cpp">

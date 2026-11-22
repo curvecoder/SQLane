@@ -835,6 +835,7 @@
     <ClInclude Include="App\CommandLineParser.h" />
     <ClInclude Include="App\ConnectionBar.h" />
     <ClInclude Include="App\FlatVisualStyle.h" />
+    <ClInclude Include="App\ToolbarImageList.h" />
     <ClInclude Include="App\MainFrm.h" />
     <CustomBuild Include="Resource.h">
       <Message Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Generating map file for help compiler...</Message>
@@ -1427,6 +1428,7 @@
     <ClCompile Include="App\CommandLineParser.cpp" />
     <ClCompile Include="App\ConnectionBar.cpp" />
     <ClCompile Include="App\FlatVisualStyle.cpp" />
+    <ClCompile Include="App\ToolbarImageList.cpp" />
     <ClCompile Include="App\MainFrm.cpp" />
     <ClCompile Include="App\SQLTools.cpp" />
     <ClCompile Include="App\SQLTools_2.cpp" />

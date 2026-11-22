@@ -145,6 +145,8 @@ protected:
     afx_msg void OnUpdate_FileToolbar (CCmdUI* pCmdUI);
     afx_msg void OnUpdate_SqlToolbar (CCmdUI* pCmdUI);
     afx_msg void OnUpdate_ConnectToolbar (CCmdUI* pCmdUI);
+    afx_msg void OnViewLargeToolbarIcons();
+    afx_msg void OnUpdate_LargeToolbarIcons (CCmdUI* pCmdUI);
     DECLARE_MESSAGE_MAP()
     virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
 private:

@@ -58,6 +58,9 @@
 #define IDI_PROPERTIES                  210
 #define IDI_FIND_IN_FILES               211
 #define IDI_OPEN_FILES                  212
+#define IDT_FILE_LARGE                  216
+#define IDT_SQL_LARGE                   217
+#define IDT_CONNECT_LARGE               218
 #define IDI_CODE_OUTLINE                213
 #define IDR_DATA_GRID_HEADER_POPUP      214
 #define IDI_SNIPPETS                    215
@@ -448,6 +451,7 @@
 #define ID_GRID_COPY_COL_HEADER         38159
 #define ID_GRID_COPY_HEADERS            38160
 #define ID_VIEW_CONNECT_TOOLBAR         38166
+#define ID_VIEW_LARGE_TOOLBAR_ICONS     38278
 #define ID_BOOKLET_RESULT               38167
 #define ID_BOOKLET_STATISTICS           38168
 #define ID_BOOKLET_OUTPUT               38169
@@ -558,8 +562,8 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
-#define _APS_NEXT_RESOURCE_VALUE        216
-#define _APS_NEXT_COMMAND_VALUE         38278
+#define _APS_NEXT_RESOURCE_VALUE        219
+#define _APS_NEXT_COMMAND_VALUE         38279
 #define _APS_NEXT_CONTROL_VALUE         1422
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

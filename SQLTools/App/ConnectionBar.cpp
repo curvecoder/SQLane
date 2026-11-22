@@ -36,10 +36,13 @@ ConnectionBar::~ConnectionBar()
 
 BOOL ConnectionBar::Create (CWnd* pParent, UINT id)
 {
+    CMFCToolBarInfo images;
+    images.m_uiLargeHotResID = IDT_CONNECT_LARGE;
+
 	if (!CreateEx(pParent, TBSTYLE_FLAT, 
         WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC, 
         CRect(4, 2, 4, 2), id)
-    || !LoadToolBar(IDT_CONNECT)
+    || !LoadToolBarEx(IDT_CONNECT, images)
     )
 	{
         TRACE0("ConnectionBar::Create: CreateEx failed\n");
