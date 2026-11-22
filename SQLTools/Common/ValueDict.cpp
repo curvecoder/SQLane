@@ -66,7 +66,7 @@ bool ValueDict::IsInternable(unsigned col) const
 // stays resolvable, because resolution is base + offset with no dictionary.
 void ValueDict::Clear()
 {
-    *this = ValueDict();
+    *this = ValueDict(m_maxSlots);
 }
 
 // The three refusals: the Null kind stores no payload, a column switched off is one payload per cell
@@ -106,12 +106,12 @@ std::size_t ValueDict::FreeSlot(const std::vector<Entry>& table, unsigned hash)
 
 void ValueDict::Grow()
 {
-    if (MaxSlots <= m_table.size()) {
+    if (m_maxSlots <= m_table.size()) {
         return;
     }
     std::vector<Entry> table;
     if (!Allocate(table, m_table.size() * 2)) {
-        return; // keep the old table: it still works, just probes longer
+        return; // keep the old table: HasRoomForOneMore() then stops filling it at its load limit
     }
     for (const Entry& entry : m_table) {
         if (SqlArena::NullOffset != entry.offset) {
@@ -168,20 +168,34 @@ SqlArena::CellOffset ValueDict::Find(const SqlArena& arena, const Key& key, unsi
     return SqlArena::NullOffset;
 }
 
-// A first sighting. The table grows at three quarters full and the slot is found after growing,
-// since the table may have moved. Once MaxSlots is reached it stops growing and keeps filling:
-// listed with the review's anomalies in docs/progress.md.
+bool ValueDict::IsAtLoadLimit() const
+{
+    return (m_count + 1) * 4 >= m_table.size() * 3;
+}
+
+// The table may take one more entry only while that entry keeps it under three quarters full, so a
+// table that has stopped growing - at its cap, or because the larger one could not be allocated -
+// stops taking entries at the load it would have doubled at. Two reasons for that limit rather
+// than the last free slot: Find() and FreeSlot() stop only on an empty slot, so a full table makes
+// every probe for an absent value endless; and linear probing slows down sharply past three
+// quarters, so filling the remaining quarter would make each miss crawl long before the last slot
+// went. A value refused here is still stored, alone, exactly as a column switched off would store it.
+bool ValueDict::HasRoomForOneMore()
+{
+    if (IsAtLoadLimit()) {
+        Grow();
+    }
+    return !IsAtLoadLimit();
+}
+
+// A first sighting, for which HasRoomForOneMore() has already made room. The slot is found here,
+// after any growth, since growing moves every entry.
 void ValueDict::Record(unsigned hash, SqlArena::CellOffset offset)
 {
     ++m_stored;
     ++m_misses;
-    if ((m_count + 1) * 4 >= m_table.size() * 3) {
-        Grow();
-    }
-    if (m_count < m_table.size()) {
-        m_table[FreeSlot(m_table, hash)] = Entry{hash, offset};
-        ++m_count;
-    }
+    m_table[FreeSlot(m_table, hash)] = Entry{hash, offset};
+    ++m_count;
 }
 
 // One payload per cell. The layout is identical, so the resolve side cannot tell the difference
@@ -223,6 +237,9 @@ SqlArena::CellOffset ValueDict::Intern(SqlArena& arena, unsigned col, const void
         return found;
     }
 
+    if (!HasRoomForOneMore()) {
+        return StoreAlone(arena, kind, body, valueFlags);
+    }
     const SqlArena::CellOffset offset = SqlValue::Store(arena, kind, body, valueFlags | evfInterned);
     if (SqlArena::NullOffset != offset) {
         Record(hash, offset);
@@ -259,6 +276,12 @@ SqlArena::CellOffset ValueDict::InternStored(SqlArena& arena, unsigned col, Fres
         ++m_hits;
         arena.Retract(fresh.mark); // the duplicate goes back before anything else can allocate over it
         return found;
+    }
+
+    // No room: the payload stays exactly as stored, unflagged, since no later cell can reach it.
+    if (!HasRoomForOneMore()) {
+        ++m_stored;
+        return fresh.offset;
     }
 
     // Unlike Intern() there is nothing left to store - the payload is already in the arena - only

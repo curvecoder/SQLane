@@ -38,6 +38,10 @@ public:
     static constexpr std::size_t MaxSlots =
         std::size_t{1} << 22U; // 4 M entries = 32 MB, still far cheaper than the payloads
 
+    // `maxSlots` caps the table's growth. Only the tests lower it, to reach the cap without
+    // filling 4 M entries.
+    explicit ValueDict(std::size_t maxSlots = MaxSlots) : m_maxSlots(maxSlots) {}
+
     // A payload the fetch path has just stored, and arena.Mark() taken immediately before it.
     struct FreshPayload {
         SqlArena::CellOffset offset = SqlArena::NullOffset;
@@ -96,6 +100,8 @@ private:
     [[nodiscard]] bool Admits(unsigned col, SqlValueKind kind, std::size_t len) const;
     bool EnsureTable();
     [[nodiscard]] SqlArena::CellOffset Find(const SqlArena& arena, const Key& key, unsigned hash) const;
+    [[nodiscard]] bool IsAtLoadLimit() const;
+    bool HasRoomForOneMore();
     void Record(unsigned hash, SqlArena::CellOffset offset);
     void Grow();
     SqlArena::CellOffset StoreAlone(SqlArena& arena, SqlValueKind kind, SqlValueBody body, unsigned flags);
@@ -105,6 +111,7 @@ private:
     static unsigned HashOf(const Key& key);
     static bool Matches(const SqlArena& arena, SqlArena::CellOffset offset, const Key& key);
 
+    std::size_t m_maxSlots = MaxSlots;
     std::vector<Entry> m_table; // size always a power of two, empty == not allocated yet
     std::size_t m_count = 0;
     std::vector<unsigned char> m_internable; // one byte per column, index is the column ordinal

@@ -22,7 +22,7 @@ using Fresh = ValueDict::FreshPayload;
 // One arena and one dictionary, as a ValueTable owns them, with column 0 internable.
 class Interning {
 public:
-    Interning()
+    explicit Interning(std::size_t maxSlots = ValueDict::MaxSlots) : m_dict(maxSlots)
     {
         REQUIRE(m_arena.Reserve(std::size_t{1} << 24U));
         m_dict.BeginColumn(0, true);
@@ -104,6 +104,9 @@ std::vector<std::string> DistinctValues(std::size_t count)
 
 // The 768th entry (three quarters of the initial 1024 slots) is the one that doubles the table.
 constexpr std::size_t EntriesBeforeFirstGrowth = 767;
+
+// Enough distinct values to fill every slot of a table that is not allowed to grow.
+constexpr std::size_t EnoughToFillACappedTable = ValueDict::InitialSlots;
 
 } // namespace
 
@@ -370,4 +373,62 @@ TEST_CASE("InternStored_WhenTableReachesThreeQuarters_DoublesItAndKeepsEveryEntr
 
     CHECK(interning.Dict().Slots() == 2 * ValueDict::InitialSlots);
     CHECK(interning.InternAllStored(values) == offsets);
+}
+
+TEST_CASE("Intern_WhenTheTableCannotGrowAnyMore_KeepsAnEmptySlotAndStoresNewValuesAlone")
+{
+    Interning interning(ValueDict::InitialSlots);
+    const std::vector<std::string> values = DistinctValues(EnoughToFillACappedTable);
+    const std::vector<Offset> offsets = interning.InternAll(values);
+
+    // Checked before probing for an absent value: with no empty slot left that probe never ends.
+    REQUIRE(interning.Dict().Entries() < interning.Dict().Slots());
+    CHECK(interning.Dict().Slots() == ValueDict::InitialSlots);
+    CHECK(interning.Dict().Entries() == EntriesBeforeFirstGrowth);
+
+    const Offset first = interning.Intern("absent");
+    const Offset second = interning.Intern("absent");
+
+    CHECK(first != SqlArena::NullOffset);
+    CHECK(second != SqlArena::NullOffset);
+    CHECK(second != first);
+    CHECK(interning.TextAt(first) == "absent");
+    CHECK((interning.FlagsAt(first) & Common::evfInterned) == 0U);
+    CHECK(interning.Dict().Entries() == EntriesBeforeFirstGrowth);
+    CHECK(interning.Dict().Stored() == EnoughToFillACappedTable + 2);
+    CHECK(interning.Dict().Misses() == EntriesBeforeFirstGrowth);
+    CHECK(interning.Intern(values.front()) == offsets.front());
+}
+
+TEST_CASE("InternStored_WhenTheTableCannotGrowAnyMore_KeepsAnEmptySlotAndTheFreshPayloadUnshared")
+{
+    Interning interning(ValueDict::InitialSlots);
+    const std::vector<std::string> values = DistinctValues(EnoughToFillACappedTable);
+    const std::vector<Offset> offsets = interning.InternAllStored(values);
+
+    // Checked before probing for an absent value: with no empty slot left that probe never ends.
+    REQUIRE(interning.Dict().Entries() < interning.Dict().Slots());
+    CHECK(interning.Dict().Entries() == EntriesBeforeFirstGrowth);
+
+    const Fresh fresh = interning.Store("absent");
+    const Offset kept = interning.InternStored(fresh);
+
+    CHECK(kept == fresh.offset);
+    CHECK((interning.FlagsAt(kept) & Common::evfInterned) == 0U);
+    CHECK(interning.Dict().Entries() == EntriesBeforeFirstGrowth);
+    CHECK(interning.Dict().Stored() == EnoughToFillACappedTable + 1);
+    CHECK(interning.InternStored(interning.Store(values.front())) == offsets.front());
+}
+
+TEST_CASE("Clear_WhenTheTableIsCapped_KeepsTheCap")
+{
+    Interning interning(ValueDict::InitialSlots);
+    interning.Dict().Clear();
+    interning.Dict().BeginColumn(0, true);
+
+    const std::vector<Offset> offsets = interning.InternAll(DistinctValues(EnoughToFillACappedTable));
+
+    CHECK(offsets.size() == EnoughToFillACappedTable);
+    CHECK(interning.Dict().Slots() == ValueDict::InitialSlots);
+    CHECK(interning.Dict().Entries() == EntriesBeforeFirstGrowth);
 }
