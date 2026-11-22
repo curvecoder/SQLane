@@ -32,6 +32,7 @@
 #include <sstream>
 #include <COMMON/SimpleDragDataSource.h>         // for Drag & Drop
 #include "GridSourceBase.h"
+#include "Common/ScreenScale.h"
 #include "CellEditor.h"
 
 #ifdef _DEBUG
@@ -138,12 +139,17 @@ namespace
 {
     // Sort-glyph metrics, all derived from the header font so the arrow scales with it. Clamped at
     // both ends: a tiny font still leaves a visible mark, a huge one must not swallow the header.
-    const int SORT_GLYPH_MARGIN = 3;   // clear space either side of the arrow, in device pixels
+    // Clear space either side of the arrow.
+    int SortGlyphMargin ()
+    {
+        return ScaleToScreen(3);
+    }
 
     int SortGlyphHeight (const DrawCellContexts& dcc)
     {
         const int h = dcc.m_CharSize[edVert] / 3;
-        return h < 3 ? 3 : (h > 9 ? 9 : h);
+        const int highest = ScaleToScreen(9);
+        return h < 3 ? 3 : (h > highest ? highest : h);
     }
 
     int SortGlyphWidth (const DrawCellContexts& dcc)
@@ -165,7 +171,7 @@ bool GridSourceBase::HeaderCarriesSortGlyph (const DrawCellContexts& dcc) const
 
 int GridSourceBase::SortGlyphReserve (const DrawCellContexts& dcc) const
 {
-    return SortGlyphWidth(dcc) + 2 * SORT_GLYPH_MARGIN;
+    return SortGlyphWidth(dcc) + 2 * SortGlyphMargin();
 }
 
 void GridSourceBase::DrawSortGlyph (DrawCellContexts& dcc) const
@@ -177,7 +183,7 @@ void GridSourceBase::DrawSortGlyph (DrawCellContexts& dcc) const
     // DrawDecFrame already put down the right-hand edge.
     const int cy   = dcc.m_Rect.CenterPoint().y;
     const int top  = cy - h / 2;
-    const int left = dcc.m_Rect.right - SORT_GLYPH_MARGIN - w;
+    const int left = dcc.m_Rect.right - SortGlyphMargin() - w;
 
     // Filled with the header's own text colour and stroked with a pen of the same colour, because
     // Polygon outlines as well as fills. Leaving the caller's pen puts a 1px fringe round the arrow.

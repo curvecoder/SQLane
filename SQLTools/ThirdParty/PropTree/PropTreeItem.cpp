@@ -18,6 +18,7 @@
 
 #include "stdafx.h"
 #include "PropTree.h"
+#include "Common/ScreenScale.h"
 
 #include "PropTreeItem.h"
 
@@ -27,12 +28,12 @@
 
 #include <math.h>
 
-#define PROPTREEITEM_DEFHEIGHT			21			// default heigt of an item
-#define PROPTREEITEM_SPACE				5			// default horz spacing
-#define PROPTREEITEM_EXPANDBOX			12			// size of the expand box
-#define PROPTREEITEM_CHECKBOX			14			// size of the check box
-#define PROPTREEITEM_EXPANDCOLUMN		16			// width of the expand column
-#define PNINDENT						16			// child level indent
+#define PROPTREEITEM_DEFHEIGHT			ScaleToScreen(21)			// default heigt of an item
+#define PROPTREEITEM_SPACE				ScaleToScreen(5)			// default horz spacing
+#define PROPTREEITEM_EXPANDBOX			ScaleToScreen(12)			// size of the expand box
+#define PROPTREEITEM_CHECKBOX			ScaleToScreen(14)			// size of the check box
+#define PROPTREEITEM_EXPANDCOLUMN		ScaleToScreen(16)			// width of the expand column
+#define PNINDENT						ScaleToScreen(16)			// child level indent
 
 #define PROPTREEITEM_EXPANDBOXHALF		(PROPTREEITEM_EXPANDBOX/2)
 

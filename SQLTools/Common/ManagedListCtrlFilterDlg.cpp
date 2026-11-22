@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Common/ScaledImageList.h"
+#include "Common/ScreenScale.h"
 #include "ManagedListCtrlFilterDlg.h"
 
 namespace Common
@@ -78,7 +79,7 @@ BOOL CManagedListCtrlFilterDlg::OnInitDialog()
 
         CRect rc;
         m_listCtrlManager.GetListCtrl().GetWindowRect(rc);
-        SetWindowPos(0, rc.left + 40, rc.top + 80, 0, 0, SWP_NOSIZE|SWP_NOZORDER);
+        SetWindowPos(0, rc.left + ScaleToScreen(40), rc.top + ScaleToScreen(80), 0, 0, SWP_NOSIZE|SWP_NOZORDER);
     }
     _COMMON_DEFAULT_HANDLER_
 

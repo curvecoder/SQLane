@@ -28,6 +28,7 @@
 
 #include "stdafx.h"
 #include "GridManager.h"
+#include "Common/ScreenScale.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -490,7 +491,7 @@ void CalcGridManager::SetupRuler (eDirection dir, int charSize, bool resetPos)
     m_Rulers[dir].SetLastFixCount(m_pSource->GetLastFixCount(dir));
     m_Rulers[dir].SetFirstFixSize(0);
     m_Rulers[dir].SetLastFixSize(0);
-    m_Rulers[dir].SetCellMargin((dir == edHorz) ? 3 : 1);
+    m_Rulers[dir].SetCellMargin(ScaleToScreen((dir == edHorz) ? 3 : 1));
 
     if (dir == edHorz) 
         m_Rulers[edHorz].SetLineSize(m_Options.m_VertLine ? 1 : 0);

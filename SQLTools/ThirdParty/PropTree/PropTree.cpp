@@ -18,6 +18,7 @@
 
 #include "stdafx.h"
 #include "PropTree.h"
+#include "Common/ScreenScale.h"
 
 // (ak) CXPTheme, the project's own dynamic wrapper over uxtheme - the control deliberately
 // does not link uxtheme.lib, so the BUTTON handle CPropTreeItem::DrawItem() paints check
@@ -31,8 +32,8 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define PROPTREEITEM_EXPANDCOLUMN		16			// width of the expand column
-#define PROPTREEITEM_COLRNG				5			// width of splitter
+#define PROPTREEITEM_EXPANDCOLUMN		ScaleToScreen(16)			// width of the expand column
+#define PROPTREEITEM_COLRNG				ScaleToScreen(5)			// width of splitter
 
 static const CString strOfficeFontName	= _T("Tahoma");
 static const CString strDefaultFontName = _T("MS Sans Serif");

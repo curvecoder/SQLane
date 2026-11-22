@@ -472,11 +472,11 @@ int COEditorView::CalculateLeftMargin (int digits)
         ? m_Rulers[0].m_CharSize * (digits + 1) 
             : m_Rulers[0].m_CharSize * 25 / 10;
 
-    leftMargin += LINE_STATUS_WIDTH; // extra for line status
+    leftMargin += LineStatusWidth(); // extra for line status
 
     LanguageSupportPtr ls = GetLanguageSupport();
     if (m_syntaxGutter && ls.get() && ls->HasExtendedSupport())
-        leftMargin += EXT_SYN_GUTTER_WIDTH;
+        leftMargin += ExtSynGutterWidth();
     else if (m_foldingGutter)
         // Folding borrows the syntax gutter rather than adding a margin of its
         // own (decision D6, plan §7 Q2), so the two never stack: when the
@@ -484,7 +484,7 @@ int COEditorView::CalculateLeftMargin (int digits)
         // into it, and only when it is absent does folding have to reserve the
         // width itself. Without this branch a document with folding on and the
         // syntax gutter off would paint its [-]/[+] boxes over the line numbers.
-        leftMargin += EXT_SYN_GUTTER_WIDTH;
+        leftMargin += ExtSynGutterWidth();
 
     return leftMargin;
 }

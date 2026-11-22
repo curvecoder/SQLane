@@ -19,6 +19,7 @@
 
 #include "stdafx.h"
 #include "App/ToolbarImageList.h"
+#include "Common/ScreenScale.h"
 
 namespace
 {
@@ -30,8 +31,7 @@ namespace
 
 bool UsesLargeToolbarImages()
 {
-    // MFC's own measure of the screen's scale (LOGPIXELSX / 96), the factor CMFCToolBar enlarges its images by.
-    return GetGlobalData()->GetRibbonImageScale() >= kLargeImageScale;
+    return ScreenScale() >= kLargeImageScale;
 }
 
 ToolbarImageSet SelectToolbarImageSet(UINT smallBitmapId, UINT largeBitmapId)

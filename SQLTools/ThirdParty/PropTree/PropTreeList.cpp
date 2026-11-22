@@ -18,6 +18,7 @@
 
 #include "stdafx.h"
 #include "PropTree.h"
+#include "Common/ScreenScale.h"
 #include "PropTree.rh"
 #include "PropTreeList.h"
 
@@ -27,9 +28,9 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-#define PROPTREEITEM_EXPANDCOLUMN		16			// width of the expand column
-#define PROPTREEITEM_COLRNG				5			// width of splitter
-#define PROPTREEITEM_DEFHEIGHT			21			// default heigt of an item
+#define PROPTREEITEM_EXPANDCOLUMN		ScaleToScreen(16)			// width of the expand column
+#define PROPTREEITEM_COLRNG				ScaleToScreen(5)			// width of splitter
+#define PROPTREEITEM_DEFHEIGHT			ScaleToScreen(21)			// default heigt of an item
 
 extern HINSTANCE ghInst;
 

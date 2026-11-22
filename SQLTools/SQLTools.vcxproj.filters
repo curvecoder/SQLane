@@ -1142,6 +1142,9 @@
     <ClInclude Include="Common\ScaledImageList.h">
       <Filter>Common</Filter>
     </ClInclude>
+    <ClInclude Include="Common\ScreenScale.h">
+      <Filter>Common</Filter>
+    </ClInclude>
     <ClInclude Include="Common\QuickArray.h">
       <Filter>Common</Filter>
     </ClInclude>
@@ -2271,6 +2274,9 @@
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\ScaledImageList.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Common\ScreenScale.cpp">
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\QuickArray.cpp">

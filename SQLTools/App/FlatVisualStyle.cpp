@@ -19,6 +19,7 @@
 
 #include "stdafx.h"
 #include "App/FlatVisualStyle.h"
+#include "Common/ScreenScale.h"
 
 IMPLEMENT_DYNCREATE(FlatVisualStyle, CMFCVisualManagerWindows7)
 
@@ -194,11 +195,12 @@ void FlatVisualStyle::OnDrawTab(CDC* pDC, CRect rectTab, int iTab, BOOL bIsActiv
     {
         pDC->FillSolidRect(rectTab, clrTab != (COLORREF)-1 ? clrTab : GetGlobalData()->clrWindow);
 
+        const int accentThickness = ScaleToScreen(kAccentThickness);
         CRect rectAccent = rectTab;
         if (pTabWnd->GetLocation() == CMFCBaseTabCtrl::LOCATION_BOTTOM)
-            rectAccent.top = rectAccent.bottom - kAccentThickness;
+            rectAccent.top = rectAccent.bottom - accentThickness;
         else
-            rectAccent.bottom = rectAccent.top + kAccentThickness;
+            rectAccent.bottom = rectAccent.top + accentThickness;
         pDC->FillSolidRect(rectAccent, kAccent);
     }
     else if (iTab == pTabWnd->GetHighlightedTab())

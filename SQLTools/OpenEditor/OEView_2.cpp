@@ -65,7 +65,7 @@ using namespace OpenEditor;
 
 void COEditorView::DrawLineNumber (CDC& dc, RECT rc, int line)
 {
-    rc.right -= (m_Rulers[0].m_CharSize*3)/4 + LINE_STATUS_WIDTH;
+    rc.right -= (m_Rulers[0].m_CharSize*3)/4 + LineStatusWidth();
 
     char buff[40];
     itoa(line + 1, buff, 10);
@@ -79,11 +79,12 @@ void COEditorView::DrawLineNumber (CDC& dc, RECT rc, int line)
 
 void COEditorView::DrawBookmark (CDC& dc, RECT rc)
 {
-    rc.left  += 2; 
-    rc.right -= 2 + LINE_STATUS_WIDTH;
+    const int inset = ScaleToScreen(2);
+    rc.left  += inset;
+    rc.right -= inset + LineStatusWidth();
     CBrush* pOrgBrush = dc.SelectObject(&m_paintAccessories->m_BmkBrush);
     CPen* pOrgPen = dc.SelectObject(&m_paintAccessories->m_BtnShadowPen/*m_BmkPen*/);
-    dc.RoundRect(&rc, CPoint(3, 3));
+    dc.RoundRect(&rc, CPoint(ScaleToScreen(3), ScaleToScreen(3)));
     dc.SelectObject(pOrgBrush);
     dc.SelectObject(pOrgPen);
 }
@@ -143,8 +144,9 @@ void fill_gradient (HDC hDC, LPCRECT lpRect, COLORREF colorStart, COLORREF color
 
 void COEditorView::DrawRandomBookmark (CDC& dc, RECT rc, int index, bool halfclip)
 {
-    rc.left  += 2; 
-    rc.right -= 2 + LINE_STATUS_WIDTH;
+    const int inset = ScaleToScreen(2);
+    rc.left  += inset;
+    rc.right -= inset + LineStatusWidth();
 
     if (halfclip)
     {
@@ -155,7 +157,7 @@ void COEditorView::DrawRandomBookmark (CDC& dc, RECT rc, int index, bool halfcli
 
     CBrush* pOrgBrush = dc.SelectObject(&m_paintAccessories->m_RndBmkBrush);
     CPen* pOrgPen = dc.SelectObject(&m_paintAccessories->m_BtnShadowPen/*m_BmkPen*/);
-    dc.RoundRect(&rc, CPoint(3, 3));
+    dc.RoundRect(&rc, CPoint(ScaleToScreen(3), ScaleToScreen(3)));
     dc.SelectObject(pOrgBrush);
     dc.SelectObject(pOrgPen);
 
@@ -165,7 +167,7 @@ void COEditorView::DrawRandomBookmark (CDC& dc, RECT rc, int index, bool halfcli
             dc.SelectClipRgn(NULL);
         
         RECT _rc = rc;
-        ::InflateRect(&_rc, -3, -1);
+        ::InflateRect(&_rc, -ScaleToScreen(3), -ScaleToScreen(1));
         fill_gradient(dc, &_rc, m_paintAccessories->m_BmkBackground, m_paintAccessories->m_RndBmkBackground, TRUE);
     }
 
@@ -200,7 +202,7 @@ void COEditorView::DrawHorzRuler (CDC& realDc, const CRect& rc, int start, int e
 
         int x = m_Rulers[0].m_Indent + m_Rulers[0].m_CharSize * i;
 
-        int hight = (!(column % 5)) ? 4 : 2;
+        int hight = ScaleToScreen((!(column % 5)) ? 4 : 2);
 
         dc.MoveTo(x, rc.bottom-1-hight);
         dc.LineTo(x, rc.bottom-1);
@@ -285,7 +287,7 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
         }
 
         extGutterRc = stdGutterRc;
-        stdGutterRc.right -= EXT_SYN_GUTTER_WIDTH;
+        stdGutterRc.right -= ExtSynGutterWidth();
         extGutterRc.left   = stdGutterRc.right;
         dc.FillRect(&extGutterRc, dc.GetHalftoneBrush());
         dc.FillSolidRect(&stdGutterRc, m_paintAccessories->m_COLOR_BTNFACE);
@@ -336,7 +338,7 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
         {
             CRect gtRc = stdGutterRc;
             gtRc.right -= 1;
-            gtRc.left  = gtRc.right - LINE_STATUS_WIDTH;
+            gtRc.left  = gtRc.right - LineStatusWidth();
             dc.FillSolidRect(gtRc, 
                     status == elsUpdated ? RGB(255, 255, 0) 
                         : status == elsRevertedBevoreSaved ? RGB(255, 215, 0) 
@@ -360,10 +362,11 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
             CBrush* pOrgBrush = dc.SelectObject(&m_paintAccessories->m_RndBmkBrush);
             CPen* pOrgPen2 = dc.SelectObject(&m_paintAccessories->m_RndBmkPen);
 
+            const int inset = ScaleToScreen(2);
             POINT pt[3] = { 
-                { stdGutterRc.left + 2, stdGutterRc.top + 2 },
-                { stdGutterRc.left + 2, stdGutterRc.bottom - 2 },
-                { min((stdGutterRc.bottom - stdGutterRc.top) / 2, stdGutterRc.right - stdGutterRc.left - 4), (stdGutterRc.bottom + stdGutterRc.top) / 2 }
+                { stdGutterRc.left + inset, stdGutterRc.top + inset },
+                { stdGutterRc.left + inset, stdGutterRc.bottom - inset },
+                { min((stdGutterRc.bottom - stdGutterRc.top) / 2, stdGutterRc.right - stdGutterRc.left - 2 * inset), (stdGutterRc.bottom + stdGutterRc.top) / 2 }
             };
             dc.Polygon(pt, sizeof(pt)/sizeof(pt[0]));
 
@@ -399,18 +402,19 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
             {
                 if (int level = m_statusMap[line].level)
                 {
+                    const int indent = ExtSynLineIndent();
                     int lim2 = min(EXT_SYN_NESTED_LIMIT, level);
                     for (int i2 = 1; i2 <= lim2; i2++) {
-                        dc.MoveTo(extGutterRc.left + i2 * EXT_SYN_LINE_INDENT, extGutterRc.top);
-                        dc.LineTo(extGutterRc.left + i2 * EXT_SYN_LINE_INDENT, extGutterRc.bottom);
+                        dc.MoveTo(extGutterRc.left + i2 * indent, extGutterRc.top);
+                        dc.LineTo(extGutterRc.left + i2 * indent, extGutterRc.bottom);
 
                         if (level - m_statusMap[line].beginCounter < i2) {
-                            dc.MoveTo(extGutterRc.left + i2 * EXT_SYN_LINE_INDENT, extGutterRc.top);
-                            dc.LineTo(extGutterRc.left + (i2+1) * EXT_SYN_LINE_INDENT, extGutterRc.top);
+                            dc.MoveTo(extGutterRc.left + i2 * indent, extGutterRc.top);
+                            dc.LineTo(extGutterRc.left + (i2+1) * indent, extGutterRc.top);
                         }
                         if (level - m_statusMap[line].endCounter < i2) {
-                            dc.MoveTo(extGutterRc.left + i2 * EXT_SYN_LINE_INDENT, extGutterRc.bottom-1);
-                            dc.LineTo(extGutterRc.left + (i2+1) * EXT_SYN_LINE_INDENT, extGutterRc.bottom-1);
+                            dc.MoveTo(extGutterRc.left + i2 * indent, extGutterRc.bottom-1);
+                            dc.LineTo(extGutterRc.left + (i2+1) * indent, extGutterRc.bottom-1);
                         }
                     }
                 }
@@ -503,7 +507,7 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
 
             // End-tick at the terminator row; +2 over the indent unit to stay visible.
             dc.MoveTo(x, yBot);
-            dc.LineTo(x + EXT_SYN_LINE_INDENT + 2, yBot);
+            dc.LineTo(x + ExtSynLineIndent() + ScaleToScreen(2), yBot);
         }
 
         dc.SelectObject(pOrgPen);
@@ -524,7 +528,7 @@ CRect COEditorView::FoldGlyphBox (const RECT& rc) const
     const int availW = rc.right - rc.left;
     const int availH = rc.bottom - rc.top;
 
-    int sz = min(availW, availH - 2) - 4; // with -4 the box looks better than -3
+    int sz = min(availW, availH - ScaleToScreen(2)) - ScaleToScreen(4); // with -4 the box looks better than -3
     if (sz < 4)
         sz = min(4, availW);
     if (sz < 3)
@@ -576,7 +580,7 @@ bool COEditorView::InFoldBand (CPoint point) const
     if (!m_foldingGutter)
         return false;
 
-    const int bandLeft = m_Rulers[0].m_Indent - EXT_SYN_GUTTER_WIDTH;
+    const int bandLeft = m_Rulers[0].m_Indent - ExtSynGutterWidth();
 
     return point.x >= bandLeft && point.x < m_Rulers[0].m_Indent;
 }
@@ -1828,7 +1832,7 @@ void COEditorView::OnSettingsChanged ()
     }
 
 // ruler
-    int rulerHight = settings.GetRuler() ? m_paintAccessories->m_RulerCharSize.cy + 4 : 0;
+    int rulerHight = settings.GetRuler() ? m_paintAccessories->m_RulerCharSize.cy + ScaleToScreen(4) : 0;
     if (m_Rulers[1].m_Indent != rulerHight)
     {
         m_Rulers[1].m_Indent = rulerHight;

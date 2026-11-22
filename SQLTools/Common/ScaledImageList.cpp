@@ -19,16 +19,12 @@
 
 #include "stdafx.h"
 #include "Common/ScaledImageList.h"
+#include "Common/ScreenScale.h"
 #include <gdiplus.h>
 #include <memory>
 
 namespace
 {
-    int ScaledPixels(int pixels, double scale)
-    {
-        return static_cast<int>(pixels * scale + 0.5);
-    }
-
     // ImageList_Add takes the pixels of a 32-bit DIB section with straight (not premultiplied) alpha.
     HBITMAP CreateStraightAlphaDib(Gdiplus::Bitmap& source)
     {
@@ -96,9 +92,7 @@ namespace
 
 bool LoadScaledImageList(CImageList& images, UINT bitmapId, int imageWidth, COLORREF transparent)
 {
-    // MFC's measure of the screen's scale (LOGPIXELSX / 96), the factor its toolbars and menus use too.
-    const double scale = GetGlobalData()->GetRibbonImageScale();
-    if (scale <= 1.0)
+    if (ScreenScale() <= 1.0)
         return images.Create(bitmapId, imageWidth, 0, transparent) != FALSE;
 
     const HINSTANCE module = AfxFindResourceHandle(MAKEINTRESOURCE(bitmapId), RT_BITMAP);
@@ -107,7 +101,7 @@ bool LoadScaledImageList(CImageList& images, UINT bitmapId, int imageWidth, COLO
         return false;
 
     const CSize source(imageWidth, static_cast<int>(strip.GetHeight()));
-    const CSize scaled(ScaledPixels(source.cx, scale), ScaledPixels(source.cy, scale));
+    const CSize scaled(ScaleToScreen(source.cx), ScaleToScreen(source.cy));
     const int count = static_cast<int>(strip.GetWidth()) / imageWidth;
 
     Gdiplus::Bitmap target(scaled.cx * count, scaled.cy, PixelFormat32bppARGB);

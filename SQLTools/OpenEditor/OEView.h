@@ -31,6 +31,7 @@
 #include "OpenEditor/OEFolding.h"
 #include "OpenEditor/OEAutocompleteCtrl.h"
 #include "OpenEditor/OEViewPaintAccessories.h"
+#include "Common/ScreenScale.h"
 
     using std::shared_ptr;
     class COEDocument;
@@ -196,9 +197,9 @@ public:
     static const UINT DOC_TIMER_3                 = (UINT)-103;
 private:
     static const int EXT_SYN_NESTED_LIMIT = 4;
-    static const int EXT_SYN_LINE_INDENT  = 3;
-    static const int EXT_SYN_GUTTER_WIDTH = (EXT_SYN_NESTED_LIMIT + 2) * EXT_SYN_LINE_INDENT;
-    static const int LINE_STATUS_WIDTH = 4;
+    static int ExtSynLineIndent ()  { return ScaleToScreen(3); }
+    static int ExtSynGutterWidth () { return (EXT_SYN_NESTED_LIMIT + 2) * ExtSynLineIndent(); }
+    static int LineStatusWidth ()   { return ScaleToScreen(4); }
 
     // The [...] drawn after a collapsed anchor's own text. Kept here rather than inline in
     // OnPaint so the hit test and the double-click-to-expand path measure the same string.
@@ -232,7 +233,7 @@ private:
     shared_ptr<OpenEditor::HighlighterBase> m_highlighter;
     bool m_syntaxGutter;
     bool m_unsupportedAsianChars;
-    // Folding reuses the syntax gutter as its margin, so this reserves EXT_SYN_GUTTER_WIDTH in
+    // Folding reuses the syntax gutter as its margin, so this reserves ExtSynGutterWidth() in
     // CalculateLeftMargin when the syntax gutter is off. A SETTINGS flag, not "has regions" - the
     // margin must not come and go as the parser catches up, or repaints shift the text.
     bool m_foldingGutter;
@@ -519,7 +520,7 @@ protected:
     // One geometry behind all three fold affordances (gutter click, [...] double-click, hover
     // cursor): they must agree about which row and which pixels a point is on.
 
-    // The fold band is the rightmost EXT_SYN_GUTTER_WIDTH pixels of the left margin - the strip
+    // The fold band is the rightmost ExtSynGutterWidth() pixels of the left margin - the strip
     // DrawVertRuler lays out as extGutterRc. Everything left of it keeps its existing behaviour.
     bool InFoldBand (CPoint point) const;
 
