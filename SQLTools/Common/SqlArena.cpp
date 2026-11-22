@@ -95,7 +95,9 @@ bool SqlArena::Reserve(std::size_t bytes)
 
 SqlArena::CellOffset SqlArena::Allocate(std::size_t bytes)
 {
-    if (!m_region) {
+    // A payload larger than the whole reservation can never fit; refusing it before rounding also
+    // keeps RoundUp from wrapping a size near SIZE_MAX round to a small one.
+    if (!m_region || m_reserved < bytes) {
         return NullOffset;
     }
     const std::size_t size = std::max(RoundUp(bytes, Align), Align);
@@ -158,7 +160,9 @@ void SqlArena::Retract(std::size_t mark)
     // the caller passed a mark belonging to a different arena. Doing nothing is the only safe
     // answer in either case: raising m_used would expose bytes nobody has written, and the caller's
     // payload below the mark stays valid whichever way this goes.
-    if (m_region && mark < m_used) {
+    // A mark below Align was taken before the reservation: honouring it would hand out offset 0,
+    // which every reader takes for NullOffset.
+    if (m_region && Align <= mark && mark < m_used) {
         m_used = mark;
     }
 }

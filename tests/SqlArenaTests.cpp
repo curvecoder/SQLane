@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstring>
+#include <limits>
 
 namespace {
 
@@ -11,6 +12,7 @@ using Common::SqlArena;
 using Offset = SqlArena::CellOffset;
 
 constexpr Offset Null = SqlArena::NullOffset;
+constexpr std::size_t Largest = std::numeric_limits<std::size_t>::max();
 
 // What the first store commits: one block of a reservation, all of a heap block, which is committed
 // when it is obtained.
@@ -93,6 +95,16 @@ TEST_CASE("Allocate_WhenPayloadWouldPassTheReservation_ReturnsNullOffsetAndKeeps
     CHECK(arena.Used() == 56);
     CHECK(arena.Allocate(8) == 56);
     CHECK(arena.Used() == 64);
+}
+
+TEST_CASE("Allocate_WhenRoundingTheSizeWouldOverflow_ReturnsNullOffsetAndKeepsWhatIsStored")
+{
+    SqlArena arena;
+    REQUIRE(arena.Reserve(4096));
+
+    CHECK(arena.Allocate(Largest) == Null);
+    CHECK(arena.Allocate(Largest - 6) == Null);
+    CHECK(arena.Used() == 8);
 }
 
 TEST_CASE("Allocate_WhenRegionSpansSeveralBlocks_CommitsOneBlockOfAReservationOrTheWholeHeapBlock")
@@ -202,6 +214,18 @@ TEST_CASE("Retract_WhenMarkIsAtOrAboveWhatIsUsed_ChangesNothing")
     arena.Retract(arena.Mark());
 
     CHECK(arena.Used() == 8);
+}
+
+TEST_CASE("Retract_WhenMarkWasTakenBeforeTheReservation_KeepsTheNextPayloadOffTheNullOffset")
+{
+    SqlArena arena;
+    const std::size_t markBeforeReserve = arena.Mark();
+    REQUIRE(arena.Reserve(4096));
+
+    arena.Retract(markBeforeReserve);
+
+    CHECK(arena.Used() == 8);
+    CHECK(arena.Allocate(1) == 8);
 }
 
 TEST_CASE("Retract_WhenArenaIsNotReserved_ChangesNothing")
