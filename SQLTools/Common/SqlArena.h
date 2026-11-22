@@ -18,44 +18,52 @@
 */
 
 #pragma once
-#ifndef __SqlArena_h__
-#define __SqlArena_h__
 
 #include <cstddef>
+#include <memory>
 
-namespace Common
-{
+namespace Common {
+
+// Gives an arena's region back the way it was obtained: VirtualFree for a reservation, the heap otherwise.
+// Outside SqlArena so that it is a complete type, default-constructible, where std::unique_ptr needs it.
+struct ArenaRegionRelease {
+    std::size_t bytes = 0;
+    bool virtualMemory = false;
+    void operator()(char* region) const noexcept;
+};
 
 // Bulk storage for grid payloads: one contiguous region, bump-allocated, freed wholesale.
 // Offsets are 32-bit because the region is contiguous; NullOffset means "no payload".
-class SqlArena
-{
+class SqlArena {
 public:
-    typedef unsigned CellOffset;
+    using CellOffset = unsigned;
 
-    enum
-    {
-        NullOffset = 0,
-        Align      = 8,
-        BlockSize  = 1 << 20
-    };
+    static constexpr CellOffset NullOffset = 0;
+    static constexpr std::size_t Align = 8;
+    static constexpr std::size_t BlockSize = std::size_t{1} << 20U;
 
-    SqlArena ();
-    ~SqlArena ();
+    SqlArena() = default;
+    ~SqlArena() = default;
+
+    // Owns its region, and payload offsets only mean something inside it: neither copied nor moved.
+    SqlArena(const SqlArena&) = delete;
+    SqlArena& operator=(const SqlArena&) = delete;
+    SqlArena(SqlArena&&) = delete;
+    SqlArena& operator=(SqlArena&&) = delete;
 
     // Reserves address space and commits it lazily, BlockSize at a time. Falls back to one
-    // contiguous malloc when the reservation fails, which costs eager commit but nothing else.
-    bool Reserve (size_t bytes);
+    // contiguous heap block when the reservation fails, which costs eager commit but nothing else.
+    bool Reserve(std::size_t bytes);
 
     // NullOffset when the arena is not reserved or is exhausted.
-    CellOffset Allocate (size_t bytes);
+    CellOffset Allocate(std::size_t bytes);
 
     // nullptr for NullOffset and for any offset outside the allocated range.
-    const void* At (CellOffset offset) const;
-    void*       At (CellOffset offset);
+    [[nodiscard]] const void* At(CellOffset offset) const;
+    [[nodiscard]] void* At(CellOffset offset);
 
-    void Reset ();    // discard every payload, keep the reservation for the next fetch
-    void Free ();     // release the region
+    void Reset(); // discard every payload, keep the reservation for the next fetch
+    void Free();  // release the region
 
     // A bump watermark, and the only undo this arena has. Take Mark() immediately before a store
     // whose usefulness is not yet known; if it turns out to be a duplicate, Retract(mark) hands the
@@ -66,28 +74,28 @@ public:
     // Retract does not decommit: Committed() never shrinks, so the block stays mapped and the next
     // allocation reuses it without another VirtualAlloc. That is the point - a duplicate costs no
     // arena at all rather than costing one and getting it back later.
-    size_t Mark () const { return m_used; }
-    void   Retract (size_t mark);
+    [[nodiscard]] std::size_t Mark() const { return m_used; }
+    void Retract(std::size_t mark);
 
-    size_t Reserved ()  const { return m_reserved; }
-    size_t Committed () const { return m_committed; }
-    size_t Used ()      const { return m_used; }
-    bool   IsReserved () const { return 0 != m_base; }
-    bool   IsFallback () const { return m_fallback; }
+    [[nodiscard]] std::size_t Reserved() const { return m_reserved; }
+    [[nodiscard]] std::size_t Committed() const { return m_committed; }
+    [[nodiscard]] std::size_t Used() const { return m_used; }
+    [[nodiscard]] bool IsReserved() const { return nullptr != m_region; }
+    [[nodiscard]] bool IsFallback() const { return IsReserved() && !m_region.get_deleter().virtualMemory; }
 
 private:
-    bool Grow (size_t needed);
+    using Region = std::unique_ptr<char, ArenaRegionRelease>;
 
-    SqlArena (const SqlArena&);                 // not supported
-    SqlArena& operator = (const SqlArena&);
+    // An empty region when neither the reservation nor the heap block could be had.
+    static Region ReserveRegion(std::size_t bytes);
 
-    char*  m_base;
-    size_t m_reserved;
-    size_t m_committed;
-    size_t m_used;
-    bool   m_fallback;
+    [[nodiscard]] bool Holds(CellOffset offset) const;
+    bool Grow(std::size_t needed);
+
+    Region m_region;
+    std::size_t m_reserved = 0;
+    std::size_t m_committed = 0;
+    std::size_t m_used = 0;
 };
 
-}
-
-#endif // __SqlArena_h__
+} // namespace Common

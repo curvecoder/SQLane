@@ -7,6 +7,9 @@
 # - bugprone-empty-catch: kept, except for std::ios_base::failure. A destructor that flushes a stream cannot
 #   rethrow; basic_ios sets the failure bit before it throws, so the stream still reports it. The catch
 #   block must say so (charter, rule 2).
+# - misc-include-cleaner: kept, except for the Windows SDK. Its sub-headers (memoryapi.h, winnt.h) cannot be
+#   included on their own, only through windows.h, which the check would otherwise report both as unused and
+#   as missing (IgnoreHeaders).
 #
 # verify.ps1 runs these checks as errors on the files of quality/strict-files.txt only; the rest of the
 # code base is not analyzed yet. A file enters that list once it passes, and never leaves it.
@@ -28,7 +31,7 @@ Checks: >
   -portability-avoid-pragma-once
 WarningsAsErrors: '*'
 # Headers of the strict files and of the tests only: legacy headers pulled in by them are not judged here.
-HeaderFilterRegex: '.*[/\\](OpenGrid[/\\]GridRowIdEdit\.h|Common[/\\](JsonWriter|SqlNumber|SqlFormat|SqlValue|ValueDict)\.h|tests[/\\].*)$'
+HeaderFilterRegex: '.*[/\\](OpenGrid[/\\]GridRowIdEdit\.h|Common[/\\](JsonWriter|SqlArena|SqlNumber|SqlFormat|SqlValue|ValueDict)\.h|tests[/\\].*)$'
 FormatStyle: file
 # Thresholds of the charter: cognitive complexity of Sonar, 50 lines per function.
 CheckOptions:
@@ -36,3 +39,4 @@ CheckOptions:
   readability-function-size.LineThreshold: 50
   misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
   bugprone-empty-catch.AllowEmptyCatchForExceptions: 'std::ios_base::failure'
+  misc-include-cleaner.IgnoreHeaders: '[Ww]indows\.h;memoryapi\.h;winnt\.h'

@@ -18,7 +18,12 @@
 */
 
 #include "SqlArena.h"
-#include <cstdlib>
+
+#include <algorithm>
+#include <cstddef>
+#include <iterator>
+#include <memory>
+#include <new>
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -26,150 +31,144 @@
 #include <windows.h>
 #endif
 
-namespace Common
-{
+namespace Common {
+namespace {
 
 // Offsets are 32-bit, so the region has to fit below 4 GB.
-static const size_t MaxReserve = 0xFFFFFF00u;
+constexpr std::size_t MaxReserve = 0xFFFFFF00U;
 
-SqlArena::SqlArena ()
-    : m_base(0), m_reserved(0), m_committed(0), m_used(0), m_fallback(false)
+constexpr std::size_t RoundUp(std::size_t bytes, std::size_t unit)
 {
+    return (bytes + (unit - 1)) & ~(unit - 1);
 }
 
-SqlArena::~SqlArena ()
+} // namespace
+
+void ArenaRegionRelease::operator()(char* region) const noexcept
 {
-    Free();
-}
-
-bool SqlArena::Reserve (size_t bytes)
-{
-    Free();
-
-    if (Align >= bytes || MaxReserve < bytes)
-        return false;
-
 #ifdef _WIN32
-    m_base = static_cast<char*>(VirtualAlloc(0, bytes, MEM_RESERVE, PAGE_READWRITE));
+    if (virtualMemory) {
+        VirtualFree(region, 0, MEM_RELEASE);
+        return;
+    }
 #endif
-    // Without VirtualAlloc (the Linux build of the tests), the arena always takes the malloc path below.
-    if (0 != m_base)
-    {
-        m_reserved = bytes;
-        m_committed = 0;
-        m_fallback = false;
-    }
-    else
-    {
-        // No address space for the reservation: stay contiguous with one malloc instead.
-        m_base = static_cast<char*>(malloc(bytes));
-        if (0 == m_base)
-            return false;
+    std::allocator<char>().deallocate(region, bytes);
+}
 
-        m_reserved = bytes;
-        m_committed = bytes;
-        m_fallback = true;
+SqlArena::Region SqlArena::ReserveRegion(std::size_t bytes)
+{
+#ifdef _WIN32
+    if (void* address = VirtualAlloc(nullptr, bytes, MEM_RESERVE, PAGE_READWRITE)) {
+        return Region(static_cast<char*>(address), ArenaRegionRelease{bytes, true});
     }
+#endif
+    // No address space for the reservation, or no VirtualAlloc at all (the Linux build of the tests):
+    // stay contiguous with one heap block instead. std::allocator leaves it uninitialized, as malloc
+    // did, so the fallback does not touch every page of a region the size of the grid's arena.
+    try {
+        return Region(std::allocator<char>().allocate(bytes), ArenaRegionRelease{bytes, false});
+    } catch (const std::bad_alloc&) {
+        // Not fatal: Reserve reports false, and every store then fails to NullOffset, which the grid
+        // draws as NULL - the same answer as when the reservation itself is refused.
+        return Region(nullptr, ArenaRegionRelease{bytes, false});
+    }
+}
+
+bool SqlArena::Reserve(std::size_t bytes)
+{
+    Free();
+
+    if (Align >= bytes || MaxReserve < bytes) {
+        return false;
+    }
+    m_region = ReserveRegion(bytes);
+    if (!m_region) {
+        return false;
+    }
+    m_reserved = bytes;
+    m_committed = IsFallback() ? bytes : 0;
 
     // Offset 0 is NullOffset, so the first payload starts one alignment unit in.
     m_used = Align;
     return true;
 }
 
-SqlArena::CellOffset SqlArena::Allocate (size_t bytes)
+SqlArena::CellOffset SqlArena::Allocate(std::size_t bytes)
 {
-    if (0 == m_base)
+    if (!m_region) {
         return NullOffset;
-
-    size_t size = (bytes + (Align - 1)) & ~static_cast<size_t>(Align - 1);
-    if (0 == size)
-        size = Align;
-
-    const CellOffset offset = static_cast<CellOffset>(m_used);
-    const size_t end = m_used + size;
-    if (end < m_used || m_reserved < end)
+    }
+    const std::size_t size = std::max(RoundUp(bytes, Align), Align);
+    const auto offset = static_cast<CellOffset>(m_used);
+    const std::size_t end = m_used + size;
+    if (end < m_used || m_reserved < end) {
         return NullOffset;
-
-    if (m_committed < end && !Grow(end))
+    }
+    if (m_committed < end && !Grow(end)) {
         return NullOffset;
-
+    }
     m_used = end;
     return offset;
 }
 
-bool SqlArena::Grow (size_t needed)
+bool SqlArena::Grow(std::size_t needed)
 {
-    if (m_fallback)
-    {
+    if (IsFallback()) {
         m_committed = m_reserved;
         return true;
     }
-
 #ifdef _WIN32
-    size_t commit = (needed + (BlockSize - 1)) & ~static_cast<size_t>(BlockSize - 1);
-    if (m_reserved < commit)
-        commit = m_reserved;
-
-    if (0 == VirtualAlloc(m_base, commit, MEM_COMMIT, PAGE_READWRITE))
+    const std::size_t commit = std::min(RoundUp(needed, BlockSize), m_reserved);
+    if (nullptr == VirtualAlloc(m_region.get(), commit, MEM_COMMIT, PAGE_READWRITE)) {
         return false;
-
+    }
     m_committed = commit;
     return true;
 #else
-    (void)needed;
-    return false;   // unreachable: without VirtualAlloc every arena is a fallback one
+    static_cast<void>(needed);
+    return false; // unreachable: without VirtualAlloc every arena is a fallback one
 #endif
 }
 
-const void* SqlArena::At (CellOffset offset) const
+bool SqlArena::Holds(CellOffset offset) const
 {
-    if (0 == m_base || NullOffset == offset || m_used <= offset)
-        return 0;
-
-    return m_base + offset;
+    return m_region && NullOffset != offset && offset < m_used;
 }
 
-void* SqlArena::At (CellOffset offset)
+const void* SqlArena::At(CellOffset offset) const
 {
-    if (0 == m_base || NullOffset == offset || m_used <= offset)
-        return 0;
-
-    return m_base + offset;
+    return Holds(offset) ? std::next(m_region.get(), offset) : nullptr;
 }
 
-void SqlArena::Reset ()
+void* SqlArena::At(CellOffset offset)
 {
-    if (0 != m_base)
+    return Holds(offset) ? std::next(m_region.get(), offset) : nullptr;
+}
+
+void SqlArena::Reset()
+{
+    if (m_region) {
         m_used = Align;
+    }
 }
 
-void SqlArena::Retract (size_t mark)
+void SqlArena::Retract(std::size_t mark)
 {
     // A mark at or above m_used means the arena was Reset() or Free()d since it was taken, or that
     // the caller passed a mark belonging to a different arena. Doing nothing is the only safe
     // answer in either case: raising m_used would expose bytes nobody has written, and the caller's
     // payload below the mark stays valid whichever way this goes.
-    if (0 != m_base && mark < m_used)
+    if (m_region && mark < m_used) {
         m_used = mark;
+    }
 }
 
-void SqlArena::Free ()
+void SqlArena::Free()
 {
-    if (0 != m_base)
-    {
-        if (m_fallback)
-            free(m_base);
-#ifdef _WIN32
-        else
-            VirtualFree(m_base, 0, MEM_RELEASE);
-#endif
-    }
-
-    m_base = 0;
+    m_region.reset();
     m_reserved = 0;
     m_committed = 0;
     m_used = 0;
-    m_fallback = false;
 }
 
-}
+} // namespace Common

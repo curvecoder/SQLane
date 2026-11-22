@@ -14,3 +14,5 @@ SQLTools/Common/SqlValue.cpp
 SQLTools/Common/SqlValue.h
 SQLTools/Common/ValueDict.cpp
 SQLTools/Common/ValueDict.h
+SQLTools/Common/SqlArena.cpp
+SQLTools/Common/SqlArena.h

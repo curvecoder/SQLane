@@ -12,6 +12,7 @@ add_executable(sqltools_strict_tests
     TestMain.cpp
     GridRowIdEditTests.cpp
     JsonWriterTests.cpp
+    SqlArenaTests.cpp
     SqlNumberTests.cpp
     SqlFormatTests.cpp
     SqlValueTests.cpp

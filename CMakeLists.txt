@@ -46,9 +46,7 @@ target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options)
 # The other MFC-free files: compiled here so that a change breaking them on either compiler is seen,
 # but not judged yet (no warnings as errors, no coverage threshold). Each one moves to the strict list
 # once it passes the strict rules.
-# SqlArena reserves its address space with VirtualAlloc on Windows and falls back to malloc elsewhere.
 add_library(sqltools_core STATIC
-    SQLTools/Common/SqlArena.cpp
     SQLTools/OpenGrid/ValueTable.cpp
     SQLTools/OpenGrid/XlsxCellMap.cpp)
 target_compile_features(sqltools_core PUBLIC cxx_std_17)
