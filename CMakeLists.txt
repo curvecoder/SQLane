@@ -47,7 +47,6 @@ target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options)
 # but not judged yet (no warnings as errors, no coverage threshold). Each one moves to the strict list
 # once it passes the strict rules.
 add_library(sqltools_core STATIC
-    SQLTools/OpenGrid/ValueTable.cpp
     SQLTools/OpenGrid/XlsxCellMap.cpp)
 target_compile_features(sqltools_core PUBLIC cxx_std_17)
 target_include_directories(sqltools_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools")

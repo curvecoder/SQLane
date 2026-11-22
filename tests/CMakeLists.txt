@@ -18,6 +18,8 @@ add_executable(sqltools_strict_tests
     SqlValueTests.cpp
     ToCharCorpusTests.cpp
     ValueDictTests.cpp
+    ValueTableInternTests.cpp
+    ValueTableSortTests.cpp
     ValueTableTests.cpp)
 # sqltools_core too: a file is put under test before it enters the strict list (quality/strict-files.txt).
 target_link_libraries(sqltools_strict_tests PRIVATE sqltools_strict sqltools_core doctest::doctest)

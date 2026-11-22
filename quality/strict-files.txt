@@ -16,3 +16,5 @@ SQLTools/Common/ValueDict.cpp
 SQLTools/Common/ValueDict.h
 SQLTools/Common/SqlArena.cpp
 SQLTools/Common/SqlArena.h
+SQLTools/OpenGrid/ValueTable.cpp
+SQLTools/OpenGrid/ValueTable.h

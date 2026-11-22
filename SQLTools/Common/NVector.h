@@ -40,7 +40,7 @@ public:
     using reference       = typename std::vector<T>::reference;
     using const_reference = typename std::vector<T>::const_reference;
 
-    nvector (const char* name) : m_name(name) {}
+    explicit nvector (const char* name) : m_name(name) {}
     nvector (const char* name, size_type count) : std::vector<T>(count), m_name(name) {}
     nvector (const nvector& other) : std::vector<T>(other), m_name(other.m_name) {}
 
@@ -55,14 +55,14 @@ public:
 		{	// subscript nonmutable sequence with checking
 		    if (std::vector<T>::size() <= _Pos)
 			    _Xran();
-		    return (*(std::vector<T>::begin() + _Pos));
+		    return std::vector<T>::operator[](_Pos);
 		}
 
     reference at (size_type _Pos)
 		{	// subscript mutable sequence with checking
 		    if (std::vector<T>::size() <= _Pos)
 			    _Xran();
-		    return (*(std::vector<T>::begin() + _Pos));
+		    return std::vector<T>::operator[](_Pos);
 		}
 
 private:
@@ -83,7 +83,7 @@ public:
     using reference = typename std::deque<T>::reference;
     using const_reference = typename std::deque<T>::const_reference;
 
-    ndeque (const char* name) : m_name(name) {}
+    explicit ndeque (const char* name) : m_name(name) {}
     ndeque (const char* name, size_type count) : std::deque<T>(count), m_name(name) {}
     ndeque (const ndeque& other) : std::deque<T>(other), m_name(other.m_name) {}
 
@@ -98,14 +98,14 @@ public:
 		{	// subscript nonmutable sequence with checking
 		    if (std::deque<T>::size() <= _Pos)
 			    _Xran();
-		    return (*(std::deque<T>::begin() + _Pos));
+		    return std::deque<T>::operator[](_Pos);
 		}
 
     reference at (size_type _Pos)
 		{	// subscript mutable sequence with checking
 		    if (std::deque<T>::size() <= _Pos)
 			    _Xran();
-		    return (*(std::deque<T>::begin() + _Pos));
+		    return std::deque<T>::operator[](_Pos);
 		}
 
 private:

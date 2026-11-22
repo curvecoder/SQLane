@@ -1078,7 +1078,7 @@ int ValueGridSource::GetSize (int pos, eDirection dir) const
         if (dir == edVert)
         {
             if (GetMaxShowLines() > 1)
-                return m_table.GetMaxLinesInRow(pos, GetMaxShowLines());
+                return m_table.GetMaxLinesInRow(pos, {GetMaxShowLines()});
             return 1;
         }
     }
@@ -1087,7 +1087,7 @@ int ValueGridSource::GetSize (int pos, eDirection dir) const
         if (dir == edVert)
         {
             if (GetMaxShowLines() > 1)
-                return m_table.GetMaxLinesInColumn(pos, GetMaxShowLines());
+                return m_table.GetMaxLinesInColumn(pos, {GetMaxShowLines()});
             return 1;
         }
         return 100;
@@ -1138,9 +1138,9 @@ bool ValueGridSource::GetCellSqlValue (Common::SqlValue& out, int row, int col) 
 void ValueGridSource::GetMaxColumnWidthByFirstLine (nvector<size_t>& maxLengths, int from, int to) const
 {
     if (IsTableOrientation())
-        m_table.GetMaxColumnWidthByFirstLine(maxLengths, from, to);
+        m_table.GetMaxColumnWidthByFirstLine(maxLengths, {from, to});
     else
-        m_table.GetMaxRowWidthByFirstLine(maxLengths, from, to);
+        m_table.GetMaxRowWidthByFirstLine(maxLengths, {from, to});
 }
 
 void IGridTextSource::GetCellStrForExport (string& str, int line, int col, int) const
