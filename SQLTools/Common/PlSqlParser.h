@@ -348,40 +348,6 @@ namespace PlsSql
         std::vector<Token> m_tokens;
     };
 
-// TODO: this parser does not handle a sequence of 2 single quotes
-// so we cand get 2 literal strings insted of one but this is not an issue for now
-class PlSqlParser
-{
-public:
-    PlSqlParser (SyntaxAnalyser*, TokenMapPtr, ReservedPtr);
-    void Clear ();
-    void SetTokenMap (TokenMapPtr);
-    TokenMapPtr GetTokenMapPtr () const { return m_tokenMap; }
-
-    virtual bool PutLine (int line, const wchar_t*, int length);
-    void PutEOF  (int line);
-
-    void SetAnalyzer (SyntaxAnalyser* analyzer) { m_analyzer = analyzer; m_analyzer->Clear(); }
-    SyntaxAnalyser* GetAnalyzer () const        { return m_analyzer; }
-
-    bool IsEmpty () const                       { return m_sequenceOf == eNone; }
-
-protected:
-    SyntaxAnalyser* m_analyzer;
-    TokenMapPtr m_tokenMap;
-    ReservedPtr m_reserved;
-
-    enum ESequenceOf { eNone, eQuotedString, eDblQuotedString, eEndLineComment, eComment };
-    ESequenceOf m_sequenceOf;
-    int m_sequenceOfLength;
-    Token m_sequenceToken;
-
-private:
-    // prohibited
-    PlSqlParser (const PlSqlParser&);
-    void operator = (const PlSqlParser&);
-};
-
 }; // namespace PlsSql
 }; // namespace Common
 

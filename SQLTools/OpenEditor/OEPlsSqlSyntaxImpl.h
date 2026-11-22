@@ -118,10 +118,10 @@ namespace OpenEditor
         int OwnTokenIndexAtOrBefore (int line, int offset) const;
 
         // True when m_tokens[index] holds the same text as `token`. Both sides are
-        // the lexer's own `value`: identifiers arrive upper-cased (PlSqlParser.cpp
-        // :108) and quoted strings arrive verbatim, so this is a plain compare and
-        // needs no Storage - and neither does BuildNodeLabel, which formats its
-        // display label out of Token::value alone.
+        // the lexer's own `value`, so this needs no Storage - and neither does
+        // BuildNodeLabel, which formats its display label out of Token::value alone.
+        // PlSqlParserEx keeps identifiers as written (`tk.value = val`), so the
+        // plain compare is case-sensitive: see anomaly 25 in docs/progress.md.
         bool MatchesEndLabel (const Token& token, int index) const;
 
         // Index of the token append() just pushed. Named node types use it from

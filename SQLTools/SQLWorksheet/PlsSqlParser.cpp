@@ -22,19 +22,11 @@
     13.06.2014 bug fix, prompt with ' is not handled properly
 */
 
-#include "stdafx.h"
 #include <map>
 #include "OpenEditor/OEHelpers.h"
 #include <COMMON/ExceptionHelper.h>
 #include <COMMON/StrHelpers.h>
 #include "SQLWorksheet/PlsSqlParser.h"
-
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#endif
-
 
     using std::map;
 	OpenEditor::DelimitersMap m_Delimiters(" \t\'\"\\()[]{}+-*/.,!?;:=><%|@&^");

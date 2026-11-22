@@ -2255,9 +2255,6 @@
     <ClCompile Include="Common\OsInfo.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\PlSqlParser.cpp">
-      <Filter>Common</Filter>
-    </ClCompile>
     <ClCompile Include="Common\PropertySheetMem.cpp">
       <Filter>Common</Filter>
     </ClCompile>

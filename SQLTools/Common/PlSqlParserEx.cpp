@@ -35,8 +35,9 @@ namespace PlsSql
 {
 	using std::wstring;
 
-	// Same delimiter set as PlSqlParser
-	extern OpenEditor::DelimitersMap m_Delimiters;
+	// The delimiter set of the former PlSqlParser lexer, which this one replaced; the formatter and the
+	// highlighter depend on exactly these characters splitting words.
+	OpenEditor::DelimitersMap m_Delimiters(" \t\'\"\\()[]{}+-*/.,!?;:=><%|@&^~");
 
 // ---------------------------------------------------------------------------
 // construction / reset

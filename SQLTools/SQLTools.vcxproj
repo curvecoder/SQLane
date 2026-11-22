@@ -1151,12 +1151,6 @@
     <ClCompile Include="Common\OETabCtrl.cpp" />
     <ClCompile Include="Common\OsException.cpp" />
     <ClCompile Include="Common\OsInfo.cpp" />
-    <ClCompile Include="Common\PlSqlParser.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
-    </ClCompile>
     <ClCompile Include="Common\PlSqlParserEx.cpp" />
     <ClCompile Include="Common\PropertySheetMem.cpp" />
     <ClCompile Include="Common\PropTreeItemFolder.cpp" />
@@ -1413,7 +1407,12 @@
     <ClCompile Include="SQLWorksheet\HistoryView.cpp" />
     <ClCompile Include="SQLWorksheet\OutputView.cpp" />
     <ClCompile Include="SQLWorksheet\PlSqlAnalyser.cpp" />
-    <ClCompile Include="SQLWorksheet\PlsSqlParser.cpp" />
+    <ClCompile Include="SQLWorksheet\PlsSqlParser.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="SQLWorksheet\ScriptAnalyser.cpp" />
     <ClCompile Include="SQLWorksheet\SqlDocCreater.cpp" />
     <ClCompile Include="SQLWorksheet\SQLWorksheetDoc.cpp" />
