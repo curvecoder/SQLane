@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include "CalcLines.h"
 #include "Common/NVector.h"
 #include "Common/SqlArena.h"
 #include "Common/SqlFormat.h"
@@ -36,18 +37,6 @@ namespace OG2 /* OG = OpenGrid */ {
 class ValueTable {
 public:
     using CellOffset = Common::SqlArena::CellOffset;
-
-    // An inclusive range of rows or of columns for the layout metrics. Either bound may lie outside
-    // the table: it is clamped, and callers pass INT_MAX as `last` for "the lot".
-    struct IndexSpan {
-        int first = 0;
-        int last = 0;
-    };
-
-    // The most display lines a cell is counted for; 1 or less short-circuits to 1 (calc_lines).
-    struct LineLimit {
-        int lines = 1;
-    };
 
     // One column's share of the interning decision: the cells sampled, NULLs excluded, and those
     // that kept a payload of their own.

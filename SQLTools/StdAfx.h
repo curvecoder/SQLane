@@ -66,6 +66,7 @@
 #define LPSCSTR static const char*
 
 using std::string;
+using std::vector; // was pulled in by OpenGrid/StringTable.h, which the grid files reach through GridSourceBase.h
 using std::istringstream;
 using std::ostringstream;
 using std::ends;

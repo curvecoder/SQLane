@@ -43,6 +43,9 @@ public:
     explicit nvector (const char* name) : m_name(name) {}
     nvector (const char* name, size_type count) : std::vector<T>(count), m_name(name) {}
     nvector (const nvector& other) : std::vector<T>(other), m_name(other.m_name) {}
+    // Moves are what a container of these relies on to grow; without them every move would copy.
+    nvector (nvector&& other) noexcept = default;
+    nvector& operator = (nvector&& other) noexcept = default;
 
     nvector& operator = (const nvector& other)
         {
@@ -86,6 +89,8 @@ public:
     explicit ndeque (const char* name) : m_name(name) {}
     ndeque (const char* name, size_type count) : std::deque<T>(count), m_name(name) {}
     ndeque (const ndeque& other) : std::deque<T>(other), m_name(other.m_name) {}
+    ndeque (ndeque&& other) = default; // std::deque does not promise a noexcept move
+    ndeque& operator = (ndeque&& other) = default;
 
     ndeque& operator = (const ndeque& other)
         {

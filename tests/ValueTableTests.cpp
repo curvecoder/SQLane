@@ -2,6 +2,7 @@
 #include "Common/SqlArena.h"
 #include "Common/SqlFormat.h"
 #include "Common/SqlValue.h"
+#include "OpenGrid/CalcLines.h"
 #include "OpenGrid/ValueTable.h"
 #include "ValueTableFixture.h"
 
@@ -80,14 +81,14 @@ public:
         AppendRow({"a", "1\n2\n3"});
     }
 
-    [[nodiscard]] std::string ColumnWidths(ValueTable::IndexSpan rows) const
+    [[nodiscard]] std::string ColumnWidths(OG2::IndexSpan rows) const
     {
         Common::nvector<std::size_t> widths("widths");
         Table().GetMaxColumnWidthByFirstLine(widths, rows);
         return Joined(widths);
     }
 
-    [[nodiscard]] std::string RowWidths(ValueTable::IndexSpan columns) const
+    [[nodiscard]] std::string RowWidths(OG2::IndexSpan columns) const
     {
         Common::nvector<std::size_t> widths("widths");
         Table().GetMaxRowWidthByFirstLine(widths, columns);

@@ -18,36 +18,49 @@
  */
 
 #pragma once
-#ifndef __CalcLines_h__
-#define __CalcLines_h__
 
 #include <string>
 
-// How many display lines a cell's text occupies, capped at lim. Header-only and inline, with no
-// state and no MFC. lim <= 1 short-circuits to 1; a trailing '\n' or '\r' does not open a line.
+// The layout-metric vocabulary StringTable and ValueTable share, so the two answer the grid's four
+// layout questions with the same numbers. Header-only, with no state and no MFC.
 
-// 22.09.2007 bug fix, compatibility issue with MSVS 2007
-inline int calc_lines (const std::string& str, int lim)
+namespace OG2 {
+
+// An inclusive range of rows or of columns for the layout metrics. Either bound may lie outside
+// the table: it is clamped, and callers pass INT_MAX as `last` for "the lot".
+struct IndexSpan {
+    int first = 0;
+    int last = 0;
+};
+
+// The most display lines a cell is counted for; 1 or less short-circuits to 1 (calc_lines).
+struct LineLimit {
+    int lines = 1;
+};
+
+} // namespace OG2
+
+// How many display lines a cell's text occupies, capped at lim. A '\n' or '\r' ending the text does
+// not open a line of its own (22.09.2007 bug fix, compatibility issue with MSVS 2007).
+inline int calc_lines(const std::string& str, int lim)
 {
+    if (lim <= 1) {
+        return 1;
+    }
+
     int nlines = 1;
-    if (nlines < lim)
-    {
-        char lastchar = 0;
-        std::string::const_iterator it = str.begin();
-
-        for (; it != str.end(); ++it)
-        {
-            lastchar = *it;
-            if (lastchar == '\n' && ++nlines == lim)
-                break;
+    for (const char c : str) {
+        if ('\n' != c) {
+            continue;
         }
+        ++nlines;
+        if (nlines == lim) {
+            return nlines; // capped: whatever follows, the ending rule below no longer applies
+        }
+    }
 
-        // ignore <CR> after last line
-        if (nlines > 1 && it == str.end()
-        && (lastchar == '\n' || lastchar == '\r'))
-            nlines--;
+    if (nlines > 1 && ('\n' == str.back() || '\r' == str.back())) {
+        --nlines;
     }
     return nlines;
 }
-
-#endif // __CalcLines_h__

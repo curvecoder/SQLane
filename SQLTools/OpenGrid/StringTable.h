@@ -1,5 +1,5 @@
-/* 
-	SQLTools is a tool for Oracle database developers and DBAs.
+/*
+    SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2004 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -14,94 +14,86 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
-*/
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
 
 #pragma once
 
+#include "CalcLines.h"
+#include "Common/NVector.h"
+
+#include <cstddef>
 #include <string>
-#include <COMMON/NVector.h>
 
-    using std::string;
-    using std::vector;
-
-#define DECLARE_STRTAB_PROPERTY(type, name) \
-    protected: type m_##name; \
-    public: type Get##name () const   { return m_##name; } \
-    public: void Set##name (type val) { m_##name = val; }
-
-#define DECLARE_STRTAB_PROPERTY_ADAPTER(type, name) \
-    public: type Get##name (int row) const      { return m_table.at(row).Get##name(); } \
-    public: void Set##name (int row, type val)  { m_table.at(row).Set##name(val); }
-
-class StringRow
-{
-    Common::nvector<string> m_row;
+// One row of a StringTable: a string per column, and the row's image index (-1 for none).
+class StringRow {
 public:
-    DECLARE_STRTAB_PROPERTY(int, ImageIndex);
+    StringRow() = default;
+    explicit StringRow(int ncols) : m_row("StringRow::m_row", static_cast<std::size_t>(ncols)) {}
 
-    StringRow (int ncol)                                        : m_row("StringRow::m_row", ncol), m_ImageIndex(-1) {}
-    StringRow ()                                                : m_row("StringRow::m_row"), m_ImageIndex(-1) {}
+    void Resize(int ncols) { m_row.resize(static_cast<std::size_t>(ncols)); }
 
-    void Resize (int ncols)                                     { m_row.resize(ncols); }
-
-    const string& GetString (int col) const                     { return m_row.at(col); }
-    string& GetString (int col)                                 { return m_row.at(col); }
-    void SetString (int col, const string& str)                 { m_row.at(col) = str; }
-};
-
-// Common::ndeque by default (no reserve()); define STRING_TABLE_USE_NVECTOR for Common::nvector + the STRING_TABLE_CAN_RESERVE paths
-#if defined(STRING_TABLE_USE_NVECTOR)
-#   define STRING_TABLE_CONTAINER   Common::nvector
-#   define STRING_TABLE_CAN_RESERVE 1
-#else
-#   define STRING_TABLE_CONTAINER   Common::ndeque
-#endif
-
-class StringTable
-{
-    typedef STRING_TABLE_CONTAINER<StringRow> Container;
-    Container m_table;
-public:
-    DECLARE_STRTAB_PROPERTY(int, ColumnCount);
-
-    StringTable ()                                              : m_table("StringTable::m_table"), m_ColumnCount(0) {}
-    StringTable (int ncols, int nrows = -1);
-
-    void Clear ()                                               { m_table.clear(); }
-    void Format (int ncols, int nrows = -1);
-
-#if defined(STRING_TABLE_CAN_RESERVE)
-    void ReserveMore (int nrows)                                { m_table.reserve(m_table.size() + nrows); }
-#else
-    void ReserveMore (int)                                      {}
-#endif
-
-    int  Append ();
-    void Insert (int row)                                       { m_table.insert(m_table.begin() + row, StringRow(GetColumnCount())); }
-    void Delete (int row)                                       { if (row >= 0 && row < GetRowCount()) m_table.erase(m_table.begin() + row); }
-    void DeleteAll ()                                           { m_table.clear(); }
-
-    bool IsEmpty () const                                       { return !GetColumnCount() && !GetRowCount(); }
-    int GetRowCount () const                                    { return m_table.size(); }
-
-    const string& GetString (int row, int col) const            { return m_table.at(row).GetString(col); }
-    string& GetString (int row, int col)                        { return m_table.at(row).GetString(col); }
-    void SetString (int row, int col, const string& str)        { m_table.at(row).SetString(col, str); }
-
-    DECLARE_STRTAB_PROPERTY_ADAPTER(int, ImageIndex);  // Get/SetImageIndex(row[, val])
-
-    void GetMaxColumnWidthByFirstLine (Common::nvector<size_t>& result, int from, int to) const;
-    void GetMaxRowWidthByFirstLine (Common::nvector<size_t>& result, int from, int to) const;
-
-    int GetMaxLinesInColumn (int col, int lim) const;
-    int GetMaxLinesInRow (int row, int lim) const;
-};
-
-inline
-int StringTable::Append ()                                              
-    { 
-        m_table.resize(m_table.size() + 1);        
-        m_table.rbegin()->Resize(GetColumnCount());  
-        return m_table.size() - 1;
+    // A column outside the row throws std::out_of_range, naming the vector.
+    [[nodiscard]] const std::string& GetString(int col) const
+    {
+        return m_row.at(static_cast<std::size_t>(col));
     }
+    std::string& GetString(int col) { return m_row.at(static_cast<std::size_t>(col)); }
+    void SetString(int col, const std::string& str) { m_row.at(static_cast<std::size_t>(col)) = str; }
+
+    [[nodiscard]] int GetImageIndex() const { return m_imageIndex; }
+    void SetImageIndex(int image) { m_imageIndex = image; }
+
+private:
+    Common::nvector<std::string> m_row{"StringRow::m_row"};
+    int m_imageIndex = -1;
+};
+
+// The grid's text storage: rows of strings, kept in a deque so appending never moves a row.
+class StringTable {
+public:
+    void Clear() { m_table.clear(); }
+
+    // Column count is fixed for the life of a result set; every row is dropped.
+    void Format(int ncols);
+
+    // A deque has nothing to reserve. Kept because the grid sources forward the same call to
+    // ValueTable, which does reserve.
+    static void ReserveMore([[maybe_unused]] int nrows) {}
+
+    int Append(); // returns the new row's index
+
+    // `row` must lie between 0 and GetRowCount(); nothing checks it.
+    void Insert(int row);
+
+    // Inert for a row outside the table.
+    void Delete(int row);
+    void DeleteAll() { m_table.clear(); }
+
+    [[nodiscard]] bool IsEmpty() const { return 0 == m_columnCount && 0 == GetRowCount(); }
+    [[nodiscard]] int GetRowCount() const { return static_cast<int>(m_table.size()); }
+    [[nodiscard]] int GetColumnCount() const { return m_columnCount; }
+
+    // A cell outside the table throws std::out_of_range, naming the vector.
+    [[nodiscard]] const std::string& GetString(int row, int col) const { return Row(row).GetString(col); }
+    std::string& GetString(int row, int col) { return Row(row).GetString(col); }
+    void SetString(int row, int col, const std::string& str) { Row(row).SetString(col, str); }
+
+    [[nodiscard]] int GetImageIndex(int row) const { return Row(row).GetImageIndex(); }
+    void SetImageIndex(int row, int image) { Row(row).SetImageIndex(image); }
+
+    // Layout metrics, the same four questions ValueTable answers and with the same numbers.
+    void GetMaxColumnWidthByFirstLine(Common::nvector<std::size_t>& result, OG2::IndexSpan rows) const;
+    void GetMaxRowWidthByFirstLine(Common::nvector<std::size_t>& result, OG2::IndexSpan columns) const;
+
+    // Unlike ValueTable's, these throw std::out_of_range for a column or row outside the table.
+    [[nodiscard]] int GetMaxLinesInColumn(int col, OG2::LineLimit limit) const;
+    [[nodiscard]] int GetMaxLinesInRow(int row, OG2::LineLimit limit) const;
+
+private:
+    [[nodiscard]] const StringRow& Row(int row) const { return m_table.at(static_cast<std::size_t>(row)); }
+    StringRow& Row(int row) { return m_table.at(static_cast<std::size_t>(row)); }
+
+    Common::ndeque<StringRow> m_table{"StringTable::m_table"};
+    int m_columnCount = 0;
+};

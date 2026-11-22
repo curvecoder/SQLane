@@ -1,5 +1,5 @@
-/* 
-	SQLTools is a tool for Oracle database developers and DBAs.
+/*
+    SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2004 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -14,110 +14,97 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 // 22.09.2007 bug fix, compatibility issue with MSVS 2007
 // 2017-11-28 implemented range selection
 
-#include "stdafx.h"
+// No precompiled header here, deliberately: this file is compiled both with and without one.
+
 #include "StringTable.h"
-#include "CalcLines.h"      // calc_lines, moved to a header so ValueTable shares the one definition
 
-using Common::nvector;
+#include "CalcLines.h"
+#include "Common/NVector.h"
 
-StringTable::StringTable (int ncols, int nrows) 
-: m_table("StringTable::m_table"), 
-m_ColumnCount(ncols)                                  
-{ 
-#if !defined(STRING_TABLE_CAN_RESERVE)
-    UNUSED_ALWAYS(nrows);
-#else
-    if (nrows != -1) 
-        m_table.reserve(nrows); 
-#endif
-}
+#include <algorithm>
+#include <cstddef>
+#include <iterator>
+#include <numeric>
+#include <string>
 
-void StringTable::Format (int ncols, int nrows)                     
-{ 
-    m_ColumnCount = ncols; 
-    m_table.clear(); 
-
-#if !defined(STRING_TABLE_CAN_RESERVE)
-    UNUSED_ALWAYS(nrows);
-#else
-    if (nrows != -1) 
-        m_table.reserve(nrows); 
-#endif
-}
-
-void StringTable::GetMaxColumnWidthByFirstLine (nvector<size_t>& result, int from, int to) const
+void StringTable::Format(int ncols)
 {
-    result.clear();
-    result.resize(m_ColumnCount, 0);
-    Container::const_iterator rIt = m_table.begin();
-    for (int row = 0; rIt != m_table.end(); ++rIt, ++row)
-    {
-        if (from <= row && row <= to)
-        {
-            for (int col = 0; col < m_ColumnCount; col++)
-            {
-                const string& val = rIt->GetString(col);
-            
-                size_t len = val.size();
-                size_t first_line_len = val.find_first_of("\n\r");
-            
-                if (first_line_len != string::npos && first_line_len < len)
-                  len = first_line_len;
+    m_columnCount = ncols;
+    m_table.clear();
+}
 
-                if (result[col] < len) 
-				    result[col] = len;
-            }
+int StringTable::Append()
+{
+    m_table.emplace_back(m_columnCount);
+    return GetRowCount() - 1;
+}
+
+void StringTable::Insert(int row)
+{
+    m_table.insert(std::next(m_table.begin(), row), StringRow(m_columnCount));
+}
+
+void StringTable::Delete(int row)
+{
+    if (row >= 0 && row < GetRowCount()) {
+        m_table.erase(std::next(m_table.begin(), row));
+    }
+}
+
+void StringTable::GetMaxColumnWidthByFirstLine(Common::nvector<std::size_t>& result,
+                                               OG2::IndexSpan rows) const
+{
+    result.assign(static_cast<std::size_t>(m_columnCount), 0);
+
+    // Clamping both bounds to the table selects the rows the original walk over every row tested.
+    const int last = std::min(rows.last, GetRowCount() - 1);
+    for (int row = std::max(rows.first, 0); row <= last; ++row) {
+        const StringRow& cells = Row(row);
+        for (int col = 0; col < m_columnCount; ++col) {
+            const std::string& text = cells.GetString(col);
+            std::size_t& widest = result.at(static_cast<std::size_t>(col));
+            widest = std::max(widest, std::min(text.size(), text.find_first_of("\n\r")));
         }
     }
 }
 
-void StringTable::GetMaxRowWidthByFirstLine (nvector<size_t>& result, int from, int to) const
+// Despite the shared ByFirstLine name this measures the whole cell and never truncates at a newline,
+// as ValueTable's does: unifying the two would re-width form exports.
+void StringTable::GetMaxRowWidthByFirstLine(Common::nvector<std::size_t>& result,
+                                            OG2::IndexSpan columns) const
 {
-    result.clear();
-    result.resize(m_table.size(), 0);
-    for (int col = 0; col < m_ColumnCount; col++)
-    {
-        if (from <= col && col <= to)
-        {
-		    Container::const_iterator rIt = m_table.begin();
-		    for (int row = 0; rIt != m_table.end(); ++rIt, ++row)
-		    {
-			    size_t len = rIt->GetString(col).size();
-			    if (result[row] < len) 
-				    result[row] = len;
-            }
+    result.assign(m_table.size(), 0);
+
+    const int last = std::min(columns.last, m_columnCount - 1);
+    for (int col = std::max(columns.first, 0); col <= last; ++col) {
+        std::size_t row = 0;
+        for (const StringRow& cells : m_table) {
+            std::size_t& widest = result.at(row++);
+            widest = std::max(widest, cells.GetString(col).size());
         }
     }
 }
 
-int StringTable::GetMaxLinesInColumn (int col, int lim) const
+int StringTable::GetMaxLinesInColumn(int col, OG2::LineLimit limit) const
 {
-    int nlines = 1;
-    Container::const_iterator rIt = m_table.begin();
-    for (; rIt != m_table.end(); ++rIt)
-    {
-		int nl = calc_lines(rIt->GetString(col), lim);
-        if (nlines < nl)
-            nlines = nl;
-    }
-    return nlines;
+    return std::accumulate(m_table.begin(), m_table.end(), 1,
+                           [col, limit](int nlines, const StringRow& cells) {
+                               return std::max(nlines, calc_lines(cells.GetString(col), limit.lines));
+                           });
 }
 
-int StringTable::GetMaxLinesInRow (int row, int lim) const
+int StringTable::GetMaxLinesInRow(int row, OG2::LineLimit limit) const
 {
+    const StringRow& cells = Row(row);
     int nlines = 1;
-    const StringRow& roW = m_table.at(row);
-    for (int col = 0; col < m_ColumnCount; col++)
-    {
-	    int nl = calc_lines(roW.GetString(col), lim);
-        if (nlines < nl)
-            nlines = nl;
+    for (int col = 0; col < m_columnCount; ++col) {
+        nlines = std::max(nlines, calc_lines(cells.GetString(col), limit.lines));
     }
     return nlines;
 }
