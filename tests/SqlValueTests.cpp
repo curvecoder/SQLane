@@ -717,6 +717,17 @@ TEST_CASE("ToSqlLiteral_WhenTimestampHasAnOffset_WritesTheSignOnceBeforeTheMagni
           "TO_TIMESTAMP_TZ('2024-03-05 14:07:09.123456789 +05:30','YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')");
 }
 
+TEST_CASE("ToSqlLiteral_WhenOffsetIsUnderAnHourWest_WritesAMinusBeforeTheZeroHour")
+{
+    Cells cells;
+    Common::SqlTimestamp west = SampleTimestamp();
+    west.tzHour = 0;
+    west.tzMinute = -30;
+
+    CHECK(cells.Pod(SqlValueKind::TimestampTz, west).ToSqlLiteral() ==
+          "TO_TIMESTAMP_TZ('2024-03-05 14:07:09.123456789 -00:30','YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')");
+}
+
 TEST_CASE("ToSqlLiteral_WhenTimestampHasARegion_WritesTheRegionName")
 {
     Cells cells;

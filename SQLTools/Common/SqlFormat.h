@@ -45,10 +45,18 @@ namespace Common {
 // setting. Outside the subset: the elements C, U, RN, X and TME. A model Oracle refuses (ORA-01481) still
 // renders, its unknown characters ignored.
 //
-// Datetimes are a subset: English month/day names only, and TZR falls back to the numeric offset when no
-// region is present. A live client compares the results against OCI (Tests/grid/live) and can fall back
-// to the eager GetString path behind ValueTable::SetLazyRender, so a deviation is a measured choice,
-// never a silent one.
+// A datetime is written as TO_CHAR writes it too, checked by the same corpus, with the same leading
+// blanks dropped (the sign position of SYYYY and SCC). Oracle's calendar is followed: Julian until
+// 1582-10-04, Gregorian from 1582-10-15, signed years before Christ. Names are English (AMERICAN), padded
+// to nine characters (RM to four) unless FM is on, and spelled in the case of the model. TZR writes the
+// numeric offset when the value carries no region. FF without a digit writes nine digits, where Oracle
+// writes the precision of the column (six for a TIMESTAMP(6)): neither the value nor the grid knows that
+// precision. Outside the subset, and not written as Oracle writes them: the elements DS, DL, TS, TZD, E,
+// EE, YEAR and SYEAR, and the TH, SP, SPTH and THSP suffixes. Their letters are read as the shorter
+// elements they start with (YEAR as Y, then EAR copied) or copied as they are.
+//
+// A live client compares the results against OCI (Tests/grid/live) and can fall back to the eager
+// GetString path behind ValueTable::SetLazyRender, so a deviation is a measured choice, never a silent one.
 class SqlFormat {
 public:
     // Format strings, one per kind the grid draws. Time is not a kind: SqlValueKind::Date carries

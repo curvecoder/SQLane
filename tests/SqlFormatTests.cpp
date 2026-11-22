@@ -445,14 +445,16 @@ TEST_CASE("Render_WhenDateUsesTheDefaultPicture_WritesIsoDateAndTime")
     CHECK(RenderedPod(Common::SqlFormat(), SqlValueKind::Date, SampleDate()) == "2024-03-05 14:07:09");
 }
 
-TEST_CASE("Render_WhenDatePictureIsLowerCase_ResolvesTheSameTokens")
+TEST_CASE("Render_WhenDatePictureIsLowerCase_ResolvesTheSameTokensAndSpellsNamesAsTheModel")
 {
-    CHECK(DateAs("dd-mon-yyyy hh24:mi:ss", SampleDate()) == "05-MAR-2024 14:07:09");
+    CHECK(DateAs("dd-mon-yyyy hh24:mi:ss", SampleDate()) == "05-mar-2024 14:07:09");
+    CHECK(DateAs("Dy Mon Am", SampleDate()) == "Tue Mar Pm");
 }
 
-TEST_CASE("Render_WhenDatePictureNamesMonthAndDay_WritesEnglishNames")
+TEST_CASE("Render_WhenDatePictureNamesMonthAndDay_PadsTheFullNamesToNineCharacters")
 {
-    CHECK(DateAs("DAY DY MONTH MON", SampleDate()) == "TUESDAY TUE MARCH MAR");
+    CHECK(DateAs("DAY DY MONTH MON", SampleDate()) == "TUESDAY   TUE MARCH     MAR");
+    CHECK(DateAs("FMDAY MONTH", SampleDate()) == "TUESDAY MARCH");
 }
 
 TEST_CASE("Render_WhenDatePictureAsksTheDayOfYear_CountsLeapDays")
@@ -473,7 +475,7 @@ TEST_CASE("Render_WhenDatePictureAsksTheDayOfYear_CountsLeapDays")
     CHECK(DateAs("DDD", date) == "061");
 
     date.year = 1900;
-    CHECK(DateAs("DDD DAY", date) == "060 THURSDAY");
+    CHECK(DateAs("DDD DAY", date) == "060 THURSDAY ");
 }
 
 TEST_CASE("Render_WhenDatePictureUsesATwelveHourClock_WritesTheHourAndMeridian")
@@ -487,9 +489,13 @@ TEST_CASE("Render_WhenDatePictureUsesATwelveHourClock_WritesTheHourAndMeridian")
     CHECK(DateAs("HH A.M.", date) == "12 A.M.");
 }
 
-TEST_CASE("Render_WhenDatePictureAsksSecondsPastMidnight_WritesThemUnpadded")
+TEST_CASE("Render_WhenDatePictureAsksSecondsPastMidnight_WritesFiveDigits")
 {
-    CHECK(DateAs("SSSSS", SampleDate()) == "50829");
+    Common::SqlDate date = SampleDate();
+    CHECK(DateAs("SSSSS", date) == "50829");
+
+    date.hour = 0;
+    CHECK(DateAs("SSSSS", date) == "00429");
 }
 
 TEST_CASE("Render_WhenDatePictureHasYearForms_WritesTheMatchingDigits")
@@ -497,11 +503,12 @@ TEST_CASE("Render_WhenDatePictureHasYearForms_WritesTheMatchingDigits")
     CHECK(DateAs("YYYY YYY YY RR RRRR IYYY", SampleDate()) == "2024 024 24 24 2024 2024");
 }
 
-TEST_CASE("Render_WhenDatePictureHasASignedYear_WritesASpaceOrAMinusBeforeFourDigits")
+TEST_CASE("Render_WhenDatePictureHasASignedYear_WritesAMinusOnlyBeforeTheYearsBeforeChrist")
 {
     Common::SqlDate date = SampleDate();
-    CHECK(DateAs("SYYYY", date) == " 2024");
-    CHECK(DateAs("syyyy-MM", date) == " 2024-03");
+    CHECK(DateAs("SYYYY", date) == "2024");
+    CHECK(DateAs("syyyy-MM", date) == "2024-03");
+    CHECK(DateAs("MM SYYYY", date) == "03  2024");
 
     date.year = -44;
     CHECK(DateAs("SYYYY", date) == "-0044");
@@ -525,7 +532,12 @@ TEST_CASE("Render_WhenDatePictureHasQuotedText_CopiesItWithoutTheQuotes")
 
 TEST_CASE("Render_WhenDatePictureHasCharactersOutsideTheTokens_CopiesThem")
 {
-    CHECK(DateAs("MM/DD, y d Q", SampleDate()) == "03/05, y d Q");
+    CHECK(DateAs("MM/DD; -", SampleDate()) == "03/05; -");
+}
+
+TEST_CASE("Render_WhenDatePictureHasSingleLetterElements_WritesYearDigitWeekdayAndQuarter")
+{
+    CHECK(DateAs("MM/DD, y d Q", SampleDate()) == "03/05, 4 3 1");
 }
 
 TEST_CASE("Render_WhenDatePictureAsksFractionalSeconds_WritesNothingForThem")
@@ -563,9 +575,10 @@ TEST_CASE("Render_WhenTimestampTzUsesTheDefaultPicture_WritesTheNumericOffset")
     CHECK(RenderedPod(format, SqlValueKind::TimestampTz, west) == "2024-03-05 14:07:09.123456789 -03:30");
 }
 
-TEST_CASE("Render_WhenTimestampTzHasARegion_WritesTheRegionName")
+TEST_CASE("Render_WhenTimestampTzHasARegion_WritesTheRegionNameInCapitalsUnlessTheModelIsLowerCase")
 {
-    CHECK(TimestampTzAs("TZR", InRegion(SampleTimestamp(), "Europe/Paris")) == "Europe/Paris");
+    CHECK(TimestampTzAs("TZR", InRegion(SampleTimestamp(), "Europe/Paris")) == "EUROPE/PARIS");
+    CHECK(TimestampTzAs("tzr", InRegion(SampleTimestamp(), "Europe/Paris")) == "Europe/Paris");
 }
 
 TEST_CASE("Render_WhenRegionFlagIsSetWithoutAName_WritesTheNumericOffset")

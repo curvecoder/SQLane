@@ -41,6 +41,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <vector>
 
 namespace Common {
@@ -114,6 +115,12 @@ public:
         return FractionToken{};
     }
 
+    // The next `length` picture characters as the model spells them, for the case of a name.
+    [[nodiscard]] std::string_view Ahead(std::size_t length) const
+    {
+        return m_picture.substr(m_position, length);
+    }
+
     // A literal + or - written just before the current element is that element's sign.
     [[nodiscard]] bool FollowsSign() const
     {
@@ -157,10 +164,29 @@ const Token* FirstMatch(const std::array<Token, Count>& tokens, const PictureCur
     return Count == index ? nullptr : &tokens.at(index);
 }
 
-// ---- Gregorian calendar ----
+// ---- calendar ----
+
+// Oracle's calendar: Julian until 1582-10-04, Gregorian from the next day, 1582-10-15. The years before
+// Christ are signed and counted as they are numbered: -44 is a leap year, as 44 is.
+struct CalendarDate {
+    int year = 0;
+    int month = 0;
+    int day = 0;
+};
+
+constexpr CalendarDate GregorianReform{1582, 10, 15};
+
+bool IsGregorian(const CalendarDate& date)
+{
+    return std::make_tuple(date.year, date.month, date.day) >=
+           std::make_tuple(GregorianReform.year, GregorianReform.month, GregorianReform.day);
+}
 
 bool IsLeap(int year)
 {
+    if (year <= GregorianReform.year) {
+        return 0 == year % 4;
+    }
     return (0 == year % 4 && 0 != year % 100) || 0 == year % 400;
 }
 
@@ -173,11 +199,65 @@ int DaysInMonth(int year, int month)
     return (1 <= month && month <= 12) ? days.at(static_cast<std::size_t>(month - 1)) : 0;
 }
 
+// The Julian day number, which Oracle writes for J: day 0 is -4712-01-01 of the Julian calendar.
+int JulianDay(const CalendarDate& date)
+{
+    const int march = (14 - date.month) / 12; // 1 for January and February: the year starts in March
+    const int year = date.year + 4800 - march;
+    const int month = date.month + (12 * march) - 3;
+    const int days = date.day + (((153 * month) + 2) / 5) + (365 * year) + (year / 4);
+    return IsGregorian(date) ? days - (year / 100) + (year / 400) - 32045 : days - 32083;
+}
+
+// The day of the year, 1 to 366. The ten days the reform skipped are not taken out: 1582-10-15 is the
+// 288th day, as Oracle counts it.
+int DayOfYear(const CalendarDate& date)
+{
+    int days = date.day;
+    for (int month = 1; month < date.month; ++month) {
+        days += DaysInMonth(date.year, month);
+    }
+    return days;
+}
+
+// The first day of ISO week 1, the Monday of the week that holds January 4th. Julian day 0 was a Monday.
+int IsoWeekOneStart(int year)
+{
+    const int january4 = JulianDay({year, 1, 4});
+    return january4 - (january4 % 7);
+}
+
+struct IsoWeek {
+    int year = 0;
+    int week = 0;
+};
+
+// Oracle counts the days from January 1st by DayOfYear, so that after the reform 1582-10-15 falls in
+// week 42, ten days later than the calendar would put it.
+IsoWeek IsoWeekOf(const CalendarDate& date)
+{
+    const int day = JulianDay({date.year, 1, 1}) + DayOfYear(date) - 1;
+    int year = date.year;
+    if (day < IsoWeekOneStart(year)) {
+        --year;
+    } else if (day >= IsoWeekOneStart(year + 1)) {
+        ++year;
+    }
+    return {year, ((day - IsoWeekOneStart(year)) / 7) + 1};
+}
+
 constexpr std::array<std::string_view, 12> MonthNames{"JANUARY",   "FEBRUARY", "MARCH",    "APRIL",
                                                       "MAY",       "JUNE",     "JULY",     "AUGUST",
                                                       "SEPTEMBER", "OCTOBER",  "NOVEMBER", "DECEMBER"};
+constexpr std::array<std::string_view, 12> RomanMonths{"I",   "II",   "III", "IV", "V",  "VI",
+                                                       "VII", "VIII", "IX",  "X",  "XI", "XII"};
 constexpr std::array<std::string_view, 7> DayNames{"SUNDAY",   "MONDAY", "TUESDAY", "WEDNESDAY",
                                                    "THURSDAY", "FRIDAY", "SATURDAY"};
+
+// The longest English month and day names: MONTH and DAY pad to them.
+constexpr std::size_t NameWidth = 9;
+// The longest Roman month, VIII.
+constexpr std::size_t RomanWidth = 4;
 
 // The decoded value a datetime picture reads: a DATE has no fraction and no zone, a TIMESTAMP has no
 // zone, and a TIMESTAMP WITH (LOCAL) TIME ZONE has both.
@@ -204,9 +284,21 @@ TemporalFields FieldsOf(const SqlDate& date)
     return fields;
 }
 
-int AbsoluteYear(const TemporalFields& f)
+CalendarDate DateOf(const TemporalFields& f)
 {
-    return std::abs(f.year);
+    return {f.year, f.month, f.day};
+}
+
+// An out-of-range month reads as January, as it always has.
+std::size_t MonthIndex(const TemporalFields& f)
+{
+    return (1 <= f.month && f.month <= 12) ? static_cast<std::size_t>(f.month - 1) : 0;
+}
+
+// 0 for Sunday to 6 for Saturday.
+int Weekday(const TemporalFields& f)
+{
+    return (JulianDay(DateOf(f)) + 1) % 7;
 }
 
 int Hour12(const TemporalFields& f)
@@ -215,56 +307,123 @@ int Hour12(const TemporalFields& f)
     return 0 == hour ? 12 : hour;
 }
 
-// An out-of-range month reads as January, as it always has.
-std::string_view MonthName(const TemporalFields& f)
+int Century(const TemporalFields& f)
 {
-    return MonthNames.at((1 <= f.month && f.month <= 12) ? static_cast<std::size_t>(f.month - 1) : 0);
+    return (std::abs(f.year) + 99) / 100;
 }
 
-// Zeller's congruence, mapped to 0 == Sunday .. 6 == Saturday. The last modulo keeps the index in
-// range for the years before Christ, where the truncating % of C++ yields negative remainders.
-std::string_view DayName(const TemporalFields& f)
+// ---- datetime elements ----
+
+// Oracle spells a name the way the model spells its element: MONTH gives MARCH, Month March, month march.
+enum class LetterCase : unsigned char { Upper, Capitalized, Lower };
+
+constexpr bool IsLower(char c)
 {
-    int month = f.month;
-    int year = f.year;
-    if (month < 3) {
-        month += 12;
-        --year;
+    return 'a' <= c && c <= 'z';
+}
+
+constexpr char ToLower(char c)
+{
+    return ('A' <= c && c <= 'Z') ? static_cast<char>((c - 'A') + 'a') : c;
+}
+
+LetterCase CaseOf(std::string_view element)
+{
+    if (element.empty() || IsLower(element.front())) {
+        return LetterCase::Lower;
     }
-    const int k = year % 100;
-    const int j = year / 100;
-    const int saturdayBased = (f.day + ((13 * (month + 1)) / 5) + k + (k / 4) + (j / 4) + (5 * j)) % 7;
-    return DayNames.at(static_cast<std::size_t>((((saturdayBased + 6) % 7) + 7) % 7));
+    return 1 < element.size() && IsLower(element[1]) ? LetterCase::Capitalized : LetterCase::Upper;
 }
 
-// The day of the year, 1 to 366.
-int DayOfYear(const TemporalFields& f)
+// How an element is written: the case of its name, and FM, which drops the padding of names and the
+// leading zeros of numbers. FM toggles: a second FM restores the padding.
+struct ElementStyle {
+    LetterCase letterCase = LetterCase::Upper;
+    bool fillMode = false;
+};
+
+std::string Numeric(int value, std::size_t width, ElementStyle style)
 {
-    int days = f.day;
-    for (int month = 1; month < f.month; ++month) {
-        days += DaysInMonth(f.year, month);
+    return style.fillMode ? std::to_string(value) : PaddedDecimal(value, Width{width});
+}
+
+std::string InCase(std::string_view upper, LetterCase letterCase)
+{
+    std::string text(upper);
+    if (LetterCase::Upper == letterCase || text.empty()) {
+        return text;
     }
-    return days;
+    const auto lowered = std::next(text.begin(), LetterCase::Capitalized == letterCase ? 1 : 0);
+    std::transform(lowered, text.end(), lowered, ToLower);
+    return text;
 }
 
-// "+hh" or "-hh": the sign of a zone offset is the sign of its hour.
-std::string SignedHour(int hour)
+// `upper` in the element's case, padded with blanks to `width` unless FM is on.
+std::string Named(std::string_view upper, std::size_t width, ElementStyle style)
 {
-    return (hour < 0 ? "-" : "+") + PaddedDecimal(std::abs(hour), Width{2});
+    std::string text = InCase(upper, style.letterCase);
+    if (!style.fillMode && text.size() < width) {
+        text.append(width - text.size(), ' ');
+    }
+    return text;
 }
 
-std::string ZoneHour(const TemporalFields& f)
+// The last `digits` digits of a year, without its sign.
+std::string YearDigits(int year, std::size_t digits, ElementStyle style)
 {
-    return SignedHour(nullptr == f.zone ? 0 : static_cast<int>(f.zone->tzHour));
+    constexpr std::array<int, 5> powers{1, 10, 100, 1000, 10000};
+    return Numeric(std::abs(year) % powers.at(digits), digits, style);
 }
 
-std::string ZoneMinute(const TemporalFields& f)
+// As Oracle writes SYYYY and SCC: a minus before the years before Christ, a space in its place otherwise.
+std::string YearSign(const TemporalFields& f)
 {
-    return PaddedDecimal(nullptr == f.zone ? 0 : std::abs(static_cast<int>(f.zone->tzMinute)), Width{2});
+    return f.year < 0 ? "-" : " ";
 }
 
-// The region name when the value carries one, otherwise the numeric offset; nothing without a zone.
-std::string ZoneRegion(const TemporalFields& f)
+std::string Meridian(const TemporalFields& f, ElementStyle style)
+{
+    return Named(f.hour < 12 ? "AM" : "PM", 0, style);
+}
+
+std::string DottedMeridian(const TemporalFields& f, ElementStyle style)
+{
+    return Named(f.hour < 12 ? "A.M." : "P.M.", 0, style);
+}
+
+std::string Era(const TemporalFields& f, ElementStyle style)
+{
+    return Named(f.year > 0 ? "AD" : "BC", 0, style);
+}
+
+std::string DottedEra(const TemporalFields& f, ElementStyle style)
+{
+    return Named(f.year > 0 ? "A.D." : "B.C.", 0, style);
+}
+
+// An offset is negative when either of its fields is: OCI gives -00:30 as a zero hour and -30 minutes.
+bool IsWestOffset(const SqlTimestamp& zone)
+{
+    return zone.tzHour < 0 || zone.tzMinute < 0;
+}
+
+std::string ZoneHour(const TemporalFields& f, ElementStyle style)
+{
+    if (nullptr == f.zone) {
+        return '+' + Numeric(0, 2, style);
+    }
+    return (IsWestOffset(*f.zone) ? '-' : '+') +
+           Numeric(std::abs(static_cast<int>(f.zone->tzHour)), 2, style);
+}
+
+std::string ZoneMinute(const TemporalFields& f, ElementStyle style)
+{
+    return Numeric(nullptr == f.zone ? 0 : std::abs(static_cast<int>(f.zone->tzMinute)), 2, style);
+}
+
+// The region name when the value carries one, in capitals unless the element is written in lower case;
+// otherwise the numeric offset; nothing without a zone.
+std::string ZoneRegion(const TemporalFields& f, ElementStyle style)
 {
     if (nullptr == f.zone) {
         return {};
@@ -272,100 +431,96 @@ std::string ZoneRegion(const TemporalFields& f)
     const SqlTimestamp& zone = *f.zone;
     const std::size_t length = std::min<std::size_t>(std::size(zone.tzRegion), zone.tzRegionLen);
     if (0 != (zone.tzFlags & etfRegion) && 0 < length) {
-        return {std::data(zone.tzRegion), length};
+        std::string region(std::data(zone.tzRegion), length);
+        if (LetterCase::Upper == style.letterCase) {
+            std::transform(region.begin(), region.end(), region.begin(), ToUpper);
+        }
+        return region;
     }
-    return SignedHour(static_cast<int>(zone.tzHour)) + ':' +
-           PaddedDecimal(std::abs(static_cast<int>(zone.tzMinute)), Width{2});
+    const ElementStyle padded{};
+    return ZoneHour(f, padded) + ':' + ZoneMinute(f, padded);
 }
 
-std::string Year4(const TemporalFields& f)
-{
-    return PaddedDecimal(AbsoluteYear(f), Width{4});
-}
-
-std::string Year2(const TemporalFields& f)
-{
-    return PaddedDecimal(AbsoluteYear(f) % 100, Width{2});
-}
-
-std::string Hour12Field(const TemporalFields& f)
-{
-    return PaddedDecimal(Hour12(f), Width{2});
-}
-
-std::string DottedMeridian(const TemporalFields& f)
-{
-    return f.hour < 12 ? "A.M." : "P.M.";
-}
-
-std::string Meridian(const TemporalFields& f)
-{
-    return f.hour < 12 ? "AM" : "PM";
-}
-
-std::string DottedEra(const TemporalFields& f)
-{
-    return f.year > 0 ? "A.D." : "B.C.";
-}
-
-// As Oracle writes SYYYY: a minus before the years before Christ, a space in its place otherwise.
-std::string SignedYear4(const TemporalFields& f)
-{
-    return (f.year < 0 ? '-' : ' ') + Year4(f);
-}
-
-std::string Era(const TemporalFields& f)
-{
-    return f.year > 0 ? "AD" : "BC";
-}
-
-// A datetime picture element. `length` is the number of picture characters consumed.
+// A datetime picture element.
 struct TemporalToken {
     std::string_view text;
-    std::size_t length = 0;
-    std::string (*render)(const TemporalFields&) = nullptr;
+    std::string (*render)(const TemporalFields&, ElementStyle) = nullptr;
 };
 
-// Longest matches first, so MONTH/MON, DAY/DY, SSSSS/SS and HH24/HH never misfire.
-constexpr std::array<TemporalToken, 31> TemporalTokens{{
-    {"MONTH", 5, [](const TemporalFields& f) { return std::string(MonthName(f)); }},
-    {"SSSSS", 5,
-     [](const TemporalFields& f) { return std::to_string((f.hour * 3600) + (f.minute * 60) + f.second); }},
-    {"HH24", 4, [](const TemporalFields& f) { return PaddedDecimal(f.hour, Width{2}); }},
-    {"HH12", 4, Hour12Field},
-    {"SYYYY", 5, SignedYear4},
-    {"IYYY", 4, Year4},
-    {"RRRR", 4, Year4},
-    {"YYYY", 4, Year4},
-    {"YYY", 3, [](const TemporalFields& f) { return PaddedDecimal(AbsoluteYear(f) % 1000, Width{3}); }},
-    {"YY", 2, Year2},
-    {"RR", 2, Year2},
-    {"MON", 3, [](const TemporalFields& f) { return std::string(MonthName(f).substr(0, 3)); }},
-    {"MM", 2, [](const TemporalFields& f) { return PaddedDecimal(f.month, Width{2}); }},
-    {"MI", 2, [](const TemporalFields& f) { return PaddedDecimal(f.minute, Width{2}); }},
-    {"DAY", 3, [](const TemporalFields& f) { return std::string(DayName(f)); }},
-    {"DY", 2, [](const TemporalFields& f) { return std::string(DayName(f).substr(0, 3)); }},
-    {"DDD", 3, [](const TemporalFields& f) { return PaddedDecimal(DayOfYear(f), Width{3}); }},
-    {"DD", 2, [](const TemporalFields& f) { return PaddedDecimal(f.day, Width{2}); }},
-    {"A.M.", 4, DottedMeridian},
-    {"P.M.", 4, DottedMeridian},
-    {"B.C.", 4, DottedEra},
-    {"A.D.", 4, DottedEra},
-    {"TZH", 3, ZoneHour},
-    {"TZM", 3, ZoneMinute},
-    {"TZR", 3, ZoneRegion},
-    {"AM", 2, Meridian},
-    {"PM", 2, Meridian},
-    {"AD", 2, Era},
-    {"BC", 2, Era},
-    {"SS", 2, [](const TemporalFields& f) { return PaddedDecimal(f.second, Width{2}); }},
-    {"HH", 2, Hour12Field},
+// Longest matches first, so MONTH/MON, DDD/DD/D, SSSSS/SS and HH24/HH never misfire.
+constexpr std::array<TemporalToken, 45> TemporalTokens{{
+    {"SYYYY", [](const TemporalFields& f, ElementStyle s) { return YearSign(f) + YearDigits(f.year, 4, s); }},
+    {"Y,YYY",
+     [](const TemporalFields& f, ElementStyle s) {
+         const std::string year = YearDigits(f.year, 4, ElementStyle{s.letterCase, false});
+         return year.substr(0, 1) + ',' + year.substr(1);
+     }},
+    {"SSSSS", [](const TemporalFields& f,
+                 ElementStyle s) { return Numeric((f.hour * 3600) + (f.minute * 60) + f.second, 5, s); }},
+    {"MONTH", [](const TemporalFields& f,
+                 ElementStyle s) { return Named(MonthNames.at(MonthIndex(f)), NameWidth, s); }},
+    {"HH24", [](const TemporalFields& f, ElementStyle s) { return Numeric(f.hour, 2, s); }},
+    {"HH12", [](const TemporalFields& f, ElementStyle s) { return Numeric(Hour12(f), 2, s); }},
+    {"IYYY",
+     [](const TemporalFields& f, ElementStyle s) { return YearDigits(IsoWeekOf(DateOf(f)).year, 4, s); }},
+    {"RRRR", [](const TemporalFields& f, ElementStyle s) { return YearDigits(f.year, 4, s); }},
+    {"YYYY", [](const TemporalFields& f, ElementStyle s) { return YearDigits(f.year, 4, s); }},
+    {"A.M.", DottedMeridian},
+    {"P.M.", DottedMeridian},
+    {"A.D.", DottedEra},
+    {"B.C.", DottedEra},
+    {"IYY",
+     [](const TemporalFields& f, ElementStyle s) { return YearDigits(IsoWeekOf(DateOf(f)).year, 3, s); }},
+    {"YYY", [](const TemporalFields& f, ElementStyle s) { return YearDigits(f.year, 3, s); }},
+    {"MON", [](const TemporalFields& f,
+               ElementStyle s) { return Named(MonthNames.at(MonthIndex(f)).substr(0, 3), 0, s); }},
+    {"DAY",
+     [](const TemporalFields& f, ElementStyle s) {
+         return Named(DayNames.at(static_cast<std::size_t>(Weekday(f))), NameWidth, s);
+     }},
+    {"DDD", [](const TemporalFields& f, ElementStyle s) { return Numeric(DayOfYear(DateOf(f)), 3, s); }},
+    {"SCC", [](const TemporalFields& f, ElementStyle s) { return YearSign(f) + Numeric(Century(f), 2, s); }},
+    {"TZH", ZoneHour},
+    {"TZM", ZoneMinute},
+    {"TZR", ZoneRegion},
+    {"IY",
+     [](const TemporalFields& f, ElementStyle s) { return YearDigits(IsoWeekOf(DateOf(f)).year, 2, s); }},
+    {"IW", [](const TemporalFields& f, ElementStyle s) { return Numeric(IsoWeekOf(DateOf(f)).week, 2, s); }},
+    {"YY", [](const TemporalFields& f, ElementStyle s) { return YearDigits(f.year, 2, s); }},
+    {"RR", [](const TemporalFields& f, ElementStyle s) { return YearDigits(f.year, 2, s); }},
+    {"RM", [](const TemporalFields& f,
+              ElementStyle s) { return Named(RomanMonths.at(MonthIndex(f)), RomanWidth, s); }},
+    {"MM", [](const TemporalFields& f, ElementStyle s) { return Numeric(f.month, 2, s); }},
+    {"MI", [](const TemporalFields& f, ElementStyle s) { return Numeric(f.minute, 2, s); }},
+    {"DY",
+     [](const TemporalFields& f, ElementStyle s) {
+         return Named(DayNames.at(static_cast<std::size_t>(Weekday(f))).substr(0, 3), 0, s);
+     }},
+    {"DD", [](const TemporalFields& f, ElementStyle s) { return Numeric(f.day, 2, s); }},
+    {"WW", [](const TemporalFields& f,
+              ElementStyle s) { return Numeric(((DayOfYear(DateOf(f)) - 1) / 7) + 1, 2, s); }},
+    {"CC", [](const TemporalFields& f, ElementStyle s) { return Numeric(Century(f), 2, s); }},
+    {"SS", [](const TemporalFields& f, ElementStyle s) { return Numeric(f.second, 2, s); }},
+    {"HH", [](const TemporalFields& f, ElementStyle s) { return Numeric(Hour12(f), 2, s); }},
+    {"AM", Meridian},
+    {"PM", Meridian},
+    {"AD", Era},
+    {"BC", Era},
+    {"Y", [](const TemporalFields& f, ElementStyle s) { return YearDigits(f.year, 1, s); }},
+    {"I",
+     [](const TemporalFields& f, ElementStyle s) { return YearDigits(IsoWeekOf(DateOf(f)).year, 1, s); }},
+    // D counts from Sunday, as in the AMERICA territory.
+    {"D", [](const TemporalFields& f, ElementStyle s) { return Numeric(Weekday(f) + 1, 1, s); }},
+    {"W", [](const TemporalFields& f, ElementStyle s) { return Numeric(((f.day - 1) / 7) + 1, 1, s); }},
+    {"Q", [](const TemporalFields& f, ElementStyle s) { return Numeric((f.month + 2) / 3, 1, s); }},
+    {"J", [](const TemporalFields& f, ElementStyle s) { return Numeric(JulianDay(DateOf(f)), 7, s); }},
 }};
 
-std::optional<PictureField> TemporalFieldAt(const PictureCursor& cursor, const TemporalFields& fields)
+std::optional<PictureField> TemporalFieldAt(const PictureCursor& cursor, const TemporalFields& fields,
+                                            bool fillMode)
 {
     if (const std::optional<FractionToken> fraction = cursor.FractionAt()) {
-        // A DATE has no fraction: FF consumes its characters and writes nothing.
+        // A DATE has no fraction: FF consumes its characters and writes nothing. FM leaves FF alone.
         return PictureField{fields.nanoseconds ? FractionDigits(*fields.nanoseconds, fraction->digits)
                                                : std::string(),
                             fraction->length};
@@ -374,27 +529,36 @@ std::optional<PictureField> TemporalFieldAt(const PictureCursor& cursor, const T
     if (nullptr == token) {
         return std::nullopt;
     }
-    return PictureField{token->render(fields), token->length};
+    const ElementStyle style{CaseOf(cursor.Ahead(token->text.size())), fillMode};
+    return PictureField{token->render(fields, style), token->text.size()};
 }
 
-// The one datetime tokenizer DATE and TIMESTAMP* go through.
+// The one datetime tokenizer DATE and TIMESTAMP* go through. Like the numbers, a datetime drops the
+// leading blanks Oracle writes (the sign position of SYYYY and SCC), which only push a grid cell right.
 std::string RenderTemporal(std::string_view picture, const TemporalFields& fields)
 {
     std::string out;
     PictureCursor cursor(picture);
+    bool fillMode = false;
     while (!cursor.AtEnd()) {
         if (cursor.CopyQuoted(out)) {
             continue;
         }
-        if (const std::optional<PictureField> field = TemporalFieldAt(cursor, fields)) {
+        if (cursor.Matches("FM")) {
+            fillMode = !fillMode;
+            cursor.Skip(2);
+            continue;
+        }
+        if (const std::optional<PictureField> field = TemporalFieldAt(cursor, fields, fillMode)) {
             out += field->text;
             cursor.Skip(field->length);
             continue;
         }
-        // X is the local radix character before FF; anything else, a bare Y or D included, is a literal.
+        // X is the local radix character before FF; any other character is a literal.
         const char c = cursor.Take();
         out += 'X' == ToUpper(c) ? '.' : c;
     }
+    out.erase(0, std::min(out.find_first_not_of(' '), out.size()));
     return out;
 }
 

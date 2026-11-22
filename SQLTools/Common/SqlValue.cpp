@@ -260,8 +260,10 @@ std::string ZonedTimestampLiteral(const SqlTimestamp& timestamp)
         return out.str();
     }
     // OCI puts the sign of an offset on both tzHour and tzMinute, so a -05:30 zone arrives as
-    // tzHour=-5, tzMinute=-30: the hour carries the sign, and both are written as magnitudes.
-    out << (timestamp.tzHour < 0 ? '-' : '+') << ZeroPadded{std::abs(timestamp.tzHour), 2} << ':'
+    // tzHour=-5, tzMinute=-30, and a -00:30 zone as a zero hour and -30 minutes: the offset is west
+    // when either field is negative, and both are written as magnitudes.
+    const bool west = timestamp.tzHour < 0 || timestamp.tzMinute < 0;
+    out << (west ? '-' : '+') << ZeroPadded{std::abs(timestamp.tzHour), 2} << ':'
         << ZeroPadded{std::abs(timestamp.tzMinute), 2} << "','YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')";
     return out.str();
 }

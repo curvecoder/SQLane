@@ -6,6 +6,7 @@
 #include <doctest/doctest.h>
 
 #include <cstddef>
+#include <cstring>
 #include <fstream>
 #include <ios>
 #include <istream>
@@ -20,6 +21,7 @@
 
 namespace {
 
+using Common::SqlValueKind;
 using Row = std::vector<std::string>;
 
 Row SplitFields(std::string_view line)
@@ -68,6 +70,21 @@ std::string Field(const Row& row, std::size_t index)
     return index < row.size() ? row.at(index) : std::string();
 }
 
+int IntegerField(const Row& row, std::size_t index)
+{
+    return std::stoi(Field(row, index));
+}
+
+// The columns after "expected", which describe the value in a mismatch report.
+std::string ValueColumns(const Row& row, std::size_t first)
+{
+    std::string text;
+    for (std::size_t i = first; i < row.size(); ++i) {
+        text += (first == i ? "" : " ") + row.at(i);
+    }
+    return text;
+}
+
 std::string WithoutLeadingBlanks(const std::string& text)
 {
     const std::size_t first = text.find_first_not_of(' ');
@@ -114,6 +131,12 @@ public:
         return format.Render(Common::SqlValue(m_arena.At(Common::SqlValue::StoreNumber(m_arena, number))));
     }
 
+    template <typename T> std::string Pod(const Common::SqlFormat& format, SqlValueKind kind, const T& value)
+    {
+        m_arena.Reset();
+        return format.Render(Common::SqlValue(m_arena.At(Common::SqlValue::StorePod(m_arena, kind, value))));
+    }
+
 private:
     Common::SqlArena m_arena;
 };
@@ -147,6 +170,43 @@ std::string RenderedNumberRow(Renderer& renderer, const Row& row)
     return renderer.Number(format, number);
 }
 
+// model, expected, Y, M, D, h, m, s.
+Common::SqlDate DateOf(const Row& row)
+{
+    Common::SqlDate date{};
+    date.year = static_cast<short>(IntegerField(row, 2));
+    date.month = static_cast<unsigned char>(IntegerField(row, 3));
+    date.day = static_cast<unsigned char>(IntegerField(row, 4));
+    date.hour = static_cast<unsigned char>(IntegerField(row, 5));
+    date.minute = static_cast<unsigned char>(IntegerField(row, 6));
+    date.second = static_cast<unsigned char>(IntegerField(row, 7));
+    return date;
+}
+
+// ... then fsec, and tzh, tzm, region for a TIMESTAMP WITH TIME ZONE.
+Common::SqlTimestamp TimestampOf(const Row& row)
+{
+    Common::SqlTimestamp timestamp{};
+    static_cast<Common::SqlDate&>(timestamp) = DateOf(row);
+    timestamp.fsec = IntegerField(row, 8);
+    return timestamp;
+}
+
+Common::SqlTimestamp ZonedTimestampOf(const Row& row)
+{
+    Common::SqlTimestamp timestamp = TimestampOf(row);
+    timestamp.tzHour = static_cast<signed char>(IntegerField(row, 9));
+    timestamp.tzMinute = static_cast<signed char>(IntegerField(row, 10));
+    const std::string region = Field(row, 11);
+    REQUIRE(region.size() <= timestamp.tzRegion.size());
+    if (!region.empty()) {
+        std::memcpy(timestamp.tzRegion.data(), region.data(), region.size());
+        timestamp.tzRegionLen = static_cast<unsigned char>(region.size());
+        timestamp.tzFlags = Common::etfRegion;
+    }
+    return timestamp;
+}
+
 } // namespace
 
 TEST_CASE("Render_WhenNumberCorpusIsReplayed_WritesWhatToCharWrites")
@@ -157,6 +217,51 @@ TEST_CASE("Render_WhenNumberCorpusIsReplayed_WritesWhatToCharWrites")
     for (const Row& row : ReadCorpus("ToCharNumber.tsv")) {
         mismatches.Compare(Field(row, 1), "nls [" + Field(row, 0) + "] bytes " + Field(row, 3), Field(row, 2),
                            RenderedNumberRow(renderer, row));
+    }
+
+    CHECK_MESSAGE(0 == mismatches.Count(), mismatches.Report());
+}
+
+TEST_CASE("Render_WhenDateCorpusIsReplayed_WritesWhatToCharWrites")
+{
+    Renderer renderer;
+    Mismatches mismatches;
+
+    for (const Row& row : ReadCorpus("ToCharDate.tsv")) {
+        Common::SqlFormat format;
+        format.SetDateFormat(Field(row, 0));
+        mismatches.Compare(Field(row, 0), ValueColumns(row, 2), Field(row, 1),
+                           renderer.Pod(format, SqlValueKind::Date, DateOf(row)));
+    }
+
+    CHECK_MESSAGE(0 == mismatches.Count(), mismatches.Report());
+}
+
+TEST_CASE("Render_WhenTimestampCorpusIsReplayed_WritesWhatToCharWrites")
+{
+    Renderer renderer;
+    Mismatches mismatches;
+
+    for (const Row& row : ReadCorpus("ToCharTimestamp.tsv")) {
+        Common::SqlFormat format;
+        format.SetTimestampFormat(Field(row, 0));
+        mismatches.Compare(Field(row, 0), ValueColumns(row, 2), Field(row, 1),
+                           renderer.Pod(format, SqlValueKind::Timestamp, TimestampOf(row)));
+    }
+
+    CHECK_MESSAGE(0 == mismatches.Count(), mismatches.Report());
+}
+
+TEST_CASE("Render_WhenTimestampTzCorpusIsReplayed_WritesWhatToCharWrites")
+{
+    Renderer renderer;
+    Mismatches mismatches;
+
+    for (const Row& row : ReadCorpus("ToCharTimestampTz.tsv")) {
+        Common::SqlFormat format;
+        format.SetTimestampTzFormat(Field(row, 0));
+        mismatches.Compare(Field(row, 0), ValueColumns(row, 2), Field(row, 1),
+                           renderer.Pod(format, SqlValueKind::TimestampTz, ZonedTimestampOf(row)));
     }
 
     CHECK_MESSAGE(0 == mismatches.Count(), mismatches.Report());
