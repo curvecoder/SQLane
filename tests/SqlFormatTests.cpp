@@ -15,14 +15,17 @@ namespace {
 using Bytes = std::vector<unsigned char>;
 using Common::SqlValueKind;
 
-// Stores one payload in a fresh arena and renders it, the way ValueTable hands a cell to SqlFormat.
-template <typename Store> std::string Rendered(const Common::SqlFormat& format, Store store)
+// Stores one payload in a fresh arena and renders it, the way ValueTable hands a cell to SqlFormat, from
+// a column of the given fractional seconds precision.
+template <typename Store>
+std::string Rendered(const Common::SqlFormat& format, Store store,
+                     Common::FractionalPrecision precision = Common::FractionalPrecision())
 {
     Common::SqlArena arena;
     REQUIRE(arena.Reserve(4096));
     const Common::SqlArena::CellOffset offset = store(arena);
     REQUIRE(offset != Common::SqlArena::NullOffset);
-    return format.Render(Common::SqlValue(arena.At(offset)));
+    return format.Render(Common::SqlValue(arena.At(offset)), precision);
 }
 
 template <typename T>
@@ -155,6 +158,21 @@ std::string TimestampAs(const std::string& picture, const Common::SqlTimestamp& 
     Common::SqlFormat format;
     format.SetTimestampFormat(picture);
     return RenderedPod(format, SqlValueKind::Timestamp, timestamp);
+}
+
+// A TIMESTAMP(precision) column: Oracle stores the fraction rounded to that many digits.
+std::string TimestampInColumnAs(const std::string& picture, int fsec, Common::FractionalPrecision precision)
+{
+    Common::SqlTimestamp timestamp = SampleTimestamp();
+    timestamp.fsec = fsec;
+    Common::SqlFormat format;
+    format.SetTimestampFormat(picture);
+    return Rendered(
+        format,
+        [&](Common::SqlArena& arena) {
+            return Common::SqlValue::StorePod(arena, SqlValueKind::Timestamp, timestamp);
+        },
+        precision);
 }
 
 std::string TimestampTzAs(const std::string& picture, const Common::SqlTimestamp& timestamp)
@@ -556,6 +574,29 @@ TEST_CASE("Render_WhenTimestampPictureLimitsFractionalDigits_KeepsTheLeadingOnes
     CHECK(TimestampAs("SS.FF3", SampleTimestamp()) == "09.123");
     CHECK(TimestampAs("SSXFF1", SampleTimestamp()) == "09.1");
     CHECK(TimestampAs("FF0", SampleTimestamp()) == "1234567890");
+}
+
+TEST_CASE("Render_WhenTimestampColumnHasAPrecision_WritesThatManyDigitsForABareFF")
+{
+    CHECK(TimestampInColumnAs("SSXFF", 123457000, Common::FractionalPrecision(6)) == "09.123457");
+    CHECK(TimestampInColumnAs("SSXFF", 123000000, Common::FractionalPrecision(3)) == "09.123");
+    CHECK(TimestampInColumnAs("SSXFF", 123456789, Common::FractionalPrecision(9)) == "09.123456789");
+    CHECK(TimestampInColumnAs("SS.FF3", 123457000, Common::FractionalPrecision(6)) == "09.123");
+}
+
+TEST_CASE("Render_WhenTimestampColumnHasNoFraction_WritesNoFractionAndNoRadixCharacter")
+{
+    CHECK(TimestampInColumnAs("SSXFF", 0, Common::FractionalPrecision(0)) == "09");
+    CHECK(TimestampInColumnAs("SS.FF", 0, Common::FractionalPrecision(0)) == "09.");
+    CHECK(TimestampInColumnAs("SSXFF3", 0, Common::FractionalPrecision(0)) == "09000");
+    CHECK(TimestampInColumnAs("SSXSS", 0, Common::FractionalPrecision(0)) == "0909");
+}
+
+TEST_CASE("FractionalPrecision_WhenDigitsAreOutOfRange_KeepsThemBetweenZeroAndNine")
+{
+    CHECK(Common::FractionalPrecision().Digits() == 9);
+    CHECK(Common::FractionalPrecision(12).Digits() == 9);
+    CHECK(Common::FractionalPrecision(-1).Digits() == 0);
 }
 
 TEST_CASE("Render_WhenTimestampHasNoZoneAndPictureAsksOne_WritesAZeroOffset")

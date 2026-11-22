@@ -23,6 +23,7 @@
 #pragma once
 #include "OCI8/Statement.h"
 #include "OCI8/Datatypes.h"
+#include "Common/SqlFormat.h"
 
 namespace OCI8
 {
@@ -69,6 +70,10 @@ public:
     Common::SqlArena::CellOffset GetValue (int, Common::SqlArena&) const;
     Common::SqlValueKind         GetFieldKind (int) const;
 
+    // The fractional seconds precision OCI describes for a TIMESTAMP column (6 for a TIMESTAMP(6)),
+    // which a bare FF writes; nine digits for every other column.
+    Common::FractionalPrecision  GetFieldPrecision (int) const;
+
     //bool IsGood (int) const;
     bool IsNull (int) const;
     //bool IsTruncated (int) const;
@@ -105,6 +110,7 @@ public:
 protected:
     void Define();
     vector<string> m_fieldNames;
+    vector<Common::FractionalPrecision> m_fieldPrecisions;
     vector<shared_ptr<Variable> > m_fields;
     map<string, shared_ptr<Variable> > m_boundFields;
     bool m_endOfFetch, m_restore_lda;
@@ -147,6 +153,12 @@ inline
 Common::SqlValueKind AutoCursor::GetFieldKind (int col) const
 {
     return m_fields.at(col)->GetKind();
+}
+
+inline
+Common::FractionalPrecision AutoCursor::GetFieldPrecision (int col) const
+{
+    return m_fieldPrecisions.at(col);
 }
 
 

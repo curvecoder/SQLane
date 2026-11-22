@@ -82,10 +82,12 @@ struct PictureField {
     std::size_t length = 0;
 };
 
-// FF, or FF1 to FF9.
+// FF, or FF1 to FF9. A bare FF (`counted` false) takes its digit count from elsewhere: the column's
+// precision for a TIMESTAMP, all nine for an interval.
 struct FractionToken {
     std::size_t digits = 9;
     std::size_t length = 2;
+    bool counted = false;
 };
 
 // Reading position in a datetime or interval picture. The three pictures share its rules: a quoted
@@ -110,7 +112,7 @@ public:
         }
         const std::size_t next = m_position + 2;
         if (next < m_picture.size() && '1' <= m_picture[next] && m_picture[next] <= '9') {
-            return FractionToken{static_cast<std::size_t>(m_picture[next] - '0'), 3};
+            return FractionToken{static_cast<std::size_t>(m_picture[next] - '0'), 3, true};
         }
         return FractionToken{};
     }
@@ -270,6 +272,7 @@ struct TemporalFields {
     int second = 0;
     std::optional<int> nanoseconds;
     const SqlTimestamp* zone = nullptr;
+    FractionalPrecision precision;
 };
 
 TemporalFields FieldsOf(const SqlDate& date)
@@ -521,8 +524,10 @@ std::optional<PictureField> TemporalFieldAt(const PictureCursor& cursor, const T
 {
     if (const std::optional<FractionToken> fraction = cursor.FractionAt()) {
         // A DATE has no fraction: FF consumes its characters and writes nothing. FM leaves FF alone.
-        return PictureField{fields.nanoseconds ? FractionDigits(*fields.nanoseconds, fraction->digits)
-                                               : std::string(),
+        // A bare FF writes the precision of the column, as Oracle does: six digits for a TIMESTAMP(6).
+        const std::size_t digits =
+            fraction->counted ? fraction->digits : static_cast<std::size_t>(fields.precision.Digits());
+        return PictureField{fields.nanoseconds ? FractionDigits(*fields.nanoseconds, digits) : std::string(),
                             fraction->length};
     }
     const TemporalToken* token = FirstMatch(TemporalTokens, cursor);
@@ -554,9 +559,14 @@ std::string RenderTemporal(std::string_view picture, const TemporalFields& field
             cursor.Skip(field->length);
             continue;
         }
-        // X is the local radix character before FF; any other character is a literal.
+        // X is the local radix character before FF; any other character is a literal. A column without
+        // fractional seconds writes no radix character either, wherever X stands.
         const char c = cursor.Take();
-        out += 'X' == ToUpper(c) ? '.' : c;
+        if ('X' != ToUpper(c)) {
+            out += c;
+        } else if (0 != fields.precision.Digits()) {
+            out += '.';
+        }
     }
     out.erase(0, std::min(out.find_first_not_of(' '), out.size()));
     return out;
@@ -1028,7 +1038,7 @@ constexpr std::string_view HexDigits = "0123456789ABCDEF";
 
 } // namespace
 
-std::string SqlFormat::Render(const SqlValue& v) const
+std::string SqlFormat::Render(const SqlValue& v, FractionalPrecision precision) const
 {
     switch (v.Kind()) {
     case SqlValueKind::Null:
@@ -1053,8 +1063,8 @@ std::string SqlFormat::Render(const SqlValue& v) const
     case SqlValueKind::Timestamp:
     case SqlValueKind::TimestampTz:
     case SqlValueKind::TimestampLtz:
-        return FormatIfPresent(v.Timestamp(), [this, &v](const SqlTimestamp& t) {
-            return FormatTimestamp(t, SqlValueKind::Timestamp != v.Kind());
+        return FormatIfPresent(v.Timestamp(), [this, &v, precision](const SqlTimestamp& t) {
+            return FormatTimestamp(t, SqlValueKind::Timestamp != v.Kind(), precision);
         });
     case SqlValueKind::IntervalYm:
         return FormatIfPresent(v.IntervalYm(),
@@ -1103,11 +1113,13 @@ std::string SqlFormat::FormatDate(const SqlDate& d) const
     return RenderTemporal(m_dateFormat, FieldsOf(d));
 }
 
-std::string SqlFormat::FormatTimestamp(const SqlTimestamp& t, bool withZone) const
+std::string SqlFormat::FormatTimestamp(const SqlTimestamp& t, bool withZone,
+                                       FractionalPrecision precision) const
 {
     TemporalFields fields = FieldsOf(t);
     fields.nanoseconds = t.fsec;
     fields.zone = withZone ? &t : nullptr;
+    fields.precision = precision;
     return RenderTemporal(withZone ? m_timestampTzFormat : m_timestampFormat, fields);
 }
 

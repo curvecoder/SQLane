@@ -119,6 +119,10 @@ public:
     Common::SqlFormat&       Format ()       { return m_format; }
     const Common::SqlFormat& Format () const { return m_format; }
 
+    // The fractional seconds precision of a TIMESTAMP column, as the cursor describes it, which a bare
+    // FF renders. Nine digits until set; Format() forgets every column's. Inert outside the table.
+    void SetColumnPrecision (int col, Common::FractionalPrecision precision);
+
     // Lazy rendering's on/off. Off, the fetch worker renders eagerly and GetText only reads the
     // parked textOffset; on, GetText renders an unrendered value through Format().
     void SetLazyRender (bool on) { m_lazyRender = on; }
@@ -194,7 +198,7 @@ private:
     ValueTable& operator = (const ValueTable&);
 
     bool   InRange (int row, int col) const;
-    size_t CellIndex (int row, int col) const     { return static_cast<size_t>(row) * m_columns + col; }
+    size_t CellIndex (int row, int col) const     { return static_cast<size_t>(row) * static_cast<size_t>(m_columns) + static_cast<size_t>(col); }
 
     // Value read by physical row, bypassing ToPhysical. Only Sort()'s comparator may use this, as
     // it is writing the map; every public read maps, through At().
@@ -238,6 +242,7 @@ private:
     int                         m_sortColumn;
     bool                        m_sortAscending;
     Common::SqlFormat           m_format;       // Stage 5 (B10): lazy render's format context
+    std::vector<Common::FractionalPrecision> m_precisions;  // one per column; Format() resets them
     bool                        m_lazyRender;   // Stage 5 (B10): false == eager Stage 3a path
 
     // Owned here, not by a fetch worker: a fetch runs in portions, so a task-local dictionary would

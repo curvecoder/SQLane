@@ -224,6 +224,7 @@ OciGridSource::~OciGridSource ()
         std::shared_ptr<OCI8::AutoCursor> m_cursor;
         vector<string> m_headers;
         vector<Common::SqlValueKind> m_kinds;
+        vector<Common::FractionalPrecision> m_precisions;
 
         BackgroundTask_SetCursor (OciGridView& view, OciGridSource& source)
             : Task("SetCursor", 0),
@@ -242,11 +243,13 @@ OciGridSource::~OciGridSource ()
                 int ncols = m_cursor->GetFieldCount();
                 m_headers.resize(ncols);
                 m_kinds.resize(ncols);
+                m_precisions.resize(ncols);
 
                 for (int i = 0; i < ncols; i++)
                 {
                     m_headers.at(i) = m_cursor->GetFieldName(i);
                     m_kinds.at(i) = m_cursor->GetFieldKind(i);
+                    m_precisions.at(i) = m_cursor->GetFieldPrecision(i);
                 }
             }
         }
@@ -272,6 +275,9 @@ OciGridSource::~OciGridSource ()
 
                     m_source.SetColKind(i, m_kinds.at(i));
                     m_source.SetColAlignment(i, IsNumericKind(m_kinds.at(i)) ? ecaRight : ecaLeft);
+
+                    // After SetCols, whose Format() resets every column to nine digits.
+                    m_source.Table().SetColumnPrecision(i, m_precisions.at(i));
                 }
 
                 // Detection runs on these raw names, before the transform above

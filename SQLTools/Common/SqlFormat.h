@@ -22,10 +22,28 @@
 #include "SqlNumber.h"
 #include "SqlValue.h"
 
+#include <algorithm>
 #include <string>
 #include <string_view>
 
 namespace Common {
+
+// The fractional seconds precision of a TIMESTAMP column, 0 to 9, as OCI describes it: a TIMESTAMP(6)
+// holds 6 digits. FF without a digit writes that many, and a precision of 0 drops X as well. A value
+// outside the range is brought back into it rather than refused: the precision only shapes display text.
+class FractionalPrecision {
+public:
+    static constexpr int MaxDigits = 9;
+
+    // The widest precision, for a value whose column is not known: every stored digit is written.
+    constexpr FractionalPrecision() = default;
+    constexpr explicit FractionalPrecision(int digits) : m_digits(std::clamp(digits, 0, MaxDigits)) {}
+
+    [[nodiscard]] constexpr int Digits() const { return m_digits; }
+
+private:
+    int m_digits = MaxDigits;
+};
 
 // Oracle format models plus the grid's display state, the piece Stage 5 (plan $4.3) adds.
 // Renders a typed SqlValue to UTF-8 the way the grid draws it: the six GridNls*Format strings
@@ -49,9 +67,9 @@ namespace Common {
 // blanks dropped (the sign position of SYYYY and SCC). Oracle's calendar is followed: Julian until
 // 1582-10-04, Gregorian from 1582-10-15, signed years before Christ. Names are English (AMERICAN), padded
 // to nine characters (RM to four) unless FM is on, and spelled in the case of the model. TZR writes the
-// numeric offset when the value carries no region. FF without a digit writes nine digits, where Oracle
-// writes the precision of the column (six for a TIMESTAMP(6)): neither the value nor the grid knows that
-// precision. Outside the subset, and not written as Oracle writes them: the elements DS, DL, TS, TZD, E,
+// numeric offset when the value carries no region. FF without a digit writes the precision of the column
+// (six for a TIMESTAMP(6)), which Render receives as a FractionalPrecision, and a precision of 0 drops X
+// as well. Outside the subset, and not written as Oracle writes them: the elements DS, DL, TS, TZD, E,
 // EE, YEAR and SYEAR, and the TH, SP, SPTH and THSP suffixes. Their letters are read as the shorter
 // elements they start with (YEAR as Y, then EAR copied) or copied as they are.
 //
@@ -100,13 +118,16 @@ public:
     // The display text for one arena value. Only the kinds a grid actually draws are specialised;
     // Text passes its bytes through (ValueTable short-circuits this to avoid a duplicate copy) and
     // Unsupported returns its raw bytes, so both stay readable even though neither has a picture.
-    [[nodiscard]] std::string Render(const SqlValue& v) const;
+    // `precision` is that of the value's column, which only a TIMESTAMP reads.
+    [[nodiscard]] std::string Render(const SqlValue& v,
+                                     FractionalPrecision precision = FractionalPrecision()) const;
 
 private:
     [[nodiscard]] std::string FormatNumber(const SqlNumber& n) const;
     [[nodiscard]] std::string FormatReal(double v, int sigDigits) const;
     [[nodiscard]] std::string FormatDate(const SqlDate& d) const;
-    [[nodiscard]] std::string FormatTimestamp(const SqlTimestamp& t, bool withZone) const;
+    [[nodiscard]] std::string FormatTimestamp(const SqlTimestamp& t, bool withZone,
+                                              FractionalPrecision precision) const;
     [[nodiscard]] std::string FormatIntervalYm(const SqlIntervalYm& v) const;
     [[nodiscard]] std::string FormatIntervalDs(const SqlIntervalDs& v) const;
     [[nodiscard]] std::string FormatRaw(std::string_view bytes) const;

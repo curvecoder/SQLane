@@ -19,13 +19,7 @@
 
 // No precompiled header here, deliberately: this file is compiled both with and without one.
 
-// Common/NVector.h reports a bad subscript through _THROW2, a macro the MSVC STL no longer
-// provides, so it is defined here for any build that has not already.
 #include <algorithm>    // std::sort, for the row-map permutation
-#include <stdexcept>
-#ifndef _THROW2
-#define _THROW2(x, y) do { throw (x(y)); } while (false)
-#endif
 
 #include "ValueTable.h"
 #include "CalcLines.h"      // calc_lines: the one definition, shared verbatim with StringTable.cpp
@@ -75,6 +69,7 @@ bool ValueTable::Reserve (size_t bytes)
 void ValueTable::Format (int ncols, int nrows)
 {
     m_columns = ncols < 0 ? 0 : ncols;
+    m_precisions.assign(static_cast<size_t>(m_columns), Common::FractionalPrecision());
     Clear();
 
     // SqlArena::Allocate hands back NullOffset until the region exists, so reserving here is what
@@ -86,6 +81,13 @@ void ValueTable::Format (int ncols, int nrows)
     // one at a time and a preallocated table does not report rows it has not been given.
     if (nrows > 0)
         ReserveMore(nrows);
+}
+
+void ValueTable::SetColumnPrecision (int col, Common::FractionalPrecision precision)
+{
+    if (col < 0 || col >= m_columns)
+        return;
+    m_precisions.at(static_cast<size_t>(col)) = precision;
 }
 
 void ValueTable::Clear ()
@@ -250,7 +252,11 @@ void ValueTable::GetText (int row, int col, std::string& out) const
     // textOffset is NullOffset: nothing has been parked. With lazy rendering on the payload is
     // rendered on demand through the format context instead, which covers a NULL cell too.
     if (m_lazyRender)
-        out = m_format.Render(value);
+    {
+        const bool known = 0 <= col && col < static_cast<int>(m_precisions.size());
+        out = m_format.Render(value, known ? m_precisions.at(static_cast<size_t>(col))
+                                           : Common::FractionalPrecision());
+    }
 }
 
 bool ValueTable::SetText (int row, int col, const char* utf8, size_t len)

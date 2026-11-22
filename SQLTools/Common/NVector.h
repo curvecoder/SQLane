@@ -19,7 +19,14 @@
 #pragma once
 #include <vector>
 #include <deque>
+#include <stdexcept>
 #include <string>
+
+// A bad subscript is reported through _THROW2, a macro the MSVC STL no longer provides and other
+// libraries never did, so it is defined here for any build that has not already.
+#ifndef _THROW2
+#define _THROW2(x, y) do { throw (x(y)); } while (false)
+#endif
 
 namespace Common
 {

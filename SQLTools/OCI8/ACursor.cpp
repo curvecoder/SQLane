@@ -129,6 +129,7 @@ void AutoCursor::Define ()
 {
     m_fields.clear();
     m_fieldNames.clear();
+    m_fieldPrecisions.clear();
 
 	sb4 cols = 0;
 	CHECK(OCIAttrGet(m_sttmp, OCI_HTYPE_STMT,(dvoid *)&cols, (ub4*)0, OCI_ATTR_PARAM_COUNT, GetOCIError()));
@@ -148,6 +149,16 @@ void AutoCursor::Define ()
 	    CHECK(OCIAttrGet((dvoid*)paramd, OCI_DTYPE_PARAM, (dvoid*)&size, 0, OCI_ATTR_DATA_SIZE, GetOCIError()));
         CHECK(OCIAttrGet((dvoid*)paramd, OCI_DTYPE_PARAM, (dvoid*)&col_name, (ub4*)&col_name_len, OCI_ATTR_NAME, GetOCIError()));
         CHECK(OCIAttrGet((dvoid*)paramd, OCI_DTYPE_PARAM, (dvoid*)&char_form, 0, OCI_ATTR_CHARSET_FORM, GetOCIError()));
+
+        // A bare FF writes as many digits as the column holds, as TO_CHAR does: Oracle describes the
+        // precision of a TIMESTAMP column only, so every other column keeps the full nine.
+        Common::FractionalPrecision precision;
+        if (SQLT_TIMESTAMP == type || SQLT_TIMESTAMP_TZ == type || SQLT_TIMESTAMP_LTZ == type)
+        {
+            ub1 fsprecision = 0;
+            CHECK(OCIAttrGet((dvoid*)paramd, OCI_DTYPE_PARAM, (dvoid*)&fsprecision, 0, OCI_ATTR_FSPRECISION, GetOCIError()));
+            precision = Common::FractionalPrecision(fsprecision);
+        }
 
         switch (type) 
         {
@@ -291,6 +302,7 @@ void AutoCursor::Define ()
 
         m_fields.push_back(fld);
         m_fieldNames.push_back(Common::str(col_name, col_name_len/sizeof(wchar_t)));
+        m_fieldPrecisions.push_back(precision);
 
         if (!dynamic_cast<DummyVar*>(fld.get()))
         {
