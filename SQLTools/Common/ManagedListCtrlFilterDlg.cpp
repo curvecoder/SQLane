@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "Common/ScaledImageList.h"
 #include "ManagedListCtrlFilterDlg.h"
 
 namespace Common
@@ -46,7 +47,7 @@ BOOL CManagedListCtrlFilterDlg::OnInitDialog()
 
     try { EXCEPTION_FRAME;
 
-        m_filterImage.Create(IDB_MLIST_FILTER, 12, 20, RGB(0,255,0));
+        LoadScaledImageList(m_filterImage, IDB_MLIST_FILTER, 12, RGB(0,255,0));
         m_columnList.SetImageList(&m_filterImage);
 
         m_operationList.AddString(L"Contains");

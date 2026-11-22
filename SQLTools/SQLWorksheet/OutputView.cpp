@@ -22,6 +22,7 @@
 */
 
 #include "stdafx.h"
+#include "Common/ScaledImageList.h"
 #include "App/SQLTools.h"
 #include "COMMON/AppGlobal.h"
 #include "resource.h"
@@ -62,7 +63,7 @@ COutputView::COutputView()
     m_pStrSource->SetFixSize(eoVert, edHorz, 3);
 
     if (!m_imageList.m_hImageList)
-        m_imageList.Create(IDB_PANE_ICONS, 16, 64, RGB(0,255,0));
+        LoadScaledImageList(m_imageList, IDB_PANE_ICONS, 16, RGB(0,255,0));
 
     m_pStrSource->SetImageList(&m_imageList, FALSE);
 

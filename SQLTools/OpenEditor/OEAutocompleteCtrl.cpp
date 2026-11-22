@@ -24,6 +24,7 @@
 */
 
 #include "stdafx.h"
+#include "Common/ScaledImageList.h"
 #include "resource.h"
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/OEAutocompleteCtrl.h"
@@ -413,7 +414,7 @@ void COEAutocompleteCtrl::SetImageList (UINT nResId)
         m_imageListId = nResId;
         if (m_imageListId != (UINT)-1)
         {
-            m_imageList.Create(m_imageListId, 16, 64, RGB(0,255,0));
+            LoadScaledImageList(m_imageList, m_imageListId, 16, RGB(0,255,0));
             CListCtrl::SetImageList(&m_imageList, LVSIL_SMALL);
         }
         else

@@ -23,6 +23,7 @@
     2018.02.24 Added help for Data grid and Object Viewer
 */
 #include "stdafx.h"
+#include "Common/ScaledImageList.h"
 #include "App/SQLTools.h"
 #include "TreeViewer.h"
 #include <COMMON/AppUtilities.h>
@@ -99,7 +100,7 @@ void CTreeViewer::SetClassicTreeLook (bool classicTreeLook)
 
 void CTreeViewer::LoadAndSetImageList (UINT nResId)
 {
-    m_Images.Create(nResId, 16, 64, RGB(0,255,0));
+    LoadScaledImageList(m_Images, nResId, 16, RGB(0,255,0));
     SetImageList(&m_Images, TVSIL_NORMAL);
 }
 

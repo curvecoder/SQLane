@@ -18,6 +18,7 @@
 */
 
 #include "stdafx.h"
+#include "Common/ScaledImageList.h"
 #include <sstream>
 #include <iomanip>
 #include "resource.h"
@@ -55,7 +56,7 @@ ExplainPlanSource::ExplainPlanSource ()
     m_lastRow(-1), m_lastIndex(-1)
 {
     if (!m_imageList.m_hImageList)
-        m_imageList.Create(IDB_PANE_ICONS, 16, 64, RGB(0, 255, 0));
+        LoadScaledImageList(m_imageList, IDB_PANE_ICONS, 16, RGB(0, 255, 0));
 
     SetImageList(&m_imageList, FALSE);
 

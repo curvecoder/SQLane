@@ -600,6 +600,7 @@
     <ClInclude Include="Common\PropTreePage.h" />
     <ClInclude Include="Common\PropTreePageHelpers.h" />
     <ClInclude Include="Common\PropTreeSearchBar.h" />
+    <ClInclude Include="Common\ScaledImageList.h" />
     <ClInclude Include="Common\QuickArray.h" />
     <ClInclude Include="Common\RecArray.h" />
     <ClInclude Include="Common\RecentFilesListCtrl.h" />
@@ -1156,6 +1157,7 @@
     <ClCompile Include="Common\PropTreeItemComboOnSelect.cpp" />
     <ClCompile Include="Common\PropTreePage.cpp" />
     <ClCompile Include="Common\PropTreeSearchBar.cpp" />
+    <ClCompile Include="Common\ScaledImageList.cpp" />
     <ClCompile Include="Common\QuickArray.cpp" />
     <ClCompile Include="Common\RecArray.cpp" />
     <ClCompile Include="Common\RecentFilesListCtrl.cpp" />

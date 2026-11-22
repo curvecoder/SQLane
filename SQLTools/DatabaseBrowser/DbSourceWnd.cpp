@@ -29,6 +29,7 @@
 */
 
 #include "stdafx.h"
+#include "Common/ScaledImageList.h"
 #include "App/SQLTools.h"
 #include "DbSourceWnd.h"
 #include "OCI8/BCursor.h"
@@ -183,7 +184,7 @@ BOOL CDbSourceWnd::OnInitDialog()
     UpdateData(FALSE);
 
     if (m_Images.m_hImageList == NULL)
-        m_Images.Create(IDB_DB_OBJ, 16, 64, RGB(0,255,0));
+        LoadScaledImageList(m_Images, IDB_DB_OBJ, 16, RGB(0,255,0));
 
     m_wndTab.SetImageList(&m_Images);
 

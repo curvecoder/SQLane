@@ -20,6 +20,7 @@
 //TODO: replace SESSTAT.DAT with xml config 
 
 #include "stdafx.h"
+#include "Common/ScaledImageList.h"
 #include <COMMON/AppGlobal.h>
 #include "COMMON/AppUtilities.h"
 #include "resource.h"
@@ -401,7 +402,7 @@ CStatView::CStatView ()
     m_pManager->m_Options.m_ExpandLastCol = false;
 
     if (!m_imageList.m_hImageList)
-        m_imageList.Create(IDB_PANE_ICONS, 16, 64, RGB(0,255,0));
+        LoadScaledImageList(m_imageList, IDB_PANE_ICONS, 16, RGB(0,255,0));
 
     m_pStrSource->SetImageList(&m_imageList, FALSE);
 

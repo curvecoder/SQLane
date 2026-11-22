@@ -18,6 +18,7 @@
 */
 
 #include "stdafx.h"
+#include "Common/ScaledImageList.h"
 #include "CodeOutlineWnd.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEStorage.h"
@@ -114,7 +115,7 @@ int CodeOutlineWnd::OnCreate (LPCREATESTRUCT lpcs)
 		return -1;
 
 	// Load the same icon strip that ObjectTree uses
-	if (m_images.Create(IDB_CODE_OUTLINE, 16, 1, RGB(0, 255, 0)))
+	if (LoadScaledImageList(m_images, IDB_CODE_OUTLINE, 16, RGB(0, 255, 0)))
 		m_tree.SetImageList(&m_images, TVSIL_NORMAL);
 
 	if (!m_status.Create(NULL, WS_CHILD | WS_VISIBLE | SS_OWNERDRAW,
