@@ -592,6 +592,16 @@ TEST_CASE("Render_WhenTimestampColumnHasNoFraction_WritesNoFractionAndNoRadixCha
     CHECK(TimestampInColumnAs("SSXSS", 0, Common::FractionalPrecision(0)) == "0909");
 }
 
+TEST_CASE("Render_WhenSessionDecimalCharIsAComma_WritesItForXAndKeepsALiteralDot")
+{
+    Common::SqlFormat format;
+    format.SetDecimalChar(',');
+    format.SetTimestampFormat("DD/MM/RR HH24:MI:SSXFF3");
+    CHECK(RenderedPod(format, SqlValueKind::Timestamp, SampleTimestamp()) == "05/03/24 14:07:09,123");
+    format.SetTimestampFormat("SS.FF3");
+    CHECK(RenderedPod(format, SqlValueKind::Timestamp, SampleTimestamp()) == "09.123");
+}
+
 TEST_CASE("FractionalPrecision_WhenDigitsAreOutOfRange_KeepsThemBetweenZeroAndNine")
 {
     CHECK(Common::FractionalPrecision().Digits() == 9);

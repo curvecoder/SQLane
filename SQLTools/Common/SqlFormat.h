@@ -69,8 +69,9 @@ private:
 // to nine characters (RM to four) unless FM is on, and spelled in the case of the model. TZR writes the
 // numeric offset when the value carries no region. FF without a digit writes the precision of the column
 // (six for a TIMESTAMP(6)), which Render receives as a FractionalPrecision, and a precision of 0 drops X
-// as well. Outside the subset, and not written as Oracle writes them: the elements DS, DL, TS, TZD, E,
-// EE, YEAR and SYEAR, and the TH, SP, SPTH and THSP suffixes. Their letters are read as the shorter
+// as well. X writes the decimal character (SetDecimalChar), as Oracle writes that of the session's
+// NLS_NUMERIC_CHARACTERS. Outside the subset, and not written as Oracle writes them: the elements DS, DL, TS,
+// TZD, E, EE, YEAR and SYEAR, and the TH, SP, SPTH and THSP suffixes. Their letters are read as the shorter
 // elements they start with (YEAR as Y, then EAR copied) or copied as they are.
 //
 // A live client compares the results against OCI (Tests/grid/live) and can fall back to the eager

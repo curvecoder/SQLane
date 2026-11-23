@@ -540,7 +540,8 @@ std::optional<PictureField> TemporalFieldAt(const PictureCursor& cursor, const T
 
 // The one datetime tokenizer DATE and TIMESTAMP* go through. Like the numbers, a datetime drops the
 // leading blanks Oracle writes (the sign position of SYYYY and SCC), which only push a grid cell right.
-std::string RenderTemporal(std::string_view picture, const TemporalFields& fields)
+// `radix` is the decimal character of the session's NLS_NUMERIC_CHARACTERS, which Oracle writes for X.
+std::string RenderTemporal(std::string_view picture, const TemporalFields& fields, char radix)
 {
     std::string out;
     PictureCursor cursor(picture);
@@ -565,7 +566,7 @@ std::string RenderTemporal(std::string_view picture, const TemporalFields& field
         if ('X' != ToUpper(c)) {
             out += c;
         } else if (0 != fields.precision.Digits()) {
-            out += '.';
+            out += radix;
         }
     }
     out.erase(0, std::min(out.find_first_not_of(' '), out.size()));
@@ -1110,7 +1111,7 @@ std::string SqlFormat::FormatReal(double v, int sigDigits) const
 
 std::string SqlFormat::FormatDate(const SqlDate& d) const
 {
-    return RenderTemporal(m_dateFormat, FieldsOf(d));
+    return RenderTemporal(m_dateFormat, FieldsOf(d), m_decimal);
 }
 
 std::string SqlFormat::FormatTimestamp(const SqlTimestamp& t, bool withZone,
@@ -1120,7 +1121,7 @@ std::string SqlFormat::FormatTimestamp(const SqlTimestamp& t, bool withZone,
     fields.nanoseconds = t.fsec;
     fields.zone = withZone ? &t : nullptr;
     fields.precision = precision;
-    return RenderTemporal(withZone ? m_timestampTzFormat : m_timestampFormat, fields);
+    return RenderTemporal(withZone ? m_timestampTzFormat : m_timestampFormat, fields, m_decimal);
 }
 
 std::string SqlFormat::FormatIntervalYm(const SqlIntervalYm& v) const
