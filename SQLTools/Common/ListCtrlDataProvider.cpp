@@ -2,6 +2,7 @@
 #include <set>
 #include <string>
 #include "ListCtrlDataProvider.h"
+#include "Common/ScreenScale.h"
 #include "ManagedListCtrlFilterDlg.h"
 
 #ifdef _DEBUG
@@ -127,7 +128,7 @@ void ListCtrlManager::OnRefresh (bool autosizeColumns)
     if (autosizeColumns
     && (LVS_TYPEMASK & m_list.GetStyle()) == LVS_LIST)
     {
-        m_list.SetColumnWidth(0, m_dataAdapter.GetMinDefColWidth(0));
+        m_list.SetColumnWidth(0, ScaleToScreen(m_dataAdapter.GetMinDefColWidth(0)));
     }
 
     int colCount = m_dataAdapter.getColCount();
@@ -167,11 +168,14 @@ void ListCtrlManager::OnRefresh (bool autosizeColumns)
     {
         for (int i = 0, count = m_dataAdapter.getColCount(); i < count; ++i)
         {
+            // The adapters give their bounds in pixels for 100 %, while the autosized width follows the font.
+            const int minWidth = ScaleToScreen(m_dataAdapter.GetMinDefColWidth(i));
+            const int maxWidth = ScaleToScreen(m_dataAdapter.GetMaxDefColWidth(i));
             m_list.SetColumnWidth(i, LVSCW_AUTOSIZE_USEHEADER);
-            if (m_list.GetColumnWidth(i) < m_dataAdapter.GetMinDefColWidth(i))
-                m_list.SetColumnWidth(i, m_dataAdapter.GetMinDefColWidth(i));
-            if (m_list.GetColumnWidth(i) > m_dataAdapter.GetMaxDefColWidth(i))
-                m_list.SetColumnWidth(i, m_dataAdapter.GetMaxDefColWidth(i));
+            if (m_list.GetColumnWidth(i) < minWidth)
+                m_list.SetColumnWidth(i, minWidth);
+            if (m_list.GetColumnWidth(i) > maxWidth)
+                m_list.SetColumnWidth(i, maxWidth);
         }
 
         m_list.GetHeaderCtrl()->Invalidate();

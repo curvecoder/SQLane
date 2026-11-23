@@ -118,6 +118,12 @@ BEGIN_MESSAGE_MAP(CMDIMainFrame, CWorkbookMDIFrame)
     ON_WM_QUERYENDSESSION()
 END_MESSAGE_MAP()
 
+// Docking panes take their first size in pixels; a layout saved by an earlier run is restored as it was.
+static CSize ScaledPaneSize (int cx, int cy)
+{
+    return CSize(ScaleToScreen(cx), ScaleToScreen(cy));
+}
+
 static UINT g_indicators[] =
 {
     ID_SEPARATOR,           // status line indicator
@@ -286,7 +292,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     DockPaneLeftOf(&m_wndConnectionBar, &m_wndSqlToolBar);
 
 
-    if (!m_wndObjectViewerFrame.Create(lpszQuickViewer, this, CSize(200, 300), TRUE, IDC_MF_DBTREE_BAR)
+    if (!m_wndObjectViewerFrame.Create(lpszQuickViewer, this, ScaledPaneSize(200, 300), TRUE, IDC_MF_DBTREE_BAR)
     || !m_wndObjectViewer.Create(&m_wndObjectViewerFrame))
     {
         TRACE("Failed to create Object Viewer\n");
@@ -298,7 +304,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     m_wndObjectViewerFrame.EnableDocking(CBRS_ALIGN_ANY);
     DockPane(&m_wndObjectViewerFrame, AFX_IDW_DOCKBAR_RIGHT);
 
-    if (!m_wndPropTreeFrame.Create(lpszQuickViewer, this, CSize(200, 300), TRUE, IDC_MF_PROPTREE_BAR)
+    if (!m_wndPropTreeFrame.Create(lpszQuickViewer, this, ScaledPaneSize(200, 300), TRUE, IDC_MF_PROPTREE_BAR)
     || !m_wndPropTree.CreateEx(0, NULL, L"PropertyGrid", WS_CHILD | WS_VISIBLE, CRect(0,0,0,0), &m_wndPropTreeFrame, 1)
     )
     {
@@ -313,7 +319,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     m_wndPropTreeFrame.AttachToTabWnd(&m_wndObjectViewerFrame, DM_SHOW, FALSE);
 
 
-    if (!m_wndDbSourceFrame.Create(lpszObjectsList, this, CSize(680, 400), TRUE, IDC_MF_DBSOURCE_BAR)
+    if (!m_wndDbSourceFrame.Create(lpszObjectsList, this, ScaledPaneSize(680, 400), TRUE, IDC_MF_DBSOURCE_BAR)
     || !m_wndDbSourceWnd.Create(&m_wndDbSourceFrame))
     {
         TRACE("Failed to create DB Objects Viewer\n");
@@ -324,7 +330,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     m_wndDbSourceFrame.SetClient(&m_wndDbSourceWnd);
     m_wndDbSourceFrame.EnableDocking(CBRS_ALIGN_ANY);
     AddPane(&m_wndDbSourceFrame); // TEST if that is enough 
-    m_wndDbSourceFrame.FloatPane(CRect(CPoint(100, 100), CSize(680, 400)));
+    m_wndDbSourceFrame.FloatPane(CRect(CPoint(100, 100), ScaledPaneSize(680, 400)));
     m_wndDbSourceFrame.ShowPane(FALSE, FALSE, TRUE); // hidden by default
     m_wndDbSourceFrame.SetCanBeTabbedDocument(TRUE);
     if (AfxGetApp()->GetProfileInt(m_cszProfileName, L"IsObjectListTabbed", FALSE))
@@ -332,7 +338,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     m_wndDbSourceFrame.ShowPane(FALSE, FALSE, TRUE); // hidden by default
 
 
-    if (!m_wndGrepFrame.Create(lpszFindInFiles, this, CSize(600, 200), TRUE, IDC_MF_GREP_BAR)
+    if (!m_wndGrepFrame.Create(lpszFindInFiles, this, ScaledPaneSize(600, 200), TRUE, IDC_MF_GREP_BAR)
     || !m_wndGrepViewer.Create(&m_wndGrepFrame)) {
         TRACE("Failed to create Grep Viewer\n");
         return -1;
@@ -346,7 +352,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 
 
-    if (!m_wndOpenFilesFrame.Create(lpszOpenFiles, this, CSize(200, 300), TRUE, IDC_MF_OPENFILES_BAR)
+    if (!m_wndOpenFilesFrame.Create(lpszOpenFiles, this, ScaledPaneSize(200, 300), TRUE, IDC_MF_OPENFILES_BAR)
     || !m_wndOpenFiles.CreateEx(0, WS_CHILD | WS_VISIBLE |LVS_REPORT|LVS_SORTASCENDING|LVS_NOCOLUMNHEADER |LVS_SHOWSELALWAYS|LVS_SINGLESEL, CRect(0,0,0,0), &m_wndOpenFilesFrame, 1)
     )
     {
@@ -380,7 +386,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     if (!m_wndOpenFilesFrame.AttachToTabWnd(pPaneTabs, DM_SHOW, FALSE))
         DockPane(&m_wndOpenFilesFrame, AFX_IDW_DOCKBAR_LEFT); // fallback: dock stacked
 
-    if (!m_wndCodeOutlineFrame.Create(lpszCodeOutline, this, CSize(200, 400), TRUE, IDC_MF_CODEOUTLINE_BAR)
+    if (!m_wndCodeOutlineFrame.Create(lpszCodeOutline, this, ScaledPaneSize(200, 400), TRUE, IDC_MF_CODEOUTLINE_BAR)
     || !m_wndCodeOutline.Create(&m_wndCodeOutlineFrame, AFX_IDW_PANE_FIRST))
     {
         TRACE("Failed to create Code Outline\n");
@@ -395,7 +401,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         DockPane(&m_wndCodeOutlineFrame, AFX_IDW_DOCKBAR_LEFT); // fallback: dock stacked
     m_wndCodeOutlineFrame.ShowPane(FALSE, FALSE, TRUE); // hidden by default
 
-    if (!m_wndSnippetsFrame.Create(lpszSnippets, this, CSize(220, 400), TRUE, IDC_MF_SNIPPETS_BAR)
+    if (!m_wndSnippetsFrame.Create(lpszSnippets, this, ScaledPaneSize(220, 400), TRUE, IDC_MF_SNIPPETS_BAR)
     || !m_wndSnippets.Create(&m_wndSnippetsFrame, AFX_IDW_PANE_FIRST))
     {
         TRACE("Failed to create Snippets\n");
