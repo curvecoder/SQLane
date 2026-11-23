@@ -25,6 +25,7 @@
 #include <memory>
 #include <OCI8/ACursor.h>
 #include "GridSourceBase.h"
+#include "GridRowIdEdit.h"
 #include "Threading/TaskQueue.h"
 
     class OciGridView;
@@ -230,6 +231,8 @@ protected:
     std::string m_editSql;      // the cursor's own prepared text, which ResolveSingleTable reads
     std::string m_editTable;    // the single table; empty is the refusal
     int m_rowIdColumn;          // the ROWID column, an index into m_rawHeaders; -1 is the refusal
+    // Which headers SET and INSERT may name, read from m_editSql; refuses all until the query is known.
+    OG2::WritableColumnPolicy m_writePolicy{std::string()};
 
     std::shared_ptr<OciGridEditControl> m_editControl;
 

@@ -76,9 +76,26 @@ std::string BuildLockSql(const std::string& table);
 std::string BuildInsertSql(const std::string& table, const std::vector<std::string>& columns,
                            const std::vector<std::string>& valueExprs = std::vector<std::string>());
 
+// Which headers of a query a write-back may name in SET or INSERT. A write names the header, so a header
+// that a select item gives by alias names another column: `a AS b` would write into the table's own B,
+// and `UPPER(a) up` into a column UP if the table has one. Such an alias is refused unless it repeats
+// the item's own column name; every other header still passes IsUpdatableColumnName. A query this
+// cannot read - unterminated, no outer FROM, a set operator - refuses every header.
+class WritableColumnPolicy {
+public:
+    explicit WritableColumnPolicy(const std::string& sql);
+
+    [[nodiscard]] bool Allows(const std::string& rawHeader) const;
+
+private:
+    bool m_readable = false;
+    std::vector<std::string> m_renamingAliases; // as the cursor reports them: unquoted ones in capitals
+};
+
 // Columns that INSERT names, as indices into `rawHeaders` so the caller can zip them with `staged`.
 // A blank staged cell is skipped, not bound NULL, so the column's own DEFAULT answers. Empty = none.
 std::vector<int> SelectInsertColumns(const std::vector<std::string>& rawHeaders, int rowIdColumn,
-                                     const std::vector<std::string>& staged);
+                                     const std::vector<std::string>& staged,
+                                     const WritableColumnPolicy& policy);
 
 } // namespace OG2

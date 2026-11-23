@@ -727,6 +727,7 @@ void OciGridSource::SetCursor (OciGridView& view, std::unique_ptr<OCI8::AutoCurs
     m_rawHeaders.clear();
     m_editTable.clear();
     m_rowIdColumn = OG2::ercNone;
+    m_writePolicy = OG2::WritableColumnPolicy(std::string());
     m_editSql = m_cursor.get() ? m_cursor->GetText() : std::string();
 
     // Clear() above took the table the staged row lived in, so the index would name a row that is
@@ -1383,6 +1384,7 @@ void OciGridSource::ApplyRowIdEditState ()
     // alone leaves the grid read-only.
     m_rowIdColumn = OG2::DetectRowIdColumn(m_rawHeaders);
     m_editTable   = OG2::ResolveSingleTable(m_editSql);
+    m_writePolicy = OG2::WritableColumnPolicy(m_editSql);
 }
 
 bool OciGridSource::CanModify () const
@@ -1403,9 +1405,10 @@ bool OciGridSource::IsCellEditable (int row, int col) const
     if (c < 0 || c >= static_cast<int>(m_rawHeaders.size()))
         return false;
 
-    // The ROWID column is the address, not data. IsUpdatableColumnName refuses a header that is not one
-    // bare identifier, so `UPPER(x)` and `t.COL` fail; a named alias passes and the server rules on it.
-    return c != m_rowIdColumn && OG2::IsUpdatableColumnName(m_rawHeaders.at(c));
+    // The ROWID column is the address, not data. The policy refuses a header that is not one bare
+    // identifier (`UPPER(x)`, `t.COL`) and one an alias gives to anything but its own column, since
+    // SET names the header and `a AS b` would otherwise write into the table's B.
+    return c != m_rowIdColumn && m_writePolicy.Allows(m_rawHeaders.at(c));
 }
 
 void OciGridSource::CommitCellEdit (int row, int col, const std::string& utf8)
@@ -1578,7 +1581,7 @@ int OciGridSource::BeginPendingRow (int copyFrom)
 
             // SelectInsertColumns drops these at post time, so seeding one would show a value the
             // INSERT never names - a duplicate that looks complete and posts short.
-            if (!OG2::IsUpdatableColumnName(m_rawHeaders[tc]))
+            if (!m_writePolicy.Allows(m_rawHeaders[tc]))
                 continue;
 
             // A NULL stays unfilled. GetText would answer the grid's null marker, which is display
@@ -1633,7 +1636,7 @@ void OciGridSource::CommitRowInsert ()
     }
 
     const std::vector<int> cols =
-        OG2::SelectInsertColumns(m_rawHeaders, m_rowIdColumn, m_pendingValues);
+        OG2::SelectInsertColumns(m_rawHeaders, m_rowIdColumn, m_pendingValues, m_writePolicy);
 
     if (cols.empty())
     {

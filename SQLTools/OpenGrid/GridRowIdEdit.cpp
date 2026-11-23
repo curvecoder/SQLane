@@ -24,6 +24,7 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -308,6 +309,62 @@ bool SkipTableAlias(const std::vector<Token>& tokens, std::size_t& next)
     return true;
 }
 
+constexpr std::array<std::string_view, 3> SetQuantifiers{"DISTINCT", "UNIQUE", "ALL"};
+
+// The name a token gives a column as the cursor reports it: a bare identifier in capitals, a quoted one
+// exactly as written between its quotes.
+std::string ReportedName(const Token& t)
+{
+    if (t.kind == TokenKind::QuotedName) {
+        return t.text.substr(1, t.text.size() - 2);
+    }
+
+    std::string name = t.text;
+    std::transform(name.begin(), name.end(), name.begin(),
+                   [](char c) { return static_cast<char>(std::toupper(static_cast<unsigned char>(c))); });
+    return name;
+}
+
+// Whether tokens [first, last) are one column, qualified or not: `a`, `t.a`, `s.t."A"`.
+bool IsColumnReference(const std::vector<Token>& tokens, std::size_t first, std::size_t last)
+{
+    if (first >= last || !IsName(tokens[first])) {
+        return false;
+    }
+
+    std::size_t i = first + 1;
+    while (i + 1 < last && IsSymbol(tokens[i], ".") && IsName(tokens[i + 1])) {
+        i += 2;
+    }
+
+    return i == last;
+}
+
+// The alias of the select item [first, last) when it names something other than the item's own column:
+// `a AS b`, `a b`, `UPPER(a) up`. `a AS a` renames nothing. A trailing name after a dot is the column of
+// `t.a`, not an alias. A CASE item's END reads as an alias, which only refuses a header named END.
+std::optional<std::string> RenamingAlias(const std::vector<Token>& tokens, std::size_t first,
+                                         std::size_t last)
+{
+    if (last - first < 2 || !IsName(tokens[last - 1]) || IsSymbol(tokens[last - 2], ".")) {
+        return std::nullopt;
+    }
+
+    std::string alias = ReportedName(tokens[last - 1]);
+    std::size_t sourceEnd = last - 1;
+    if (IsKeyword(tokens[sourceEnd - 1], "AS")) {
+        --sourceEnd;
+    }
+
+    const bool repeatsItsColumn =
+        IsColumnReference(tokens, first, sourceEnd) && ReportedName(tokens[sourceEnd - 1]) == alias;
+    if (repeatsItsColumn) {
+        return std::nullopt;
+    }
+
+    return alias;
+}
+
 // A format model reaches the server as a string literal, so a quote inside it has to be doubled or it
 // would close the literal early and leave the rest of the picture as SQL for the server to parse.
 std::string QuoteLiteral(const std::string& text)
@@ -491,8 +548,52 @@ std::string BuildInsertSql(const std::string& table, const std::vector<std::stri
            ") RETURNING ROWIDTOCHAR(ROWID) INTO :newrid";
 }
 
+WritableColumnPolicy::WritableColumnPolicy(const std::string& sql)
+{
+    std::vector<Token> tokens;
+    if (!SqlTokenizer(sql).Run(tokens) || tokens.empty() || !IsKeyword(tokens.front(), "SELECT")) {
+        return;
+    }
+
+    const std::size_t from = FindOuterFrom(tokens);
+    if (from == tokens.size()) {
+        return;
+    }
+
+    // The select list runs from after SELECT (and DISTINCT, UNIQUE or ALL) to the outer FROM; its items
+    // are split at the commas outside parentheses, so `NVL(a, b) c` stays one item.
+    std::size_t first = IsAnyKeyword(tokens[1], SetQuantifiers) ? 2 : 1;
+    int depth = 0;
+
+    for (std::size_t i = first; i <= from; ++i) {
+        if (i < from && (depth != 0 || !IsSymbol(tokens[i], ","))) {
+            depth += ParenthesisDepthChange(tokens[i]);
+            continue;
+        }
+        if (std::optional<std::string> alias = RenamingAlias(tokens, first, i)) {
+            m_renamingAliases.push_back(std::move(*alias));
+        }
+        first = i + 1;
+    }
+
+    m_readable = true;
+}
+
+bool WritableColumnPolicy::Allows(const std::string& rawHeader) const
+{
+    if (!m_readable || !IsUpdatableColumnName(rawHeader)) {
+        return false;
+    }
+
+    // A header that passed is either one bare identifier or one plain quoted name; the alias is held as
+    // the name alone.
+    const std::string name = rawHeader.front() == '"' ? QuotedHeaderName(rawHeader) : rawHeader;
+    return std::find(m_renamingAliases.begin(), m_renamingAliases.end(), name) == m_renamingAliases.end();
+}
+
 std::vector<int> SelectInsertColumns(const std::vector<std::string>& rawHeaders, int rowIdColumn,
-                                     const std::vector<std::string>& staged)
+                                     const std::vector<std::string>& staged,
+                                     const WritableColumnPolicy& policy)
 {
     std::vector<int> cols;
 
@@ -504,9 +605,10 @@ std::vector<int> SelectInsertColumns(const std::vector<std::string>& rawHeaders,
         // Blank is "the user never filled this in", which is left out rather than bound as NULL so
         // the column's own DEFAULT still applies. Writing NULL here would silently override it.
         // The address comes from the server, so it is never a column an INSERT may name.
-        // The same test SET applies: an unaliased expression, a qualified name or ROWID has no place here.
+        // The same test SET applies: an expression, a qualified name, a renaming alias or ROWID has no
+        // place here.
         const bool insertable =
-            !staged[c].empty() && static_cast<int>(c) != rowIdColumn && IsUpdatableColumnName(rawHeaders[c]);
+            !staged[c].empty() && static_cast<int>(c) != rowIdColumn && policy.Allows(rawHeaders[c]);
         if (insertable) {
             cols.push_back(static_cast<int>(c));
         }

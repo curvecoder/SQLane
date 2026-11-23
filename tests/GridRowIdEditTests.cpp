@@ -248,15 +248,81 @@ TEST_CASE("SelectInsertColumns_WhenValuesAreStaged_KeepsOnlyFilledUpdatableColum
 {
     const Headers headers{"ROWID", "ENAME", "UPPER(JOB)", "SAL", "COMM"};
     const Headers staged{"AAAB", "SMITH", "CLERK", "", "10"};
+    const OG2::WritableColumnPolicy policy("SELECT ROWID, ENAME, UPPER(JOB), SAL, COMM FROM emp");
 
-    CHECK(OG2::SelectInsertColumns(headers, 0, staged) == std::vector<int>{1, 4});
+    CHECK(OG2::SelectInsertColumns(headers, 0, staged, policy) == std::vector<int>{1, 4});
 }
 
 TEST_CASE("SelectInsertColumns_WhenStagedRowIsShorterThanHeaders_StopsAtItsEnd")
 {
     const Headers headers{"ENAME", "SAL", "COMM"};
     const Headers staged{"SMITH"};
+    const OG2::WritableColumnPolicy policy("SELECT ENAME, SAL, COMM FROM emp");
 
-    CHECK(OG2::SelectInsertColumns(headers, OG2::ercNone, staged) == std::vector<int>{0});
-    CHECK(OG2::SelectInsertColumns(headers, OG2::ercNone, Headers{}).empty());
+    CHECK(OG2::SelectInsertColumns(headers, OG2::ercNone, staged, policy) == std::vector<int>{0});
+    CHECK(OG2::SelectInsertColumns(headers, OG2::ercNone, Headers{}, policy).empty());
+}
+
+TEST_CASE("SelectInsertColumns_WhenAHeaderIsTheAliasOfAnotherColumn_LeavesItOut")
+{
+    const Headers headers{"ROWID", "SAL", "COMM"};
+    const Headers staged{"AAAB", "10", "20"};
+    const OG2::WritableColumnPolicy policy("SELECT ROWID, comm AS sal, comm FROM emp");
+
+    CHECK(OG2::SelectInsertColumns(headers, 0, staged, policy) == std::vector<int>{2});
+}
+
+TEST_CASE("WritableColumnPolicy_WhenAnItemRenamesAColumn_RefusesTheAlias")
+{
+    const OG2::WritableColumnPolicy policy("SELECT ROWID, a AS b, b a FROM t");
+
+    CHECK_FALSE(policy.Allows("B"));
+    CHECK_FALSE(policy.Allows("A"));
+}
+
+TEST_CASE("WritableColumnPolicy_WhenAnExpressionHasAnAlias_RefusesTheAliasOnly")
+{
+    const OG2::WritableColumnPolicy policy("select rowid, upper(ename) up, e.*, sal + 1 \"Next\" from emp e");
+
+    CHECK_FALSE(policy.Allows("UP"));
+    CHECK_FALSE(policy.Allows("Next"));
+    CHECK(policy.Allows("ENAME"));
+    CHECK(policy.Allows("SAL"));
+}
+
+TEST_CASE("WritableColumnPolicy_WhenTheAliasRepeatsTheColumnName_AllowsIt")
+{
+    const OG2::WritableColumnPolicy policy(
+        R"(SELECT ROWID, sal AS sal, e.ename ENAME, "Mixed" "Mixed" FROM scott.emp e)");
+
+    CHECK(policy.Allows("SAL"));
+    CHECK(policy.Allows("ENAME"));
+    CHECK(policy.Allows("Mixed"));
+}
+
+TEST_CASE("WritableColumnPolicy_WhenTheAliasIsQuoted_ComparesItsExactCase")
+{
+    const OG2::WritableColumnPolicy policy(R"(SELECT ROWID, a "a", b "B" FROM t)");
+
+    CHECK_FALSE(policy.Allows("a"));
+    CHECK_FALSE(policy.Allows("\"a\""));
+    CHECK(policy.Allows("B"));
+}
+
+TEST_CASE("WritableColumnPolicy_WhenTheItemHasNoAlias_KeepsTheHeaderRules")
+{
+    const OG2::WritableColumnPolicy policy(
+        "SELECT DISTINCT ROWID, t.a, b, CASE WHEN c = 1 THEN 'x' END FROM t");
+
+    CHECK(policy.Allows("A"));
+    CHECK(policy.Allows("B"));
+    CHECK_FALSE(policy.Allows("ROWID"));
+    CHECK_FALSE(policy.Allows("T.A"));
+}
+
+TEST_CASE("WritableColumnPolicy_WhenTheQueryCannotBeRead_RefusesEveryHeader")
+{
+    CHECK_FALSE(OG2::WritableColumnPolicy("SELECT a 'open FROM t").Allows("A"));
+    CHECK_FALSE(OG2::WritableColumnPolicy("SELECT a FROM t UNION SELECT b FROM u").Allows("A"));
+    CHECK_FALSE(OG2::WritableColumnPolicy("DELETE FROM t").Allows("A"));
 }
