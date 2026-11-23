@@ -710,9 +710,6 @@
     <ClInclude Include="Oci8\Connect.h">
       <Filter>OCI8</Filter>
     </ClInclude>
-    <ClInclude Include="Oci8\Conversions.h">
-      <Filter>OCI8</Filter>
-    </ClInclude>
     <ClInclude Include="OCI8\Datatypes.h">
       <Filter>OCI8</Filter>
     </ClInclude>
@@ -1794,9 +1791,6 @@
       <Filter>OCI8</Filter>
     </ClCompile>
     <ClCompile Include="Oci8\Connect.cpp">
-      <Filter>OCI8</Filter>
-    </ClCompile>
-    <ClCompile Include="Oci8\Conversions.cpp">
       <Filter>OCI8</Filter>
     </ClCompile>
     <ClCompile Include="OCI8\Datatypes.cpp">

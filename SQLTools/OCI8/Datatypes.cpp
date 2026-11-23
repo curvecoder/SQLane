@@ -28,7 +28,6 @@ extern "C" {
 
 #include "OCI8/Datatypes.h"
 #include "OCI8/Statement.h"
-#include "OCI8/Conversions.h"
 #include "COMMON/ExceptionHelper.h"
 
 #if !(OCI_DTYPE_LAST < SHRT_MAX)

@@ -753,7 +753,6 @@
     <ClInclude Include="Oci8\ACursor.h" />
     <ClInclude Include="OCI8\BCursor.h" />
     <ClInclude Include="Oci8\Connect.h" />
-    <ClInclude Include="Oci8\Conversions.h" />
     <ClInclude Include="OCI8\Datatypes.h" />
     <ClInclude Include="Oci8\SQLFunctionCodes.h" />
     <ClInclude Include="OCI8\Statement.h" />
@@ -1340,7 +1339,6 @@
     <ClCompile Include="Oci8\ACursor.cpp" />
     <ClCompile Include="OCI8\BCursor.cpp" />
     <ClCompile Include="Oci8\Connect.cpp" />
-    <ClCompile Include="Oci8\Conversions.cpp" />
     <ClCompile Include="OCI8\Datatypes.cpp" />
     <ClCompile Include="Oci8\default_oci_handler.cpp" />
     <ClCompile Include="Oci8\SQLFunctionCodes.cpp" />
