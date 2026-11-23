@@ -13,6 +13,7 @@ add_executable(sqltools_strict_tests
     AlternativeQuoteTests.cpp
     GridRowIdEditTests.cpp
     JsonWriterTests.cpp
+    PlSqlAnalyserTests.cpp
     PlsSqlParserTests.cpp
     ScriptAnalyserTests.cpp
     SqlArenaTests.cpp

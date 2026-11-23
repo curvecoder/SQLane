@@ -1,5 +1,5 @@
 /*
-	SQLTools is a tool for Oracle database developers and DBAs.
+        SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2004 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -21,53 +21,95 @@
 // 28.09.2006 (ak) bXXXXXXX: EXEC does not support bind variables
 
 #pragma once
+
 #include "SQLWorksheet/PlsSqlParser.h"
 
-class PlSqlAnalyser : public SyntaxAnalyser
-{
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+// The kinds of statement PlSqlAnalyser tells apart by their first keywords.
+enum class SqlStatementType : std::uint8_t {
+    Sql,
+    WithQuery12c, // WITH FUNCTION or WITH PROCEDURE (Oracle 12c)
+    Block,
+    Function,
+    Procedure,
+    Package,
+    PackageBody,
+    Trigger,
+    Type,
+    TypeBody,
+    Java,
+    JavaSource
+};
+
+// The name of the program unit a statement creates. owner is etNONE when the name was written without
+// one.
+struct ProgramUnitName {
+    Token owner;
+    Token name;
+};
+
+// Reads an SQL or PL/SQL statement token by token: recognizes its type from its first keywords, then the
+// name of the program unit it creates, then waits for the end of the statement. The end depends on the
+// type: a semicolon or a slash alone on its line for SQL, the slash for a query declaring functions, the
+// slash or the end of the file for PL/SQL and Java. Bind variables are collected all along.
+class PlSqlAnalyser final : public SyntaxAnalyser {
 public:
-    PlSqlAnalyser ();
+    PlSqlAnalyser() = default;
+    ~PlSqlAnalyser() override = default;
 
-    virtual void Clear ();
-    virtual void PutToken (const Token&);
+    // CommandParser holds it by address in its lexer: neither copied nor moved.
+    PlSqlAnalyser(const PlSqlAnalyser&) = delete;
+    PlSqlAnalyser& operator=(const PlSqlAnalyser&) = delete;
+    PlSqlAnalyser(PlSqlAnalyser&&) = delete;
+    PlSqlAnalyser& operator=(PlSqlAnalyser&&) = delete;
 
-    bool IsEmpty () const           { return m_tokens.empty(); }
-    bool IsCompleted () const       { return m_state == COMPLETED; }
+    // Forgets the statement, except its end token, which is read only once a statement is completed.
+    void Clear() override;
+    void PutToken(const Token& token) override;
 
-    const char* GetSqlType () const;
-    bool mustHaveClosingSemicolon () const;
-    bool mayHaveCompilationErrors () const;
-    bool GetNameTokens (Token& owner, Token& name) const;
-    Token GetCompilationErrorBaseToken () const;
+    // No keyword of a program unit was kept: true for most SQL statements, even when completed.
+    [[nodiscard]] bool IsEmpty() const { return m_tokens.empty(); }
+    [[nodiscard]] bool IsCompleted() const { return m_state == State::Completed; }
 
-    static TokenMapPtr getTokenMap ();
+    // The type as Oracle names it in USER_ERRORS (PACKAGE BODY, JAVA SOURCE), or SQL, BLOCK, WITH_QUERY_12C.
+    [[nodiscard]] const char* GetSqlType() const;
+    // PL/SQL must end with a semicolon before the slash; SQL, Java and WITH queries must not.
+    [[nodiscard]] bool mustHaveClosingSemicolon() const;
+    // A stored program unit (PL/SQL or Java) whose errors can be read from USER_ERRORS.
+    [[nodiscard]] bool mayHaveCompilationErrors() const;
+    // The name read after the type; none when no name was read.
+    [[nodiscard]] std::optional<ProgramUnitName> GetProgramUnitName() const;
+    // The keyword compilation errors are counted from: the last keyword kept (BODY excepted), which for a
+    // trigger is the first keyword of its body.
+    [[nodiscard]] Token GetCompilationErrorBaseToken() const;
 
-    const std::vector<Token> GetBindVarTokens () const { return m_bindVarTokens; }
-    Token GetEndOfStatementTocken () const             { return m_endOfStatementTocken; }
+    // A new map of the keywords and delimiters the analyser needs.
+    [[nodiscard]] static TokenMapPtr getTokenMap();
 
+    // The names after a colon, except the = of an assignment (:=).
+    [[nodiscard]] const std::vector<Token>& GetBindVarTokens() const { return m_bindVarTokens; }
+    [[nodiscard]] const Token& GetEndOfStatementTocken() const { return m_endOfStatementToken; }
 
 private:
-    enum EMatch {
-        INCOMPLETE_MATCH, EXACT_MATCH, NO_MATCH
-    };
-    enum EState {
-        TYPE_RECOGNITION, NAME_RECOGNITION, PENDING, COMPLETED
-    };
-    enum ESQLType {
-        SQL, WITH_QUERY_12C, BLOCK, FUNCTION, PROCEDURE, PACKAGE, PACKAGE_BODY, TRIGGER, TYPE, TYPE_BODY, JAVA, JAVA_SOURCE
-    };
+    enum class State : std::uint8_t { TypeRecognition, NameRecognition, Pending, Completed };
 
-    EState m_state;
-    ESQLType m_sqlType;
-    std::vector<Token> m_tokens, m_bindVarTokens;
-    Token m_nameTokens[2];
-    Token m_lastToken, m_endOfStatementTocken;
+    void RecognizeType(const Token& token);
+    void RecognizeName(const Token& token);
+    void FindEndOfStatement(const Token& token);
 
-    struct RecognitionSeq;
-    static RecognitionSeq g_recognitionSeq[];
-    EMatch findMatch (ESQLType&) const;
-
-    // prohibited
-    PlSqlAnalyser (const PlSqlAnalyser&);
-    void operator = (const PlSqlAnalyser&);
+    State m_state = State::TypeRecognition;
+    SqlStatementType m_sqlType = SqlStatementType::Sql;
+    // The keywords that make the type (CREATE OR REPLACE PACKAGE BODY), plus the first keyword of a trigger
+    // body.
+    std::vector<Token> m_tokens;
+    std::vector<Token> m_bindVarTokens;
+    // OWNER and NAME, or NAME alone in the first one.
+    Token m_firstNameToken;
+    Token m_secondNameToken;
+    // The kind of the previous token, to find a dotted name and the colon before a bind variable.
+    EToken m_lastToken = EToken::etNONE;
+    Token m_endOfStatementToken;
 };

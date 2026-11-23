@@ -368,15 +368,15 @@ void CommandParser::GetCodeName (std::string& owner, std::string& name, std::str
     if (m_parser.GetAnalyzer() == &m_plsqlAnalyser
     && m_plsqlAnalyser.mayHaveCompilationErrors())
     {
-        Token ownerToken, nameToken;
-        VERIFY(m_plsqlAnalyser.GetNameTokens(ownerToken, nameToken));
+        // Without a name, an empty name token makes the check below throw.
+        const ProgramUnitName unit = m_plsqlAnalyser.GetProgramUnitName().value_or(ProgramUnitName());
 
-        if (ownerToken.token != EToken::etNONE) {
-            owner = get_str_by_token(m_text, ownerToken, m_baseLine);
+        if (unit.owner.token != EToken::etNONE) {
+            owner = get_str_by_token(m_text, unit.owner, m_baseLine);
            _CHECK_AND_THROW_(!owner.empty(), "CommandParser::GetCodeName: cannot extract object owner.");
         }
 
-        name = get_str_by_token(m_text, nameToken, m_baseLine);
+        name = get_str_by_token(m_text, unit.name, m_baseLine);
         _CHECK_AND_THROW_(!name.empty(), "CommandParser::GetCodeName: cannot extract object name.");
 
         type = m_plsqlAnalyser.GetSqlType();
