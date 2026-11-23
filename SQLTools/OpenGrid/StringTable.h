@@ -63,7 +63,7 @@ public:
 
     int Append(); // returns the new row's index
 
-    // `row` must lie between 0 and GetRowCount(); nothing checks it.
+    // Inert for a row outside 0 to GetRowCount(), as ValueTable::Insert is.
     void Insert(int row);
 
     // Inert for a row outside the table.

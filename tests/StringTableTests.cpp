@@ -169,6 +169,16 @@ TEST_CASE("Insert_WhenRowIsInsideTheTableOrJustPastIt_InsertsARowOfEmptyStrings"
     CHECK(filled.Table().GetImageIndex(1) == -1);
 }
 
+TEST_CASE("Insert_WhenRowIsOutsideTheTable_ChangesNothing")
+{
+    FilledTable filled(1, {{"a"}, {"b"}});
+
+    filled.Table().Insert(-1);
+    filled.Table().Insert(3);
+
+    CHECK(filled.Column(0) == "a|b");
+}
+
 TEST_CASE("Delete_WhenRowIsInsideTheTable_RemovesIt")
 {
     FilledTable filled(1, {{"a"}, {"b"}, {"c"}});

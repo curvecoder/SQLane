@@ -47,6 +47,10 @@ int StringTable::Append()
 
 void StringTable::Insert(int row)
 {
+    if (row < 0 || row > GetRowCount()) {
+        return;
+    }
+
     m_table.insert(std::next(m_table.begin(), row), StringRow(m_columnCount));
 }
 
