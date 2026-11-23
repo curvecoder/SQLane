@@ -215,19 +215,20 @@ TEST_CASE("Reserve_WhenMoreIsAsked_ReplacesTheRegion")
     CHECK(small.Table().Arena().Reserved() == (std::size_t{128} << 10U));
 }
 
-TEST_CASE("Reserve_WhenMoreIsAskedOfAFilledTable_LeavesCellsPastThePayloadsThatReadBackNull")
+TEST_CASE("Reserve_WhenMoreIsAskedOfATableHoldingPayloads_RefusesAndKeepsThem")
 {
     SmallTable small(1);
     REQUIRE(small.Table().SetNullText("(null)"));
-    small.AppendRow({"stale"});
+    small.AppendRow({"kept"});
     small.Table().Append();
 
-    REQUIRE(small.Table().Reserve(std::size_t{128} << 10U));
+    CHECK_FALSE(small.Table().Reserve(std::size_t{128} << 10U));
 
-    CHECK(small.Table().IsNullCell(0, 0));
-    CHECK(small.TextAt(0, 0).empty());
-    CHECK_FALSE(small.Table().SetText(0, 0, "text"));
-    CHECK_FALSE(small.Table().SetNullText("-"));
+    CHECK(small.Table().Arena().Reserved() == SmallTable::Reservation);
+    CHECK(small.TextAt(0, 0) == "kept");
+    CHECK(small.Table().IsNullCell(1, 0));
+    CHECK(small.Table().SetText(0, 0, "text"));
+    CHECK(small.Table().SetNullText("-"));
 }
 
 TEST_CASE("Reserve_WhenTheArenaRefusesTheSize_ReturnsFalse")

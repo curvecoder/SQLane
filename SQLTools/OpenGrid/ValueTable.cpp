@@ -72,6 +72,14 @@ bool ValueTable::Reserve(std::size_t bytes)
     if (m_arena.IsReserved() && m_arena.Reserved() >= bytes) {
         return true; // already big enough; the reservation is never shrunk
     }
+
+    // A new region does not carry the payloads over, so every stored offset - the cells' and the
+    // shared NULL marker's - would point past its end and later at whatever is stored there next.
+    // An empty arena still counts Align bytes: offset 0 is kept back as NullOffset.
+    if (m_arena.Used() > SqlArena::Align) {
+        return false;
+    }
+
     return m_arena.Reserve(bytes);
 }
 
@@ -263,7 +271,7 @@ bool ValueTable::SetText(int row, int col, const char* utf8, std::size_t len)
 
     auto* header = static_cast<SqlValueHeader*>(m_arena.At(off));
     if (nullptr == header) {
-        return false; // past the payloads: Reserve() replaced the region under the rows
+        return false; // past the payloads, which Reserve() now refuses to bring about
     }
 
     // Refuse a NULL cell: its payload is the one every NULL cell in the table shares, so parking
@@ -332,7 +340,7 @@ bool ValueTable::SetNullText(const std::string& utf8)
 
     auto* header = static_cast<SqlValueHeader*>(m_arena.At(m_nullPayload));
     if (nullptr == header) {
-        return false; // past the payloads: Reserve() replaced the region under the rows
+        return false; // past the payloads, which Reserve() now refuses to bring about
     }
 
     const CellOffset textOff = SqlValue::StoreText(m_arena, utf8.data(), utf8.size());

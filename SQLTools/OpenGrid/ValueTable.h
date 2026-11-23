@@ -68,7 +68,8 @@ public:
     [[nodiscard]] static std::size_t DefaultReserve();
 
     // Override the default before the first Format(). Returns false if neither the reservation nor
-    // the heap fallback could be had, in which case every cell reads back NULL.
+    // the heap fallback could be had, in which case every cell reads back NULL. Asking for more once
+    // the arena holds a payload is refused and changes nothing: a new region would not carry them.
     bool Reserve(std::size_t bytes);
 
     // Discards every payload but keeps the arena reservation for the next fetch, which is what
