@@ -27,3 +27,5 @@ SQLTools/Common/AlternativeQuote.cpp
 SQLTools/Common/AlternativeQuote.h
 SQLTools/SQLWorksheet/PlsSqlParser.cpp
 SQLTools/SQLWorksheet/PlsSqlParser.h
+SQLTools/SQLWorksheet/ScriptAnalyser.cpp
+SQLTools/SQLWorksheet/ScriptAnalyser.h

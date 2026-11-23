@@ -1,5 +1,5 @@
-/* 
-	SQLTools is a tool for Oracle database developers and DBAs.
+/*
+        SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2004 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -14,316 +14,238 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 // 07.02.2005 (Ken Clubok) R1105003: Bind variables
 // 28.09.2006 (ak) bXXXXXXX: EXEC does not support bind variables
 
-#include "stdafx.h"
-#include "ScriptAnalyser.h"
+#include "SQLWorksheet/ScriptAnalyser.h"
 
-    // tokens for script mode
-	static struct 
-    {
-		EToken token;
-		const char* keyword;
-        unsigned int minLength;
-	} 
-    g_scriptTokens[] = 
-    {
-		EToken::etSEMICOLON,	    ";",                1,        
-		EToken::etQUOTE,		    "'",	            1,	
-		EToken::etDOUBLE_QUOTE,	    "\"",	            1,	
-		EToken::etMINUS,		    "-",	            1,	
-		EToken::etSLASH,		    "/",	            1,	
-		EToken::etSTAR,			    "*",                1,
-		EToken::etCOMMERCIAL_AT,    "@",                1,
-        EToken::etLEFT_ROUND_BRACKET,	"(",			1,		
-		EToken::etRIGHT_ROUND_BRACKET,	")",			1,		
-        EToken::etACCEPT,           "ACCEPT",           3,
-        EToken::etARCHIVE,          "ARCHIVE",          7,
-        EToken::etAPPEND,           "APPEND",           1,
-        EToken::etATTRIBUTE,        "ATTRIBUTE",        9,
-        EToken::etBREAK,            "BREAK",            3,
-        EToken::etBTITLE,           "BTITLE",           3,
-        EToken::etCLEAR,            "CLEAR",            2,
-        EToken::etCOLUMN,           "COLUMN",           3,
-        EToken::etCOMPUTE,          "COMPUTE",          4,
-        EToken::etCONNECT,          "CONNECT",          4,
-        EToken::etCOPY,             "COPY",             4,
-        EToken::etDEFINE,           "DEFINE",           3,
-        EToken::etDESCRIBE,         "DESCRIBE",         4,
-        EToken::etDISCONNECT,       "DISCONNECT",       4,
-        EToken::etEXECUTE,          "EXECUTE",          4,
-        EToken::etEXIT,             "EXIT",             4,
-        EToken::etEXIT,             "QUIT",             4,
-        EToken::etHELP,             "HELP",             4,
-        EToken::etHOST,             "HOST",             4,
-        EToken::etPAUSE,            "PAUSE",            3,
-        EToken::etPRINT,            "PRINT",            3,
-        EToken::etPROMPT,           "PROMPT",           3,
-        EToken::etRECOVER,          "RECOVER",          7,
-        EToken::etREMARK,           "REMARK",           3,
-        EToken::etREPFOOTER,        "REPFOOTER",        9,
-        EToken::etREPHEADER,        "REPHEADER",        9,
-        EToken::etRUN,              "RUN",              1,
-        EToken::etSET,              "SET",              3,
-        EToken::etSHOW,             "SHOW",             3,
-        EToken::etSHUTDOWN,         "SHUTDOWN",         8,
-        EToken::etSPOOL,            "SPOOL",            3,
-        EToken::etSTART,            "START",            3,
-        EToken::etSTARTUP,          "STARTUP",          7,
-        EToken::etTIMING,           "TIMING",           6,
-        EToken::etTTITLE,           "TTITLE",           3,
-        EToken::etUNDEFINE,         "UNDEFINE",         5,
-        EToken::etVARIABLE,         "VARIABLE",         3,
-        EToken::etWHENEVER,         "WHENEVER",         8,
-        // SET parameters
-        EToken::etAPPINFO,          "APPINFO",          2,
-        EToken::etARRAYSIZE,        "ARRAYSIZE",        5,
-        EToken::etAUTOCOMMIT,       "AUTOCOMMIT",       4,
-        EToken::etAUTOPRINT,        "AUTOPRINT",        5,
-        EToken::etAUTORECOVERY,     "AUTORECOVERY",     12,
-        EToken::etAUTOTRACE,        "AUTOTRACE",        5,
-        EToken::etBLOCKTERMINATOR,  "BLOCKTERMINATOR",  3,
-        EToken::etCMDSEP,           "CMDSEP",           4,
-        EToken::etCOLSEP,           "COLSEP",           6,
-        EToken::etCOMPATIBILITY,    "COMPATIBILITY",    3,
-        EToken::etCONCAT,           "CONCAT",           3,
-        EToken::etCOPYCOMMIT,       "COPYCOMMIT",       5,
-        EToken::etCOPYTYPECHECK,    "COPYTYPECHECK",    13,
-        EToken::etDEFINE,           "DEFINE",           3,
-        EToken::etDESCRIBE,         "DESCRIBE",         8,
-        EToken::etECHO,             "ECHO",             4,
-        EToken::etEDITFILE,         "EDITFILE",         5,
-        EToken::etEMBEDDED,         "EMBEDDED",         3,
-        EToken::etESCAPE,           "ESCAPE",           3,
-        EToken::etFEEDBACK,         "FEEDBACK",         4,
-        EToken::etFLAGGER,          "FLAGGER",          7,
-        EToken::etFLUSH,            "FLUSH",            3,
-        EToken::etHEADING,          "HEADING",          3,
-        EToken::etHEADSEP,          "HEADSEP",          5,
-        EToken::etINSTANCE,         "INSTANCE",         8,
-        EToken::etLINESIZE,         "LINESIZE",         3,
-        EToken::etLOBOFFSET,        "LOBOFFSET",        5,
-        EToken::etLOGSOURCE,        "LOGSOURCE",        9,
-        EToken::etLONG,             "LONG",             4,
-        EToken::etLONGCHUNKSIZE,    "LONGCHUNKSIZE",    5,
-        EToken::etMARKUP,           "MARKUP",           4,
-        EToken::etNEWPAGE,          "NEWPAGE",          4,
-        EToken::etNULL,             "NULL",             4,
-        EToken::etNUMFORMAT,        "NUMFORMAT",        4,
-        EToken::etNUMWIDTH,         "NUMWIDTH",         3,
-        EToken::etPAGESIZE,         "PAGESIZE",         5,
-        EToken::etPAUSE,            "PAUSE",            3,
-        EToken::etRECSEP,           "RECSEP",           6,
-        EToken::etRECSEPCHAR,       "RECSEPCHAR",       10,
-        EToken::etSCAN,             "SCAN",             4,
-        EToken::etSERVEROUTPUT,     "SERVEROUTPUT",     9,
-        EToken::etSHIFTINOUT,       "SHIFTINOUT",       5,
-        EToken::etSHOWMODE,         "SHOWMODE",         4,
-        EToken::etSQLBLANKLINES,    "SQLBLANKLINES",    5,
-        EToken::etSQLCASE,          "SQLCASE",          4,
-        EToken::etSQLCONTINUE,      "SQLCONTINUE",      5,
-        EToken::etSQLNUMBER,        "SQLNUMBER",        4,
-        EToken::etSQLPLUSCOMPATIBILITY, "SQLPLUSCOMPATIBILITY", 13,
-        EToken::etSQLPREFIX,        "SQLPREFIX",        6,
-        EToken::etSQLPROMPT,        "SQLPROMPT",        4,
-        EToken::etSQLTERMINATOR,    "SQLTERMINATOR",    4,
-        EToken::etSUFFIX,           "SUFFIX",           3,
-        EToken::etTAB,              "TAB",              3,
-        EToken::etTERMOUT,          "TERMOUT",          4,
-        EToken::etTIME,             "TIME",             2,
-        EToken::etTIMING,           "TIMING",           4,
-        EToken::etTRIMOUT,          "TRIMOUT",          4,
-        EToken::etTRIMSPOOL,        "TRIMSPOOL",        5,
-        EToken::etUNDERLINE,        "UNDERLINE",        3,
-        EToken::etVERIFY,           "VERIFY",           3,
-        EToken::etWRAP,             "WRAP",             3,
-        EToken::etEQUAL,            "=",                1,       
-        EToken::etCOLON,            ":",                1,       
-    };
+#include "SQLWorksheet/PlsSqlParser.h"
 
-TokenMapPtr ScriptAnalyser::getTokenMap ()
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <string_view>
+
+namespace {
+
+enum class KeywordKind : std::uint8_t { Delimiter, Command, SetParameter };
+
+struct ScriptKeyword {
+    EToken token = EToken::etNONE;
+    std::string_view keyword;
+    std::size_t minLength = 1;
+    KeywordKind kind = KeywordKind::Delimiter;
+};
+
+// The words and delimiters of script mode. A keyword declared twice (DEFINE, DESCRIBE, PAUSE and TIMING are
+// both commands and SET parameters) keeps its first abbreviations: the map never replaces an entry.
+constexpr std::array<ScriptKeyword, 110> Keywords{{
+    ScriptKeyword{EToken::etSEMICOLON, ";", 1, KeywordKind::Delimiter},
+    ScriptKeyword{EToken::etQUOTE, "'", 1, KeywordKind::Delimiter},
+    ScriptKeyword{EToken::etDOUBLE_QUOTE, "\"", 1, KeywordKind::Delimiter},
+    ScriptKeyword{EToken::etMINUS, "-", 1, KeywordKind::Delimiter},
+    ScriptKeyword{EToken::etSLASH, "/", 1, KeywordKind::Delimiter},
+    ScriptKeyword{EToken::etSTAR, "*", 1, KeywordKind::Delimiter},
+    ScriptKeyword{EToken::etCOMMERCIAL_AT, "@", 1, KeywordKind::Command},
+    ScriptKeyword{EToken::etLEFT_ROUND_BRACKET, "(", 1, KeywordKind::Delimiter},
+    ScriptKeyword{EToken::etRIGHT_ROUND_BRACKET, ")", 1, KeywordKind::Delimiter},
+    // SQL*Plus commands, with the shortest abbreviation SQL*Plus accepts.
+    ScriptKeyword{EToken::etACCEPT, "ACCEPT", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etARCHIVE, "ARCHIVE", 7, KeywordKind::Command},
+    ScriptKeyword{EToken::etAPPEND, "APPEND", 1, KeywordKind::Command},
+    ScriptKeyword{EToken::etATTRIBUTE, "ATTRIBUTE", 9, KeywordKind::Command},
+    ScriptKeyword{EToken::etBREAK, "BREAK", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etBTITLE, "BTITLE", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etCLEAR, "CLEAR", 2, KeywordKind::Command},
+    ScriptKeyword{EToken::etCOLUMN, "COLUMN", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etCOMPUTE, "COMPUTE", 4, KeywordKind::Command},
+    ScriptKeyword{EToken::etCONNECT, "CONNECT", 4, KeywordKind::Command},
+    ScriptKeyword{EToken::etCOPY, "COPY", 4, KeywordKind::Command},
+    ScriptKeyword{EToken::etDEFINE, "DEFINE", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etDESCRIBE, "DESCRIBE", 4, KeywordKind::Command},
+    ScriptKeyword{EToken::etDISCONNECT, "DISCONNECT", 4, KeywordKind::Command},
+    ScriptKeyword{EToken::etEXECUTE, "EXECUTE", 4, KeywordKind::Command},
+    ScriptKeyword{EToken::etEXIT, "EXIT", 4, KeywordKind::Command},
+    ScriptKeyword{EToken::etEXIT, "QUIT", 4, KeywordKind::Command},
+    ScriptKeyword{EToken::etHELP, "HELP", 4, KeywordKind::Command},
+    ScriptKeyword{EToken::etHOST, "HOST", 4, KeywordKind::Command},
+    ScriptKeyword{EToken::etPAUSE, "PAUSE", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etPRINT, "PRINT", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etPROMPT, "PROMPT", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etRECOVER, "RECOVER", 7, KeywordKind::Command},
+    ScriptKeyword{EToken::etREMARK, "REMARK", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etREPFOOTER, "REPFOOTER", 9, KeywordKind::Command},
+    ScriptKeyword{EToken::etREPHEADER, "REPHEADER", 9, KeywordKind::Command},
+    ScriptKeyword{EToken::etRUN, "RUN", 1, KeywordKind::Command},
+    ScriptKeyword{EToken::etSET, "SET", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etSHOW, "SHOW", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etSHUTDOWN, "SHUTDOWN", 8, KeywordKind::Command},
+    ScriptKeyword{EToken::etSPOOL, "SPOOL", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etSTART, "START", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etSTARTUP, "STARTUP", 7, KeywordKind::Command},
+    ScriptKeyword{EToken::etTIMING, "TIMING", 6, KeywordKind::Command},
+    ScriptKeyword{EToken::etTTITLE, "TTITLE", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etUNDEFINE, "UNDEFINE", 5, KeywordKind::Command},
+    ScriptKeyword{EToken::etVARIABLE, "VARIABLE", 3, KeywordKind::Command},
+    ScriptKeyword{EToken::etWHENEVER, "WHENEVER", 8, KeywordKind::Command},
+    // Parameters of SET.
+    ScriptKeyword{EToken::etAPPINFO, "APPINFO", 2, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etARRAYSIZE, "ARRAYSIZE", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etAUTOCOMMIT, "AUTOCOMMIT", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etAUTOPRINT, "AUTOPRINT", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etAUTORECOVERY, "AUTORECOVERY", 12, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etAUTOTRACE, "AUTOTRACE", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etBLOCKTERMINATOR, "BLOCKTERMINATOR", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etCMDSEP, "CMDSEP", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etCOLSEP, "COLSEP", 6, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etCOMPATIBILITY, "COMPATIBILITY", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etCONCAT, "CONCAT", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etCOPYCOMMIT, "COPYCOMMIT", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etCOPYTYPECHECK, "COPYTYPECHECK", 13, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etDEFINE, "DEFINE", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etDESCRIBE, "DESCRIBE", 8, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etECHO, "ECHO", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etEDITFILE, "EDITFILE", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etEMBEDDED, "EMBEDDED", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etESCAPE, "ESCAPE", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etFEEDBACK, "FEEDBACK", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etFLAGGER, "FLAGGER", 7, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etFLUSH, "FLUSH", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etHEADING, "HEADING", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etHEADSEP, "HEADSEP", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etINSTANCE, "INSTANCE", 8, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etLINESIZE, "LINESIZE", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etLOBOFFSET, "LOBOFFSET", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etLOGSOURCE, "LOGSOURCE", 9, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etLONG, "LONG", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etLONGCHUNKSIZE, "LONGCHUNKSIZE", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etMARKUP, "MARKUP", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etNEWPAGE, "NEWPAGE", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etNULL, "NULL", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etNUMFORMAT, "NUMFORMAT", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etNUMWIDTH, "NUMWIDTH", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etPAGESIZE, "PAGESIZE", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etPAUSE, "PAUSE", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etRECSEP, "RECSEP", 6, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etRECSEPCHAR, "RECSEPCHAR", 10, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSCAN, "SCAN", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSERVEROUTPUT, "SERVEROUTPUT", 9, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSHIFTINOUT, "SHIFTINOUT", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSHOWMODE, "SHOWMODE", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSQLBLANKLINES, "SQLBLANKLINES", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSQLCASE, "SQLCASE", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSQLCONTINUE, "SQLCONTINUE", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSQLNUMBER, "SQLNUMBER", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSQLPLUSCOMPATIBILITY, "SQLPLUSCOMPATIBILITY", 13, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSQLPREFIX, "SQLPREFIX", 6, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSQLPROMPT, "SQLPROMPT", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSQLTERMINATOR, "SQLTERMINATOR", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etSUFFIX, "SUFFIX", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etTAB, "TAB", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etTERMOUT, "TERMOUT", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etTIME, "TIME", 2, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etTIMING, "TIMING", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etTRIMOUT, "TRIMOUT", 4, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etTRIMSPOOL, "TRIMSPOOL", 5, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etUNDERLINE, "UNDERLINE", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etVERIFY, "VERIFY", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etWRAP, "WRAP", 3, KeywordKind::SetParameter},
+    ScriptKeyword{EToken::etEQUAL, "=", 1, KeywordKind::Delimiter},
+    ScriptKeyword{EToken::etCOLON, ":", 1, KeywordKind::Delimiter},
+}};
+
+bool IsKeywordOf(KeywordKind kind, EToken token)
 {
-    TokenMapPtr map(new TokenMap);
-	for (int i(0); i < sizeof(g_scriptTokens)/sizeof(g_scriptTokens[0]); i++)
-    {
-        string keyword = g_scriptTokens[i].keyword;
-        while (keyword.length() > 0
-        && keyword.length() >=  g_scriptTokens[i].minLength)
-        {
-		    map->insert(TokenMap::value_type(keyword, g_scriptTokens[i].token));
-            keyword.resize(keyword.length()-1);
-        } 
+    return std::any_of(Keywords.begin(), Keywords.end(), [kind, token](const ScriptKeyword& entry) {
+        return entry.kind == kind && entry.token == token;
+    });
+}
+
+bool IsEndOfLine(EToken token)
+{
+    return token == EToken::etEOL || token == EToken::etEOF;
+}
+
+} // namespace
+
+TokenMapPtr ScriptAnalyser::getTokenMap()
+{
+    auto map = std::make_shared<TokenMap>();
+    for (const ScriptKeyword& entry : Keywords) {
+        // From the full keyword down to its shortest abbreviation; a prefix already taken by a keyword
+        // declared earlier keeps that keyword (APP is APPEND, not APPINFO).
+        for (std::size_t length = entry.keyword.size(); length > 0 && length >= entry.minLength; --length) {
+            map->emplace(entry.keyword.substr(0, length), entry.token);
+        }
     }
     return map;
 }
 
-void ScriptAnalyser::Clear ()
+void ScriptAnalyser::Clear()
 {
-    m_state = PENDING; 
+    m_state = State::Pending;
     m_tokens.clear();
     m_bindVarTokens.clear();
-    m_lastToken = Token(); 
+    m_lastToken = EToken::etNONE;
 }
 
-void ScriptAnalyser::PutToken (const Token& token)
+void ScriptAnalyser::PutToken(const Token& token)
 {
-    if (token.token == EToken::etCOMMENT) return;
-
-    switch (m_state)
-    {
-    case PENDING:
-        switch (token.token)
-        {
-        case EToken::etACCEPT:
-        case EToken::etARCHIVE:
-        case EToken::etAPPEND:
-        case EToken::etATTRIBUTE:
-        case EToken::etBREAK:
-        case EToken::etBTITLE:
-        case EToken::etCLEAR:
-        case EToken::etCOLUMN:
-        case EToken::etCOMPUTE:
-        case EToken::etCONNECT:
-        case EToken::etCOPY:
-        case EToken::etDEFINE:
-        case EToken::etDESCRIBE:
-        case EToken::etDISCONNECT:
-        case EToken::etEXECUTE:
-        case EToken::etEXIT:
-        case EToken::etHELP:
-        case EToken::etHOST:
-        case EToken::etPAUSE:
-        case EToken::etPRINT:
-        case EToken::etPROMPT:
-        case EToken::etRECOVER:
-        case EToken::etREMARK:
-        case EToken::etREPFOOTER:
-        case EToken::etREPHEADER:
-        case EToken::etRUN:
-        case EToken::etSET:
-        case EToken::etSHOW:
-        case EToken::etSHUTDOWN:
-        case EToken::etSPOOL:
-        case EToken::etSTART:
-        case EToken::etSTARTUP:
-        case EToken::etTIMING:
-        case EToken::etTTITLE:
-        case EToken::etUNDEFINE:
-        case EToken::etVARIABLE:
-        case EToken::etWHENEVER:
-        case EToken::etCOMMERCIAL_AT:
-            m_state = RECOGNIZED;
-            m_tokens.push_back(token);
-            break;
-        case EToken::etCOMMENT:
-        case EToken::etEOL:
-        case EToken::etEOF:
-            break;
-        default:
-            m_state = UNRECOGNIZED;
-            ;
-        }
-        break;
-    case RECOGNIZED:
-        switch (token.token)
-        {
-        case EToken::etEOL:
-        case EToken::etEOF:
-            m_state = COMPLETED;
-            break;
-        default:
-            if (m_tokens.size() == 1 
-            && m_tokens.at(0).token == EToken::etSET)
-            {
-                switch (token.token)
-                {
-                default:
-                    m_tokens.clear();
-                    m_state = UNRECOGNIZED;
-                    break;
-                case EToken::etAPPINFO:
-                case EToken::etARRAYSIZE:
-                case EToken::etAUTOCOMMIT:
-                case EToken::etAUTOPRINT:
-                case EToken::etAUTORECOVERY:
-                case EToken::etAUTOTRACE:
-                case EToken::etBLOCKTERMINATOR:
-                case EToken::etCMDSEP:
-                case EToken::etCOLSEP:      
-                case EToken::etCOMPATIBILITY:
-                case EToken::etCONCAT:
-                case EToken::etCOPYCOMMIT:
-                case EToken::etCOPYTYPECHECK:
-                case EToken::etDEFINE:
-                case EToken::etDESCRIBE:
-                case EToken::etECHO:         
-                case EToken::etEDITFILE:     
-                case EToken::etEMBEDDED:     
-                case EToken::etESCAPE:       
-                case EToken::etFEEDBACK:     
-                case EToken::etFLAGGER:      
-                case EToken::etFLUSH:        
-                case EToken::etHEADING:      
-                case EToken::etHEADSEP:      
-                case EToken::etINSTANCE:     
-                case EToken::etLINESIZE:     
-                case EToken::etLOBOFFSET:    
-                case EToken::etLOGSOURCE:    
-                case EToken::etLONG:         
-                case EToken::etLONGCHUNKSIZE:
-                case EToken::etMARKUP:       
-                case EToken::etNEWPAGE:      
-                case EToken::etNULL:         
-                case EToken::etNUMFORMAT:    
-                case EToken::etNUMWIDTH:     
-                case EToken::etPAGESIZE:     
-                case EToken::etPAUSE:
-                case EToken::etRECSEP:       
-                case EToken::etRECSEPCHAR:   
-                case EToken::etSCAN: 
-                case EToken::etSERVEROUTPUT: 
-                case EToken::etSHIFTINOUT:   
-                case EToken::etSHOWMODE:     
-                case EToken::etSQLBLANKLINES:
-                case EToken::etSQLCASE:      
-                case EToken::etSQLCONTINUE:  
-                case EToken::etSQLNUMBER:    
-                case EToken::etSQLPLUSCOMPATIBILITY:
-                case EToken::etSQLPREFIX:    
-                case EToken::etSQLPROMPT:    
-                case EToken::etSQLTERMINATOR:
-                case EToken::etSUFFIX:       
-                case EToken::etTAB:          
-                case EToken::etTERMOUT:      
-                case EToken::etTIME:         
-                case EToken::etTIMING:
-                case EToken::etTRIMOUT:      
-                case EToken::etTRIMSPOOL:    
-                case EToken::etUNDERLINE:    
-                case EToken::etVERIFY:       
-                case EToken::etWRAP: 
-                    ; // this is a known SET parameter
-                }
-            }
-
-            if (!m_tokens.empty() 
-            && m_tokens.at(0).token == EToken::etEXECUTE)
-            {
-                if (m_lastToken.token == EToken::etCOLON && token.token != EToken::etEQUAL)
-                    m_bindVarTokens.push_back(token);
-
-                m_lastToken = token;
-            }
-
-            if (m_state != UNRECOGNIZED)
-                m_tokens.push_back(token);
-            break;
-        }
-        break;
-    case UNRECOGNIZED:
-        ;// just skip
+    // A comment may come before or inside a command; it is never part of it.
+    if (token.token == EToken::etCOMMENT) {
+        return;
     }
+    switch (m_state) {
+    case State::Pending:
+        RecognizeCommand(token);
+        break;
+    case State::Recognized:
+        ReadArgument(token);
+        break;
+    case State::Completed:
+    case State::Unrecognized:
+        // The statement is decided: the next tokens belong to the next statement, read after Clear.
+        break;
+    }
+}
+
+void ScriptAnalyser::RecognizeCommand(const Token& token)
+{
+    if (IsEndOfLine(token.token)) {
+        return;
+    }
+    if (!IsKeywordOf(KeywordKind::Command, token.token)) {
+        m_state = State::Unrecognized;
+        return;
+    }
+    m_state = State::Recognized;
+    m_tokens.push_back(token);
+}
+
+void ScriptAnalyser::ReadArgument(const Token& token)
+{
+    if (IsEndOfLine(token.token)) {
+        m_state = State::Completed;
+        return;
+    }
+    // SET followed by anything but a parameter of SET is SQL (SET TRANSACTION, SET ROLE), which
+    // CommandParser then gives to the PL/SQL analyser.
+    if (m_tokens.size() == 1 && m_tokens.front().token == EToken::etSET &&
+        !IsKeywordOf(KeywordKind::SetParameter, token.token)) {
+        m_tokens.clear();
+        m_state = State::Unrecognized;
+        return;
+    }
+    if (m_tokens.front().token == EToken::etEXECUTE) {
+        // The word after a colon names a bind variable, except the = of an assignment (:=).
+        if (m_lastToken == EToken::etCOLON && token.token != EToken::etEQUAL) {
+            m_bindVarTokens.push_back(token);
+        }
+        m_lastToken = token.token;
+    }
+    m_tokens.push_back(token);
 }
