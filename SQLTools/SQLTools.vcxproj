@@ -580,6 +580,7 @@
     <ClInclude Include="Common\GlobalMutex.h" />
     <ClInclude Include="Common\GUICommandDictionary.h" />
     <ClInclude Include="Common\InputDlg.h" />
+    <ClInclude Include="Common\AlternativeQuote.h" />
     <ClInclude Include="Common\JsonWriter.h" />
     <ClInclude Include="Common\ListCtrlDataProvider.h" />
     <ClInclude Include="Common\ManagedListCtrl.h" />
@@ -799,7 +800,6 @@
     <ClInclude Include="SQLWorksheet\2PaneSplitter.h" />
     <ClInclude Include="SQLWorksheet\AutocompleteTemplate.h" />
     <ClInclude Include="SQLWorksheet\BindGridView.h" />
-    <ClInclude Include="SQLWorksheet\BindParser.h" />
     <ClInclude Include="SQLWorksheet\BindSource.h" />
     <ClInclude Include="SQLWorksheet\Booklet.h" />
     <ClInclude Include="SQLWorksheet\CommandParser.h" />
@@ -1136,6 +1136,12 @@
     <ClCompile Include="Common\GlobalMutex.cpp" />
     <ClCompile Include="Common\GUICommandDictionary.cpp" />
     <ClCompile Include="Common\InputDlg.cpp" />
+    <ClCompile Include="Common\AlternativeQuote.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Common\JsonWriter.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
@@ -1391,7 +1397,6 @@
     <ClCompile Include="SQLWorksheet\2PaneSplitter.cpp" />
     <ClCompile Include="SQLWorksheet\AutocompleteTemplate.cpp" />
     <ClCompile Include="SQLWorksheet\BindGridView.cpp" />
-    <ClCompile Include="SQLWorksheet\BindParser.cpp" />
     <ClCompile Include="SQLWorksheet\BindSource.cpp" />
     <ClCompile Include="SQLWorksheet\Booklet.cpp" />
     <ClCompile Include="SQLWorksheet\CommandParser.cpp" />

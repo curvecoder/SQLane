@@ -32,7 +32,6 @@
 #include "OpenGrid/GridSourceBase.h"
 #include "Settings/SQLToolsSettings.h"
 #include "SQLWorksheetDoc.h"
-#include "BindParser.h"
 #include "BindVariableTypes.h"
 
 typedef string BindMapKey;

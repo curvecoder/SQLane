@@ -770,9 +770,6 @@
     <ClInclude Include="SQLWorksheet\BindGridView.h">
       <Filter>SQLWorksheet</Filter>
     </ClInclude>
-    <ClInclude Include="SQLWorksheet\BindParser.h">
-      <Filter>SQLWorksheet</Filter>
-    </ClInclude>
     <ClInclude Include="SQLWorksheet\BindSource.h">
       <Filter>SQLWorksheet</Filter>
     </ClInclude>
@@ -1167,6 +1164,9 @@
       <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="Common\StackTracer.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Common\AlternativeQuote.h">
       <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="Common\StrHelpers.h">
@@ -1889,9 +1889,6 @@
     <ClCompile Include="SQLWorksheet\BindGridView.cpp">
       <Filter>SQLWorksheet</Filter>
     </ClCompile>
-    <ClCompile Include="SQLWorksheet\BindParser.cpp">
-      <Filter>SQLWorksheet</Filter>
-    </ClCompile>
     <ClCompile Include="SQLWorksheet\BindSource.cpp">
       <Filter>SQLWorksheet</Filter>
     </ClCompile>
@@ -2298,6 +2295,9 @@
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\StackTracer.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Common\AlternativeQuote.cpp">
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\StrHelpers.cpp">

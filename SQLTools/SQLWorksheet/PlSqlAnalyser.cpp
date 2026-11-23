@@ -32,7 +32,7 @@
 TODO:
     - add m_lostSqlType, reduce calls of findMatch
     - fix syntax analyzer
-    - remove EToken tokens[RECOGNITION_LENGTH] = { etNONE
+    - remove EToken tokens[RECOGNITION_LENGTH] = { EToken::etNONE
 */
 
     // tokens for pl/sql, probably it can be reduced
@@ -43,69 +43,69 @@ TODO:
 	}
     g_plsqlTokens[] =
     {
-		etDECLARE,				"DECLARE",
-		etFUNCTION,				"FUNCTION",
-		etPROCEDURE,			"PROCEDURE",
-		etPACKAGE,				"PACKAGE",
-		etBODY,					"BODY",
-		etBEGIN,				"BEGIN",
-		etEXCEPTION,			"EXCEPTION",
-		etEND,					"END",
-		etIF,					"IF",
-		etTHEN,					"THEN",
-		etELSE,					"ELSE",
-		etELSIF,				"ELSIF",
-		etFOR,					"FOR",
-		etWHILE,				"WHILE",
-		etLOOP,					"LOOP",
-		etEXIT,					"EXIT",
-		etIS,					"IS",
-		etAS,					"AS",
-		etSEMICOLON,			";",
-		etQUOTE,				"'",
-		etDOUBLE_QUOTE,			"\"",
-		etLEFT_ROUND_BRACKET,	"(",
-		etRIGHT_ROUND_BRACKET,	")",
-		etMINUS,				"-",
-		etSLASH,				"/",
-		etSTAR,					"*",
-		etSELECT,				"SELECT",
-		etINSERT,				"INSERT",
-		etUPDATE,				"UPDATE",
-		etDELETE,				"DELETE",
-		etALTER,				"ALTER",
-		etANALYZE,				"ANALYZE",
-		etCREATE,				"CREATE",
-		etDROP,					"DROP",
-		etFROM,					"FROM",
-		etWHERE,				"WHERE",
-		etSET,					"SET",
-		etOPEN,                 "OPEN",
-        etLANGUAGE,             "LANGUAGE",
-        etLESS,                 "<",
-        etGREATER,              ">",
-        etTRIGGER,              "TRIGGER",
-        etTYPE,                 "TYPE",
-        etOR,                   "OR",
-        etREPLACE,              "REPLACE",
-        etDOT,                  ".",
-        etCOLON,			    ":",
-        etEQUAL,                "=",
-        etCOMPOUND,             "COMPOUND",
-        etJAVA,                 "JAVA",
-        etSOURCE,               "SOURCE",
-        etAND,                  "AND",
-        etCOMPILE,              "COMPILE",
-        etNAMED,                "NAMED",
-        etWITH,                 "WITH",
+		EToken::etDECLARE,				"DECLARE",
+		EToken::etFUNCTION,				"FUNCTION",
+		EToken::etPROCEDURE,			"PROCEDURE",
+		EToken::etPACKAGE,				"PACKAGE",
+		EToken::etBODY,					"BODY",
+		EToken::etBEGIN,				"BEGIN",
+		EToken::etEXCEPTION,			"EXCEPTION",
+		EToken::etEND,					"END",
+		EToken::etIF,					"IF",
+		EToken::etTHEN,					"THEN",
+		EToken::etELSE,					"ELSE",
+		EToken::etELSIF,				"ELSIF",
+		EToken::etFOR,					"FOR",
+		EToken::etWHILE,				"WHILE",
+		EToken::etLOOP,					"LOOP",
+		EToken::etEXIT,					"EXIT",
+		EToken::etIS,					"IS",
+		EToken::etAS,					"AS",
+		EToken::etSEMICOLON,			";",
+		EToken::etQUOTE,				"'",
+		EToken::etDOUBLE_QUOTE,			"\"",
+		EToken::etLEFT_ROUND_BRACKET,	"(",
+		EToken::etRIGHT_ROUND_BRACKET,	")",
+		EToken::etMINUS,				"-",
+		EToken::etSLASH,				"/",
+		EToken::etSTAR,					"*",
+		EToken::etSELECT,				"SELECT",
+		EToken::etINSERT,				"INSERT",
+		EToken::etUPDATE,				"UPDATE",
+		EToken::etDELETE,				"DELETE",
+		EToken::etALTER,				"ALTER",
+		EToken::etANALYZE,				"ANALYZE",
+		EToken::etCREATE,				"CREATE",
+		EToken::etDROP,					"DROP",
+		EToken::etFROM,					"FROM",
+		EToken::etWHERE,				"WHERE",
+		EToken::etSET,					"SET",
+		EToken::etOPEN,                 "OPEN",
+        EToken::etLANGUAGE,             "LANGUAGE",
+        EToken::etLESS,                 "<",
+        EToken::etGREATER,              ">",
+        EToken::etTRIGGER,              "TRIGGER",
+        EToken::etTYPE,                 "TYPE",
+        EToken::etOR,                   "OR",
+        EToken::etREPLACE,              "REPLACE",
+        EToken::etDOT,                  ".",
+        EToken::etCOLON,			    ":",
+        EToken::etEQUAL,                "=",
+        EToken::etCOMPOUND,             "COMPOUND",
+        EToken::etJAVA,                 "JAVA",
+        EToken::etSOURCE,               "SOURCE",
+        EToken::etAND,                  "AND",
+        EToken::etCOMPILE,              "COMPILE",
+        EToken::etNAMED,                "NAMED",
+        EToken::etWITH,                 "WITH",
 	};
 
 
 TokenMapPtr PlSqlAnalyser::getTokenMap ()
 {
-    TokenMapPtr map(new std::map<std::string, int>);
+    TokenMapPtr map(new TokenMap);
 	for (int i(0); i < sizeof(g_plsqlTokens)/sizeof(g_plsqlTokens[0]); i++)
-		map->insert(std::map<string, int>::value_type(g_plsqlTokens[i].keyword, g_plsqlTokens[i].token));
+		map->insert(TokenMap::value_type(g_plsqlTokens[i].keyword, g_plsqlTokens[i].token));
     return map;
 }
 
@@ -119,35 +119,35 @@ TokenMapPtr PlSqlAnalyser::getTokenMap ()
     }
     PlSqlAnalyser::g_recognitionSeq[] =
     {
-        { WITH_QUERY_12C, 2,   etWITH,     etPROCEDURE,                                              },
-        { WITH_QUERY_12C, 2,   etWITH,     etFUNCTION,                                               },
-        { BLOCK,          2,   etLESS,     etLESS,                                                   },
-        { BLOCK,          1,   etDECLARE,                                                            },
-        { BLOCK,          1,   etBEGIN,                                                              },
-        { FUNCTION,       2,   etCREATE,   etFUNCTION,                                               },
-        { PACKAGE_BODY,   3,   etCREATE,   etPACKAGE,     etBODY,                                    },
-        { PACKAGE,        2,   etCREATE,   etPACKAGE,                                                },
-        { PROCEDURE,      2,   etCREATE,   etPROCEDURE,                                              },
-        { TRIGGER,        2,   etCREATE,   etTRIGGER,                                                },
-        { TYPE_BODY,      3,   etCREATE,   etTYPE,        etBODY,                                    },
-        { TYPE,           2,   etCREATE,   etTYPE,                                                   },
-        { FUNCTION,       4,   etCREATE,   etOR,          etREPLACE,   etFUNCTION,                   },
-        { PACKAGE_BODY,   5,   etCREATE,   etOR,          etREPLACE,   etPACKAGE,     etBODY,        },
-        { PACKAGE,        4,   etCREATE,   etOR,          etREPLACE,   etPACKAGE,                    },
-        { PROCEDURE,      4,   etCREATE,   etOR,          etREPLACE,   etPROCEDURE,                  },
-        { TRIGGER,        4,   etCREATE,   etOR,          etREPLACE,   etTRIGGER,                    },
-        { TYPE_BODY,      5,   etCREATE,   etOR,          etREPLACE,   etTYPE,        etBODY,        },
-        { TYPE,           4,   etCREATE,   etOR,          etREPLACE,   etTYPE,                       },
+        { WITH_QUERY_12C, 2,   EToken::etWITH,     EToken::etPROCEDURE,                                              },
+        { WITH_QUERY_12C, 2,   EToken::etWITH,     EToken::etFUNCTION,                                               },
+        { BLOCK,          2,   EToken::etLESS,     EToken::etLESS,                                                   },
+        { BLOCK,          1,   EToken::etDECLARE,                                                            },
+        { BLOCK,          1,   EToken::etBEGIN,                                                              },
+        { FUNCTION,       2,   EToken::etCREATE,   EToken::etFUNCTION,                                               },
+        { PACKAGE_BODY,   3,   EToken::etCREATE,   EToken::etPACKAGE,     EToken::etBODY,                                    },
+        { PACKAGE,        2,   EToken::etCREATE,   EToken::etPACKAGE,                                                },
+        { PROCEDURE,      2,   EToken::etCREATE,   EToken::etPROCEDURE,                                              },
+        { TRIGGER,        2,   EToken::etCREATE,   EToken::etTRIGGER,                                                },
+        { TYPE_BODY,      3,   EToken::etCREATE,   EToken::etTYPE,        EToken::etBODY,                                    },
+        { TYPE,           2,   EToken::etCREATE,   EToken::etTYPE,                                                   },
+        { FUNCTION,       4,   EToken::etCREATE,   EToken::etOR,          EToken::etREPLACE,   EToken::etFUNCTION,                   },
+        { PACKAGE_BODY,   5,   EToken::etCREATE,   EToken::etOR,          EToken::etREPLACE,   EToken::etPACKAGE,     EToken::etBODY,        },
+        { PACKAGE,        4,   EToken::etCREATE,   EToken::etOR,          EToken::etREPLACE,   EToken::etPACKAGE,                    },
+        { PROCEDURE,      4,   EToken::etCREATE,   EToken::etOR,          EToken::etREPLACE,   EToken::etPROCEDURE,                  },
+        { TRIGGER,        4,   EToken::etCREATE,   EToken::etOR,          EToken::etREPLACE,   EToken::etTRIGGER,                    },
+        { TYPE_BODY,      5,   EToken::etCREATE,   EToken::etOR,          EToken::etREPLACE,   EToken::etTYPE,        EToken::etBODY,        },
+        { TYPE,           4,   EToken::etCREATE,   EToken::etOR,          EToken::etREPLACE,   EToken::etTYPE,                       },
 
-        { JAVA_SOURCE,    8,   etCREATE,   etOR,          etREPLACE,   etAND,    etCOMPILE,   etJAVA,    etSOURCE,   etNAMED,     },
-        { JAVA_SOURCE,    6,   etCREATE,   etOR,          etREPLACE,   etJAVA,   etSOURCE,    etNAMED,                            },
-        { JAVA_SOURCE,    6,   etCREATE,   etAND,         etCOMPILE,   etJAVA,   etSOURCE,    etNAMED,                            },
-        { JAVA_SOURCE,    4,   etCREATE,   etJAVA,        etSOURCE,    etNAMED,                                                   },
+        { JAVA_SOURCE,    8,   EToken::etCREATE,   EToken::etOR,          EToken::etREPLACE,   EToken::etAND,    EToken::etCOMPILE,   EToken::etJAVA,    EToken::etSOURCE,   EToken::etNAMED,     },
+        { JAVA_SOURCE,    6,   EToken::etCREATE,   EToken::etOR,          EToken::etREPLACE,   EToken::etJAVA,   EToken::etSOURCE,    EToken::etNAMED,                            },
+        { JAVA_SOURCE,    6,   EToken::etCREATE,   EToken::etAND,         EToken::etCOMPILE,   EToken::etJAVA,   EToken::etSOURCE,    EToken::etNAMED,                            },
+        { JAVA_SOURCE,    4,   EToken::etCREATE,   EToken::etJAVA,        EToken::etSOURCE,    EToken::etNAMED,                                                   },
 
-        { JAVA,           6,   etCREATE,   etOR,          etREPLACE,   etAND,    etCOMPILE,   etJAVA,     },
-        { JAVA,           4,   etCREATE,   etOR,          etREPLACE,   etJAVA,                            },
-        { JAVA,           4,   etCREATE,   etAND,         etCOMPILE,   etJAVA,                            },
-        { JAVA,           2,   etCREATE,   etJAVA,                                                        },
+        { JAVA,           6,   EToken::etCREATE,   EToken::etOR,          EToken::etREPLACE,   EToken::etAND,    EToken::etCOMPILE,   EToken::etJAVA,     },
+        { JAVA,           4,   EToken::etCREATE,   EToken::etOR,          EToken::etREPLACE,   EToken::etJAVA,                            },
+        { JAVA,           4,   EToken::etCREATE,   EToken::etAND,         EToken::etCOMPILE,   EToken::etJAVA,                            },
+        { JAVA,           2,   EToken::etCREATE,   EToken::etJAVA,                                                        },
     };
 
 PlSqlAnalyser::PlSqlAnalyser ()
@@ -249,13 +249,13 @@ bool PlSqlAnalyser::mayHaveCompilationErrors () const
 
 bool PlSqlAnalyser::GetNameTokens (Token& owner, Token& name) const
 {
-    if (m_nameTokens[1] != etNONE)
+    if (m_nameTokens[1].token != EToken::etNONE)
     {
         owner = m_nameTokens[0];
         name  = m_nameTokens[1];
         return true;
     }
-    else if (m_nameTokens[0] != etNONE)
+    else if (m_nameTokens[0].token != EToken::etNONE)
     {
         name  = m_nameTokens[0];
         return true;
@@ -269,7 +269,7 @@ Token PlSqlAnalyser::GetCompilationErrorBaseToken () const
 
     if (it != m_tokens.rend())
     {
-        if (*it == etBODY)
+        if (it->token == EToken::etBODY)
             ++it;
 
         if (it != m_tokens.rend())
@@ -281,7 +281,7 @@ Token PlSqlAnalyser::GetCompilationErrorBaseToken () const
 
 void PlSqlAnalyser::PutToken (const Token& token)
 {
-    if (token == etCOMMENT) return;
+    if (token.token == EToken::etCOMMENT) return;
 
     switch (m_state)
     {
@@ -289,7 +289,7 @@ void PlSqlAnalyser::PutToken (const Token& token)
         switch (m_sqlType)
         {
         case SQL: // unknown sql type
-            if (token != etEOL) // skip EOL
+            if (token.token != EToken::etEOL) // skip EOL
             {
                 m_tokens.push_back(token);
                 ESQLType sqlType;
@@ -315,11 +315,11 @@ void PlSqlAnalyser::PutToken (const Token& token)
             break;
     case NAME_RECOGNITION:
         {
-            if (m_nameTokens[0] == etNONE)
+            if (m_nameTokens[0].token == EToken::etNONE)
                 m_nameTokens[0] = token;
-            else if (token != etDOT && m_lastToken == etDOT)
+            else if (token.token != EToken::etDOT && m_lastToken.token == EToken::etDOT)
                 m_nameTokens[1] = token;
-            else if (token != etDOT)
+            else if (token.token != EToken::etDOT)
                 m_state = PENDING;
         }
         break;
@@ -327,25 +327,25 @@ void PlSqlAnalyser::PutToken (const Token& token)
         switch (m_sqlType)
         {
         case SQL:
-            if (token == etSEMICOLON || token == etEOS)
+            if (token.token == EToken::etSEMICOLON || token.token == EToken::etEOS)
             {
                 m_state = COMPLETED;
                 m_endOfStatementTocken = token;
             }
             break;
         case WITH_QUERY_12C:
-            if (token == etEOS)
+            if (token.token == EToken::etEOS)
             {
                 m_state = COMPLETED;
                 m_endOfStatementTocken = token;
             }
             break;
         case TRIGGER:
-            if (*m_tokens.rbegin() == etTRIGGER
-            && (token == etDECLARE || token == etBEGIN || token == etCOMPOUND))
+            if (m_tokens.rbegin()->token == EToken::etTRIGGER
+            && (token.token == EToken::etDECLARE || token.token == EToken::etBEGIN || token.token == EToken::etCOMPOUND))
                 m_tokens.push_back(token);
         default:
-            if (token == etEOF || token == etEOS)
+            if (token.token == EToken::etEOF || token.token == EToken::etEOS)
             {
                 m_state = COMPLETED;
                 m_endOfStatementTocken = token;
@@ -359,7 +359,7 @@ void PlSqlAnalyser::PutToken (const Token& token)
     // to a server and receive oracle error responce (sql*plus behaviour)
 
     //case COMPLETED:
-    //    if (token != etEOL && token != etEOF) // skip EOL and etEOF
+    //    if (token != EToken::etEOL && token != EToken::etEOF) // skip EOL and EToken::etEOF
     //    {
     //        std::ostringstream out;
     //        out << "Unexpected token at (" << token.line << ',' << token.offset << ')';
@@ -368,7 +368,7 @@ void PlSqlAnalyser::PutToken (const Token& token)
     //    }
     };
 
-    if (m_lastToken == etCOLON && token != etEQUAL)
+    if (m_lastToken.token == EToken::etCOLON && token.token != EToken::etEQUAL)
         m_bindVarTokens.push_back(token);
 
     m_lastToken = token;
@@ -377,7 +377,7 @@ void PlSqlAnalyser::PutToken (const Token& token)
 PlSqlAnalyser::EMatch
 PlSqlAnalyser::findMatch (ESQLType& sqlType) const
 {
-    //EToken tokens[RECOGNITION_LENGTH] = { etNONE/*, etNONE, etNONE, etNONE, etNONE, etNONE*/ };
+    //EToken tokens[RECOGNITION_LENGTH] = { EToken::etNONE/*, EToken::etNONE, EToken::etNONE, EToken::etNONE, EToken::etNONE, EToken::etNONE*/ };
     //std::vector<Token>::const_iterator it = m_tokens.begin();
     //for (int i = 0; i < RECOGNITION_LENGTH && it != m_tokens.end(); ++it, i++)
     //    tokens[i] = *it;
@@ -393,7 +393,7 @@ PlSqlAnalyser::findMatch (ESQLType& sqlType) const
 
             for (int j = 0; j <  ncount; j++)
             {
-                if (g_recognitionSeq[i].tokens[j] != m_tokens[j]) {
+                if (g_recognitionSeq[i].tokens[j] != m_tokens[j].token) {
                     match = false;
                     break;
                 }

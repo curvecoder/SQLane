@@ -1895,17 +1895,17 @@ namespace OraMetaDict
 				virtual void PutToken (const Token& tk)     
 				{ 
 					// 12.04.2005 bug fix #1181324, (ak) trigger reverse-engineering fails if description contains comments (again)
-					if (tk == etEOL || tk == etEOF || tk == etCOMMENT) return;
+					if (tk.token == EToken::etEOL || tk.token == EToken::etEOF || tk.token == EToken::etCOMMENT) return;
 
 					switch (m_state)
 					{
 					case READING_TRIGGER_NAME:
-						switch (tk)
+						switch (tk.token)
 						{
-						case etBEFORE:
-						case etAFTER:
-						case etINSTEAD:
-						case etFOR:
+						case EToken::etBEFORE:
+						case EToken::etAFTER:
+						case EToken::etINSTEAD:
+						case EToken::etFOR:
 							m_state = LOOKING_FOR_ON;
 							break;
 						default:
@@ -1913,7 +1913,7 @@ namespace OraMetaDict
 						}
 						break;
 					case LOOKING_FOR_ON:
-						if (tk == etON)
+						if (tk.token == EToken::etON)
 							m_state = READING_TABLE_NAME;
 						break;
 					case READING_TABLE_NAME:
@@ -1923,7 +1923,7 @@ namespace OraMetaDict
 							m_tableNameTokens.push_back(tk);
 							break;
 						case 1:
-							if (tk == etDOT)
+							if (tk.token == EToken::etDOT)
 								m_tableNameTokens.push_back(tk); 
 							else
 								m_state = SKIPPING;
@@ -1948,19 +1948,19 @@ namespace OraMetaDict
 			analyser;
 
 			TokenMapPtr tokenMap(new TokenMap);
-			tokenMap->insert(std::map<string, int>::value_type("'"      , etQUOTE              ));
-			tokenMap->insert(std::map<string, int>::value_type("\""     , etDOUBLE_QUOTE       ));      
-			tokenMap->insert(std::map<string, int>::value_type("("      , etLEFT_ROUND_BRACKET ));
-			tokenMap->insert(std::map<string, int>::value_type(")"      , etRIGHT_ROUND_BRACKET));
-			tokenMap->insert(std::map<string, int>::value_type("-"      , etMINUS              ));   
-			tokenMap->insert(std::map<string, int>::value_type("/"      , etSLASH              ));   
-			tokenMap->insert(std::map<string, int>::value_type("*"      , etSTAR               ));   
-			tokenMap->insert(std::map<string, int>::value_type("ON"     , etON                 ));
-			tokenMap->insert(std::map<string, int>::value_type("BEFORE" , etBEFORE             ));
-			tokenMap->insert(std::map<string, int>::value_type("AFTER"  , etAFTER              ));
-			tokenMap->insert(std::map<string, int>::value_type("INSTEAD", etINSTEAD            ));
-			tokenMap->insert(std::map<string, int>::value_type("."      , etDOT                ));
-			tokenMap->insert(std::map<string, int>::value_type("FOR"    , etFOR                )); // for compound
+			tokenMap->insert(TokenMap::value_type("'"      , EToken::etQUOTE              ));
+			tokenMap->insert(TokenMap::value_type("\""     , EToken::etDOUBLE_QUOTE       ));      
+			tokenMap->insert(TokenMap::value_type("("      , EToken::etLEFT_ROUND_BRACKET ));
+			tokenMap->insert(TokenMap::value_type(")"      , EToken::etRIGHT_ROUND_BRACKET));
+			tokenMap->insert(TokenMap::value_type("-"      , EToken::etMINUS              ));   
+			tokenMap->insert(TokenMap::value_type("/"      , EToken::etSLASH              ));   
+			tokenMap->insert(TokenMap::value_type("*"      , EToken::etSTAR               ));   
+			tokenMap->insert(TokenMap::value_type("ON"     , EToken::etON                 ));
+			tokenMap->insert(TokenMap::value_type("BEFORE" , EToken::etBEFORE             ));
+			tokenMap->insert(TokenMap::value_type("AFTER"  , EToken::etAFTER              ));
+			tokenMap->insert(TokenMap::value_type("INSTEAD", EToken::etINSTEAD            ));
+			tokenMap->insert(TokenMap::value_type("."      , EToken::etDOT                ));
+			tokenMap->insert(TokenMap::value_type("FOR"    , EToken::etFOR                )); // for compound
 
 			SimplePlsSqlParser parser(&analyser, tokenMap);
 			{

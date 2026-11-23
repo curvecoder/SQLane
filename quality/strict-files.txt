@@ -23,3 +23,7 @@ SQLTools/OpenGrid/XlsxCellMap.h
 SQLTools/OpenGrid/StringTable.cpp
 SQLTools/OpenGrid/StringTable.h
 SQLTools/OpenGrid/CalcLines.h
+SQLTools/Common/AlternativeQuote.cpp
+SQLTools/Common/AlternativeQuote.h
+SQLTools/SQLWorksheet/PlsSqlParser.cpp
+SQLTools/SQLWorksheet/PlsSqlParser.h

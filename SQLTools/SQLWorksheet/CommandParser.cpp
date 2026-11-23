@@ -165,18 +165,18 @@ void CommandParser::PutLine (const char* _str, int _len)
 
             if (m_scriptAnalyser.IsCompleted() && !tokens.empty())
             {
-                switch (*tokens.begin())
+                switch (tokens.begin()->token)
                 {
-                case etPROMPT:      doPrompt(tokens, text);         break;
-                case etREMARK:      doRemark(tokens, text);         break;
-                case etDEFINE:      doDefine(tokens, text);         break;
-                case etUNDEFINE:    doUndefine(tokens, text);       break;
-                case etEXECUTE:     doExecute(tokens, text);        break;
-                case etDESCRIBE:    doDescribe(tokens, text);       break;
-				case etCONNECT:		doConnect(tokens, text);		break;
-				case etDISCONNECT:	doDisconnect(tokens, text);		break;
-				case etVARIABLE:	doVariable(tokens,text);		break;
-				case etPRINT:	    doPrint(tokens,text);		    break;
+                case EToken::etPROMPT:      doPrompt(tokens, text);         break;
+                case EToken::etREMARK:      doRemark(tokens, text);         break;
+                case EToken::etDEFINE:      doDefine(tokens, text);         break;
+                case EToken::etUNDEFINE:    doUndefine(tokens, text);       break;
+                case EToken::etEXECUTE:     doExecute(tokens, text);        break;
+                case EToken::etDESCRIBE:    doDescribe(tokens, text);       break;
+				case EToken::etCONNECT:		doConnect(tokens, text);		break;
+				case EToken::etDISCONNECT:	doDisconnect(tokens, text);		break;
+				case EToken::etVARIABLE:	doVariable(tokens,text);		break;
+				case EToken::etPRINT:	    doPrint(tokens,text);		    break;
                 default:            doUnsupported(tokens, text);    break;
                 }
             }
@@ -371,7 +371,7 @@ void CommandParser::GetCodeName (std::string& owner, std::string& name, std::str
         Token ownerToken, nameToken;
         VERIFY(m_plsqlAnalyser.GetNameTokens(ownerToken, nameToken));
 
-        if (ownerToken != etNONE) {
+        if (ownerToken.token != EToken::etNONE) {
             owner = get_str_by_token(m_text, ownerToken, m_baseLine);
            _CHECK_AND_THROW_(!owner.empty(), "CommandParser::GetCodeName: cannot extract object owner.");
         }
@@ -542,10 +542,10 @@ void CommandParser::doDefine (const std::vector<Token>& tokens, const string& te
             if (size < 4)
                 throw CommandParserException("DEFINE requires a value following equal sign");
 
-            switch (tokens.at(3))
+            switch (tokens.at(3).token)
             {
-            case etQUOTED_STRING:
-            case etDOUBLE_QUOTED_STRING:
+            case EToken::etQUOTED_STRING:
+            case EToken::etDOUBLE_QUOTED_STRING:
                 val = sub_str(text, 0, tokens[3].offset + 1, tokens[3].length -2);
                 break;
             default:
@@ -655,7 +655,7 @@ void CommandParser::doVariable (const std::vector<Token>& tokens, const string& 
 		Common::to_upper_str(s_type.c_str(), s_type);
 
 // TODO: write a helper class/function for convenient matching of vector<Token> and a sequence of EToken
-// somethink like if (match(tokens, (etVARIABLE, etUNKNOWN, etNUMBER))) ...
+// somethink like if (match(tokens, (EToken::etVARIABLE, EToken::etUNKNOWN, EToken::etNUMBER))) ...
 
 		if (s_type == "VARCHAR2")
 			type = EBVT_VARCHAR2;
@@ -682,7 +682,7 @@ void CommandParser::doVariable (const std::vector<Token>& tokens, const string& 
             switch (size) // VAR[IABLE] name TYPE (SIZE)
             {
             case 6:
-		        if (tokens.at(3) != etLEFT_ROUND_BRACKET && tokens.at(5) != etRIGHT_ROUND_BRACKET)
+		        if (tokens.at(3).token != EToken::etLEFT_ROUND_BRACKET && tokens.at(5).token != EToken::etRIGHT_ROUND_BRACKET)
 			        throw CommandParserException("Variable size must be in parentheses.");
 
 		        if (!(i_size = (ub2)atoi(sub_str(text, 0, tokens.at(4).offset, tokens.at(4).length).c_str())))

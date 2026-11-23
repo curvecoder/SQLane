@@ -26,7 +26,7 @@
 //#include <locale>
 #include <iomanip>
 #include <sstream>
-#include <wctype.h>   // iswspace / iswalnum for q_closer_for / q_ident_char
+#include <wctype.h>   // iswspace for is_blank_line
 #include "StrHelpers.h"
 #include "Fastmap.h"
 #include "MyUtf.h"
@@ -486,37 +486,4 @@ namespace Common
         return retVal;
     }
 
-    wchar_t q_closer_for (wchar_t open)
-    {
-        switch (open)
-        {
-        case L'[': return L']';
-        case L'{': return L'}';
-        case L'(': return L')';
-        case L'<': return L'>';
-        }
-
-        // A quote cannot delimit a q-literal - q''' is not a q-quote - and
-        // neither can whitespace, because the delimiter is the character
-        // immediately after the opening quote and Oracle takes it verbatim.
-        if (open == L'\'' || iswspace(open))
-            return 0;
-
-        return open;
-    }
-
-    char q_closer_for (char open)
-    {
-        // The script splitter tokenises narrow text. Widen through unsigned char
-        // so a byte >= 0x80 cannot sign-extend into a negative wchar_t; q
-        // delimiters are ASCII in practice, so narrowing the answer back is
-        // loss-free. Delegating keeps the bracket table in exactly one place.
-        return static_cast<char>(
-            q_closer_for(static_cast<wchar_t>(static_cast<unsigned char>(open))));
-    }
-
-    bool q_ident_char (wchar_t ch)
-    {
-        return iswalnum(ch) || ch == L'$' || ch == L'#' || ch == L'_';
-    }
 }// END namespace Common

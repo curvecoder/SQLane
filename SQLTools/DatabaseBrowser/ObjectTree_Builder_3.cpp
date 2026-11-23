@@ -71,10 +71,10 @@ void FindObjects (OciConnect& connect, const std::string& input, std::vector<Obj
 void parseInput (const std::string& input, std::vector<std::pair<std::string, bool> >& names)
 {
     TokenMapPtr tokenMap(new TokenMap);
-    tokenMap->insert(std::map<string, int>::value_type("\"", etDOUBLE_QUOTE));
-    tokenMap->insert(std::map<string, int>::value_type("." , etDOT         ));
-    tokenMap->insert(std::map<string, int>::value_type("@" , etAT_SIGN     ));
-    tokenMap->insert(std::map<string, int>::value_type("%" , etPERCENT_SIGN));
+    tokenMap->insert(TokenMap::value_type("\"", EToken::etDOUBLE_QUOTE));
+    tokenMap->insert(TokenMap::value_type("." , EToken::etDOT         ));
+    tokenMap->insert(TokenMap::value_type("@" , EToken::etAT_SIGN     ));
+    tokenMap->insert(TokenMap::value_type("%" , EToken::etPERCENT_SIGN));
 
     SimpleSyntaxAnalyser analyser;
     SimplePlsSqlParser parser(&analyser, tokenMap);
@@ -90,22 +90,22 @@ void parseInput (const std::string& input, std::vector<std::pair<std::string, bo
 
         for (; it != tokens.end(); ++it)
         {
-            switch (*it)
+            switch (it->token)
             {
-            case etDOUBLE_QUOTED_STRING:
+            case EToken::etDOUBLE_QUOTED_STRING:
                 quoted = true;
                 break;
-            case etPERCENT_SIGN:
+            case EToken::etPERCENT_SIGN:
                 percent = true;
                 break;
-            case etDOT:
+            case EToken::etDOT:
                 dot = true;
                 break;
-            case etEOL:
-            case etEOF:
+            case EToken::etEOL:
+            case EToken::etEOF:
                 eof = true;
                 break;
-            case etAT_SIGN:
+            case EToken::etAT_SIGN:
                 throw Common::AppException("Find object: DB link not allowed!");
             }
             if (dot || eof) break;

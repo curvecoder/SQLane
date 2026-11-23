@@ -86,15 +86,15 @@ static std::string ExtractSubqueryText(
 
     // The opening ( is exactly one token before SELECT (in the parent context)
     int openIdx = selectTokIdx - 1;
-    if (tokens[openIdx].token != etLEFT_ROUND_BRACKET) return {};
+    if (tokens[openIdx].token != EToken::etLEFT_ROUND_BRACKET) return {};
 
     // Find the matching closing ) by tracking all bracket depth
     int closeIdx = -1;
     int depth = 1;
     for (int i = selectTokIdx; i < (int)tokens.size(); ++i)
     {
-        if (tokens[i].token == etLEFT_ROUND_BRACKET)  { ++depth; continue; }
-        if (tokens[i].token == etRIGHT_ROUND_BRACKET) { --depth; if (depth == 0) { closeIdx = i; break; } }
+        if (tokens[i].token == EToken::etLEFT_ROUND_BRACKET)  { ++depth; continue; }
+        if (tokens[i].token == EToken::etRIGHT_ROUND_BRACKET) { --depth; if (depth == 0) { closeIdx = i; break; } }
     }
     if (closeIdx < 0) return {};
 
@@ -210,30 +210,30 @@ forward_done:
 
     // Create a minimal TokenMap for the parser
     TokenMapPtr tokenMap(new TokenMap);
-    tokenMap->insert(std::make_pair("SELECT", etSELECT));
-    tokenMap->insert(std::make_pair("INSERT", etINSERT));
-    tokenMap->insert(std::make_pair("UPDATE", etUPDATE));
-    tokenMap->insert(std::make_pair("DELETE", etDELETE));
-    tokenMap->insert(std::make_pair("MERGE",  etMERGE));
-    tokenMap->insert(std::make_pair("FROM", etFROM));
-    tokenMap->insert(std::make_pair("(", etLEFT_ROUND_BRACKET));
-    tokenMap->insert(std::make_pair(")", etRIGHT_ROUND_BRACKET));
-    tokenMap->insert(std::make_pair(".", etDOT));
-    tokenMap->insert(std::make_pair(",", etCOMMA));
-    tokenMap->insert(std::make_pair("AS", etAS));
-	tokenMap->insert(std::make_pair("JOIN", etJOIN));
-    tokenMap->insert(std::make_pair("\"", etDOUBLE_QUOTE));
-    tokenMap->insert(std::make_pair("*", etSTAR));
-    tokenMap->insert(std::make_pair("WITH", etWITH));
-    tokenMap->insert(std::make_pair("UNION", etUNION));
-    tokenMap->insert(std::make_pair("INTERSECT", etINTERSECT));
-    tokenMap->insert(std::make_pair("ALL", etALL));
-    tokenMap->insert(std::make_pair("MINUS", etMINUS));
-    tokenMap->insert(std::make_pair("SET", etSET)); // <-- Added SET token
-    tokenMap->insert(std::make_pair("INTO", etINTO));
-    tokenMap->insert(std::make_pair("USING", etUSING));
-    tokenMap->insert(std::make_pair("/", etSLASH));  // needed for /*hint*/ comment recognition
-    tokenMap->insert(std::make_pair("-", etMINUS));  // needed for --hint comment recognition
+    tokenMap->insert(std::make_pair("SELECT", EToken::etSELECT));
+    tokenMap->insert(std::make_pair("INSERT", EToken::etINSERT));
+    tokenMap->insert(std::make_pair("UPDATE", EToken::etUPDATE));
+    tokenMap->insert(std::make_pair("DELETE", EToken::etDELETE));
+    tokenMap->insert(std::make_pair("MERGE",  EToken::etMERGE));
+    tokenMap->insert(std::make_pair("FROM", EToken::etFROM));
+    tokenMap->insert(std::make_pair("(", EToken::etLEFT_ROUND_BRACKET));
+    tokenMap->insert(std::make_pair(")", EToken::etRIGHT_ROUND_BRACKET));
+    tokenMap->insert(std::make_pair(".", EToken::etDOT));
+    tokenMap->insert(std::make_pair(",", EToken::etCOMMA));
+    tokenMap->insert(std::make_pair("AS", EToken::etAS));
+	tokenMap->insert(std::make_pair("JOIN", EToken::etJOIN));
+    tokenMap->insert(std::make_pair("\"", EToken::etDOUBLE_QUOTE));
+    tokenMap->insert(std::make_pair("*", EToken::etSTAR));
+    tokenMap->insert(std::make_pair("WITH", EToken::etWITH));
+    tokenMap->insert(std::make_pair("UNION", EToken::etUNION));
+    tokenMap->insert(std::make_pair("INTERSECT", EToken::etINTERSECT));
+    tokenMap->insert(std::make_pair("ALL", EToken::etALL));
+    tokenMap->insert(std::make_pair("MINUS", EToken::etMINUS));
+    tokenMap->insert(std::make_pair("SET", EToken::etSET)); // <-- Added SET token
+    tokenMap->insert(std::make_pair("INTO", EToken::etINTO));
+    tokenMap->insert(std::make_pair("USING", EToken::etUSING));
+    tokenMap->insert(std::make_pair("/", EToken::etSLASH));  // needed for /*hint*/ comment recognition
+    tokenMap->insert(std::make_pair("-", EToken::etMINUS));  // needed for --hint comment recognition
     // We purposely ignore ORDER for alias resolution here
 
     SimpleSyntaxAnalyser analyser;
@@ -251,7 +251,7 @@ forward_done:
     // Remove comments from tokens for easier processing
     std::vector<Token> tokens;
     for (const auto& tk : analyser.GetTokens()) {
-        if (tk.token != etCOMMENT && tk.token != etEOL)
+        if (tk.token != EToken::etCOMMENT && tk.token != EToken::etEOL)
             tokens.push_back(tk);
     }
 
@@ -259,7 +259,7 @@ forward_done:
     int dotTokenIdx = -1;
     for (size_t i = 0; i < tokens.size(); ++i) {
         const auto& tk = tokens[i];
-        if (tk.token == etDOT && tk.line == line && tk.offset == pos - 1) {
+        if (tk.token == EToken::etDOT && tk.line == line && tk.offset == pos - 1) {
             dotTokenIdx = (int)i;
             break;
         }
@@ -268,7 +268,7 @@ forward_done:
         // fallback: find the last dot before (line, pos)
         for (int i = (int)tokens.size() - 1; i >= 0; --i) {
             const auto& tk = tokens[i];
-            if (tk.token == etDOT) {
+            if (tk.token == EToken::etDOT) {
                 if (tk.line < line || (tk.line == line && tk.offset < pos)) {
                     dotTokenIdx = i;
                     break;
@@ -281,7 +281,7 @@ forward_done:
 
     // Find the identifier before the dot
     int idIdx = dotTokenIdx - 1;
-    while (idIdx >= 0 && tokens[idIdx].token != etUNKNOWN)
+    while (idIdx >= 0 && tokens[idIdx].token != EToken::etUNKNOWN)
         --idIdx;
     if (idIdx < 0)
         return result;
@@ -300,7 +300,7 @@ forward_done:
 
 
     // Capture column name: the identifier immediately after the dot
-    if (dotTokenIdx + 1 < (int)tokens.size() && tokens[dotTokenIdx + 1].token == etUNKNOWN)
+    if (dotTokenIdx + 1 < (int)tokens.size() && tokens[dotTokenIdx + 1].token == EToken::etUNKNOWN)
         result.column = tokens[dotTokenIdx + 1].value;
 
     // Now walk tokens to build alias table with scope/level
@@ -315,7 +315,7 @@ forward_done:
         tokenContext[i] = currentContext;
 
         // Ensure first top-level SELECT gets its own child context
-        if (tokens[i].token == etSELECT
+        if (tokens[i].token == EToken::etSELECT
             && currentContext == 0 /*root*/
             && contextTree[currentContext].bracketCount == 0
             && !topLevelSelectPartitioned) {
@@ -329,22 +329,22 @@ forward_done:
         // Detect statement type
         if (contextTree[currentContext].stmtType == STMT_UNKNOWN) {
             switch (tokens[i].token) {
-                case etWITH:
+                case EToken::etWITH:
                     contextTree[currentContext].stmtType = STMT_SELECT;
                     break;
-                case etSELECT:
+                case EToken::etSELECT:
                     contextTree[currentContext].stmtType = STMT_SELECT;
                     break;
-                case etINSERT:
+                case EToken::etINSERT:
                     contextTree[currentContext].stmtType = STMT_INSERT;
                     break;
-                case etUPDATE:
+                case EToken::etUPDATE:
                     contextTree[currentContext].stmtType = STMT_UPDATE;
                     break;
-                case etDELETE:
+                case EToken::etDELETE:
                     contextTree[currentContext].stmtType = STMT_DELETE;
                     break;
-                case etMERGE:
+                case EToken::etMERGE:
                     contextTree[currentContext].stmtType = STMT_MERGE;
                     break;
                 default:
@@ -355,9 +355,9 @@ forward_done:
         // Handle set operators at top-level of a SELECT context (exclude inside parentheses)
         if (contextTree[currentContext].stmtType == STMT_SELECT
             && contextTree[currentContext].bracketCount == 0
-            && (tokens[i].token == etUNION || tokens[i].token == etINTERSECT || tokens[i].token == etMINUS)) {
+            && (tokens[i].token == EToken::etUNION || tokens[i].token == EToken::etINTERSECT || tokens[i].token == EToken::etMINUS)) {
             ++i;
-            if (i < tokens.size() && tokens[i].token == etALL) {
+            if (i < tokens.size() && tokens[i].token == EToken::etALL) {
                 ++i;
             }
             // inline former CreateSiblingSelectContext
@@ -373,26 +373,26 @@ forward_done:
         // Clause transitions for SELECT
         if (contextTree[currentContext].stmtType == STMT_SELECT) {
             switch (tokens[i].token) {
-                case etWITH:
+                case EToken::etWITH:
                     contextTree[currentContext].clause = CLAUSE_WITH;
                     break;
-                case etSELECT:
+                case EToken::etSELECT:
                     contextTree[currentContext].clause = CLAUSE_COLUMN_LIST;
                     break;
-                case etFROM:
+                case EToken::etFROM:
                     contextTree[currentContext].clause = CLAUSE_FROM;
                     break;
-                case etWHERE:
+                case EToken::etWHERE:
                     contextTree[currentContext].clause = CLAUSE_WHERE;
                     break;
-                case etGROUP:
-                    if (i+1 < tokens.size() && tokens[i+1].token == etBY) {
+                case EToken::etGROUP:
+                    if (i+1 < tokens.size() && tokens[i+1].token == EToken::etBY) {
                         contextTree[currentContext].clause = CLAUSE_GROUP_BY;
                         ++i;
                     }
                     break;
-                case etORDER:
-                    if (i+1 < tokens.size() && tokens[i+1].token == etBY) {
+                case EToken::etORDER:
+                    if (i+1 < tokens.size() && tokens[i+1].token == EToken::etBY) {
                         contextTree[currentContext].clause = CLAUSE_ORDER_BY;
                         ++i;
                     }
@@ -404,13 +404,13 @@ forward_done:
         else if (contextTree[currentContext].stmtType == STMT_UPDATE) {
             // UPDATE table_alias SET ... WHERE ...
             switch (tokens[i].token) {
-                case etUPDATE:
+                case EToken::etUPDATE:
                     contextTree[currentContext].clause = CLAUSE_FROM; // reuse FROM to capture table/alias immediately following UPDATE
                     break;
-                case etSET:
+                case EToken::etSET:
                     contextTree[currentContext].clause = CLAUSE_SET;
                     break;
-                case etWHERE:
+                case EToken::etWHERE:
                     contextTree[currentContext].clause = CLAUSE_WHERE;
                     break;
                 default:
@@ -420,11 +420,11 @@ forward_done:
         else if (contextTree[currentContext].stmtType == STMT_DELETE) {
             // Minimal DELETE support: DELETE FROM table alias WHERE ...
             switch (tokens[i].token) {
-                case etDELETE: // first token
-                case etFROM:   // explicit FROM
+                case EToken::etDELETE: // first token
+                case EToken::etFROM:   // explicit FROM
                     contextTree[currentContext].clause = CLAUSE_FROM;
                     break;
-                case etWHERE:
+                case EToken::etWHERE:
                     contextTree[currentContext].clause = CLAUSE_WHERE;
                     break;
                 default:
@@ -433,17 +433,17 @@ forward_done:
         }
         else if (contextTree[currentContext].stmtType == STMT_MERGE) { // minimal MERGE: MERGE INTO tgt USING src ON (...)
             switch (tokens[i].token) {
-                case etINTO:  contextTree[currentContext].clause = CLAUSE_INTO;  break;
-                case etUSING: contextTree[currentContext].clause = CLAUSE_USING; break;
-                case etWHERE: contextTree[currentContext].clause = CLAUSE_WHERE; break;
+                case EToken::etINTO:  contextTree[currentContext].clause = CLAUSE_INTO;  break;
+                case EToken::etUSING: contextTree[currentContext].clause = CLAUSE_USING; break;
+                case EToken::etWHERE: contextTree[currentContext].clause = CLAUSE_WHERE; break;
                 default: break;
             }
         }
 
         // Handle parentheses for subqueries
         switch (tokens[i].token) {
-            case etLEFT_ROUND_BRACKET: {
-                if (i+1 < tokens.size() && tokens[i+1].token == etSELECT) {
+            case EToken::etLEFT_ROUND_BRACKET: {
+                if (i+1 < tokens.size() && tokens[i+1].token == EToken::etSELECT) {
                     ParseContext newCtx;
                     newCtx.parent = currentContext;
                     newCtx.bracketCount = 1;
@@ -459,7 +459,7 @@ forward_done:
                 ++i;
                 continue;
             }
-            case etRIGHT_ROUND_BRACKET: {
+            case EToken::etRIGHT_ROUND_BRACKET: {
                     int parentCtx = contextTree[currentContext].parent;
                     if (contextTree[currentContext].isSubquery) {
                         if (parentCtx >= 0 && !contextTree[parentCtx].pendingCteName.empty()) {
@@ -470,10 +470,10 @@ forward_done:
                         } 
                         else {
                             size_t j = i + 1;
-                            if (j < tokens.size() && tokens[j].token == etAS) {
+                            if (j < tokens.size() && tokens[j].token == EToken::etAS) {
                                 ++j;
                             }
-                            if (j < tokens.size() && tokens[j].token == etUNKNOWN) {
+                            if (j < tokens.size() && tokens[j].token == EToken::etUNKNOWN) {
                                 int parentCtx2 = contextTree[currentContext].parent;
                                 if (parentCtx2 >= 0) {
                                     std::wstring realTable = singleTableFromSimpleSubquery ? GetSingleTableFromSimpleSubquery(tokens, tokenContext, contextTree, contextTree[currentContext]) : std::wstring();
@@ -504,17 +504,17 @@ forward_done:
             contextTree[currentContext].clause == CLAUSE_INTO ||
             contextTree[currentContext].clause == CLAUSE_USING) {
             switch (tokens[i].token) {
-                case etUPDATE: // reuse for UPDATE target
-                case etFROM:
-                case etCOMMA:
-                case etJOIN:
-                case etINTO: // MERGE target (may appear before table name)
-                case etUSING: { // MERGE source (may appear before table name)
+                case EToken::etUPDATE: // reuse for UPDATE target
+                case EToken::etFROM:
+                case EToken::etCOMMA:
+                case EToken::etJOIN:
+                case EToken::etINTO: // MERGE target (may appear before table name)
+                case EToken::etUSING: { // MERGE source (may appear before table name)
                     ++i;
                     if (i < tokens.size()) {
                         tokenContext[i] = currentContext;
                     }
-                    if (i < tokens.size() && (tokens[i].token == etUNKNOWN || tokens[i].token == etDOUBLE_QUOTED_STRING)) {
+                    if (i < tokens.size() && (tokens[i].token == EToken::etUNKNOWN || tokens[i].token == EToken::etDOUBLE_QUOTED_STRING)) {
                         GetTableName(tokens, i, currentContext, tokenContext, contextTree);
                         continue;
                     }
@@ -527,28 +527,28 @@ forward_done:
 
         // Handle CTEs (WITH ... AS ...)
         if ((contextTree[currentContext].clause == CLAUSE_WITH)
-            && (tokens[i].token == etWITH || tokens[i].token == etCOMMA) ) {
-            if (tokens[i].token == etWITH) ++i; // skip WITH for the first CTE, not for subsequent
-            if (tokens[i].token == etCOMMA) ++i; // skip COMMA for subsequent CTEs
+            && (tokens[i].token == EToken::etWITH || tokens[i].token == EToken::etCOMMA) ) {
+            if (tokens[i].token == EToken::etWITH) ++i; // skip WITH for the first CTE, not for subsequent
+            if (tokens[i].token == EToken::etCOMMA) ++i; // skip COMMA for subsequent CTEs
                 // Parse CTE name
-                if (i >= tokens.size() || tokens[i].token != etUNKNOWN) break;
+                if (i >= tokens.size() || tokens[i].token != EToken::etUNKNOWN) break;
             contextTree[currentContext].pendingCteName = Common::wstr(tokens[i].value); // set in parent context
                 ++i;
                 // Optional column list in parenthesis (collect if present)
                 contextTree[currentContext].pendingCteColumns.clear();
-                if (i < tokens.size() && tokens[i].token == etLEFT_ROUND_BRACKET) {
+                if (i < tokens.size() && tokens[i].token == EToken::etLEFT_ROUND_BRACKET) {
                     int parenDepth = 1;
                     ++i;
                     while (i < tokens.size() && parenDepth > 0) {
-                        if (tokens[i].token == etLEFT_ROUND_BRACKET) {
+                        if (tokens[i].token == EToken::etLEFT_ROUND_BRACKET) {
                             parenDepth++;
                         }
-                        else if (tokens[i].token == etRIGHT_ROUND_BRACKET) {
+                        else if (tokens[i].token == EToken::etRIGHT_ROUND_BRACKET) {
                             parenDepth--;
                             if (parenDepth == 0) { ++i; break; }
                         }
                         else if (parenDepth == 1) {
-                            if (tokens[i].token == etUNKNOWN || tokens[i].token == etDOUBLE_QUOTED_STRING) {
+                            if (tokens[i].token == EToken::etUNKNOWN || tokens[i].token == EToken::etDOUBLE_QUOTED_STRING) {
                                 contextTree[currentContext].pendingCteColumns.push_back(Common::wstr(tokens[i].value));
                             }
                         }
@@ -556,10 +556,10 @@ forward_done:
                     }
                 }
                 // Expect AS
-                if (i >= tokens.size() || tokens[i].token != etAS) break;
+                if (i >= tokens.size() || tokens[i].token != EToken::etAS) break;
                 ++i;
                 // Expect subquery in parenthesis
-                if (i >= tokens.size() || tokens[i].token != etLEFT_ROUND_BRACKET) break;
+                if (i >= tokens.size() || tokens[i].token != EToken::etLEFT_ROUND_BRACKET) break;
             contextTree[currentContext].clause = CLAUSE_WITH;
             continue;
         }
@@ -677,26 +677,26 @@ static std::wstring GetSingleTableFromSimpleSubquery(const std::vector<Token>& t
             int ctxIdx = (int)(&ctx - &contextTree[0]);
             size_t selectIdx = 0;
             for (; selectIdx < tokens.size(); ++selectIdx) {
-                if (tokenContext[selectIdx] == ctxIdx && tokens[selectIdx].token == etSELECT)
+                if (tokenContext[selectIdx] == ctxIdx && tokens[selectIdx].token == EToken::etSELECT)
                     break;
             }
             if (selectIdx >= tokens.size()) return L"";// Look for the next non-comma token(s)
             size_t colIdx = selectIdx + 1;
-            while (colIdx < tokens.size() && tokens[colIdx].token == etCOMMA) ++colIdx;
+            while (colIdx < tokens.size() && tokens[colIdx].token == EToken::etCOMMA) ++colIdx;
             if (colIdx >= tokens.size()) return L"";// Accept SELECT *
-            if (tokens[colIdx].token == etSTAR) {
+            if (tokens[colIdx].token == EToken::etSTAR) {
                 // Make sure next is FROM or end
                 size_t nextIdx = colIdx + 1;
-                while (nextIdx < tokens.size() && tokens[nextIdx].token == etCOMMA) ++nextIdx;
-                if (nextIdx < tokens.size() && tokens[nextIdx].token != etFROM) return L"";// Accept SELECT alias.*
+                while (nextIdx < tokens.size() && tokens[nextIdx].token == EToken::etCOMMA) ++nextIdx;
+                if (nextIdx < tokens.size() && tokens[nextIdx].token != EToken::etFROM) return L"";// Accept SELECT alias.*
                 return foundTable;
             }
-            if (tokens[colIdx].token == etUNKNOWN && colIdx+2 < tokens.size() &&
-                tokens[colIdx+1].token == etDOT && tokens[colIdx+2].token == etSTAR) {
+            if (tokens[colIdx].token == EToken::etUNKNOWN && colIdx+2 < tokens.size() &&
+                tokens[colIdx+1].token == EToken::etDOT && tokens[colIdx+2].token == EToken::etSTAR) {
                 // Make sure next is FROM or end
                 size_t nextIdx = colIdx + 3;
-                while (nextIdx < tokens.size() && tokens[nextIdx].token == etCOMMA) ++nextIdx;
-                if (nextIdx < tokens.size() && tokens[nextIdx].token != etFROM) return L"";// Accept SELECT * FROM emp (no alias)
+                while (nextIdx < tokens.size() && tokens[nextIdx].token == EToken::etCOMMA) ++nextIdx;
+                if (nextIdx < tokens.size() && tokens[nextIdx].token != EToken::etFROM) return L"";// Accept SELECT * FROM emp (no alias)
                 return foundTable;
             }
         }
@@ -712,14 +712,14 @@ static void GetTableName(const std::vector<Token>& tokens, size_t& i, int curren
     bool hasSchema = false;
 
     if (i >= tokens.size()) return;
-    if (!(tokens[i].token == etUNKNOWN || tokens[i].token == etDOUBLE_QUOTED_STRING)) return;
+    if (!(tokens[i].token == EToken::etUNKNOWN || tokens[i].token == EToken::etDOUBLE_QUOTED_STRING)) return;
 
     schemaName = Common::wstr(tokens[i].value);
     ++i;
-    if (i < tokens.size() && tokens[i].token == etDOT) {
+    if (i < tokens.size() && tokens[i].token == EToken::etDOT) {
         hasSchema = true;
         ++i;
-        if (i < tokens.size() && (tokens[i].token == etUNKNOWN || tokens[i].token == etDOUBLE_QUOTED_STRING)) {
+        if (i < tokens.size() && (tokens[i].token == EToken::etUNKNOWN || tokens[i].token == EToken::etDOUBLE_QUOTED_STRING)) {
             tableName = Common::wstr(tokens[i].value);
             ++i;
         } else {
@@ -733,13 +733,13 @@ static void GetTableName(const std::vector<Token>& tokens, size_t& i, int curren
     if (i < tokens.size()) {
         tokenContext[i] = currentContext;
     }
-    if (i < tokens.size() && tokens[i].token == etAS) {
+    if (i < tokens.size() && tokens[i].token == EToken::etAS) {
         ++i;
     }
     if (i < tokens.size()) {
         tokenContext[i] = currentContext;
     }
-    if (i < tokens.size() && tokens[i].token == etUNKNOWN && !tableName.empty()) {
+    if (i < tokens.size() && tokens[i].token == EToken::etUNKNOWN && !tableName.empty()) {
         contextTree[currentContext].aliases.push_back({Common::wstr(tokens[i].value), hasSchema ? (schemaName + L"." + tableName) : tableName, (int)i, currentContext, {}});
         ++i;
     } 
@@ -753,7 +753,7 @@ static std::vector<std::wstring> CollectSelectColumns(const std::vector<Token>& 
     if (ctxIdx < 0) return cols;
     size_t i = 0;
     for (; i < tokens.size(); ++i) {
-        if (tokenContext[i] == ctxIdx && tokens[i].token == etSELECT) { ++i; break; }
+        if (tokenContext[i] == ctxIdx && tokens[i].token == EToken::etSELECT) { ++i; break; }
     }
     if (i >= tokens.size()) return cols;
     int paren = 0;
@@ -761,35 +761,35 @@ static std::vector<std::wstring> CollectSelectColumns(const std::vector<Token>& 
     for (; i < tokens.size(); ++i) {
         if (tokenContext[i] != ctxIdx) continue;
         auto tk = tokens[i].token;
-        if (tk == etLEFT_ROUND_BRACKET) { ++paren; continue; }
-        if (tk == etRIGHT_ROUND_BRACKET) { if (paren>0) --paren; continue; }
-        if (paren == 0 && (tk == etCOMMA || tk == etFROM)) {
+        if (tk == EToken::etLEFT_ROUND_BRACKET) { ++paren; continue; }
+        if (tk == EToken::etRIGHT_ROUND_BRACKET) { if (paren>0) --paren; continue; }
+        if (paren == 0 && (tk == EToken::etCOMMA || tk == EToken::etFROM)) {
             if (exprStart < i) {
                 std::wstring name;
                 for (size_t j = i; j > exprStart; --j) {
-                    if (tokens[j-1].token == etAS && j < i && (tokens[j].token == etUNKNOWN || tokens[j].token == etDOUBLE_QUOTED_STRING)) {
+                    if (tokens[j-1].token == EToken::etAS && j < i && (tokens[j].token == EToken::etUNKNOWN || tokens[j].token == EToken::etDOUBLE_QUOTED_STRING)) {
                         name = Common::wstr(tokens[j].value);
                         break;
                     }
                 }
                 if (name.empty()) {
                     size_t j = i;
-                    if (j>exprStart && (tokens[j-1].token == etUNKNOWN || tokens[j-1].token == etDOUBLE_QUOTED_STRING)) {
-                        if (!(j>=2 && tokens[j-2].token == etDOT))
+                    if (j>exprStart && (tokens[j-1].token == EToken::etUNKNOWN || tokens[j-1].token == EToken::etDOUBLE_QUOTED_STRING)) {
+                        if (!(j>=2 && tokens[j-2].token == EToken::etDOT))
                             name = Common::wstr(tokens[j-1].value);
                     }
                 }
                 if (name.empty()) {
                     for (size_t j = i; j > exprStart; --j) {
-                        if (tokens[j-1].token == etUNKNOWN || tokens[j-1].token == etDOUBLE_QUOTED_STRING) {
-                            if (j>=2 && tokens[j-2].token == etDOT) { name = Common::wstr(tokens[j-1].value); break; }
+                        if (tokens[j-1].token == EToken::etUNKNOWN || tokens[j-1].token == EToken::etDOUBLE_QUOTED_STRING) {
+                            if (j>=2 && tokens[j-2].token == EToken::etDOT) { name = Common::wstr(tokens[j-1].value); break; }
                         }
                     }
                 }
                 if (!name.empty()) cols.push_back(name);
             }
             exprStart = i + 1;
-            if (tk == etFROM) break;
+            if (tk == EToken::etFROM) break;
         }
     }
     return cols;

@@ -22,6 +22,7 @@
 
 #include <string>
 #include <vector>
+#include "AlternativeQuote.h"
 
 namespace Common
 {
@@ -68,31 +69,6 @@ namespace Common
     string print_time (double seconds);
 
     bool get_line (const wchar_t* str, int len, int& position, std::wstring& line, bool& cr);
-
-    //  Oracle alternative quoting: q'X ... X' and nq'X ... X'.
-    //  See md/Oracle alternative quoting (q-quote).md.
-    //
-    //  Several independent scanners have to agree on where such a literal ends -
-    //  the script splitter, the editor highlighter, the multiline-quotes storage
-    //  scanner and the formatter's tokeniser. This one function is the single
-    //  source of that truth so the four cannot drift apart.
-    //
-    //  The opening delimiter X terminates the literal on its own, except for the
-    //  four paired brackets, where Oracle terminates on the matching closer
-    //  instead: q'[it''s fine]' ends at "]'" and not at the embedded quote.
-    //
-    //  Returns 0 when X cannot delimit a q-literal at all (whitespace, or the
-    //  quote character itself), so a caller can reject the construct and fall
-    //  back to treating it as an identifier followed by an ordinary string
-    //  rather than entering a state that could never be closed.
-    wchar_t q_closer_for (wchar_t open);
-    char    q_closer_for (char open);
-
-    //  True when `ch` can continue an Oracle identifier (letters, digits and the
-    //  three extra characters Oracle permits: $ # _). Used for the boundary test
-    //  of the q-quote prefix, so that "myq'[x]'" stays an identifier plus a
-    //  string instead of being mistaken for a q-literal.
-    bool q_ident_char (wchar_t ch);
 
     //  This object-procedure is quicker (two times) than vprintf.
     class Substitutor
