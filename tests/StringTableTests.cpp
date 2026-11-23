@@ -100,8 +100,14 @@ TEST_CASE("calc_lines_WhenTextEndsWithANewlineOrACarriageReturn_DoesNotOpenALine
     CHECK(calc_lines("a\n", 10) == 1);
     CHECK(calc_lines("a\r\n", 10) == 1);
     CHECK(calc_lines("a\nb\n", 10) == 2);
-    CHECK(calc_lines("a\nb\r", 10) == 1);
+    CHECK(calc_lines("a\nb\n\r", 10) == 2);
     CHECK(calc_lines("a\r", 10) == 1);
+}
+
+TEST_CASE("calc_lines_WhenACarriageReturnEndsTheTextWithoutFollowingANewline_KeepsTheLastLine")
+{
+    CHECK(calc_lines("a\nb\r", 10) == 2);
+    CHECK(calc_lines("a\nb\r\r", 10) == 2);
 }
 
 TEST_CASE("StringTable_WhenJustConstructed_IsEmpty")

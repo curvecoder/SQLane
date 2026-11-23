@@ -20,6 +20,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 // The layout-metric vocabulary StringTable and ValueTable share, so the two answer the grid's four
 // layout questions with the same numbers. Header-only, with no state and no MFC.
@@ -40,8 +41,9 @@ struct LineLimit {
 
 } // namespace OG2
 
-// How many display lines a cell's text occupies, capped at lim. A '\n' or '\r' ending the text does
-// not open a line of its own (22.09.2007 bug fix, compatibility issue with MSVS 2007).
+// How many display lines a cell's text occupies, capped at lim. A line break ending the text, written
+// "\n", "\r\n" or "\n\r", does not open a line of its own (22.09.2007 bug fix, compatibility issue with
+// MSVS 2007). A '\r' alone after the last line's text is part of that line and removes nothing.
 inline int calc_lines(const std::string& str, int lim)
 {
     if (lim <= 1) {
@@ -59,7 +61,13 @@ inline int calc_lines(const std::string& str, int lim)
         }
     }
 
-    if (nlines > 1 && ('\n' == str.back() || '\r' == str.back())) {
+    if (1 == nlines) {
+        return nlines;
+    }
+
+    // Past one line the text holds a '\n', so it has at least one character.
+    const std::string_view text(str);
+    if ('\n' == text.back() || (text.size() >= 2 && "\n\r" == text.substr(text.size() - 2))) {
         --nlines;
     }
     return nlines;
