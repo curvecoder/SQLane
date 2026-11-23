@@ -28,6 +28,7 @@
 #include "COMMON/GUICommandDictionary.h"
 #include "GridView.h"
 #include "App/ToolbarImageList.h"
+#include <array>
 #include <regex>
 
 #include <MultiMon.h>
@@ -531,12 +532,18 @@ int PopupFrameWnd::OnCreate (LPCREATESTRUCT lpCreateStruct)
 
     const ToolbarImageSet images = SelectToolbarImageSet(IDT_GRIDPOPUP, IDT_GRIDPOPUP_LARGE);
 
+    // SetButtons turns only ID_SEPARATOR entries of an ID array into separators: without the
+    // array, the separator stays a plain button drawn with an image.
+    std::array<UINT, _countof(g_buttons)> buttonIds {};
+    for (size_t i = 0; i < buttonIds.size(); i++)
+        buttonIds[i] = static_cast<UINT>(g_buttons[i].idCommand);
+
     if (!m_toolbar.CreateEx(this, 0,
                                   WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_TOOLTIPS | CBRS_SIZE_DYNAMIC | CBRS_FLYBY,
                                   CRect(1, 1, 1, 1),
                                   AFX_IDW_CONTROLBAR_FIRST - 1)
     || !LoadToolbarImages(m_toolbarImages, images)
-    || !m_toolbar.SetButtons(nullptr, _countof(g_buttons)))
+    || !m_toolbar.SetButtons(buttonIds.data(), static_cast<int>(buttonIds.size())))
     {
 		TRACE0("Failed to create tool bar\n");
         return -1;

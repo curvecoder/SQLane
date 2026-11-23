@@ -25,6 +25,7 @@
 
 #include "stdafx.h"
 #include "Common/ScaledImageList.h"
+#include "Common/ScreenScale.h"
 #include "resource.h"
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/OEAutocompleteCtrl.h"
@@ -53,6 +54,7 @@ extern "C" {
 
 #endif //_AFXDLL
 
+// Sizes in pixels for 100 %, scaled where used. A size saved by an earlier run is restored as it was.
 const int MIN_WIDTH  = 320;
 const int MIN_HEIGHT = 240;
 const int KEY_WIDTH  = 120;
@@ -124,7 +126,7 @@ void COEAutocompleteCtrl::ShowControl (COEditorView* pEditor, OpenEditor::Templa
     {
         if (GetColumnWidth(2) <= 0)
         {
-            int orderWidth = std::max(int(AfxGetApp()->GetProfileInt(cszSection, cszOrderWidth, ORDER_WIDTH)), ORDER_WIDTH);
+            int orderWidth = std::max(int(AfxGetApp()->GetProfileInt(cszSection, cszOrderWidth, ScaleToScreen(ORDER_WIDTH))), ScaleToScreen(ORDER_WIDTH));
             SetColumnWidth(2, orderWidth);
             int nameWidth = GetColumnWidth(1);
             if (nameWidth > orderWidth)
@@ -358,11 +360,11 @@ BOOL COEAutocompleteCtrl::Create ()
     // check if the column "order" has not been used, reset all to new defaults
     if (AfxGetApp()->GetProfileInt(cszSection, cszOrderWidth, -1) == -1)
     {
-        AfxGetApp()->WriteProfileInt(cszSection, cszWidth, MIN_WIDTH),
-        AfxGetApp()->WriteProfileInt(cszSection, cszHeight, MIN_HEIGHT),
-        AfxGetApp()->WriteProfileInt(cszSection, cszKeyWidth, KEY_WIDTH);
-        AfxGetApp()->WriteProfileInt(cszSection, cszNameWidth, NAME_WIDTH);
-        AfxGetApp()->WriteProfileInt(cszSection, cszOrderWidth, ORDER_WIDTH);
+        AfxGetApp()->WriteProfileInt(cszSection, cszWidth, ScaleToScreen(MIN_WIDTH)),
+        AfxGetApp()->WriteProfileInt(cszSection, cszHeight, ScaleToScreen(MIN_HEIGHT)),
+        AfxGetApp()->WriteProfileInt(cszSection, cszKeyWidth, ScaleToScreen(KEY_WIDTH));
+        AfxGetApp()->WriteProfileInt(cszSection, cszNameWidth, ScaleToScreen(NAME_WIDTH));
+        AfxGetApp()->WriteProfileInt(cszSection, cszOrderWidth, ScaleToScreen(ORDER_WIDTH));
     }
 
     BOOL retVal = CWnd::CreateEx(
@@ -372,8 +374,8 @@ BOOL COEAutocompleteCtrl::Create ()
         WS_POPUP|WS_THICKFRAME
         |LVS_REPORT|LVS_SINGLESEL|LVS_SORTASCENDING|LVS_NOSORTHEADER,
         0, 0, 
-        AfxGetApp()->GetProfileInt(cszSection, cszWidth, MIN_WIDTH), 
-        AfxGetApp()->GetProfileInt(cszSection, cszHeight, MIN_HEIGHT), 
+        AfxGetApp()->GetProfileInt(cszSection, cszWidth, ScaleToScreen(MIN_WIDTH)), 
+        AfxGetApp()->GetProfileInt(cszSection, cszHeight, ScaleToScreen(MIN_HEIGHT)), 
         AfxGetMainWnd()->m_hWnd, 0, 0);
 
     LV_COLUMN lvcolumn;
@@ -384,17 +386,17 @@ BOOL COEAutocompleteCtrl::Create ()
         switch (i)
         {
             case 0: 
-                lvcolumn.cx = AfxGetApp()->GetProfileInt(cszSection, cszKeyWidth, KEY_WIDTH);
+                lvcolumn.cx = AfxGetApp()->GetProfileInt(cszSection, cszKeyWidth, ScaleToScreen(KEY_WIDTH));
                 lvcolumn.pszText = L"Key";
                 lvcolumn.fmt = LVCFMT_LEFT;
                 break;
             case 1:
-                lvcolumn.cx = AfxGetApp()->GetProfileInt(cszSection, cszNameWidth, NAME_WIDTH);
+                lvcolumn.cx = AfxGetApp()->GetProfileInt(cszSection, cszNameWidth, ScaleToScreen(NAME_WIDTH));
                 lvcolumn.pszText = L"Name";
                 lvcolumn.fmt = LVCFMT_LEFT;
                 break;
             case 2:
-                lvcolumn.cx = AfxGetApp()->GetProfileInt(cszSection, cszOrderWidth, ORDER_WIDTH);
+                lvcolumn.cx = AfxGetApp()->GetProfileInt(cszSection, cszOrderWidth, ScaleToScreen(ORDER_WIDTH));
                 lvcolumn.pszText = L"#";
                 lvcolumn.fmt = LVCFMT_RIGHT;
                 break;
@@ -628,7 +630,7 @@ void COEAutocompleteCtrl::OnGetMinMaxInfo(MINMAXINFO* lpMMI)
     CRect desktopRc;
     GetDesktopWindow()->GetWindowRect(desktopRc);
     lpMMI->ptMaxTrackSize = CPoint(desktopRc.Width(), desktopRc.Height());
-    lpMMI->ptMinTrackSize = CPoint(MIN_WIDTH, MIN_HEIGHT);
+    lpMMI->ptMinTrackSize = CPoint(ScaleToScreen(MIN_WIDTH), ScaleToScreen(MIN_HEIGHT));
 }
 
 void COEAutocompleteCtrl::OnNMDblClk(NMHDR *pNMHDR, LRESULT *pResult)
@@ -683,7 +685,7 @@ void COEAutocompleteCtrl::OnDestroy()
 
     if (!orderWidth)
     {
-        orderWidth = AfxGetApp()->GetProfileInt(cszSection, cszOrderWidth, ORDER_WIDTH);
+        orderWidth = AfxGetApp()->GetProfileInt(cszSection, cszOrderWidth, ScaleToScreen(ORDER_WIDTH));
         if (nameWidth > orderWidth)
             nameWidth -= orderWidth;
     }
