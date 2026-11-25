@@ -37,3 +37,5 @@ sqlt-launcher/LaunchPlan.cpp
 sqlt-launcher/LaunchPlan.h
 SQLTools/SQLWorksheet/CommandParser.cpp
 SQLTools/SQLWorksheet/CommandParser.h
+SQLTools/Common/PlSqlParserEx.cpp
+SQLTools/Common/PlSqlParserEx.h

@@ -135,8 +135,9 @@ namespace OpenEditor
                 return false;
             }
         }
-        // Reduces each token onto the opener stack as it arrives: GetTokens() returns its vector by
-        // value, a deep copy on a keystroke path. AtStatementStart() stays false - SQL*Plus only.
+        // Reduces each token onto the opener stack as it arrives rather than collecting the whole
+        // window as SimpleSyntaxAnalyser does, on a keystroke path. AtStatementStart() stays false -
+        // SQL*Plus only.
         class SmartIndentAnalyser : public SyntaxAnalyser
         {
         public:
@@ -608,11 +609,11 @@ namespace OpenEditor
             // base line's indentation verbatim.
             switch (parser.GetOpenLiteral())
             {
-            case Common::PlsSql::PlSqlParserEx::olComment:
+            case Common::PlsSql::PlSqlParserEx::OpenLiteral::Comment:
                 info.inComment = true;
                 info.levels    = 0;
                 break;
-            case Common::PlsSql::PlSqlParserEx::olString:
+            case Common::PlsSql::PlSqlParserEx::OpenLiteral::String:
                 info.inString = true;
                 info.levels   = 0;
                 break;

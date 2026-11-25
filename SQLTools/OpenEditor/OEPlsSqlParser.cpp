@@ -271,7 +271,7 @@ namespace OpenEditor
         // and because GenericSqlNode::GetOutlineItemType() is oitStatement
         // (OEPlsSqlSyntaxImpl.h:581) that whole run becomes ONE fold region: a
         // begin..end block below it gets no fold of its own. Same failure mode the
-        // leading-prompt fix documents at PlSqlParserEx.cpp:414-457.
+        // leading-prompt fix documents above PlSqlParserEx::ScanLine.
         //
         // Emitting etEXECUTE routes the line to SqlPlusCmdNode instead, via the factory
         // entry that has always been there (OEPlsSqlSyntaxImpl2.cpp:190) and could never
@@ -285,10 +285,10 @@ namespace OpenEditor
         //
         // A context-free map entry is safe here, which is NOT true of every command word
         // and is exactly why prompt/remark are handled in the lexer instead
-        // (PlSqlParserEx.cpp:463-488). Four reasons, each checked:
-        //  - the lookup is whole-word (PlSqlParserEx.cpp:469-471), so EXECUTION_COUNT or an
+        // (PlSqlParserEx::ProbeLineCommand). Four reasons, each checked:
+        //  - the lookup is whole-word (PlSqlParserEx::ScanWord), so EXECUTION_COUNT or an
         //    EXEC_LOG column is a different key and stays etUNKNOWN;
-        //  - token.reserved comes from PlSqlParserEx's m_reserved (:839-840), so this
+        //  - token.reserved comes from PlSqlParserEx's m_reserved (ScanWord), so this
         //    cannot flip the reserved flag that PackageNode's name states test;
         //  - inside a PL/SQL block etEXECUTE is inert: BlockNode::PutToken reacts only to
         //    etEXCEPTION/etEND and falls through to PlSqlFactory::RecognizeAndCreate,
@@ -308,15 +308,15 @@ namespace OpenEditor
         //
         // What makes these thirteen safe as context-free map entries - the property
         // prompt/remark do NOT have, which is why they are handled by the lexer's
-        // statement-start probe instead (PlSqlParserEx.cpp:463) - was checked
+        // statement-start probe instead (PlSqlParserEx::ProbeLineCommand) - was checked
         // the same way EXECUTE's was:
         //  - PlSqlFactory::RecognizeAndCreate (OEPlsSqlSyntaxImpl2.cpp:283) has no
         //    case for any of them, so inside a PL/SQL block they are inert; a
         //    column named TIMING or a table named ARCHIVE is just an unrecognised
         //    token inside whatever statement already opened;
-        //  - the whole-word lookup (PlSqlParserEx.cpp:469-471) keeps SPOOLID or
+        //  - the whole-word lookup (PlSqlParserEx::ScanWord) keeps SPOOLID or
         //    HELPDESK a different key, so only the exact abbreviations retype;
-        //  - token.reserved comes from PlSqlParserEx's m_reserved (:839-840), so
+        //  - token.reserved comes from PlSqlParserEx's m_reserved (ScanWord), so
         //    this cannot flip the reserved flag anything downstream tests;
         //  - across all of OpenEditor and Common only three sites reference these
         //    kinds outside g_recognitionSeq, and all three already expected them:
@@ -340,8 +340,8 @@ namespace OpenEditor
         //    DESCRIBE, HOST, PRINT, RECOVER, RUN, SHOW, VARIABLE, APPEND and
         //    DISCONNECT are all ordinary identifiers a column list indents onto a
         //    line start, so they need the statement-start probe rather than a map
-        //    entry. That is where Tier 2 put them: s_sqlPlusCmdWords,
-        //    PlSqlParserEx.cpp:207, consulted only when AtStatementStart();
+        //    entry. That is where Tier 2 put them: SqlPlusCommandWords in
+        //    PlSqlParserEx.cpp, consulted only when AtStatementStart();
         //  - PROMPT and REMARK stay in the lexer's comment probe, which is correct
         //    for them: unlike these thirteen they carry no arguments worth keeping.
         // ToDoNotes 99.

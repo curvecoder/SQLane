@@ -29,7 +29,7 @@
 #include <memory>
 #include <set>
 #include <string>
-#include "Common/Fastmap.h"
+#include <vector>
 
 namespace Common
 {
@@ -340,10 +340,10 @@ namespace PlsSql
     class SimpleSyntaxAnalyser : public SyntaxAnalyser
     {
     public:
-        const std::vector<Token> GetTokens () const { return m_tokens; }
+        const std::vector<Token>& GetTokens () const { return m_tokens; }
 
-        virtual void Clear ()                   { m_tokens.clear(); }
-        virtual void PutToken (const Token& tk) { m_tokens.push_back(tk); }
+        void Clear () override                   { m_tokens.clear(); }
+        void PutToken (const Token& tk) override { m_tokens.push_back(tk); }
     private:
         std::vector<Token> m_tokens;
     };

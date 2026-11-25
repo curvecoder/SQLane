@@ -356,7 +356,7 @@ void PlSqlAnalyzer::PutToken (const Token& token)
     //
     // A multi-line /* ... */ arrives as ONE token whose `line` is where it
     // STARTED and whose value carries the interior line breaks - the lexer
-    // appends '\n' for every line it stays open (PlSqlParserEx.cpp:359). `length`
+    // appends '\n' for every line it stays open (PlSqlParserEx::ContinueLiteral). `length`
     // is a character count summed across all of those lines and says nothing
     // about rows, so the end line has to be counted out of the value.
     if (token == etCOMMENT)

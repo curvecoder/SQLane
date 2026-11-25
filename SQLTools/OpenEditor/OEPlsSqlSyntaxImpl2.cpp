@@ -160,7 +160,7 @@ namespace OpenEditor
         { SimpleFactoryImpl<SqlPlusCmdNode>, etAT,        etNONE },
         // Tier 3: the '@' that is actually produced. The script-mode etAT above is
         // never emitted in PL/SQL mode - the tokenizer hands a bare '@' back as
-        // etAT_SIGN (PlSqlParserEx.cpp:816) - so '@run_all.sql' reached the
+        // etAT_SIGN (PlSqlParserEx::ScanDelimiter) - so '@run_all.sql' reached the
         // GenericSqlNode fallback, which completes only on ';', and swallowed the
         // block below it. Measured: region 1:3:0 anchored on the '@' row instead
         // of 2:4:0 on the begin. '@@' arrives as two etAT_SIGN tokens; the first
