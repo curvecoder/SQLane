@@ -9,7 +9,7 @@ Ce document décrit ce que la version modifiée change dans SQLTools 2.5 build 5
 
 ## Vue d'ensemble
 
-Au commit `6e44798` (2026-11-25), dernier commit avant ce document, sur les 2 179 fichiers d'origine :
+Au commit `6e44798` (2026-11-25), sur les 2 179 fichiers d'origine (chiffres à jour dans [changes-inventory.md](changes-inventory.md)) :
 
 - 2 070 sont intacts, dont 1 256 des 1 259 fichiers des bibliothèques tierces ;
 - 104 sont modifiés et 5 supprimés ;
@@ -35,6 +35,7 @@ Les numéros sont ceux de la revue de code menée sur les sources d'origine ; le
 | 11 | `sqlt-launcher/sqlt-launcher.cpp` | `strcmp` sur un pointeur nul quand l'attribut `default` manquait : plantage. | Un `default` absent ouvre le dialogue de choix. | `98b18e5` |
 | 12 | `sqlt-launcher/sqlt-launcher.cpp` | Tableau alloué par `new[]` confié à un `unique_ptr` non tableau. | `std::vector`. | `98b18e5` |
 | 27 | `sqlt-launcher/sqlt-launcher.cpp` | Le rappel d'`EnumWindows` écrivait la fenêtre trouvée à une adresse calculée depuis l'identifiant de processus : plantage du lanceur après chaque lancement. | Structure passée au rappel. Le lanceur, qu'aucun projet ne compilait, a maintenant le sien dans `SQLTools.sln`. | `98b18e5` |
+| 28 | `sqlt-launcher/sqlt-launcher.cpp` (éditeur de configurations) | Supprimer un programme ne renumérotait pas les lignes suivantes de la liste : modifier ou supprimer ensuite une ligne plus bas agissait sur l'entrée suivante, ou hors de la liste pour la dernière. | Le programme est retrouvé par la position de la ligne sélectionnée. | `e5ba684` |
 | 16 | `Common/SqlFormat.cpp` | Format `EEEE` : l'exposant d'un nombre inférieur à 1 était faux. | Exposant compté depuis le chiffre des unités (0,5 s'écrit avec l'exposant -1). | `f16af47` |
 | 17 | `Common/SqlFormat.cpp` | Format `SYYYY` mal lu. | Le jeton consomme ses cinq caractères et écrit le signe comme Oracle. | `f16af47` |
 | 18 | `Common/SqlValue.cpp`, `Common/SqlFormat.cpp` | Le signe d'un décalage horaire était lu sur la seule heure : un décalage de -00:30 s'écrivait `+00:30`. | Signe lu sur l'heure et les minutes. | `123d36d` |
@@ -70,7 +71,6 @@ Relevées pendant la revue ou la réécriture, encore présentes dans cette vers
 | 15 | `OCI8/Connect.cpp` (`ResetOutput`) | `dbms_output.enable` renvoyé au serveur à chaque exécution. |
 | 25 | `OpenEditor/OEPlsSqlSyntaxImpl.inl` (`MatchesEndLabel`) | Le libellé d'un `END` est comparé au nom du bloc en respectant la casse : `PROCEDURE Foo ... END FOO;` ne correspond probablement pas. À confirmer par un test. |
 | 26 | `SQLWorksheet/PlsSqlParser.cpp` (`PutLine`) | Le jeton de fin de ligne garde la longueur et la valeur du dernier jeton de la ligne. Aucun appelant ne semble lire ces champs. |
-| 28 | `sqlt-launcher/sqlt-launcher.cpp` (éditeur de configurations) | Supprimer un programme ne renumérote pas les lignes suivantes de la liste : modifier ensuite une ligne plus bas agit sur l'entrée suivante. |
 | — | `SQLWorksheet/CommandParser.cpp` | `VARIABLE x CHAR(5 x` est accepté : le contrôle des parenthèses utilise `&&` au lieu de `||`. Comportement figé par un test. |
 | — | `OpenEditor/OpenEditorInc.rc` (dialogue New File) | Le bouton `IDC_OENF_SUBSTITUTION` affiche le caractère de remplacement U+FFFD ; le glyphe voulu n'est pas connu. |
 
