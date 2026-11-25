@@ -31,7 +31,7 @@ Checks: >
   -portability-avoid-pragma-once
 WarningsAsErrors: '*'
 # Headers of the strict files and of the tests only: legacy headers pulled in by them are not judged here.
-HeaderFilterRegex: '.*[/\\](OpenGrid[/\\](CalcLines|GridRowIdEdit|StringTable|ValueTable|XlsxCellMap)\.h|Common[/\\](AlternativeQuote|JsonWriter|SqlArena|SqlNumber|SqlFormat|SqlValue|ValueDict)\.h|SQLWorksheet[/\\](PlSqlAnalyser|PlsSqlParser|ScriptAnalyser)\.h|tests[/\\].*)$'
+HeaderFilterRegex: '.*[/\\](OpenGrid[/\\](CalcLines|GridRowIdEdit|StringTable|ValueTable|XlsxCellMap)\.h|Common[/\\](AlternativeQuote|JsonWriter|SqlArena|SqlNumber|SqlFormat|SqlValue|ValueDict)\.h|SQLWorksheet[/\\](PlSqlAnalyser|PlsSqlParser|ScriptAnalyser|SqlPlusLaunch)\.h|tests[/\\].*)$'
 FormatStyle: file
 # Thresholds of the charter: cognitive complexity of Sonar, 50 lines per function.
 CheckOptions:

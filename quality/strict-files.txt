@@ -31,3 +31,5 @@ SQLTools/SQLWorksheet/ScriptAnalyser.cpp
 SQLTools/SQLWorksheet/ScriptAnalyser.h
 SQLTools/SQLWorksheet/PlSqlAnalyser.cpp
 SQLTools/SQLWorksheet/PlSqlAnalyser.h
+SQLTools/SQLWorksheet/SqlPlusLaunch.cpp
+SQLTools/SQLWorksheet/SqlPlusLaunch.h

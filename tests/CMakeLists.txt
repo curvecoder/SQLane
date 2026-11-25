@@ -19,6 +19,7 @@ add_executable(sqltools_strict_tests
     SqlArenaTests.cpp
     SqlNumberTests.cpp
     SqlFormatTests.cpp
+    SqlPlusLaunchTests.cpp
     SqlValueTests.cpp
     ToCharCorpusTests.cpp
     ValueDictTests.cpp

@@ -800,6 +800,9 @@
     <ClInclude Include="SQLWorksheet\ScriptAnalyser.h">
       <Filter>SQLWorksheet</Filter>
     </ClInclude>
+    <ClInclude Include="SQLWorksheet\SqlPlusLaunch.h">
+      <Filter>SQLWorksheet</Filter>
+    </ClInclude>
     <ClInclude Include="SQLWorksheet\SqlDocCreater.h">
       <Filter>SQLWorksheet</Filter>
     </ClInclude>
@@ -1914,6 +1917,9 @@
       <Filter>SQLWorksheet</Filter>
     </ClCompile>
     <ClCompile Include="SQLWorksheet\ScriptAnalyser.cpp">
+      <Filter>SQLWorksheet</Filter>
+    </ClCompile>
+    <ClCompile Include="SQLWorksheet\SqlPlusLaunch.cpp">
       <Filter>SQLWorksheet</Filter>
     </ClCompile>
     <ClCompile Include="SQLWorksheet\SqlDocCreater.cpp">

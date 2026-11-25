@@ -23,12 +23,70 @@
 #include "COMMON/TempFilesManager.h"
 #include <Common/StrHelpers.h>
 #include "COMMON/AppGlobal.h"
+#include "SQLWorksheet/SqlPlusLaunch.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #undef THIS_FILE
 static char THIS_FILE[] = __FILE__;
 #endif
+
+namespace
+{
+    // Types `text` then Enter into the console of process `pid`, as at its keyboard. SQL*Plus reads its
+    // password from that console with echo off, so the password reaches it without ever being written
+    // on a command line, which any process of the session can read, or to a file. False when the
+    // console could not be reached; the user then types the password at the prompt.
+    bool TypeIntoConsoleOf (DWORD pid, const std::wstring& text)
+    {
+        // A console program started from a GUI one gets its console while it initialises, which can
+        // end after CreateProcess has returned: hence a few tries before giving up.
+        bool attached = false;
+        for (int attempt = 0; attempt < 50 && !attached; ++attempt)
+        {
+            attached = AttachConsole(pid) != FALSE;
+            if (!attached)
+                Sleep(100);
+        }
+        if (!attached)
+            return false;
+
+        bool typed = false;
+        HANDLE input = CreateFileW(L"CONIN$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                   nullptr, OPEN_EXISTING, 0, nullptr);
+        if (input != INVALID_HANDLE_VALUE)
+        {
+            std::vector<INPUT_RECORD> keys;
+            auto press = [&keys](wchar_t c, WORD virtualKey)
+            {
+                for (const BOOL down : { TRUE, FALSE })
+                {
+                    INPUT_RECORD key = {};
+                    key.EventType = KEY_EVENT;
+                    key.Event.KeyEvent.bKeyDown = down;
+                    key.Event.KeyEvent.wRepeatCount = 1;
+                    key.Event.KeyEvent.wVirtualKeyCode = virtualKey;
+                    key.Event.KeyEvent.uChar.UnicodeChar = c;
+                    keys.push_back(key);
+                }
+            };
+            for (const wchar_t c : text)
+                press(c, 0);
+            press(L'\r', VK_RETURN);
+
+            DWORD written = 0;
+            typed = WriteConsoleInputW(input, keys.data(), static_cast<DWORD>(keys.size()), &written) != FALSE
+                 && written == keys.size();
+
+            // The records spell the password: wiped before the vector frees them.
+            SecureZeroMemory(keys.data(), keys.size() * sizeof(INPUT_RECORD));
+            CloseHandle(input);
+        }
+
+        FreeConsole();
+        return typed;
+    }
+}
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -53,14 +111,13 @@ static char THIS_FILE[] = __FILE__;
 */
 void CPLSWorksheetDoc::OnSqlExecuteInSQLPlus ()
 {
-    if (!theApp.GetConnectOpen())
+    const SqlPlusLaunch::ConnectionState state { theApp.GetConnectOpen(), theApp.GetConnectReadOnly() };
+    if (const std::optional<std::string> refusal = SqlPlusLaunch::Refusal(state))
     {
         MessageBeep((UINT)-1);
-        AfxMessageBox(L"Not connected to database.", MB_OK|MB_ICONSTOP);
+        AfxMessageBox(Common::wstr(*refusal).c_str(), MB_OK|MB_ICONSTOP);
         return;
     }
-
-    string sqlplus = "SQLPLUS";
 
     bool bWriteToTempFile;
     std::wstring sFilename;
@@ -166,23 +223,19 @@ void CPLSWorksheetDoc::OnSqlExecuteInSQLPlus ()
         }
     }
 
-    Common::Substitutor subst;
-    subst.AddPair("$(SQLPLUS)", sqlplus.c_str());
-    subst.AddPair("$(USER)", theApp.GetConnectUID());
-    subst.AddPair("$(PASSWORD)", theApp.GetConnectPassword());
-    string sys_privs;
+    SqlPlusLaunch::Logon logon;
+    logon.user = theApp.GetConnectUID();
+    logon.connectString = theApp.GetConnectAlias();
     switch (theApp.GetConnectMode())
     {
-        case OCI8::ecmSysDba:  sys_privs = " AS SYSDBA"; break;
-        case OCI8::ecmSysOper: sys_privs = " AS SYSOPER"; break;
+        case OCI8::ecmSysDba:  logon.sysPrivs = " AS SYSDBA"; break;
+        case OCI8::ecmSysOper: logon.sysPrivs = " AS SYSOPER"; break;
     }
-    subst.AddPair("$(SYS_PRIVS)", sys_privs);
-    subst.AddPair("$(CONNECT_STRING)", theApp.GetConnectAlias());
-    subst.AddPair("$(FILENAME)", Common::str(L"\"" + sFilename + L"\"").c_str());
-    subst << GetSQLToolsSettings().GetSQLPlusExecutable().c_str()
-        << " " << GetSQLToolsSettings().GetSQLPlusCommandLine().c_str();
+    logon.fileName = Common::str(sFilename);
+    logon.hasPassword = !theApp.GetConnectPassword().empty();
 
-    std::wstring sParameter = Common::wstr(subst.GetResult());
+    std::wstring sParameter = Common::wstr(SqlPlusLaunch::BuildCommandLine(
+        GetSQLToolsSettings().GetSQLPlusExecutable(), GetSQLToolsSettings().GetSQLPlusCommandLine(), logon));
 
     {
         CString path = bWriteToTempFile ? sFilename.c_str() : GetPathName();
@@ -211,7 +264,7 @@ void CPLSWorksheetDoc::OnSqlExecuteInSQLPlus ()
         NULL,           // Process handle not inheritable
         NULL,           // Thread handle not inheritable
         FALSE,          // Set handle inheritance to FALSE                              `
-        0,              // No creation flags
+        CREATE_NEW_CONSOLE, // a console of its own, which TypeIntoConsoleOf types the password into
         NULL,           // Use parent's environment block
         NULL,           // Use parent's starting directory 
         &si,            // Pointer to STARTUPINFO structure
@@ -219,7 +272,22 @@ void CPLSWorksheetDoc::OnSqlExecuteInSQLPlus ()
     ) 
     {
         MessageBeep((UINT)-1);
+        // The line holds no password (SqlPlusLaunch::BuildCommandLine), so it can be shown as it was run.
         AfxMessageBox(((L"Spawning SQL*Plus failed. Command line used:\n") + sParameter).c_str(), MB_OK|MB_ICONSTOP);
         return;
     }
+
+    if (logon.hasPassword)
+    {
+        std::wstring password = Common::wstr(theApp.GetConnectPassword());
+        const bool typed = TypeIntoConsoleOf(pi.dwProcessId, password);
+        SecureZeroMemory(password.data(), password.size() * sizeof(wchar_t));
+
+        if (!typed)
+            AfxMessageBox(L"SQL*Plus was started, but the password could not be typed into its window.\n\n"
+                          L"Please type it at its \"Enter password:\" prompt.", MB_OK|MB_ICONINFORMATION);
+    }
+
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
 }
