@@ -171,9 +171,8 @@ void CommandPerformerImpl::DoExecuteSql (CommandParser& commandParser, const str
         //if (m_cursor->PossibleCompilationErrors())
         if (commandParser.MayHaveCompilationErrors())
         {
-            string name, owner, type;
-            commandParser.GetCodeName(owner, name, type);
-            m_errors |= ErrorLoader::Load(m_proxy, m_connect, owner.c_str(), name.c_str(), type.c_str(), commandParser.GetErrorBaseLine()) > 0;
+            const CommandParser::CodeName unit = commandParser.GetCodeName();
+            m_errors |= ErrorLoader::Load(m_proxy, m_connect, unit.owner.c_str(), unit.name.c_str(), unit.type.c_str(), commandParser.GetErrorBaseLine()) > 0;
         }
 
         if (n_SqlFunctionCode == OCI8::OFN_ALTER_SESSION)
@@ -200,8 +199,9 @@ void CommandPerformerImpl::DoExecuteSql (CommandParser& commandParser, const str
         if (isOutputEnabled /*&& !m_cursor->IsDML()*/) // even select can write dbms output
             fetchDbmsOutputLines();
 
-        int line, col;
-        commandParser.GetSelectErrorPos(x, x.what(), m_cursor->GetParseErrorOffset(), line, col);
+        const CommandParser::TextPosition position = commandParser.GetSelectErrorPos(x, x.what(), m_cursor->GetParseErrorOffset());
+        int line = position.line;
+        int col = position.column;
 
         // ORA-00921: unexpected end of SQL command
         // move error position on last existing line
@@ -340,7 +340,7 @@ void CommandPerformerImpl::CheckConnect ()
 /** @brief Adds a bind variable.
  *  See BindGridSource::AddBind().
  */
-void CommandPerformerImpl::AddBind (CommandParser& /*commandParser*/, const string& name, EBindVariableTypes type, ub2 size)
+void CommandPerformerImpl::AddBind (CommandParser& /*commandParser*/, const string& name, EBindVariableTypes type, std::uint16_t size)
 {
 	m_statementCount++;
 	m_lastStatementIsSelect = false;
@@ -529,7 +529,7 @@ void SqlPlanPerformerImpl::DoDisconnect (CommandParser&)
 	// do nothing
 }
 
-void SqlPlanPerformerImpl::AddBind (CommandParser&, const string&, EBindVariableTypes, ub2)
+void SqlPlanPerformerImpl::AddBind (CommandParser&, const string&, EBindVariableTypes, std::uint16_t)
 {
 	// do nothing
 }

@@ -11,6 +11,7 @@ FetchContent_MakeAvailable(doctest)
 add_executable(sqltools_strict_tests
     TestMain.cpp
     AlternativeQuoteTests.cpp
+    CommandParserTests.cpp
     GridRowIdEditTests.cpp
     JsonWriterTests.cpp
     PlSqlAnalyserTests.cpp

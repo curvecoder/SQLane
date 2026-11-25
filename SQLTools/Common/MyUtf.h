@@ -21,12 +21,12 @@ inline
 bool is_right_to_left_lang (wchar_t ch)
 {
     return 
-        0x0590  <= ch && ch <= 0x05FF  // Hebrew
-    || 0x0600  <= ch && ch <= 0x06FF  // Arabic
-    || 0x0750  <= ch && ch <= 0x077F  // Arabic Supplement
-    || 0xFB50  <= ch && ch <= 0xFDFF  // Arabic Presentation forms-A
-    || 0xFE70  <= ch && ch <= 0xFEFF  // Arabic Presentation forms-B
-    || 0x103A0 <= ch && ch <= 0x103DF // Old Persian
+        (0x0590  <= ch && ch <= 0x05FF)  // Hebrew
+    || (0x0600  <= ch && ch <= 0x06FF)  // Arabic
+    || (0x0750  <= ch && ch <= 0x077F)  // Arabic Supplement
+    || (0xFB50  <= ch && ch <= 0xFDFF)  // Arabic Presentation forms-A
+    || (0xFE70  <= ch && ch <= 0xFEFF)  // Arabic Presentation forms-B
+    || (0x103A0 <= ch && ch <= 0x103DF) // Old Persian
     ;
 }
 

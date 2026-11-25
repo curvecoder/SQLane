@@ -26,7 +26,7 @@ namespace Common
 class SEException : public std::runtime_error
 {
 public:
-    SEException (unsigned int);
+    explicit SEException (unsigned int);
 
     static void InstallSETranslator ();
     static void UninstallSETranslator ();

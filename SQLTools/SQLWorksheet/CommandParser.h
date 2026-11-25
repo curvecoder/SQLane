@@ -1,5 +1,5 @@
 /*
-	SQLTools is a tool for Oracle database developers and DBAs.
+        SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2015 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -22,130 +22,162 @@
 // 13.03.2005 (ak) R1105003: Bind variables
 // 28.09.2006 (ak) bXXXXXXX: EXEC does not support bind variables
 
-#ifndef __CommandParser_H__
-#define __CommandParser_H__
 #pragma once
 
-#include <map>
-#include <vector>
+#include "Common/ExceptionHelper.h"
+#include "SQLWorksheet/BindVariableTypes.h"
+#include "SQLWorksheet/PlSqlAnalyser.h"
+#include "SQLWorksheet/PlsSqlParser.h"
+#include "SQLWorksheet/ScriptAnalyser.h"
+
+#include <cstdint>
 #include <string>
-#include "PlsSqlParser.h"
-#include "PlSqlAnalyser.h"
-#include "ScriptAnalyser.h"
-#include "BindVariableTypes.h"
-#include "OCI8/Datatypes.h"
+#include <string_view>
+#include <vector>
 
-    class CommandParser;
+class CommandParser;
 
-    class CommandPerformer {
-    public:
-        virtual void DoExecuteSql (CommandParser&, const string& sql, const vector<string>&) = 0;
-        virtual void DoMessage    (CommandParser&, const string& msg) = 0;
-        virtual void DoNothing    (CommandParser&) = 0;
-        virtual bool InputValue   (CommandParser&, const string& prompt, string& value) = 0;
-        virtual void GoTo         (CommandParser&, int line) = 0;
-		virtual void DoConnect    (CommandParser&, const string& connectStr) = 0;
-		virtual void DoDisconnect (CommandParser&) = 0;
-		virtual void AddBind	  (CommandParser&, const string& var, EBindVariableTypes type, ub2 size) = 0;
-		virtual void PrintBind	  (CommandParser&, const string& var) = 0;
+// What a script does once CommandParser has split it: the worksheet runs it, the explain plan explains
+// its statement, the automated tests record it. Each call receives the parser, whose state about the
+// current statement (lines, name of the program unit, position of an error) is valid during the call.
+class CommandPerformer {
+public:
+    CommandPerformer() = default;
+    virtual ~CommandPerformer() = default;
+
+    CommandPerformer(const CommandPerformer&) = delete;
+    CommandPerformer& operator=(const CommandPerformer&) = delete;
+    CommandPerformer(CommandPerformer&&) = delete;
+    CommandPerformer& operator=(CommandPerformer&&) = delete;
+
+    // An SQL statement or a PL/SQL block, with the names of its bind variables.
+    virtual void DoExecuteSql(CommandParser& parser, const std::string& sql,
+                              const std::vector<std::string>& bindVariables) = 0;
+    virtual void DoMessage(CommandParser& parser, const std::string& msg) = 0;
+    // A command that ran without output: DEFINE, UNDEFINE, VARIABLE without a type.
+    virtual void DoNothing(CommandParser& parser) = 0;
+    // Asks the value of a substitution variable; false when the user cancels.
+    virtual bool InputValue(CommandParser& parser, const std::string& prompt, std::string& value) = 0;
+    virtual void GoTo(CommandParser& parser, int line) = 0;
+    // An empty connect string asks for the connection dialog.
+    virtual void DoConnect(CommandParser& parser, const std::string& connectStr) = 0;
+    virtual void DoDisconnect(CommandParser& parser) = 0;
+    // The size is 65535 for the types that take none.
+    virtual void AddBind(CommandParser& parser, const std::string& var, EBindVariableTypes type,
+                         std::uint16_t size) = 0;
+    // An empty name prints all the bind variables.
+    virtual void PrintBind(CommandParser& parser, const std::string& var) = 0;
+};
+
+// Splits a worksheet script into statements and SQL*Plus commands, line by line, and hands each one to a
+// CommandPerformer as soon as it is complete. A command (PROMPT, DEFINE, EXECUTE...) takes a single line;
+// anything else is read by the PL/SQL analyser up to its end. Substitution variables (&name, &&name) are
+// replaced before a line is read; their values are shared by all the parsers, as SQL*Plus shares them in a
+// session.
+class CommandParser final {
+public:
+    // A line and a column, in the editor or in the statement.
+    struct TextPosition {
+        int line = 0;
+        int column = 0;
     };
 
-/** @brief Handles the parsing and execution of a single script command.
- */
-class CommandParser
-{
-public:
-    CommandParser (CommandPerformer&, bool substitution, bool ignoreCommmentsAfterSemicolon);
-    virtual ~CommandParser ();
+    // The program unit a statement creates; the owner is empty when the name has none.
+    struct CodeName {
+        std::string owner;
+        std::string name;
+        std::string type;
+    };
 
-    void SetSqlOnly (bool sqlOnly)          { m_sqlOnly = sqlOnly; }
+    CommandParser(CommandPerformer& performer, bool substitution, bool ignoreCommentsAfterSemicolon);
+    ~CommandParser() = default;
 
-    void Start (int line, int column, bool inPlSqlMode = false);
-    void Restart ();
+    // The lexer and the analysers refer to each other by address: neither copied nor moved.
+    CommandParser(const CommandParser&) = delete;
+    CommandParser& operator=(const CommandParser&) = delete;
+    CommandParser(CommandParser&&) = delete;
+    CommandParser& operator=(CommandParser&&) = delete;
 
-    void PutLine (const char* str, int len);
-    void PutEOF  ();
+    // Refuses SQL*Plus commands: only SQL and PL/SQL are expected.
+    void SetSqlOnly(bool sqlOnly) { m_sqlOnly = sqlOnly; }
+    // Ignores DEFINE and UNDEFINE, for a pass that must not change the substitution variables.
+    void SetSkipDefineUndefine() { m_skipDefineUndefine = true; }
+    // Sets a substitution variable; the name is expected in upper case.
+    static void SetSubstitution(const char* key, const std::string& value);
 
-    bool IsEmpty () const                   { return m_scriptAnalyser.IsEmpty() && m_plsqlAnalyser.IsEmpty(); }
-    bool IsCompleted () const               { return m_scriptAnalyser.IsCompleted() || m_plsqlAnalyser.IsCompleted(); }
-    bool IsExecutable () const              { return !m_plsqlAnalyser.IsEmpty() && m_plsqlAnalyser.IsCompleted(); }
+    // Starts a statement at this position of the editor. In PL/SQL mode, the lines are read as SQL even
+    // when they start with a command.
+    void Start(TextPosition position, bool inPlSqlMode = false);
+    // Starts the next statement on the line after the current one.
+    void Restart();
 
-    int  GetBaseLine () const               { return m_baseLine; }
-    bool IsTextSubstituted () const         { return m_textSubstituted; }
+    // Reads a line, without its end of line; runs the statement or the command it completes.
+    void PutLine(const char* str, int len);
+    // Runs the statement left open at the end of the script.
+    void PutEOF();
 
-    bool MayHaveCompilationErrors () const  { return (m_parser.GetAnalyzer() == &m_plsqlAnalyser && m_plsqlAnalyser.mayHaveCompilationErrors()); }
+    [[nodiscard]] int GetBaseLine() const { return m_baseLine; }
+    [[nodiscard]] bool IsTextSubstituted() const { return m_textSubstituted; }
+    // The last statement or command run: its first and last lines. False before any.
+    bool GetLastExecutedLines(int& first, int& last) const;
 
-    void GetCodeName (std::string& owner, std::string& name, std::string& type) const;
-    void GetSelectErrorPos (int error, const char* error_text, int offset, int& line, int& column) const;
-    int  GetErrorBaseLine () const;
-    bool GetLastExecutedLines (int& first, int& last) const;
-
-    void SetSkipDefineUndefine ()           { m_skipDefineUndefine = true; }
-
-    void SetSubstitution (const char* key, const string& value) { m_substitutions[key] = value; }
+    // The statement creates a stored program unit, whose errors can be read from USER_ERRORS.
+    [[nodiscard]] bool MayHaveCompilationErrors() const;
+    // The program unit, all empty when the statement creates none. Throws std::runtime_error when its
+    // name cannot be read back from the statement.
+    [[nodiscard]] CodeName GetCodeName() const;
+    // The line compilation errors are counted from.
+    [[nodiscard]] int GetErrorBaseLine() const;
+    // The position in the editor of the error Oracle reported for the statement: read from the message
+    // for ORA-29536 and ORA-00921, else from the offset of the error in the statement.
+    [[nodiscard]] TextPosition GetSelectErrorPos(int error, const char* error_text, int offset) const;
 
 private:
-    std::vector<std::string> getBindVariables (const string& text, const std::vector<Token>& bindVarTokens) const;
-    void finalizeAndExecuteSql ();
-    void makeSubstitution (const char* str, int len, string& buffer);
+    // Replaces the substitution variables of a line, asking the user for the unknown ones.
+    std::string Substitute(std::string_view line);
+    // The value of a substitution variable, asked when it is unknown and kept when save is set.
+    std::string ValueOf(const std::string& name, bool save);
+    void ReadAsPlSql(int line, const std::string& text);
+    void RunCommand(const std::string& text);
+    void FinalizeAndExecuteSql();
+    void CutCommentAfterSemicolon();
+    [[nodiscard]] bool IsReadingPlSql() const { return m_parser.GetAnalyzer() == &m_plsqlAnalyser; }
+    [[nodiscard]] std::vector<std::string> GetBindVariables(const std::string& text,
+                                                            const std::vector<Token>& bindVarTokens) const;
+    // The position in the statement of an offset in its text; the first line starts at the base column.
+    [[nodiscard]] TextPosition LocateOffset(int offset) const;
 
-    void doPrompt   (const std::vector<Token>&, const string& text);
-    void doRemark   (const std::vector<Token>&, const string& text);
-    void doDefine   (const std::vector<Token>&, const string& text);
-    void doUndefine (const std::vector<Token>&, const string& text);
-    void doExecute  (const std::vector<Token>&, const string& text);
-    void doDescribe (const std::vector<Token>&, const string& text);
-	void doConnect	(const std::vector<Token>&, const string& text);
-	void doDisconnect (const std::vector<Token>&, const string& text);
-	void doVariable (const std::vector<Token>&, const string& text);
-	void doPrint    (const std::vector<Token>&, const string& text);
-
-    void doUnsupported (const std::vector<Token>&, const string& text);
-    void doIncompleted (const std::vector<Token>&, const string& text);
+    void DoDefine(const std::vector<Token>& tokens, const std::string& text);
+    void DoUndefine(const std::vector<Token>& tokens, const std::string& text);
+    void DoExecute(const std::vector<Token>& tokens, const std::string& text);
+    void DoConnect(const std::vector<Token>& tokens, const std::string& text);
+    void DoVariable(const std::vector<Token>& tokens, const std::string& text);
+    void DoPrint(const std::vector<Token>& tokens, const std::string& text);
+    void DoUnsupported(const std::vector<Token>& tokens, const std::string& text);
 
     CommandPerformer& m_performer;
-    SimplePlsSqlParser m_parser;
     ScriptAnalyser m_scriptAnalyser;
-    PlSqlAnalyser  m_plsqlAnalyser;
-    bool m_sqlOnly; // only sql allowed, no sql*plus commands
+    PlSqlAnalyser m_plsqlAnalyser;
+    SimplePlsSqlParser m_parser;
+    bool m_sqlOnly = false;
     bool m_substitution;
-    bool m_ignoreCommmentsAfterSemicolon;
+    bool m_ignoreCommentsAfterSemicolon;
+    bool m_skipDefineUndefine = false;
 
-    // this is execution context, has to be reset after each statement
+    // The statement being read; reset by Start.
     std::string m_text;
-    int m_lines/*, m_baseErrorLine*/;
-    int m_baseLine, m_baseColumn;
-    int m_lastExecutedBaseLine, m_lastExecutedLines;
-    bool m_textSubstituted, m_exeCommand;
-    bool m_skipDefineUndefine;
+    int m_lines = 0;
+    int m_baseLine = 0;
+    int m_baseColumn = 0;
+    bool m_textSubstituted = false;
+    // The statement is the block made for an EXECUTE command, one line longer than the command.
+    bool m_exeCommand = false;
 
-    static std::map<std::string,std::string> m_substitutions;
-
-    // prohibited
-    CommandParser (const CommandParser&);
-    void operator = (const CommandParser&);
+    int m_lastExecutedBaseLine = -1;
+    int m_lastExecutedLines = 0;
 };
 
-    inline
-    void CommandParser::Restart () { Start(m_baseLine + m_lines, 0); }
-
-    inline
-    bool CommandParser::GetLastExecutedLines (int& first, int& last) const
-    {
-        if (m_lastExecutedBaseLine != -1)
-        {
-            first = m_lastExecutedBaseLine;
-            last = m_lastExecutedBaseLine + m_lastExecutedLines - 1;
-            return true;
-        }
-        return false;
-    }
-
-class CommandParserException : public Common::AppException
-{
+class CommandParserException : public Common::AppException {
 public:
-    CommandParserException (const std::string& text)
-        : Common::AppException(text) {}
+    explicit CommandParserException(const std::string& text) : Common::AppException(text) {}
 };
-
-#endif//__CommandParser_H__

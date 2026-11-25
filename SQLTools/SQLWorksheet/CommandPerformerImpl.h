@@ -80,7 +80,7 @@ public:
 	virtual void DoConnect    (CommandParser&, const string& connectStr);
 	virtual void DoDisconnect (CommandParser&);
 	virtual void CheckConnect ();
-	virtual void AddBind	  (CommandParser&, const string& var, EBindVariableTypes type, ub2 size);
+	virtual void AddBind	  (CommandParser&, const string& var, EBindVariableTypes type, std::uint16_t size);
     virtual void PrintBind	  (CommandParser&, const string& var);
 
     int  GetStatementCount () const     { return m_statementCount; }
@@ -128,7 +128,7 @@ public:
     virtual void GoTo         (CommandParser&, int line);
 	virtual void DoConnect    (CommandParser&, const string& connectStr);
 	virtual void DoDisconnect (CommandParser&);
-	virtual void AddBind	  (CommandParser&, const string& var, EBindVariableTypes type, ub2 size);
+	virtual void AddBind	  (CommandParser&, const string& var, EBindVariableTypes type, std::uint16_t size);
     virtual void PrintBind	  (CommandParser&, const string&) {}
 
 
@@ -153,7 +153,7 @@ public:
     virtual void GoTo         (CommandParser&, int /*line*/) {}
 	virtual void DoConnect    (CommandParser&, const string& /*connectStr*/) {}
 	virtual void DoDisconnect (CommandParser&) {}
-	virtual void AddBind	  (CommandParser&, const string& /*var*/, EBindVariableTypes /*type*/, ub2 /*size*/) {}
+	virtual void AddBind	  (CommandParser&, const string& /*var*/, EBindVariableTypes /*type*/, std::uint16_t /*size*/) {}
     virtual void PrintBind	  (CommandParser&, const string&) {}
 
     const string& GetSqlText () const { return m_sqlText; }

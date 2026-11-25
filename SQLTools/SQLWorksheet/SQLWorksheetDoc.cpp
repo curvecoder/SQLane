@@ -499,7 +499,7 @@ void CPLSWorksheetDoc::AdjustCurrentStatementPos (ExecutionMode mode, ExecutionS
         DummyPerformerImpl performer(DocumentProxy(*this));
         CommandParser commandParser(performer, false, GetSQLToolsSettings().GetIgnoreCommmentsAfterSemicolon());
         commandParser.SetSkipDefineUndefine(); // don't want to change substitution variables during pre-scan
-        commandParser.Start(sel.start.line, sel.start.column);
+        commandParser.Start(CommandParser::TextPosition{sel.start.line, sel.start.column});
 
         int line = sel.start.line;
         int offset = sel.start.column;
@@ -558,7 +558,7 @@ void CPLSWorksheetDoc::OnSqlExplainPlan()
             SqlPlanPerformerImpl performer(DocumentProxy(*this), true);
             CommandParser commandParser(performer, GetSQLToolsSettings().GetScanForSubstitution(), GetSQLToolsSettings().GetIgnoreCommmentsAfterSemicolon());
             commandParser.SetSqlOnly(true);
-            commandParser.Start(sel.start.line, sel.start.column, true/*inPlSqlMode*/);
+            commandParser.Start(CommandParser::TextPosition{sel.start.line, sel.start.column}, true/*inPlSqlMode*/);
 
             int line = sel.start.line;
             int offset = sel.start.column;
@@ -1014,7 +1014,7 @@ void CPLSWorksheetDoc::OnSqlDescribe()
                 // added performer/parser to expand substitution
                 DummyPerformerImpl performer(DocumentProxy(*this));
                 CommandParser commandParser(performer, GetSQLToolsSettings().GetScanForSubstitution(), GetSQLToolsSettings().GetIgnoreCommmentsAfterSemicolon());
-                commandParser.Start(0, 0, true/*inPlSqlMode*/);
+                commandParser.Start(CommandParser::TextPosition{0, 0}, true/*inPlSqlMode*/);
                 commandParser.PutLine(buff.c_str(), buff.length());
                 commandParser.PutEOF();
 
@@ -1283,7 +1283,7 @@ void CPLSWorksheetDoc::DoSqlLoad (bool withDbmsMetadata)
                 // added performer/parser to expand substitution
                 DummyPerformerImpl performer(DocumentProxy(*this));
                 CommandParser commandParser(performer, GetSQLToolsSettings().GetScanForSubstitution(), GetSQLToolsSettings().GetIgnoreCommmentsAfterSemicolon());
-                commandParser.Start(0, 0, true/*inPlSqlMode*/);
+                commandParser.Start(CommandParser::TextPosition{0, 0}, true/*inPlSqlMode*/);
                 commandParser.PutLine(buff.c_str(), buff.length());
                 commandParser.PutEOF();
 
@@ -1906,7 +1906,7 @@ void CPLSWorksheetDoc::DoSqlQuickQuery (const char* query, const char* message) 
                 // added performer/parser to expand substitution
                 DummyPerformerImpl performer(DocumentProxy(*this));
                 CommandParser commandParser(performer, GetSQLToolsSettings().GetScanForSubstitution(), GetSQLToolsSettings().GetIgnoreCommmentsAfterSemicolon());
-                commandParser.Start(0, 0, true/*inPlSqlMode*/);
+                commandParser.Start(CommandParser::TextPosition{0, 0}, true/*inPlSqlMode*/);
                 commandParser.PutLine(buff.c_str(), buff.length());
                 commandParser.PutEOF();
 

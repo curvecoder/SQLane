@@ -53,7 +53,7 @@ public:
     void GoTo         (CommandParser&, int) override {}
     void DoConnect    (CommandParser&, const string&) override {}
     void DoDisconnect (CommandParser&) override {}
-    void AddBind      (CommandParser&, const string&, EBindVariableTypes, ub2) override {}
+    void AddBind      (CommandParser&, const string&, EBindVariableTypes, std::uint16_t) override {}
     void PrintBind    (CommandParser&, const string&) override {}
 };
 
@@ -100,7 +100,7 @@ bool ScriptSplitterHandler::Execute(const std::wstring& payload, std::wstring& o
         // behaviour the splitter is judged on.
         CommandParser parser(recorder, false /*substitution*/,
                                     false /*ignoreCommmentsAfterSemicolon*/);
-        parser.Start(0, 0);
+        parser.Start(CommandParser::TextPosition{0, 0});
 
         for (size_t i = 0; i < lines.size(); i++)
             parser.PutLine(lines[i].c_str(), static_cast<int>(lines[i].size()));

@@ -1,5 +1,5 @@
 /*
-	SQLTools is a tool for Oracle database developers and DBAs.
+        SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2015 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -29,725 +29,670 @@
 // 17.10.2011 bug fix, Find Object F12 does not recognize an object name if it is sql*plus keyword
 // 23.09.2013 bug fix, substitution fails sometimes on text pasted from clipboard
 
-#include "stdafx.h"
-#include <assert.h>
-#include "CommandParser.h"
-#include "OpenEditor/OEHelpers.h"
-#include "Common/StrHelpers.h"
+#include "SQLWorksheet/CommandParser.h"
 
-#define BOOST_REGEX_NO_LIB
-#define BOOST_REGEX_STATIC_LINK
-#include <boost/cregex.hpp>
-using namespace boost;
+#include "SQLWorksheet/BindVariableTypes.h"
+#include "SQLWorksheet/PlSqlAnalyser.h"
+#include "SQLWorksheet/PlsSqlParser.h"
+#include "SQLWorksheet/ScriptAnalyser.h"
 
-#ifdef _DEBUG
-#undef THIS_FILE
-static char THIS_FILE[]=__FILE__;
-#define new DEBUG_NEW
-#endif
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <cstddef>
+#include <cstdint>
+#include <iterator>
+#include <map>
+#include <numeric>
+#include <optional>
+#include <regex>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
 
-    std::map<std::string,std::string> CommandParser::m_substitutions;
+namespace {
 
-//////////////////////////////////////////////////////////////////////
-// Construction/Destruction
-/** @brief Constructor for CommandParser.
- *
- * @arg performer: Command Performer - distinguishes between script execution and Explain Plan.
- * @arg substitution: Are substitution variables enabled?
- */
-CommandParser::CommandParser (CommandPerformer& performer, bool substitution, bool ignoreCommmentsAfterSemicolon)
-: m_performer(performer),
-m_parser(&m_scriptAnalyser, m_scriptAnalyser.getTokenMap()),
-m_sqlOnly(false),
-m_substitution(substitution),
-m_lastExecutedBaseLine(-1),
-m_skipDefineUndefine(false),
-m_ignoreCommmentsAfterSemicolon(ignoreCommmentsAfterSemicolon)
+constexpr std::string_view Blanks = " \t\r\n";
+
+// The size of a bind variable whose type takes none.
+constexpr std::uint16_t NoSize = 0xFFFF;
+constexpr std::uint16_t MaxVarchar2Size = 4000;
+constexpr std::uint16_t MaxCharSize = 2000;
+
+// The tokens of DEFINE name = value, and of VARIABLE name type ( size ).
+constexpr std::size_t DefineName = 1;
+constexpr std::size_t DefineEqualSign = 2;
+constexpr std::size_t DefineValue = 3;
+constexpr std::size_t VariableName = 1;
+constexpr std::size_t VariableType = 2;
+constexpr std::size_t VariableOpening = 3;
+constexpr std::size_t VariableSize = 4;
+constexpr std::size_t VariableClosing = 5;
+constexpr std::size_t VariableWithoutSize = 3;
+constexpr std::size_t VariableWithSize = 6;
+
+constexpr int JavaSourceError = 29536;  // ORA-29536: badly formed source
+constexpr int UnexpectedEndError = 921; // ORA-00921: unexpected end of SQL command
+
+struct BindType {
+    std::string_view name;
+    EBindVariableTypes type = EBVT_UNKNOWN;
+};
+
+constexpr std::array BindTypes{
+    BindType{"VARCHAR2", EBVT_VARCHAR2},
+    BindType{"CHAR", EBVT_CHAR},
+    BindType{"NUMBER", EBVT_NUMBER},
+    BindType{"BINARY_FLOAT", EBVT_BINARY_FLOAT},
+    BindType{"BINARY_DOUBLE", EBVT_BINARY_DOUBLE},
+    BindType{"CLOB", EBVT_CLOB},
+    BindType{"DATE", EBVT_DATE},
+    BindType{"REFCURSOR", EBVT_REFCURSOR},
+};
+
+// A part of a multi-line text: from a column of a line, a number of characters or up to the end.
+struct TextSpan {
+    int line = 0;
+    int column = 0;
+    int length = -1;
+};
+
+std::size_t ToSize(int value)
 {
-    Start(0, 0);
+    return static_cast<std::size_t>(value);
 }
 
-/** @brief Empty Destructor for CommandParser.
- */
-CommandParser::~CommandParser ()
+int ToInt(std::size_t value)
 {
+    return static_cast<int>(value);
 }
 
-/** @brief Initializes CommandParser.
- *
- * @arg line: Line in editor to begin parsing.
- * @arg column: Column in editor to begin parsing.
- */
-void CommandParser::Start (int line, int column, bool inPlSqlMode /*= false*/)
+bool IsNameChar(char ch)
 {
-    m_baseLine = line;
-    m_baseColumn = column;
+    return std::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '_';
+}
 
+// Stops at a NUL, as the C string the upper case used to be taken from did.
+std::string ToUpper(std::string_view text)
+{
+    std::string upper(text.substr(0, text.find('\0')));
+    std::transform(upper.begin(), upper.end(), upper.begin(),
+                   [](char ch) { return static_cast<char>(std::toupper(static_cast<unsigned char>(ch))); });
+    return upper;
+}
+
+// The leading digits, as atoi read them; 0 when there are none. A line, a column or a size never has more
+// than MaxDigits digits, and reading no more keeps the number within an int.
+int ToNumber(std::string_view text)
+{
+    constexpr std::size_t MaxDigits = 9;
+    const std::string_view digits = text.substr(0, std::min(text.find_first_not_of("0123456789"), MaxDigits));
+    return std::accumulate(digits.begin(), digits.end(), 0,
+                           [](int number, char digit) { return (number * 10) + (digit - '0'); });
+}
+
+// The part of a multi-line text, empty when the text has no such position; a column may point at the end
+// of line itself.
+std::string TextAt(const std::string& text, const TextSpan& span)
+{
+    if (span.column < 0) {
+        return {};
+    }
+    std::size_t lineBegin = 0;
+    for (int skipped = 0; skipped < span.line; ++skipped) {
+        lineBegin = text.find('\n', lineBegin);
+        if (lineBegin == std::string::npos) {
+            return {};
+        }
+        ++lineBegin;
+    }
+    const std::size_t position = lineBegin + ToSize(span.column);
+    if (position >= text.size() || text.find('\n', lineBegin) < position) {
+        return {};
+    }
+    return text.substr(position, span.length < 0 ? std::string::npos : ToSize(span.length));
+}
+
+// The text of a token of a command, which takes a single line.
+std::string TokenText(const std::string& text, const Token& token)
+{
+    return TextAt(text, TextSpan{0, token.offset, token.length});
+}
+
+// A name as Oracle stores it: without its double quotes, else in upper case.
+std::string NameOf(const std::string& text, const Token& token, int baseLine)
+{
+    const std::string name = TextAt(text, TextSpan{token.line - baseLine, token.offset, token.length});
+    if (!name.empty() && name.front() == '"') {
+        return name.substr(1, name.length() - 2);
+    }
+    return ToUpper(name);
+}
+
+// SQL*Plus ends a statement at a slash alone on its line, and SQL must not keep its closing semicolon.
+void TrimStatementEnd(std::string& text, bool keepSemicolon)
+{
+    text.erase(text.find_last_not_of(Blanks) + 1);
+
+    // 08.09.2011 bug fix, /**/ comments after END of a procedure causes a compilation error
+    if (!text.empty() && text.back() == '/') {
+        const std::size_t lineEnd = text.rfind('\n');
+        if (lineEnd != std::string::npos && text.find_first_not_of(Blanks, lineEnd) == text.size() - 1) {
+            text.erase(lineEnd);
+        }
+    }
+
+    if (!keepSemicolon && !text.empty() && text.back() == ';') {
+        text.pop_back();
+    }
+}
+
+// The message rejects Java source with the line and column of the error. Oracle's message may run over
+// several lines, hence [\s\S] where a POSIX dot used to match an end of line.
+std::optional<CommandParser::TextPosition> ReadJavaErrorPosition(const std::string& message)
+{
+    static const std::regex pattern(R"(ORA-29536[\s\S]+at line ([0-9]+), column ([0-9]+)[\s\S])");
+    std::smatch match;
+    if (!std::regex_search(message, match, pattern)) {
+        return std::nullopt;
+    }
+    return CommandParser::TextPosition{ToNumber(match.str(1)), ToNumber(match.str(2)) - 1};
+}
+
+// ORA-00921 raised by a block comes with the line of the block that failed.
+std::optional<CommandParser::TextPosition> ReadBlockErrorLine(const std::string& message)
+{
+    static const std::regex pattern("ORA-06512: +at line ([0-9]+)");
+    std::smatch match;
+    if (!std::regex_search(message, match, pattern)) {
+        return std::nullopt;
+    }
+    return CommandParser::TextPosition{std::max(ToNumber(match.str(1)) - 1, 0), 0};
+}
+
+// The substitution variables, shared by all the worksheets as SQL*Plus shares them in a session.
+std::map<std::string, std::string>& Substitutions()
+{
+    static std::map<std::string, std::string> substitutions;
+    return substitutions;
+}
+
+// The position of the bind type of that name, BindTypes.size() when there is none. An index and not an
+// iterator: std::array's iterator is a pointer with GCC's library and a class with MSVC's.
+std::size_t FindBindType(const std::string& name)
+{
+    return static_cast<std::size_t>(std::distance(
+        BindTypes.cbegin(), std::find_if(BindTypes.cbegin(), BindTypes.cend(),
+                                         [&name](const BindType& known) { return known.name == name; })));
+}
+
+// The type comes first: its name is only read for the message that asks for a size.
+std::uint16_t ReadVariableSize(const std::string& type, const std::vector<Token>& tokens,
+                               const std::string& text)
+{
+    switch (tokens.size()) {
+    case VariableWithSize: {
+        // Only a size between two wrong brackets is refused.
+        if (tokens.at(VariableOpening).token != EToken::etLEFT_ROUND_BRACKET &&
+            tokens.at(VariableClosing).token != EToken::etRIGHT_ROUND_BRACKET) {
+            throw CommandParserException("Variable size must be in parentheses.");
+        }
+        // Wraps around 65536, as the unsigned short it used to be cast to.
+        const auto size = static_cast<std::uint16_t>(ToNumber(TokenText(text, tokens.at(VariableSize))));
+        if (size == 0) {
+            throw CommandParserException("Variable size must be non-zero number.");
+        }
+        return size;
+    }
+    case VariableWithoutSize:
+        throw CommandParserException("Size is required for \"" + type + '"');
+    default:
+        throw CommandParserException("Invalid variable parameters : \"" +
+                                     text.substr(ToSize(tokens.at(VariableOpening).offset)) + '"');
+    }
+}
+
+} // namespace
+
+CommandParser::CommandParser(CommandPerformer& performer, bool substitution,
+                             bool ignoreCommentsAfterSemicolon)
+    : m_performer(performer), m_parser(&m_scriptAnalyser, ScriptAnalyser::getTokenMap()),
+      m_substitution(substitution), m_ignoreCommentsAfterSemicolon(ignoreCommentsAfterSemicolon)
+{
+    Start(TextPosition{});
+}
+
+void CommandParser::SetSubstitution(const char* key, const std::string& value)
+{
+    Substitutions()[key] = value;
+}
+
+void CommandParser::Start(TextPosition position, bool inPlSqlMode)
+{
+    m_baseLine = position.line;
+    m_baseColumn = position.column;
     m_lines = 0;
-    /*m_baseErrorLine = 0;*/
-
     m_text.clear();
-    m_textSubstituted =
+    m_textSubstituted = false;
     m_exeCommand = false;
 
     m_parser.Clear();
-
-    if (inPlSqlMode)
-    {
+    if (inPlSqlMode) {
         m_parser.SetAnalyzer(&m_plsqlAnalyser);
-        m_parser.SetTokenMap(m_plsqlAnalyser.getTokenMap());
-    }
-    else
-    {
+        m_parser.SetTokenMap(PlSqlAnalyser::getTokenMap());
+    } else {
         m_parser.SetAnalyzer(&m_scriptAnalyser);
-        m_parser.SetTokenMap(m_scriptAnalyser.getTokenMap());
+        m_parser.SetTokenMap(ScriptAnalyser::getTokenMap());
     }
 }
 
-/** @brief Parses and executes a single command.
- *
- * @arg _str: Contains command to parse.
- * @arg _len: Length of command string.
- */
-void CommandParser::PutLine (const char* _str, int _len)
+void CommandParser::Restart()
 {
-    const char* str = _str;
-    int len = _len;
-    string buffer;
+    Start(TextPosition{m_baseLine + m_lines, 0});
+}
 
-    // make substitution as the first step
-    // if a substitution variable is not defined, ask user to input it
-    if (m_substitution)
-        for (const char* ptr = str, *end = str + len; ptr != end; ptr++)
-            if (*ptr == '&')
-            {
-                makeSubstitution(str, len, buffer);
-                str = buffer.c_str();
-                len = buffer.length();
-                break;
-            }
+bool CommandParser::GetLastExecutedLines(int& first, int& last) const
+{
+    if (m_lastExecutedBaseLine == -1) {
+        return false;
+    }
+    first = m_lastExecutedBaseLine;
+    last = m_lastExecutedBaseLine + m_lastExecutedLines - 1;
+    return true;
+}
 
-    int currLine = m_baseLine + m_lines++;
-    m_parser.PutLine(currLine, str, len);
+void CommandParser::PutLine(const char* str, int len)
+{
+    std::string text(str, ToSize(len));
+    if (m_substitution && text.find('&') != std::string::npos) {
+        text = Substitute(text);
+    }
 
-    if (m_parser.GetAnalyzer() == &m_scriptAnalyser)
-    {
-        if (m_scriptAnalyser.IsEmpty())
-        {
-            if (m_parser.IsEmpty())
-                Restart();
-            // else
-                // parser may contain unclosed comments
+    const int line = m_baseLine + m_lines;
+    ++m_lines;
+    m_parser.PutLine(line, text.c_str(), ToInt(text.size()));
 
-            return;
+    if (IsReadingPlSql()) {
+        if (m_lines > 1) {
+            m_text += '\n';
         }
-
-        if (m_scriptAnalyser.IsUnrecognized())
-        {
-            m_parser.Clear();
-            m_parser.SetAnalyzer(&m_plsqlAnalyser);
-            m_parser.SetTokenMap(m_plsqlAnalyser.getTokenMap());
-            m_parser.PutLine(currLine, str, len);
-            m_text.append(str, len);
-        }
-        else
-        {
-            if (m_sqlOnly)
-                throw CommandParserException("Only SQL allowed in this mode!");
-
-            // The parser supports only a single line command.
-            // This is a limitation of the implemetation.
-            const string text(str, len);
-            const std::vector<Token> tokens = m_scriptAnalyser.GetTokens();
-            
-            m_lastExecutedBaseLine = m_baseLine;
-            m_lastExecutedLines    = m_lines;
-
-            if (m_scriptAnalyser.IsCompleted() && !tokens.empty())
-            {
-                switch (tokens.begin()->token)
-                {
-                case EToken::etPROMPT:      doPrompt(tokens, text);         break;
-                case EToken::etREMARK:      doRemark(tokens, text);         break;
-                case EToken::etDEFINE:      doDefine(tokens, text);         break;
-                case EToken::etUNDEFINE:    doUndefine(tokens, text);       break;
-                case EToken::etEXECUTE:     doExecute(tokens, text);        break;
-                case EToken::etDESCRIBE:    doDescribe(tokens, text);       break;
-				case EToken::etCONNECT:		doConnect(tokens, text);		break;
-				case EToken::etDISCONNECT:	doDisconnect(tokens, text);		break;
-				case EToken::etVARIABLE:	doVariable(tokens,text);		break;
-				case EToken::etPRINT:	    doPrint(tokens,text);		    break;
-                default:            doUnsupported(tokens, text);    break;
-                }
-            }
-            else
-                doIncompleted(tokens, text);
+        m_text.append(text);
+    } else if (m_scriptAnalyser.IsUnrecognized()) {
+        ReadAsPlSql(line, text);
+    } else {
+        // The lexer ends each line, so a command is always complete on its line.
+        if (!m_scriptAnalyser.IsEmpty()) {
+            RunCommand(text);
             Restart();
-            return;
+        } else if (m_parser.IsEmpty()) {
+            // Blank lines and comments before a statement are not part of it, unless a comment stays open.
+            Restart();
         }
-    }
-    else // emPLSQL
-    {
-        if (m_lines-1 > 0) m_text += '\n';
-        m_text.append(str, len);
+        return;
     }
 
-    if (m_plsqlAnalyser.IsCompleted())
-        finalizeAndExecuteSql();
+    if (m_plsqlAnalyser.IsCompleted()) {
+        FinalizeAndExecuteSql();
+    }
 }
 
-void CommandParser::PutEOF ()
+void CommandParser::PutEOF()
 {
-    if (m_parser.GetAnalyzer() == &m_plsqlAnalyser)
-    {
+    if (IsReadingPlSql()) {
         m_parser.PutEOF(m_baseLine + m_lines);
-        finalizeAndExecuteSql();
+        FinalizeAndExecuteSql();
     }
 }
 
-void CommandParser::finalizeAndExecuteSql ()
+// The statement is not a command: the line is read again by the PL/SQL analyser.
+void CommandParser::ReadAsPlSql(int line, const std::string& text)
 {
-    // 20.03.2005 (ak) sql*plus like behaviour for processing ';/'
-    OpenEditor::DelimitersMap delim(" \t\r\n");
+    m_parser.Clear();
+    m_parser.SetAnalyzer(&m_plsqlAnalyser);
+    m_parser.SetTokenMap(PlSqlAnalyser::getTokenMap());
+    m_parser.PutLine(line, text.c_str(), ToInt(text.size()));
+    m_text.append(text);
+}
 
-    // trim spaces
-    while (!m_text.empty() && delim[*m_text.rbegin()])
-        m_text.resize(m_text.size()-1);
-
-    // 08.09.2011 bug fix, /**/ comments after END of a procedure causes a compilation error
-    // lets try to remove '/' if it stands on empty line
-    if (!m_text.empty() && *m_text.rbegin() == '/')
-    {
-        string::size_type n_pos = m_text.rfind('\n');
-        if (n_pos != string::npos)
-        {
-            string::const_iterator it = m_text.begin() + n_pos;
-            string::const_iterator end = m_text.begin() + m_text.size() - 1;
-            for (; it != end && delim[*it]; it++)
-                ;
-
-            if (it == end)
-                m_text.resize(n_pos);
-        }
+void CommandParser::RunCommand(const std::string& text)
+{
+    if (m_sqlOnly) {
+        throw CommandParserException("Only SQL allowed in this mode!");
     }
 
-    if (!m_plsqlAnalyser.mustHaveClosingSemicolon() 
-    && !m_text.empty() && *m_text.rbegin() == ';')
-        m_text.resize(m_text.size()-1);
+    // A copy: Restart clears the analyser, and a performer may restart the parser.
+    const std::vector<Token> tokens = m_scriptAnalyser.GetTokens();
+    m_lastExecutedBaseLine = m_baseLine;
+    m_lastExecutedLines = m_lines;
 
-    if (m_ignoreCommmentsAfterSemicolon
-    && !m_plsqlAnalyser.mustHaveClosingSemicolon() && !m_text.empty())
-    {
-        Token ofs = m_plsqlAnalyser.GetEndOfStatementTocken();
-        if (ofs.line == m_baseLine + m_lines -1)  // it is on the last line
-        {
-            string::size_type last_line_beg = string::npos;
+    switch (tokens.at(0).token) {
+    case EToken::etPROMPT:
+    case EToken::etREMARK:
+        m_performer.DoMessage(*this, text);
+        break;
+    case EToken::etDEFINE:
+        DoDefine(tokens, text);
+        break;
+    case EToken::etUNDEFINE:
+        DoUndefine(tokens, text);
+        break;
+    case EToken::etEXECUTE:
+        DoExecute(tokens, text);
+        break;
+    case EToken::etCONNECT:
+        DoConnect(tokens, text);
+        break;
+    case EToken::etDISCONNECT:
+        m_performer.DoDisconnect(*this);
+        break;
+    case EToken::etVARIABLE:
+        DoVariable(tokens, text);
+        break;
+    case EToken::etPRINT:
+        DoPrint(tokens, text);
+        break;
+    default:
+        DoUnsupported(tokens, text);
+        break;
+    }
+}
 
-            if (m_lines == 1)
-            {
-                last_line_beg = 0;
-            }
-            else
-            {
-                string::size_type _last_line_beg = m_text.rfind('\n');
-                if (_last_line_beg != string::npos)
-                    last_line_beg = _last_line_beg + 1;
-            }
-            if (last_line_beg != string::npos)
-            {
-                if (last_line_beg + ofs.offset < m_text.size() // m_text can be already cut
-                && m_text.at(last_line_beg + ofs.offset) == ';')
-                {
-                    string rest = m_text.substr(last_line_beg + ofs.offset);
-                    regex_tA error_regex;
-                    regcompA(&error_regex, ";\\s*--.*", REG_EXTENDED);
-
-                    regmatch_t match[1];
-                    memset(match, 0, sizeof(match));
-                    match[0].rm_eo = rest.size(); // to
-
-                    if (!regexecA(&error_regex, rest.c_str(), sizeof(match)/sizeof(match[0]), match, REG_STARTEND))
-                    {
-                        m_performer.DoMessage(*this, "Warning: the rest of the last line after \";\" is ignored \"" + rest + "\"");
-                        m_text.resize(last_line_beg + ofs.offset);
-                    }
-                }
-            }
-        }
+void CommandParser::FinalizeAndExecuteSql()
+{
+    const bool keepSemicolon = m_plsqlAnalyser.mustHaveClosingSemicolon();
+    TrimStatementEnd(m_text, keepSemicolon);
+    if (m_ignoreCommentsAfterSemicolon && !keepSemicolon && !m_text.empty()) {
+        CutCommentAfterSemicolon();
     }
 
     m_lastExecutedBaseLine = m_baseLine;
-    m_lastExecutedLines    = m_lines;
-    m_performer.DoExecuteSql(*this, m_text, getBindVariables(m_text, m_plsqlAnalyser.GetBindVarTokens()));
+    m_lastExecutedLines = m_lines;
+    m_performer.DoExecuteSql(*this, m_text, GetBindVariables(m_text, m_plsqlAnalyser.GetBindVarTokens()));
     Restart();
 }
 
-void CommandParser::makeSubstitution (const char* str, int len, string& buffer)
+// A comment after the semicolon that ends an SQL statement on its last line would reach the server.
+void CommandParser::CutCommentAfterSemicolon()
 {
-    const char* ptr = str, *end = str + len;
+    const Token& end = m_plsqlAnalyser.GetEndOfStatementTocken();
+    if (end.line != m_baseLine + m_lines - 1) {
+        return;
+    }
 
-    while (ptr != end)
-    {
-        if (*ptr == '&')
-        {
-            // SQLTools prompts you for a value each time an "&" variable is found,
-            // and the first time an "&&" variable is found.
-            bool save = false;
-
-            if (*++ptr == '&')
-            {
-                ptr++; // &&
-                save = true;
-            }
-
-            string var, val;
-
-            while (ptr != end && (isalnum(*ptr) || *ptr == '_'))
-                var += *ptr++;
-
-            // 23.09.2013 bug fix, substitution fails sometimes on text pasted from clipboard
-            if (ptr != end && *ptr == '.') ptr++;
-            Common::to_upper_str(var.c_str(), var);
-
-            std::map<std::string,std::string>::const_iterator
-                it = m_substitutions.find(var);
-
-            if (it != m_substitutions.end())
-                val = it->second;
-            else
-            {
-                m_performer.GoTo(*this, m_baseLine + m_lines);
-
-                if (!m_performer.InputValue(*this, "Enter value for \"" + var + "\":", val))
-                    throw CommandParserException("SQLTools: user requested cancel of current operation");
-
-                if (save)
-                    m_substitutions[var] = val;
-            }
-
-            buffer += val;
-            m_textSubstituted = true;
+    std::size_t lastLineBegin = 0;
+    if (m_lines != 1) {
+        lastLineBegin = m_text.rfind('\n');
+        if (lastLineBegin == std::string::npos) {
+            return;
         }
-        else
-        {
-            buffer += *ptr++;
-        }
+        ++lastLineBegin;
+    }
+
+    // The statement may already be cut before its semicolon.
+    const std::size_t semicolon = lastLineBegin + ToSize(end.offset);
+    if (semicolon >= m_text.size() || m_text.at(semicolon) != ';') {
+        return;
+    }
+
+    static const std::regex commentPattern(R"(;\s*--)");
+    const std::string rest = m_text.substr(semicolon);
+    if (std::regex_search(rest, commentPattern)) {
+        m_performer.DoMessage(*this,
+                              R"(Warning: the rest of the last line after ";" is ignored ")" + rest + '"');
+        m_text.erase(semicolon);
     }
 }
 
-    static // TODO: move sub_str into StrHelpers.h
-    string sub_str (const string& text, int _line, int _col, int len = -1)
-    {
-        string::const_iterator it = text.begin();
-        for (int line = 0, col = 0; it != text.end(); ++it, col++)
-        {
-            if (line == _line && col == _col)
-                return string(it, len != -1 ? it + len : text.end());
-            else if (*it == '\n')
-                { col = -1; line++; }
-        }
-        return string();
-    }
-    static
-    string get_str_by_token (const string& text, const Token& token, int baseLine)
-    {
-        int line = token.line - baseLine;
-
-        string str = sub_str(text, line, token.offset, token.length);
-
-        if (!str.empty() && *str.begin() == '"')
-            str = str.substr(1, str.length()-2);
-        else
-            Common::to_upper_str(str.c_str(), str);
-
-        return str;
-    }
-
-void CommandParser::GetCodeName (std::string& owner, std::string& name, std::string& type) const
+// SQLTools prompts for a value each time an & variable is found, and the first time an && variable is
+// found, whose value is then kept.
+std::string CommandParser::Substitute(std::string_view line)
 {
-    if (m_parser.GetAnalyzer() == &m_plsqlAnalyser
-    && m_plsqlAnalyser.mayHaveCompilationErrors())
-    {
-        // Without a name, an empty name token makes the check below throw.
-        const ProgramUnitName unit = m_plsqlAnalyser.GetProgramUnitName().value_or(ProgramUnitName());
-
-        if (unit.owner.token != EToken::etNONE) {
-            owner = get_str_by_token(m_text, unit.owner, m_baseLine);
-           _CHECK_AND_THROW_(!owner.empty(), "CommandParser::GetCodeName: cannot extract object owner.");
+    std::string substituted;
+    std::size_t position = 0;
+    while (position < line.size()) {
+        if (line[position] != '&') {
+            substituted += line[position];
+            ++position;
+            continue;
         }
 
-        name = get_str_by_token(m_text, unit.name, m_baseLine);
-        _CHECK_AND_THROW_(!name.empty(), "CommandParser::GetCodeName: cannot extract object name.");
+        ++position;
+        const bool save = position < line.size() && line[position] == '&';
+        if (save) {
+            ++position;
+        }
 
-        type = m_plsqlAnalyser.GetSqlType();
+        const std::string_view rest = line.substr(position);
+        const auto nameLength = static_cast<std::size_t>(
+            std::distance(rest.begin(), std::find_if_not(rest.begin(), rest.end(), IsNameChar)));
+        const std::string name = ToUpper(rest.substr(0, nameLength));
+        position += nameLength;
+        // 23.09.2013 bug fix, substitution fails sometimes on text pasted from clipboard
+        if (position < line.size() && line[position] == '.') {
+            ++position;
+        }
+
+        substituted += ValueOf(name, save);
+        m_textSubstituted = true;
     }
+    return substituted;
 }
 
-int CommandParser::GetErrorBaseLine () const
+std::string CommandParser::ValueOf(const std::string& name, bool save)
 {
-    if (m_parser.GetAnalyzer() == &m_plsqlAnalyser)
-        return m_plsqlAnalyser.GetCompilationErrorBaseToken().line;
-    return m_baseLine;
+    const auto known = Substitutions().find(name);
+    if (known != Substitutions().end()) {
+        return known->second;
+    }
+
+    m_performer.GoTo(*this, m_baseLine + m_lines);
+    std::string value;
+    if (!m_performer.InputValue(*this, "Enter value for \"" + name + "\":", value)) {
+        throw CommandParserException("SQLTools: user requested cancel of current operation");
+    }
+    if (save) {
+        Substitutions()[name] = value;
+    }
+    return value;
 }
 
-void CommandParser::GetSelectErrorPos (int error, const char* error_text, int offset, int& line, int& column) const
+bool CommandParser::MayHaveCompilationErrors() const
 {
-    bool parsed = false;
+    return IsReadingPlSql() && m_plsqlAnalyser.mayHaveCompilationErrors();
+}
 
-    if (error == 29536) //ORA-29536: badly formed source: Encountered "\"UPDATE EMPLOYEES \"" at line 17, column 25.
-    {
-        const char* error_pattern = "ORA-29536.+at line ([0-9]+), column ([0-9]+).";
-        regex_tA error_regex;
-        regcompA(&error_regex, error_pattern, REG_EXTENDED);
-
-        regmatch_t match[3];
-        memset(match, 0, sizeof(match));
-        match[0].rm_eo = strlen(error_text); // to
-
-        if (!regexecA(&error_regex, error_text, sizeof(match)/sizeof(match[0]), match, REG_STARTEND))
-        {
-            string buff;
-            
-            if (match[1].rm_so != match[1].rm_eo)
-                buff = string(error_text).substr(match[1].rm_so, match[1].rm_eo - match[1].rm_so); 
-
-            if (!buff.empty())
-                line = atoi(buff.c_str());
-
-            if (match[2].rm_so != match[2].rm_eo)
-                buff = string(error_text).substr(match[2].rm_so, match[2].rm_eo - match[2].rm_so); 
-
-            if (!buff.empty())
-                column = atoi(buff.c_str()) - 1;
-
-            parsed = true;
-        }
+CommandParser::CodeName CommandParser::GetCodeName() const
+{
+    CodeName codeName;
+    if (!MayHaveCompilationErrors()) {
+        return codeName;
     }
-    else if (error == 921) //ORA-00921: unexpected end of SQL command ORA-06512: at line 4
-    {
-        const char* error_pattern = "ORA-06512: +at line ([0-9]+)";
-        regex_tA error_regex;
-        regcompA(&error_regex, error_pattern, REG_EXTENDED);
 
-        regmatch_t match[3];
-        memset(match, 0, sizeof(match));
-        match[0].rm_eo = strlen(error_text); // to
-
-        if (!regexecA(&error_regex, error_text, sizeof(match)/sizeof(match[0]), match, REG_STARTEND))
-        {
-            string buff;
-            
-            if (match[1].rm_so != match[1].rm_eo)
-                buff = string(error_text).substr(match[1].rm_so, match[1].rm_eo - match[1].rm_so); 
-
-            if (!buff.empty())
-                line = atoi(buff.c_str());
-
-            if (line > 0) --line;
-            column = 0;
-
-            parsed = true;
+    // Without a name, an empty name token makes the check below throw.
+    const ProgramUnitName unit = m_plsqlAnalyser.GetProgramUnitName().value_or(ProgramUnitName());
+    if (unit.owner.token != EToken::etNONE) {
+        codeName.owner = NameOf(m_text, unit.owner, m_baseLine);
+        if (codeName.owner.empty()) {
+            throw std::runtime_error("CommandParser::GetCodeName: cannot extract object owner.");
         }
     }
 
-    if (!parsed)
-    {
-        line   = 0;
-        column = m_baseColumn;
-        // Sometimes OCI_ATTR_PARSE_ERROR_OFFSET returns position greater than total length of line.
-        // For example this returns position 76 (it should return 40)
-        // "BEGIN
-        //    SELECT 1 INTO 1 FROM dual WHERE 1=1 
-        //  END;"
-        // Is this bug of the OCI?
-        if(offset > (int)m_text.length())
-            offset = m_text.length()-1;// -1 fix -> SQLPlus compatibility
+    codeName.name = NameOf(m_text, unit.name, m_baseLine);
+    if (codeName.name.empty()) {
+        throw std::runtime_error("CommandParser::GetCodeName: cannot extract object name.");
+    }
+    codeName.type = m_plsqlAnalyser.GetSqlType();
+    return codeName;
+}
 
-        for (int i = 0; i < offset && m_text.at(i); i++)
-        {
-            if (m_text.at(i) == '\n') {
-                column = 0;
-                line++;
-            } else
-                column++;
-        }
+int CommandParser::GetErrorBaseLine() const
+{
+    return IsReadingPlSql() ? m_plsqlAnalyser.GetCompilationErrorBaseToken().line : m_baseLine;
+}
+
+CommandParser::TextPosition CommandParser::GetSelectErrorPos(int error, const char* error_text,
+                                                             int offset) const
+{
+    const std::string message(error_text);
+    std::optional<TextPosition> position;
+    if (error == JavaSourceError) {
+        position = ReadJavaErrorPosition(message);
+    } else if (error == UnexpectedEndError) {
+        position = ReadBlockErrorLine(message);
+    }
+    const TextPosition found = position.has_value() ? *position : LocateOffset(offset);
+
+    // The block made for EXECUTE starts with a line of its own.
+    const int line = found.line != 0 && m_exeCommand ? found.line - 1 : found.line;
+    return TextPosition{m_baseLine + line, found.column};
+}
+
+CommandParser::TextPosition CommandParser::LocateOffset(int offset) const
+{
+    // OCI_ATTR_PARSE_ERROR_OFFSET may point past the text: for "BEGIN\n SELECT 1 INTO 1 FROM dual WHERE
+    // 1=1\nEND;" it gives 76 instead of 40. SQL*Plus then points at the last character.
+    const int end = offset > ToInt(m_text.size()) ? ToInt(m_text.size()) - 1 : offset;
+    std::string_view before(m_text);
+    before = before.substr(0, end > 0 ? ToSize(end) : 0);
+    before = before.substr(0, before.find('\0'));
+
+    const std::size_t lastLineEnd = before.rfind('\n');
+    const auto line = static_cast<int>(std::count(before.begin(), before.end(), '\n'));
+    const int column = lastLineEnd == std::string_view::npos ? m_baseColumn + ToInt(before.size())
+                                                             : ToInt(before.size() - lastLineEnd - 1);
+    return TextPosition{line, column};
+}
+
+std::vector<std::string> CommandParser::GetBindVariables(const std::string& text,
+                                                         const std::vector<Token>& bindVarTokens) const
+{
+    std::vector<std::string> names;
+    names.reserve(bindVarTokens.size());
+    std::transform(bindVarTokens.begin(), bindVarTokens.end(), std::back_inserter(names),
+                   [&text, this](const Token& token) { return NameOf(text, token, m_baseLine); });
+    return names;
+}
+
+void CommandParser::DoDefine(const std::vector<Token>& tokens, const std::string& text)
+{
+    if (m_skipDefineUndefine) {
+        return;
     }
 
-    if (line && m_exeCommand) // skip generated "BEGIN\n" for EXECUTE ...
-        line--;
-
-    line += m_baseLine;
-}
-
-std::vector<std::string> CommandParser::getBindVariables (const string& text, const std::vector<Token>& bindVarTokens) const
-{
-    std::vector<string> bindVars;
-
-    std::vector<Token>::const_iterator it = bindVarTokens.begin();
-
-    for (; it != bindVarTokens.end(); ++it)
-        bindVars.push_back(get_str_by_token(text, *it, m_baseLine));
-
-    return bindVars;
-}
-
-void CommandParser::doPrompt (const std::vector<Token>&, const string& text)
-{
-    m_performer.DoMessage(*this, text);
-}
-
-void CommandParser::doRemark (const std::vector<Token>&, const string& text)
-{
-    m_performer.DoMessage(*this, text);
-}
-
-void CommandParser::doDefine (const std::vector<Token>& tokens, const string& text)
-{
-    if (m_skipDefineUndefine) return;
-
-    switch (int size = tokens.size())
-    {
-    case 0:
-        assert(0);
-        break;
-    case 1:
-        // TODO: print a list of all substitution variables including embedded
-        //DEFINE _DATE                  = "22-NOV-04" (CHAR)
-        //DEFINE _CONNECT_IDENTIFIER    = "" (CHAR)
-        //DEFINE _USER                  = "" (CHAR)
-        //DEFINE _PRIVILEGE             = "" (CHAR)
-        //DEFINE _SQLPLUS_RELEASE       = "1001000200" (CHAR)
+    if (tokens.size() == 1) {
         m_performer.DoMessage(*this, "List of all DEFINEs is not implemented yet");
-        break;
-    case 2:
-        {
-            string var = sub_str(text, 0, tokens.at(1).offset, tokens.at(1).length);
-            Common::to_upper_str(var.c_str(), var);
-            std::map<std::string,std::string>::const_iterator it = m_substitutions.find(var);
-            if (it != m_substitutions.end())
-                m_performer.DoMessage(*this, "DEFINE " + var + "= \"" + it->second + "\"");
-            else
-                m_performer.DoMessage(*this, "Symbol " + var + " is UNDEFINED");
-        }
-        break;
-    default:
-        // this is pretty much siplified because of a signle line command
-        {
-            string var = sub_str(text, 0, tokens.at(1).offset, tokens.at(1).length);
-            Common::to_upper_str(var.c_str(), var);
-            string val = sub_str(text, 0, tokens.at(2).offset, tokens.at(2).length);
-
-            if (val != "=")
-                throw CommandParserException("DEFINE requires an equal sign (=)");
-            if (size < 4)
-                throw CommandParserException("DEFINE requires a value following equal sign");
-
-            switch (tokens.at(3).token)
-            {
-            case EToken::etQUOTED_STRING:
-            case EToken::etDOUBLE_QUOTED_STRING:
-                val = sub_str(text, 0, tokens[3].offset + 1, tokens[3].length -2);
-                break;
-            default:
-                val = sub_str(text, 0, tokens[3].offset, tokens[3].length);
-                break;
-            }
-            m_substitutions[var] = val;
-            m_performer.DoMessage(*this, "DEFINE " + var + "= \"" + val + "\"");
-        }
-        break;
+        m_performer.DoNothing(*this);
+        return;
     }
+
+    const std::string name = ToUpper(TokenText(text, tokens.at(DefineName)));
+    if (tokens.size() == 2) {
+        const auto known = Substitutions().find(name);
+        m_performer.DoMessage(*this, known != Substitutions().end()
+                                         ? "DEFINE " + name + "= \"" + known->second + "\""
+                                         : "Symbol " + name + " is UNDEFINED");
+        m_performer.DoNothing(*this);
+        return;
+    }
+
+    // A command takes a single line, so the value is a single token.
+    if (TokenText(text, tokens.at(DefineEqualSign)) != "=") {
+        throw CommandParserException("DEFINE requires an equal sign (=)");
+    }
+    if (tokens.size() <= DefineValue) {
+        throw CommandParserException("DEFINE requires a value following equal sign");
+    }
+    const Token& valueToken = tokens.at(DefineValue);
+    const bool quoted =
+        valueToken.token == EToken::etQUOTED_STRING || valueToken.token == EToken::etDOUBLE_QUOTED_STRING;
+    const std::string value = quoted ? TextAt(text, TextSpan{0, valueToken.offset + 1, valueToken.length - 2})
+                                     : TokenText(text, valueToken);
+    Substitutions()[name] = value;
+    m_performer.DoMessage(*this, "DEFINE " + name + "= \"" + value + "\"");
     m_performer.DoNothing(*this);
 }
 
-void CommandParser::doUndefine (const std::vector<Token>& tokens, const string& text)
+void CommandParser::DoUndefine(const std::vector<Token>& tokens, const std::string& text)
 {
-    if (m_skipDefineUndefine) return;
+    if (m_skipDefineUndefine) {
+        return;
+    }
 
-    switch (int size = tokens.size())
-    {
-    case 0: assert(0); break;
-    case 1: break; // do nothing
-    default:
-        {
-            string var = sub_str(text, 0, tokens.at(1).offset, tokens.at(1).length);
-            Common::to_upper_str(var.c_str(), var);
-            std::map<std::string,std::string>::iterator it = m_substitutions.find(var);
-            if (it != m_substitutions.end())
-                m_substitutions.erase(it);
-            m_performer.DoMessage(*this, "UNDEFINE " + var);
-        }
-        break;
+    if (tokens.size() > 1) {
+        const std::string name = ToUpper(TokenText(text, tokens.at(DefineName)));
+        Substitutions().erase(name);
+        m_performer.DoMessage(*this, "UNDEFINE " + name);
     }
     m_performer.DoNothing(*this);
 }
 
-void CommandParser::doExecute (const std::vector<Token>& tokens, const string& text)
+void CommandParser::DoExecute(const std::vector<Token>& tokens, const std::string& text)
 {
     m_exeCommand = true;
-    m_text = "begin\n" + string(tokens.at(1).offset, ' ') + sub_str(text, 0, tokens.at(1).offset);
-    string::size_type pos = m_text.find_last_not_of(" \t\r\n");
-    if (pos != string::npos && m_text.at(pos) != ';')
+    // The call keeps its column, so that the position of an error is the same as in the editor.
+    const int callColumn = tokens.at(1).offset;
+    m_text = "begin\n" + std::string(ToSize(callColumn), ' ') + TextAt(text, TextSpan{0, callColumn});
+    const std::size_t last = m_text.find_last_not_of(Blanks);
+    if (last != std::string::npos && m_text.at(last) != ';') {
         m_text += ';';
+    }
     m_text += "\nend;";
-    m_performer.DoExecuteSql(*this, m_text, getBindVariables(text, m_scriptAnalyser.GetBindVarTokens()));
+    m_performer.DoExecuteSql(*this, m_text, GetBindVariables(text, m_scriptAnalyser.GetBindVarTokens()));
 }
 
-// TODO: implement CommandParser::doDescribe
-void CommandParser::doDescribe (const std::vector<Token>& tokens, const string& text)
+// With a connect string, connects with it; otherwise asks for the connection dialog.
+void CommandParser::DoConnect(const std::vector<Token>& tokens, const std::string& text)
 {
-    doUnsupported(tokens, text);
+    m_performer.DoConnect(*this,
+                          tokens.size() > 3 ? TextAt(text, TextSpan{0, tokens.at(1).offset}) : std::string());
 }
 
-/** @brief Handles CONNECT command.
- *
- * If a connect string is given, we use that.  Otherwise, display the connect dialog box.
- *
- * @arg tokens: Token vector created by ScriptAnalyzer.
- * @arg text: Command string.
- */
-void CommandParser::doConnect (const std::vector<Token>& tokens, const string& text)
+void CommandParser::DoVariable(const std::vector<Token>& tokens, const std::string& text)
 {
-    if (tokens.size() > 3)
-		m_performer.DoConnect(*this, sub_str(text, 0, tokens.at(1).offset));
-	else
-		m_performer.DoConnect(*this, "");
-}
-
-/** @brief Handles DISCONNECT command.
- *
- * @arg tokens: Unused.
- * @arg text: Unused.
- */
-void CommandParser::doDisconnect (const std::vector<Token>& /*tokens*/, const string& /*text*/)
-{
-    m_performer.DoDisconnect(*this);
-}
-
-/** @brief Handles VARIABLE command.
- *
- * @arg tokens: Token vector created by ScriptAnalyzer.
- * @arg text: Command string.
- */
-#pragma warning (disable : 4706)
-void CommandParser::doVariable (const std::vector<Token>& tokens, const string& text)
-{
-	ub2 i_size = (ub2)-1;
-	string var;
-    EBindVariableTypes type = EBVT_UNKNOWN;
-
-	switch (int size = tokens.size())
-    {
-    case 0:
-        assert(0);
-        break;
-    case 1:
-		/* Should list all variables, with datatypes */
-		break;
-	case 2:
-		/* Should show variable definition, with datatype */
-        break;
-    default:
-        var = sub_str(text, 0, tokens.at(1).offset, tokens.at(1).length);
-        Common::to_upper_str(var.c_str(), var);
-
-		string s_type = sub_str(text, 0, tokens.at(2).offset, tokens.at(2).length);
-		Common::to_upper_str(s_type.c_str(), s_type);
-
-// TODO: write a helper class/function for convenient matching of vector<Token> and a sequence of EToken
-// somethink like if (match(tokens, (EToken::etVARIABLE, EToken::etUNKNOWN, EToken::etNUMBER))) ...
-
-		if (s_type == "VARCHAR2")
-			type = EBVT_VARCHAR2;
-		else if (s_type == "CHAR")
-			type = EBVT_CHAR;
-		else if (s_type == "NUMBER")
-			type = EBVT_NUMBER;
-		else if (s_type == "BINARY_FLOAT")
-			type = EBVT_BINARY_FLOAT;
-		else if (s_type == "BINARY_DOUBLE")
-			type = EBVT_BINARY_DOUBLE;
-		else if (s_type == "CLOB")
-			type = EBVT_CLOB;
-		else if (s_type == "DATE")
-			type = EBVT_DATE;
-		else if (s_type == "REFCURSOR")
-			type = EBVT_REFCURSOR;
-		else
-			throw CommandParserException(s_type + " - Unrecognized type.");
-
-		// variable size is required for CHAR and VARCHAR2
-		if (type == EBVT_VARCHAR2 || type == EBVT_CHAR)
-        {
-            switch (size) // VAR[IABLE] name TYPE (SIZE)
-            {
-            case 6:
-		        if (tokens.at(3).token != EToken::etLEFT_ROUND_BRACKET && tokens.at(5).token != EToken::etRIGHT_ROUND_BRACKET)
-			        throw CommandParserException("Variable size must be in parentheses.");
-
-		        if (!(i_size = (ub2)atoi(sub_str(text, 0, tokens.at(4).offset, tokens.at(4).length).c_str())))
-			        throw CommandParserException("Variable size must be non-zero number.");
-                break;
-            case 3:
-		        throw CommandParserException(("Size is required for \"" + s_type + '\"'));
-            default: // > 3
-                throw CommandParserException("Invalid variable parameters : \"" + text.substr(tokens.at(3).offset) + '\"');
-            }
-        }
-        else
-        {
-            if (size > 3)
-                throw CommandParserException("Unexpected variable parameters : \"" + text.substr(tokens.at(3).offset) + '\"');
-        }
-
-		// TODO: consider increasing the limit to 32767 because it's valid for pl/sql
-		if (type == EBVT_VARCHAR2 && i_size > 4000U)
-			throw CommandParserException("VARCHAR2 bind variable length cannot exceed 4000.");
-		if (type == EBVT_CHAR && i_size > 2000U)
-			throw CommandParserException("CHAR bind variable length cannot exceed 2000.");
-	}
-
-	if (type != EBVT_UNKNOWN)
-		m_performer.AddBind(*this, var, type, i_size);
-	else
-		m_performer.DoNothing(*this);
-}
-#pragma warning (default : 4706)
-
-void CommandParser::doPrint (const std::vector<Token>& tokens, const string& text)
-{
-    string var;
-
-	switch (int size = tokens.size())
-    {
-    case 0:
-        assert(0);
-        break;
-    case 1:
-		/* Should all variables */
-		break;
-	case 2:
-		/* Should show variabl */
-        var = sub_str(text, 0, tokens.at(1).offset, tokens.at(1).length);
-        Common::to_upper_str(var.c_str(), var);
-        break;
-    default:
-	    throw CommandParserException("PRINT accepts only one parameter!");
+    // VARIABLE alone or with a name should list the variables; it does nothing yet.
+    if (tokens.size() <= VariableType) {
+        m_performer.DoNothing(*this);
+        return;
     }
 
-    m_performer.PrintBind(*this, var);
+    const std::string name = ToUpper(TokenText(text, tokens.at(VariableName)));
+    const std::string typeName = ToUpper(TokenText(text, tokens.at(VariableType)));
+    const std::size_t bindType = FindBindType(typeName);
+    if (bindType == BindTypes.size()) {
+        throw CommandParserException(typeName + " - Unrecognized type.");
+    }
+
+    const EBindVariableTypes type = BindTypes.at(bindType).type;
+    std::uint16_t size = NoSize;
+    if (type == EBVT_VARCHAR2 || type == EBVT_CHAR) {
+        size = ReadVariableSize(typeName, tokens, text);
+    } else if (tokens.size() > VariableOpening) {
+        throw CommandParserException("Unexpected variable parameters : \"" +
+                                     text.substr(ToSize(tokens.at(VariableOpening).offset)) + '"');
+    }
+
+    // TODO: consider increasing the limit to 32767 because it's valid for pl/sql
+    if (type == EBVT_VARCHAR2 && size > MaxVarchar2Size) {
+        throw CommandParserException("VARCHAR2 bind variable length cannot exceed 4000.");
+    }
+    if (type == EBVT_CHAR && size > MaxCharSize) {
+        throw CommandParserException("CHAR bind variable length cannot exceed 2000.");
+    }
+    m_performer.AddBind(*this, name, type, size);
 }
 
-void CommandParser::doUnsupported (const std::vector<Token>& tokens, const string& text)
+// Alone, prints all the variables.
+void CommandParser::DoPrint(const std::vector<Token>& tokens, const std::string& text)
 {
-    string command = sub_str(text, 0, tokens.at(0).offset, tokens.at(0).length);
-    Common::to_upper_str(command.c_str(), command);
-    m_performer.DoMessage(*this, command + " is unsupported. Skipped.");
+    if (tokens.size() > 2) {
+        throw CommandParserException("PRINT accepts only one parameter!");
+    }
+    m_performer.PrintBind(*this, tokens.size() == 2 ? ToUpper(TokenText(text, tokens.at(1))) : std::string());
 }
 
-void CommandParser::doIncompleted (const std::vector<Token>& tokens, const string& text)
+// DESCRIBE, SET, SHOW, SPOOL, @ and the other commands SQLTools does not run.
+void CommandParser::DoUnsupported(const std::vector<Token>& tokens, const std::string& text)
 {
-    string command = sub_str(text, 0, tokens.at(0).offset, tokens.at(0).length);
-    Common::to_upper_str(command.c_str(), command);
-    throw CommandParserException((command + " is incomplete").c_str());
+    m_performer.DoMessage(*this, ToUpper(TokenText(text, tokens.at(0))) + " is unsupported. Skipped.");
 }

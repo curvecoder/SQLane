@@ -43,7 +43,7 @@ void BackgroundTask_Execute::DoInBackground (OciConnect& connect)
         commandParser.SetSubstitution("_USER",               connect.IsOpen() ? connect.GetUID() : "");
         commandParser.SetSubstitution("_CONNECT_IDENTIFIER", connect.IsOpen() ? connect.GetConnectIdentifier() : "");
 
-        commandParser.Start(m_ctx.selection.start.line, m_ctx.selection.start.column);
+        commandParser.Start(CommandParser::TextPosition{m_ctx.selection.start.line, m_ctx.selection.start.column});
 
         int exceptionCount = 0;
         line = m_ctx.selection.start.line;
