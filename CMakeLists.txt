@@ -40,7 +40,7 @@ list(TRANSFORM strict_sources PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/quality/strict-files.txt")
 
 add_library(sqltools_strict STATIC ${strict_sources})
-target_include_directories(sqltools_strict PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools")
+target_include_directories(sqltools_strict PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools" "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options)
 
 if(BUILD_TESTING)

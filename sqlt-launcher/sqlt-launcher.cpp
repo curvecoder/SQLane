@@ -16,12 +16,14 @@
 
 #include <Commctrl.h>
 #include <Commdlg.h>
-#include <memory>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <shlobj.h>
 #include "shlwapi.h"
 #include "resource.h"
+#include "LaunchPlan.h"
 #include "tinyxml\tinyxml.h"
 
 using namespace std;
@@ -43,7 +45,7 @@ struct ProgramData
 struct EditorData 
 {
     TiXmlDocument* doc;
-    char* config_path;
+    const char* config_path;
     vector<ProgramData> programs;
     bool modified;
     string default_id;
@@ -82,18 +84,17 @@ bool LoadConfigurationFile(TiXmlDocument& doc, TiXmlNode*& root, TiXmlElement*& 
         return false;
     }
 
-    typedef basic_string<wchar_t> string_w;
     program_list.clear();
-    for (int i = 0; program; ++i, program = program->NextSiblingElement("program"))
+    vector<optional<string_view>> program_ids;
+    for (; program; program = program->NextSiblingElement("program"))
     {
         string buffer = "Unnamed";
 
         if (const char* name = program->Attribute("name"))
             buffer = name;
 
-        if (const char* id = program->Attribute("id"))
-            if (default_idx == -1 && !strcmp(default_id, id))
-                default_idx = i;
+        const char* id = program->Attribute("id");
+        program_ids.push_back(id ? optional<string_view>(id) : nullopt);
 
         if (detailed_labels)
         {
@@ -127,6 +128,11 @@ bool LoadConfigurationFile(TiXmlDocument& doc, TiXmlNode*& root, TiXmlElement*& 
         MessageBox(NULL, "Configuration list is empty!", "sql-launcher", MB_OK|MB_ICONERROR);
         return false;
     }
+
+    const optional<size_t> default_program = LaunchPlan::DefaultProgram(
+        default_id ? optional<string_view>(default_id) : nullopt, program_ids);
+    if (default_program)
+        default_idx = static_cast<int>(*default_program);
 
     return true;
 }
@@ -438,38 +444,30 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
             SendMessage(hListView, LVM_SETEXTENDEDLISTVIEWSTYLE, 0, exStyle);
 
             // Add columns
+            struct Column { const char* title; int width; };
+            static const Column columns[] = {
+                { "ID", 30 }, { "Name", 150 }, { "Executable", 200 }, { "Oracle BIN Path", 200 }, { "Oracle HOME", 200 }
+            };
             LVCOLUMN lvc;
             lvc.mask = LVCF_TEXT | LVCF_WIDTH;
-            lvc.pszText = "ID";
-            lvc.cx = 30;
-            SendMessage(hListView, LVM_INSERTCOLUMN, 0, (LPARAM)&lvc);
-
-            lvc.pszText = "Name";
-            lvc.cx = 150;
-            SendMessage(hListView, LVM_INSERTCOLUMN, 1, (LPARAM)&lvc);
-
-            lvc.pszText = "Executable";
-            lvc.cx = 200;
-            SendMessage(hListView, LVM_INSERTCOLUMN, 2, (LPARAM)&lvc);
-
-            lvc.pszText = "Oracle BIN Path";
-            lvc.cx = 200;
-            SendMessage(hListView, LVM_INSERTCOLUMN, 3, (LPARAM)&lvc);
-
-            lvc.pszText = "Oracle HOME";
-            lvc.cx = 200;
-            SendMessage(hListView, LVM_INSERTCOLUMN, 4, (LPARAM)&lvc);
+            for (WPARAM c = 0; c < sizeof(columns) / sizeof(columns[0]); ++c)
+            {
+                // LVM_INSERTCOLUMN only reads the title: the cast meets LVCOLUMN's non-const field.
+                lvc.pszText = const_cast<LPSTR>(columns[c].title);
+                lvc.cx = columns[c].width;
+                SendMessage(hListView, LVM_INSERTCOLUMN, c, (LPARAM)&lvc);
+            }
 
             // Populate list
             for (size_t i = 0; i < pData->programs.size(); ++i)
             {
                 LVITEM lvi;
                 lvi.mask = LVIF_TEXT | LVIF_PARAM;
-                lvi.iItem = i;
+                lvi.iItem = static_cast<int>(i);
                 lvi.iSubItem = 0;
                 lvi.lParam = (LPARAM)i;
                 lvi.pszText = (char*)pData->programs[i].id.c_str();
-                int idx = SendMessage(hListView, LVM_INSERTITEM, 0, (LPARAM)&lvi);
+                int idx = static_cast<int>(SendMessage(hListView, LVM_INSERTITEM, 0, (LPARAM)&lvi));
 
                 ListView_SetItemText(hListView, idx, 1, (char*)pData->programs[i].name.c_str());
                 ListView_SetItemText(hListView, idx, 2, (char*)pData->programs[i].executable.c_str());
@@ -517,11 +515,11 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
                         // Add to list view
                         LVITEM lvi;
                         lvi.mask = LVIF_TEXT | LVIF_PARAM;
-                        lvi.iItem = pData->programs.size() - 1;
+                        lvi.iItem = static_cast<int>(pData->programs.size() - 1);
                         lvi.iSubItem = 0;
                         lvi.lParam = (LPARAM)(pData->programs.size() - 1);
                         lvi.pszText = (char*)newProg.id.c_str();
-                        int idx = SendMessage(hListView, LVM_INSERTITEM, 0, (LPARAM)&lvi);
+                        int idx = static_cast<int>(SendMessage(hListView, LVM_INSERTITEM, 0, (LPARAM)&lvi));
 
                         ListView_SetItemText(hListView, idx, 1, (char*)newProg.name.c_str());
                         ListView_SetItemText(hListView, idx, 2, (char*)newProg.executable.c_str());
@@ -539,7 +537,7 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 
         case IDC_BTN_EDIT:
             {
-                int sel = SendMessage(hListView, LVM_GETNEXTITEM, -1, LVNI_SELECTED);
+                int sel = static_cast<int>(SendMessage(hListView, LVM_GETNEXTITEM, static_cast<WPARAM>(-1), LVNI_SELECTED));
                 if (sel >= 0)
                 {
                     LVITEM lvi;
@@ -566,7 +564,7 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 
         case IDC_BTN_DELETE:
             {
-                int sel = SendMessage(hListView, LVM_GETNEXTITEM, -1, LVNI_SELECTED);
+                int sel = static_cast<int>(SendMessage(hListView, LVM_GETNEXTITEM, static_cast<WPARAM>(-1), LVNI_SELECTED));
                 if (sel >= 0)
                 {
                     if (MessageBox(hDlg, "Are you sure you want to delete this program?", 
@@ -596,7 +594,7 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 
         case IDC_BTN_SET_DEFAULT:
             {
-                int sel = SendMessage(hListView, LVM_GETNEXTITEM, -1, LVNI_SELECTED);
+                int sel = static_cast<int>(SendMessage(hListView, LVM_GETNEXTITEM, static_cast<WPARAM>(-1), LVNI_SELECTED));
                 if (sel >= 0)
                 {
                     LVITEM lvi;
@@ -606,14 +604,14 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
                     int idx = (int)lvi.lParam;
 
                     // Build confirmation message with program name
-                    char message[512];
-                    _snprintf_s(message, sizeof(message), 
+                    char prompt[512];
+                    _snprintf_s(prompt, sizeof(prompt),
                         "Set '%s' as default?\n\n"
                         "The launcher will skip the selection UI and automatically run this program.\n\n"
                         "To reset: edit sqlt-launcher.xml and set the 'default' attribute to '0'.",
                         pData->programs[idx].name.c_str());
 
-                    if (MessageBox(hDlg, message, "Confirm Set Default", MB_YESNO | MB_ICONWARNING) == IDYES)
+                    if (MessageBox(hDlg, prompt, "Confirm Set Default", MB_YESNO | MB_ICONWARNING) == IDYES)
                     {
                         pData->default_id = pData->programs[idx].id;
                         pData->modified = true;
@@ -654,44 +652,20 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
     return FALSE;
 }
 
-int APIENTRY WinMain (HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int nCmdShow)
+int APIENTRY WinMain (HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPTSTR /*lpCmdLine*/, int /*nCmdShow*/)
 {
-	const char* config = "sqlt-launcher.xml";
+	char launcher_path[MAX_PATH];
+	const DWORD launcher_length = ::GetModuleFileName(hInstance, launcher_path, MAX_PATH);
+	// A length of MAX_PATH means the path was cut, and the folder derived from it would be wrong.
+	const optional<string> config = launcher_length > 0 && launcher_length < MAX_PATH
+		? LaunchPlan::ConfigFilePath(string_view(launcher_path, launcher_length)) : nullopt;
 
-	bool found = false;
-	char full_path[MAX_PATH];
-	{
-		char curr_dir[MAX_PATH];
-
-		if (GetCurrentDirectory(sizeof(curr_dir)-1, curr_dir))
-		{
-
-			::PathCombine(full_path, curr_dir, config);
-
-			if (::PathFileExists(full_path))
-				found = true;
-		}
-	}
-
-	if (!found)
-	{
-		char program_folder[_MAX_PATH];
-		if (::GetModuleFileName(hInstance, program_folder, _MAX_PATH))
-		{
-			::PathRemoveFileSpec(program_folder);
-
-			::PathCombine(full_path, program_folder, config);
-
-			if (::PathFileExists(full_path))
-				found = true;
-		}
-	}
-
-	if (!found)
+	if (!config || !::PathFileExists(config->c_str()))
 	{
 		MessageBox(NULL, "Config file not found!", "sql-launcher", MB_OK|MB_ICONERROR);
 		return -1;
 	}
+	const char* full_path = config->c_str();
 
 	TiXmlDocument doc(full_path);
 
@@ -722,18 +696,18 @@ int APIENTRY WinMain (HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmd
     while (default_idx == -1)
     {
         // Build button array with Edit button at the end
-        std::unique_ptr<TASKDIALOG_BUTTON> buttons(new TASKDIALOG_BUTTON[program_list.size() + 1]);
+        vector<TASKDIALOG_BUTTON> buttons(program_list.size() + 1);
 
         vector<string_w>::const_iterator it = program_list.begin();
         for (int i = 0; it != program_list.end(); ++it, ++i)
         {
-            buttons.get()[i].nButtonID = 1000 + i;
-            buttons.get()[i].pszButtonText = it->c_str();
+            buttons[i].nButtonID = 1000 + i;
+            buttons[i].pszButtonText = it->c_str();
         }
 
         // Add "Edit Configurations..." button at the end
-        buttons.get()[program_list.size()].nButtonID = 2000;
-        buttons.get()[program_list.size()].pszButtonText = L"Edit Configurations...";
+        buttons.back().nButtonID = 2000;
+        buttons.back().pszButtonText = L"Edit Configurations...";
 
         HRESULT hr;
         TASKDIALOGCONFIG tdc = { sizeof(TASKDIALOGCONFIG) };
@@ -741,8 +715,8 @@ int APIENTRY WinMain (HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmd
 
         tdc.hwndParent = NULL;
         tdc.dwFlags = TDF_USE_COMMAND_LINKS|TDF_USE_HICON_MAIN|TDF_ALLOW_DIALOG_CANCELLATION;
-        tdc.pButtons = buttons.get();
-        tdc.cButtons = program_list.size() + 1;
+        tdc.pButtons = buttons.data();
+        tdc.cButtons = static_cast<UINT>(buttons.size());
         tdc.pszWindowTitle = L"SQLTools Launcher";
         tdc.hMainIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_MAIN));
         tdc.pszMainInstruction = L"Select the configuration to execute:";
@@ -801,7 +775,16 @@ int APIENTRY WinMain (HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmd
             if (!executable)
             {
                 char message[1024];
-		        _snprintf_s(message, sizeof(message), "programs\\program with name='%s' does not have the required 'path' attribute!", (name ? name : ""));
+		        _snprintf_s(message, sizeof(message), "programs\\program with name='%s' does not have the required 'executable' attribute!", (name ? name : ""));
+                MessageBox(NULL, message, "sql-launcher", MB_OK|MB_ICONERROR);
+                return -1;
+            }
+
+            const optional<string> command_line = LaunchPlan::CommandLine(executable);
+            if (!command_line)
+            {
+                char message[1024];
+                _snprintf_s(message, sizeof(message), "programs\\program with name='%s' has an empty or quoted 'executable' attribute!", (name ? name : ""));
                 MessageBox(NULL, message, "sql-launcher", MB_OK|MB_ICONERROR);
                 return -1;
             }
@@ -843,12 +826,13 @@ int APIENTRY WinMain (HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmd
             PROCESS_INFORMATION procInfo;
             memset(&procInfo, 0, sizeof procInfo);
 
-            char _executable[32768];
-            strncpy_s(_executable, executable, sizeof(_executable));
+            // CreateProcess may write into its command line: it gets a copy it owns.
+            vector<char> writable_line(command_line->begin(), command_line->end());
+            writable_line.push_back('\0');
 
             BOOL status = CreateProcess(
                 0,                      //_In_opt_     LPCTSTR lpApplicationName,
-                _executable,            //_Inout_opt_  LPTSTR lpCommandLine,
+                writable_line.data(),   //_Inout_opt_  LPTSTR lpCommandLine,
                 0,                      //_In_opt_     LPSECURITY_ATTRIBUTES lpProcessAttributes,
                 0,                      //_In_opt_     LPSECURITY_ATTRIBUTES lpThreadAttributes,
                 FALSE,                  //_In_         BOOL bInheritHandles,
@@ -871,29 +855,30 @@ int APIENTRY WinMain (HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmd
             // Wait briefly for the process to create its window
             WaitForInputIdle(procInfo.hProcess, 2000);
 
-            // Find and bring the main window to foreground
-            DWORD processId = procInfo.dwProcessId;
-            HWND hwnd = NULL;
+            // Find and bring the main window to foreground. The callback gets the process id and the slot
+            // for the window through one structure: an id passed alone gives it nowhere to write.
+            struct WindowSearch { DWORD processId; HWND window; };
+            WindowSearch search = { procInfo.dwProcessId, NULL };
 
-            // Try to find the main window
-            for (int i = 0; i < 20 && hwnd == NULL; i++)
+            for (int attempt = 0; attempt < 20 && search.window == NULL; attempt++)
             {
                 EnumWindows([](HWND h, LPARAM lParam) -> BOOL {
+                    WindowSearch* pSearch = reinterpret_cast<WindowSearch*>(lParam);
                     DWORD pid = 0;
                     GetWindowThreadProcessId(h, &pid);
-                    if (pid == (DWORD)lParam && IsWindowVisible(h))
+                    if (pid == pSearch->processId && IsWindowVisible(h))
                     {
-                        HWND* pHwnd = (HWND*)((LPARAM*)lParam + 1);
-                        *pHwnd = h;
+                        pSearch->window = h;
                         return FALSE; // Stop enumeration
                     }
                     return TRUE; // Continue enumeration
-                }, (LPARAM)processId);
+                }, reinterpret_cast<LPARAM>(&search));
 
-                if (hwnd == NULL)
+                if (search.window == NULL)
                     Sleep(50);
             }
 
+            const HWND hwnd = search.window;
             if (hwnd != NULL)
             {
                 SetForegroundWindow(hwnd);
