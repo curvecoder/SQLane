@@ -1,0 +1,141 @@
+# Feuille de route : évolutions de SQLTools
+
+Rédigée le 2026-11-25 à partir des échanges avec l'utilisateur. Elle décrit les évolutions envisagées au-delà du harnais qualité et des corrections, leur intérêt, leur coût et l'ordre conseillé. L'avancement au jour le jour est dans [progress.md](progress.md).
+
+Complexité notée de 1 (quelques jours) à 5 (plusieurs mois).
+
+## Principe directeur
+
+SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapide. Les évolutions retenues renforcent cet usage plutôt que de le diluer. Toute nouvelle logique s'écrit hors de MFC, dans des fichiers stricts testés sous Windows et sous Linux : elle reste ainsi réutilisable si l'interface change un jour.
+
+## Ordre conseillé
+
+| Ordre | Évolution | Complexité | Intérêt | État |
+|:---:|---|:---:|:---:|---|
+| 1 | Export Markdown des données et du plan d'exécution | 1 | Moyen | Retenue |
+| 2 | Mécanisme commun des contrôles d'administration et rapport d'audit Markdown | 2 | Élevé | Retenue |
+| 3 | Premier lot d'outils d'administration | 2 à 3 par outil | Élevé | Retenue |
+| 4 | Schéma de base en Mermaid ou DOT, puis en SVG | 2, puis 3 à 4 | Moyen | Retenue |
+| 5 | Assistant IA multi-fournisseurs, Claude d'abord | 2 à 3 | Élevé | Retenue |
+| 6 | Outils d'administration suivants | 1 à 2 par outil | Variable | Retenue |
+| — | Modèle d'IA local | — | — | Écartée pour l'instant (décision du 2026-11-25) |
+| — | Autres bases (PostgreSQL, SQLite) | 5 | Moyen | Différée |
+| — | Interface Qt, Windows et Linux | 5+ | Moyen à élevé | Différée |
+
+## 1. Export Markdown
+
+- **Données** : un formateur de plus à côté des exports existants de la grille, écrit dans le cœur strict, à partir de `ValueTable` et `SqlFormat`.
+- **Plan d'exécution** : son arbre rendu par un retrait ou une colonne de profondeur.
+- Usage : documentation, tickets, revues. C'est un bon premier lot, testable sans base.
+
+## 2. Contrôles d'administration et rapport d'audit
+
+Chaque outil d'administration est d'abord un **contrôle** qui produit des **constats** structurés :
+
+| Champ | Contenu |
+|---|---|
+| Gravité | critique, attention, information |
+| Titre et détail | le constat chiffré |
+| Objet | tablespace, utilisateur, index… |
+| Script proposé | facultatif, jamais exécuté sans confirmation |
+
+Les mêmes constats alimentent l'écran interactif de l'outil et le **rapport d'audit**. Les deux suivent le même cycle : rapport, script proposé, confirmation, exécution journalisée. Le mécanisme s'écrit une fois, en fonctions pures testées sans base ni MFC.
+
+### Rapport d'audit Markdown
+
+État de santé global de la base, assemblé à partir des contrôles disponibles :
+
+```markdown
+# État de santé — <base> (<version>, <CDB/PDB>)
+Généré le <date> par SQLTools, compte <compte>, mode <rapide|complet>
+
+## Synthèse            (nombre de constats par gravité, les plus graves)
+## Espace et stockage
+## Utilisateurs et sécurité
+## Sessions et activité (instantané)
+## Objets et maintenance
+## Santé de l'instance
+## Contrôles non effectués   (droits, licence, délai)
+## Annexe : scripts proposés (non exécutés)
+```
+
+Règles :
+
+1. **Lecture seule** : le rapport n'exécute rien ; les scripts restent en annexe.
+2. **Contrôles non effectués explicites**, pour qu'un rapport sans alerte ne passe pas pour une base saine.
+3. **Deux modes** : rapide (statistiques et dictionnaire) ou complet (mesures exactes par `DBMS_SPACE`, plus longues). Le mode utilisé est écrit en tête.
+4. **Aucune donnée sensible** : ni mot de passe ni empreinte. Une option d'anonymisation masque les noms d'utilisateurs, de schémas et d'hôtes.
+5. **Seuils réglables** et rappelés dans le rapport.
+6. **Mesures brutes enregistrées en JSON** à côté du rapport : deux rapports deviennent comparables, et l'historique sert aux projections de remplissage, sans AWR.
+
+## 3. Premier lot d'outils d'administration
+
+| Outil | Complexité | Contenu |
+|---|:---:|---|
+| Occupation de l'espace | 2 | Par tablespace, schéma et plus gros segments ; temporaire et undo à part |
+| Espace récupérable | 3 | Fichiers réductibles jusqu'au dernier bloc occupé (`RESIZE`), segments surdimensionnés (`SHRINK SPACE`, `MOVE ONLINE`, `REBUILD`), corbeille (`PURGE`) |
+| Tablespaces | 2 à 3 | Création, ajout ou redimensionnement de fichier, extension automatique ; temporaire, undo, bigfile, OMF, CDB/PDB |
+| Utilisateurs | 2 | Création, verrouillage, mot de passe, tablespace par défaut, quotas, profil, rôles et droits |
+| Sessions | 2 | Liste filtrable, SQL en cours, arrêt d'une session après confirmation |
+| Verrous et blocages | 2 | Arbre « qui bloque qui », objet verrouillé, durée |
+| Objets invalides | 1 | Recompilation dans l'ordre des dépendances (`UTL_RECOMP`) |
+| Clés étrangères sans index | 1 | Script `CREATE INDEX` proposé |
+
+Points propres à l'espace récupérable :
+
+- `ENABLE ROW MOVEMENT` et `SHRINK SPACE` changent les ROWID. L'édition de la grille de SQLTools repose sur eux : une grille ouverte sur la table concernée ne doit plus écrire.
+- Un `MOVE` sans `ONLINE` rend les index inutilisables.
+- Le `SHRINK` a des restrictions selon le type de segment ; l'outil les vérifie avant de le proposer.
+- L'estimation indique sa source : statistiques (rapide, approximative) ou `DBMS_SPACE` (exacte, coûteuse).
+
+Le mot de passe saisi dans l'outil des utilisateurs n'apparaît jamais dans l'historique ni dans les journaux.
+
+## 4. Schéma de base
+
+1. **Mermaid (`erDiagram`) ou Graphviz (DOT)** : les tables, colonnes et clés étrangères viennent de `MetaDictionary`, et la disposition est laissée à l'outil de rendu. Le Mermaid s'insère directement dans un export Markdown.
+2. **SVG produit par SQLTools**, seulement si l'étape 1 ne suffit pas : il faut alors un algorithme de disposition propre.
+
+## 5. Assistant IA
+
+Décision du 2026-11-25 : pas de modèle local pour l'instant ; Claude d'abord, avec la possibilité d'ajouter d'autres fournisseurs (Gemini, ChatGPT).
+
+- **Une interface `AiProvider`**, une implémentation par fournisseur : Claude (Messages API), puis OpenAI et Gemini. Les différences portent sur l'authentification, le format des messages, la diffusion en flux et la description des outils. Une implémentation « compatible OpenAI » couvrirait aussi d'autres services, et un serveur local si la décision change.
+- **Usages** : expliquer une requête ou une erreur ORA-, lire un plan d'exécution, écrire du SQL à partir du schéma réel, résumer et prioriser un rapport d'audit.
+- **Contexte** : le schéma réel, lu dans `MetaDictionary`, est joint aux demandes ; c'est ce qui rend le SQL produit juste.
+- **Clés d'API** chiffrées par DPAPI, jamais en clair dans `sqltools.xml`.
+- **Consentement** : option désactivée par défaut ; confirmation avant d'envoyer un schéma, et à nouveau avant d'envoyer des données de lignes. Un rapport d'audit peut être anonymisé avant l'envoi.
+- **Proxy** d'entreprise pris en charge.
+
+## 6. Outils d'administration suivants
+
+| Thème | Outils | Complexité |
+|---|---|:---:|
+| Espace | Projection de remplissage des tablespaces (à partir des relevés JSON du rapport) | 2 |
+| Sécurité | Mots de passe à échéance et comptes verrouillés ; audit des droits (`DBA`, privilèges `ANY`, droits accordés à `PUBLIC`) ; copie d'un utilisateur (`DBMS_METADATA`) ; comparaison de deux utilisateurs | 1 à 2 |
+| Activité | Opérations longues (`V$SESSION_LONGOPS`) ; requêtes les plus coûteuses du cache (`V$SQL`) | 1 à 2 |
+| Maintenance | Statistiques périmées (`DBMS_STATS`) ; index et partitions inutilisables ; séquences proches de leur maximum ; contraintes et déclencheurs désactivés ; tables sans clé primaire | 1 à 2 |
+| Instance | Paramètres modifiés ; journal d'alerte (`V$DIAG_ALERT_EXT`) ; bascules redo et zone de récupération ; état des sauvegardes RMAN ; tâches planifiées en échec | 1 à 2 |
+
+## Contraintes communes à l'administration
+
+1. **Licences Oracle** : uniquement les vues de base (`V$`, `DBA_`). Exclus : AWR, ASH, `DBA_HIST_*` et `V$ACTIVE_SESSION_HISTORY` (Diagnostics Pack) ; SQL Tuning Advisor et `V$SQL_MONITOR` (Tuning Pack).
+2. **Droits** : la plupart des outils demandent `SELECT_CATALOG_ROLE` ou `DBA`. SQLTools détecte les droits disponibles et grise ce qui est inaccessible.
+3. **Base de test** : un compte d'administration est nécessaire sur la base de test pour vérifier ces outils contre Oracle ; `sqlt_test` n'a pas ces droits. Sa création est une décision de l'utilisateur.
+
+## Bibliothèques tierces
+
+Aucun remplacement n'est nécessaire pour les évolutions ci-dessus. Trois ont un intérêt propre :
+
+| Composant | Remplacement | Intérêt |
+|---|---|---|
+| `Cryptography` (AES et SHA-1 de 2002) | CNG ou DPAPI de Windows | Sécurité ; à traiter avec l'anomalie n° 1 (format des mots de passe enregistrés et migration) |
+| `ColourPickerXP` | `CMFCColorButton` de MFC | Supprime la seule clause de licence restrictive (usage commercial soumis à permission) |
+| `CrimsonEditor`, `FileGlob`, `glob.c` | Retrait | Non compilés, même à l'origine ; vérifier d'abord qu'aucun fichier ne les inclut |
+
+À garder : boost (environ 330 appels à `boost::regex` dans l'éditeur, la recherche et le chargement des erreurs ; `std::regex` est plus lent et gère moins bien l'Unicode), libxlsxwriter, zlib, tinyxml, PropTree (44 fichiers) et les contrôles d'interface. Les remplacements secondaires possibles (`XPTheme`, `MemDC`, `ModulVer`, `base64`) n'apportent que moins de code tiers à maintenir.
+
+## Évolutions différées
+
+- **Autres bases** : Oracle est présent bien au-delà d'`OCI8` (dictionnaire, analyseurs PL/SQL, commandes SQL*Plus, plan d'exécution, types, formats `TO_CHAR`). Ajouter PostgreSQL demande une couche d'abstraction de connexion, un dictionnaire et un analyseur par dialecte. Sur ce terrain, DBeaver existe déjà.
+- **Interface Qt, Windows et Linux** : MFC est partout (éditeur, grille, panneaux, dialogues), donc c'est une réécriture de l'interface. La licence de Qt (LGPL ou GPL) est compatible, et Oracle Instant Client existe sous Linux. Le travail en cours y prépare : chaque fichier passé en strict compile déjà sans MFC et sous Linux.
+- Si ces deux évolutions sont menées ensemble, il s'agit d'un nouvel outil construit sur le cœur de SQLTools, qui mériterait son propre nom.
