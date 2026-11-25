@@ -1,0 +1,173 @@
+# Changements par rapport à SQLTools 2.5 build 5
+
+Ce document décrit ce que la version modifiée change dans SQLTools 2.5 build 5 d'Aleksey Kochetov, et pourquoi. Il s'adresse aux utilisateurs de cette version comme à l'auteur d'origine, qui peut y reprendre ce qui lui serait utile.
+
+- Base de comparaison : commit `526881c`, import des sources telles que reçues.
+- Liste mesurée de chaque fichier touché : [changes-inventory.md](changes-inventory.md).
+- Avis de licence et d'attribution : [NOTICE.md](../NOTICE.md).
+- Les commits cités sont ceux de ce dépôt ; `git show <commit>` en donne le détail.
+
+## Vue d'ensemble
+
+Au commit `6e44798` (2026-11-25), dernier commit avant ce document, sur les 2 179 fichiers d'origine :
+
+- 2 070 sont intacts, dont 1 256 des 1 259 fichiers des bibliothèques tierces ;
+- 104 sont modifiés et 5 supprimés ;
+- 64 fichiers sont ajoutés : surtout des tests (29) et l'outillage de compilation et de contrôle qualité (12).
+
+La plupart des changements de l'application relèvent de quatre catégories :
+
+1. **Corrections d'anomalies**, chacune d'abord reproduite par un test qui échouait.
+2. **Réécritures à comportement constant** de quinze modules, pour les rendre testables et lisibles. Avant chaque réécriture, des tests ont figé le comportement du code d'origine et ont dû passer sur ce code, puis sur le nouveau.
+3. **Retrait de code mort** : du code qu'aucun autre fichier n'appelait.
+4. **Modernisation de l'interface**, sans changement de fonctionnement.
+
+## Anomalies corrigées
+
+Les numéros sont ceux de la revue de code menée sur les sources d'origine ; les emplacements renvoient au code d'origine.
+
+| N° | Emplacement d'origine | Défaut | Correction | Commit |
+|---|---|---|---|---|
+| 2 | `OpenGrid/OciSource.cpp` | L'édition de la grille déduisait la colonne à modifier de l'en-tête affiché. Un alias du `SELECT` (`a AS b`) faisait écrire dans une autre colonne que celle affichée. | Les colonnes renommées par un alias sont en lecture seule ; `a AS a`, `t.a` et `t.*` restent modifiables. | `49c0eaf` |
+| 3 | `SQLWorksheet/SQLWorksheetDoc3.cpp` | « Exécuter dans SQL*Plus » passait le mot de passe Oracle en clair sur la ligne de commande, visible par les autres processus, et le répétait dans le message d'échec. | SQL*Plus démarre avec `user@alias` dans sa propre console, et SQLTools tape le mot de passe à son invite masquée. | `010ab52` |
+| 5 | `SQLWorksheet/SQLWorksheetDoc3.cpp` | « Exécuter dans SQL*Plus » ne vérifiait pas le mode lecture seule de la connexion. En pratique la commande était déjà désactivée dans ce mode. | Seconde vérification dans le gestionnaire de la commande. | `010ab52` |
+| 4 | `sqlt-launcher/sqlt-launcher.cpp` | Le chemin de l'exécutable était passé à `CreateProcess` sans guillemets (`a b\x.exe` lançait `a.exe`), et la configuration était d'abord cherchée dans le répertoire courant. | Chemin entre guillemets ; configuration lue seulement dans le dossier du lanceur. | `98b18e5` |
+| 11 | `sqlt-launcher/sqlt-launcher.cpp` | `strcmp` sur un pointeur nul quand l'attribut `default` manquait : plantage. | Un `default` absent ouvre le dialogue de choix. | `98b18e5` |
+| 12 | `sqlt-launcher/sqlt-launcher.cpp` | Tableau alloué par `new[]` confié à un `unique_ptr` non tableau. | `std::vector`. | `98b18e5` |
+| 27 | `sqlt-launcher/sqlt-launcher.cpp` | Le rappel d'`EnumWindows` écrivait la fenêtre trouvée à une adresse calculée depuis l'identifiant de processus : plantage du lanceur après chaque lancement. | Structure passée au rappel. Le lanceur, qu'aucun projet ne compilait, a maintenant le sien dans `SQLTools.sln`. | `98b18e5` |
+| 16 | `Common/SqlFormat.cpp` | Format `EEEE` : l'exposant d'un nombre inférieur à 1 était faux. | Exposant compté depuis le chiffre des unités (0,5 s'écrit avec l'exposant -1). | `f16af47` |
+| 17 | `Common/SqlFormat.cpp` | Format `SYYYY` mal lu. | Le jeton consomme ses cinq caractères et écrit le signe comme Oracle. | `f16af47` |
+| 18 | `Common/SqlValue.cpp`, `Common/SqlFormat.cpp` | Le signe d'un décalage horaire était lu sur la seule heure : un décalage de -00:30 s'écrivait `+00:30`. | Signe lu sur l'heure et les minutes. | `123d36d` |
+| 19 | `Common/ValueDict.cpp` | Une fois la table d'internement pleine et impossible à agrandir, l'insertion bouclait sans fin. | La table garde toujours des cases vides ; une valeur refusée est stockée sans être internée. | `09c6509` |
+| 20 | `Common/SqlArena.cpp` | `Allocate` : l'arrondi d'une très grande taille débordait. | La taille est comparée à la réservation avant l'arrondi. | `536459d` |
+| 21 | `Common/SqlArena.cpp` | `Retract` acceptait une marque prise avant la réservation et rendait l'offset nul. | Une telle marque est ignorée. | `536459d` |
+| 22 | `OpenGrid/ValueTable.cpp` | `Reserve` sur une table qui contenait déjà des valeurs remplaçait la zone mémoire sous les cellules. | Agrandissement refusé quand la table contient des valeurs. | `ce1d9ef` |
+| 23 | `OpenGrid/StringTable.cpp` | `Insert` ne vérifiait pas le numéro de ligne (comportement indéfini). | Ligne hors de la table ignorée. | `767e185` |
+| 24 | `OpenGrid/CalcLines.h` | Un `\r` final retirait une ligne même quand il ne suivait pas un `\n`. | Seul un `\r` qui suit un `\n` est retiré. | `1041e17` |
+
+Corrections hors revue :
+
+| Emplacement d'origine | Défaut | Correction | Commit |
+|---|---|---|---|
+| `Common/SqlFormat.cpp` | Plusieurs modèles de format de la grille écrivaient un autre texte que le `TO_CHAR` d'Oracle pour le même modèle. | Formatage des nombres, des dates et des fuseaux aligné sur `TO_CHAR`, vérifié contre un corpus de 5 742 cas produit par une vraie base Oracle (`tests/oracle`). Seul écart gardé volontairement : les blancs de tête restent supprimés. | `f87eb27`, `123d36d` |
+| `Common/SqlFormat.cpp`, `OCI8` | `FF` sans chiffre n'écrivait pas la précision de la colonne `TIMESTAMP`. | `FF` écrit autant de chiffres que la précision de la colonne. | `f734c87` |
+| `Common/SqlFormat.cpp` | Avec le format de la session, `X` écrivait `.` au lieu du séparateur décimal de la session (`,` en français). | Séparateur de la session. | `0fbeea8` |
+
+## Anomalies relevées, non corrigées
+
+Relevées pendant la revue ou la réécriture, encore présentes dans cette version. Elles sont listées pour qu'un lecteur, l'auteur d'origine compris, puisse les vérifier.
+
+| N° | Emplacement | Constat |
+|---|---|---|
+| 1 | `Dialogs/ConnectDlg.cpp`, `ConnectData/ConnectData2.cpp` | Mot de passe maître par défaut codé en dur (`none`) ; chiffrement des connexions enregistrées sans contrôle d'intégrité (vérificateur de 2 octets, PBKDF2-SHA1 à 1 000 itérations). La correction changerait le format des mots de passe enregistrés. |
+| 6 | `OpenGrid/GridSourceBase.cpp` (`CopyHTML`) | `GlobalFree` appelé après `SetClipboardData`, alors que le presse-papiers est devenu propriétaire de la mémoire. |
+| 7 | `OpenGrid/OciSource.cpp` | Verrou de ligne non relâché si l'`UPDATE` échoue en autocommit. |
+| 8 | `OCI8/Connect.cpp` | Handles OCI et attache au serveur perdus après un échec de connexion. |
+| 9 | `OCI8/Connect.cpp` | `errcode` non initialisé ; taille du tampon d'erreur passée en caractères au lieu d'octets (messages tronqués). |
+| 10 | `OCI8/Connect.cpp` | ORA-28001 (mot de passe expiré) traité comme une connexion réussie. |
+| 13 | `OCI8/Connect.cpp` | Identifiant de connexion UTF-16 copié comme du texte 8 bits. |
+| 14 | `Dialogs/ConnectDlg.cpp` | Après réinitialisation du mot de passe maître, la boucle redemande un mot de passe. |
+| 15 | `OCI8/Connect.cpp` (`ResetOutput`) | `dbms_output.enable` renvoyé au serveur à chaque exécution. |
+| 25 | `OpenEditor/OEPlsSqlSyntaxImpl.inl` (`MatchesEndLabel`) | Le libellé d'un `END` est comparé au nom du bloc en respectant la casse : `PROCEDURE Foo ... END FOO;` ne correspond probablement pas. À confirmer par un test. |
+| 26 | `SQLWorksheet/PlsSqlParser.cpp` (`PutLine`) | Le jeton de fin de ligne garde la longueur et la valeur du dernier jeton de la ligne. Aucun appelant ne semble lire ces champs. |
+| 28 | `sqlt-launcher/sqlt-launcher.cpp` (éditeur de configurations) | Supprimer un programme ne renumérote pas les lignes suivantes de la liste : modifier ensuite une ligne plus bas agit sur l'entrée suivante. |
+| — | `SQLWorksheet/CommandParser.cpp` | `VARIABLE x CHAR(5 x` est accepté : le contrôle des parenthèses utilise `&&` au lieu de `||`. Comportement figé par un test. |
+| — | `OpenEditor/OpenEditorInc.rc` (dialogue New File) | Le bouton `IDC_OENF_SUBSTITUTION` affiche le caractère de remplacement U+FFFD ; le glyphe voulu n'est pas connu. |
+
+## Code réécrit à comportement constant
+
+Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts sur le code d'origine, puis a été réécrit jusqu'à passer les règles strictes du projet (formatage, `clang-tidy` et `cppcheck` sans avertissement, couverture de tests). Les API publiques n'ont changé que lorsque c'était nécessaire, et tous les appelants ont été adaptés dans le même commit.
+
+| Module | Tests | Ce qui change dans le code | Commit |
+|---|---:|---|---|
+| `OpenGrid/GridRowIdEdit` | 37 | Lecture du `FROM` découpée en fonctions courtes. | `462e073` |
+| `Common/JsonWriter` | 26 | Décodeur UTF-8 et grammaire des nombres (RFC 8259) découpés selon leurs règles. | `5bc6ce0` |
+| `Common/SqlNumber` | 24 | `std::array` et `bool` au lieu de tableaux bruts, même disposition mémoire (vérifiée par `static_assert`). | `72422fe` |
+| `Common/SqlFormat` | 54 | Lecture des modèles par un curseur commun, tables de jetons `constexpr`, `snprintf` retiré. Puis alignement sur `TO_CHAR` (voir plus haut). | `e5d735f` |
+| `Common/SqlValue` | 49 | `Compare` (complexité 88) et `ToSqlLiteral` (77) répartis par type de valeur. | `0b3a552` |
+| `Common/ValueDict` | 20 | Table en `std::vector`, sondage et insertion mis en commun. | `2f8a111` |
+| `Common/SqlArena` | 17 | Mémoire tenue par un `std::unique_ptr` avec libérateur dédié. | `05935b0` |
+| `OpenGrid/ValueTable` | 83 | Membres initialisés à la déclaration, types dédiés pour les plages de lignes et de colonnes. | `2b63466` |
+| `OpenGrid/XlsxCellMap` | 23 | Conversion de chaque type de valeur dans sa propre fonction. | `f26f2bf` |
+| `OpenGrid/StringTable`, `CalcLines.h` | 22 | Macros de propriétés remplacées par des accesseurs écrits. | `d6b9782` |
+| `SQLWorksheet/PlsSqlParser` (lexeur) | 35 | `EToken` devient un `enum class`. Seul changement voulu : un octet ≥ 0x80 ne passe plus par `isspace` ni `toupper`, indéfinis pour un `char` négatif. | `207bc2d` |
+| `SQLWorksheet/ScriptAnalyser` | 21 | Une seule table `constexpr` des commandes SQL*Plus, d'où sont déduits les deux anciens `switch`. | `e6860a5` |
+| `SQLWorksheet/PlSqlAnalyser` | 19 | Caractéristiques de chaque type d'instruction dans une table au lieu de trois `switch`. | `9b882fd` |
+| `SQLWorksheet/CommandParser` | 91 | L'API POSIX de `boost::regex`, dont les expressions n'étaient jamais libérées, est remplacée par `std::regex`. | `740f22b` |
+| `sqlt-launcher` (`LaunchPlan`) | 13 | Logique de lancement séparée de l'interface pour être testée. | `98b18e5` |
+
+Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `StrHelpers.h`, `QuickArray.h`, `OEString.h`, `OEHelpers.h`) ont été rendus compilables sous GCC et sans MFC, sans changement de comportement de l'application (`dbc6214`).
+
+## Code retiré
+
+Uniquement du code qu'aucun autre fichier n'appelait.
+
+| Élément | Raison | Commit |
+|---|---|---|
+| Classe `PlSqlParser` (`Common/PlSqlParser.cpp`) | Jamais instanciée : l'éditeur utilise `PlSqlParserEx`, qui n'en dérive pas. Les types encore utilisés restent dans `PlSqlParser.h`. | `375dc66` |
+| `SQLWorksheet/BindParser.{h,cpp}` | Jamais instanciée : les variables de liaison sont relevées par `ScriptAnalyser`. | `207bc2d` |
+| `OCI8/Conversions.{h,cpp}` | Aucun appelant. Le code contenait deux défauts restés sans effet : écriture d'un octet après la fin d'un tampon, et indexation d'une table par un `char` signé. | `3a2b229` |
+| `q_ident_char`, `CommandParser::IsEmpty/IsCompleted/IsExecutable` et quelques paramètres jamais passés | Aucun appelant. | `207bc2d`, `740f22b` |
+
+## Changements visibles dans l'interface
+
+Sans changement de fonctionnement :
+
+- thème plat pour les barres d'outils, les onglets et les panneaux, sauf en contraste élevé (`9b2ea72`, `3089088`) ;
+- icônes des barres d'outils redessinées en 32 bits à partir des Fluent UI System Icons, en 16 et 24 pixels (`2c8cf98`) ;
+- police Segoe UI 9 pt dans les dialogues (`4649ea5`) ;
+- prise en charge du DPI de l'écran principal : barres d'outils, listes d'images, gouttière de l'éditeur, grille, arbres de propriétés et largeurs de colonnes suivent l'échelle de l'écran (`3397bca`, `02faa4d`, `ad8388e`, `fa4e4ae`, `4b75380`, `a95fcb1`).
+
+Avec un changement de fonctionnement :
+
+- le formatage de la grille suit le `TO_CHAR` d'Oracle (voir « Anomalies corrigées ») ;
+- « Exécuter dans SQL*Plus » tape le mot de passe à l'invite au lieu de le passer en argument (`010ab52`).
+
+## Bibliothèques tierces
+
+Aucune bibliothèque n'a été retirée : `SQLTools.vcxproj` compile les mêmes fichiers tiers qu'à l'origine. Les licences ci-dessous sont celles qu'indiquent les fichiers eux-mêmes.
+
+| Composant | Auteur | Licence indiquée | État |
+|---|---|---|---|
+| `boost_1_88_0` | Boost | Boost Software License 1.0 | Intact. `CommandParser` n'utilise plus `boost::regex`, mais l'éditeur, la recherche dans les fichiers et le chargement des erreurs l'utilisent encore. |
+| `libxlsxwriter` | John McNamara | BSD 2 clauses | Intact |
+| `zlib` | Jean-loup Gailly, Mark Adler | Licence zlib | Intact |
+| `tinyxml` | Lee Thomason | Licence zlib | Intact |
+| `TextEncodingDetect` | Jonathan Bennett | Apache 2.0 | Intact |
+| `Cryptography` | Brian Gladman | Licence BSD de l'auteur | Intact |
+| `PropTree` | Scott Ramsay | Modification et redistribution permises si une mention de modification accompagne le copyright | **Modifié** : tailles et retraits à l'échelle de l'écran (`fa4e4ae`), mention ajoutée dans les trois fichiers touchés |
+| `CTreePropSheet` | Sven Wiegand | Voir en-tête | Intact |
+| `ColourPickerXP` | Zorglab | Usage commercial soumis à la permission de l'auteur | Intact |
+| `CppToolTip` | Davide Calabro | Don demandé pour un usage commercial | Intact |
+| `CGFileType` | Blake Miller | Voir en-tête | Intact |
+| `TreeCtrlEx` | Bendik Engebretsen | Voir en-tête | Intact |
+| `WinException` | Armen Hakobyan | Libre, avec demande de signaler les correctifs à l'auteur | Intact |
+| `ModulVer` | Paul DiLascia | Voir en-tête | Intact |
+| `DirTreeCtrl` | Non nommé ; modifié par Aleksey Kochetov | Voir en-tête | Intact |
+| `FileWatch` | D'après le code de Herbert Griebel | Voir en-tête | Intact |
+| `MemDC.h` | Keith Rule | Libre si le copyright est conservé | Intact |
+| `XPTheme` | Pål Kristian Tønder | Voir en-tête | Intact |
+| `base64` | Dominik Reichl | GPL version 2 ou ultérieure | Intact |
+| `ShellContextMenu` | Non nommé | Voir en-tête | Intact |
+| `CrimsonEditor`, `FileGlob`, `glob.c` | `glob.c` : Ozan S. Yigit, domaine public | — | Présents mais non compilés, comme à l'origine |
+
+Ajouts de cette version : Fluent UI System Icons (MIT, dans l'exécutable), doctest (MIT, tests seulement), jscpd (MIT, outil de développement). Voir [NOTICE.md](../NOTICE.md).
+
+## Outillage ajouté
+
+Sans effet sur l'exécutable :
+
+- un projet CMake (`CMakeLists.txt`, `CMakePresets.json`) qui compile et teste sous Windows et Linux les fichiers indépendants de MFC ; l'application reste compilée par `SQLTools.vcxproj` ;
+- 29 fichiers de tests (doctest) et un corpus de référence `TO_CHAR` (`tests/oracle`) ;
+- `verify.ps1`, qui enchaîne formatage, compilation sans avertissement, tests, couverture, duplication, `clang-tidy`, `cppcheck` et SonarQube ;
+- les fichiers de configuration de ces outils (`.clang-format`, `.clang-tidy`, `.editorconfig`, `sonar-project.properties`, `quality/strict-files.txt`).
+
+## Avant une publication
+
+Points restant à régler avant de distribuer un exécutable :
+
+- **Fenêtre « À propos »** : elle affiche le site et le copyright d'origine, mais n'indique pas qu'il s'agit d'une version modifiée. La GPL version 3 (section 5) demande des mentions visibles de la modification ; les afficher aussi dans le programme évite qu'un utilisateur prenne cette version pour l'originale.
+- **Coexistence avec l'original** : cette version lit et écrit les mêmes réglages que SQLTools d'origine (`HKCU\Software\KochWare\SQLToolsU`, `%APPDATA%\GNU\SQLToolsU`). Les deux programmes installés sur le même poste partagent donc leur configuration.
+- **Licences tierces** : la clause « usage commercial soumis à permission » de `ColourPickerXP` ajoute une restriction que la GPL ne prévoit pas. Elle figure déjà dans la distribution d'origine ; à examiner avant une diffusion large.
+- **Oracle Instant Client** : sa licence est à vérifier avant de le livrer avec l'exécutable.
+- **Inventaire** : régénérer [changes-inventory.md](changes-inventory.md) sur le commit publié (`tools/Export-ChangeInventory.ps1`).
