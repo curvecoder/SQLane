@@ -426,6 +426,16 @@ INT_PTR CALLBACK EditProgramDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPAR
     return FALSE;
 }
 
+// The selected row's program, as its index in data.programs, or -1 when no row is selected. The list is
+// never sorted and every addition or deletion changes the vector and the list at the same position, so a
+// row's position is its program's index; an index stored in the row would go stale at the first deletion
+// above it.
+static int SelectedProgram(HWND hListView, const EditorData& data)
+{
+    const int sel = static_cast<int>(SendMessage(hListView, LVM_GETNEXTITEM, static_cast<WPARAM>(-1), LVNI_SELECTED));
+    return sel >= 0 && static_cast<size_t>(sel) < data.programs.size() ? sel : -1;
+}
+
 // Editor Dialog Procedure
 INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -462,10 +472,9 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
             for (size_t i = 0; i < pData->programs.size(); ++i)
             {
                 LVITEM lvi;
-                lvi.mask = LVIF_TEXT | LVIF_PARAM;
+                lvi.mask = LVIF_TEXT;
                 lvi.iItem = static_cast<int>(i);
                 lvi.iSubItem = 0;
-                lvi.lParam = (LPARAM)i;
                 lvi.pszText = (char*)pData->programs[i].id.c_str();
                 int idx = static_cast<int>(SendMessage(hListView, LVM_INSERTITEM, 0, (LPARAM)&lvi));
 
@@ -514,10 +523,9 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 
                         // Add to list view
                         LVITEM lvi;
-                        lvi.mask = LVIF_TEXT | LVIF_PARAM;
+                        lvi.mask = LVIF_TEXT;
                         lvi.iItem = static_cast<int>(pData->programs.size() - 1);
                         lvi.iSubItem = 0;
-                        lvi.lParam = (LPARAM)(pData->programs.size() - 1);
                         lvi.pszText = (char*)newProg.id.c_str();
                         int idx = static_cast<int>(SendMessage(hListView, LVM_INSERTITEM, 0, (LPARAM)&lvi));
 
@@ -537,14 +545,10 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 
         case IDC_BTN_EDIT:
             {
-                int sel = static_cast<int>(SendMessage(hListView, LVM_GETNEXTITEM, static_cast<WPARAM>(-1), LVNI_SELECTED));
+                const int sel = SelectedProgram(hListView, *pData);
                 if (sel >= 0)
                 {
-                    LVITEM lvi;
-                    lvi.mask = LVIF_PARAM;
-                    lvi.iItem = sel;
-                    SendMessage(hListView, LVM_GETITEM, 0, (LPARAM)&lvi);
-                    int idx = (int)lvi.lParam;
+                    const int idx = sel;
 
                     if (DialogBoxParam(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_EDIT_PROGRAM), 
                                        hDlg, EditProgramDlgProc, (LPARAM)&pData->programs[idx]) == IDOK)
@@ -564,17 +568,13 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 
         case IDC_BTN_DELETE:
             {
-                int sel = static_cast<int>(SendMessage(hListView, LVM_GETNEXTITEM, static_cast<WPARAM>(-1), LVNI_SELECTED));
+                const int sel = SelectedProgram(hListView, *pData);
                 if (sel >= 0)
                 {
                     if (MessageBox(hDlg, "Are you sure you want to delete this program?", 
                                    "Confirm Delete", MB_YESNO | MB_ICONQUESTION) == IDYES)
                     {
-                        LVITEM lvi;
-                        lvi.mask = LVIF_PARAM;
-                        lvi.iItem = sel;
-                        SendMessage(hListView, LVM_GETITEM, 0, (LPARAM)&lvi);
-                        int idx = (int)lvi.lParam;
+                        const int idx = sel;
 
                         // Remove from XML
                         TiXmlNode* root = pData->doc->FirstChild("programs");
@@ -594,14 +594,10 @@ INT_PTR CALLBACK EditorDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lP
 
         case IDC_BTN_SET_DEFAULT:
             {
-                int sel = static_cast<int>(SendMessage(hListView, LVM_GETNEXTITEM, static_cast<WPARAM>(-1), LVNI_SELECTED));
+                const int sel = SelectedProgram(hListView, *pData);
                 if (sel >= 0)
                 {
-                    LVITEM lvi;
-                    lvi.mask = LVIF_PARAM;
-                    lvi.iItem = sel;
-                    SendMessage(hListView, LVM_GETITEM, 0, (LPARAM)&lvi);
-                    int idx = (int)lvi.lParam;
+                    const int idx = sel;
 
                     // Build confirmation message with program name
                     char prompt[512];
