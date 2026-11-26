@@ -22,6 +22,7 @@
 
 #include <array>
 #include <cassert>
+#include <vector>
 
 namespace OpenEditor {
 
@@ -49,6 +50,12 @@ private:
     unsigned char m_id = FIRST;
 };
 
+// A numbered bookmark in use and the line it marks.
+struct MarkedLine {
+    unsigned char id;
+    int line;
+};
+
 // The line of each numbered bookmark, gathered from the line tags. Storage rebuilds it when the stamp it was
 // built at is no longer its own, so that reading the ten numbers does not scan the text each time.
 class RandomBookmarkArray {
@@ -72,6 +79,20 @@ public:
         if (bookmark.Valid()) {
             m_lines.at(bookmark.GetId()) = line;
         }
+    }
+
+    // The numbers in use, in increasing order: what a workspace or the recent file list saves so that every
+    // bookmark comes back when the file is opened again.
+    [[nodiscard]] std::vector<MarkedLine> GetMarkedLines() const
+    {
+        std::vector<MarkedLine> marked;
+        for (RandomBookmark bookmark; bookmark.Valid(); ++bookmark) {
+            const int line = GetLine(bookmark);
+            if (line != NO_LINE) {
+                marked.push_back(MarkedLine{bookmark.GetId(), line});
+            }
+        }
+        return marked;
     }
 
     [[nodiscard]] const SequenceId& GetActionId() const { return m_actionId; }

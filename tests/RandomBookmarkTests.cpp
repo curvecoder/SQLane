@@ -4,7 +4,9 @@
 #include <doctest/doctest.h>
 
 #include <type_traits>
+#include <vector>
 
+using OpenEditor::MarkedLine;
 using OpenEditor::RandomBookmark;
 using OpenEditor::RandomBookmarkArray;
 using OpenEditor::Sequence;
@@ -130,4 +132,41 @@ TEST_CASE("RandomBookmarkArray_WhenCopied_IsRefusedAtCompileTime")
     CHECK_FALSE(std::is_copy_constructible_v<RandomBookmarkArray>);
     CHECK_FALSE(std::is_copy_assignable_v<RandomBookmarkArray>);
     CHECK(std::is_copy_constructible_v<RandomBookmark>);
+}
+
+TEST_CASE("GetMarkedLines_WhenNothingWasSet_IsEmpty")
+{
+    const RandomBookmarkArray bookmarks;
+
+    CHECK(bookmarks.GetMarkedLines().empty());
+}
+
+TEST_CASE("GetMarkedLines_WhenOnlyTheLastNumberIsSet_ReturnsIt")
+{
+    RandomBookmarkArray bookmarks;
+    bookmarks.SetLine(Last(), 41);
+
+    const std::vector<MarkedLine> marked = bookmarks.GetMarkedLines();
+
+    REQUIRE(marked.size() == 1);
+    CHECK(marked.at(0).id == 9);
+    CHECK(marked.at(0).line == 41);
+}
+
+TEST_CASE("GetMarkedLines_WhenSeveralNumbersAreSet_ReturnsThemByNumberWithTheirLines")
+{
+    RandomBookmarkArray bookmarks;
+    bookmarks.SetLine(Last(), 2);
+    bookmarks.SetLine(RandomBookmark(static_cast<unsigned char>(1)), 30);
+    bookmarks.SetLine(RandomBookmark(), 0);
+
+    const std::vector<MarkedLine> marked = bookmarks.GetMarkedLines();
+
+    REQUIRE(marked.size() == 3);
+    CHECK(marked.at(0).id == 0);
+    CHECK(marked.at(0).line == 0);
+    CHECK(marked.at(1).id == 1);
+    CHECK(marked.at(1).line == 30);
+    CHECK(marked.at(2).id == 9);
+    CHECK(marked.at(2).line == 2);
 }

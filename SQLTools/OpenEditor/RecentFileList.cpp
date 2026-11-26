@@ -535,12 +535,8 @@ void RecentFileList::OnCloseDocument (COEDocument* doc)
 
             fi.random_bookmarks.clear();
             const RandomBookmarkArray& bookmarks = doc->GetStorage().GetRandomBookmarks();
-            for (unsigned char i = RandomBookmark::FIRST; i < RandomBookmark::LAST; ++i)
-            {
-                int line = bookmarks.GetLine(RandomBookmark(i));
-                if (line != -1)
-                    fi.random_bookmarks.push_back(std::make_pair/*<int, int>*/(i, line));
-            }
+            for (const OpenEditor::MarkedLine& marked : bookmarks.GetMarkedLines())
+                fi.random_bookmarks.emplace_back(marked.id, marked.line);
 
             POSITION vpos = doc->GetFirstViewPosition();
             CView* pView = doc->GetNextView(vpos);

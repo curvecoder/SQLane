@@ -920,17 +920,13 @@ void OEWorkspaceManager::DoSave (CFile& file, bool use_relative, const std::wstr
 
                 TiXmlElement* bmksEl = new TiXmlElement("RandomBookmark");
 
-                for (unsigned char i = RandomBookmark::FIRST; i < RandomBookmark::LAST; ++i)
+                for (const OpenEditor::MarkedLine& marked : bookmarks.GetMarkedLines())
                 {
-                    int line = bookmarks.GetLine(RandomBookmark(i));
-                    if (line != -1)
-                    {
-                        TiXmlElement* bmkEl = new TiXmlElement("Bookmark");
-                        bmkEl->SetAttribute("id",   (int)i);
-                        bmkEl->SetAttribute("line", line);
-                        bmksEl->LinkEndChild(bmkEl);
-                        empty = false;
-                    }
+                    TiXmlElement* bmkEl = new TiXmlElement("Bookmark");
+                    bmkEl->SetAttribute("id",   (int)marked.id);
+                    bmkEl->SetAttribute("line", marked.line);
+                    bmksEl->LinkEndChild(bmkEl);
+                    empty = false;
                 }
 
                 if (!empty)
