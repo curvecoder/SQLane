@@ -110,6 +110,7 @@ Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts su
 | `OpenEditor/OutlineProducts` (types du repli, sortis d'`OEHelpers`) | 3 et 24 `static_assert` | `EOutlineItemType` en `enum class` (`oitBlock` devient `EOutlineItemType::Block` dans 11 fichiers, mêmes valeurs) ; valeurs par défaut des champs `depth` et `type`. | `7b34b35` |
 | `OpenEditor/EditContextBase` (sorti d'`OEHelpers`) | 1 | Paramètres nommés ; destructeur, copie et déplacement protégés. | `67b061f` |
 | `OpenEditor/BlockMode` (sorti d'`OEHelpers`) | 1 | `EBlockMode` en `enum class` aux valeurs fixées, renommage des usages (`ebtStream` devient `EBlockMode::Stream`). | `8e960a7` |
+| `OpenEditor/IndentType` (sorti d'`OEHelpers`) | 1 | `EIndent` en `enum class` aux valeurs fixées, renommage des usages (`eiAuto` devient `EIndent::Auto`), comparaisons au réglage `int` explicites. | `6d8456f` |
 
 Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `StrHelpers.h`, `QuickArray.h`, `OEString.h`, `OEHelpers.h`) ont été rendus compilables sous GCC et sans MFC, sans changement de comportement de l'application (`dbc6214`).
 
