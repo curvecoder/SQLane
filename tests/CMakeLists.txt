@@ -20,6 +20,7 @@ add_executable(sqltools_strict_tests
     LaunchPlanTests.cpp
     MultilineQuotesScannerTests.cpp
     PlSqlAnalyserTests.cpp
+    PlSqlIdentifierTests.cpp
     PlSqlParserExTests.cpp
     PlsSqlParserTests.cpp
     RandomBookmarkTests.cpp
