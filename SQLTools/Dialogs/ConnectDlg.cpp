@@ -40,6 +40,7 @@
 #include <COMMON/InputDlg.h>
 #include <COMMON/MyUtf.h>
 #include <COMMON/AppUtilities.h>
+#include "Common/ConfigFilesLocator.h"
 
     using namespace std;
 
@@ -55,13 +56,11 @@ static char THIS_FILE[] = __FILE__;
 
     static const wchar_t* MB_TITLE                 = L"Connect";
     static const wchar_t* FILE_NAME                = L"connections.xml";
-    static const wchar_t* DEFAULT_PASSWORD         = L"none";
-    static const wchar_t* EMPTY_PASSWORD_WARNING   =
-        L"You did not provide the master password."
-        L"\n\nYour passwords and login script will be encrypted"
-        L"\nwith the default master password \"none\".\n";
+    // Where the file of the original SQLTools is kept when its secrets are migrated.
+    static const wchar_t* LEGACY_COPY_SUFFIX       = L".v1";
 
-    std::wstring CConnectDlg::m_masterPassword = DEFAULT_PASSWORD;
+    // Empty means DPAPI: the secrets are protected by the Windows account, with nothing to type.
+    std::wstring CConnectDlg::m_masterPassword;
     ConnectEntry CConnectDlg::m_last;
     int CConnectDlg::m_sortColumn = -1;
 
@@ -172,12 +171,6 @@ bool CConnectDlg::showDlg (CConnectSettingsDlg& dlg)
         ok = true;
     }
 
-    if (m_masterPassword.empty())
-    {
-        MessageBox(EMPTY_PASSWORD_WARNING, MB_TITLE, MB_OK|MB_ICONEXCLAMATION);
-        m_masterPassword = DEFAULT_PASSWORD;
-    }
-
     return ok;
 }
 
@@ -283,6 +276,14 @@ void CConnectDlg::readProfiles ()
 
                 m_masterPassword = dlg.m_value;
             }
+
+            if (m_data.NeedsMigration())
+            {
+                keepLegacyFile();
+                m_data.ChangePassword(m_masterPassword, m_masterPassword);
+                streamer.SetOverridePassword(true);
+                streamer << m_data;
+            }
         }
         catch (const EncryptionException& e) {
             
@@ -313,6 +314,22 @@ void CConnectDlg::readProfiles ()
     //    m_data.ImportFromRegistry(m_masterPassword);
     //    streamer << m_data;
     //}
+}
+
+// The original SQLTools cannot read the migrated file: its copy is kept once, before the first migration,
+// and never overwritten, so that going back stays possible.
+void CConnectDlg::keepLegacyFile ()
+{
+    std::wstring path;
+    if (!Common::ConfigFilesLocator::GetFilePath(FILE_NAME, path))
+        return;
+
+    const std::wstring copy = path + LEGACY_COPY_SUFFIX;
+    if (::GetFileAttributes(copy.c_str()) != INVALID_FILE_ATTRIBUTES)
+        return;
+
+    if (!::CopyFile(path.c_str(), copy.c_str(), TRUE))
+        THROW_APP_EXCEPTION(L"Cannot keep a copy of \"" + path + L"\" before converting its passwords.");
 }
 
 void CConnectDlg::setupProfiles ()
@@ -442,9 +459,13 @@ try {
 
     if (pnmv->uChanged && pnmv->uNewState & LVIS_SELECTED && pnmv->lParam >= 0)
     {
-        m_data.GetConnectEntry(pnmv->lParam, m_current, m_masterPassword);
+        const bool passwordRead = m_data.GetConnectEntry(pnmv->lParam, m_current, m_masterPassword);
         setupConnectionType();
         UpdateData(FALSE);
+
+        if (!passwordRead && m_unreadablePasswordsReported.insert(static_cast<int>(pnmv->lParam)).second)
+            MessageBox(L"The saved password of this profile cannot be read: it was protected under another "
+                L"Windows account, or altered.\n\nType the password to connect.", MB_TITLE, MB_OK|MB_ICONEXCLAMATION);
     }
         
 } _COMMON_DEFAULT_HANDLER_;

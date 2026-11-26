@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <set>
 #include <vector>
 #include "ConnectData/ConnectData.h"
 #include "COMMON/ListCtrlDataProvider.h"
@@ -126,6 +127,8 @@ class CConnectDlg : public CDialog
 
     ConnectData m_data;
     ConnectEntry m_current;
+    // The profiles whose unreadable saved password was reported, so that it is reported once.
+    std::set<int> m_unreadablePasswordsReported;
     ConnectInfoAdapter m_adapter;
     Common::CManagedListCtrl m_profiles;
     CImageList m_sortImages;
@@ -136,6 +139,7 @@ class CConnectDlg : public CDialog
 
     bool showDlg (CConnectSettingsDlg&);
     void readProfiles ();
+    void keepLegacyFile ();
     void setupProfiles ();
     void writeData ();
     bool normalizeCurrent ();

@@ -404,7 +404,7 @@ BEGIN
     DEFPUSHBUTTON   "OK",IDOK,61,177,50,14
     PUSHBUTTON      "Cancel",IDCANCEL,116,177,50,14
     PUSHBUTTON      "&Help",IDHELP,171,177,50,14
-    LTEXT           "for passwords and login scipt encryption, leave empty for default",IDC_STATIC,37,50,210,8
+    LTEXT           "Leave empty to protect them with your Windows account",IDC_STATIC,37,50,210,8
 END
 
 

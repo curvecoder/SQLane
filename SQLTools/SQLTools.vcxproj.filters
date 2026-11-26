@@ -866,6 +866,24 @@
     <ClInclude Include="Common\XmlStreamerBase.h">
       <Filter>Common</Filter>
     </ClInclude>
+    <ClInclude Include="ConnectData\Base64Text.h">
+      <Filter>ConnectData</Filter>
+    </ClInclude>
+    <ClInclude Include="ConnectData\DpapiCipher.h">
+      <Filter>ConnectData</Filter>
+    </ClInclude>
+    <ClInclude Include="ConnectData\MasterKeyCipher.h">
+      <Filter>ConnectData</Filter>
+    </ClInclude>
+    <ClInclude Include="ConnectData\ProtectedValue.h">
+      <Filter>ConnectData</Filter>
+    </ClInclude>
+    <ClInclude Include="ConnectData\SecretCipher.h">
+      <Filter>ConnectData</Filter>
+    </ClInclude>
+    <ClInclude Include="ConnectData\SecretKeyring.h">
+      <Filter>ConnectData</Filter>
+    </ClInclude>
     <ClInclude Include="ConnectData\ConnectData.h">
       <Filter>ConnectData</Filter>
     </ClInclude>
@@ -2004,6 +2022,18 @@
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\ConnectData.cpp">
+      <Filter>ConnectData</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectData\Base64Text.cpp">
+      <Filter>ConnectData</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectData\DpapiCipher.cpp">
+      <Filter>ConnectData</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectData\MasterKeyCipher.cpp">
+      <Filter>ConnectData</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectData\SecretKeyring.cpp">
       <Filter>ConnectData</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\ConnectData2.cpp">

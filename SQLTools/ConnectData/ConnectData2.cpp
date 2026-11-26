@@ -20,26 +20,11 @@
 #include "stdafx.h"
 #include "ConnectData.h"
 #include "Cryptography/fileenc.h"
-#include "Cryptography/prng.h"
 #include "base64.h"
 
     using namespace std;
 
     const char* ConnectData::PROBE = "probe";
-
-    /* simple entropy collection function that uses the fast timer      */
-    /* since we are not using the random pool for generating secret     */
-    /* keys we don't need to be too worried about the entropy quality   */
-
-    int entropy_fun(unsigned char buf[], unsigned int len)
-    {   unsigned __int64    pentium_tsc[1];
-        unsigned int        i;
-
-        QueryPerformanceCounter((LARGE_INTEGER *)pentium_tsc);
-        for(i = 0; i < 8 && i < len; ++i)
-            buf[i] = ((unsigned char*)pentium_tsc)[i];
-        return i;
-    }
 
 void ConnectData::checkAndThrowEncryptionCode (int err)
 {
@@ -52,37 +37,9 @@ void ConnectData::checkAndThrowEncryptionCode (int err)
     }
 }
 
-void ConnectData::Encrypt (const string& password, const string& in, string& out) 
-{
-    vector<unsigned char> buffer;
-
-    int mode = 3 ; // see fileenc.h
-    unsigned char salt[16];
-    unsigned char pwd_ver[PWD_VER_LENGTH];
-    fcrypt_ctx  zcx[1];
-    prng_ctx rng[1];    /* the context for the random number pool   */
-    prng_init(entropy_fun, rng);                /* initialise RNG   */
-    prng_rand(salt, SALT_LENGTH(mode), rng);    /* and the salt     */
-	
-    for (int i = 0; i < SALT_LENGTH(mode); ++i)
-        buffer.push_back(salt[i]);
-
-    int err = fcrypt_init(mode, (const unsigned char*)password.c_str(), password.length(), salt, pwd_ver, zcx);
-    checkAndThrowEncryptionCode(err);
-
-    for (int i = 0; i < sizeof(pwd_ver); ++i)
-        buffer.push_back(pwd_ver[i]);
-
-    int offset = buffer.size();
-    for (string::const_iterator it = in.begin(); it != in.end(); ++it)
-        buffer.push_back(*it);
-
-    fcrypt_encrypt(&buffer[0] + offset, in.length(), zcx);
-
-    CBase64Codec::encode(buffer, out);
-}
-
-void ConnectData::Decrypt (const string& password, const string& in, string& out) 
+// The original SQLTools sealed with fcrypt (AES-256 in counter mode, PBKDF2-SHA1 at 1 000 iterations, a 2-byte
+// password verifier, no integrity check). Its values are only read now, to migrate them.
+void ConnectData::LegacyDecrypt (const string& password, const string& in, string& out)
 {
     if (in.empty())
     {

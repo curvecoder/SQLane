@@ -121,6 +121,10 @@ void Utf8Password(std::wstring_view password, SecretBytes& utf8)
     std::wstring wide(password);
     const int length = static_cast<int>(wide.size());
     const int size = WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), length, nullptr, 0, nullptr, nullptr);
+    if (size <= 0) {
+        SecureZeroMemory(wide.data(), wide.size() * sizeof(wchar_t));
+        throw SecretCipherError("The master password could not be converted to UTF-8.");
+    }
     std::vector<char> buffer(static_cast<std::size_t>(size));
     WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), length, buffer.data(), size, nullptr, nullptr);
     utf8.Resize(buffer.size());

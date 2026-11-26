@@ -5,7 +5,9 @@
 
     using namespace std;
 
-    static const int MAJOR_VERSION = 1; // indicates incompatibility 
+    static const int MAJOR_VERSION = 2; // indicates incompatibility: 2 protects the secrets with DPAPI or CNG
+    // The format of the original SQLTools: read so that its secrets can be migrated.
+    static const int LEGACY_MAJOR_VERSION = 1;
     static const int MINOR_VERSION = 2; // any minor changes
 
     static const char* ROOT_ELEM = "SQLTools";
@@ -19,6 +21,17 @@ ConnectDataXmlStreamer::ConnectDataXmlStreamer (const std::wstring& filename, bo
 {
 }
 
+// The original SQLTools refuses version 2, so it cannot overwrite the new secrets with its own format.
+int ConnectDataXmlStreamer::validateReadableVersion (const TiXmlElement* settingsElem) const
+{
+    int majorVersion = 0;
+    if (settingsElem->QueryIntAttribute("MajorVersion", &majorVersion) != TIXML_SUCCESS)
+        majorVersion = 0;
+    if (majorVersion != MAJOR_VERSION && majorVersion != LEGACY_MAJOR_VERSION)
+        THROW_APP_EXCEPTION(L"Cannot load \"" + getFilename() + L"\".\nERROR: Unsupported settings version.");
+    return majorVersion;
+}
+
 void ConnectDataXmlStreamer::read (const TiXmlDocument& doc, void* ctx)
 {
     ConnectData* data = reinterpret_cast<ConnectData*>(ctx);
@@ -27,7 +40,7 @@ void ConnectDataXmlStreamer::read (const TiXmlDocument& doc, void* ctx)
     {
         if (const TiXmlElement* settingsElem = rootElem->FirstChildElement(SETTINGS))
         {
-            validateMajorVersion(settingsElem, MAJOR_VERSION);
+            data->m_legacyFormat = validateReadableVersion(settingsElem) == LEGACY_MAJOR_VERSION;
             readAwareness(settingsElem, *data);
 
             if (!m_shallowRead)
@@ -59,7 +72,7 @@ void ConnectDataXmlStreamer::write (TiXmlDocument& doc, bool createNew, const vo
     
     if (!createNew) 
     {
-        validateMajorVersion(settingsElem, MAJOR_VERSION);
+        validateReadableVersion(settingsElem);
         if (!m_overridePassword)
         {
             string probe;

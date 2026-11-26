@@ -21,6 +21,7 @@
 #include <string>
 #include <afxmt.h>
 #include "Common/ExceptionHelper.h"
+#include "ConnectData/SecretKeyring.h"
 #include <OpenEditor/OESettings.h>
 
 class TiXmlElement;
@@ -81,6 +82,8 @@ public:
     CD_STREAMABLE_PROPERTY(std::string,  OnLoginPlSqlBlock);    // should be encrypted
     CD_STREAMABLE_PROPERTY(bool,         OnLoginPlSqlBlockEnabled);
     CD_STREAMABLE_PROPERTY(std::string,  Probe);            // use this value for master password verification
+    CD_STREAMABLE_PROPERTY(std::string,  KeySalt);          // base64, empty unless a master password is set
+    CD_STREAMABLE_PROPERTY(int,          KeyIterations);
     
     private: std::string m_decOnLoginPlSqlBlock; 
     
@@ -106,7 +109,9 @@ public:
     const Entries& GetConnectEntries () const { return m_entries; }
 
     int  Find (const ConnectEntry&); 
-    void GetConnectEntry (int row, ConnectEntry&, const std::wstring& password); 
+    // False when the saved password cannot be read (altered, or of another Windows account): the entry is
+    // returned without it.
+    bool GetConnectEntry (int row, ConnectEntry&, const std::wstring& password); 
     void AppendConnectEntry (const ConnectEntry&, const std::wstring& password); 
     void SetConnectEntry (int row, const ConnectEntry&, const std::wstring& password); 
     void MarkedDeleted (int row);
@@ -116,6 +121,8 @@ public:
     void ResetPasswordsAndScriptOnLogin (const std::wstring& password);
     void ChangePassword (const std::wstring& oldPassword, const std::wstring& newPassword);
     bool TestPassword (const std::wstring& password) const;
+    // True for a file of the original SQLTools, whose secrets ChangePassword(password, password) migrates.
+    bool NeedsMigration () const;
     bool DecryptOnLoginPlSqlBlock (const std::wstring& password, std::wstring& block);
     void EncryptOnLoginPlSqlBlock (const std::wstring& password, const std::wstring& block);
     void EncryptProbe (const std::wstring& password);
@@ -123,12 +130,22 @@ public:
 private:
     static const char* PROBE;
 
+    // Holds the derived master key between calls; the read-only operations (Decrypt) use it too.
+    mutable ConnectSecrets::SecretKeyring m_keyring;
+    // Read from a file of the original SQLTools: its values are in the legacy format, accepted until migrated.
+    bool m_legacyFormat = false;
+
     void EncryptAll (const string& password);
     void DecryptAll (const string& password);
+    void chooseKey (const std::wstring& password);
+    void loadKeyParameters () const;
+    void storeKeyParameters ();
 
     static void checkAndThrowEncryptionCode (int err);
-    static void Encrypt (const string& password, const string& in, string& out);
-    static void Decrypt (const string& password, const string& in, string& out);
+    // The format of the original SQLTools, read only to migrate it.
+    static void LegacyDecrypt (const string& password, const string& in, string& out);
+    void Encrypt (const string& password, const string& in, string& out);
+    void Decrypt (const string& password, const string& in, string& out) const;
 };
 
 struct EncryptionException : Common::AppException {
@@ -148,5 +165,13 @@ struct InvalidEncryptionModeException : EncryptionException {
 };
 struct InvalidMasterPasswordException : EncryptionException {
     InvalidMasterPasswordException () : EncryptionException("Master password is invalid.") {}
+};
+
+struct EncryptionServiceException : EncryptionException {
+    explicit EncryptionServiceException (const char* desc) : EncryptionException(desc) {}
+};
+
+struct ForeignAccountException : EncryptionException {
+    ForeignAccountException () : EncryptionException("The saved passwords were protected under another Windows account, or altered, and cannot be read here.") {}
 };
 

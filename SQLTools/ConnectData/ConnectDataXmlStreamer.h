@@ -29,6 +29,7 @@ private:
     bool m_overridePassword;
     bool m_shallowRead = false;
     std::string m_masterPassword;
+    int validateReadableVersion (const TiXmlElement* settingsElem) const;
     virtual void read  (const TiXmlDocument&, void* ctx);
     virtual void write (TiXmlDocument&, bool, const void* ctx);
 };

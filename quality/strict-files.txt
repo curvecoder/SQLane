@@ -64,3 +64,5 @@ SQLTools/ConnectData/DpapiCipher.cpp
 SQLTools/ConnectData/DpapiCipher.h
 SQLTools/ConnectData/MasterKeyCipher.cpp
 SQLTools/ConnectData/MasterKeyCipher.h
+SQLTools/ConnectData/SecretKeyring.cpp
+SQLTools/ConnectData/SecretKeyring.h

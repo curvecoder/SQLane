@@ -22,6 +22,11 @@
 #include "TinyXml/TinyXml.h"
 #include "COMMON/AppUtilities.h"
 #include "COMMON/MyUtf.h"
+#include "ConnectData/Base64Text.h"
+#include "ConnectData/DpapiCipher.h"
+#include "ConnectData/MasterKeyCipher.h"
+#include <memory>
+#include <variant>
 
     using namespace std;
     using namespace Common;
@@ -48,6 +53,8 @@
     CMN_IMPL_PROPERTY(ConnectData, OnLoginPlSqlBlockEnabled,    false);
 
     CMN_IMPL_PROPERTY(ConnectData, Probe,                       "probe");
+    CMN_IMPL_PROPERTY(ConnectData, KeySalt,                     "");
+    CMN_IMPL_PROPERTY(ConnectData, KeyIterations,               0);
     CMN_IMPL_PROPERTY(ConnectData, SortColumn,                  0);
     CMN_IMPL_PROPERTY(ConnectData, SortDirection,               1); // 1 and -1
     CMN_IMPL_PROPERTY(ConnectData, TagFilter,                   L"");
@@ -87,6 +94,25 @@ bool ConnectEntry::IsSignatureEql (const ConnectEntry& left, const ConnectEntry&
 
 ////////////////////////////////////////////////////////////////////////////////
 ConnectData::ConnectData ()
+    : m_keyring(
+        [] { return std::make_unique<ConnectSecrets::DpapiCipher>(); },
+        [] (std::wstring_view password, const ConnectSecrets::KeyParameters& parameters) {
+            return std::make_unique<ConnectSecrets::MasterKeyCipher>(password, parameters.salt, parameters.iterations);
+        },
+        [] (std::wstring_view password, std::string_view stored) -> std::optional<std::string> {
+            try
+            {
+                string plain;
+                LegacyDecrypt(Common::str(std::wstring(password)), string(stored), plain);
+                return plain;
+            }
+            // A wrong password is an answer, not a failure: the caller asks for the password again. A corrupt
+            // value (EncryptedDataCorrupt) still propagates.
+            catch (const InvalidMasterPasswordException&) { return std::nullopt; }
+        },
+        &ConnectSecrets::MasterKeyCipher::NewSalt,
+        ConnectSecrets::IterationCounts{ConnectSecrets::MasterKeyCipher::ITERATIONS,
+                                        ConnectSecrets::MasterKeyCipher::ITERATIONS})
 {
     CMN_GET_THIS_PROPERTY_BINDER.initialize(*this);
 }
@@ -95,6 +121,7 @@ void ConnectData::Clear ()
 { 
     CMN_GET_THIS_PROPERTY_BINDER.initialize(*this);
     m_entries.clear(); 
+    m_legacyFormat = false;
 }
 
 int ConnectData::Find (const ConnectEntry& entry)
@@ -108,12 +135,23 @@ int ConnectData::Find (const ConnectEntry& entry)
     return -1;
 }
 
-void ConnectData::GetConnectEntry (int row, ConnectEntry& entry, const wstring& password)
+bool ConnectData::GetConnectEntry (int row, ConnectEntry& entry, const wstring& password)
 {
     entry = m_entries.at(row);
-    string buff;
-    Decrypt(Common::str(password), entry.m_Password, buff);
-    entry.m_DecryptedPassword = Common::wstr(buff);
+    try
+    {
+        string buff;
+        Decrypt(Common::str(password), entry.m_Password, buff);
+        entry.m_DecryptedPassword = Common::wstr(buff);
+        return true;
+    }
+    // The master password was accepted by the probe, so only this value is unreadable: the profile stays
+    // usable without its saved password, and the caller tells the user to type it.
+    catch (const EncryptionException&)
+    {
+        entry.m_DecryptedPassword.clear();
+        return false;
+    }
 }
 
 void ConnectData::AppendConnectEntry (const ConnectEntry& _entry, const wstring& password)
@@ -178,13 +216,111 @@ void ConnectData::ResetPasswordsAndScriptOnLogin (const std::wstring& password)
         it->m_DecryptedPassword.clear();
     }
 
+    chooseKey(password);
     EncryptAll(Common::str(password));
+    m_legacyFormat = false;
 }
 
 void ConnectData::ChangePassword (const std::wstring& oldPassword, const std::wstring& newPassword)
 {
-    DecryptAll(Common::str(oldPassword));
-    EncryptAll(Common::str(newPassword));
+    // All or nothing: a failure part way would leave the probe in clear and half the values re-protected in
+    // memory, and the next save would write them.
+    const string probe = m_Probe;
+    const string onLoginBlock = m_OnLoginPlSqlBlock;
+    const string decryptedOnLoginBlock = m_decOnLoginPlSqlBlock;
+    const string keySalt = m_KeySalt;
+    const int keyIterations = m_KeyIterations;
+    const std::vector<ConnectEntry> entries = m_entries;
+    try
+    {
+        DecryptAll(Common::str(oldPassword));
+        chooseKey(newPassword);
+        EncryptAll(Common::str(newPassword));
+    }
+    catch (...)
+    {
+        m_Probe = probe;
+        m_OnLoginPlSqlBlock = onLoginBlock;
+        m_decOnLoginPlSqlBlock = decryptedOnLoginBlock;
+        m_KeySalt = keySalt;
+        m_KeyIterations = keyIterations;
+        m_entries = entries;
+        throw;
+    }
+    m_legacyFormat = false;
+}
+
+bool ConnectData::NeedsMigration () const
+{
+    return m_legacyFormat;
+}
+
+// A new or changed master password gets a new salt; an empty one means DPAPI, which needs no key.
+void ConnectData::chooseKey (const std::wstring& password)
+{
+    loadKeyParameters();
+    if (password.empty())
+        m_keyring.ForgetKey();
+    else
+        m_keyring.RenewKey();
+    storeKeyParameters();
+}
+
+// The streamer fills KeySalt and KeyIterations from the file: the keyring follows them before each use.
+void ConnectData::loadKeyParameters () const
+{
+    ConnectSecrets::KeyParameters parameters;
+    parameters.salt = ConnectSecrets::DecodeBase64(m_KeySalt).value_or(std::vector<unsigned char>());
+    parameters.iterations = m_KeyIterations > 0 ? static_cast<unsigned long>(m_KeyIterations) : 0;
+
+    m_keyring.SetLegacyAccepted(m_legacyFormat);
+    const ConnectSecrets::KeyParameters& current = m_keyring.GetKeyParameters();
+    if (current.salt != parameters.salt || current.iterations != parameters.iterations)
+        m_keyring.SetKeyParameters(parameters);
+}
+
+void ConnectData::storeKeyParameters ()
+{
+    const ConnectSecrets::KeyParameters& parameters = m_keyring.GetKeyParameters();
+    m_KeySalt = ConnectSecrets::EncodeBase64(parameters.salt);
+    m_KeyIterations = static_cast<int>(parameters.iterations);
+}
+
+void ConnectData::Encrypt (const string& password, const string& in, string& out)
+{
+    loadKeyParameters();
+    try
+    {
+        out = m_keyring.Seal(Common::wstr(password), in);
+    }
+    // DPAPI and CNG failures reach the dialogs as encryption errors, which they already report.
+    catch (const ConnectSecrets::SecretCipherError& e)
+    {
+        throw EncryptionServiceException(e.what());
+    }
+    storeKeyParameters();
+}
+
+void ConnectData::Decrypt (const string& password, const string& in, string& out) const
+{
+    loadKeyParameters();
+    std::variant<std::string, ConnectSecrets::OpenFailure> opened;
+    try
+    {
+        opened = m_keyring.Open(Common::wstr(password), in);
+    }
+    catch (const ConnectSecrets::SecretCipherError& e)
+    {
+        throw EncryptionServiceException(e.what());
+    }
+    if (const std::string* plain = std::get_if<std::string>(&opened))
+    {
+        out = *plain;
+        return;
+    }
+    if (std::get<ConnectSecrets::OpenFailure>(opened) == ConnectSecrets::OpenFailure::Unreadable)
+        throw ForeignAccountException();
+    throw InvalidMasterPasswordException();
 }
 
 bool ConnectData::TestPassword (const std::wstring& password) const
