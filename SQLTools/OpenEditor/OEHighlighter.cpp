@@ -80,12 +80,6 @@ HighlighterBase::HighlighterBase ()
     }
 
     inline
-    pair<std::string, std::string> spair (pair<std::wstring, std::wstring> p)
-    {
-        return std::pair<std::string, std::string>(Common::str(p.first), Common::str(p.second));
-    }
-
-    inline
     set<std::wstring> wset (set<std::string> nset)
     {
         set<std::wstring> wset;
@@ -544,19 +538,19 @@ void CommonHighlighter::InitStorageScanner (MultilineQuotesScanner& scanner) con
 
     auto it = m_startLineComment.begin();
     for (; it != m_startLineComment.end(); ++it)
-        scanner.AddStartLineQuotes(Common::str(*it));
+        scanner.AddStartLineQuotes(*it);
 
-    if (!m_endLineComment.empty())    scanner.AddSingleLineQuotes(Common::str(m_endLineComment));
-    if (!m_commentPair.first.empty()) scanner.AddMultilineQuotes (spair(m_commentPair));
-    if (!m_stringPair.first.empty())  scanner.AddMultilineQuotes (spair(m_stringPair));
-    if (!m_charPair.first.empty())    scanner.AddMultilineQuotes (spair(m_charPair));
-    if (!m_escapeChar.empty())        scanner.AddEscapeChar      (Common::str(m_escapeChar));
+    if (!m_endLineComment.empty())    scanner.AddSingleLineQuotes(m_endLineComment);
+    if (!m_commentPair.first.empty()) scanner.AddMultilineQuotes ({m_commentPair.first, m_commentPair.second});
+    if (!m_stringPair.first.empty())  scanner.AddMultilineQuotes ({m_stringPair.first, m_stringPair.second});
+    if (!m_charPair.first.empty())    scanner.AddMultilineQuotes ({m_charPair.first, m_charPair.second});
+    if (!m_escapeChar.empty())        scanner.SetEscape          (m_escapeChar);
 
     scanner.SetDelimitersMap(m_delimiters);
 
     // Oracle alternative quoting is opt-in per language (P4): a language that does not
     // set it keeps q as an ordinary identifier letter and the scanner is never given
-    // the eqtQQuote fastmap bit. qQuoteChar() is the very value openingOfQSeq uses, so
+    // the QuoteOpening::Alternative bit. qQuoteChar() is the very value openingOfQSeq uses, so
     // the scanner and the highlighter cannot disagree about what a q-literal is - and
     // a language with no string pair gets 0, which disables the construct outright.
     scanner.SetAlternativeQuotes(m_alternativeQuotes ? qQuoteChar() : wchar_t(0));
@@ -568,11 +562,11 @@ void CommonHighlighter::SetMultilineQuotesState (int state, int quoteId, bool, w
     m_seqOf = ePlainText;
     m_qClose = 0;
 
-    if (state == MultilineQuotesScanner::qsAlternative)
+    if (state == static_cast<int>(QuoteKind::Alternative))
     {
         // Continuing a q-literal that was opened on an earlier line. quoteId carries
         // nothing here - the delimiter identifies the literal, and it arrives in
-        // qClose - which is exactly why qsAlternative is a state of its own rather
+        // qClose - which is exactly why Alternative is a state of its own rather
         // than a sentinel quoteId: the positional remap below has no slot for a
         // delimiter chosen at runtime. eString is what makes IsInString() true for
         // the restored lines, just as openingOfQSeq does when the literal opens on

@@ -54,7 +54,7 @@ namespace OpenEditor
 
     const int CP_UTF16 = 1200;
 
-    class Storage : SettingsSubscriber
+    class Storage : SettingsSubscriber, LineSource
     {
     public:
         Storage ();
@@ -258,6 +258,10 @@ namespace OpenEditor
         static const char m_cszUnixLineDelim [3]; //= "\n";
         const char* getLineDelim () const; // it returns poiter to char[3]
 
+        // LineSource, read by m_Scanner
+        int LineCount () const override;
+        std::wstring LineText (int line) const override;
+
         bool m_bDisableNotifications;
         mutable MultilineQuotesScanner m_Scanner;
 
@@ -349,7 +353,25 @@ private:
     inline
     void Storage::ScanMultilineQuotes (int to_line, int& state, int& quoteId, bool& parsing, wchar_t& qClose) const
     {
-       m_Scanner.Scan(to_line, state, quoteId, parsing, qClose);
+        const QuoteState found = m_Scanner.StateBefore(to_line);
+        state   = static_cast<int>(found.kind);
+        quoteId = found.quoteId;
+        parsing = found.parsing;
+        qClose  = found.closer;
+    }
+
+    inline
+    int Storage::LineCount () const
+    {
+        return GetLineCount();
+    }
+
+    inline
+    std::wstring Storage::LineText (int line) const
+    {
+        OEStringW str;
+        GetLineW(line, str);
+        return std::wstring(str.data(), str.length());
     }
 
     inline

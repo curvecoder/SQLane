@@ -43,3 +43,5 @@ SQLTools/OpenEditor/DelimitersMap.cpp
 SQLTools/OpenEditor/DelimitersMap.h
 SQLTools/OpenEditor/LineTokenizer.cpp
 SQLTools/OpenEditor/LineTokenizer.h
+SQLTools/OpenEditor/MultilineQuotesScanner.cpp
+SQLTools/OpenEditor/MultilineQuotesScanner.h

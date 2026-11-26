@@ -112,14 +112,12 @@ namespace OpenEditor
     /// private helper class //////////////////////////////////////////////////
     class QuoteBalanceChecker
     {
-        int state[3], quoteId[3];
-        bool parsing[3];
-        // The q-literal delimiter travels with the state rather than alongside it: an
-        // edit that changes the delimiter - typing q'[ on a line that was code, or
-        // deleting the ]' that closed one - changes how every following line is
-        // scanned, so it belongs in the "did the state change" test below and is not
-        // just a passenger. See md/Oracle alternative quoting (q-quote).md, section 7.2.
-        wchar_t qClose[3];
+        // The whole state is compared, the q-literal delimiter included: an edit that
+        // changes the delimiter - typing q'[ on a line that was code, or deleting the ]'
+        // that closed one - changes how every following line is scanned. See
+        // md/Oracle alternative quoting (q-quote).md, section 7.2.
+        QuoteState m_before;
+        QuoteState m_afterOld;
     public:
         void ScanBeforeUpdate (const Storage* pStorage, int line, const OEStringW& lineBuff);
         void NotifyAboutChanged (Storage* pStorage, int line, const OEStringW& lineBuff);
@@ -129,18 +127,8 @@ namespace OpenEditor
     {
         if (!pStorage->m_bDisableNotifications)
         {
-            state[0]   = 0;
-            quoteId[0] = 0;
-            parsing[0] = false;
-            qClose[0]  = 0;
-            pStorage->m_Scanner.Scan(line, state[0], quoteId[0], parsing[0], qClose[0]);
-
-            state[1]   = state[0];
-            quoteId[1] = quoteId[0];
-            parsing[1] = parsing[0];
-            qClose[1]  = qClose[0];
-
-            pStorage->m_Scanner.ScanLine(lineBuff.data(), lineBuff.length(), state[1], quoteId[1], parsing[1], qClose[1]);
+            m_before   = pStorage->m_Scanner.StateBefore(line);
+            m_afterOld = pStorage->m_Scanner.StateAfter(std::wstring_view(lineBuff.data(), lineBuff.length()), m_before);
         }
     }
 
@@ -148,17 +136,9 @@ namespace OpenEditor
     {
         if (!pStorage->m_bDisableNotifications)
         {
-            state[2]   = state[0];
-            quoteId[2] = quoteId[0];
-            parsing[2] = parsing[0];
-            qClose[2]  = qClose[0];
+            const QuoteState afterNew = pStorage->m_Scanner.StateAfter(std::wstring_view(lineBuff.data(), lineBuff.length()), m_before);
 
-            pStorage->m_Scanner.ScanLine(lineBuff.data(), lineBuff.length(), state[2], quoteId[2], parsing[2], qClose[2]);
-
-            if (state[1] != state[2]
-            || quoteId[1] != quoteId[2] // ?????
-            || qClose[1] != qClose[2]
-            || parsing[1] != parsing[2])
+            if (afterNew != m_afterOld)
             {
                 pStorage->Notify_ChangedLines(line, pStorage->m_Lines.size());
             }

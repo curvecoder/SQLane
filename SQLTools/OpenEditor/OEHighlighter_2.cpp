@@ -151,7 +151,7 @@ void XmlHighlighter::NextWord (const wchar_t* str, int len, int pos)
 void XmlHighlighter::InitStorageScanner (MultilineQuotesScanner& scanner) const
 {
     CommonHighlighter::InitStorageScanner(scanner);
-    scanner.SetParsingQuotes(pair<string,string>("<",">"));
+    scanner.SetParsingQuotes({L"<", L">"});
 }
 
 void XmlHighlighter::SetMultilineQuotesState (int state, int quoteId, bool parsing, wchar_t qClose)

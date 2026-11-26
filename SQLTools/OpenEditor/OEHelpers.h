@@ -36,6 +36,7 @@
 #include <COMMON/NVector.h>
 #include "OpenEditor/DelimitersMap.h"
 #include "OpenEditor/LineTokenizer.h"
+#include "OpenEditor/MultilineQuotesScanner.h"
 
 
 namespace OpenEditor
@@ -418,130 +419,6 @@ namespace OpenEditor
         RandomBookmarkArray& operator = (const RandomBookmarkArray&);
     };
 
-    class MultilineQuotesScanner
-    {
-    public:
-        MultilineQuotesScanner (Storage&);
-
-        bool IsCaseSensitive () const;
-        void SetCaseSensitive (bool);
-
-        void ClearSettings ();
-        void SetParsingQuotes    (const pair<string, string>&);
-        int  AddStartLineQuotes  (const string&);
-        int  AddSingleLineQuotes (const string&);
-        int  AddMultilineQuotes  (const pair<string, string>&);
-        void AddEscapeChar       (const string&);
-        void SetDelimitersMap    (const DelimitersMap&);
-        const DelimitersMap& GetDelimitersMap () const;
-
-        // Oracle alternative quoting: q'X ... X' and nq'X ... X'.
-        // See md/Oracle alternative quoting (q-quote).md, section 4.
-        //
-        // `quote` is the character that both opens an ordinary string and follows
-        // the q of a q-literal - the language's StringPairFirst, i.e. exactly what
-        // CommonHighlighter::qQuoteChar() derives - and 0 disables the construct.
-        // A single value rather than a bool plus a character, so the gate and the
-        // quote cannot drift apart. Languages that do not opt in (P4) keep `q` as an
-        // ordinary identifier letter and never get the fastmap bit.
-        void SetAlternativeQuotes (wchar_t quote);
-
-        // Cross-line quote state reported by Scan/ScanLine and consumed by
-        // HighlighterBase::SetMultilineQuotesState.
-        //
-        // qsAlternative is a *distinct state value* and not a sentinel quoteId:
-        // SetMultilineQuotesState remaps quoteId positionally onto the language's
-        // comment/string/char pairs, and a q-literal's delimiter is chosen at
-        // runtime, so it has no slot in that table. Keeping the states apart is what
-        // leaves that mapping intact (section 4.5 item 6). For qsAlternative,
-        // quoteId is meaningless and qClose carries the delimiter; for every other
-        // state qClose is 0.
-        enum EQuoteState
-        {
-            qsPlain       = 0,
-            qsMultiline   = 1,
-            qsAlternative = 2,
-        };
-
-        void Invalidate (int from_line);
-        void Scan (int to_line, int& state, int& quoteId, bool& parsing, wchar_t& qClose);
-        // `qClose` is a reference parameter and never a member: ScanLine is const and
-        // QuoteBalanceChecker runs two independent scans through one instance
-        // (section 4.5 item 5).
-        //
-        // Probe: lets one walk answer "is index N code, or inside a quote/comment?"
-        // for MANY N at once. `positions` must be sorted ascending and hold no
-        // duplicates; `isCode` receives one byte per position and the caller must
-        // pre-size it. ScanLine only ever writes 1, so a zero-filled `isCode` already
-        // means "not code" for every index the walk never reached - the ones it stepped
-        // over with `i += ...`, and the ones past an `ignoreRemainder` break. That is
-        // the same verdict the per-position `parsingLength` test gave, which is why
-        // `parsingLength` is redundant once a probe is supplied.
-        //
-        // This exists because answering the question per position by restarting the
-        // scan is O(N*L): CommonLanguageSupport::readTokens used to call ScanLine once
-        // per brace token with len = that token's offset, so a single 435 K-character
-        // line - one JSON document, ~20 K braces - summed to ~10^10 character steps and
-        // froze the idle handler that HighlightBraces runs in. One probed walk is O(L).
-        struct ScanProbe
-        {
-            const int* positions;
-            size_t     count;
-            char*      isCode;
-        };
-
-        bool ScanLine (const wchar_t* str, int len, int& state, int& quoteId, bool& parsing, wchar_t& qClose, int* parsingLength = 0, const ScanProbe* probeReq = 0) const;
-
-    private:
-        void buildMap (int to_line);
-        void buildOpeningFastMap () const;
-        bool is_equal (const wchar_t* str, int length, int offset, const std::wstring& shape) const;
-        // Length of the q-quote prefix ("q" or "nq") at `offset`, 0 when there is
-        // none; on success `closer` receives the character that terminates the
-        // literal.
-        int  qQuotePrefix (const wchar_t* str, int len, int offset, wchar_t& closer) const;
-
-        Storage& m_Storage;
-        DelimitersMap m_delimiters;
-
-        bool m_bCaseSensitive;
-        vector<std::wstring> m_StartLineQuotes;  // actual from line start to end
-        vector<std::wstring> m_SingleLineQuotes; // actual any line position to end
-        vector<pair<std::wstring, std::wstring> > m_MultilineQuotes; // opening & closing quotes pair
-        std::wstring m_escapeChar;
-        wchar_t m_qQuoteChar; // 0 when the language has no alternative quoting
-
-        enum eQuoteType
-        {
-            eqtStartLine = 0x01,
-            // A dedicated bit rather than eqtOpeningMultiline: reusing it would push
-            // every q/Q in the file - including the ones inside UNIQUE, SEQUENCE,
-            // FREQUENCY - through the linear m_MultilineQuotes scan (section 4.2).
-            eqtQQuote = 0x02,
-            eqtSingleLine = 0x04,
-            eqtOpeningMultiline = 0x08,
-            eqtOpeningParse = 0x10,
-            eqtClosingParse = 0x40,
-        };
-        mutable FastmapW<char> m_OpeningFastMap;
-        mutable bool m_OpeningFastMapDirty;
-
-        struct Entry
-        {
-            int state;
-            int quoteId;
-            bool parsing;
-            wchar_t qClose;
-            Entry (int _state, int _quoteId, bool _parsing, wchar_t _qClose)
-                : state(_state), quoteId(_quoteId), parsing(_parsing), qClose(_qClose) {}
-        };
-        map<int, Entry> m_mapQuotes;
-        int m_nQuotesValidLimit;
-
-        bool m_bParsingAlways;
-        pair<std::wstring, std::wstring> m_ParsingQuotes; // <> for XML
-    };
-
     enum ESearchBatch { esbCount, esbMark, esbReplace };
 
     struct FindCtx
@@ -793,21 +670,6 @@ namespace OpenEditor
     {
         OEString<T>::assign(other);
         tag = other.tag;
-    }
-
-    // MultilineQuotesScanner inline methods //
-    inline
-    void MultilineQuotesScanner::Invalidate (int from_line)
-    {
-        _ASSERTE(from_line >= 0);
-        if (from_line < m_nQuotesValidLimit)
-            m_nQuotesValidLimit = (std::max)(0, from_line);
-    }
-
-    inline
-    const DelimitersMap& MultilineQuotesScanner::GetDelimitersMap () const
-    {
-        return m_delimiters;
     }
 
     // Searcher inline methods //

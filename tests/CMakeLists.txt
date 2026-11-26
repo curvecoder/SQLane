@@ -17,6 +17,7 @@ add_executable(sqltools_strict_tests
     JsonWriterTests.cpp
     LineTokenizerTests.cpp
     LaunchPlanTests.cpp
+    MultilineQuotesScannerTests.cpp
     PlSqlAnalyserTests.cpp
     PlSqlParserExTests.cpp
     PlsSqlParserTests.cpp

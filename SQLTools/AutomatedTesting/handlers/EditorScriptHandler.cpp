@@ -3313,10 +3313,10 @@ namespace
         // the raw pair ScanMultilineQuotes reports for that buffer line, uninterpreted, so the
         // assertion cannot drift from what COEditorView::Paint hands to SetMultilineQuotesState.
         //
-        // `state` is MultilineQuotesScanner::EQuoteState - 0 qsPlain, 1 qsMultiline,
-        // 2 qsAlternative - and `quoteId` the positional slot (0 comment, 1 string, 2 char) that
+        // `state` is OpenEditor::QuoteKind - 0 Plain, 1 Multiline, 2 Alternative - and
+        // `quoteId` the positional slot (0 comment, 1 string, 2 char) that
         // SetMultilineQuotesState remaps onto the language's pairs; quoteId is meaningless for
-        // qsAlternative. So 0:0 is code, 1:0 is inside a multi-line comment and 1:1 inside a string.
+        // Alternative. So 0:0 is code, 1:0 is inside a multi-line comment and 1:1 inside a string.
         //
         // The guard for the folded-comment highlight bug: Paint walks VISIBLE rows and calls
         // NextLine once per row, and NextLine resets the state only when it is NOT a multi-line

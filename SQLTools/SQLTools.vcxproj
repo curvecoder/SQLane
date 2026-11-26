@@ -699,6 +699,7 @@
     <ClInclude Include="OpenEditor\DelimitersMap.h" />
     <ClInclude Include="OpenEditor\OEHelpers.h" />
     <ClInclude Include="OpenEditor\LineTokenizer.h" />
+    <ClInclude Include="OpenEditor\MultilineQuotesScanner.h" />
     <ClInclude Include="OpenEditor\OEHighlighter.h" />
     <ClInclude Include="OpenEditor\OEInsertNumberDlg.h" />
     <ClInclude Include="OpenEditor\OELanguage.h" />
@@ -1248,7 +1249,12 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="OpenEditor\OEHelpers_2.cpp" />
+    <ClCompile Include="OpenEditor\MultilineQuotesScanner.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="OpenEditor\OEHelpers_3.cpp" />
     <ClCompile Include="OpenEditor\OEHighlighter.cpp" />
     <ClCompile Include="OpenEditor\OEHighlighter_1.cpp" />

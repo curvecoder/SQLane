@@ -324,31 +324,15 @@ void CommonLanguageSupport::readTokens (int line)
 
     if (!candidates.empty())
     {
-        // Ascending and duplicate-free, which is what ScanProbe requires: the
+        // Ascending and duplicate-free, which is what CodePositions requires: the
         // tokenizer walks left to right and yields each offset exactly once.
-        vector<int>  offsets(candidates.size());
-        vector<char> isCode(candidates.size(), 0);
+        vector<int> offsets(candidates.size());
 
         for (size_t n = 0; n < candidates.size(); n++)
             offsets[n] = candidates[n].second;
 
-        // probe the position status
-        bool parsing = false; // ignore it
-        int state = 0, quoteId = 0;
-        wchar_t qClose = 0; // ignore it, only `state` matters here
-        scanner.Scan(line, state, quoteId, parsing, qClose);
-
-        MultilineQuotesScanner::ScanProbe probeReq;
-        probeReq.positions = &offsets[0];
-        probeReq.count     = offsets.size();
-        probeReq.isCode    = &isCode[0];
-
-        // len is the whole line now, not the offset of one brace - that is the point
-        // of the probe, one walk instead of one per brace. parsingLength is therefore
-        // not requested: "pos <= parsingLength" only ever meant "no comment swallowed
-        // the rest of the line before pos", and a position the walk broke out of is
-        // never probed, so its isCode keeps the zero-fill. Same verdict.
-        scanner.ScanLine(lineStr, lineLength, state, quoteId, parsing, qClose, 0, &probeReq);
+        const vector<bool> isCode = scanner.CodePositions(
+            std::wstring_view(lineStr, lineLength), scanner.StateBefore(line), offsets);
 
         // if it's code then change balance
         for (size_t n = 0; n < candidates.size(); n++)
