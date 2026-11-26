@@ -45,6 +45,7 @@
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 #include "OpenEditor/OutlineProducts.h"
+#include "OpenEditor/EditContextBase.h"
 
 
 namespace OpenEditor
@@ -71,15 +72,6 @@ namespace OpenEditor
     const int RANDOM_BOOKMARK_SIZE   =  4;
 
     enum EBookmarkGroup { eBmkGroup1 = 0, /*eBmkGroup2, eBmkGroup3,*/ eRandomBmkGroup };
-
-    class EditContextBase
-    {
-    public:
-        virtual void OnChangedLines (int, int) = 0;
-        virtual void OnChangedLinesQuantity (int, int) = 0;
-        virtual void OnChangedLinesStatus (int, int) = 0;
-        virtual void OnSettingsChanged () = 0;
-    };
 
 #pragma pack(push, 1)
     struct Tag
