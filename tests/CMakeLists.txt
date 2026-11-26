@@ -47,6 +47,7 @@ add_executable(sqltools_strict_tests
     ValueDictTests.cpp
     ValueTableInternTests.cpp
     ValueTableSortTests.cpp
+    StorageStringTests.cpp
     StringTableTests.cpp
     ValueTableTests.cpp
     XlsxCellMapTests.cpp)

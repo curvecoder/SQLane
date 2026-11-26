@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <climits>
 #include <cstddef>
+#include <cstring>
 #include <cwctype>
 #include <COMMON/ExceptionHelper.h>
 
@@ -393,7 +394,7 @@ private:
     void OEString<wchar_t>::truncate ()
     {
         if (_buffer)
-            for (; _length > 0 && iswspace(_buffer[_length-1]); _length--)
+            for (; _length > 0 && iswspace(static_cast<wint_t>(_buffer[_length-1])); _length--)
                 ;
     }
 

@@ -127,7 +127,7 @@ namespace Common
     }
 
     template <class T> inline
-    QuickArray<T>::~QuickArray<T> ()
+    QuickArray<T>::~QuickArray ()
     {
         try { EXCEPTION_FRAME;
 
