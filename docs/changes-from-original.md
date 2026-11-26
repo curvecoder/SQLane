@@ -106,6 +106,7 @@ Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts su
 | `OpenEditor/LineId`, `OpenEditor/SequenceId` (sortis d'`OEHelpers`) | 14 | Comparaisons en `bool`, constantes `constexpr`, `assert` au lieu de `_ASSERTE` ; `Sequence` avance par `++` préfixe au lieu du postfixe sans valeur (29 appels adaptés). | `b6ba51f` |
 | `OpenEditor/RandomBookmark` (sorti d'`OEHelpers`) | 11 | Bornes en constantes au lieu d'une énumération, lignes en `std::array`, `assert` au lieu de `_ASSERTE` ; le signet avance par `++` préfixe (un appel adapté). | `084df0c` |
 | `OpenEditor/LineStatusMap` (sorti d'`OEHelpers`) | 10 | Lignes en `std::vector` au lieu de `Common::nvector` (même exception, même message ; plus de trace de pile en Debug pour cette exception) ; `Reset` prend une `LineWindow` (deux appels adaptés). | `233957b` |
+| `OpenEditor/Position`, `OpenEditor/Square` (sortis d'`OEHelpers`) | 18 | `union` à `struct` anonyme devenues `struct` (le tableau `coordinate[]` n'avait aucun lecteur), champs à 0 par défaut, `clear()` sans `memset` ; `intersect_not_null(a, b)` devient `a.intersects(b)` (deux appels adaptés). | `83c2d68` |
 
 Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `StrHelpers.h`, `QuickArray.h`, `OEString.h`, `OEHelpers.h`) ont été rendus compilables sous GCC et sans MFC, sans changement de comportement de l'application (`dbc6214`).
 
