@@ -11,6 +11,7 @@ FetchContent_MakeAvailable(doctest)
 add_executable(sqltools_strict_tests
     TestMain.cpp
     AlternativeQuoteTests.cpp
+    Base64TextTests.cpp
     CommandParserTests.cpp
     DelimitersMapTests.cpp
     EditContextBaseTests.cpp
@@ -27,8 +28,10 @@ add_executable(sqltools_strict_tests
     PlSqlParserExTests.cpp
     PlsSqlParserTests.cpp
     PositionTests.cpp
+    ProtectedValueTests.cpp
     RandomBookmarkTests.cpp
     ScriptAnalyserTests.cpp
+    SecretCipherTests.cpp
     SearcherTests.cpp
     SequenceIdTests.cpp
     SqlArenaTests.cpp

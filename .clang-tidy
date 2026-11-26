@@ -9,7 +9,8 @@
 #   block must say so (charter, rule 2).
 # - misc-include-cleaner: kept, except for the Windows SDK. Its sub-headers (memoryapi.h, winnt.h) cannot be
 #   included on their own, only through windows.h, which the check would otherwise report both as unused and
-#   as missing (IgnoreHeaders).
+#   as missing (IgnoreHeaders). The list names those that the strict files reach (memory, DPAPI, CNG, text
+#   conversion).
 #
 # verify.ps1 runs these checks as errors on the files of quality/strict-files.txt only; the rest of the
 # code base is not analyzed yet. A file enters that list once it passes, and never leaves it.
@@ -31,7 +32,7 @@ Checks: >
   -portability-avoid-pragma-once
 WarningsAsErrors: '*'
 # Headers of the strict files and of the tests only: legacy headers pulled in by them are not judged here.
-HeaderFilterRegex: '.*[/\\](OpenGrid[/\\](CalcLines|GridRowIdEdit|StringTable|ValueTable|XlsxCellMap)\.h|Common[/\\](AlternativeQuote|JsonWriter|PlSqlIdentifier|PlSqlParserEx|SqlArena|SqlNumber|SqlFormat|SqlValue|ValueDict)\.h|OpenEditor[/\\](DelimitersMap|EditContextBase|LineId|LineStatusMap|LineTokenizer|MultilineQuotesScanner|OutlineProducts|Position|RandomBookmark|Searcher|SequenceId|Square)\.h|SQLWorksheet[/\\](CommandParser|PlSqlAnalyser|PlsSqlParser|ScriptAnalyser|SqlPlusLaunch)\.h|sqlt-launcher[/\\]LaunchPlan\.h|tests[/\\].*)$'
+HeaderFilterRegex: '.*[/\\](OpenGrid[/\\](CalcLines|GridRowIdEdit|StringTable|ValueTable|XlsxCellMap)\.h|ConnectData[/\\](Base64Text|DpapiCipher|MasterKeyCipher|ProtectedValue|SecretCipher)\.h|Common[/\\](AlternativeQuote|JsonWriter|PlSqlIdentifier|PlSqlParserEx|SqlArena|SqlNumber|SqlFormat|SqlValue|ValueDict)\.h|OpenEditor[/\\](DelimitersMap|EditContextBase|LineId|LineStatusMap|LineTokenizer|MultilineQuotesScanner|OutlineProducts|Position|RandomBookmark|Searcher|SequenceId|Square)\.h|SQLWorksheet[/\\](CommandParser|PlSqlAnalyser|PlsSqlParser|ScriptAnalyser|SqlPlusLaunch)\.h|sqlt-launcher[/\\]LaunchPlan\.h|tests[/\\].*)$'
 FormatStyle: file
 # Thresholds of the charter: cognitive complexity of Sonar, 50 lines per function.
 CheckOptions:
@@ -39,4 +40,4 @@ CheckOptions:
   readability-function-size.LineThreshold: 50
   misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
   bugprone-empty-catch.AllowEmptyCatchForExceptions: 'std::ios_base::failure'
-  misc-include-cleaner.IgnoreHeaders: '[Ww]indows\.h;memoryapi\.h;winnt\.h'
+  misc-include-cleaner.IgnoreHeaders: '[Ww]indows\.h;memoryapi\.h;winnt\.h;minwindef\.h;[Ww]in[Bb]ase\.h;errhandlingapi\.h;wincrypt\.h;stringapiset\.h;[Ww]in[Nn]ls\.h'
