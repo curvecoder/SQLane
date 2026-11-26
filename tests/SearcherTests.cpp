@@ -323,7 +323,7 @@ TEST_CASE("Find_WhenRegExprIsOn_UsesExtendedSyntax")
     CHECK(Find(searcher, At(text, {1, 0, 0})) == "A:1:0-5");
 }
 
-TEST_CASE("Find_WhenTheExpressionIsInvalid_ThrowsOnceThenMatchesWholeRanges")
+TEST_CASE("Find_WhenTheExpressionIsInvalid_ThrowsAtEverySearch")
 {
     Journal journal;
     Text text("A", {L"a("}, journal);
@@ -333,9 +333,8 @@ TEST_CASE("Find_WhenTheExpressionIsInvalid_ThrowsOnceThenMatchesWholeRanges")
     const std::string message = ErrorOf(searcher, At(text, {0, 0, 0}));
     CHECK(message.rfind("Regular expression error:\n", 0) == 0);
     CHECK(message.size() > 26);
-    // Anomaly, kept as it is: the pattern is not compiled again, and Boost's regexecW answers "matched" for
-    // an expression that failed to compile, leaving the requested range as the match.
-    CHECK(Find(searcher, At(text, {0, 0, 0})) == "A:0:0-2 eof");
+    // Anomaly n° 32: the second search used to find the whole line.
+    CHECK(ErrorOf(searcher, At(text, {0, 0, 0})) == message);
 }
 
 TEST_CASE("Find_WhenBackward_FindsTheMatchBeforeTheSelection")
@@ -571,17 +570,17 @@ TEST_CASE("SetText_WhenCalled_IsReadBack")
     CHECK_FALSE(searcher.IsSearchAll());
 }
 
-TEST_CASE("DoBatch_WhenTheExpressionIsInvalid_ReplacesWholeLinesTheSecondTime")
+TEST_CASE("DoBatch_WhenTheExpressionIsInvalid_ThrowsAndLeavesTheTextAsItWas")
 {
-    // Anomaly, kept as it is: see Find_WhenTheExpressionIsInvalid_ThrowsOnceThenMatchesWholeRanges.
+    // Anomaly n° 32: the second Replace All used to replace every line whole.
     Journal journal;
     Text text("A", {L"a(", L"xyz"}, journal);
     Searcher searcher;
     Configure(searcher, L"a(", SearchOptions{false, false, true, false});
 
     CHECK_THROWS_AS(RunBatch(searcher, text, L"c", ReplaceMode), Common::AppException);
-    const Batch batch = RunBatch(searcher, text, L"c", ReplaceMode);
+    CHECK_THROWS_AS(RunBatch(searcher, text, L"c", ReplaceMode), Common::AppException);
 
-    CHECK(batch.count == 2);
-    CHECK(text.Lines() == std::vector<std::wstring>{L"c", L"c"});
+    CHECK(text.Lines() == std::vector<std::wstring>{L"a(", L"xyz"});
+    CHECK_FALSE(journal.HasOpenScope());
 }

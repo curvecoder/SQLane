@@ -68,8 +68,8 @@ int Offset(boost::regoff_t offset)
 // A POSIX expression compiled by Boost.Regex, through its wide interface as the application has always used
 // it.
 //
-// An expression that fails to compile is kept as it is: Boost's regexecW then answers "matched" without
-// writing the groups, so every search finds the range it was asked to search (anomaly, kept).
+// One that failed to compile must not be searched with: Boost's regexecW answers "matched" for it without
+// writing the groups, so every search would find the whole range it was asked to search.
 class SearchPattern {
 public:
     SearchPattern(const std::wstring& expression, int flags)
@@ -448,10 +448,14 @@ const SearchPattern& Searcher::Pattern() const
     }
     const int flags = (m_options.regExpr ? static_cast<int>(boost::REG_EXTENDED) : 0) |
                       (m_options.matchCase ? 0 : static_cast<int>(boost::REG_ICASE));
-    m_pattern = std::make_unique<SearchPattern>(m_options.regExpr ? m_text : EscapePlainText(m_text), flags);
-    if (m_pattern->Failed()) {
-        throw Common::AppException("Regular expression error:\n" + m_pattern->Message());
+    auto pattern =
+        std::make_unique<SearchPattern>(m_options.regExpr ? m_text : EscapePlainText(m_text), flags);
+    // Not kept, so that every search reports the error again: kept, it would select whole lines, and Replace
+    // All would rewrite every line of the text (anomaly n° 32).
+    if (pattern->Failed()) {
+        throw Common::AppException("Regular expression error:\n" + pattern->Message());
     }
+    m_pattern = std::move(pattern);
     return *m_pattern;
 }
 

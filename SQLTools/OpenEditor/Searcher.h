@@ -135,7 +135,7 @@ public:
     // conversion_plan.md, step 3.2).
     [[nodiscard]] bool IsSearchAll() const;
 
-    // An invalid expression throws Common::AppException on the first search after SetText or SetOptions.
+    // An invalid expression throws Common::AppException, at every search.
     bool Find(FindCtx& ctx) const;
     // Replaces the selection when it is a match. A replacement holding a line break throws
     // Common::AppException.
@@ -151,8 +151,8 @@ private:
 
     std::wstring m_text;
     SearchOptions m_options;
-    // Compiled on the first search, kept until the text or the options change, even when compiling
-    // failed (see SearchPattern).
+    // Compiled on the first search, kept until the text or the options change; never one that failed to
+    // compile (see SearchPattern).
     mutable std::unique_ptr<SearchPattern> m_pattern;
     std::vector<SearchTarget*> m_targets;
 };
