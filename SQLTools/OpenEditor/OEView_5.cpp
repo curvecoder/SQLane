@@ -456,7 +456,10 @@ void COEditorView::OnPrint (CDC* pDC, CPrintInfo* pInfo)
                 int pos, len;
                 const wchar_t* str;
 
-                tokenizer.GetCurentWord(str, pos, len);
+                const auto piece = tokenizer.GetCurrentWord();
+                str = piece.text.data();
+                pos = piece.column;
+                len = static_cast<int>(piece.text.size());
 
                 // 04/08/2002 bug fix, print highlighting fails on next page in word wrapping mode (xml highlighter)
                 if (phighlighter)
@@ -570,7 +573,10 @@ void COEditorView::MoveToPage (CPrintInfo* pInfo, int* pMaxPage)
             int pos, len;
             const wchar_t* str;
 
-            tokenizer.GetCurentWord(str, pos, len);
+            const auto piece = tokenizer.GetCurrentWord();
+            str = piece.text.data();
+            pos = piece.column;
+            len = static_cast<int>(piece.text.size());
 
             if (pos + len - pc.m_cacheWordWrapOffset >= pc.m_Rulers[0].m_Count) // wrap word
             {

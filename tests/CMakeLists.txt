@@ -12,8 +12,10 @@ add_executable(sqltools_strict_tests
     TestMain.cpp
     AlternativeQuoteTests.cpp
     CommandParserTests.cpp
+    DelimitersMapTests.cpp
     GridRowIdEditTests.cpp
     JsonWriterTests.cpp
+    LineTokenizerTests.cpp
     LaunchPlanTests.cpp
     PlSqlAnalyserTests.cpp
     PlSqlParserExTests.cpp

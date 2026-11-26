@@ -34,6 +34,8 @@
 #include <COMMON/OEString.h>
 #include <COMMON/Fastmap.h>
 #include <COMMON/NVector.h>
+#include "OpenEditor/DelimitersMap.h"
+#include "OpenEditor/LineTokenizer.h"
 
 
 namespace OpenEditor
@@ -335,17 +337,6 @@ namespace OpenEditor
     typedef StorageString<wchar_t> StorageStringW;
     typedef Common::QuickArray<StorageStringW> StringArrayW;
 
-    struct DelimitersMap : FastmapW<bool>
-    {
-        DelimitersMap ();
-        DelimitersMap (const char*); // utf8 string
-
-        void Set (const char*);
-        void Get (string&);
-
-        static const char* m_cszDefDelimiters;
-    };
-
     class LineId
     {
     public:
@@ -425,38 +416,6 @@ namespace OpenEditor
 
         RandomBookmarkArray (const RandomBookmarkArray&);
         RandomBookmarkArray& operator = (const RandomBookmarkArray&);
-    };
-
-    class LineTokenizer
-    {
-    public:
-        static const wchar_t cbSpaceChar;
-        static const wchar_t cbVirtSpaceChar;
-        static const wchar_t cbTabChar;
-
-        LineTokenizer (bool showWhiteSpace, int tabSpacing, const DelimitersMap&);
-
-        void StartScan (const wchar_t* str, int len);
-        bool Next ();
-        bool IsSpace () const   { return iswspace(m_Buffer[m_Offset]) ? true : false; }
-        bool Eol () const       { return m_Offset == m_Length; }
-
-        void GetCurentWord (const wchar_t*& str, int& pos, int& len) const;
-
-        void EnableProcessSpaces (bool enable) { m_processSpaces = enable; }
-
-    private:
-        const DelimitersMap m_delimiters;
-        const wchar_t* m_Buffer;
-        int   m_Length,
-              m_Offset,
-              m_Position,
-              m_TabSpacing;
-        bool  m_showWhiteSpace, m_processSpaces;
-        wchar_t m_spaceChar;
-        wchar_t m_virtSpaceChar;
-        wchar_t m_tabChar;
-        mutable std::wstring m_Whitespaces;
     };
 
     class MultilineQuotesScanner

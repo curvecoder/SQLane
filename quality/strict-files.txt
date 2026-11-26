@@ -39,3 +39,7 @@ SQLTools/SQLWorksheet/CommandParser.cpp
 SQLTools/SQLWorksheet/CommandParser.h
 SQLTools/Common/PlSqlParserEx.cpp
 SQLTools/Common/PlSqlParserEx.h
+SQLTools/OpenEditor/DelimitersMap.cpp
+SQLTools/OpenEditor/DelimitersMap.h
+SQLTools/OpenEditor/LineTokenizer.cpp
+SQLTools/OpenEditor/LineTokenizer.h

@@ -559,7 +559,13 @@
     <ClInclude Include="OpenEditor\OEGoToDialog.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
+    <ClInclude Include="OpenEditor\DelimitersMap.h">
+      <Filter>OpenEditor</Filter>
+    </ClInclude>
     <ClInclude Include="OpenEditor\OEHelpers.h">
+      <Filter>OpenEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="OpenEditor\LineTokenizer.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
     <ClInclude Include="OpenEditor\OEHighlighter.h">
@@ -1615,7 +1621,10 @@
     <ClCompile Include="OpenEditor\OEGoToDialog.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
-    <ClCompile Include="OpenEditor\OEHelpers_1.cpp">
+    <ClCompile Include="OpenEditor\DelimitersMap.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenEditor\LineTokenizer.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\OEHelpers_2.cpp">

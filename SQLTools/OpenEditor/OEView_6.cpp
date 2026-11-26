@@ -133,7 +133,10 @@ bool COEditorView::IsNormalizeablePos (Position pos) const
             int curPos, wlen;
             const wchar_t* word;
 
-            tokenizer.GetCurentWord(word, curPos, wlen);
+            const auto piece = tokenizer.GetCurrentWord();
+            word = piece.text.data();
+            curPos = piece.column;
+            wlen = static_cast<int>(piece.text.size());
             phighlighter->NextWord(word, wlen, curPos);
 
             if (curPos >= pos.column && pos.column < curPos + wlen)
@@ -156,7 +159,7 @@ bool COEditorView::IsNormalizeablePos (Position pos) const
 //    false. That is the common case while typing and it is what makes multiline strings work;
 //  - whitespace words are not fed to the highlighter. They carry no lexical state and feeding them
 //    would clear m_isStartLine before a start-line comment (SQL*Plus "remark"/"prompt") is ever seen.
-// Unit note: LineTokenizer::GetCurentWord reports tab expanded display columns, i.e. the same space
+// Unit note: LineTokenizer::GetCurrentWord reports tab expanded display columns, i.e. the same space
 // Position::column lives in - NormalizeText below feeds that very pos straight into PosToInx. So no
 // pos2inx/inx2pos conversion belongs here; adding one would misplace the cursor on every line that
 // contains a tab.
@@ -194,7 +197,10 @@ bool COEditorView::IsInStringAt (Position pos) const
             int curPos, wlen;
             const wchar_t* word;
 
-            tokenizer.GetCurentWord(word, curPos, wlen);
+            const auto piece = tokenizer.GetCurrentWord();
+            word = piece.text.data();
+            curPos = piece.column;
+            wlen = static_cast<int>(piece.text.size());
 
             if (curPos >= pos.column)   // the rest of the line is at/after the cursor
                 break;
@@ -403,7 +409,10 @@ bool COEditorView::NormalizeText (const EditContext& cxt, std::wstring& _str)
             int pos, wlen;
             const wchar_t* word;
 
-            tokenizer.GetCurentWord(word, pos, wlen);
+            const auto piece = tokenizer.GetCurrentWord();
+            word = piece.text.data();
+            pos = piece.column;
+            wlen = static_cast<int>(piece.text.size());
             phighlighter->NextWord(word, wlen, pos);
 
             // 16.03.2003 bug fix, keyword normalization fails in many cases

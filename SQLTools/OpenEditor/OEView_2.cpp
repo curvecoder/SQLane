@@ -1560,7 +1560,10 @@ void COEditorView::OnPaint ()
                     int pos, len;
                     const wchar_t* str;
 
-                    tokenizer.GetCurentWord(str, pos, len);
+                    const auto piece = tokenizer.GetCurrentWord();
+                    str = piece.text.data();
+                    pos = piece.column;
+                    len = static_cast<int>(piece.text.size());
 
                     if (firstWordPos == -1) 
                         firstWordPos = pos;

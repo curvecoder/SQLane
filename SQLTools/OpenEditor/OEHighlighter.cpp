@@ -126,7 +126,7 @@ CommonHighlighter::CommonHighlighter (const char* langName)
     m_charPair           = wpair(langPtr->GetCharPair());
     m_alternativeQuotes  = langPtr->HasAlternativeQuotes();
 
-    m_delimiters.Set(langPtr->GetDelimiters().c_str());
+    m_delimiters.Set(Common::wstr(langPtr->GetDelimiters()));
 
     m_symbolFastMap.erase();
     m_lineCommentFastMap.erase();

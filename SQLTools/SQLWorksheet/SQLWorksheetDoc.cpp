@@ -608,7 +608,7 @@ void CPLSWorksheetDoc::OnSqlExplainPlan()
     _DEFAULT_HANDLER_
 }
 
-    static OpenEditor::DelimitersMap s_delim(" \t\r\n");
+    static OpenEditor::DelimitersMap s_delim(L" \t\r\n");
 
     static
     bool is_blank_line (const char *str, const int len)
@@ -627,7 +627,7 @@ void CPLSWorksheetDoc::OnSqlExplainPlan()
     {
         if (!str) return false;
 
-        static OpenEditor::DelimitersMap delim(" \t\r\n");
+        static OpenEditor::DelimitersMap delim(L" \t\r\n");
 
         int i = 0;
         // skip spaces before

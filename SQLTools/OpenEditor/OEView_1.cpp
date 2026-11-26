@@ -4518,7 +4518,7 @@ void COEditorView::OnEditJoinLines ()
         const wchar_t* textPtr = text.c_str();
 
         std::wostringstream out;
-        DelimitersMap space(" \t\n\r");
+        DelimitersMap space(L" \t\n\r");
         
         bool spaceNeeded = false;
         while (*textPtr)
@@ -4573,7 +4573,7 @@ struct SplitLineContext
     bool m_firstLine, m_skippingNewLineAfter;
 
     SplitLineContext (const OESplitLinesDlg& dlg)
-        : m_spaceChar(" \t\n\r"),
+        : m_spaceChar(L" \t\n\r"),
         m_controlChar(false),
         m_dontChangeBetween_OpenBraces(-1),
         m_dontChangeBetween_ClosingBraces(-1),
@@ -4586,7 +4586,7 @@ struct SplitLineContext
 
         if (dlg.m_bAdvancedOptions)
         {
-            m_newLineAfterDelim.Set(Common::str(dlg.m_sInsertNewLineAfter).c_str());
+            m_newLineAfterDelim.Set(static_cast<LPCWSTR>(dlg.m_sInsertNewLineAfter));
 
             std::vector<std::pair<wchar_t,wchar_t> > dontChaneBeetwen;
             dlg.GetDontChaneBeetwen(dontChaneBeetwen);

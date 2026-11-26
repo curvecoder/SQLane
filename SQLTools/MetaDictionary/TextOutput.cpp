@@ -454,8 +454,8 @@ void TextOutputInMEM::operator += (TextOutputInMEM& other)
 
 void TextOutputInMEM::TrimRight (const char* charset)
 {
-    OpenEditor::DelimitersMap map(charset);
-    map.assign(0, true);
+    OpenEditor::DelimitersMap map(Common::wstr(charset));
+    map.Add(0);
 
     int orgOffset = m_nOffset;
     while (m_nOffset > 0 && map[m_Base[m_nOffset]])

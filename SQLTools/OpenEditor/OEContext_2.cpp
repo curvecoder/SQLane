@@ -618,7 +618,7 @@ bool EditContext::WordFromPoint (Position pos, Square& sqr, const char* delims) 
                 DelimitersMap delimsMap;
 
                 if (delims)
-                    delimsMap.Set(delims);
+                    delimsMap.Set(Common::wstr(delims));
                 else
                     delimsMap = GetDelimiters();
 
@@ -664,7 +664,7 @@ bool EditContext::WordOrSpaceFromPoint (Position pos, Square& sqr, const char* d
             DelimitersMap delimsMap;
 
             if (delims)
-                delimsMap.Set(delims);
+                delimsMap.Set(Common::wstr(delims));
             else
                 delimsMap = GetDelimiters();
 
@@ -677,7 +677,7 @@ bool EditContext::WordOrSpaceFromPoint (Position pos, Square& sqr, const char* d
             && delimsMap[str[inx]]
             && !(inx > 0 && iswspace(str[inx]) && !delimsMap[str[inx - 1]])) // if it's a space after word - try get a word later
             {
-                delimsMap.Set(" \t");
+                delimsMap.Set(L" \t");
                 sqr.start.line = sqr.end.line = pos.line;
 
                 if (iswspace(str[inx]))
