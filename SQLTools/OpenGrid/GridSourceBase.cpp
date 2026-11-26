@@ -582,44 +582,37 @@ bool GridSourceBase::IsEditDirty () const
         // string when you overwrite it so you follow up with code to replace
         // the 0 appended at the end with a '\r'...
         char *ptr = strstr(buf, "StartHTML");
-        wsprintfA(ptr+10, "%08u", strstr(buf, "<html>") - buf);
+        wsprintfA(ptr+10, "%08u", static_cast<unsigned>(strstr(buf, "<html>") - buf));
         *(ptr+10+8) = '\r';
 
         ptr = strstr(buf, "EndHTML");
-        wsprintfA(ptr+8, "%08u", strlen(buf));
+        wsprintfA(ptr+8, "%08u", static_cast<unsigned>(strlen(buf)));
         *(ptr+8+8) = '\r';
 
         ptr = strstr(buf, "StartFragment");
-        wsprintfA(ptr+14, "%08u", strstr(buf, "<!--StartFrag") - buf);
+        wsprintfA(ptr+14, "%08u", static_cast<unsigned>(strstr(buf, "<!--StartFrag") - buf));
         *(ptr+14+8) = '\r';
 
         ptr = strstr(buf, "EndFragment");
-        wsprintfA(ptr+12, "%08u", strstr(buf, "<!--EndFrag") - buf);
+        wsprintfA(ptr+12, "%08u", static_cast<unsigned>(strstr(buf, "<!--EndFrag") - buf));
         *(ptr+12+8) = '\r';
 
         // Now you have everything in place ready to put on the
         // clipboard.
 
-        // Open the clipboard...
-/*        if(OpenClipboard(0))*/ {
-        
-            // Empty what's in there...
-/*            EmptyClipboard();*/
-        
-            // Allocate global memory for transfer...
-            HGLOBAL hText = GlobalAlloc(GMEM_MOVEABLE |GMEM_DDESHARE, strlen(buf)+4);
-        
-            // Put your string in the global memory...
-            char *ptr = (char *)GlobalLock(hText);
-            strcpy(ptr, buf);
-            GlobalUnlock(hText);
-        
-            ::SetClipboardData(cfid, hText);
-        
-/*            CloseClipboard();*/
-            // Free memory...
-            GlobalFree(hText);
-        
+        // Called by GridSourceBase::DoEditCopy, between its OpenClipboard and CloseClipboard.
+        if (HGLOBAL hText = GlobalAlloc(GMEM_MOVEABLE, strlen(buf) + 1))
+        {
+            char *dest = (char *)GlobalLock(hText);
+            if (dest)
+            {
+                strcpy(dest, buf);
+                GlobalUnlock(hText);
+            }
+            // Once SetClipboardData succeeds the clipboard owns the memory and frees it itself; freeing it
+            // here as well broke that contract. Only a refused handle is still this function's to free.
+            if (!dest || !::SetClipboardData(cfid, hText))
+                GlobalFree(hText);
         }
 
         // Clean up...
