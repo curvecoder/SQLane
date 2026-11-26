@@ -108,6 +108,7 @@ Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts su
 | `OpenEditor/LineStatusMap` (sorti d'`OEHelpers`) | 10 | Lignes en `std::vector` au lieu de `Common::nvector` (même exception, même message ; plus de trace de pile en Debug pour cette exception) ; `Reset` prend une `LineWindow` (deux appels adaptés). | `233957b` |
 | `OpenEditor/Position`, `OpenEditor/Square` (sortis d'`OEHelpers`) | 18 | `union` à `struct` anonyme devenues `struct` (le tableau `coordinate[]` n'avait aucun lecteur), champs à 0 par défaut, `clear()` sans `memset` ; `intersect_not_null(a, b)` devient `a.intersects(b)` (deux appels adaptés). | `83c2d68` |
 | `OpenEditor/OutlineProducts` (types du repli, sortis d'`OEHelpers`) | 3 et 24 `static_assert` | `EOutlineItemType` en `enum class` (`oitBlock` devient `EOutlineItemType::Block` dans 11 fichiers, mêmes valeurs) ; valeurs par défaut des champs `depth` et `type`. | `7b34b35` |
+| `OpenEditor/EditContextBase` (sorti d'`OEHelpers`) | 1 | Paramètres nommés ; destructeur, copie et déplacement protégés. | `67b061f` |
 
 Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `StrHelpers.h`, `QuickArray.h`, `OEString.h`, `OEHelpers.h`) ont été rendus compilables sous GCC et sans MFC, sans changement de comportement de l'application (`dbc6214`).
 
