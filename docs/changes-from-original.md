@@ -45,6 +45,7 @@ Les numéros sont ceux de la revue de code menée sur les sources d'origine ; le
 | 30 | `Common/PlSqlParserEx.cpp` (`LiteralEnd`) | Sur une ligne de suite d'une chaîne, `''` n'était pas reconnu : le premier guillemet fermait la chaîne. Format SQL réécrivait alors `'a` / `b''c'` en `'a` / `b' 'c'`, ce qui change la chaîne et casse le code. | Le guillemet fermant est cherché par la même règle que sur la ligne qui ouvre la chaîne. | `de51270` |
 | 32 | `OpenEditor/OEHelpers_3.cpp` (`Searcher::compileExpression`) | Après une expression régulière invalide, le motif en échec restait en cache et Boost le disait toujours trouvé : la recherche suivante sélectionnait la ligne entière, et « Remplacer tout » réécrivait toutes les lignes du document. | Le motif en échec n'est plus gardé ; chaque recherche signale l'erreur. | `45a8b65` |
 | 33 | `OpenEditor/OEWorkspaceManager.cpp` (`DoSave`), `OpenEditor/RecentFileList.cpp` (`OnCloseDocument`) | La boucle qui enregistrait les signets numérotés s'arrêtait avant le dernier (`i < RandomBookmark::LAST`) : le signet 9 n'était jamais enregistré, ni dans un espace de travail ni dans la liste des fichiers récents, et manquait quand le fichier était rouvert. | Les deux enregistrements prennent les dix numéros (`RandomBookmarkArray::GetMarkedLines`). | `c8f2692` |
+| 1 | `Dialogs/ConnectDlg.cpp`, `ConnectData/ConnectData2.cpp` | Sans mot de passe maître saisi, les mots de passe de `connections.xml` étaient chiffrés avec le mot de passe codé en dur « none » : quiconque copiait le fichier les lisait. Le chiffrement (fcrypt, AES-256 en mode compteur) n'avait pas de contrôle d'intégrité (`fcrypt_end` jamais appelé), dérivait la clé par PBKDF2-SHA1 à 1 000 itérations et acceptait un mauvais mot de passe sur 65 536 (vérificateur de 2 octets). | Sans mot de passe maître, DPAPI sous le compte Windows ; avec un mot de passe maître, PBKDF2-HMAC-SHA256 à 600 000 itérations et AES-256-GCM par CNG. Un fichier d'origine est migré à la première ouverture du dialogue Connect, et sa copie gardée (`connections.xml.v1`). Voir [ADR 1](adr/0001-protection-des-secrets-de-connexion.md). | `0c0bfcb`, `9f2cc69` |
 | 14 | `Dialogs/ConnectDlg.cpp` (`readProfiles`) | Après une réinitialisation du mot de passe maître (mot de passe refusé, « Try again? » Non, « reset master password? » Oui, Connect Settings), la boucle redemandait aussitôt le mot de passe qui venait d'être choisi ; une faute de frappe relançait tout le cycle. | La boucle reprend au test du nouveau mot de passe, qui réussit, et le dialogue Connect s'ouvre. | `4047881` |
 | 15 | `OCI8/Connect.cpp` (`EnableOutput`, `ResetOutput`) | La valeur « garder la taille » (`ULONG_MAX`) était comparée comme une taille : `dbms_output.enable` repartait au serveur avant chaque instruction exécutée. | Condition corrigée ; `ResetOutput`, devenu sans effet, est retiré. Comportement changé : une sortie qu'un script désactive par `dbms_output.disable` n'est plus réactivée à l'instruction suivante. | `1a3eeeb` |
 | 16 | `Common/SqlFormat.cpp` | Format `EEEE` : l'exposant d'un nombre inférieur à 1 était faux. | Exposant compté depuis le chiffre des unités (0,5 s'écrit avec l'exposant -1). | `f16af47` |
@@ -72,7 +73,6 @@ Relevées pendant la revue ou la réécriture, encore présentes dans cette vers
 
 | N° | Emplacement | Constat |
 |---|---|---|
-| 1 | `Dialogs/ConnectDlg.cpp`, `ConnectData/ConnectData2.cpp` | Mot de passe maître par défaut codé en dur (`none`) ; chiffrement des connexions enregistrées sans contrôle d'intégrité (vérificateur de 2 octets, PBKDF2-SHA1 à 1 000 itérations). La correction changerait le format des mots de passe enregistrés. |
 | 13 | `OCI8/Connect.cpp` | Signalée par la revue : identifiant de connexion UTF-16 copié comme du texte 8 bits. Non reproduite : avec Instant Client 19, `OCI_ATTR_INSTNAME` arrive en texte 8 bits correct. Laissée en l'état, une conversion depuis l'UTF-16 casserait la valeur sur ce client. |
 | 26 | `SQLWorksheet/PlsSqlParser.cpp` (`PutLine`) | Le jeton de fin de ligne garde la longueur et la valeur du dernier jeton de la ligne. Aucun appelant ne semble lire ces champs. |
 | — | `SQLWorksheet/CommandParser.cpp` | `VARIABLE x CHAR(5 x` est accepté : le contrôle des parenthèses utilise `&&` au lieu de `||`. Comportement figé par un test. |
@@ -126,6 +126,7 @@ Uniquement du code qu'aucun autre fichier n'appelait.
 | Paramètre `parsingLength` de `MultilineQuotesScanner::ScanLine`, index rendus par ses `Add*Quotes`, `spair` d'`OEHighlighter.cpp` | Aucun lecteur. | `a3af4c8` |
 | Paramètre `persistent` et auto-destruction de `Searcher`, seconde tentative de `Searcher::Find` | Aucun chercheur non persistant n'était attaché ; la condition de la seconde tentative valait toujours 1. | `5af9926` |
 | Constructeur `LineStatusMap(int baseLine, int count)` | Aucun appelant : les vues et le harnais créent la carte vide, puis la remplissent par `Reset`. | `233957b` |
+| `ConnectData::Encrypt` à l'ancien format et `entropy_fun` (`ConnectData/ConnectData2.cpp`) | Remplacés par `SecretKeyring` ; l'ancien format n'est plus que lu, pour la migration (`LegacyDecrypt`). | `9f2cc69` |
 
 ## Changements visibles dans l'interface
 
@@ -139,7 +140,8 @@ Sans changement de fonctionnement :
 Avec un changement de fonctionnement :
 
 - le formatage de la grille suit le `TO_CHAR` d'Oracle (voir « Anomalies corrigées ») ;
-- « Exécuter dans SQL*Plus » tape le mot de passe à l'invite au lieu de le passer en argument (`010ab52`).
+- « Exécuter dans SQL*Plus » tape le mot de passe à l'invite au lieu de le passer en argument (`010ab52`) ;
+- les mots de passe enregistrés sont protégés par le compte Windows quand aucun mot de passe maître n'est saisi : l'avertissement sur le mot de passe « none » disparaît, et le libellé de Connect Settings dit ce que vaut un mot de passe maître vide. `connections.xml` passe en version 2, que le SQLTools d'origine refuse ; la copie `connections.xml.v1` permet d'y revenir. Un profil dont le mot de passe enregistré est illisible reste utilisable : le dialogue le signale une fois et le mot de passe est redemandé (`0c0bfcb`, `9f2cc69`).
 
 ## Bibliothèques tierces
 
@@ -152,7 +154,7 @@ Aucune bibliothèque n'a été retirée : `SQLTools.vcxproj` compile les mêmes 
 | `zlib` | Jean-loup Gailly, Mark Adler | Licence zlib | Intact |
 | `tinyxml` | Lee Thomason | Licence zlib | Intact |
 | `TextEncodingDetect` | Jonathan Bennett | Apache 2.0 | Intact |
-| `Cryptography` | Brian Gladman | Licence BSD de l'auteur | Intact |
+| `Cryptography` | Brian Gladman | Licence BSD de l'auteur | Intact ; ne sert plus qu'à lire l'ancien format de `connections.xml` |
 | `PropTree` | Scott Ramsay | Modification et redistribution permises si une mention de modification accompagne le copyright | **Modifié** : tailles et retraits à l'échelle de l'écran (`fa4e4ae`), mention ajoutée dans les trois fichiers touchés |
 | `CTreePropSheet` | Sven Wiegand | Voir en-tête | Intact |
 | `ColourPickerXP` | Zorglab | Usage commercial soumis à la permission de l'auteur | Intact |

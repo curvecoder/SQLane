@@ -128,7 +128,7 @@ Aucun remplacement n'est nécessaire pour les évolutions ci-dessus. Trois ont u
 
 | Composant | Remplacement | Intérêt |
 |---|---|---|
-| `Cryptography` (AES et SHA-1 de 2002) | CNG ou DPAPI de Windows | Sécurité ; à traiter avec l'anomalie n° 1 (format des mots de passe enregistrés et migration) |
+| `Cryptography` (AES et SHA-1 de 2002) | CNG ou DPAPI de Windows | Fait avec l'anomalie n° 1 (DPAPI, CNG, migration) : la bibliothèque ne sert plus qu'à lire l'ancien format ; à retirer quand la migration n'aura plus d'objet |
 | `ColourPickerXP` | `CMFCColorButton` de MFC | Supprime la seule clause de licence restrictive (usage commercial soumis à permission) |
 | `CrimsonEditor`, `FileGlob`, `glob.c` | Retrait | Non compilés, même à l'origine ; vérifier d'abord qu'aucun fichier ne les inclut |
 
