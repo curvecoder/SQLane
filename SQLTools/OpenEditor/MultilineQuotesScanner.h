@@ -183,7 +183,7 @@ private:
     QuotePair m_parsingQuotes;
     OpeningMarks m_openings;
 
-    // The state at the end of each line that opens or closes a quote on balance; the lines below
+    // The state at the end of each line that ends in another state than it started in; the lines below
     // m_validLines have been scanned.
     std::map<int, QuoteState> m_recorded;
     int m_validLines = 0;

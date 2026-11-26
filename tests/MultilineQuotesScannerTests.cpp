@@ -299,11 +299,30 @@ TEST_CASE("StateBefore_WhenQLiteralSpansLines_ReportsItsCloser")
     CHECK(Before(scanner, 3) == "plain parsing");
 }
 
-TEST_CASE("StateBefore_WhenALineClosesOneQuoteAndOpensAnother_KeepsTheEarlierState")
+TEST_CASE("StateBefore_WhenALineClosesOneQuoteAndOpensAnother_ReportsTheOneLeftOpen")
 {
-    // The line balances to zero, so nothing is recorded for it and the next line inherits the comment
-    // opened on line 0 instead of the string opened on line 1 (anomaly, kept as it is).
-    const Lines lines({L"a /* b", L"*/ x := 'y", L"z"});
+    // Anomaly 31: line 1 balances to zero, and the scan used to record only unbalanced lines, so line 2
+    // inherited the comment of line 0 instead of the string of line 1.
+    const Lines lines({L"a /* b", L"*/ x := 'y", L"z", L"w"});
+    MultilineQuotesScanner scanner(lines);
+    ConfigurePlSql(scanner);
+
+    CHECK(Before(scanner, 2) == "multiline 1 parsing");
+    CHECK(Before(scanner, 3) == "multiline 1 parsing");
+}
+
+TEST_CASE("StateBefore_WhenALineClosesAQLiteralAndOpensAString_ReportsTheString")
+{
+    const Lines lines({L"x := q'[a", L"]' y := 'b", L"c"});
+    MultilineQuotesScanner scanner(lines);
+    ConfigurePlSql(scanner);
+
+    CHECK(Before(scanner, 2) == "multiline 1 parsing");
+}
+
+TEST_CASE("StateBefore_WhenALineClosesAndReopensTheSameQuote_StaysInIt")
+{
+    const Lines lines({L"a /* b", L"*/ x /* y", L"z"});
     MultilineQuotesScanner scanner(lines);
     ConfigurePlSql(scanner);
 

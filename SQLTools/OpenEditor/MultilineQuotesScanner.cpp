@@ -127,9 +127,8 @@ public:
     {
     }
 
-    // Walks the line, or up to a comment that runs to its end. True when the line opens or closes a
-    // quote or a tag on balance, which is when the scanner records the state it ends in.
-    bool Run(PositionProbe* probe)
+    // Walks the line, or up to a comment that runs to its end.
+    void Run(PositionProbe* probe)
     {
         for (m_pos = 0; m_pos < m_line.size(); ++m_pos) {
             // First: the state still describes exactly the characters before m_pos.
@@ -149,7 +148,6 @@ public:
             }
             LeaveTag(marks);
         }
-        return m_quotesBalance != 0 || m_parsingBalance != 0;
     }
 
     [[nodiscard]] const QuoteState& State() const { return m_state; }
@@ -181,7 +179,6 @@ private:
             return false;
         }
         m_state.parsing = true;
-        ++m_parsingBalance;
         return true;
     }
 
@@ -194,7 +191,6 @@ private:
             return;
         }
         m_state = QuoteState{};
-        --m_parsingBalance;
     }
 
     // False when the rest of the line is a comment.
@@ -244,9 +240,6 @@ private:
         m_state.quoteId = 0;
         m_state.closer = opening.closer;
         m_closingChar = opening.closer;
-        // Without it, a line ending inside the literal would not be recorded, and every line below would
-        // be read as code (section 4.5 item 3).
-        ++m_quotesBalance;
         m_pos += opening.length - 1;
         return true;
     }
@@ -263,7 +256,6 @@ private:
         m_state.kind = QuoteKind::Multiline;
         m_state.quoteId = static_cast<int>(std::distance(quotes.begin(), found));
         m_closingChar = found->closing.at(0);
-        ++m_quotesBalance;
         m_pos += found->opening.size() - 1;
     }
 
@@ -278,7 +270,6 @@ private:
         m_state.kind = QuoteKind::Plain;
         m_state.closer = 0;
         m_closingChar = 0;
-        --m_quotesBalance;
         m_pos += 1;
     }
 
@@ -293,7 +284,6 @@ private:
             return;
         }
         m_state.kind = QuoteKind::Plain;
-        --m_quotesBalance;
         m_pos += closing.size() - 1;
     }
 
@@ -312,8 +302,6 @@ private:
     QuoteState m_state;
     wchar_t m_closingChar;
     std::size_t m_pos = 0;
-    int m_quotesBalance = 0;
-    int m_parsingBalance = 0;
     bool m_atLineStart = true;
 };
 
@@ -465,10 +453,13 @@ void MultilineQuotesScanner::Rescan(int toLine)
     for (int line = m_validLines; line < last; ++line) {
         const std::wstring text = m_lines->LineText(line);
         LineWalk walk(*this, text, state);
-        if (walk.Run(nullptr)) {
-            m_recorded.emplace(line, walk.State());
+        walk.Run(nullptr);
+        // Every change is recorded, not only an unbalanced line: a line that closes one quote and opens
+        // another balances to zero, and the lines below would otherwise inherit the quote it closed.
+        if (walk.State() != state) {
+            state = walk.State();
+            m_recorded.emplace(line, state);
         }
-        state = walk.State();
     }
     m_validLines = last;
 }
