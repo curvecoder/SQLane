@@ -55,9 +55,9 @@ using namespace OpenEditor;
     {
         switch (mode)
         {
-        case ebtColumn:
+        case EBlockMode::Column:
             return scr.intersects(blk);
-        case ebtStream:
+        case EBlockMode::Stream:
             if (blk.start.line == blk.end.line) return scr.intersects(blk);// 1-line block
         }
         return scr.line_in_rect(blk.start.line) || blk.line_in_rect(scr.start.line);
@@ -963,7 +963,7 @@ void COEditorView::ApplyFoldChange ()
     // Not force=true: that sets m_bDirtyPosition and the first arrow key is eaten.
     Position pos = GetPosition();
 
-    const bool columnar   = (GetBlockMode() == ebtColumn);
+    const bool columnar   = (GetBlockMode() == EBlockMode::Column);
     const int  caretLine  = VisibleLine(pos.line);
     bool       caretMoved = false;
 
@@ -1099,7 +1099,7 @@ bool COEditorView::RevealColumnarEditRows ()
     if (!m_foldingGutter)
         return false;
 
-    if (GetBlockMode() != ebtColumn)
+    if (GetBlockMode() != EBlockMode::Column)
         return false;
 
     if (!IsFoldingActive())
@@ -1262,7 +1262,7 @@ void COEditorView::OnPaint ()
             blk.start.column -= m_Rulers[0].m_Topmost;
             blk.end.column   -= m_Rulers[0].m_Topmost;
 
-            if (blkMode == ebtColumn)
+            if (blkMode == EBlockMode::Column)
                 blk.normalize_columns();
         }
 
@@ -1464,11 +1464,11 @@ void COEditorView::OnPaint ()
             {
                 switch (blkMode)
                 {
-                case ebtColumn:
+                case EBlockMode::Column:
                     rcBar.left   = m_Rulers[0].InxToPix(blk.start.column);
                     rcBar.right  = m_Rulers[0].InxToPix(blk.end.column);
                     break;
-                case ebtStream:
+                case EBlockMode::Stream:
                 default: // because of warning
                     if (blk.start.line == i)
                         rcBar.left = m_Rulers[0].InxToPix(blk.start.column);
@@ -1640,8 +1640,8 @@ void COEditorView::OnPaint ()
                             }
 
                             if (blockExist && (rcBar.left != rcBar.right)
-                                && ((blkMode != ebtColumn)
-                                    || ((blkMode == ebtColumn)
+                                && ((blkMode != EBlockMode::Column)
+                                    || ((blkMode == EBlockMode::Column)
                                         && pos + len > blk.start.column + m_Rulers[0].m_Topmost
                                         && pos <= blk.end.column + m_Rulers[0].m_Topmost
                                        )
@@ -1681,7 +1681,7 @@ void COEditorView::OnPaint ()
             if (rcBar.left != rcBar.right)
             {
                 int width = rcBar.right - rcBar.left;
-                if (blkMode == ebtStream && i < endFileLine
+                if (blkMode == EBlockMode::Stream && i < endFileLine
                 && !GetCursorBeyondEOL())
                 {
                     int lineLength = GetLineLength(line);

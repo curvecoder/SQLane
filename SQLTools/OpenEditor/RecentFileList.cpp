@@ -356,7 +356,7 @@ void RecentFileList::DoSave (const std::wstring& path, const std::deque<file_inf
                     if (it->block_mode != 0)
                         fileEl->SetAttribute("sel_md", it->block_mode);
                     
-                    if (it->block_mode == ebtColumn && it->alt_columnar != 0)
+                    if (it->block_mode == static_cast<int>(EBlockMode::Column) && it->alt_columnar != 0)
                         fileEl->SetAttribute("alt_col", it->alt_columnar);
 
                     if (!it->selection.is_empty())
@@ -484,8 +484,8 @@ void RecentFileList::OnOpenDocument (COEDocument* doc, bool restoreState /*= tru
                 {
                     pOEView->MoveTo(fi.cursor_position, true);
 
-                    pOEView->SetBlockMode(fi.block_mode == ebtColumn ? ebtColumn : ebtStream, 
-                        fi.block_mode == ebtColumn ? (fi.alt_columnar ? true : false) : false);
+                    pOEView->SetBlockMode(fi.block_mode == static_cast<int>(EBlockMode::Column) ? EBlockMode::Column : EBlockMode::Stream, 
+                        fi.block_mode == static_cast<int>(EBlockMode::Column) ? (fi.alt_columnar ? true : false) : false);
 
                     pOEView->SetSelection(fi.selection);
 

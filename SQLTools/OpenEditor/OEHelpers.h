@@ -46,6 +46,7 @@
 #include "OpenEditor/Square.h"
 #include "OpenEditor/OutlineProducts.h"
 #include "OpenEditor/EditContextBase.h"
+#include "OpenEditor/BlockMode.h"
 
 
 namespace OpenEditor
@@ -59,8 +60,6 @@ namespace OpenEditor
     using Common::OEString;
 
     class Storage;
-
-    enum EBlockMode { ebtStream, /*ebtLine,*/ ebtColumn, ebtUndefined };
 
     enum EIndent { eiNone = 0, eiAuto = 1, eiSmart = 2 };
 

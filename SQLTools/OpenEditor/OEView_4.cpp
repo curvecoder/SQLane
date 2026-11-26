@@ -76,9 +76,9 @@ bool COEditorView::CursorOnSelection (CPoint point) const
 
         switch (GetBlockMode())
         {
-        case ebtColumn:
+        case EBlockMode::Column:
             return selBlk.line_in_rect(pos.line) && selBlk.column_in_rect(pos.column);
-        case ebtStream:
+        case EBlockMode::Stream:
             if (selBlk.start.line == selBlk.end.line)
                 return pos.line == selBlk.start.line && selBlk.column_in_rect(pos.column);
             else
@@ -383,7 +383,7 @@ BOOL COEditorView::OnDrop (COleDataObject* pDataObject, DROPEFFECT dropEffect, C
                 // if moving and the drop position is before the selection
                 switch (GetBlockMode())
                 {
-                case ebtColumn:
+                case EBlockMode::Column:
                     {
                         int inx = -1;
                         if (orgSel.line_in_rect(pos.line) && pos.column > orgSel.end.column)
@@ -396,7 +396,7 @@ BOOL COEditorView::OnDrop (COleDataObject* pDataObject, DROPEFFECT dropEffect, C
                             pos.column = inx2pos(pos.line, inx);
                     }
                     break;
-                case ebtStream:
+                case EBlockMode::Stream:
                     if (pos.line < orgSel.start.line 
                     || pos.line == orgSel.start.line && pos.column <= orgSel.start.column)
                     {
@@ -417,8 +417,8 @@ BOOL COEditorView::OnDrop (COleDataObject* pDataObject, DROPEFFECT dropEffect, C
                 string dummy;
                 bool isAltColumnarText = Common::AppGetDragAndDroData(dummy, pDataObject, (CLIPFORMAT)m_AltColumnarTextFormat);
 
-                if (isAltColumnarText && GetBlockMode() != ebtColumn)
-                    SetBlockMode(ebtColumn, true); 
+                if (isAltColumnarText && GetBlockMode() != EBlockMode::Column)
+                    SetBlockMode(EBlockMode::Column, true); 
 
                 if (info == "{code}")
                     ApplyCodeFragment(text.c_str(), text);
@@ -429,7 +429,7 @@ BOOL COEditorView::OnDrop (COleDataObject* pDataObject, DROPEFFECT dropEffect, C
                 return FALSE;
 
             // if moving and the drop position is after the STREAM selection
-            if (move && after && GetBlockMode() == ebtStream)
+            if (move && after && GetBlockMode() == EBlockMode::Stream)
             {
                 Square newSel;
                 newSel.start = pos;

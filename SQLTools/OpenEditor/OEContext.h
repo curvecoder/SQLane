@@ -522,7 +522,7 @@ namespace OpenEditor
     inline
     bool EditContext::IsAltColumnarMode () const
     {
-        return m_BlockMode == ebtColumn && m_AltColumnarMode;
+        return m_BlockMode == EBlockMode::Column && m_AltColumnarMode;
     }
 
     inline

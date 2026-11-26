@@ -1041,7 +1041,7 @@ void OEWorkspaceManager::DoOpen (CFile& file, const std::wstring& filepath, bool
 
         OpenEditor::Position pos = { 0, 0 };
         int topmostLine = 0, topmostColumn = 0;
-        int blockMode = ebtUndefined;
+        int blockMode = static_cast<int>(EBlockMode::Undefined);
         int isAltColumnar = 0; 
         OpenEditor::Square selection = { 0, 0, 0, 0 };
 
@@ -1229,9 +1229,9 @@ void OEWorkspaceManager::DoOpen (CFile& file, const std::wstring& filepath, bool
                     CView* pView = pDoc->GetNextView(vpos);
                     if (COEditorView* pOEView = DYNAMIC_DOWNCAST(COEditorView, pView))
                     {
-                        if (blockMode != ebtUndefined)
-                            pOEView->SetBlockMode(blockMode == ebtColumn ? ebtColumn : ebtStream, 
-                                blockMode == ebtColumn ? (isAltColumnar ? true : false) : false);
+                        if (blockMode != static_cast<int>(EBlockMode::Undefined))
+                            pOEView->SetBlockMode(blockMode == static_cast<int>(EBlockMode::Column) ? EBlockMode::Column : EBlockMode::Stream, 
+                                blockMode == static_cast<int>(EBlockMode::Column) ? (isAltColumnar ? true : false) : false);
 
                         pOEView->MoveTo(pos, true);
 

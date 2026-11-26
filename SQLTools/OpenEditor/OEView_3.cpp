@@ -742,8 +742,8 @@ void COEditorView::SelectByMouse (CPoint point)
         // When selecting a text with your mouse, double-click on the first word, 
         // hold down the mouse on the second click and then select your text. 
         // It will now select text by words, not characters.
-        if (GetBlockMode() != ebtStream)    
-            SetBlockMode(ebtStream);
+        if (GetBlockMode() != EBlockMode::Stream)    
+            SetBlockMode(EBlockMode::Stream);
 
         Square selection(m_startWord);
         Position pos = MouseToPos(point);
@@ -785,12 +785,12 @@ void COEditorView::SelectByMouse (CPoint point)
     else
     {
         bool _alt = (0xFF00 & GetKeyState(VK_MENU)) ? true : false;
-        if (_alt && GetBlockMode() != ebtColumn) // convert to columnar mode
-            SetBlockMode(ebtColumn, true);
+        if (_alt && GetBlockMode() != EBlockMode::Column) // convert to columnar mode
+            SetBlockMode(EBlockMode::Column, true);
 
         Square selection;
         GetSelection(selection);
-        Position pos = MouseToPos(point, GetBlockMode() == ebtColumn);
+        Position pos = MouseToPos(point, GetBlockMode() == EBlockMode::Column);
 
         if (m_bMouseSelectionStart)
         {
@@ -798,7 +798,7 @@ void COEditorView::SelectByMouse (CPoint point)
             m_bMouseSelectionStart = FALSE;
         }
 
-        MoveTo(pos, (GetBlockMode() == ebtColumn));
+        MoveTo(pos, (GetBlockMode() == EBlockMode::Column));
         selection.end = GetPosition();
 
         SetSelection(selection);

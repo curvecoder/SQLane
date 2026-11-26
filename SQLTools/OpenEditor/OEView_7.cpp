@@ -765,7 +765,7 @@ void COEditorView::DoEditFormatSql (const OpenEditor::FormatterPolicy& policy)
 
     if (!IsSelectionEmpty())
     {
-        if (GetBlockMode() != EBlockMode::ebtStream)
+        if (GetBlockMode() != EBlockMode::Stream)
         {
             AfxMessageBox(L"SQL Format is supported on steam selection only!", MB_OK | MB_ICONSTOP);
             AfxThrowUserException();

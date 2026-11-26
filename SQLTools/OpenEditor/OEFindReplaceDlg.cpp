@@ -340,7 +340,7 @@ BOOL CFindReplaceDlg::RefreshFromView ()
 {
     BOOL enableWhereReplace =
         (!m_pEditorView->IsSelectionEmpty()
-         && m_pEditorView->GetBlockMode() != ebtColumn
+         && m_pEditorView->GetBlockMode() != EBlockMode::Column
          && !m_AllWindows) ? TRUE : FALSE;
 
     Square blk;
@@ -480,7 +480,7 @@ void CFindReplaceDlg::CaptureScopeRegion ()
     if (!m_pEditorView || !::IsWindow(m_pEditorView->GetSafeHwnd()))
         return;
 
-    if (m_pEditorView->IsSelectionEmpty() || m_pEditorView->GetBlockMode() == ebtColumn)
+    if (m_pEditorView->IsSelectionEmpty() || m_pEditorView->GetBlockMode() == EBlockMode::Column)
         return;             // nothing usable to capture - the caller's radio/scope
                             // logic falls back; no band, no scoped ticks
 
@@ -1345,7 +1345,7 @@ void CFindReplaceDlg::SearchBatch (OpenEditor::ESearchBatch mode)
                     {
                     default:
                         THROW_APP_EXCEPTION("Unsupported block type for counting or replacing.");
-                    case ebtStream:
+                    case EBlockMode::Stream:
                         ;
                     }
 
@@ -1564,7 +1564,7 @@ void CFindReplaceDlg::RefreshScopeIdle ()
     // (empty, column mode, All Windows), 1 = single-line, 2 = multi-line.
     int state;
     Square blk;
-    if (m_AllWindows || pView->IsSelectionEmpty() || pView->GetBlockMode() == ebtColumn)
+    if (m_AllWindows || pView->IsSelectionEmpty() || pView->GetBlockMode() == EBlockMode::Column)
         state = 0;
     else
     {

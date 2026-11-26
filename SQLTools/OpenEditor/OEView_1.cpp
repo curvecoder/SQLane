@@ -856,7 +856,7 @@ void COEditorView::OnKeyDown (UINT nChar, UINT nRepCnt, UINT nFlags)
 
     bool _shift = (0xFF00 & GetKeyState(VK_SHIFT))   ? true : false;
     bool _cntrl = (0xFF00 & GetKeyState(VK_CONTROL)) ? true : false;
-    bool _force = GetBlockMode() == ebtColumn && _shift ? true : false;
+    bool _force = GetBlockMode() == EBlockMode::Column && _shift ? true : false;
 
     switch (nChar)
     {
@@ -877,7 +877,7 @@ void COEditorView::OnKeyDown (UINT nChar, UINT nRepCnt, UINT nFlags)
 
         if (!IsSelectionEmpty() && GetBlockDelAndBSDelete())
         {
-            if (GetBlockMode() == ebtColumn
+            if (GetBlockMode() == EBlockMode::Column
             && GetColBlockEditMode())
             {
                 ColumnarDelete();
@@ -894,7 +894,7 @@ void COEditorView::OnKeyDown (UINT nChar, UINT nRepCnt, UINT nFlags)
 
         if (!IsSelectionEmpty() && GetBlockDelAndBSDelete())
         {
-            if (GetBlockMode() == ebtColumn
+            if (GetBlockMode() == EBlockMode::Column
             && GetColBlockEditMode())
             {
                 ColumnarBackspace();
@@ -1023,8 +1023,8 @@ void COEditorView::OnKeyDown (UINT nChar, UINT nRepCnt, UINT nFlags)
     if (_shift)
     {
         bool _alt = (0xFF00 & GetKeyState(VK_MENU)) ? true : false;
-        if (_alt && GetBlockMode() != ebtColumn) // convert to columnar mode
-            SetBlockMode(ebtColumn, true);
+        if (_alt && GetBlockMode() != EBlockMode::Column) // convert to columnar mode
+            SetBlockMode(EBlockMode::Column, true);
 
         SelectByCursor(prevPos);
     }
@@ -1618,7 +1618,7 @@ bool COEditorView::AutoSurroundEscapedQuote (wchar_t ch, const Square& sel, cons
 // Returns false - with the document untouched - when the character opens no pair, the matching
 // AutoSurround* setting is off, a quote is suppressed inside a string, or the block is zero-width;
 // the caller then falls through to the pre-existing column behavior. The caller establishes the
-// preconditions in OnChar's `default:` branch: non-empty selection, overtype off, ebtColumn.
+// preconditions in OnChar's `default:` branch: non-empty selection, overtype off, EBlockMode::Column.
 // Deliberately no pair tracking and no AutoPairEditGuard - see the ResetAutoPairs comment below.
 bool COEditorView::AutoSurroundColumnSelection (wchar_t ch)
 {
@@ -1717,7 +1717,7 @@ void COEditorView::OnChar (UINT nChar, UINT nRepCnt, UINT /*nFlags*/)
         // reaches ColumnarInsert below unchanged while a non-zero-width one is surrounded.
         if (!bEmptySel && !m_isOverWriteMode)
         {
-            const bool bSurrounded = GetBlockMode() == ebtColumn
+            const bool bSurrounded = GetBlockMode() == EBlockMode::Column
                 ? AutoSurroundColumnSelection(static_cast<wchar_t>(nChar))
                 : AutoSurroundSelection(static_cast<wchar_t>(nChar));
 
@@ -1729,7 +1729,7 @@ void COEditorView::OnChar (UINT nChar, UINT nRepCnt, UINT /*nFlags*/)
         {
             if (GetBlockTypingOverwrite()) 
             {
-                if (GetBlockMode() == ebtColumn
+                if (GetBlockMode() == EBlockMode::Column
                 && GetColBlockEditMode())
                 {
                     // Stage 6 B8/B9: ColumnarInsert now reveals its own rows through
@@ -1785,7 +1785,7 @@ void COEditorView::OnChar (UINT nChar, UINT nRepCnt, UINT /*nFlags*/)
     case '\t':
         {
             // Stage 6 B8/B9: the columnar paths below write the block's whole row range with no
-            // virtual block primitive, so hidden rows must be visible first. ebtColumn-gated inside.
+            // virtual block primitive, so hidden rows must be visible first. EBlockMode::Column-gated inside.
             RevealColumnarEditRows();
 
             Square block;
@@ -1796,7 +1796,7 @@ void COEditorView::OnChar (UINT nChar, UINT nRepCnt, UINT /*nFlags*/)
             // A single-line STREAM selection is not a block operation - there is no set of lines to
             // walk - so it belongs to the caret path; a COLUMN one is, even spanning a single line.
             const bool singleStreamLine = block.start.line == block.end.line
-                                       && GetBlockMode() != ebtColumn;
+                                       && GetBlockMode() != EBlockMode::Column;
 
             if (shift)
             {
@@ -1807,7 +1807,7 @@ void COEditorView::OnChar (UINT nChar, UINT nRepCnt, UINT /*nFlags*/)
                 if (block.is_empty())
                     ApplyManualUndent();
                 else
-                    if (GetBlockMode() == ebtColumn
+                    if (GetBlockMode() == EBlockMode::Column
                     && GetColBlockEditMode())
                         ColumnarUndent();
                     else
@@ -1831,7 +1831,7 @@ void COEditorView::OnChar (UINT nChar, UINT nRepCnt, UINT /*nFlags*/)
                 if (block.is_empty() || deleteSelection)
                     DoIndent(m_isOverWriteMode ? true : false);
                 else
-                    if (GetBlockMode() == ebtColumn
+                    if (GetBlockMode() == EBlockMode::Column
                     && GetColBlockEditMode())
                         ColumnarIndent();
                     else
@@ -2221,7 +2221,7 @@ void COEditorView::OnUpdate_Pos (CCmdUI* pCmdUI)
 
         if (!blk.is_empty())
         {
-            if (GetBlockMode() == ebtColumn)
+            if (GetBlockMode() == EBlockMode::Column)
             {
                 blk.normalize();
                 blk.normalize_columns();
@@ -2383,7 +2383,7 @@ void COEditorView::OnUpdate_ScrollPos (CCmdUI* pCmdUI)
 
 void COEditorView::OnUpdate_BlockType (CCmdUI* pCmdUI)
 {
-    pCmdUI->SetText(GetBlockMode() == ebtColumn 
+    pCmdUI->SetText(GetBlockMode() == EBlockMode::Column 
         ? (IsAltColumnarMode() ? L" Sel: Alt-Column " : L" Sel: Columnar ") : L" Sel: Stream ");
     pCmdUI->Enable(TRUE);
 }
@@ -2459,17 +2459,17 @@ void COEditorView::OnUpdate_CurChar (CCmdUI* pCmdUI)
 
 void COEditorView::OnEditToggleColumnarSelection()
 {
-    SetBlockMode(ebtColumn);
+    SetBlockMode(EBlockMode::Column);
 }
 
 void COEditorView::OnEditToggleStreamSelection()
 {
-    SetBlockMode(ebtStream);
+    SetBlockMode(EBlockMode::Stream);
 }
 
 void COEditorView::OnEditToggleSelectionMode()
 {
-    SetBlockMode(GetBlockMode() == ebtStream ? ebtColumn : ebtStream);
+    SetBlockMode(GetBlockMode() == EBlockMode::Stream ? EBlockMode::Column : EBlockMode::Stream);
 }
 
 void COEditorView::OnUpdate_SelectionType (CCmdUI* pCmdUI)
@@ -2479,15 +2479,15 @@ void COEditorView::OnUpdate_SelectionType (CCmdUI* pCmdUI)
     if (pCmdUI->m_pMenu)
     {
         pCmdUI->m_pMenu->CheckMenuRadioItem(ID_EDIT_STREAM_SEL, ID_EDIT_COLUMN_SEL,
-            blkMode == ebtStream ? ID_EDIT_STREAM_SEL : ID_EDIT_COLUMN_SEL, MF_BYCOMMAND);
+            blkMode == EBlockMode::Stream ? ID_EDIT_STREAM_SEL : ID_EDIT_COLUMN_SEL, MF_BYCOMMAND);
         }
     else
     {
         BOOL enable = FALSE;
         switch (pCmdUI->m_nID)
         {
-        case ID_EDIT_COLUMN_SEL: enable = blkMode == ebtColumn; break;
-        case ID_EDIT_STREAM_SEL: enable = blkMode == ebtStream; break;
+        case ID_EDIT_COLUMN_SEL: enable = blkMode == EBlockMode::Column; break;
+        case ID_EDIT_STREAM_SEL: enable = blkMode == EBlockMode::Stream; break;
         }
         pCmdUI->SetRadio(enable);
     }
@@ -2607,8 +2607,8 @@ void COEditorView::InsertCodeFragment (const wchar_t* raw)
 
     const EBlockMode orgBlockMode = GetBlockMode();
 
-    if (orgBlockMode != ebtStream)
-        SetBlockMode(ebtStream);
+    if (orgBlockMode != EBlockMode::Stream)
+        SetBlockMode(EBlockMode::Stream);
 
     std::wstring text;
     const int indent_size = ApplyCodeFragment(raw, text);
@@ -2627,7 +2627,7 @@ void COEditorView::InsertCodeFragment (const wchar_t* raw)
         }
     }
 
-    if (orgBlockMode != ebtStream)
+    if (orgBlockMode != EBlockMode::Stream)
         SetBlockMode(orgBlockMode);
 }
 
@@ -2651,7 +2651,7 @@ void COEditorView::OnEditPaste()
                     Square blkPos;
                     GetSelection(blkPos);
 
-                    if (GetBlockMode() == ebtColumn)
+                    if (GetBlockMode() == EBlockMode::Column)
                     {
                         if (blkPos.start.column != blkPos.end.column)
                         {
@@ -2668,8 +2668,8 @@ void COEditorView::OnEditPaste()
 
                 bool isAltColumnarText = ::IsClipboardFormatAvailable(m_AltColumnarTextFormat) ?  true : false;
 
-                if (isAltColumnarText && GetBlockMode() != ebtColumn)
-                    SetBlockMode(ebtColumn, true);
+                if (isAltColumnarText && GetBlockMode() != EBlockMode::Column)
+                    SetBlockMode(EBlockMode::Column, true);
 
                 std::string info;
                 Common::AppGetClipboardText(info, CF_PRIVATEFIRST);
@@ -3675,7 +3675,7 @@ void COEditorView::OnUpdate_SelectionOperation (CCmdUI* pCmdUI)
 
 void COEditorView::OnUpdate_StreamSelectionOperation (CCmdUI* pCmdUI)
 {
-    pCmdUI->Enable(!IsLocked() && !IsSelectionEmpty() && (GetBlockMode() == EBlockMode::ebtStream));
+    pCmdUI->Enable(!IsLocked() && !IsSelectionEmpty() && (GetBlockMode() == EBlockMode::Stream));
 }
 
 void COEditorView::OnEditLower ()
@@ -3716,7 +3716,7 @@ void COEditorView::OnBlockTabify()
 
     CWaitCursor wait;
 
-    if (GetBlockMode() == ebtColumn)
+    if (GetBlockMode() == EBlockMode::Column)
     {
         UndoGroup undoGroup(*this);
         PushInUndoStack(GetPosition());
@@ -3745,7 +3745,7 @@ void COEditorView::OnBlockUntabify()
 
     CWaitCursor wait;
 
-    if (GetBlockMode() == ebtColumn)
+    if (GetBlockMode() == EBlockMode::Column)
     {
         UndoGroup undoGroup(*this);
         PushInUndoStack(GetPosition());
@@ -3775,7 +3775,7 @@ void COEditorView::OnBlockTabifyLeading()
 
     CWaitCursor wait;
 
-    if (GetBlockMode() == ebtColumn)
+    if (GetBlockMode() == EBlockMode::Column)
     {
         UndoGroup undoGroup(*this);
         PushInUndoStack(GetPosition());
@@ -3916,7 +3916,7 @@ void COEditorView::DoCommentText (bool comment)
     EBlockMode blkMode = GetBlockMode();
     bool selected = !IsSelectionEmpty();
 
-    if (selected && blkMode == ebtColumn)
+    if (selected && blkMode == EBlockMode::Column)
     {
         AfxMessageBox(L"The comment/uncomment operation currently supports only stream selection.", MB_OK|MB_ICONSTOP);
         return;
@@ -4304,7 +4304,7 @@ void COEditorView::DeleteBlock (bool putSelInUndo)
     // delete-the-block-first half (:984) and the `else DeleteBlock()` fallback the
     // key handlers take when ColBlockEditMode is off. The column branch
     // (OEContext_3.cpp:890-910) writes the Square's whole row range, so any hidden
-    // row inside it has to be visible first. Gated on ebtColumn inside, so a stream
+    // row inside it has to be visible first. Gated on EBlockMode::Column inside, so a stream
     // delete never expands anything and B6's resolution stands.
     RevealColumnarEditRows();
 
@@ -4319,7 +4319,7 @@ void COEditorView::OnEditDelete ()
 
     if (!IsSelectionEmpty() && GetBlockDelAndBSDelete())
     {
-        if (GetBlockMode() == ebtColumn
+        if (GetBlockMode() == EBlockMode::Column
         && GetColBlockEditMode())
             ColumnarDelete();
         else
@@ -4977,7 +4977,7 @@ void COEditorView::OnEditColumnLeftJustify ()
 
     Square orgBlkPos;
     GetSelection(orgBlkPos);
-    if (GetBlockMode() == ebtColumn 
+    if (GetBlockMode() == EBlockMode::Column 
     && orgBlkPos.start.column != orgBlkPos.end.column)
     {
         UndoGroup undoGroup(*this);
@@ -5001,7 +5001,7 @@ void COEditorView::OnEditColumnCenterJustify ()
 
     Square orgBlkPos;
     GetSelection(orgBlkPos);
-    if (GetBlockMode() == ebtColumn 
+    if (GetBlockMode() == EBlockMode::Column 
     && orgBlkPos.start.column != orgBlkPos.end.column)
     {
         UndoGroup undoGroup(*this);
@@ -5025,7 +5025,7 @@ void COEditorView::OnEditColumnRightJustify ()
 
     Square orgBlkPos;
     GetSelection(orgBlkPos);
-    if (GetBlockMode() == ebtColumn 
+    if (GetBlockMode() == EBlockMode::Column 
     && orgBlkPos.start.column != orgBlkPos.end.column)
     {
         UndoGroup undoGroup(*this);
@@ -5066,7 +5066,7 @@ void COEditorView::OnEditDupLineOrSelection ()
             InsertBlock(lineBuff.data(), false, true);
         }
     } 
-    else if (GetBlockMode() == ebtStream) 
+    else if (GetBlockMode() == EBlockMode::Stream) 
     {
         UndoGroup undoGroup(*this);
         PushInUndoStack(pos);
@@ -5090,7 +5090,7 @@ void COEditorView::OnEditDupLineOrSelection ()
 
 void COEditorView::OnUpdate_ColumnOperation (CCmdUI* pCmdUI)
 {
-    pCmdUI->Enable(!IsLocked() && !IsSelectionEmpty() && GetBlockMode() == ebtColumn);
+    pCmdUI->Enable(!IsLocked() && !IsSelectionEmpty() && GetBlockMode() == EBlockMode::Column);
 }
 
 void COEditorView::OnUpdate_NotInReadOnly (CCmdUI* pCmdUI)

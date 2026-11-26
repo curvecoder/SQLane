@@ -649,7 +649,7 @@ void EditContext::DeleteWordToLeft ()
     {
         EBlockMode blkMode = GetBlockMode();
         bool isAltColumnarMode = IsAltColumnarMode();
-        SetBlockMode(ebtStream);
+        SetBlockMode(EBlockMode::Stream);
         SetSelection(blkPos);
         DeleteBlock(false);
         if (!isAltColumnarMode)
@@ -668,7 +668,7 @@ void EditContext::DeleteWordToRight ()
     {
         EBlockMode blkMode = GetBlockMode();
         bool isAltColumnarMode = IsAltColumnarMode();
-        SetBlockMode(ebtStream);
+        SetBlockMode(EBlockMode::Stream);
         SetSelection(blkPos);
         DeleteBlock(false);
         if (!isAltColumnarMode)
@@ -690,7 +690,7 @@ void EditContext::Undo ()
         // 26.06.2003 bug fix, selection may still be out of visible text after undo
         MoveToAndCenter(cxt.m_position);
 
-        if (cxt.m_selMode != ebtUndefined)
+        if (cxt.m_selMode != EBlockMode::Undefined)
         {
             if (cxt.m_selection.start.line < GetLineCount())
                 cxt.m_selection.start.column = inx2pos(cxt.m_selection.start.line, cxt.m_selection.start.column);
@@ -721,7 +721,7 @@ void EditContext::Redo ()
 
     if (m_pStorage->Redo(cxt) && !cxt.m_onlyStorageAffected)
     {
-        if (cxt.m_selMode != ebtUndefined)
+        if (cxt.m_selMode != EBlockMode::Undefined)
         {
             if (cxt.m_selection.start.line < GetLineCount())
                 cxt.m_selection.start.column = inx2pos(cxt.m_selection.start.line, cxt.m_selection.start.column);
@@ -750,7 +750,7 @@ void EditContext::ClearSelection (bool clearAltColumnarMode /*= false*/)
 {
     if (!m_blkPos.is_empty())
     {
-        if (m_BlockMode == ebtColumn)
+        if (m_BlockMode == EBlockMode::Column)
             InvalidateSquare(m_blkPos);
         else
             InvalidateLines(m_blkPos.start.line, m_blkPos.end.line);
@@ -762,17 +762,17 @@ void EditContext::ClearSelection (bool clearAltColumnarMode /*= false*/)
     }
 
     if (clearAltColumnarMode
-    && m_AltColumnarMode && m_BlockMode == ebtColumn)
+    && m_AltColumnarMode && m_BlockMode == EBlockMode::Column)
     {
-        m_BlockMode = ebtStream;
+        m_BlockMode = EBlockMode::Stream;
         m_AltColumnarMode = false;
     }
 }
 
 void EditContext::ConvertSelectionToLines ()
 {
-    if (GetBlockMode() != ebtStream)
-        SetBlockMode(ebtStream);
+    if (GetBlockMode() != EBlockMode::Stream)
+        SetBlockMode(EBlockMode::Stream);
 
     Square pos;
     GetSelection(pos);
@@ -812,7 +812,7 @@ void EditContext::SetSelection (const Square& blkPos, bool clearAltColumnarMode 
 
         m_blkPos = blkPos;
 
-        if (GetBlockMode() == ebtColumn)
+        if (GetBlockMode() == EBlockMode::Column)
             InvalidateSquare(m_blkPos);
         else
             InvalidateLines(m_blkPos.start.line, m_blkPos.end.line);
@@ -829,7 +829,7 @@ void EditContext::SelectAll()
         selection.start.column = 0;
         selection.end.column   = GetLineLength(selection.end.line);
 
-        SetBlockMode(ebtStream);
+        SetBlockMode(EBlockMode::Stream);
         MoveTo(selection.end);
         SetSelection(selection);
 
@@ -848,7 +848,7 @@ void EditContext::SelectLine (int line)
         selection.start.column = 0;
         selection.end.column   = 0;
 
-        SetBlockMode(ebtStream);
+        SetBlockMode(EBlockMode::Stream);
         MoveTo(selection.end);
         SetSelection(selection);
 
@@ -860,7 +860,7 @@ void EditContext::SelectByCursor (Position pos)
 {
     if (m_blkPos.is_empty())
         m_blkPos.start = m_blkPos.end = pos;
-    else if (m_BlockMode == ebtColumn)
+    else if (m_BlockMode == EBlockMode::Column)
         InvalidateSquare(m_blkPos);
 
     int old_end_line = m_blkPos.end.line;
@@ -868,7 +868,7 @@ void EditContext::SelectByCursor (Position pos)
     // it's necessary to add checks here
     m_blkPos.end = GetPosition();
 
-    if (m_BlockMode == ebtColumn)
+    if (m_BlockMode == EBlockMode::Column)
         InvalidateSquare(m_blkPos);
     else
         InvalidateLines(old_end_line, m_blkPos.end.line);
@@ -893,7 +893,7 @@ void EditContext::GetBlock (std::wstring& str, const Square* sqr) const
 
         switch (GetBlockMode())
         {
-        case ebtStream:
+        case EBlockMode::Stream:
             {
                 int reserve = 0;
                 for (int i(blk.start.line); i <= blk.end.line; i++)
@@ -935,7 +935,7 @@ void EditContext::GetBlock (std::wstring& str, const Square* sqr) const
                         str += L"\r\n";
             }
             break;
-        case ebtColumn:
+        case EBlockMode::Column:
             {
                 blk.normalize_columns();
 
@@ -975,7 +975,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
 
     switch (GetBlockMode())
     {
-    case ebtStream:
+    case EBlockMode::Stream:
         {
             std::wstring buff;
             int position = 0;
@@ -1020,7 +1020,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
             SetSelection(sel);
         }
         break;
-    case ebtColumn:
+    case EBlockMode::Column:
         {
             // fill 0-with selection with a single line text
             if (str && wcslen(str) && !wcschr(str, '\n') 
@@ -1151,7 +1151,7 @@ void EditContext::DeleteBlock (bool putSelInUndo)
 
         switch (GetBlockMode())
         {
-        case ebtStream:
+        case EBlockMode::Stream:
             {
                 // for single-line selection
                 if (sel.start.line == sel.end.line)
@@ -1175,7 +1175,7 @@ void EditContext::DeleteBlock (bool putSelInUndo)
             }
             ClearSelection();
             break;
-        case ebtColumn:
+        case EBlockMode::Column:
             {
                 sel.normalize_columns();
 
@@ -1227,7 +1227,7 @@ void EditContext::DeleteBlock (bool putSelInUndo)
     }
     else if (!sel.is_empty())
     {
-        if (GetBlockMode() != ebtColumn || !GetColBlockEditMode())
+        if (GetBlockMode() != EBlockMode::Column || !GetColBlockEditMode())
         {
             ClearSelection();
             MoveTo(sel.start);
@@ -1253,7 +1253,7 @@ void EditContext::UntabifyForColumnarOperation (Square blk)
 
 void EditContext::ColumnarInsert (wchar_t ch)
 {
-    ASSERT(GetBlockMode() == ebtColumn);
+    ASSERT(GetBlockMode() == EBlockMode::Column);
 
     Square blk;
     GetSelection(blk);
@@ -1297,7 +1297,7 @@ void EditContext::ColumnarInsert (wchar_t ch)
         text.append(line);
 
     UndoGroup undoGroup(*this);
-    PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+    PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
     PushInUndoStack(pos);
 
     UntabifyForColumnarOperation(blk);
@@ -1310,7 +1310,7 @@ void EditContext::ColumnarInsert (wchar_t ch)
         pos.column++;
         blk.start.column++, blk.end.column++;
         SetSelection(blk);
-        PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+        PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
     }
 
     MoveTo(pos);
@@ -1336,7 +1336,7 @@ void EditContext::ColumnarInsert (wchar_t ch)
 // *replaces* the block contents (:764 onwards), and neither of those is a surround.
 void EditContext::ColumnarSurround (wchar_t opener, wchar_t closer)
 {
-    ASSERT(GetBlockMode() == ebtColumn);
+    ASSERT(GetBlockMode() == EBlockMode::Column);
 
     Square blk;
     GetSelection(blk);
@@ -1353,7 +1353,7 @@ void EditContext::ColumnarSurround (wchar_t opener, wchar_t closer)
     const int nlines = GetLineCount();
 
     UndoGroup undoGroup(*this);
-    PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+    PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
     PushInUndoStack(pos);
 
     // Tabs spanning either edge become spaces first, so blk.start.column / blk.end.column pick out
@@ -1400,13 +1400,13 @@ void EditContext::ColumnarSurround (wchar_t opener, wchar_t closer)
     pos.column++;
     MoveTo(pos);
 
-    PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+    PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
     PushInUndoStack(pos);
 }
 
 void EditContext::ColumnarIndent ()
 {
-    ASSERT(GetBlockMode() == ebtColumn);
+    ASSERT(GetBlockMode() == EBlockMode::Column);
 
     Square blk;
     GetSelection(blk);
@@ -1415,7 +1415,7 @@ void EditContext::ColumnarIndent ()
     Position pos = GetPosition();
 
     UndoGroup undoGroup(*this);
-    PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+    PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
     PushInUndoStack(pos);
 
     int nlines = GetLineCount();
@@ -1434,13 +1434,13 @@ void EditContext::ColumnarIndent ()
     pos.column += offset;
     MoveTo(pos);
 
-    PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+    PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
     PushInUndoStack(pos);
 }
 
 void EditContext::ColumnarUndent ()
 {
-    ASSERT(GetBlockMode() == ebtColumn);
+    ASSERT(GetBlockMode() == EBlockMode::Column);
 
     Square blk;
     GetSelection(blk);
@@ -1475,7 +1475,7 @@ void EditContext::ColumnarUndent ()
     if (newIndent == blk.start.column) return;
 
     UndoGroup undoGroup(*this);
-    PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+    PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
     PushInUndoStack(GetPosition());
 
     for (int line = blk.start.line; line <= blk.end.line; line++)
@@ -1490,13 +1490,13 @@ void EditContext::ColumnarUndent ()
     blk.start.column = newIndent;
     SetSelection(blk);
 
-    PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+    PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
     PushInUndoStack(GetPosition());
 }
 
 void EditContext::ColumnarBackspace ()
 {
-    ASSERT(GetBlockMode() == ebtColumn);
+    ASSERT(GetBlockMode() == EBlockMode::Column);
 
     Square blk;
     GetSelection(blk);
@@ -1508,14 +1508,14 @@ void EditContext::ColumnarBackspace ()
         if (blk.start.column > 0)
         {
             UndoGroup undoGroup(*this);
-            PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+            PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
             PushInUndoStack(GetPosition());
             blk.start.column--;
             SetSelection(blk);
             DeleteBlock(false);
             blk.end.column--;
             SetSelection(blk);
-            PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+            PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
         }
     }
     else
@@ -1524,7 +1524,7 @@ void EditContext::ColumnarBackspace ()
 
 void EditContext::ColumnarDelete ()
 {
-    ASSERT(GetBlockMode() == ebtColumn);
+    ASSERT(GetBlockMode() == EBlockMode::Column);
 
     Square blk;
     GetSelection(blk);
@@ -1534,14 +1534,14 @@ void EditContext::ColumnarDelete ()
     if (blk.end.column == blk.start.column)
     {
         UndoGroup undoGroup(*this);
-        PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+        PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
         PushInUndoStack(GetPosition());
         blk.end.column++;
         SetSelection(blk);
         DeleteBlock(false);
         blk.end.column--;
         SetSelection(blk);
-        PushInUndoStack(ebtColumn, IsAltColumnarMode(), blk);
+        PushInUndoStack(EBlockMode::Column, IsAltColumnarMode(), blk);
     }
     else
         DeleteBlock();
@@ -2030,7 +2030,7 @@ void EditContext::RemoveBlankLines (bool excessiveOnly)
 
 int EditContext::AlignCodeFragment (const wchar_t* str, std::wstring& text)
 {
-    if (GetBlockMode() == ebtStream)
+    if (GetBlockMode() == EBlockMode::Stream)
     {
         int indent_size = 0;
         bool empty_line = true;
@@ -2107,8 +2107,8 @@ bool EditContext::ExpandTemplate (OpenEditor::TemplatePtr tmpl, int index)
         if (expand)
         {
             EBlockMode orgBlockMode = GetBlockMode();
-            if (orgBlockMode != ebtStream)
-                SetBlockMode(ebtStream);
+            if (orgBlockMode != EBlockMode::Stream)
+                SetBlockMode(EBlockMode::Stream);
 
             UndoGroup undoGroup(*this);
             SetSelection(sqr);

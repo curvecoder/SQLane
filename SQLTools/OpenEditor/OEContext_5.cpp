@@ -53,7 +53,7 @@ void EditContext::StartScan (EBlockMode blkMode, const Square* pSqr)
         m_ScanSquare = *pSqr;
         m_ScanSquare.normalize();
 
-        if (m_ScanBlockMode == ebtColumn)
+        if (m_ScanBlockMode == EBlockMode::Column)
             m_ScanSquare.normalize_columns();
 
         int lines = GetLineCount();
@@ -61,7 +61,7 @@ void EditContext::StartScan (EBlockMode blkMode, const Square* pSqr)
         {
             m_ScanSquare.end.line = lines - 1;
             
-            if (m_ScanBlockMode != ebtColumn)
+            if (m_ScanBlockMode != EBlockMode::Column)
                 m_ScanSquare.end.column = INT_MAX;
         }
 
@@ -104,7 +104,7 @@ void EditContext::calculateScanLine ()
 
     switch (m_ScanBlockMode)
     {
-    case ebtStream:
+    case EBlockMode::Stream:
         if (m_nScanCurrentLine == m_ScanSquare.start.line)
         {
             m_nScanStartInx = pos2inx(m_nScanCurrentLine, m_ScanSquare.start.column);
@@ -114,7 +114,7 @@ void EditContext::calculateScanLine ()
             m_nScanEndInx = pos2inx(m_nScanCurrentLine, m_ScanSquare.end.column);
         }
         break;
-    case ebtColumn:
+    case EBlockMode::Column:
         m_nScanStartInx = pos2inx(m_nScanCurrentLine, m_ScanSquare.start.column);
         m_nScanEndInx   = pos2inx(m_nScanCurrentLine, m_ScanSquare.end.column);
         break;

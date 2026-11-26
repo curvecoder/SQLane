@@ -1180,7 +1180,7 @@ namespace
         //                                    argument ever gets from a paste. Off, every paste
         //                                    ends in ClearSelection(true) - and for an
         //                                    ALT-columnar selection that call also drops the
-        //                                    view back to ebtStream. One bool therefore decides
+        //                                    view back to EBlockMode::Stream. One bool therefore decides
         //                                    both whether a paste leaves its own text selected
         //                                    and whether a columnar paste stays in column mode.
         //   ColBlockCursorToStartAfterPaste  Its name says the OPPOSITE of what it does: true
@@ -1516,7 +1516,7 @@ namespace
         // precondition, so it must not run through OnChar and trigger the very
         // auto-pairing under test. Stream mode first, because InsertBlock in
         // column mode fills a rectangle instead of replacing the document.
-        m_view->SetBlockMode(OpenEditor::ebtStream);
+        m_view->SetBlockMode(OpenEditor::EBlockMode::Stream);
         m_view->SelectAll();
         m_view->DeleteBlock();
 
@@ -1781,7 +1781,7 @@ namespace
         // The block mode must be entered BEFORE the selection is made: a
         // multi-line square set while in stream mode is normalised to a stream
         // selection, so the column case would silently test the wrong thing.
-        m_view->SetBlockMode(columnar ? OpenEditor::ebtColumn : OpenEditor::ebtStream);
+        m_view->SetBlockMode(columnar ? OpenEditor::EBlockMode::Column : OpenEditor::EBlockMode::Stream);
         m_view->SetSelection(sel);
 
         Emit((columnar ? L"colsel " : L"sel ") + FmtSquare(sel));
@@ -1792,8 +1792,8 @@ namespace
     {
         const std::wstring v = Lower(args);
 
-        if      (v == L"stream") m_view->SetBlockMode(OpenEditor::ebtStream);
-        else if (v == L"column") m_view->SetBlockMode(OpenEditor::ebtColumn);
+        if      (v == L"stream") m_view->SetBlockMode(OpenEditor::EBlockMode::Stream);
+        else if (v == L"column") m_view->SetBlockMode(OpenEditor::EBlockMode::Column);
         else
             return Error(lineNo, L".mode", L"expected 'stream' or 'column', got '" + args + L"'");
 
@@ -3088,13 +3088,13 @@ namespace
                              L"expected 'stream' or 'column', got '" + want + L"'");
 
             // Reported through GetBlockMode rather than inferred from the shape
-            // of the selection: ebtUndefined is a real third state
-            // (OEHelpers.h) and folding it into "stream" would hide a view
+            // of the selection: EBlockMode::Undefined is a real third state
+            // (BlockMode.h) and folding it into "stream" would hide a view
             // whose block mode was never initialised.
             const EBlockMode bm = m_view->GetBlockMode();
-            const std::wstring actual = (bm == OpenEditor::ebtColumn) ? L"column"
-                                      : (bm == OpenEditor::ebtStream) ? L"stream"
-                                      :                                 L"undefined";
+            const std::wstring actual = (bm == OpenEditor::EBlockMode::Column) ? L"column"
+                                      : (bm == OpenEditor::EBlockMode::Stream) ? L"stream"
+                                      :                                          L"undefined";
 
             Check(lineNo, L"mode", want, actual);
             return true;

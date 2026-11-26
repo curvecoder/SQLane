@@ -2099,7 +2099,7 @@ void CPLSWorksheetDoc::OnContextMenuInit (CMenu* pMenu)
     if (pMenu)
     {
         bool canFormat = !m_pEditor->IsSelectionEmpty() 
-            && (m_pEditor->GetBlockMode() == OpenEditor::EBlockMode::ebtStream);
+            && (m_pEditor->GetBlockMode() == OpenEditor::EBlockMode::Stream);
         UINT uFormatFlags = canFormat ? MF_STRING | MF_BYPOSITION : MF_STRING | MF_BYPOSITION | MF_DISABLED;
         pMenu->InsertMenu(0, MF_SEPARATOR | MF_BYPOSITION);
         pMenu->InsertMenu(0, uFormatFlags, ID_EDIT_FORMAT_SQL, L"&Format SQL");

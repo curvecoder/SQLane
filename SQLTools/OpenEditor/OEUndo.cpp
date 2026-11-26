@@ -52,7 +52,7 @@ namespace OpenEditor
 UndoContext::UndoContext (Storage& storage)
 : m_storage(storage)
 {
-    m_selMode = ebtUndefined;
+    m_selMode = EBlockMode::Undefined;
     m_altColumnarMode = false;
     m_position.column = m_position.line = 0;
     m_selection.clear();

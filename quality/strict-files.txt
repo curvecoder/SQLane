@@ -41,6 +41,7 @@ SQLTools/Common/PlSqlParserEx.cpp
 SQLTools/Common/PlSqlParserEx.h
 SQLTools/Common/PlSqlIdentifier.h
 SQLTools/OpenEditor/DelimitersMap.cpp
+SQLTools/OpenEditor/BlockMode.h
 SQLTools/OpenEditor/DelimitersMap.h
 SQLTools/OpenEditor/EditContextBase.h
 SQLTools/OpenEditor/LineId.h

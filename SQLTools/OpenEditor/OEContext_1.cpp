@@ -41,7 +41,7 @@ namespace OpenEditor
 EditContext::EditContext ()
 {
     m_pStorage = 0;
-    m_BlockMode = ebtStream;
+    m_BlockMode = EBlockMode::Stream;
 
     Init ();
 }
