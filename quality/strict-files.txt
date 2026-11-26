@@ -48,7 +48,9 @@ SQLTools/OpenEditor/LineTokenizer.cpp
 SQLTools/OpenEditor/LineTokenizer.h
 SQLTools/OpenEditor/MultilineQuotesScanner.cpp
 SQLTools/OpenEditor/MultilineQuotesScanner.h
+SQLTools/OpenEditor/Position.h
 SQLTools/OpenEditor/RandomBookmark.h
 SQLTools/OpenEditor/Searcher.cpp
 SQLTools/OpenEditor/Searcher.h
 SQLTools/OpenEditor/SequenceId.h
+SQLTools/OpenEditor/Square.h

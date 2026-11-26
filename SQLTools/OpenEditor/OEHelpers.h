@@ -42,6 +42,8 @@
 #include "OpenEditor/SequenceId.h"
 #include "OpenEditor/RandomBookmark.h"
 #include "OpenEditor/LineStatusMap.h"
+#include "OpenEditor/Position.h"
+#include "OpenEditor/Square.h"
 
 
 namespace OpenEditor
@@ -76,38 +78,6 @@ namespace OpenEditor
         virtual void OnChangedLinesQuantity (int, int) = 0;
         virtual void OnChangedLinesStatus (int, int) = 0;
         virtual void OnSettingsChanged () = 0;
-    };
-
-    union Position
-    {
-        struct
-        {
-            int column;
-            int line;
-        };
-        int coordinate[2];
-
-        bool operator == (const Position other) const;
-        bool operator != (const Position other) const;
-        bool operator < (const Position other) const;
-    };
-
-    union Square
-    {
-        struct
-        {
-            Position start, end;
-        };
-        int coordinate[4];
-
-        void clear ()                       { memset(this, 0, sizeof(*this)); }
-        bool is_empty () const              { return !(start != end); }
-        bool normalize ()                   { if (!(start < end)) { std::swap(start, end); return true; } return false; }
-        void swap ()                        { std::swap(start, end); }
-        void normalize_columns ()           { if (!(start.column < end.column)) std::swap(start.column, end.column); }
-        bool line_in_rect (int line) const  { return start.line <= line && line <= end.line; }
-        bool column_in_rect (int col) const { return start.column <= col && col <= end.column; }
-        bool operator != (const Square& other) const;
     };
 
     enum EOutlineItemType
@@ -341,41 +311,6 @@ namespace OpenEditor
     typedef Common::QuickArray<StorageStringA> StringArrayA;
     typedef StorageString<wchar_t> StorageStringW;
     typedef Common::QuickArray<StorageStringW> StringArrayW;
-
-    ///////////////////////////////////////////////////////////////////////////////
-    // Square inline methods //
-    inline
-    bool intersect_not_null (const Square& r1, const Square& r2)
-    {
-        return (r1.line_in_rect(r2.start.line) || r2.line_in_rect(r1.start.line))
-           && (r1.column_in_rect(r2.start.column) || r2.column_in_rect(r1.start.column));
-    }
-
-    inline
-    bool Square::operator != (const Square& other) const
-    {
-        return (start != other.start || end != other.end);
-    }
-
-
-    // Position inline methods //
-    inline
-    bool Position::operator != (Position other) const
-    {
-        return column != other.column || line != other.line;
-    }
-
-    inline
-    bool Position::operator == (Position other) const
-    {
-        return column == other.column && line == other.line;
-    }
-
-    inline
-    bool Position::operator < (Position other) const
-    {
-        return (line < other.line) || (line == other.line && column < other.column);
-    }
 
     // String inline methods //
     template <class T>

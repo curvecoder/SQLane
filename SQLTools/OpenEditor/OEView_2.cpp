@@ -56,9 +56,9 @@ using namespace OpenEditor;
         switch (mode)
         {
         case ebtColumn:
-            return intersect_not_null(scr, blk);
+            return scr.intersects(blk);
         case ebtStream:
-            if (blk.start.line == blk.end.line) return intersect_not_null(scr, blk);// 1-line block
+            if (blk.start.line == blk.end.line) return scr.intersects(blk);// 1-line block
         }
         return scr.line_in_rect(blk.start.line) || blk.line_in_rect(scr.start.line);
     }

@@ -24,6 +24,7 @@ add_executable(sqltools_strict_tests
     PlSqlIdentifierTests.cpp
     PlSqlParserExTests.cpp
     PlsSqlParserTests.cpp
+    PositionTests.cpp
     RandomBookmarkTests.cpp
     ScriptAnalyserTests.cpp
     SearcherTests.cpp
@@ -32,6 +33,7 @@ add_executable(sqltools_strict_tests
     SqlNumberTests.cpp
     SqlFormatTests.cpp
     SqlPlusLaunchTests.cpp
+    SquareTests.cpp
     SqlValueTests.cpp
     ToCharCorpusTests.cpp
     ValueDictTests.cpp
