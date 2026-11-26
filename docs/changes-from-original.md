@@ -104,6 +104,7 @@ Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts su
 | `OpenEditor/Searcher` (sorti d'`OEHelpers`) | 24 | Lit et modifie le texte par une interface au lieu de `Storage` ; même moteur (API POSIX large de Boost.Regex) ; options, mode et résultat des lots en types dédiés. | `5af9926` |
 | `OpenEditor/LineId`, `OpenEditor/SequenceId` (sortis d'`OEHelpers`) | 14 | Comparaisons en `bool`, constantes `constexpr`, `assert` au lieu de `_ASSERTE` ; `Sequence` avance par `++` préfixe au lieu du postfixe sans valeur (29 appels adaptés). | `b6ba51f` |
 | `OpenEditor/RandomBookmark` (sorti d'`OEHelpers`) | 11 | Bornes en constantes au lieu d'une énumération, lignes en `std::array`, `assert` au lieu de `_ASSERTE` ; le signet avance par `++` préfixe (un appel adapté). | `084df0c` |
+| `OpenEditor/LineStatusMap` (sorti d'`OEHelpers`) | 10 | Lignes en `std::vector` au lieu de `Common::nvector` (même exception, même message ; plus de trace de pile en Debug pour cette exception) ; `Reset` prend une `LineWindow` (deux appels adaptés). | `233957b` |
 
 Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `StrHelpers.h`, `QuickArray.h`, `OEString.h`, `OEHelpers.h`) ont été rendus compilables sous GCC et sans MFC, sans changement de comportement de l'application (`dbc6214`).
 
@@ -120,6 +121,7 @@ Uniquement du code qu'aucun autre fichier n'appelait.
 | `DelimitersMap::Get`, `DelimitersMap::m_cszDefDelimiters`, `LineTokenizer::cbSpaceChar`, `cbVirtSpaceChar` et `cbTabChar` | Aucun appelant. | `8e3eae9` |
 | Paramètre `parsingLength` de `MultilineQuotesScanner::ScanLine`, index rendus par ses `Add*Quotes`, `spair` d'`OEHighlighter.cpp` | Aucun lecteur. | `a3af4c8` |
 | Paramètre `persistent` et auto-destruction de `Searcher`, seconde tentative de `Searcher::Find` | Aucun chercheur non persistant n'était attaché ; la condition de la seconde tentative valait toujours 1. | `5af9926` |
+| Constructeur `LineStatusMap(int baseLine, int count)` | Aucun appelant : les vues et le harnais créent la carte vide, puis la remplissent par `Reset`. | `233957b` |
 
 ## Changements visibles dans l'interface
 
