@@ -1280,17 +1280,17 @@ void CFindReplaceDlg::OnReplace ()
 
 void CFindReplaceDlg::OnReplaceAll ()
 {
-    SearchBatch(esbReplace);
+    SearchBatch(ESearchBatch::Replace);
 }
 
 void CFindReplaceDlg::OnCount ()
 {
-    SearchBatch(esbCount);
+    SearchBatch(ESearchBatch::Count);
 }
 
 void CFindReplaceDlg::OnMarkAll ()
 {
-    SearchBatch(esbMark);
+    SearchBatch(ESearchBatch::Mark);
 }
 
 void CFindReplaceDlg::SearchBatch (OpenEditor::ESearchBatch mode)
@@ -1312,9 +1312,9 @@ void CFindReplaceDlg::SearchBatch (OpenEditor::ESearchBatch mode)
         {
             // != 0: batch through the committed searcher; scope 2's committed
             // m_AllWindows makes DoBatch walk every window (confirm below).
-            if (m_WhereReplace != 0 || mode == esbCount || mode == esbMark )
+            if (m_WhereReplace != 0 || mode == ESearchBatch::Count || mode == ESearchBatch::Mark )
             {
-                if (!m_AllWindows || mode == esbCount || mode == esbMark
+                if (!m_AllWindows || mode == ESearchBatch::Count || mode == ESearchBatch::Mark
                 || AfxMessageBox(L"All occurances will be replaced for all windows! Do You confirm?", MB_OKCANCEL|MB_ICONWARNING) == IDOK)
                 {
                     std::wstring buff;
@@ -1372,7 +1372,7 @@ void CFindReplaceDlg::SearchBatch (OpenEditor::ESearchBatch mode)
                         if ((ctx.m_line >= blk.start.line && ctx.m_line < blk.end.line)
                         || (ctx.m_line == blk.end.line && ctx.m_end <= blk.end.column))
                         {
-                            if (mode == esbReplace)
+                            if (mode == ESearchBatch::Replace)
                             {
                                 int orgLen = ctx.m_end - ctx.m_start;
                                 m_pEditorView->Replace(ctx);
@@ -1399,7 +1399,7 @@ void CFindReplaceDlg::SearchBatch (OpenEditor::ESearchBatch mode)
                 m_pEditorView->SetSelection(blk);
             }
 
-            if (mode == esbReplace && counter)
+            if (mode == ESearchBatch::Replace && counter)
                 AdjustPosition();
 
             // A batch rewrote the document (and parks the selection): re-anchor
@@ -1408,7 +1408,7 @@ void CFindReplaceDlg::SearchBatch (OpenEditor::ESearchBatch mode)
 
             // Replace-in-selection consumed the region: re-arm it (and the band)
             // from the block the batch parked the selection on.
-            if (mode == esbReplace && m_WhereReplace == 0)
+            if (mode == ESearchBatch::Replace && m_WhereReplace == 0)
                 CaptureScopeRegion();
 
             // A batch reports its own totals below - drop the caption counter.
@@ -1420,13 +1420,13 @@ void CFindReplaceDlg::SearchBatch (OpenEditor::ESearchBatch mode)
 
         switch (mode)
         {
-        case esbReplace:
+        case ESearchBatch::Replace:
             Global::SetStatusText(strcat(buff, " occurrence(s) have been replaced!"));
             break;
-        case esbMark:
+        case ESearchBatch::Mark:
             Global::SetStatusText(strcat(buff, " occurrence(s) have been marked!"));
             break;
-        case esbCount:
+        case ESearchBatch::Count:
             Global::SetStatusText(strcat(buff, " occurrence(s) have been found!"));
             MessageBox(Common::wstr(buff).c_str(), L"Find");
             break;

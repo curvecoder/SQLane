@@ -33,6 +33,14 @@ if(SQLTOOLS_COVERAGE AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_link_options(sqltools_strict_options INTERFACE --coverage)
 endif()
 
+# Boost.Regex, vendored with the application (SQLTools/ThirdParty): the editor's search goes through its
+# wide POSIX interface. Built apart from the strict files, so that it inherits none of their options.
+set(boost_root "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools/ThirdParty/boost_1_88_0")
+add_library(boost_regex_posix STATIC "${boost_root}/libs/regex/src/wide_posix_api.cpp")
+target_include_directories(boost_regex_posix SYSTEM PUBLIC "${boost_root}")
+target_compile_definitions(boost_regex_posix PUBLIC BOOST_REGEX_NO_LIB BOOST_REGEX_STATIC_LINK)
+target_compile_features(boost_regex_posix PUBLIC cxx_std_17)
+
 # The strict library is built from quality/strict-files.txt, the list verify.ps1 judges: a file added
 # there is compiled with warnings as errors and measured for coverage without touching this script.
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/quality/strict-files.txt" strict_sources REGEX "^[^#].*\\.cpp$")
@@ -41,7 +49,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_
 
 add_library(sqltools_strict STATIC ${strict_sources})
 target_include_directories(sqltools_strict PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools" "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options)
+target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options boost_regex_posix)
 
 if(BUILD_TESTING)
     enable_testing()

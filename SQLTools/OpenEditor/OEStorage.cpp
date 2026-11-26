@@ -62,7 +62,21 @@ namespace OpenEditor
     const char Storage::m_cszMacLineDelim  [3] = "\n\r";
     const char Storage::m_cszUnixLineDelim [3] = "\n";
 
-    Searcher Storage::m_defSearcher(true /*persistent*/);
+    Searcher Storage::m_defSearcher;
+
+    namespace
+    {
+        // A storage guard (UndoGroup, NotificationDisabler) handed to the searcher.
+        template <class Guard>
+        class GuardScope : public SearchTarget::Scope
+        {
+        public:
+            template <class... Args>
+            explicit GuardScope (Args&&... args) : m_guard(std::forward<Args>(args)...) {}
+        private:
+            Guard m_guard;
+        };
+    }
 
     Storage::
     UndoGroup::UndoGroup (Storage& storage, const Position* pos)
@@ -186,7 +200,7 @@ Storage::~Storage ()
             m_pSettings->RemoveSubscriber(this);
 
         if (m_pSearcher)
-            m_pSearcher->RemoveRef(this);
+            m_pSearcher->Detach(this);
     }
     _DESTRUCTOR_HANDLER_;
 }
@@ -1298,12 +1312,38 @@ void Storage::SetSearcher (Searcher* searcher)
     _CHECK_AND_THROW_(searcher, "Invalid initialization!");
 
     if (m_pSearcher)
-        m_pSearcher->RemoveRef(this);
+        m_pSearcher->Detach(this);
 
     if (searcher)
-        searcher->AddRef(this);
+        searcher->Attach(this);
 
     m_pSearcher = searcher;
+}
+
+const DelimitersMap& Storage::Delimiters () const
+{
+    return GetDelimiters();
+}
+
+void Storage::ReplaceInLine (int line, int from, int to, std::wstring_view text)
+{
+    UndoGroup undoGroup(*this);
+    ReplaceLinePart(line, from, to, text.data(), static_cast<int>(text.size()));
+}
+
+void Storage::BookmarkLine (int line)
+{
+    SetBookmark(line, eBmkGroup1, true);
+}
+
+std::unique_ptr<SearchTarget::Scope> Storage::GroupEdits ()
+{
+    return std::make_unique<GuardScope<UndoGroup>>(*this);
+}
+
+std::unique_ptr<SearchTarget::Scope> Storage::SuspendNotifications (bool undoable)
+{
+    return std::make_unique<GuardScope<NotificationDisabler>>(this, !undoable);
 }
 
 void Storage::SetBookmark (int line, EBookmarkGroup group, bool on)

@@ -2892,7 +2892,7 @@ static const DWORD cnMatchCounterTimeLimitMs = 100;
 // holding the dialog's live text/options - a mid-typing count must not touch the committed one) and
 // countCommittedMatches (the shared committed searcher). Everything is in RAW INDEX space, the space
 // Searcher::Find works in; callers convert the target square with pos2inx first. The loop mirrors
-// DoBatch/esbCount so totals agree with the Count button: start at the storage top, advance m_start
+// DoBatch/ESearchBatch::Count so totals agree with the Count button: start at the storage top, advance m_start
 // past each hit, no empty-match skip on the very first call (an empty pattern matches at 0:0 and
 // that match counts), completion is the wrap (m_eofPassed) rather than Find failing.
 // Returns false when the scan cannot produce a counter at all: the time bound tripped. matchIndex is
@@ -2974,7 +2974,7 @@ static bool countMatchesIn (Storage& storage, const Searcher& searcher, const Sq
                                   // every 256th: the expensive work is the line scan BETWEEN
                                   // hits, and a sparse-match document may never reach 256.
 
-        ctx.m_start = ctx.m_end;  // advance past this match (the esbCount pattern)
+        ctx.m_start = ctx.m_end;  // advance past this match (the ESearchBatch::Count pattern)
         ctx.m_skipFirstNull = true;
     }
 
@@ -3124,7 +3124,7 @@ bool COEditorView::RepeadSearch (bool backward, COEditorView*& pView)
 // from the dialog's stable anchor) and from its scoped committed step
 // (RunScopedSearch: committed text, either direction, stepping off the current
 // selection inside the region); selects and reveals the hit in THIS view.
-// Differences from RepeadSearch are the point: a stack-temporary Searcher never AddRef'ed into any
+// Differences from RepeadSearch are the point: a stack-temporary Searcher never attached to any
 // storage (the app-wide singleton keeps the committed text/options, so F3 never drifts while
 // typing); the search starts at the dialog's anchor, not the live selection; searchAll is forced off;
 // no MDIActivate, focus change, status text or beep - the dialog keeps the keyboard and reports the
@@ -3139,7 +3139,7 @@ bool COEditorView::PreviewSearch (const wchar_t* text, bool wholeWords, bool mat
 
     Searcher searcher;
     searcher.SetText(text);
-    searcher.SetOption(wholeWords, matchCase, regExpr, false /*searchAll*/);
+    searcher.SetOptions(SearchOptions{wholeWords, matchCase, regExpr, false /*searchAll*/});
 
     FindCtx ctx;
     ctx.m_storage  = GetStorage();
@@ -3327,7 +3327,7 @@ bool COEditorView::CountSearchMatches (const wchar_t* text, bool wholeWords, boo
 
     Searcher searcher;
     searcher.SetText(text);
-    searcher.SetOption(wholeWords, matchCase, regExpr, false /*searchAll*/);
+    searcher.SetOptions(SearchOptions{wholeWords, matchCase, regExpr, false /*searchAll*/});
 
     int  matchIndex = 0, matchTotal = 0;
     bool capped = false;

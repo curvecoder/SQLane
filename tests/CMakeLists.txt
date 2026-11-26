@@ -22,6 +22,7 @@ add_executable(sqltools_strict_tests
     PlSqlParserExTests.cpp
     PlsSqlParserTests.cpp
     ScriptAnalyserTests.cpp
+    SearcherTests.cpp
     SqlArenaTests.cpp
     SqlNumberTests.cpp
     SqlFormatTests.cpp

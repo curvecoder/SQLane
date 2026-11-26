@@ -45,7 +45,7 @@ bool ColumnAutocompleteHandler::Execute(const std::wstring& payload, std::wstrin
         OpenEditor::Position pos = { 0, 0 };
         OpenEditor::Storage& storage = pDoc->GetStorage();
         OpenEditor::Searcher& searcher = storage.GetSearcher();
-        searcher.SetOption(false, true, true, false); // wholeWords, matchCase, regExpr, searchAll (Step 2.5: no direction param)
+        searcher.SetOptions(OpenEditor::SearchOptions{false, true, true, false}); // wholeWords, matchCase, regExpr, searchAll (Step 2.5: no direction param)
         searcher.SetText(L"\\.([a-zA-Z_$][a-zA-Z0-9_$]*)");
         OpenEditor::FindCtx ctx;
         ctx.m_storage = &storage;

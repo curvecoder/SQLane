@@ -90,7 +90,7 @@ using namespace OpenEditor;
 #define CHECK_FILE_OPERATION(r) if(!(r)) OsException::CheckLastError();
 
 SettingsManager*COEDocument::m_pSettingsManager = NULL;
-Searcher        COEDocument::m_searcher(true);
+Searcher        COEDocument::m_searcher;
 bool            COEDocument::m_enableOpenUnexisting = false;
 
 IMPLEMENT_DYNCREATE(COEDocument, CDocument)

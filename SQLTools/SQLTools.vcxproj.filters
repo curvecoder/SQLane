@@ -571,6 +571,9 @@
     <ClInclude Include="OpenEditor\MultilineQuotesScanner.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
+    <ClInclude Include="OpenEditor\Searcher.h">
+      <Filter>OpenEditor</Filter>
+    </ClInclude>
     <ClInclude Include="OpenEditor\OEHighlighter.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
@@ -1633,7 +1636,7 @@
     <ClCompile Include="OpenEditor\MultilineQuotesScanner.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
-    <ClCompile Include="OpenEditor\OEHelpers_3.cpp">
+    <ClCompile Include="OpenEditor\Searcher.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\OEHighlighter.cpp">

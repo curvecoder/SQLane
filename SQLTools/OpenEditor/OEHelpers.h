@@ -37,6 +37,7 @@
 #include "OpenEditor/DelimitersMap.h"
 #include "OpenEditor/LineTokenizer.h"
 #include "OpenEditor/MultilineQuotesScanner.h"
+#include "OpenEditor/Searcher.h"
 
 
 namespace OpenEditor
@@ -419,118 +420,6 @@ namespace OpenEditor
         RandomBookmarkArray& operator = (const RandomBookmarkArray&);
     };
 
-    enum ESearchBatch { esbCount, esbMark, esbReplace };
-
-    struct FindCtx
-    {
-        // in-out
-        Storage* m_storage;
-        int m_line;
-        int m_start; 
-        int m_end;
-        // in
-        bool m_thruEof;
-        bool m_skipFirstNull;
-        // out
-        bool m_eofPassed;
-        // in
-        std::wstring m_text;
-
-        // Per-call search direction (modeless conversion plan, Steps 1+2.5:
-        // md/editor_search_modeless_conversion_plan.md). false = forward (toward
-        // EOF, Find Next), true = backward (toward BOF, Find Previous).
-        //
-        // The searcher is an app-wide singleton (COEDocument::m_searcher,
-        // OEDocument.cpp:98) shared by every Storage, so the direction MUST
-        // travel per call: a modeless widget allows another view's search to
-        // run mid-operation, and any persistent flag would be observed (and
-        // raced) across operations. Since Step 2.5 this is the only direction
-        // source - Searcher keeps no direction state at all.
-        //
-        // Text/case/regexp/wholeWords/searchAll remain persistent settings,
-        // changed only deliberately (dialog SaveOption).
-        bool m_backward;
-
-        FindCtx () 
-        { 
-            m_storage = 0;
-            m_line = m_start = m_end = 0;
-            m_thruEof = true;
-            m_skipFirstNull = true;
-            m_eofPassed = false;
-            m_backward = false;
-        }
-    };
-
-    class Searcher
-    {
-    public:
-        Searcher (bool persistent = false);
-        virtual ~Searcher ();
-
-        void AddRef    (Storage*);
-        void RemoveRef (Storage*);
-
-        bool IsTextEmpty () const;
-        const wchar_t* GetText () const;
-        void SetText (const wchar_t* str);
-        // Step 2.5 cleanup: no direction here - it is per-call in FindCtx
-        // (m_backward). GetOption/IsBackwardSearch/SetBackwardSearch died with
-        // the persistent flag (their only remaining reader was a commented-out
-        // block in the Find dialog ctor) and are deleted.
-        void SetOption (bool wholeWords, bool matchCase, bool regExpr, bool searchAll);
-
-        // Step 3.2 follow-up ("n of m" counter, md/editor_search_modeless_conversion_plan.md):
-        // a read-only probe of the committed searchAll option, so RepeadSearch can
-        // mark a per-document counter with the " in this file" suffix when "Search
-        // All Windows" is checked. Deliberately NOT a revival of the general
-        // GetOption (deleted in Step 2.5): options stay write-only through
-        // SetOption; this exposes the single flag the counter's display policy
-        // needs and mutates nothing.
-        bool IsSearchAll () const { return m_bSearchAll; }
-
-        bool Find (FindCtx&) const;
-        bool Replace (FindCtx&) const; // m_end is in/out
-        // changedLines, when non-null, receives the BUFFER line number of every
-        // occurrence esbReplace actually rewrote IN `_storage`, under the same
-        // `_storage == ctx.m_storage` guard that protects `last` - so "Search All
-        // Windows" never reports another storage's lines to this one's view.
-        //
-        // Callers need it because `last` is overwritten on every pass and holds only
-        // the FINAL match, so it cannot bound a reveal: a Replace All that touched
-        // hidden rows earlier in the document would leave them modified behind a
-        // fold that never opened (md/CodeFolding.md D8).
-        //
-        // Ignored for esbCount (read-only) and esbMark (bookmark NAVIGATION already
-        // reveals via MoveToAndCenter, D5; marking alone does not).
-        int  DoBatch (Storage*, const wchar_t* text, ESearchBatch mode, Square& last,
-                      vector<int>* changedLines = 0);
-
-    private:
-        void compileExpression () const;
-        bool isSelectionMatched (const FindCtx&) const;
-        bool isMatched (const wchar_t* str, int offset, int len, const DelimitersMap&, int& start, int& end) const;
-        bool isMatchedBackward (const wchar_t* str, int offset, int len, const DelimitersMap&, int& start, int& end) const;
-
-        Searcher (const Searcher&);   // not supported
-        void operator = (const Searcher&); // not supported
-
-        std::wstring m_strText;
-
-        bool m_bWholeWords;
-        bool m_bMatchCase;
-        bool m_bRegExpr;
-        bool m_bSearchAll;
-
-        struct RegexpCxt; // for isolation from "boost"
-        mutable RegexpCxt* m_cxt;
-        mutable bool m_bPatternCompiled;
-
-        bool m_bPersistent;
-        vector<Storage*> m_refList;
-    };
-
-    
     struct LineStatus
     {
         bool syntaxError;
@@ -672,18 +561,6 @@ namespace OpenEditor
         tag = other.tag;
     }
 
-    // Searcher inline methods //
-    inline
-    bool Searcher::IsTextEmpty () const
-    {
-        return m_strText.empty();
-    }
-
-    inline
-    const wchar_t* Searcher::GetText () const
-    {
-        return m_strText.c_str();
-    }
 }
 
 #endif//__OEHelpers_h__

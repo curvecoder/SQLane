@@ -700,6 +700,7 @@
     <ClInclude Include="OpenEditor\OEHelpers.h" />
     <ClInclude Include="OpenEditor\LineTokenizer.h" />
     <ClInclude Include="OpenEditor\MultilineQuotesScanner.h" />
+    <ClInclude Include="OpenEditor\Searcher.h" />
     <ClInclude Include="OpenEditor\OEHighlighter.h" />
     <ClInclude Include="OpenEditor\OEInsertNumberDlg.h" />
     <ClInclude Include="OpenEditor\OELanguage.h" />
@@ -1255,7 +1256,13 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="OpenEditor\OEHelpers_3.cpp" />
+    <ClCompile Include="OpenEditor\Searcher.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+      <PreprocessorDefinitions>BOOST_REGEX_NO_LIB;BOOST_REGEX_STATIC_LINK;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="OpenEditor\OEHighlighter.cpp" />
     <ClCompile Include="OpenEditor\OEHighlighter_1.cpp" />
     <ClCompile Include="OpenEditor\OEHighlighter_2.cpp" />

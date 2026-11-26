@@ -2838,7 +2838,7 @@ namespace
     }
 
     // `.replaceall |replacement|` - whole-document Replace All through the same
-    // EditContext::SearchBatch(esbReplace) the dialog's whole-file branch calls.
+    // EditContext::SearchBatch(ESearchBatch::Replace) the dialog's whole-file branch calls.
     //
     // The argument is the REPLACEMENT, not the pattern: that is SearchBatch's contract, and the
     // dialog passes its own replace string the same way. The pattern is whatever `.search` set last.
@@ -2864,7 +2864,7 @@ namespace
             return Error(lineNo, L".replaceall",
                          L"no search text set - use `.search` first");
 
-        const int count = m_view->SearchBatch(text.c_str(), OpenEditor::esbReplace);
+        const int count = m_view->SearchBatch(text.c_str(), OpenEditor::ESearchBatch::Replace);
 
         Emit(L"replaceall |" + Render(text) + L"| count=" + Num(count));
         return true;

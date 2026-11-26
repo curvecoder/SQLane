@@ -122,7 +122,7 @@ bool EditContext::Find (const EditContext*& pEditContext, FindCtx& ctx) const
     if (retVal)
     {
         if (ctx.m_storage != m_pStorage)
-            pEditContext = (EditContext*)ctx.m_storage->GetFistEditContext();
+            pEditContext = (EditContext*)static_cast<Storage*>(ctx.m_storage)->GetFistEditContext();
         else
             pEditContext = this;
 
@@ -168,14 +168,13 @@ int EditContext::SearchBatch (const wchar_t* text, ESearchBatch mode)
     // never sees it. Ask DoBatch which BUFFER lines it actually changed and open
     // the folds that hid them.
     //
-    // Not the returned Square: DoBatch overwrites `blk` on every pass
-    // (OEHelpers_3.cpp:594-596), so it holds only the LAST match and would leave
-    // all earlier hidden edits unrevealed.
+    // Not the returned Square: it holds only the LAST replacement (BatchResult,
+    // Searcher.h) and would leave all earlier hidden edits unrevealed.
     //
     // Revealing here rather than inside DoBatch is forced by layering - RevealLine
     // is an EditContext virtual (OEContext.h:193) while Searcher only holds a
-    // Storage*, whose GetFistEditContext() returns the base class that has no such
-    // member. It is also the correct moment: DoBatch keeps a NotificationDisabler
+    // SearchTarget, and Storage::GetFistEditContext() returns the base class that
+    // has no such member. It is also the correct moment: DoBatch keeps a NotificationDisabler
     // and an UndoGroup open across the whole batch, and RevealLine must run
     // outside that window or ApplyFoldChange is deferred and the reveal lands
     // after the caret has already moved.
@@ -184,14 +183,14 @@ int EditContext::SearchBatch (const wchar_t* text, ESearchBatch mode)
     Square blk;
     int retVal = m_pStorage->SearchBatch(text, mode, blk, &changedLines);
 
-    if (mode == esbReplace && retVal > 0)
+    if (mode == ESearchBatch::Replace && retVal > 0)
     {
         // Before SetSelection/MoveTo, so the caret is never parked on a row the
         // reveal has not made visible yet - the ordering MoveToAndCenter states at
         // OEView_1.cpp:3241-3243.
         //
         // The collected line numbers cannot go stale: Searcher::Replace rejects a
-        // replacement containing CR or LF outright (OEHelpers_3.cpp:478-479), so a
+        // replacement containing CR or LF outright (Searcher.cpp), so a
         // batch replace never changes the line count and every index recorded on an
         // earlier pass still addresses the same BUFFER line by the time this runs.
         // Buffer lines, not rows - the buffer stays whole behind its folds (D1).

@@ -54,7 +54,7 @@ namespace OpenEditor
 
     const int CP_UTF16 = 1200;
 
-    class Storage : SettingsSubscriber, LineSource
+    class Storage : SettingsSubscriber, public SearchTarget
     {
     public:
         Storage ();
@@ -165,8 +165,8 @@ namespace OpenEditor
 
         bool Find (FindCtx&) const;
         bool Replace (FindCtx&);
-        // changedLines: see Searcher::DoBatch (OEHelpers.h). Only esbReplace fills
-        // it; esbCount and esbMark leave it untouched.
+        // changedLines: see BatchResult (Searcher.h). Only ESearchBatch::Replace
+        // fills it; Count and Mark leave it untouched, and `last` too.
         int  SearchBatch (const wchar_t* text, ESearchBatch mode, Square& last,
                           vector<int>* changedLines = 0);
 
@@ -258,9 +258,16 @@ namespace OpenEditor
         static const char m_cszUnixLineDelim [3]; //= "\n";
         const char* getLineDelim () const; // it returns poiter to char[3]
 
-        // LineSource, read by m_Scanner
+        // LineSource, read by m_Scanner and the searcher
         int LineCount () const override;
         std::wstring LineText (int line) const override;
+
+        // SearchTarget, used by the searcher
+        const DelimitersMap& Delimiters () const override;
+        void ReplaceInLine (int line, int from, int to, std::wstring_view text) override;
+        void BookmarkLine (int line) override;
+        std::unique_ptr<Scope> GroupEdits () override;
+        std::unique_ptr<Scope> SuspendNotifications (bool undoable) override;
 
         bool m_bDisableNotifications;
         mutable MultilineQuotesScanner m_Scanner;
@@ -478,7 +485,7 @@ private:
     const wchar_t* Storage::GetSearchText () const
     {
         _ASSERTE(m_pSearcher);
-        return m_pSearcher->GetText();
+        return m_pSearcher->GetText().c_str();
     }
 
     inline
@@ -499,7 +506,7 @@ private:
     void Storage::SetSearchOption (bool wholeWords, bool matchCase, bool regExpr, bool searchAll)
     {
         _ASSERTE(m_pSearcher);
-        m_pSearcher->SetOption(wholeWords, matchCase, regExpr, searchAll);
+        m_pSearcher->SetOptions(SearchOptions{wholeWords, matchCase, regExpr, searchAll});
     }
 
     inline
@@ -527,7 +534,18 @@ private:
                               vector<int>* changedLines)
     {
         _ASSERTE(m_pSearcher);
-        return m_pSearcher->DoBatch(this, text, mode, last, changedLines);
+        const BatchResult result = m_pSearcher->DoBatch(*this, text, mode);
+
+        if (result.replaced)
+        {
+            last.start.line   = last.end.line = result.line;
+            last.start.column = result.start;
+            last.end.column   = result.end;
+        }
+        if (changedLines)
+            changedLines->insert(changedLines->end(), result.changedLines.begin(), result.changedLines.end());
+
+        return result.count;
     }
 
     inline
