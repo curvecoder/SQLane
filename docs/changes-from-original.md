@@ -115,6 +115,8 @@ Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts su
 
 Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `StrHelpers.h`, `QuickArray.h`, `OEString.h`, `OEHelpers.h`) ont été rendus compilables sous GCC et sans MFC, sans changement de comportement de l'application (`dbc6214`).
 
+`StorageString` (ligne du texte de l'éditeur, avec son étiquette `Tag`) est sorti tel quel d'`OEHelpers.h` dans `OpenEditor/StorageString.h`, hors règles strictes ; `OEString.h` et `QuickArray.h` ont reçu deux corrections sans effet sous Windows pour compiler sans avertissement sous GCC (`851ad8b`).
+
 ## Code retiré
 
 Uniquement du code qu'aucun autre fichier n'appelait.
