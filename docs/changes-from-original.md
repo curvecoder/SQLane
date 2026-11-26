@@ -55,6 +55,7 @@ Les numéros sont ceux de la revue de code menée sur les sources d'origine ; le
 | 22 | `OpenGrid/ValueTable.cpp` | `Reserve` sur une table qui contenait déjà des valeurs remplaçait la zone mémoire sous les cellules. | Agrandissement refusé quand la table contient des valeurs. | `ce1d9ef` |
 | 23 | `OpenGrid/StringTable.cpp` | `Insert` ne vérifiait pas le numéro de ligne (comportement indéfini). | Ligne hors de la table ignorée. | `767e185` |
 | 24 | `OpenGrid/CalcLines.h` | Un `\r` final retirait une ligne même quand il ne suivait pas un `\n`. | Seul un `\r` qui suit un `\n` est retiré. | `1041e17` |
+| 25 | `OpenEditor/OEPlsSqlSyntaxImpl.inl` (`MatchesEndLabel`) | Le libellé d'un `END` était comparé au nom déclaré par le bloc en respectant la casse, alors qu'Oracle l'ignore pour un nom non guillemeté. Dans un paquet, `PROCEDURE Foo ... END FOO;` faisait rendre ce `END` au paquet : Find Match et le repli rattachaient la fin de la procédure au paquet. | Comparaison par la règle d'Oracle (`Common/PlSqlIdentifier.h`) : sans la casse pour un nom non guillemeté, telle qu'écrite pour un nom entre guillemets. | `655758c` |
 
 Corrections hors revue :
 
@@ -72,7 +73,6 @@ Relevées pendant la revue ou la réécriture, encore présentes dans cette vers
 |---|---|---|
 | 1 | `Dialogs/ConnectDlg.cpp`, `ConnectData/ConnectData2.cpp` | Mot de passe maître par défaut codé en dur (`none`) ; chiffrement des connexions enregistrées sans contrôle d'intégrité (vérificateur de 2 octets, PBKDF2-SHA1 à 1 000 itérations). La correction changerait le format des mots de passe enregistrés. |
 | 13 | `OCI8/Connect.cpp` | Signalée par la revue : identifiant de connexion UTF-16 copié comme du texte 8 bits. Non reproduite : avec Instant Client 19, `OCI_ATTR_INSTNAME` arrive en texte 8 bits correct. Laissée en l'état, une conversion depuis l'UTF-16 casserait la valeur sur ce client. |
-| 25 | `OpenEditor/OEPlsSqlSyntaxImpl.inl` (`MatchesEndLabel`) | Le libellé d'un `END` est comparé au nom du bloc en respectant la casse : `PROCEDURE Foo ... END FOO;` ne correspond probablement pas. À confirmer par un test. |
 | 26 | `SQLWorksheet/PlsSqlParser.cpp` (`PutLine`) | Le jeton de fin de ligne garde la longueur et la valeur du dernier jeton de la ligne. Aucun appelant ne semble lire ces champs. |
 | — | `SQLWorksheet/CommandParser.cpp` | `VARIABLE x CHAR(5 x` est accepté : le contrôle des parenthèses utilise `&&` au lieu de `||`. Comportement figé par un test. |
 | — | `OpenEditor/OpenEditorInc.rc` (dialogue New File) | Le bouton `IDC_OENF_SUBSTITUTION` affiche le caractère de remplacement U+FFFD ; le glyphe voulu n'est pas connu. |
