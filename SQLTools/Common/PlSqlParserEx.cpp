@@ -468,7 +468,7 @@ void PlSqlParserEx::ContinueLiteral(int line, std::wstring_view text)
 //     end;
 //     /
 //
-// that swallowed the banner AND the block opener into one oitStatement region
+// that swallowed the banner AND the block opener into one EOutlineItemType::Statement region
 // spanning prompt..null; : the begin..end got no fold of its own, the comment
 // run started a line late, and GetLastOutlineQuality still said oqClean, so
 // nothing downstream complained. Measured, not inferred - see

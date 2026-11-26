@@ -609,7 +609,7 @@ static void FindSectionImpl (const SyntaxNode* node, int line, int offset, int d
     // So are the bodies of IF / CASE / LOOP, and so is a nested section owner: an
     // indent-adding node BELOW the one that reported the hit deepens it in step.
     const bool addsIndent = node->OwnsSections()
-                         || itemType == oitIf || itemType == oitCase || itemType == oitLoop;
+                         || itemType == EOutlineItemType::If || itemType == EOutlineItemType::Case || itemType == EOutlineItemType::Loop;
 
     if (addsIndent && hit.section != SyntaxNode::shNone && CoversBlockBody(node, line))
         hit.depth = depth + 1;
@@ -945,8 +945,8 @@ static bool GetOutlineItemsWithCtx (OutlineCtx& ctx, const SyntaxNode* node,    
 static bool IsFoldStatementType (EOutlineItemType type)
 {
     return IsFoldingOnlyOutlineType(type)
-        && type != oitBlock
-        && type != oitComment;
+        && type != EOutlineItemType::Block
+        && type != EOutlineItemType::Comment;
 }
 
 // Full source extent of a subtree: the node's own tokens widened by every
@@ -1064,7 +1064,7 @@ static bool GetOutlineItemsWithCtx (
 
         switch (childType)
         {
-        case oitBlock:
+        case EOutlineItemType::Block:
             {
                 // An anonymous DECLARE / bare BEGIN..END block.
                 //
@@ -1092,7 +1092,7 @@ static bool GetOutlineItemsWithCtx (
                     {
                         FoldCandidate item;
                         item.depth     = depth;
-                        item.type      = oitBlock;
+                        item.type      = EOutlineItemType::Block;
                         item.pos.start = { t.front().offset, t.front().line };
                         item.pos.end   = { t.back().endCol(), t.back().line };
                         ctx.fold->push_back(item);
@@ -1108,14 +1108,14 @@ static bool GetOutlineItemsWithCtx (
                 failed |= subtreeFailed;
             }
             break;
-        case oitPackage:
-        case oitPackageBody:
-        case oitProcedure:
-        case oitFunction:
-        case oitTypeBody:
-        case oitType:
-        case oitTypeMemberFunction:
-        case oitTypeMemberProcedure:
+        case EOutlineItemType::Package:
+        case EOutlineItemType::PackageBody:
+        case EOutlineItemType::Procedure:
+        case EOutlineItemType::Function:
+        case EOutlineItemType::TypeBody:
+        case EOutlineItemType::Type:
+        case EOutlineItemType::TypeMemberFunction:
+        case EOutlineItemType::TypeMemberProcedure:
             {
                 // The pane entry, built only if there is a pane to build it for.
                 // `wantPaneItem` is the whole point of the split: when the caller
@@ -1134,44 +1134,44 @@ static bool GetOutlineItemsWithCtx (
 
                 switch (childType)
                 {
-                case oitPackage:
+                case EOutlineItemType::Package:
                     { auto* p = static_cast<const PackageNode*>(child);
                       auto& t = p->GetTokens();
                       if (!t.empty()) { front = &t.front(); back = &t.back(); haveTokens = true;
                           if (wantPaneItem) label = BuildNodeLabel(L"PACKAGE", p); } }
                     break;
-                case oitPackageBody:
+                case EOutlineItemType::PackageBody:
                     { auto* p = static_cast<const PackageNode*>(child);
                       auto& t = p->GetTokens();
                       if (!t.empty()) { front = &t.front(); back = &t.back(); haveTokens = true;
                           if (wantPaneItem) label = BuildNodeLabel(L"PACKAGE BODY", p); } }
                     break;
-                case oitProcedure:
+                case EOutlineItemType::Procedure:
                     { auto* p = static_cast<const ProcedureNode*>(child);
                       auto& t = p->GetTokens();
                       if (!t.empty()) { front = &t.front(); back = &t.back(); haveTokens = true;
                           if (wantPaneItem) label = BuildNodeLabel(L"PROCEDURE", p); } }
                     break;
-                case oitFunction:
+                case EOutlineItemType::Function:
                     { auto* p = static_cast<const FunctionNode*>(child);
                       auto& t = p->GetTokens();
                       if (!t.empty()) { front = &t.front(); back = &t.back(); haveTokens = true;
                           if (wantPaneItem) label = BuildNodeLabel(L"FUNCTION", p); } }
                     break;
-                case oitTypeBody:
+                case EOutlineItemType::TypeBody:
                     { auto* p = static_cast<const TypeBodyNode*>(child);
                       auto& t = p->GetTokens();
                       if (!t.empty()) { front = &t.front(); back = &t.back(); haveTokens = true;
                           if (wantPaneItem) label = BuildNodeLabel(L"TYPE BODY", p); } }
                     break;
-                case oitType:
+                case EOutlineItemType::Type:
                     { auto* p = static_cast<const TypeNode*>(child);
                       auto& t = p->GetTokens();
                       if (!t.empty()) { front = &t.front(); back = &t.back(); haveTokens = true;
                           if (wantPaneItem) label = BuildNodeLabel(L"TYPE", p); } }
                     break;
-                case oitTypeMemberFunction:
-                case oitTypeMemberProcedure:
+                case EOutlineItemType::TypeMemberFunction:
+                case EOutlineItemType::TypeMemberProcedure:
                     {
                         if (auto* p = dynamic_cast<const TypeMemberNode*>(child))
                         {
@@ -1436,7 +1436,7 @@ static void EmitSelectLeg (
     std::vector<ClauseSlot> slots;
 
     // Sentinel slot: covers the SELECT column list (before FROM)
-    slots.push_back({ selectToken, legEndPos, L"", oitSelect });
+    slots.push_back({ selectToken, legEndPos, L"", EOutlineItemType::Select });
 
     for (const Token& tok : clauseTokens)
     {
@@ -1447,11 +1447,11 @@ static void EmitSelectLeg (
         {
         case etFROM:    
             s.label = L"FROM\t";     
-            s.type = oitFromClause;
+            s.type = EOutlineItemType::FromClause;
             break;
         case etWHERE:   
             s.label = L"WHERE\t";    
-            s.type = oitWhereClause;
+            s.type = EOutlineItemType::WhereClause;
             break;
         default:        s.label = L"";         break; // GROUP BY etc. if ever added
         }
@@ -1606,7 +1606,7 @@ static void GetSelectOutlineItems (
             if (legs.empty())
             {
                 leg.label       = L"SELECT\t";
-                leg.type        = oitSelect;
+                leg.type        = EOutlineItemType::Select;
                 leg.startToken  = tok;
             }
             else
@@ -1617,7 +1617,7 @@ static void GetSelectOutlineItems (
                 while (j > 0 && tokens[j].token == etALL) --j;
                 const Token& opTok = tokens[j];
                 leg.label       = SetOperatorLabel(opTok.token);
-                leg.type        = oitSelect;
+                leg.type        = EOutlineItemType::Select;
                 leg.startToken  = opTok;
             }
             leg.selectToken    = tok;   // always the SELECT keyword
@@ -1748,7 +1748,7 @@ static bool IsOwnLineComment (const OutlineTextSource& text, const PlSqlParsePro
     return true;
 }
 
-// Appends one oitComment item per maximal run of consecutive comment-only lines.
+// Appends one EOutlineItemType::Comment item per maximal run of consecutive comment-only lines.
 //
 // "Consecutive" means no blank line and no line of code in between. Both comment
 // forms count and may be mixed inside a single run: `--` end-of-line comments
@@ -1787,7 +1787,7 @@ static void AppendCommentRuns (const OutlineTextSource& text,
             item.pos.end.column   = 0;
             item.pos.end.line     = runEnd;
             item.depth            = EnclosingOutlineDepth(out, treeItems, runStart, runEnd);
-            item.type             = oitComment;
+            item.type             = EOutlineItemType::Comment;
             out.push_back(item);
         }
 

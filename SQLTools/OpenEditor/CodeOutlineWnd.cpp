@@ -49,17 +49,17 @@ static int OutlineTypeToImageIndex (OpenEditor::EOutlineItemType type)
 {
     switch (type)
     {
-    case OpenEditor::oitFunction:     return  2;  
-    case OpenEditor::oitProcedure:    return  3;  
-	case OpenEditor::oitTypeMemberFunction:  return  2;  // reuse FUNCTION icon
-	case OpenEditor::oitTypeMemberProcedure: return  3;  // reuse PROCEDURE icon
-	case OpenEditor::oitPackage:      return  4;  
-    case OpenEditor::oitPackageBody:  return  5;  
-	case OpenEditor::oitType:         return  6;  
-	case OpenEditor::oitTypeBody:     return  7;  
-    case OpenEditor::oitSelect:       return 13;  // previously 8 
-    case OpenEditor::oitFromClause:   return 14;  // previously 9
-    case OpenEditor::oitWhereClause:  return 14;  // previously 10
+    case OpenEditor::EOutlineItemType::Function:     return  2;  
+    case OpenEditor::EOutlineItemType::Procedure:    return  3;  
+	case OpenEditor::EOutlineItemType::TypeMemberFunction:  return  2;  // reuse FUNCTION icon
+	case OpenEditor::EOutlineItemType::TypeMemberProcedure: return  3;  // reuse PROCEDURE icon
+	case OpenEditor::EOutlineItemType::Package:      return  4;  
+    case OpenEditor::EOutlineItemType::PackageBody:  return  5;  
+	case OpenEditor::EOutlineItemType::Type:         return  6;  
+	case OpenEditor::EOutlineItemType::TypeBody:     return  7;  
+    case OpenEditor::EOutlineItemType::Select:       return 13;  // previously 8 
+    case OpenEditor::EOutlineItemType::FromClause:   return 14;  // previously 9
+    case OpenEditor::EOutlineItemType::WhereClause:  return 14;  // previously 10
     default:                          return -1;
     }
 }

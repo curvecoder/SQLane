@@ -212,11 +212,11 @@ namespace OpenEditor
 
             // D9 - a SELECT folds as ONE region. Its FROM/WHERE children would
             // only produce overlapping sub-folds inside it.
-            if (item.type == oitFromClause || item.type == oitWhereClause)
+            if (item.type == EOutlineItemType::FromClause || item.type == EOutlineItemType::WhereClause)
                 continue;
 
             // an unrecognized construct has no trustworthy range
-            if (item.type == oitUnknown)
+            if (item.type == EOutlineItemType::Unknown)
                 continue;
 
             // NOTE: rangeTrusted is deliberately NOT tested here. An untrusted
@@ -1439,7 +1439,7 @@ namespace OpenEditor
             item.pos.end.column   = 0;
             item.pos.end.line     = endLine;
             item.depth            = depth;
-            item.type             = oitBlock;
+            item.type             = EOutlineItemType::Block;
 
             return item;
         }
@@ -1720,15 +1720,15 @@ namespace OpenEditor
             FoldCandidates items;
 
             FoldCandidate select = MakeFoldItem(0, 9, 0);
-            select.type = oitSelect;
+            select.type = EOutlineItemType::Select;
             items.push_back(select);
 
             FoldCandidate from = MakeFoldItem(3, 5, 1);
-            from.type = oitFromClause;
+            from.type = EOutlineItemType::FromClause;
             items.push_back(from);
 
             FoldCandidate where = MakeFoldItem(6, 8, 1);
-            where.type = oitWhereClause;
+            where.type = EOutlineItemType::WhereClause;
             items.push_back(where);
 
             FoldModel model;

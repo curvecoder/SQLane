@@ -563,18 +563,18 @@ static FormatContext::UnitKind SeedUnitKind (EOutlineItemType itemType)
 {
     switch (itemType)
     {
-    case oitProcedure:   return FormatContext::Procedure;
-    case oitFunction:    return FormatContext::Function;
-    case oitPackage:     return FormatContext::Package;
-    case oitPackageBody: return FormatContext::PackageBody;
-    case oitTrigger:     return FormatContext::Trigger;
-    case oitType:        return FormatContext::TypeSpec;
-    case oitTypeBody:    return FormatContext::TypeBody;
+    case EOutlineItemType::Procedure:   return FormatContext::Procedure;
+    case EOutlineItemType::Function:    return FormatContext::Function;
+    case EOutlineItemType::Package:     return FormatContext::Package;
+    case EOutlineItemType::PackageBody: return FormatContext::PackageBody;
+    case EOutlineItemType::Trigger:     return FormatContext::Trigger;
+    case EOutlineItemType::Type:        return FormatContext::TypeSpec;
+    case EOutlineItemType::TypeBody:    return FormatContext::TypeBody;
     // A type body's member subprogram is a procedure/function body as far as the
     // formatter is concerned; UnitKind has no "member" value and needs none while
     // this field is diagnostics-only.
-    case oitTypeMemberProcedure: return FormatContext::Procedure;
-    case oitTypeMemberFunction:  return FormatContext::Function;
+    case EOutlineItemType::TypeMemberProcedure: return FormatContext::Procedure;
+    case EOutlineItemType::TypeMemberFunction:  return FormatContext::Function;
     default:             return FormatContext::None;
     }
 }
@@ -694,7 +694,7 @@ static SeedDecision MakeFormatterSeed (COEDocument& doc, const Square& selection
 
     const EOutlineItemType itemType = innermost->GetOutlineItemType();
     const bool container = innermost->OwnsSections()
-                        || itemType == oitIf || itemType == oitCase || itemType == oitLoop;
+                        || itemType == EOutlineItemType::If || itemType == EOutlineItemType::Case || itemType == EOutlineItemType::Loop;
 
     if (!container)
     {

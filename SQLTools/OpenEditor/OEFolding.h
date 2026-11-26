@@ -380,9 +380,9 @@ namespace OpenEditor
         FoldModel (const FoldModel&);              // no copy
         FoldModel& operator = (const FoldModel&);
 
-        // Applies D9 (a SELECT folds as ONE region, so oitFromClause and
-        // oitWhereClause are dropped) and D10 (single-line candidates are not
-        // foldable). oitUnknown is dropped too - its range is unreliable.
+        // Applies D9 (a SELECT folds as ONE region, so EOutlineItemType::FromClause and
+        // EOutlineItemType::WhereClause are dropped) and D10 (single-line candidates are not
+        // foldable). EOutlineItemType::Unknown is dropped too - its range is unreliable.
         // This is folding's ONLY filter. The pane's is not a filter at all any
         // more: the walk decides pane membership while it emits, so a folding-only
         // type never reaches an OutlineItems vector to be screened out later.

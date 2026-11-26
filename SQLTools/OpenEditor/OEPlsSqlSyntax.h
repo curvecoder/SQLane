@@ -60,7 +60,7 @@ namespace OpenEditor
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&) = 0;
         virtual void OnChildCompletion (SyntaxNode* /*child*/, const Token&) {}
 
-        virtual EOutlineItemType GetOutlineItemType () const { return oitUnknown; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Unknown; }
 
         // Where THIS node's own tokens begin and end, in buffer coordinates, or
         // false when it holds none. Implemented once on SyntaxNodeImpl so that
@@ -173,7 +173,7 @@ namespace OpenEditor
     struct SectionHit
     {
         SyntaxNode::ESectionHit section   = SyntaxNode::shNone;
-        EOutlineItemType        owner     = oitUnknown;
+        EOutlineItemType        owner     = EOutlineItemType::Unknown;
         int                     depth     = 0;
         const SyntaxNode*       innermost = 0;   // deepest node covering the position
     };

@@ -188,7 +188,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitBlock; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Block; }
 
         // Section-owning: DECLARE…BEGIN…[EXCEPTION]…END; see GetSectionAt.
         virtual bool OwnsSections () const { return true; }
@@ -259,7 +259,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitTypeBody; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::TypeBody; }
 
         // Deferred-END support, see SyntaxNode::WantsDeferredEnd. eIs is gated for
         // the same reason as PackageNode's: a type body accepts END straight from
@@ -315,7 +315,7 @@ namespace OpenEditor
         virtual bool IsCompleted () const { return m_state == eComplete; }
         // Only meaningful once eProcOrFunc has been reached (m_isFunction set).
         virtual EOutlineItemType GetOutlineItemType () const
-        { return m_isFunction ? oitTypeMemberFunction : oitTypeMemberProcedure; }
+        { return m_isFunction ? EOutlineItemType::TypeMemberFunction : EOutlineItemType::TypeMemberProcedure; }
 
         // Deferred-END support, see SyntaxNode::WantsDeferredEnd. This node's eIs
         // is NOT gated: it accepts only BEGIN and LANGUAGE, never END.
@@ -374,7 +374,7 @@ namespace OpenEditor
         virtual bool IsCompleted () const { return m_state == eComplete; }
         // Only meaningful once eProcOrFunc has been reached (m_isFunction set).
         virtual EOutlineItemType GetOutlineItemType () const
-        { return m_isFunction ? oitTypeMemberFunction : oitTypeMemberProcedure; }
+        { return m_isFunction ? EOutlineItemType::TypeMemberFunction : EOutlineItemType::TypeMemberProcedure; }
 
     private:
         int m_parenDepth = 0;
@@ -412,7 +412,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitType; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Type; }
 
         // Section-owning: the "AS OBJECT ( … )" member list is this node's only
         // seedable part, recorded as the declaration run but reported as
@@ -465,7 +465,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitProcedure; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Procedure; }
 
         // Deferred-END support, see SyntaxNode::WantsDeferredEnd. This is the node
         // folding case 45 measures: an unterminated PROCEDURE p1 inside a package
@@ -511,7 +511,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitFunction; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Function; }
 
         // Deferred-END support, see SyntaxNode::WantsDeferredEnd. Mirrors
         // ProcedureNode exactly: eBegin and eException accept END, eIs does not.
@@ -545,7 +545,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitStatement; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Statement; }
     };
 
     class TriggerNode : public SyntaxNodeImpl<FixedArray<Token, 10> >
@@ -559,7 +559,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitTrigger; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Trigger; }
 
         // Deferred-END support, see SyntaxNode::WantsDeferredEnd.
         //
@@ -606,7 +606,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitIf; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::If; }
     };
 
     class CaseNode : public SyntaxNodeImpl<std::vector<Token> >
@@ -619,7 +619,7 @@ namespace OpenEditor
         virtual bool IsCompleted () const { return m_state == eComplete; }
         virtual bool IsEndState () const { return m_state == eEnd; }
         void SetCompleted () { m_state = eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitCase; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Case; }
     };
 
     class SqlCaseNode : public SyntaxNodeImpl<std::vector<Token> >
@@ -630,7 +630,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitCase; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Case; }
     };
 
     class IterationNode : public SyntaxNodeImpl<FixedArray<Token, 5> >
@@ -642,7 +642,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitLoop; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Loop; }
     };
 
 
@@ -675,7 +675,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitInsert; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Insert; }
     };
 
     class UpdateNode : public SyntaxNodeImpl<FixedArray<Token, 5> >
@@ -686,7 +686,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitUpdate; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Update; }
     };
 
     class DeleteNode : public SyntaxNodeImpl<FixedArray<Token, 5> >
@@ -697,7 +697,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitDelete; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Delete; }
     };
 
     // MERGE INTO tgt USING src ON (..) WHEN .. THEN .. ;
@@ -710,7 +710,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; };
-        virtual EOutlineItemType GetOutlineItemType () const { return oitMerge; };
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Merge; };
     };
 
     class OpenCursorNode : public SyntaxNodeImpl<FixedArray<Token, 5> >
@@ -721,7 +721,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitOpenCursor; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::OpenCursor; }
     };
 
     class SqlPlusCmdNode : public SyntaxNodeImpl<FixedArray<Token, 2> >
@@ -743,7 +743,7 @@ namespace OpenEditor
         virtual bool IsScriptNode () const { return false; };
         virtual void PutToken (const Token&, std::unique_ptr<SyntaxNode>&);
         virtual bool IsCompleted () const { return m_state == eComplete; }
-        virtual EOutlineItemType GetOutlineItemType () const { return oitStatement; }
+        virtual EOutlineItemType GetOutlineItemType () const { return EOutlineItemType::Statement; }
     };
 
     // there are a couple of sql statement and a bunch of sql*plus commands starting with "set"

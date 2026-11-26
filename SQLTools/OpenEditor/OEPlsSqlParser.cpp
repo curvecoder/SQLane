@@ -268,7 +268,7 @@ namespace OpenEditor
         // (OEPlsSqlSyntaxImpl.cpp:1691-1695) - it has no etEOL case, because a real SQL
         // statement may legitimately span lines before its semicolon. So the unterminated
         // EXEC keeps the node open and swallows every following line up to the next ';',
-        // and because GenericSqlNode::GetOutlineItemType() is oitStatement
+        // and because GenericSqlNode::GetOutlineItemType() is EOutlineItemType::Statement
         // (OEPlsSqlSyntaxImpl.h:581) that whole run becomes ONE fold region: a
         // begin..end block below it gets no fold of its own. Same failure mode the
         // leading-prompt fix documents above PlSqlParserEx::ScanLine.
@@ -276,7 +276,7 @@ namespace OpenEditor
         // Emitting etEXECUTE routes the line to SqlPlusCmdNode instead, via the factory
         // entry that has always been there (OEPlsSqlSyntaxImpl2.cpp:190) and could never
         // be reached. That node DOES complete on etEOL (OEPlsSqlSyntaxImpl.cpp:1665),
-        // and its outline kind is oitUnknown, so it is recursed into and emits nothing.
+        // and its outline kind is EOutlineItemType::Unknown, so it is recursed into and emits nothing.
         // The node needed no change; only its input was missing.
         //
         // minLength 4 is SQL*Plus's own abbreviation rule and matches the entry this

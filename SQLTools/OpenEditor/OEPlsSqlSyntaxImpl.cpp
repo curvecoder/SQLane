@@ -316,8 +316,8 @@ EOutlineItemType PackageNode::GetOutlineItemType () const
     auto& tokens = GetTokens();
     for (int i = 0; i < static_cast<int>(tokens.size()); ++i)
         if (tokens[i].token == etBODY)
-            return oitPackageBody;
-    return oitPackage;
+            return EOutlineItemType::PackageBody;
+    return EOutlineItemType::Package;
 }
 
 void TypeBodyNode::PutToken (const Token& token, std::unique_ptr<SyntaxNode>& child)  

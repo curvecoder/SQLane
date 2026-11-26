@@ -2337,30 +2337,30 @@ namespace
     {
         switch (type)
         {
-        case OpenEditor::oitBlock:               return L"Block";
-        case OpenEditor::oitFunction:            return L"Function";
-        case OpenEditor::oitProcedure:           return L"Procedure";
-        case OpenEditor::oitPackage:             return L"Package";
-        case OpenEditor::oitPackageBody:         return L"PackageBody";
-        case OpenEditor::oitTypeBody:            return L"TypeBody";
-        case OpenEditor::oitType:                return L"Type";
-        case OpenEditor::oitTypeMemberFunction:  return L"TypeMemberFunction";
-        case OpenEditor::oitTypeMemberProcedure: return L"TypeMemberProcedure";
-        case OpenEditor::oitSelect:              return L"Select";
-        case OpenEditor::oitFromClause:          return L"FromClause";
-        case OpenEditor::oitWhereClause:         return L"WhereClause";
-        case OpenEditor::oitComment:             return L"Comment";
-        case OpenEditor::oitIf:                  return L"If";
-        case OpenEditor::oitCase:                return L"Case";
-        case OpenEditor::oitLoop:                return L"Loop";
-        case OpenEditor::oitInsert:              return L"Insert";
-        case OpenEditor::oitUpdate:              return L"Update";
-        case OpenEditor::oitDelete:              return L"Delete";
-        case OpenEditor::oitOpenCursor:          return L"OpenCursor";
-        case OpenEditor::oitTrigger:             return L"Trigger";
-        case OpenEditor::oitStatement:           return L"Statement";
-        case OpenEditor::oitMerge:               return L"Merge";
-        case OpenEditor::oitUnknown:             return L"Unknown";
+        case OpenEditor::EOutlineItemType::Block:               return L"Block";
+        case OpenEditor::EOutlineItemType::Function:            return L"Function";
+        case OpenEditor::EOutlineItemType::Procedure:           return L"Procedure";
+        case OpenEditor::EOutlineItemType::Package:             return L"Package";
+        case OpenEditor::EOutlineItemType::PackageBody:         return L"PackageBody";
+        case OpenEditor::EOutlineItemType::TypeBody:            return L"TypeBody";
+        case OpenEditor::EOutlineItemType::Type:                return L"Type";
+        case OpenEditor::EOutlineItemType::TypeMemberFunction:  return L"TypeMemberFunction";
+        case OpenEditor::EOutlineItemType::TypeMemberProcedure: return L"TypeMemberProcedure";
+        case OpenEditor::EOutlineItemType::Select:              return L"Select";
+        case OpenEditor::EOutlineItemType::FromClause:          return L"FromClause";
+        case OpenEditor::EOutlineItemType::WhereClause:         return L"WhereClause";
+        case OpenEditor::EOutlineItemType::Comment:             return L"Comment";
+        case OpenEditor::EOutlineItemType::If:                  return L"If";
+        case OpenEditor::EOutlineItemType::Case:                return L"Case";
+        case OpenEditor::EOutlineItemType::Loop:                return L"Loop";
+        case OpenEditor::EOutlineItemType::Insert:              return L"Insert";
+        case OpenEditor::EOutlineItemType::Update:              return L"Update";
+        case OpenEditor::EOutlineItemType::Delete:              return L"Delete";
+        case OpenEditor::EOutlineItemType::OpenCursor:          return L"OpenCursor";
+        case OpenEditor::EOutlineItemType::Trigger:             return L"Trigger";
+        case OpenEditor::EOutlineItemType::Statement:           return L"Statement";
+        case OpenEditor::EOutlineItemType::Merge:               return L"Merge";
+        case OpenEditor::EOutlineItemType::Unknown:             return L"Unknown";
         }
 
         // Unreachable while every enumerator is listed above; present so that a newly added one
@@ -2402,7 +2402,7 @@ namespace
         const int depthBuckets = 8;
         int  perDepth[depthBuckets] = { 0 };
         int  maxDepth = 0;
-        bool typeSeen[OpenEditor::oitUnknown + 1] = { false };
+        bool typeSeen[static_cast<int>(OpenEditor::EOutlineItemType::Unknown) + 1] = { false };
         std::wstring leaked;
 
         for (const auto& it : pane)
@@ -2419,8 +2419,8 @@ namespace
             if (it.depth > maxDepth)
                 maxDepth = it.depth;
 
-            if (it.type >= 0 && it.type <= OpenEditor::oitUnknown)
-                typeSeen[it.type] = true;
+            if (it.type <= OpenEditor::EOutlineItemType::Unknown)
+                typeSeen[static_cast<int>(it.type)] = true;
 
             // IsFoldingOnlyOutlineType is the same predicate the outline walk
             // routes by, so this fails on a type added to the folding-only list
@@ -2456,7 +2456,7 @@ namespace
 
             types.clear();
 
-            for (int t = 0; t <= OpenEditor::oitUnknown; t++)
+            for (int t = 0; t <= static_cast<int>(OpenEditor::EOutlineItemType::Unknown); t++)
             {
                 if (!typeSeen[t])
                     continue;
