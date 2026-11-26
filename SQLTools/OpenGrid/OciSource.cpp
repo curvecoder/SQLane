@@ -364,6 +364,22 @@ OciGridSource::~OciGridSource ()
         catch (...) { }   // the error already recorded is the one worth showing
     }
 
+    // The write that follows LockRowForWrite. A refused UPDATE or DELETE (a value the column rejects,
+    // a child row, a trigger) leaves the transaction the lock was taken in open, so under autocommit
+    // the row would stay locked against every other session until the user thought to roll back.
+    static void ExecuteLockedWrite (OciConnect& connect, OCI8::AutoCursor& cur, bool autocommit)
+    {
+        try
+        {
+            cur.Execute();
+        }
+        catch (const OciException&)
+        {
+            RollbackIfAutocommit(connect, autocommit);
+            throw;
+        }
+    }
+
     // One cell's UPDATE. Runs here because every OCI call runs off the UI thread, and reports
     // through the task's error channel, which the caller already turns into a dialog.
     struct BackgroundTask_GridUpdate : Task
@@ -448,7 +464,7 @@ OciGridSource::~OciGridSource ()
             cur.Bind(&newVal, "newval");
             cur.Bind(&rid,    "rid");
             cur.Bind(&newRid, "newrid");
-            cur.Execute();
+            ExecuteLockedWrite(connect, cur, m_autocommit);
 
             m_affected = static_cast<int>(cur.GetRowCount());
 
@@ -561,7 +577,7 @@ OciGridSource::~OciGridSource ()
             cur.EnableAutocommit(false);
 
             cur.Bind(&rid, "rid");
-            cur.Execute();
+            ExecuteLockedWrite(connect, cur, m_autocommit);
 
             m_affected = static_cast<int>(cur.GetRowCount());
 
