@@ -3465,7 +3465,7 @@ void COEditorView::OnSetRandomBookmark (UINT nBookmarkCmd)
         {
             // turn of another bookmark on the line
             // i must do it because of a implementation limitation
-            for (RandomBookmark i(RandomBookmark::FIRST); i.Valid(); i++)
+            for (RandomBookmark i(RandomBookmark::FIRST); i.Valid(); ++i)
                 if (bookmarks.GetLine(i) == pos.line)
                     SetRandomBookmark(i, pos.line, false);
 

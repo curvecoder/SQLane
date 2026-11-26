@@ -40,6 +40,7 @@
 #include "OpenEditor/Searcher.h"
 #include "OpenEditor/LineId.h"
 #include "OpenEditor/SequenceId.h"
+#include "OpenEditor/RandomBookmark.h"
 
 
 namespace OpenEditor
@@ -64,7 +65,6 @@ namespace OpenEditor
     const int STRING_STATUS_SIZE     =  2;
     const int BOOKMARK_GROUPS_SIZE   =  2;
     const int RANDOM_BOOKMARK_SIZE   =  4;
-    const unsigned RANDOM_BOOKMARK_NUMBER = 10U;
 
     enum EBookmarkGroup { eBmkGroup1 = 0, /*eBmkGroup2, eBmkGroup3,*/ eRandomBmkGroup };
 
@@ -340,44 +340,6 @@ namespace OpenEditor
     typedef Common::QuickArray<StorageStringA> StringArrayA;
     typedef StorageString<wchar_t> StorageStringW;
     typedef Common::QuickArray<StorageStringW> StringArrayW;
-
-    class RandomBookmark
-    {
-    public:
-        enum Range { FIRST = 0, LAST = RANDOM_BOOKMARK_NUMBER - 1 };
-
-        RandomBookmark ()                                       : m_id(0) {}
-        explicit RandomBookmark (unsigned char val)             : m_id(val) { _ASSERTE(Valid()); }
-        explicit RandomBookmark (Range val)                     : m_id(static_cast<unsigned char>(val)) {}
-
-        unsigned char GetId () const                            { return m_id; }
-
-        bool Valid() const                                      { return m_id <= LAST; }
-        void operator ++ (int)                                  { m_id++; }
-    private:
-        unsigned char m_id;
-    };
-
-    class RandomBookmarkArray
-    {
-    public:
-        RandomBookmarkArray ()                                  { Reset(); }
-
-        int  GetLine (RandomBookmark bookmark) const            { return bookmark.Valid() ? m_lines[bookmark.GetId()] : -1; }
-        void SetLine (RandomBookmark bookmark, int line)        { if (bookmark.Valid()) m_lines[bookmark.GetId()] = line; }
-
-        const SequenceId& GetActionId () const                  { return m_actionId; }
-        void  SetActionNumber (const SequenceId& val)           { m_actionId = val; }
-
-        void Reset ()                                           { for (size_t i = 0; i < sizeof(m_lines)/sizeof(m_lines[0]); i++) m_lines[i] = -1; }
-
-    private:
-        SequenceId m_actionId;
-        int m_lines[RANDOM_BOOKMARK_NUMBER];
-
-        RandomBookmarkArray (const RandomBookmarkArray&);
-        RandomBookmarkArray& operator = (const RandomBookmarkArray&);
-    };
 
     struct LineStatus
     {
