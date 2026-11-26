@@ -71,11 +71,15 @@ void Exception::CHECK (ConnectBase* conn, sword status, const char* text)
 #ifdef OCI_TRACE_STACK_ON_THROW
         Common::TraceStackOnThrow();
 #endif
-        int errcode;
-        wchar_t buff[512];
-        memset(buff, 0, sizeof buff);
-        OCIErrorGet(conn->GetOCIError(), 1, 0, &errcode, (oratext*)buff, sizeof buff/sizeof buff[0], OCI_HTYPE_ERROR);
-        string message = Common::str((wchar_t*)buff, sizeof buff/sizeof buff[0]);
+        // The environment is UTF-16, but OCIErrorGet takes the buffer size in bytes: a size in characters
+        // halved the room and cut long messages (a PL/SQL error stack) at 255 characters.
+        sb4 errcode = 0;
+        wchar_t buff[OCI_ERROR_MAXMSG_SIZE2] = {};
+        string message;
+        if (OCIErrorGet(conn->GetOCIError(), 1, 0, &errcode, (oratext*)buff, sizeof buff, OCI_HTYPE_ERROR) == OCI_SUCCESS)
+            message = Common::str(buff);
+        else
+            message = "OCI call failed with status " + std::to_string(status) + " and no error record.";
         bool bIsRemote = strstr(message.c_str(), "ORA-02063") > 0;
 
         switch (errcode)
@@ -333,7 +337,8 @@ void ConnectBase::doOpen()
     {
         switch (e)
         {
-        case 28001: //ORA-28001: the password has expired
+        // ORA-28001 (the password has expired) is not among them: OCISessionBegin then fails and no session
+        // exists, so it is rethrown like any other logon error.
         case 28002: //ORA-28002: The password will expire within %s days 
         case 28011: //ORA-28011: the account will expire soon; change your password now
 #ifdef _AFX
