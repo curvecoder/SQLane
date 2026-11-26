@@ -173,10 +173,11 @@ $coverageReport = Join-Path (Join-Path $root 'coverage') 'sonarqube.xml'
 if ($Preset -eq 'linux-coverage') {
     if (-not $gcovr) { throw 'gcovr missing: coverage impossible for the linux-coverage preset.' }
     New-Item -ItemType Directory -Force (Split-Path $coverageReport) | Out-Null
-    # One filter per strict source: the legacy files compiled next to them are not instrumented and must
-    # not dilute the figure. The branches gcov adds for exceptions and destructors are not decisions of the code.
+    # One filter per strict file: the legacy files compiled next to them are not instrumented and must
+    # not dilute the figure. Headers count too, or a header-only class would be tested but never measured.
+    # The branches gcov adds for exceptions and destructors are not decisions of the code.
     $coverageFilters = @()
-    foreach ($source in ($strictRelative | Where-Object { $_ -like '*.cpp' })) {
+    foreach ($source in $strictRelative) {
         $coverageFilters += '--filter'
         $coverageFilters += [regex]::Escape($source.Replace('\', '/')) + '$'
     }
