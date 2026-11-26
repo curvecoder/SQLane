@@ -95,6 +95,8 @@ Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts su
 | `SQLWorksheet/PlSqlAnalyser` | 19 | Caractéristiques de chaque type d'instruction dans une table au lieu de trois `switch`. | `9b882fd` |
 | `SQLWorksheet/CommandParser` | 91 | L'API POSIX de `boost::regex`, dont les expressions n'étaient jamais libérées, est remplacée par `std::regex`. | `740f22b` |
 | `sqlt-launcher` (`LaunchPlan`) | 13 | Logique de lancement séparée de l'interface pour être testée. | `98b18e5` |
+| `Common/PlSqlParserEx` (lexeur de l'éditeur) | 44 | Un scanner par sorte de jeton. Seul écart possible : la reconnaissance des commandes SQL*Plus ignore la casse des seules lettres ASCII, au lieu de suivre la langue du processus (`_wcsnicmp`). | `1caffae` |
+| `OpenEditor/DelimitersMap`, `OpenEditor/LineTokenizer` (sortis d'`OEHelpers`) | 14 | Table des délimiteurs en `std::bitset` et vecteur trié au lieu de `FastmapW`, chargée de caractères larges (l'appelant décode l'UTF-8). Le découpeur de ligne ne lit plus le caractère qui suit la fin de la ligne. | `8e3eae9` |
 
 Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `StrHelpers.h`, `QuickArray.h`, `OEString.h`, `OEHelpers.h`) ont été rendus compilables sous GCC et sans MFC, sans changement de comportement de l'application (`dbc6214`).
 
@@ -108,6 +110,7 @@ Uniquement du code qu'aucun autre fichier n'appelait.
 | `SQLWorksheet/BindParser.{h,cpp}` | Jamais instanciée : les variables de liaison sont relevées par `ScriptAnalyser`. | `207bc2d` |
 | `OCI8/Conversions.{h,cpp}` | Aucun appelant. Le code contenait deux défauts restés sans effet : écriture d'un octet après la fin d'un tampon, et indexation d'une table par un `char` signé. | `3a2b229` |
 | `q_ident_char`, `CommandParser::IsEmpty/IsCompleted/IsExecutable` et quelques paramètres jamais passés | Aucun appelant. | `207bc2d`, `740f22b` |
+| `DelimitersMap::Get`, `DelimitersMap::m_cszDefDelimiters`, `LineTokenizer::cbSpaceChar`, `cbVirtSpaceChar` et `cbTabChar` | Aucun appelant. | `8e3eae9` |
 
 ## Changements visibles dans l'interface
 
