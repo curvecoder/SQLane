@@ -1220,7 +1220,7 @@ void COEditorView::InsertTypedChar (wchar_t ch, bool bAutoClose)
 // licensing the caller's undo group, so character and rewrite undo together. Not quotes (§3.6).
 bool COEditorView::IsSmartDedentCandidate (wchar_t ch) const
 {
-    return GetIndentType() == eiSmart
+    return GetIndentType() == static_cast<int>(EIndent::Smart)
         && (iswalpha(ch) || ch == L')' || ch == L']' || ch == L'}');
 }
 

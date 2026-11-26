@@ -576,7 +576,7 @@ namespace OpenEditor
                 parser.PutLine(ln, text.data(), len);
 
                 // The base line is the last non-empty line above the caret, the very line
-                // eiAuto copies the indentation of. That makes the answer a delta.
+                // EIndent::Auto copies the indentation of. That makes the answer a delta.
                 if (ln < caretLine)
                 {
                     baseLevel = analyser.lineLevel();

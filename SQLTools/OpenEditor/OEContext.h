@@ -322,7 +322,7 @@ namespace OpenEditor
 
         void expandVirtualSpace (int line, int column);
 
-        // Indentation on Enter, shared by eiAuto and eiSmart; the base is a POSITION
+        // Indentation on Enter, shared by EIndent::Auto and EIndent::Smart; the base is a POSITION
         // column, not a character index, so tabs count as their width.
         bool computeAutoIndentBase (Position&) const;
         bool applySmartIndent (Position caret, Position& base) const;

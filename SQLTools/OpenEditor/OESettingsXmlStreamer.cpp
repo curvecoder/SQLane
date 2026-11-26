@@ -28,7 +28,7 @@
 #include "COMMON/VisualAttributes.h"
 #include "Common/MyUtf.h"
 #include "Common/TiXmlUtils.h"
-#include "OpenEditor/OEHelpers.h"           // OpenEditor::eiSmart/eiAuto (IndentType2 compat protocol)
+#include "OpenEditor/IndentType.h"         // OpenEditor::EIndent (IndentType2 compat protocol)
 
 #ifdef _AFX
 #ifdef _DEBUG
@@ -114,13 +114,13 @@ void SettingsXmlStreamer::operator >> (SettingsManager& mgr)
 
                     // IndentType2 is this version's truth and wins when present (older builds sharing
                     // the file preserve unknown attributes); plain IndentType only feeds them - see the
-                    // projection in operator <<. Absent: never saved here - seed PL/SQL eiSmart, rest eiAuto.
+                    // projection in operator <<. Absent: never saved here - seed PL/SQL EIndent::Smart, rest EIndent::Auto.
                     int indentType2;
                     if (classElem->QueryIntAttribute(INDENT_TYPE2, &indentType2) == TIXML_SUCCESS)
                         classSettingsPtr->SetIndentType(indentType2, false /*notify*/);
                     else
                         classSettingsPtr->SetIndentType(
-                            classSettingsPtr->GetName() == "PL/SQL" ? (int)eiSmart : (int)eiAuto,
+                            classSettingsPtr->GetName() == "PL/SQL" ? static_cast<int>(EIndent::Smart) : static_cast<int>(EIndent::Auto),
                             false /*notify*/);
 
                     if (const TiXmlElement* vasetElem = classElem->FirstChildElement(VISUAL_ATTRIBUTES))
@@ -383,11 +383,11 @@ void SettingsXmlStreamer::operator << (const SettingsManager& mgr)
         writeAwareness(*classPtr, classElem);
 
         // Dual-attribute indent protocol - see operator >>: IndentType2 carries the real value
-        // (and marks the file as written by this version); IndentType gets the eiSmart->eiAuto
+        // (and marks the file as written by this version); IndentType gets the EIndent::Smart->EIndent::Auto
         // projection older builds understand.
         const int indentType = classPtr->GetIndentType();
         classElem->SetAttribute(INDENT_TYPE2, indentType);
-        classElem->SetAttribute(INDENT_TYPE, indentType == eiSmart ? (int)eiAuto : indentType);
+        classElem->SetAttribute(INDENT_TYPE, indentType == static_cast<int>(EIndent::Smart) ? static_cast<int>(EIndent::Auto) : indentType);
 
         TiXmlElement* vasetElem = getNodeSafe(classElem, VISUAL_ATTRIBUTES);
         write(classPtr->GetVisualAttributesSet(), vasetElem);

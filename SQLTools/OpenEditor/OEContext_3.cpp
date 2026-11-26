@@ -185,11 +185,11 @@ void EditContext::DoCarriageReturn ()
     {
         switch (GetIndentType())
         {
-        case eiAuto:
-        case eiSmart:
+        case static_cast<int>(EIndent::Auto):
+        case static_cast<int>(EIndent::Smart):
             {
                 const Position caret = GetPosition();
-                const bool     smart = GetIndentType() == eiSmart;
+                const bool     smart = GetIndentType() == static_cast<int>(EIndent::Smart);
                 Position       pos   = caret;
 
                 // Enter can land INSIDE a line's indentation, leaving a whitespace-only
@@ -200,7 +200,7 @@ void EditContext::DoCarriageReturn ()
                 if (computeAutoIndentBase(pos))
                 {
                     // The new line is a split's tail and can already carry the head's
-                    // indentation; eiSmart owns it outright, so clear it or the two add up.
+                    // indentation; EIndent::Smart owns it outright, so clear it or the two add up.
                     if (smart && applySmartIndent(caret, pos))
                         clearLeadingWhitespace(caret.line);
 
@@ -208,7 +208,7 @@ void EditContext::DoCarriageReturn ()
                 }
             }
             break;
-        default:; // eiNone & others
+        default:; // EIndent::None & others
         }
     }
     PushInUndoStack(m_curPos);
@@ -236,10 +236,10 @@ bool EditContext::computeAutoIndentBase (Position& pos) const
 }
 
 // True when the smart rules governed the new line, so its leading whitespace is indent
-// the caller may rewrite; false leaves eiAuto standing (no rules, !confident, literal).
+// the caller may rewrite; false leaves EIndent::Auto standing (no rules, !confident, literal).
 bool EditContext::applySmartIndent (Position caret, Position& base) const
 {
-    // No rules for this language: eiAuto wins.
+    // No rules for this language: EIndent::Auto wins.
     const SmartIndent* smart = LanguageManager::GetSmartIndent(GetSettings().GetLanguage());
     if (!smart)
         return false;
@@ -328,7 +328,7 @@ void EditContext::clearLineIfBlank (int line)
     // token, or -1 to leave it alone. Enter only fixes the NEXT line; this fixes this one (plan §6).
     int EditContext::smartDedentColumn (Position caret) const
     {
-        if (GetIndentType() != eiSmart)
+        if (GetIndentType() != static_cast<int>(EIndent::Smart))
             return -1;
 
         const SmartIndent* smart = LanguageManager::GetSmartIndent(GetSettings().GetLanguage());
@@ -389,7 +389,7 @@ void EditContext::clearLineIfBlank (int line)
     // precede the character. A yes is a PREDICTION - a lookalike costs one undo record, no rewrite.
     bool EditContext::completesDedentToken (wchar_t ch, Position caret) const
     {
-        if (GetIndentType() != eiSmart)
+        if (GetIndentType() != static_cast<int>(EIndent::Smart))
             return false;
 
         // Without an engine for this language nothing can ever dedent, so no barrier is wanted.

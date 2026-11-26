@@ -90,7 +90,7 @@
 //     four entry list the sibling COEPropPage already shows - "Default" first, index
 //     == value + 1 - so -1 round-trips and is a choice the user can see and pick.
 //
-//   * "Auto indent" is an OpenEditor::EIndent { eiNone = 0, eiAuto = 1, eiSmart = 2 },
+//   * "Auto indent" is an OpenEditor::EIndent { None = 0, Auto = 1, Smart = 2 },
 //     index == value in both of its lists, so a stored value always round-trips. The
 //     "Smart" entry is offered only where it does something - a language with
 //     smart-indent rules - or where it is already stored, so it can never be clamped

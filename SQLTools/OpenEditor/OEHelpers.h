@@ -47,6 +47,7 @@
 #include "OpenEditor/OutlineProducts.h"
 #include "OpenEditor/EditContextBase.h"
 #include "OpenEditor/BlockMode.h"
+#include "OpenEditor/IndentType.h"
 
 
 namespace OpenEditor
@@ -60,8 +61,6 @@ namespace OpenEditor
     using Common::OEString;
 
     class Storage;
-
-    enum EIndent { eiNone = 0, eiAuto = 1, eiSmart = 2 };
 
     enum ELineStatus { elsNothing = 0, elsUpdated = 1, elsUpdatedSaved = 2, elsRevertedBevoreSaved = 3 };
 

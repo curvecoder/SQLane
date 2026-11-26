@@ -23,7 +23,7 @@
 #include "stdafx.h"
 #include <sstream>
 #include "OpenEditor/OEClassPageTree.h"
-#include "OpenEditor/OEHelpers.h"          // OpenEditor::EIndent, OpenEditor::eiSmart
+#include "OpenEditor/IndentType.h"        // OpenEditor::EIndent
 #include "OpenEditor/OELanguageManager.h"  // LanguageManager::GetSmartIndent
 #include "Common/PropTreePageHelpers.h"
 #include "COMMON/StrHelpers.h"             // Common::to_printable_str / to_unprintable_str
@@ -32,7 +32,7 @@
 	using OpenEditor::ClassSettings;
 	using OpenEditor::ClassSettingsPtr;
 	using OpenEditor::LanguageManager;
-	using OpenEditor::eiSmart;
+	using OpenEditor::EIndent;
 	using namespace Common::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings: written by SaveTreeState(),
@@ -95,16 +95,16 @@ static const LPCTSTR s_PlSqlIndentType[] =
 // Which of the two lists a category gets.
 //
 // The second condition is a round-trip guard, not a courtesy. InsertComboIndex() clamps an
-// out of range value to entry 0 - eiNone for this row - and ApplyValues() writes the
-// clamped index straight back, so a category that stores eiSmart but whose language has no
-// rules would be SILENTLY REWRITTEN to eiNone on the next Apply. That is reachable: set
+// out of range value to entry 0 - EIndent::None for this row - and ApplyValues() writes the
+// clamped index straight back, so a category that stores EIndent::Smart but whose language has no
+// rules would be SILENTLY REWRITTEN to EIndent::None on the next Apply. That is reachable: set
 // Smart on a PL/SQL category, then change that category's language to Text. Offering the
-// third entry keeps the stored 2 visible and intact, and it then behaves as eiAuto -
+// third entry keeps the stored 2 visible and intact, and it then behaves as EIndent::Auto -
 // exactly what EditContext::applySmartIndent() does for a language with no strategy.
 static bool categoryOffersSmartIndent (const ClassSettingsPtr& s)
 {
 	return LanguageManager::GetSmartIndent(s->GetLanguage()) != NULL
-	    || s->GetIndentType() == eiSmart;
+	    || s->GetIndentType() == static_cast<int>(EIndent::Smart);
 }
 
 // The info text names only the choices the row actually offers.

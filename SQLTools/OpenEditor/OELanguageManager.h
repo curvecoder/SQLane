@@ -42,7 +42,7 @@ namespace OpenEditor
         static HighlighterBasePtr CreateHighlighter (const string& lang);
         static LanguageSupportPtr CreateLanguageSupport (const string& lang, Storage* pstorage);
 
-        // NULL when the language has no smart-indent rules, which makes eiSmart == eiAuto.
+        // NULL when the language has no smart-indent rules, which makes EIndent::Smart == EIndent::Auto.
         static const SmartIndent* GetSmartIndent (const string& lang);
 
         // WHICH support these settings call for, without building it - the cheap half

@@ -40,7 +40,7 @@ namespace OpenEditor
         int  parenDepth;  // >0 while the caret sits inside an unclosed '('
         bool inComment;   // caret is inside a continued /* ... */ comment
         bool inString;    // caret is inside a continued '...' or q'[...]' literal
-        bool confident;   // false => the caller must fall back to plain eiAuto
+        bool confident;   // false => the caller must fall back to plain EIndent::Auto
 
         SmartIndentInfo ()
             : levels(0), parenDepth(0), inComment(false), inString(false), confident(false) {}
@@ -57,7 +57,7 @@ namespace OpenEditor
         virtual ~SmartIndent () {}
 
         // Text to the RIGHT of col is never read, so the answer describes the caret
-        // position only - unless col is kWholeLine. !confident means fall back to eiAuto.
+        // position only - unless col is kWholeLine. !confident means fall back to EIndent::Auto.
         virtual SmartIndentInfo Compute (const Storage&, int line, int col) const = 0;
 
         // Absolute level a line whose first significant token is a dedent token (END,

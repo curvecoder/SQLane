@@ -24,7 +24,7 @@
 #include "stdafx.h"
 #include <COMMON/ExceptionHelper.h>
 #include "OpenEditor/OEPropPage.h"
-#include "OpenEditor/OEHelpers.h"          // OpenEditor::eiSmart
+#include "OpenEditor/IndentType.h"        // OpenEditor::EIndent
 #include "OpenEditor/OELanguageManager.h"  // LanguageManager::GetSmartIndent
 
 #ifdef _DEBUG
@@ -140,14 +140,14 @@ void COEPropPage::doSelChangeLanguage ()
     // than in OnInitDialog() because OnSelChangeLanguage() re-runs this function, so the
     // radio follows the "&Language:" combo box as the user picks.
     //
-    // The second condition keeps a stored eiSmart ENABLED rather than checked-but-greyed.
+    // The second condition keeps a stored EIndent::Smart ENABLED rather than checked-but-greyed.
     // It would round-trip either way - OnChangeData() reads IsDlgButtonChecked(), which
     // reports a disabled radio too, so the 2 above is written back intact - but a greyed
     // radio is one the user can leave and never pick again. Reachable by choosing a
     // language with no rules for a document whose category had Smart.
     GetDlgItem(IDC_OEC_INDENT_TYPE_SMART)->EnableWindow(
         OpenEditor::LanguageManager::GetSmartIndent(m_settings.GetLanguage()) != NULL
-        || m_settings.GetIndentType() == OpenEditor::eiSmart);
+        || m_settings.GetIndentType() == static_cast<int>(OpenEditor::EIndent::Smart));
 
     CheckRadioButton(IDC_OEC_INSERT_SPACES, 
                      IDC_OEC_INSERT_SPACES + 1, 
@@ -177,11 +177,11 @@ void COEPropPage::OnChangeData()
         m_settings.SetTabSpacing(_wtoi(buff), false);
 
         if (IsDlgButtonChecked(IDC_OEC_INDENT_TYPE_SMART))
-            m_settings.SetIndentType(2, false);
+            m_settings.SetIndentType(static_cast<int>(OpenEditor::EIndent::Smart), false);
         else if (IsDlgButtonChecked(IDC_OEC_INDENT_TYPE_DEFAULT))
-            m_settings.SetIndentType(1, false);
+            m_settings.SetIndentType(static_cast<int>(OpenEditor::EIndent::Auto), false);
         else
-            m_settings.SetIndentType(0, false);
+            m_settings.SetIndentType(static_cast<int>(OpenEditor::EIndent::None), false);
 
         if (IsDlgButtonChecked(IDC_OEC_INSERT_SPACES))
             m_settings.SetTabExpand(true, false);

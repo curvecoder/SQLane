@@ -2041,9 +2041,9 @@ namespace
         const std::wstring v = Lower(args);
         int type;
 
-        if      (v == L"none")  type = OpenEditor::eiNone;
-        else if (v == L"auto")  type = OpenEditor::eiAuto;
-        else if (v == L"smart") type = OpenEditor::eiSmart;
+        if      (v == L"none")  type = static_cast<int>(OpenEditor::EIndent::None);
+        else if (v == L"auto")  type = static_cast<int>(OpenEditor::EIndent::Auto);
+        else if (v == L"smart") type = static_cast<int>(OpenEditor::EIndent::Smart);
         else
             return Error(lineNo, L".indenttype", L"expected none|auto|smart, got '" + args + L"'");
 
