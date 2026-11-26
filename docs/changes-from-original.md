@@ -103,6 +103,7 @@ Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts su
 | `OpenEditor/MultilineQuotesScanner` (sorti d'`OEHelpers`) | 20 | Lit les lignes par une interface au lieu de `Storage` ; état d'une fin de ligne en `QuoteState` ; réglages en chaînes larges ; table des premiers caractères au lieu de `FastmapW`. | `a3af4c8` |
 | `OpenEditor/Searcher` (sorti d'`OEHelpers`) | 24 | Lit et modifie le texte par une interface au lieu de `Storage` ; même moteur (API POSIX large de Boost.Regex) ; options, mode et résultat des lots en types dédiés. | `5af9926` |
 | `OpenEditor/LineId`, `OpenEditor/SequenceId` (sortis d'`OEHelpers`) | 14 | Comparaisons en `bool`, constantes `constexpr`, `assert` au lieu de `_ASSERTE` ; `Sequence` avance par `++` préfixe au lieu du postfixe sans valeur (29 appels adaptés). | `b6ba51f` |
+| `OpenEditor/RandomBookmark` (sorti d'`OEHelpers`) | 11 | Bornes en constantes au lieu d'une énumération, lignes en `std::array`, `assert` au lieu de `_ASSERTE` ; le signet avance par `++` préfixe (un appel adapté). | `084df0c` |
 
 Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `StrHelpers.h`, `QuickArray.h`, `OEString.h`, `OEHelpers.h`) ont été rendus compilables sous GCC et sans MFC, sans changement de comportement de l'application (`dbc6214`).
 
