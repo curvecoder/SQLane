@@ -102,6 +102,7 @@ Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts su
 | `OpenEditor/DelimitersMap`, `OpenEditor/LineTokenizer` (sortis d'`OEHelpers`) | 14 | Table des délimiteurs en `std::bitset` et vecteur trié au lieu de `FastmapW`, chargée de caractères larges (l'appelant décode l'UTF-8). Le découpeur de ligne ne lit plus le caractère qui suit la fin de la ligne. | `8e3eae9` |
 | `OpenEditor/MultilineQuotesScanner` (sorti d'`OEHelpers`) | 20 | Lit les lignes par une interface au lieu de `Storage` ; état d'une fin de ligne en `QuoteState` ; réglages en chaînes larges ; table des premiers caractères au lieu de `FastmapW`. | `a3af4c8` |
 | `OpenEditor/Searcher` (sorti d'`OEHelpers`) | 24 | Lit et modifie le texte par une interface au lieu de `Storage` ; même moteur (API POSIX large de Boost.Regex) ; options, mode et résultat des lots en types dédiés. | `5af9926` |
+| `OpenEditor/LineId`, `OpenEditor/SequenceId` (sortis d'`OEHelpers`) | 14 | Comparaisons en `bool`, constantes `constexpr`, `assert` au lieu de `_ASSERTE` ; `Sequence` avance par `++` préfixe au lieu du postfixe sans valeur (29 appels adaptés). | `b6ba51f` |
 
 Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `StrHelpers.h`, `QuickArray.h`, `OEString.h`, `OEHelpers.h`) ont été rendus compilables sous GCC et sans MFC, sans changement de comportement de l'application (`dbc6214`).
 
