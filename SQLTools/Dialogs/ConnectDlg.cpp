@@ -262,6 +262,10 @@ void CConnectDlg::readProfiles ()
                         streamer.SetOverridePassword(true);
                         streamer.EnableBackup(true);
                         streamer << m_data;
+
+                        // The data now opens with the password just chosen, which the loop test accepts:
+                        // asking for it again would make the user retype it, and a typo would start over.
+                        continue;
                     }
                     else
                     {
