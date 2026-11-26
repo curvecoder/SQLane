@@ -335,15 +335,32 @@ TEST_CASE("PutLine_WhenAStringIsClosedOnItsLine_SendsItWithItsDoubledQuotes")
           "UNKNOWN@0:0+1=x STRING@0:2+7='it''s' UNKNOWN@0:10+1=y EOL@0:11+0=\\n");
 }
 
-TEST_CASE("PutLine_WhenAStringSpansLines_SendsItOnceClosedThenScansTheRestFromItsEnd")
+TEST_CASE("PutLine_WhenAStringSpansLines_SendsItOnceClosedThenScansTheRestOfTheLine")
 {
     Lexer lexer;
 
-    // The line that opens the string sends no end of line, and the tokens after the string carry
-    // offsets counted from the character after its closing quote.
+    // The line that opens the string sends no end of line. The tokens after the string, and the end of
+    // the line, carry offsets counted from the start of the line, like on any other line.
     CHECK(lexer.Lines({L"x := 'ab", L"", L"cd' y"}) ==
-          "UNKNOWN@0:0+1=x ASSIGN@0:2+2=:= EOL@1:0+0=\\n STRING@0:5+8='ab\\n\\ncd' UNKNOWN@2:1+1=y "
-          "EOL@2:2+0=\\n");
+          "UNKNOWN@0:0+1=x ASSIGN@0:2+2=:= EOL@1:0+0=\\n STRING@0:5+8='ab\\n\\ncd' UNKNOWN@2:4+1=y "
+          "EOL@2:5+0=\\n");
+}
+
+TEST_CASE("PutLine_WhenASlashFollowsAStringClosedOnItsLine_SendsAnOperator")
+{
+    Lexer lexer;
+
+    // Not alone on its line: the closing of the string is before it.
+    CHECK(lexer.Lines({L"'a", L"b' /"}) == "STRING@0:0+5='a\\nb' SLASH@1:3+1=/ EOL@1:4+0=\\n");
+}
+
+TEST_CASE("PutLine_WhenASignFollowsAStringClosedOnItsLine_SendsAnOperator")
+{
+    Lexer lexer;
+
+    // Judged by the closing quote just before it, not by the end of the previous line.
+    CHECK(lexer.Lines({L"x := 'a", L"b' - 1"}) ==
+          "UNKNOWN@0:0+1=x ASSIGN@0:2+2=:= STRING@0:5+5='a\\nb' MINUS@1:3+1=- UNKNOWN@1:5+1=1 EOL@1:6+0=\\n");
 }
 
 TEST_CASE("PutLine_WhenAStringClosesAtTheEndOfALaterLine_SendsTheEndOfThatLine")
@@ -353,11 +370,18 @@ TEST_CASE("PutLine_WhenAStringClosesAtTheEndOfALaterLine_SendsTheEndOfThatLine")
     CHECK(lexer.Lines({L"'a", L"b'"}) == "STRING@0:0+5='a\\nb' EOL@1:2+0=\\n");
 }
 
-TEST_CASE("PutLine_WhenADoubledQuoteContinuesAString_ClosesItAtTheFirstQuote")
+TEST_CASE("PutLine_WhenADoubledQuoteContinuesAString_KeepsItInTheString")
 {
     Lexer lexer;
 
-    CHECK(lexer.Lines({L"'a", L"b''c'"}) == "STRING@0:0+5='a\\nb' STRING@1:0+3='c' EOL@1:3+0=\\n");
+    CHECK(lexer.Lines({L"'a", L"b''c'"}) == "STRING@0:0+8='a\\nb''c' EOL@1:5+0=\\n");
+}
+
+TEST_CASE("PutLine_WhenADoubledQuoteEndsAContinuationLine_KeepsTheStringOpen")
+{
+    Lexer lexer;
+
+    CHECK(lexer.Lines({L"'a", L"b''", L"c'"}) == "EOL@1:3+0=\\n STRING@0:0+9='a\\nb''\\nc' EOL@2:2+0=\\n");
 }
 
 TEST_CASE("PutLine_WhenAStringStaysOpen_SendsTheEndOfEachLaterLine")
@@ -397,7 +421,7 @@ TEST_CASE("PutLine_WhenAQLiteralSpansLines_SendsItOnceClosed")
     Lexer lexer;
 
     CHECK(lexer.Lines({L"q'{a", L"", L"b}' c"}) ==
-          "EOL@0:4+0=\\n EOL@1:0+0=\\n STRING@0:0+9=q'{a\\n\\nb}' UNKNOWN@2:1+1=c EOL@2:2+0=\\n");
+          "EOL@0:4+0=\\n EOL@1:0+0=\\n STRING@0:0+9=q'{a\\n\\nb}' UNKNOWN@2:4+1=c EOL@2:5+0=\\n");
     CHECK(lexer.Lines({L"q'<a", L"b>", L">'"}) ==
           "EOL@0:4+0=\\n EOL@1:2+0=\\n STRING@0:0+10=q'<a\\nb>\\n>' EOL@2:2+0=\\n");
 }
@@ -453,7 +477,7 @@ TEST_CASE("PutLine_WhenABlockCommentSpansLines_SendsItOnceClosed")
     Lexer lexer;
 
     CHECK(lexer.Lines({L"a /* x", L"y */ b"}) ==
-          "UNKNOWN@0:0+1=a EOL@0:6+0=\\n COMMENT@0:2+9=/* x\\ny */ UNKNOWN@1:1+1=b EOL@1:2+0=\\n");
+          "UNKNOWN@0:0+1=a EOL@0:6+0=\\n COMMENT@0:2+9=/* x\\ny */ UNKNOWN@1:5+1=b EOL@1:6+0=\\n");
     CHECK(lexer.Lines({L"/*", L"*/"}) == "EOL@0:2+0=\\n COMMENT@0:0+5=/*\\n*/ EOL@1:2+0=\\n");
 }
 
@@ -588,5 +612,5 @@ TEST_CASE("PutLine_WhenTheRestOfALineFollowsAClosedString_DoesNotLookForACommand
     lexer.AtStatementStart();
 
     CHECK(lexer.Lines({L"'a", L"' prompt x"}) ==
-          "STRING@0:0+4='a\\n' UNKNOWN@1:1+6=prompt UNKNOWN@1:8+1=x EOL@1:9+0=\\n");
+          "STRING@0:0+4='a\\n' UNKNOWN@1:2+6=prompt UNKNOWN@1:9+1=x EOL@1:10+0=\\n");
 }

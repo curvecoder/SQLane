@@ -74,10 +74,9 @@ private:
         bool stopped = false;
     };
 
-    // lineStart is false when the text is the rest of a line after a literal that closed on it: it does
-    // not begin at a line start even though it looks like one, and the SQL*Plus command probe depends on
-    // the difference.
-    void ScanLine(int line, std::wstring_view text, bool lineStart);
+    // Scans text from `from` on. A non-zero `from` is the rest of a line after a literal that closed on it:
+    // it does not begin at a line start, and the SQL*Plus command probe depends on the difference.
+    void ScanLine(int line, std::wstring_view text, std::size_t from);
     void ProbeLineCommand(Cursor& cursor) const;
     void ContinueLiteral(int line, std::wstring_view text);
     [[nodiscard]] std::size_t LiteralEnd(std::wstring_view text) const;

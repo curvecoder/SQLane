@@ -300,6 +300,17 @@ std::size_t NumberEnd(std::wstring_view text, std::size_t digitStart)
     return exponent < text.size() && IsDigit(text[exponent]) ? digitsEnd(exponent) : pos;
 }
 
+// The quote that closes a string, searched from `from`: a doubled quote stands for a quote and does not
+// close it. npos when the string stays open past the end of the text.
+std::size_t ClosingQuote(std::wstring_view text, std::size_t from)
+{
+    std::size_t quote = text.find(L'\'', from);
+    while (quote != npos && quote + 1 < text.size() && text[quote + 1] == L'\'') {
+        quote = text.find(L'\'', quote + 2);
+    }
+    return quote;
+}
+
 } // namespace
 
 PlSqlParserEx::PlSqlParserEx(SyntaxAnalyser* analyzer, TokenMapPtr tokenMap, ReservedPtr reserved)
@@ -368,7 +379,7 @@ bool PlSqlParserEx::PutLine(int line, const wchar_t* str, int length)
 {
     const std::wstring_view text(str, static_cast<std::size_t>(std::max(length, 0)));
     if (m_literal == LiteralState::None) {
-        ScanLine(line, text, true);
+        ScanLine(line, text, 0);
     } else {
         ContinueLiteral(line, text);
     }
@@ -385,8 +396,7 @@ std::size_t PlSqlParserEx::LiteralEnd(std::wstring_view text) const
 {
     switch (m_literal) {
     case LiteralState::SingleQuote: {
-        // A doubled quote is not looked for here: the first quote closes the string.
-        const std::size_t quote = text.find(L'\'');
+        const std::size_t quote = ClosingQuote(text, 0);
         return quote == npos ? npos : quote + 1;
     }
     case LiteralState::QQuote: {
@@ -405,7 +415,9 @@ std::size_t PlSqlParserEx::LiteralEnd(std::wstring_view text) const
 }
 
 // A line read while a multi-line literal is open: the literal takes the text up to its closing, and the rest
-// of the line is scanned as ordinary text.
+// of the line is scanned as ordinary text. It is scanned within the whole line, so that the tokens after the
+// literal and the end of the line carry their place in the line, and so that the rules looking back - a sign
+// after an operand, a slash alone on its line - see the literal before them.
 void PlSqlParserEx::ContinueLiteral(int line, std::wstring_view text)
 {
     const std::size_t end = LiteralEnd(text);
@@ -419,11 +431,7 @@ void PlSqlParserEx::ContinueLiteral(int line, std::wstring_view text)
     m_literalToken.length = static_cast<Token::size_pos>(m_literalToken.value.size());
     m_analyzer->PutToken(m_literalToken);
     m_literal = LiteralState::None;
-    if (end < text.size()) {
-        ScanLine(line, text.substr(end), false);
-    } else {
-        EmitEndOfLine(line, text.size());
-    }
+    ScanLine(line, text, end);
 }
 
 // ---------------------------------------------------------------------------
@@ -482,7 +490,7 @@ void PlSqlParserEx::ContinueLiteral(int line, std::wstring_view text)
 //    such column name in the file. It is also why the formatter is untouched -
 //    SimpleSyntaxAnalyser inherits the false default and keeps its own
 //    Root-scope probe instead.
-//  - lineStart: the rest of a line after a multi-line literal closed mid-line
+//  - from == 0: the rest of a line after a multi-line literal closed mid-line
 //    is not a line start, and on a statement whose FIRST token is the literal
 //    AtStatementStart() would still say true.
 //  - whitespace or end of line after the word, which is what makes it a
@@ -503,14 +511,14 @@ void PlSqlParserEx::ContinueLiteral(int line, std::wstring_view text)
 //    a semicolon. Same swallow, different row: the Tier 1 SET case fixed
 //    TIMING and PAUSE by giving them map entries, and DEFINE and DESCRIBE are
 //    the two parameters that cannot get one.
-void PlSqlParserEx::ScanLine(int line, std::wstring_view text, bool lineStart)
+void PlSqlParserEx::ScanLine(int line, std::wstring_view text, std::size_t from)
 {
-    Cursor cursor{line, text, 0, LineCommand(), false};
-    if (lineStart && m_analyzer->AtStatementStart()) {
+    Cursor cursor{line, text, from, LineCommand(), false};
+    if (from == 0 && m_analyzer->AtStatementStart()) {
         ProbeLineCommand(cursor);
     }
 
-    for (cursor.pos = SkipBlanks(text, 0); cursor.pos < text.size() && !cursor.stopped;
+    for (cursor.pos = SkipBlanks(text, from); cursor.pos < text.size() && !cursor.stopped;
          cursor.pos = SkipBlanks(text, cursor.pos)) {
         if (ScanQLiteral(cursor) || ScanString(cursor) || ScanQuotedName(cursor) || ScanLineComment(cursor) ||
             ScanBlockComment(cursor) || ScanSignedNumber(cursor) || ScanLoneSlash(cursor) ||
@@ -610,10 +618,7 @@ bool PlSqlParserEx::ScanString(Cursor& cursor)
         return false;
     }
 
-    std::size_t quote = text.find(L'\'', start + 1);
-    while (quote != npos && quote + 1 < text.size() && text[quote + 1] == L'\'') {
-        quote = text.find(L'\'', quote + 2);
-    }
+    const std::size_t quote = ClosingQuote(text, start + 1);
     if (quote == npos) {
         // No end of line: it is internal to a multi-line string.
         OpenLiteralToken(LiteralState::SingleQuote, etQUOTED_STRING, cursor, start);
