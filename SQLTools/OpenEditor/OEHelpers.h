@@ -41,6 +41,7 @@
 #include "OpenEditor/LineId.h"
 #include "OpenEditor/SequenceId.h"
 #include "OpenEditor/RandomBookmark.h"
+#include "OpenEditor/LineStatusMap.h"
 
 
 namespace OpenEditor
@@ -340,88 +341,6 @@ namespace OpenEditor
     typedef Common::QuickArray<StorageStringA> StringArrayA;
     typedef StorageString<wchar_t> StorageStringW;
     typedef Common::QuickArray<StorageStringW> StringArrayW;
-
-    struct LineStatus
-    {
-        bool syntaxError;
-        int  beginCounter;
-        int  endCounter;
-        int  level;
-
-        // True for a buffer line the language support never PARSED, because the parse
-        // stopped short of the end of the buffer on a configured limit
-        // (PlSqlFileMaxLines / PlSqlFileMaxTokens). ToDoNotes 107 step 4, answering
-        // note 102's gutter question.
-        //
-        // It exists because the four fields above cannot express it. They are filled by
-        // a walk over the syntax tree, and a line past the cut is in no subtree, so it
-        // keeps these defaults - level 0, syntaxError false - which is precisely how a
-        // CLEAN TOP-LEVEL line reads. The gutter then renders the tail as valid
-        // top-level code, and under truncation that is not a transient "parse still
-        // running" state but the permanent one: the parse is finished and will never
-        // look at those lines. This flag is the difference between "no structure here"
-        // and "nothing is known about here".
-        //
-        // Deliberately NOT accompanied by a level. Extending the last parsed line's
-        // level into the tail would assert knowledge the parse does not have and would
-        // draw as a real indent guide - a worse lie than the blank. Consumers paint the
-        // band instead of the guides.
-        bool unparsed;
-
-        // True on the FIRST unparsed line only, and only when that line falls inside
-        // the window the map was filled for. It marks the cut itself, so the gutter can
-        // draw one boundary rule where the parsed text ends rather than banded or
-        // unbanded rows everywhere. Not set when the window starts below the cut, or a
-        // view scrolled wholly into the tail would stamp its own top row and the
-        // marker would appear to travel as the user scrolls.
-        bool unparsedBoundary;
-
-        LineStatus ()
-            : syntaxError(false), 
-            beginCounter(0), 
-            endCounter(0),
-            level(0),
-            unparsed(false),
-            unparsedBoundary(false)
-            {}
-    };
-
-    class LineStatusMap
-    {
-    public:
-        LineStatusMap (int baseLine, int count)
-            : m_data("LineStatusMap", count),
-            m_baseLine(baseLine), m_provider(0) {}
-
-        LineStatusMap () 
-            : m_data("LineStatusMap"),
-            m_baseLine(-1), m_provider(0) {}
-
-        void Reset (int baseLine, int count)             
-        { 
-            m_baseLine = baseLine;
-            m_data.clear();
-            m_data.resize(count); 
-        }
-
-        LineStatus& operator [] (int inx)               { return m_data.at(inx - m_baseLine); }
-        const LineStatus& operator [] (int inx) const   { return m_data.at(inx - m_baseLine); }
-        int GetBaseLine () const                        { return m_baseLine; }
-        int GetLineCount () const                       { return m_data.size(); }
-
-        void SetProviderAction (const void* provider, SequenceId providerAction)          { m_provider = provider; m_providerAction = providerAction; }
-        bool IsSameProviderAction (const void* provider, SequenceId providerAction) const { return (m_provider == provider) && (m_providerAction == providerAction); }
-
-    private:
-        int m_baseLine;
-        Common::nvector<LineStatus> m_data;
-        const void* m_provider;
-        SequenceId m_providerAction;
-
-        // prohibited
-        LineStatusMap (const LineStatusMap&);
-        void operator = (const LineStatusMap&);
-    };
 
     ///////////////////////////////////////////////////////////////////////////////
     // Square inline methods //

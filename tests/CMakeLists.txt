@@ -16,6 +16,7 @@ add_executable(sqltools_strict_tests
     GridRowIdEditTests.cpp
     JsonWriterTests.cpp
     LineIdTests.cpp
+    LineStatusMapTests.cpp
     LineTokenizerTests.cpp
     LaunchPlanTests.cpp
     MultilineQuotesScannerTests.cpp

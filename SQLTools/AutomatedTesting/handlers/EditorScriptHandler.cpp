@@ -2697,7 +2697,7 @@ namespace
 
         lines = storage.GetLineCount();
 
-        map.Reset(0, lines);
+        map.Reset({0, lines});
         pPlSql->GetLineStatus(map, 0, lines);
 
         Check(lineNo, verb + L"-parse-settled", std::wstring(L"1"),

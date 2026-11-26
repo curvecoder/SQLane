@@ -43,6 +43,7 @@ SQLTools/Common/PlSqlIdentifier.h
 SQLTools/OpenEditor/DelimitersMap.cpp
 SQLTools/OpenEditor/DelimitersMap.h
 SQLTools/OpenEditor/LineId.h
+SQLTools/OpenEditor/LineStatusMap.h
 SQLTools/OpenEditor/LineTokenizer.cpp
 SQLTools/OpenEditor/LineTokenizer.h
 SQLTools/OpenEditor/MultilineQuotesScanner.cpp

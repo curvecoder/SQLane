@@ -220,7 +220,7 @@ void PlSqlSupport::GetLineStatus (LineStatusMap& statusMap, int baseLine, int co
     )
         return;
 
-    statusMap.Reset(baseLine, count);
+    statusMap.Reset({baseLine, count});
     m_parseProduct.GetLineStatus(statusMap);
 
     if (HasUnparsedTail())
