@@ -321,7 +321,7 @@ private:
         || m_Lines.size() != 1 
         || !m_UndoStack.IsEmpty())
         {
-            m_actionSeq++;
+            ++m_actionSeq;
             m_UndoStack.SetSavedPos();
             ResetLineStatusOnSave();
         }

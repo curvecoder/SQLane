@@ -41,9 +41,11 @@ SQLTools/Common/PlSqlParserEx.cpp
 SQLTools/Common/PlSqlParserEx.h
 SQLTools/OpenEditor/DelimitersMap.cpp
 SQLTools/OpenEditor/DelimitersMap.h
+SQLTools/OpenEditor/LineId.h
 SQLTools/OpenEditor/LineTokenizer.cpp
 SQLTools/OpenEditor/LineTokenizer.h
 SQLTools/OpenEditor/MultilineQuotesScanner.cpp
 SQLTools/OpenEditor/MultilineQuotesScanner.h
 SQLTools/OpenEditor/Searcher.cpp
 SQLTools/OpenEditor/Searcher.h
+SQLTools/OpenEditor/SequenceId.h

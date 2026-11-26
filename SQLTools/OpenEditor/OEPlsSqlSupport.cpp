@@ -393,7 +393,7 @@ void PlSqlSupport::commitBatch (ParseBatch&& batch)
 {
     m_currLine = batch.nextLine;
 
-    m_actionId++;
+    ++m_actionId;
 
     if (batch.done)
     {

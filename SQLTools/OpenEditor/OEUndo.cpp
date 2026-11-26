@@ -134,7 +134,7 @@ void UndoStack::debug_checking () const
 
 void UndoStack::removeAllAbove (UndoBase* item)
 {
-    m_actionSeq++;
+    ++m_actionSeq;
 
     // in order to handle properly a save above item
     // we have to traverse from the top
@@ -177,7 +177,7 @@ void UndoStack::removeAllAbove (UndoBase* item)
 void UndoStack::Push (UndoBase* pUndo)
 {
     CHECK_UNDOSTACK;
-    m_actionSeq++;
+    ++m_actionSeq;
 
     if (m_current != m_top)
     {
@@ -257,7 +257,7 @@ void UndoStack::RemoveExceed ()
 bool UndoStack::Undo (UndoContext& cxt)
 {
     CHECK_UNDOSTACK;
-    m_actionSeq++;
+    ++m_actionSeq;
     cxt.m_lastSaved = m_saved;
 
     if (CanUndo())
@@ -290,7 +290,7 @@ bool UndoStack::Undo (UndoContext& cxt)
 bool UndoStack::Redo (UndoContext& cxt)
 {
     CHECK_UNDOSTACK;
-    m_actionSeq++;
+    ++m_actionSeq;
     cxt.m_lastSaved = m_saved;
 
     if (CanRedo())
@@ -334,7 +334,7 @@ bool UndoStack::AppendOnInsert (int line, int col, const wchar_t* str, int len, 
 
         if (m_top->Append(line, col, str, len, delim))
         {
-            m_actionSeq++;
+            ++m_actionSeq;
             m_memUsage += m_top->GetMemUsage() - memUsage;
             return true;
         }

@@ -234,7 +234,7 @@ void Storage::Clear (bool destroy)
 
 void Storage::partialClear ()
 {
-    m_actionSeq++;
+    ++m_actionSeq;
 
     setQuotesValidLimit(0);
 
@@ -365,7 +365,7 @@ void Storage::SetText (
     if (!on_error && !(refresh && !external) && IsLocked())
         THROW_X_IS_LOCKED;
 
-    m_actionSeq++;
+    ++m_actionSeq;
 
     size_t orgLines = m_Lines.size();
     size_t orgIncrement = m_Lines.increment();
@@ -663,7 +663,7 @@ void Storage::TruncateSpaces (bool force)
 
     if (force || GetSettings().GetTruncateSpaces())
     {
-        m_actionSeq++;
+        ++m_actionSeq;
 
         UndoGroup undoGroup(*this);
 
@@ -734,7 +734,7 @@ void Storage::Insert (wchar_t ch, int line, int pos)
     if (IsLocked())
         THROW_X_IS_LOCKED;
 
-    m_actionSeq++;
+    ++m_actionSeq;
 
     if (ch != '\r')
     {
@@ -756,7 +756,7 @@ void Storage::Overwrite (wchar_t ch, int line, int pos)
 
     if (ch != '\r')
     {
-        m_actionSeq++;
+        ++m_actionSeq;
 
         QuoteBalanceChecker chk;
 
@@ -789,7 +789,7 @@ void Storage::Delete (int line, int pos)
 
     if (line < static_cast<int>(m_Lines.size()))
     {
-        m_actionSeq++;
+        ++m_actionSeq;
 
         if (pos == static_cast<int>(m_Lines.at(line).length()))
             MergeLines(line);
@@ -804,7 +804,7 @@ void Storage::InsertLine (int line, const wchar_t* str, int len, ELineStatus sta
     if (IsLocked())
         THROW_X_IS_LOCKED;
 
-    m_actionSeq++;
+    ++m_actionSeq;
 
     StorageStringA buff;
     buff.tag.id = m_lineSeq.GetNextVal();
@@ -830,7 +830,7 @@ void Storage::InsertLines (int line, const StringArrayW& lines, ELineStatus line
     if (IsLocked())
         THROW_X_IS_LOCKED;
 
-    m_actionSeq++;
+    ++m_actionSeq;
 
     ELineStatus orgStatus = elsNothing;
     if (line < static_cast<int>(m_Lines.size()))
@@ -866,7 +866,7 @@ void Storage::InsertLinePart (int line, int pos, const wchar_t* str, int len, EL
     if (IsLocked())
         THROW_X_IS_LOCKED;
 
-    m_actionSeq++;
+    ++m_actionSeq;
 
     QuoteBalanceChecker chk;
 
@@ -904,7 +904,7 @@ void Storage::ReplaceLinePart (int line, int from_pos, int to_pos, const wchar_t
     {
         _ASSERTE(to_pos >= from_pos || !to_pos && !from_pos);
 
-        m_actionSeq++;
+        ++m_actionSeq;
 
         QuoteBalanceChecker chk;
 
@@ -937,7 +937,7 @@ void Storage::DeleteLine (int line, ELineStatus nextLineStatus)
 
     if (line < static_cast<int>(m_Lines.size()))
     {
-        m_actionSeq++;
+        ++m_actionSeq;
 
         const StorageStringA& str = m_Lines.at(line);
         if (str.tag.bmkmask)
@@ -975,7 +975,7 @@ void Storage::DeleteLines (int line, int count, ELineStatus status)
 
     if (line < static_cast<int>(m_Lines.size()))
     {
-        m_actionSeq++;
+        ++m_actionSeq;
 
         count = min<int>(count, m_Lines.size() - line);
 
@@ -1021,7 +1021,7 @@ void Storage::Reorder (int top, const vector<int>& order, const vector<ELineStat
 
     if (top < nlines && top + static_cast<int>(order.size()) <= nlines)
     {
-        m_actionSeq++;
+        ++m_actionSeq;
 
         StringArrayA lines(order.size()/*capacity*/);
         vector<ELineStatus> orgStatuses;
@@ -1062,7 +1062,7 @@ void Storage::DeleteLinePart (int line, int from_pos, int to_pos, ELineStatus st
     && from_pos < static_cast<int>(m_Lines[line].length())
     && (to_pos - from_pos) >= 0)
     {
-        m_actionSeq++;
+        ++m_actionSeq;
 
         QuoteBalanceChecker chk;
 
@@ -1095,7 +1095,7 @@ void Storage::SplitLine (int line, int pos, ELineStatus status1, ELineStatus sta
 
     if (line < static_cast<int>(m_Lines.size()))
     {
-        m_actionSeq++;
+        ++m_actionSeq;
 
         OEStringW orgStr;
         GetLineW(line, orgStr);
@@ -1149,7 +1149,7 @@ void Storage::MergeLines (int line, ELineStatus status)
 
     if (line + 1 < static_cast<int>(m_Lines.size()))
     {
-        m_actionSeq++;
+        ++m_actionSeq;
 
         ELineStatus orgStatus[2] = { m_Lines[line].get_status(), m_Lines[line+1].get_status() };
         int size = m_Lines[line].length();
@@ -1181,7 +1181,7 @@ void Storage::ExpandLinesTo (int line)
 
     if (line >= static_cast<int>(m_Lines.size()))
     {
-        m_actionSeq++;
+        ++m_actionSeq;
 
         int nlines = GetLineCount();
         Notify_ChangedLines(nlines, nlines);
@@ -1232,7 +1232,7 @@ void Storage::SetCodepage (int codepage, bool undo)
     {
         if (undo)
         {
-            m_actionSeq++;
+            ++m_actionSeq;
 
             PUSH_IN_UNDO_STACK(new UndoSetCodepage(m_codepage, codepage));
         }
@@ -1267,7 +1267,7 @@ void Storage::ConvertToCodepage (int codepage)
 
     if (get_actual_codepage(orgCodepage) != get_actual_codepage(codepage))
     {
-        m_actionSeq++;
+        ++m_actionSeq;
 
         for (int line(0), nlines = m_Lines.size(); line < nlines; line++)
         {
@@ -1350,7 +1350,7 @@ void Storage::SetBookmark (int line, EBookmarkGroup group, bool on)
 {
     _CHECK_AND_THROW_(group < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
 
-    m_actionSeq++;
+    ++m_actionSeq;
 
     unsigned int oldState = m_Lines.at(line).tag.bmkmask;
 
@@ -1371,7 +1371,7 @@ void Storage::RemoveAllBookmark (EBookmarkGroup group)
 {
     _CHECK_AND_THROW_(group < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
 
-    m_actionSeq++;
+    ++m_actionSeq;
 
     unsigned mask = 1 << group;
 

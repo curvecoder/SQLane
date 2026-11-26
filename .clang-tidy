@@ -31,7 +31,7 @@ Checks: >
   -portability-avoid-pragma-once
 WarningsAsErrors: '*'
 # Headers of the strict files and of the tests only: legacy headers pulled in by them are not judged here.
-HeaderFilterRegex: '.*[/\\](OpenGrid[/\\](CalcLines|GridRowIdEdit|StringTable|ValueTable|XlsxCellMap)\.h|Common[/\\](AlternativeQuote|JsonWriter|PlSqlParserEx|SqlArena|SqlNumber|SqlFormat|SqlValue|ValueDict)\.h|OpenEditor[/\\](DelimitersMap|LineTokenizer|MultilineQuotesScanner|Searcher)\.h|SQLWorksheet[/\\](CommandParser|PlSqlAnalyser|PlsSqlParser|ScriptAnalyser|SqlPlusLaunch)\.h|sqlt-launcher[/\\]LaunchPlan\.h|tests[/\\].*)$'
+HeaderFilterRegex: '.*[/\\](OpenGrid[/\\](CalcLines|GridRowIdEdit|StringTable|ValueTable|XlsxCellMap)\.h|Common[/\\](AlternativeQuote|JsonWriter|PlSqlParserEx|SqlArena|SqlNumber|SqlFormat|SqlValue|ValueDict)\.h|OpenEditor[/\\](DelimitersMap|LineId|LineTokenizer|MultilineQuotesScanner|Searcher|SequenceId)\.h|SQLWorksheet[/\\](CommandParser|PlSqlAnalyser|PlsSqlParser|ScriptAnalyser|SqlPlusLaunch)\.h|sqlt-launcher[/\\]LaunchPlan\.h|tests[/\\].*)$'
 FormatStyle: file
 # Thresholds of the charter: cognitive complexity of Sonar, 50 lines per function.
 CheckOptions:

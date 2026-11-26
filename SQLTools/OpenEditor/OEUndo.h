@@ -391,7 +391,7 @@ namespace OpenEditor
         { m_memLimit = limit; }
     inline
     void UndoStack::NextUndoGroup ()
-        { m_groupSeq++; }
+        { ++m_groupSeq; }
     inline
     void UndoStack::SetSavedPos ()
         {

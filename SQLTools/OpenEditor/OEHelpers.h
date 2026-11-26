@@ -38,6 +38,8 @@
 #include "OpenEditor/LineTokenizer.h"
 #include "OpenEditor/MultilineQuotesScanner.h"
 #include "OpenEditor/Searcher.h"
+#include "OpenEditor/LineId.h"
+#include "OpenEditor/SequenceId.h"
 
 
 namespace OpenEditor
@@ -338,49 +340,6 @@ namespace OpenEditor
     typedef Common::QuickArray<StorageStringA> StringArrayA;
     typedef StorageString<wchar_t> StorageStringW;
     typedef Common::QuickArray<StorageStringW> StringArrayW;
-
-    class LineId
-    {
-    public:
-        LineId ()                                               : m_id(UINT_MAX) {}
-        explicit LineId (unsigned id)                           : m_id(id) {}
-
-        unsigned GetId () const                                 { return m_id; }
-        bool Valid() const                                      { return m_id != UINT_MAX; }
-        int  operator != (const LineId& other) const            { return m_id != other.m_id; }
-        int  operator == (const LineId& other) const            { return m_id == other.m_id; }
-    private:
-        unsigned m_id;
-    };
-
-    class SequenceId
-    {
-    public:
-        SequenceId ()                                           : m_id(NONE_VAL) {}
-        int  operator != (const SequenceId& other) const        { return m_id != other.m_id; }
-        int  operator == (const SequenceId& other) const        { return m_id == other.m_id; }
-        unsigned operator - (const SequenceId& other) const     { return m_id - other.m_id; }
-        unsigned ToUInt () const                                { return m_id; } 
-        static const unsigned NONE_VAL  = UINT_MAX;
-        static const unsigned START_VAL = 1000U;
-    protected:
-        SequenceId (unsigned seq)                               : m_id(seq) {}
-        unsigned GetNextVal ()                                  { _ASSERTE(m_id >= START_VAL); return ++m_id; }
-        void operator ++ (int)                                  { _ASSERTE(m_id >= START_VAL); m_id++; }
-        unsigned m_id;
-    };
-
-    class Sequence : public SequenceId
-    {
-    public:
-        Sequence ()                                             : SequenceId(START_VAL) {}
-        void Reset ()                                           { m_id = START_VAL; }
-        using SequenceId::GetNextVal;
-        using SequenceId::operator ++;
-    private:
-        Sequence (const Sequence&);
-        Sequence& operator = (const Sequence&);
-    };
 
     class RandomBookmark
     {
