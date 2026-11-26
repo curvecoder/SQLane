@@ -123,9 +123,6 @@ void CommandPerformerImpl::DoExecuteSql (CommandParser& commandParser, const str
         if (!bindVars.empty())
 		    m_bindVarHolder->DoBinds(*m_cursor, bindVars);
 
-        if (isOutputEnabled)
-            m_connect.ResetOutput();
-
         clock64_t startClock = clock64();
         m_cursor->Execute();
 

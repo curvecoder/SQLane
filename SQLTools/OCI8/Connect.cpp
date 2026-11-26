@@ -306,58 +306,103 @@ ConnectBase::~ConnectBase ()
 
 void ConnectBase::doOpen()
 {
-    CHECK_ALLOC(OCIHandleAlloc(m_envhp, (dvoid**)&m_errhp, OCI_HTYPE_ERROR, 0, 0));
-    CHECK_ALLOC(OCIHandleAlloc(m_envhp, (dvoid**)&m_srvhp, OCI_HTYPE_SERVER, 0, 0));
+    // Close frees these without clearing them, so a failure below must not mistake one of those for its own.
+    m_errhp = 0;
+    m_srvhp = 0;
+    m_authp = 0;
+    m_svchp = 0;
 
-    wstring alias = Common::wstr(m_alias);
-    CHECK(OCIServerAttach(m_srvhp, m_errhp, (OraText*)alias.c_str(), alias.length()*sizeof(wchar_t), 0));
+    // What a failure has to undo, set as each step succeeds.
+    bool attached = false;
+    bool sessionBegun = false;
 
-    CHECK_ALLOC(OCIHandleAlloc(m_envhp, (dvoid**)&m_authp, (ub4)OCI_HTYPE_SESSION, 0, 0));
-
-    if (!m_uid.empty())
-    {
-        wstring uid = Common::wstr(m_uid);
-        CHECK(OCIAttrSet(m_authp, OCI_HTYPE_SESSION,
-            (OraText*)uid.c_str(), uid.length()*sizeof(wchar_t), OCI_ATTR_USERNAME, m_errhp));
-    }
-    if (!m_password.empty())
-    {
-        wstring password = Common::wstr(m_password);
-        CHECK(OCIAttrSet(m_authp, OCI_HTYPE_SESSION,
-            (OraText*)password.c_str(), password.length()*sizeof(wchar_t), OCI_ATTR_PASSWORD, m_errhp));
-    }
-
-    CHECK_ALLOC(OCIHandleAlloc(m_envhp, (dvoid **)&m_svchp, OCI_HTYPE_SVCCTX, 0, 0));
-    CHECK(OCIAttrSet(m_svchp, OCI_HTYPE_SVCCTX, m_srvhp, 0, OCI_ATTR_SERVER, m_errhp));
     try
     {
-        CHECK(OCISessionBegin(m_svchp, m_errhp, m_authp, m_ext_auth ? OCI_CRED_EXT : OCI_CRED_RDBMS, m_mode));
-    }
-    catch (const Exception& e)
-    {
-        switch (e)
+        CHECK_ALLOC(OCIHandleAlloc(m_envhp, (dvoid**)&m_errhp, OCI_HTYPE_ERROR, 0, 0));
+        CHECK_ALLOC(OCIHandleAlloc(m_envhp, (dvoid**)&m_srvhp, OCI_HTYPE_SERVER, 0, 0));
+
+        wstring alias = Common::wstr(m_alias);
+        CHECK(OCIServerAttach(m_srvhp, m_errhp, (OraText*)alias.c_str(), alias.length()*sizeof(wchar_t), 0));
+        attached = true;
+
+        CHECK_ALLOC(OCIHandleAlloc(m_envhp, (dvoid**)&m_authp, (ub4)OCI_HTYPE_SESSION, 0, 0));
+
+        if (!m_uid.empty())
         {
-        // ORA-28001 (the password has expired) is not among them: OCISessionBegin then fails and no session
-        // exists, so it is rethrown like any other logon error.
-        case 28002: //ORA-28002: The password will expire within %s days 
-        case 28011: //ORA-28011: the account will expire soon; change your password now
-#ifdef _AFX
-            AfxMessageBox(Common::wstr(e.what()).c_str(), MB_OK|MB_ICONEXCLAMATION);
-#else
-            cerr << (const char*)e;
-#endif//_AFX
-            break;
-        case 604:
-            if (const char* not_open_err = strstr((const char*)e.what(), "ORA-01219"))
-                throw Exception(1219, not_open_err);
-            throw;
-        default:
-            throw;
+            wstring uid = Common::wstr(m_uid);
+            CHECK(OCIAttrSet(m_authp, OCI_HTYPE_SESSION,
+                (OraText*)uid.c_str(), uid.length()*sizeof(wchar_t), OCI_ATTR_USERNAME, m_errhp));
         }
+        if (!m_password.empty())
+        {
+            wstring password = Common::wstr(m_password);
+            CHECK(OCIAttrSet(m_authp, OCI_HTYPE_SESSION,
+                (OraText*)password.c_str(), password.length()*sizeof(wchar_t), OCI_ATTR_PASSWORD, m_errhp));
+        }
+
+        CHECK_ALLOC(OCIHandleAlloc(m_envhp, (dvoid **)&m_svchp, OCI_HTYPE_SVCCTX, 0, 0));
+        CHECK(OCIAttrSet(m_svchp, OCI_HTYPE_SVCCTX, m_srvhp, 0, OCI_ATTR_SERVER, m_errhp));
+        try
+        {
+            CHECK(OCISessionBegin(m_svchp, m_errhp, m_authp, m_ext_auth ? OCI_CRED_EXT : OCI_CRED_RDBMS, m_mode));
+            sessionBegun = true;
+        }
+        catch (const Exception& e)
+        {
+            switch (e)
+            {
+            // ORA-28001 (the password has expired) is not among them: OCISessionBegin then fails and no session
+            // exists, so it is rethrown like any other logon error.
+            case 28002: //ORA-28002: The password will expire within %s days
+            case 28011: //ORA-28011: the account will expire soon; change your password now
+                // A warning: the session was opened.
+                sessionBegun = true;
+#ifdef _AFX
+                AfxMessageBox(Common::wstr(e.what()).c_str(), MB_OK|MB_ICONEXCLAMATION);
+#else
+                cerr << (const char*)e;
+#endif//_AFX
+                break;
+            case 604:
+                if (const char* not_open_err = strstr((const char*)e.what(), "ORA-01219"))
+                    throw Exception(1219, not_open_err);
+                throw;
+            default:
+                throw;
+            }
+        }
+        CHECK(OCIAttrSet(m_svchp, OCI_HTYPE_SVCCTX, m_authp, 0, OCI_ATTR_SESSION, m_errhp));
     }
-    CHECK(OCIAttrSet(m_svchp, OCI_HTYPE_SVCCTX, m_authp, 0, OCI_ATTR_SESSION, m_errhp));
+    catch (const Exception&)
+    {
+        releaseFailedOpen(attached, sessionBegun);
+        throw;
+    }
 
     m_open = true;
+}
+
+// A failed open must not keep what it obtained: past OCIServerAttach that is a network connection, and a
+// server process behind it, that nothing would ever detach, one more for each retry. The exception being
+// thrown already holds its message, so the error handle can go too.
+void ConnectBase::releaseFailedOpen (bool attached, bool sessionBegun)
+{
+    // The status of these two calls is not checked: the logon error being reported is the one that
+    // matters, and the handles are freed below whatever they answer.
+    if (sessionBegun)
+        OCISessionEnd(m_svchp, m_errhp, m_authp, OCI_DEFAULT);
+    if (attached)
+        OCIServerDetach(m_srvhp, m_errhp, OCI_DEFAULT);
+
+    if (m_svchp) OCIHandleFree(m_svchp, OCI_HTYPE_SVCCTX);
+    if (m_authp) OCIHandleFree(m_authp, OCI_HTYPE_SESSION);
+    if (m_srvhp) OCIHandleFree(m_srvhp, OCI_HTYPE_SERVER);
+    if (m_errhp) OCIHandleFree(m_errhp, OCI_HTYPE_ERROR);
+
+    m_svchp = 0;
+    m_authp = 0;
+    m_srvhp = 0;
+    m_errhp = 0;
 }
 
 void ConnectBase::Open (const char* uid, const char* pswd, const char* alias, EConnectionMode mode, bool readOnly, bool slow)
@@ -827,11 +872,13 @@ void Connect::ExecuteStatement (const char* sttm, bool guaranteedSafe)
 
 void Connect::EnableOutput (bool enable, unsigned long size, bool connectInit)
 {
+    // ULONG_MAX keeps the current size; compared as a size, it made every such call look like a change.
+    const unsigned long newSize = (size != ULONG_MAX) ? size : m_OutputSize;
+
     // 22.03.2003 small improvement, removed redundant server calls
-    if (m_OutputEnable != enable || m_OutputEnable && connectInit || m_OutputSize != size)
+    if (m_OutputEnable != enable || (m_OutputEnable && connectInit) || m_OutputSize != newSize)
     {
-        if (size != ULONG_MAX)
-            m_OutputSize = size;
+        m_OutputSize = newSize;
 
         if (IsOpen())
         {

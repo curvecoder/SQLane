@@ -203,6 +203,7 @@ private:
     virtual void check (sword status, const char*);
     virtual void check_interrupt ();
     virtual void doOpen();
+    void releaseFailedOpen (bool attached, bool sessionBegun);
 
     static EClentVersion m_clientVersoon;
 
@@ -246,7 +247,6 @@ public:
     void ExecuteStatement (const char*, bool guaranteedSafe = false);
 
     void EnableOutput (bool enable = true, unsigned long size = ULONG_MAX, bool = false);
-    void ResetOutput ();
     bool IsOutputEnabled () const;
     bool IsDatabaseOpen () const;
 
@@ -341,12 +341,6 @@ inline
 bool Connect::IsDatabaseOpen () const        
 { 
     return m_databaseOpen; 
-}
-
-inline
-void Connect::ResetOutput ()
-{
-    EnableOutput(m_OutputEnable);
 }
 
 };
