@@ -31,6 +31,7 @@ Les numéros sont ceux de la revue de code menée sur les sources d'origine ; le
 | 2 | `OpenGrid/OciSource.cpp` | L'édition de la grille déduisait la colonne à modifier de l'en-tête affiché. Un alias du `SELECT` (`a AS b`) faisait écrire dans une autre colonne que celle affichée. | Les colonnes renommées par un alias sont en lecture seule ; `a AS a`, `t.a` et `t.*` restent modifiables. | `49c0eaf` |
 | 3 | `SQLWorksheet/SQLWorksheetDoc3.cpp` | « Exécuter dans SQL*Plus » passait le mot de passe Oracle en clair sur la ligne de commande, visible par les autres processus, et le répétait dans le message d'échec. | SQL*Plus démarre avec `user@alias` dans sa propre console, et SQLTools tape le mot de passe à son invite masquée. | `010ab52` |
 | 5 | `SQLWorksheet/SQLWorksheetDoc3.cpp` | « Exécuter dans SQL*Plus » ne vérifiait pas le mode lecture seule de la connexion. En pratique la commande était déjà désactivée dans ce mode. | Seconde vérification dans le gestionnaire de la commande. | `010ab52` |
+| 6 | `OpenGrid/GridSourceBase.cpp` (`CopyHTML`) | `GlobalFree` appelé après `SetClipboardData`, alors que le presse-papiers est devenu propriétaire de la mémoire. Sans effet observé : Windows copie les données dès l'appel. | La mémoire n'est libérée que si `SetClipboardData` échoue ; `GlobalAlloc` et `GlobalLock` sont vérifiés. | `2963951` |
 | 4 | `sqlt-launcher/sqlt-launcher.cpp` | Le chemin de l'exécutable était passé à `CreateProcess` sans guillemets (`a b\x.exe` lançait `a.exe`), et la configuration était d'abord cherchée dans le répertoire courant. | Chemin entre guillemets ; configuration lue seulement dans le dossier du lanceur. | `98b18e5` |
 | 11 | `sqlt-launcher/sqlt-launcher.cpp` | `strcmp` sur un pointeur nul quand l'attribut `default` manquait : plantage. | Un `default` absent ouvre le dialogue de choix. | `98b18e5` |
 | 12 | `sqlt-launcher/sqlt-launcher.cpp` | Tableau alloué par `new[]` confié à un `unique_ptr` non tableau. | `std::vector`. | `98b18e5` |
@@ -61,7 +62,6 @@ Relevées pendant la revue ou la réécriture, encore présentes dans cette vers
 | N° | Emplacement | Constat |
 |---|---|---|
 | 1 | `Dialogs/ConnectDlg.cpp`, `ConnectData/ConnectData2.cpp` | Mot de passe maître par défaut codé en dur (`none`) ; chiffrement des connexions enregistrées sans contrôle d'intégrité (vérificateur de 2 octets, PBKDF2-SHA1 à 1 000 itérations). La correction changerait le format des mots de passe enregistrés. |
-| 6 | `OpenGrid/GridSourceBase.cpp` (`CopyHTML`) | `GlobalFree` appelé après `SetClipboardData`, alors que le presse-papiers est devenu propriétaire de la mémoire. |
 | 7 | `OpenGrid/OciSource.cpp` | Verrou de ligne non relâché si l'`UPDATE` échoue en autocommit. |
 | 8 | `OCI8/Connect.cpp` | Handles OCI et attache au serveur perdus après un échec de connexion. |
 | 9 | `OCI8/Connect.cpp` | `errcode` non initialisé ; taille du tampon d'erreur passée en caractères au lieu d'octets (messages tronqués). |
