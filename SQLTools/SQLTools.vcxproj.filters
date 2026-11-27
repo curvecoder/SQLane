@@ -565,6 +565,12 @@
     <ClInclude Include="OpenEditor\TabColumns.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
+    <ClInclude Include="OpenEditor\LineSplitter.h">
+      <Filter>OpenEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="OpenEditor\LineTransforms.h">
+      <Filter>OpenEditor</Filter>
+    </ClInclude>
     <ClInclude Include="OpenEditor\LineTokenizer.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
@@ -1649,6 +1655,12 @@
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\TabColumns.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenEditor\LineSplitter.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenEditor\LineTransforms.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\LineTokenizer.cpp">

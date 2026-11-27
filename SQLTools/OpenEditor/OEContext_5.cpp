@@ -29,7 +29,7 @@
 #include <algorithm>
 #include <sstream>
 #include <COMMON/ExceptionHelper.h>
-#include "COMMON/StrHelpers.h"
+#include "OpenEditor/LineTransforms.h"
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/TabColumns.h"
 
@@ -276,39 +276,25 @@ void EditContext::ScanAndReplaceText (bool (*pmfnDo)(const EditContext&, std::ws
 
 bool EditContext::LowerText (const EditContext&, wstring& str)
 {
-    for (auto it = str.begin(); it != str.end(); ++it)
-        *it = towlower(*it);
-
+    str = ToLowerCase(str);
     return true;
 }
 
 bool EditContext::UpperText (const EditContext&, wstring& str)
 {
-    for (auto it = str.begin(); it != str.end(); ++it)
-        *it = towupper(*it);
-
+    str = ToUpperCase(str);
     return true;
 }
 
 bool EditContext::CapitalizeText  (const EditContext&, wstring& str)
 {
-    for (auto it = str.begin(); it != str.end(); ++it)
-        if (it == str.begin() || !iswalpha(*(it-1)))
-            *it = towupper(*it);
-        else
-            *it = towlower(*it);
-
+    str = Capitalize(str);
     return true;
 }
 
 bool EditContext::InvertCaseText  (const EditContext&, wstring& str)
 {
-    for (auto it = str.begin(); it != str.end(); ++it)
-        if (iswlower(*it))
-            *it = towupper(*it);
-        else if (iswupper(*it))
-            *it = towlower(*it);
-
+    str = InvertCase(str);
     return true;
 }
 
@@ -351,125 +337,45 @@ bool EditContext::UntabifyLeadingSpaces (const EditContext& edt, std::wstring& s
 bool EditContext::ColumnLeftJustify (const EditContext& edt, std::wstring& str)
 {
     UntabifyText(edt, str);
-
-    wstring buff;
-
-    wstring::size_type beg = str.find_first_not_of(L" \t");
-    if (beg != wstring::npos)
-    {
-        buff = str.substr(beg);
-        buff.resize(str.size(), ' ');
-        str = buff;
-    }
-
+    str = JustifyLeft(str);
     return true;
+}
+
+// The block width, because a line can be shorter than the block.
+size_t EditContext::scanBlockWidth () const
+{
+    return static_cast<size_t>(abs(m_ScanSquare.end.column - m_ScanSquare.start.column));
 }
 
 bool EditContext::ColumnCenterJustify (const EditContext& edt, std::wstring& str)
 {
-    // Untabify done beforoe this call
-    // UntabifyText(edt, str);
-
-    wstring buff = str;
-    Common::trim_symmetric(buff);
-    // calculate block width because a line can be shorter than block
-    wstring::size_type width = abs(edt.m_ScanSquare.end.column - edt.m_ScanSquare.start.column);
-    wstring::size_type leftPadding = (width - buff.size())/2;
-    buff.insert(0, leftPadding, ' ');
-    buff.resize(width, ' ');
-    str = buff;
-
+    // Untabify done before this call
+    str = JustifyCenter(str, edt.scanBlockWidth());
     return true;
 }
 
 bool EditContext::ColumnRightJustify (const EditContext& edt, std::wstring& str)
 {
-    // Untabify done beforoe this call
-    // UntabifyText(edt, str);
-
-    wstring buff = str;
-
-    wstring::size_type end = buff.find_last_not_of(L" \t");
-    if (end != wstring::npos) 
-    {
-        buff.erase(end + 1);
-        buff.insert(0, str.size() - buff.size(), ' ');
-        str = buff;
-    }
-
-    // for shorter lines
-    wstring::size_type width = abs(edt.m_ScanSquare.end.column - edt.m_ScanSquare.start.column);
-    if (buff.size() < width)
-    {
-        buff.insert(0, width - buff.size(), ' ');
-        str = buff;
-    }
-
+    // Untabify done before this call
+    str = JustifyRight(str, edt.scanBlockWidth());
     return true;
 }
 
 bool EditContext::TrimLeadingSpaces (const EditContext&, wstring& str)
 {
-    wstring buff;
-
-    wstring::size_type beg = str.find_first_not_of(L" \t");
-    if (beg != wstring::npos)
-    {
-        buff = str.substr(beg);
-        str = buff;
-    }
-    else
-        str.clear();
-
+    str = TrimLeadingBlanks(str);
     return true;
 }
 
-bool EditContext::TrimExcessiveSpaces (const EditContext& edt, std::wstring& str)
+bool EditContext::TrimExcessiveSpaces (const EditContext&, std::wstring& str)
 {
-    TrimTrailingSpaces(edt, str);
-
-    wstring buff;
-    wstring::size_type beg = str.find_first_not_of(L" \t");
-
-    if (beg != string::npos)
-    {
-        bool is_space, is_prev_space = false;
-
-        // skip leading spaces
-        auto it = str.begin();
-        for (; iswspace(*it); ++it)
-            buff += *it;
-
-        for (; it != str.end(); ++it)
-        {
-            is_space = iswspace(*it);
-        
-            if (!is_space || !is_prev_space)
-                buff += *it;
-
-            is_prev_space = is_space;
-        }
-        str = buff;
-    }
-    else
-        str.clear();
-
+    str = CollapseSpaces(str);
     return true;
 }
 
 bool EditContext::TrimTrailingSpaces (const EditContext&, std::wstring& str)
 {
-    wstring buff = str;
-
-    wstring::size_type end = buff.find_last_not_of(L" \t");
-    if (end != wstring::npos) 
-    {
-        buff.erase(end + 1);
-        str = buff;
-    }
-    else
-        str.clear();
-
+    str = TrimTrailingBlanks(str);
     return true;
 }
 

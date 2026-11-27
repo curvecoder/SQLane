@@ -380,7 +380,7 @@ namespace OpenEditor
         Position wordLeft (bool hurry);
 
     protected:
-        static bool getLine (const wchar_t* str, int& position, std::wstring&, bool&);
+        std::size_t scanBlockWidth () const;
 
         // Step 3.1 find-as-you-type preview: COEditorView::PreviewSearch drives a
         // TRANSIENT Searcher directly against this context's storage - the shared

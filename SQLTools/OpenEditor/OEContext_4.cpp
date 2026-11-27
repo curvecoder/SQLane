@@ -120,34 +120,4 @@ void EditContext::line2buff (int line, int start, int end, std::wstring& result,
     result += TabColumns(GetTabSpacing()).Slice(std::wstring_view(lineBuff.data(), lineBuff.length()), ColumnSpan{start, end}, fill ? SliceFill::Padded : SliceFill::Exact);
 }
 
-bool EditContext::getLine (const wchar_t* str, int& position, std::wstring& line, bool& cr)
-{
-    bool retVal = false;
-    
-    line.erase();
-    cr = false;
-
-    while (str[position])
-    {
-        retVal = true;
-
-        switch (str[position])
-        {
-        case '\r':
-            if (str[position + 1] == '\n') 
-                position++;
-        case '\n':
-            position++;
-            cr = true;
-            break;
-        }
-
-        if (cr) break;
-
-        line += str[position++];
-    }
-
-    return retVal;
-}
-
 };

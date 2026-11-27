@@ -20,8 +20,10 @@ add_executable(sqltools_strict_tests
     IndentTypeTests.cpp
     JsonWriterTests.cpp
     LineIdTests.cpp
+    LineSplitterTests.cpp
     LineStatusMapTests.cpp
     LineTokenizerTests.cpp
+    LineTransformsTests.cpp
     LaunchPlanTests.cpp
     MultilineQuotesScannerTests.cpp
     OEStringTests.cpp

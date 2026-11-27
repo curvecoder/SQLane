@@ -18,6 +18,7 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEView.h"
+#include "OpenEditor/LineSplitter.h"
 #include <COMMON/AppGlobal.h>
 #include <COMMON/ErrorDlg.h>
 #include <afxtaskdialog.h>
@@ -928,17 +929,20 @@ void COEditorView::DoEditFormatSql (const OpenEditor::FormatterPolicy& policy)
 
         if (selection.start.column == 0 && firstContentTok != tokens.end())
         {
-            std::wstring line, buffer2, indent(firstContentTok->offset, ' ');
+            std::wstring buffer2, indent(firstContentTok->offset, ' ');
 
-            bool cr;
-            int position = 0;
-            const wchar_t* str = buffer.c_str();
+            // Built from the C string, the text ends at the first null character, as it always has.
+            LineSplitter splitter(buffer.c_str());
 
-            while (EditContext::getLine(str, position, line, cr))
+            while (const auto next = splitter.Next())
             {
-                if (!line.empty())
-                    buffer2 += indent + line + L'\n';
-                else if (cr)
+                if (!next->text.empty())
+                {
+                    buffer2 += indent;
+                    buffer2 += next->text;
+                    buffer2 += L'\n';
+                }
+                else if (next->broken)
                     buffer2 += L'\n';
             }
 

@@ -65,6 +65,10 @@ SQLTools/OpenEditor/SequenceId.h
 SQLTools/OpenEditor/Square.h
 SQLTools/OpenEditor/TabColumns.cpp
 SQLTools/OpenEditor/TabColumns.h
+SQLTools/OpenEditor/LineSplitter.cpp
+SQLTools/OpenEditor/LineSplitter.h
+SQLTools/OpenEditor/LineTransforms.cpp
+SQLTools/OpenEditor/LineTransforms.h
 SQLTools/ConnectData/Base64Text.cpp
 SQLTools/ConnectData/Base64Text.h
 SQLTools/ConnectData/ProtectedValue.h

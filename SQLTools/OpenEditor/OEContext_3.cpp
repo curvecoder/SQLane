@@ -54,6 +54,7 @@
 #include "OpenEditor/OELanguageManager.h"
 #include "OpenEditor/OESmartIndent.h"
 #include "OpenEditor/IndentType.h"
+#include "OpenEditor/LineSplitter.h"
 #include "OpenEditor/TabColumns.h"
 
 
@@ -983,30 +984,32 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
     {
     case EBlockMode::Stream:
         {
-            std::wstring buff;
-            int position = 0;
-            bool cr;
+            LineSplitter splitter(str);
 
-            if (getLine(str, position, buff, cr))
+            if (const auto first = splitter.Next())
             {
-                if (cr) 
+                const int firstLength = static_cast<int>(first->text.size());
+
+                if (first->broken)
                     SplitLine(m_curPos.line, m_curPos.column); // multiline selection
 
-                InsertLinePart(m_curPos.line, m_curPos.column, buff.c_str(), buff.length());
+                InsertLinePart(m_curPos.line, m_curPos.column, first->text.data(), firstLength);
 
-                if (cr) // multiline selection
+                if (first->broken) // multiline selection
                 {
                     StringArrayW lines(1024, Common::GrowthStep{16 * 1024});
 
                     m_curPos.column = 0;
-                    while (getLine(str, position, buff, cr))
+                    while (const auto next = splitter.Next())
                     {
-                        if (cr)
-                            lines.append().assign(buff.c_str(), buff.length(), true);
+                        const int length = static_cast<int>(next->text.size());
+
+                        if (next->broken)
+                            lines.append().assign(next->text.data(), next->text.size(), true);
                         else
                         {
-                            InsertLinePart(m_curPos.line+1, 0, buff.c_str(), buff.length());
-                            m_curPos.column = inx2pos(buff.c_str(), buff.size(), buff.size());
+                            InsertLinePart(m_curPos.line+1, 0, next->text.data(), length);
+                            m_curPos.column = inx2pos(next->text.data(), length, length);
                         }
                     }
 
@@ -1016,7 +1019,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                     m_curPos.line += lines.size() + 1;
                 }
                 else
-                    m_curPos.column = inx2pos(m_curPos.line, pos2inx(m_curPos.line, m_curPos.column) + buff.size());
+                    m_curPos.column = inx2pos(m_curPos.line, pos2inx(m_curPos.line, m_curPos.column) + firstLength);
 
                 MoveTo(m_curPos);
             }
@@ -1083,26 +1086,25 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                 Storage::NotificationDisabler disabler(m_pStorage);
 
                 wstring buff;
-                bool cr;
                 int width = 0;
                 const TabColumns columns(GetTabSpacing());
                 //calculate block width
                 {
-                    int position = 0;
-                    while (getLine(str, position, buff, cr))
+                    LineSplitter splitter(str);
+                    while (const auto next = splitter.Next())
                     {
-                        buff = columns.Untabify(buff, 0, TabScope::Whole);
+                        buff = columns.Untabify(next->text, 0, TabScope::Whole);
                         width = max<int>(width, buff.size());
                     }
                 }
 
                 int lastLineLen = 0;
                 int line = m_curPos.line;
-                int position = 0;
                 {
-                    while (getLine(str, position, buff, cr))
+                    LineSplitter splitter(str);
+                    while (const auto next = splitter.Next())
                     {
-                        buff = columns.Untabify(buff, 0, TabScope::Whole);
+                        buff = columns.Untabify(next->text, 0, TabScope::Whole);
                         buff.resize(width, ' ');
                         InsertLinePart(line, m_curPos.column, buff.c_str(), buff.length());
                         line++;
@@ -2063,19 +2065,21 @@ int EditContext::AlignCodeFragment (const wchar_t* str, std::wstring& text)
         else
             indent_size = min(indent_size, GetPosition().column);
 
-        std::wstring line, buffer, indent(indent_size, ' ');
+        std::wstring buffer, indent(indent_size, ' ');
         indent.insert(indent.begin(), '\n');
 
-        bool cr;
-        int position = 0;
-        if (getLine(str, position, line, cr))
-            buffer += line;
+        LineSplitter splitter(str);
+        if (const auto first = splitter.Next())
+            buffer += first->text;
 
-        while (getLine(str, position, line, cr))
+        while (const auto next = splitter.Next())
         {
-            if (!line.empty())
-                buffer += indent + line;
-            else if (cr)
+            if (!next->text.empty())
+            {
+                buffer += indent;
+                buffer += next->text;
+            }
+            else if (next->broken)
                 buffer += '\n';
         }
 
