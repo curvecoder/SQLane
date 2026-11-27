@@ -697,7 +697,6 @@
     <ClInclude Include="OpenEditor\OEGeneralPageTree.h" />
     <ClInclude Include="OpenEditor\OEGoToDialog.h" />
     <ClInclude Include="OpenEditor\DelimitersMap.h" />
-    <ClInclude Include="OpenEditor\OEHelpers.h" />
     <ClInclude Include="OpenEditor\LineTokenizer.h" />
     <ClInclude Include="OpenEditor\MultilineQuotesScanner.h" />
     <ClInclude Include="OpenEditor\Searcher.h" />

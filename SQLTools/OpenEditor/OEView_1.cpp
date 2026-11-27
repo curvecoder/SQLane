@@ -68,6 +68,7 @@
 #include "COMMON/StrHelpers.h"
 #include "COMMON/InputDlg.h"
 #include "COMMON/CustomShellContextMenu.h"
+#include "OpenEditor/IndentType.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -1648,7 +1649,7 @@ bool COEditorView::AutoSurroundColumnSelection (wchar_t ch)
     // means "put this character on every line" - ColumnarInsert's !width branch
     // (OEContext_3.cpp:988-994), reached via rule 4.4 below. There is no text to surround, so
     // that behavior is left exactly as it is. A *single-line* zero-width block never arrives
-    // here at all: start == end makes Square::is_empty() true (OEHelpers.h:93), so OnChar took
+    // here at all: start == end makes Square::is_empty() true (Square.h), so OnChar took
     // the rules 5.x branch instead. This test is why rule 4.2's zero-width case still works.
     if (sel.end.column <= sel.start.column)
         return false;
@@ -4563,12 +4564,12 @@ struct SplitLineContext
 {
     DelimitersMap m_newLineAfterDelim;
     DelimitersMap m_spaceChar;
-    FastmapW<bool> m_controlChar;
+    Common::FastmapW<bool> m_controlChar;
     int m_dontChangeBetween_Index;
-    FastmapW<int> m_dontChangeBetween_OpenBraces;  // contains brace index for initialized and -1 for empty entries
-    FastmapW<int> m_dontChangeBetween_ClosingBraces; // contains brace index for initialized and -1 for empty entries
-    FastmapW<int> m_ignoreNewLineAfterBetween_OpenBraces;  // contains brace index for initialized and -1 for empty entries
-    FastmapW<int> m_ignoreNewLineAfterBetween_ClosingBraces;  // contains brace index for initialized and -1 for empty entries
+    Common::FastmapW<int> m_dontChangeBetween_OpenBraces;  // contains brace index for initialized and -1 for empty entries
+    Common::FastmapW<int> m_dontChangeBetween_ClosingBraces; // contains brace index for initialized and -1 for empty entries
+    Common::FastmapW<int> m_ignoreNewLineAfterBetween_OpenBraces;  // contains brace index for initialized and -1 for empty entries
+    Common::FastmapW<int> m_ignoreNewLineAfterBetween_ClosingBraces;  // contains brace index for initialized and -1 for empty entries
     std::map<int, int> m_ignoreNewLineAfterBetween_IndexMap;
     bool m_firstLine, m_skippingNewLineAfter;
 

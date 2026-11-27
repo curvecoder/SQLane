@@ -21,6 +21,7 @@
 #include "Dialogs/PropServerScriptPageTree.h"
 #include "Common/PropTreePageHelpers.h"
 #include "Common/MyUtf.h"
+#include <climits>
 
 	using namespace Common::PropTreeRows;
 

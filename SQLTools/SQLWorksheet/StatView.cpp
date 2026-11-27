@@ -32,6 +32,7 @@
 #include "Threading/TaskQueue.h"
 #include "Threading/MessageOnlyWindow.h"
 #include <App/ActivePrimeExecutionNote.h>
+#include <climits>
 
 using namespace Threading;
 

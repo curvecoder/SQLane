@@ -19,7 +19,13 @@
 #pragma once
 
 #include <set>
-#include "OpenEditor/OEHelpers.h"
+#include "OpenEditor/LineStatusMap.h"
+#include "OpenEditor/Square.h"
+#include "OpenEditor/OutlineProducts.h"
+#include "Common/OEString.h"
+#include <string>
+#include <vector>
+#include <memory>
 #include "OpenEditor/OEPlsSqlParser.h"
 
 namespace OpenEditor

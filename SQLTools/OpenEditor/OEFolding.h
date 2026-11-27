@@ -23,7 +23,8 @@
 #define __OEFolding_h__
 
 #include <vector>
-#include "OpenEditor/OEHelpers.h"
+#include "OpenEditor/LineId.h"
+#include "OpenEditor/OutlineProducts.h"
 
 
 namespace OpenEditor

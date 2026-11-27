@@ -562,9 +562,6 @@
     <ClInclude Include="OpenEditor\DelimitersMap.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
-    <ClInclude Include="OpenEditor\OEHelpers.h">
-      <Filter>OpenEditor</Filter>
-    </ClInclude>
     <ClInclude Include="OpenEditor\LineTokenizer.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>

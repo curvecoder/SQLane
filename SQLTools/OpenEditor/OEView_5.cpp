@@ -26,6 +26,7 @@
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/OEHighlighter.h"
+#include "OpenEditor/LineTokenizer.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

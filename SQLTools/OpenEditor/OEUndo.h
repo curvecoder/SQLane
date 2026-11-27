@@ -29,7 +29,14 @@
 #include <string>
 #include <vector>
 #include <map>
-#include <OpenEditor/OEHelpers.h>
+#include "OpenEditor/DelimitersMap.h"
+#include "OpenEditor/SequenceId.h"
+#include "OpenEditor/Position.h"
+#include "OpenEditor/Square.h"
+#include "OpenEditor/BlockMode.h"
+#include "OpenEditor/StorageString.h"
+#include "Common/OEString.h"
+#include <memory>
 
 #pragma warning(push)
 #pragma warning(disable : 4244)

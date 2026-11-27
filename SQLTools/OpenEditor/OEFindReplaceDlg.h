@@ -24,7 +24,12 @@
 #define __OEFindReplaceDlg_h__
 
 #include "resource.h"
-#include "OpenEditor/OEHelpers.h"
+#include "OpenEditor/Searcher.h"
+#include "OpenEditor/LineId.h"
+#include "OpenEditor/SequenceId.h"
+#include "OpenEditor/Position.h"
+#include "OpenEditor/Square.h"
+#include <string>
 #include <COMMON/EditWithSelPos.h>
 
 

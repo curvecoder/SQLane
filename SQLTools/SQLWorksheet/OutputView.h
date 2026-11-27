@@ -23,6 +23,7 @@
 
 #include <OpenGrid/GridView.h>
 #include <COMMON/QuickArray.h>
+#include "OpenEditor/LineId.h"
 
     class CSQLToolsApp;
 

@@ -39,6 +39,7 @@
 #include "Threading/TaskQueue.h"
 #include "Threading/MessageOnlyWindow.h"
 #include "App/FetchWaitDlg.h"
+#include <climits>
 
 using namespace Threading;
 

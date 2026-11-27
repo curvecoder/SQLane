@@ -860,7 +860,7 @@ struct OutlineCtx
     int  maxTopItems;
     int  topItemCount;    // running count of depth-0 items the pane may still show
 
-    // The two products (OEHelpers.h, FoldCandidate). `fold` is always non-null and
+    // The two products (OutlineProducts.h, FoldCandidate). `fold` is always non-null and
     // takes a geometry-only candidate for every construct the walk reaches.
     // `pane` is NULL when the caller wants folds alone, and that is the point of
     // the split: with no pane sink there is nothing to label, so every
@@ -939,7 +939,7 @@ static bool GetOutlineItemsWithCtx (OutlineCtx& ctx, const SyntaxNode* node,    
 // True for the folding-only item types the STATEMENT arm of the walk handles.
 // Blocks and comment runs are folding-only as well, but they are emitted by
 // their own arms, so they are excluded here. Deliberately a SUBSET of the shared
-// IsFoldingOnlyOutlineType list in OEHelpers.h rather than a second copy of it:
+// IsFoldingOnlyOutlineType list in OutlineProducts.h rather than a second copy of it:
 // the shared list is the one the pane projection and the automated suite consult,
 // so a type can never be added there without this arm seeing it too.
 static bool IsFoldStatementType (EOutlineItemType type)

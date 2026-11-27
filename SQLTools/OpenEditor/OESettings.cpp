@@ -23,7 +23,6 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OESettings.h"
-#include "OpenEditor/OEHelpers.h"
 
 #ifdef _AFX
 #ifdef _DEBUG

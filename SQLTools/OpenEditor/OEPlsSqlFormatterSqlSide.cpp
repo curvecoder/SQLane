@@ -31,6 +31,7 @@
 #include <climits>
 #include <sstream>
 #include <stack>
+#include <cwctype>
 
 namespace OpenEditor {
 

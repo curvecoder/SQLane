@@ -20,6 +20,7 @@
 #include "OpenEditor/OEHighlighter.h"
 #include "OpenEditor/OEViewPaintAccessories.h"
 #include "Common/MyUtf.h"
+#include <climits>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

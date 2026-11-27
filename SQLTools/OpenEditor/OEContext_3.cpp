@@ -53,6 +53,7 @@
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/OELanguageManager.h"
 #include "OpenEditor/OESmartIndent.h"
+#include "OpenEditor/IndentType.h"
 
 
 #ifdef _DEBUG

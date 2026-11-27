@@ -20,7 +20,8 @@
 #include "stdafx.h"
 #include "MetaDictionary/TextOutput.h"
 #include <COMMON/ExceptionHelper.h>
-#include "OpenEditor/OEHelpers.h"
+#include "OpenEditor/DelimitersMap.h"
+#include <climits>
 
 #ifdef _DEBUG
 #undef THIS_FILE

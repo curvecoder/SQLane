@@ -22,6 +22,7 @@
 #include "OpenEditor/OEPlsSqlFormatterStmts.h"
 #include "OpenEditor/OESettings.h"
 #include <algorithm>
+#include <cwctype>
 
 namespace OpenEditor {
 

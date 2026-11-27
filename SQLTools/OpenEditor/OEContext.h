@@ -23,7 +23,19 @@
 #define __OEContext_h__
 
 #include <sstream>
-#include "OpenEditor/OEHelpers.h"
+#include "OpenEditor/DelimitersMap.h"
+#include "OpenEditor/MultilineQuotesScanner.h"
+#include "OpenEditor/Searcher.h"
+#include "OpenEditor/LineId.h"
+#include "OpenEditor/SequenceId.h"
+#include "OpenEditor/RandomBookmark.h"
+#include "OpenEditor/Position.h"
+#include "OpenEditor/Square.h"
+#include "OpenEditor/EditContextBase.h"
+#include "OpenEditor/BlockMode.h"
+#include "OpenEditor/StorageString.h"
+#include "Common/OEString.h"
+#include <string>
 #include "OpenEditor/OEStorage.h"
 
 #define OEC_DECLARE_GET_PROPERTY(T,N) \

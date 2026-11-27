@@ -49,7 +49,7 @@ public:
 
     static ObjectTree::TreeNodePoolPtr GetObjectPool ()                    { return GetSessionCache()->m_objectPool; }
     static OpenEditor::TemplatePtr     GetAutocompleteTemplate ()          { return GetSessionCache()->m_autocompleteTemplate; }
-    static OpenEditor::TemplatePtr     GetAutocompleteSubobjectTemplate (const string& object, const string& alias, const AutocompleteTemplateParams&);
+    static OpenEditor::TemplatePtr     GetAutocompleteSubobjectTemplate (const std::string& object, const std::string& alias, const AutocompleteTemplateParams&);
     static OpenEditor::TemplatePtr     GetAutocompleteTemplateForSchema (const std::string& owner);
 
     static void OnConnect    ();
@@ -62,7 +62,7 @@ public:
 
 private:
     static SessionCachePtr m_sessionCache;
-    static string m_cookie;
+    static std::string m_cookie;
     static const int k_schemaCacheMaxSize = 8;
 
     ObjectTree::TreeNodePoolPtr m_objectPool;

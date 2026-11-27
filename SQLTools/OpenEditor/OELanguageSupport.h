@@ -24,7 +24,8 @@
 #define __OELanguageSupport_h__
 
 #include <set>
-#include "OpenEditor/OEHelpers.h"
+#include "OpenEditor/LineStatusMap.h"
+#include <memory>
 
 
 namespace OpenEditor

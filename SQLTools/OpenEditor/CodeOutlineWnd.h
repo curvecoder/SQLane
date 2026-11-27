@@ -21,7 +21,11 @@
 
 #include "Common/LabelWithWaitBar.h"
 #include "COutlineTreeCtrl.h"
-#include "OpenEditor/OEHelpers.h"   // OutlineItem, OutlineItems
+#include "OpenEditor/SequenceId.h"
+#include "OpenEditor/Position.h"
+#include "OpenEditor/OutlineProducts.h"
+#include <vector>
+#include <map>
 
 class COEDocument;
 

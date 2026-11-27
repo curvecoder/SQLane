@@ -36,6 +36,7 @@
 #include "Threading/TaskQueue.h"
 #include "Threading/MessageOnlyWindow.h"
 #include "COMMON/AppGlobal.h"
+#include <climits>
 
 using namespace Threading;
 

@@ -31,6 +31,7 @@
 #include "OpenEditor/OECommonLanguageSupport.h"
 #include "OpenEditor/OELanguage.h"
 #include "OpenEditor/OEStorage.h"
+#include "OpenEditor/LineTokenizer.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

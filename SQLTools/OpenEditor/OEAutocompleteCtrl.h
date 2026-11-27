@@ -24,6 +24,7 @@
 #define __OEAutocompleteCtrl_h__
 
 #include "OpenEditor/OETemplates.h"
+#include "OpenEditor/Square.h"
 
     class COEditorView;
 

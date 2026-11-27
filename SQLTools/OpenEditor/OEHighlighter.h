@@ -25,7 +25,10 @@
 
 #include <map>
 #include <string>
-#include <OpenEditor/OEHelpers.h>
+#include "OpenEditor/DelimitersMap.h"
+#include "OpenEditor/MultilineQuotesScanner.h"
+#include <vector>
+#include <memory>
 #include <OpenEditor/OELanguage.h>
 #include <Common/Fastmap.h>
 
@@ -143,8 +146,8 @@ namespace OpenEditor
         bool                              m_alternativeQuotes;
         LanguageKeywordMapPtr             m_LanguageKeywordMap;
         
-        FastmapW<bool> m_symbolFastMap;
-        FastmapW<bool> m_lineCommentFastMap;
+        Common::FastmapW<bool> m_symbolFastMap;
+        Common::FastmapW<bool> m_lineCommentFastMap;
 
         // whole line required for for some checks !!!
         const wchar_t* m_currentLine;

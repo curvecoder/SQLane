@@ -26,7 +26,8 @@
 #include <string>
 #include <vector>
 #include <map>
-#include "OpenEditor/OEHelpers.h"
+#include "OpenEditor/Position.h"
+#include <memory>
 
     #define OET_ATTRIBUTE(T,N) \
         private: \

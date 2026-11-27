@@ -7,7 +7,15 @@
 #include "OpenEditor/OESettings.h"
 #include "OpenEditor/OEStorage.h"
 #include "OpenEditor/OEFolding.h"
-#include "OpenEditor/OEHelpers.h"
+#include "OpenEditor/Searcher.h"
+#include "OpenEditor/LineStatusMap.h"
+#include "OpenEditor/Position.h"
+#include "OpenEditor/Square.h"
+#include "OpenEditor/OutlineProducts.h"
+#include "OpenEditor/BlockMode.h"
+#include "OpenEditor/IndentType.h"
+#include "Common/OEString.h"
+#include <cwctype>
 #include "OpenEditor/OEPlsSqlSupport.h"
 #include "Common/MyUtf.h"
 #include "Common/AppUtilities.h"
@@ -343,7 +351,7 @@ namespace
     }
 
     // "L:C", 1-based, as every script and transcript uses. Position itself is
-    // 0-based with `column` declared first (OEHelpers.h), so the
+    // 0-based with `column` declared first (Position.h), so the
     // conversion happens here and nowhere else.
     bool ParsePos(const std::wstring& s, Position& out, std::wstring& err)
     {

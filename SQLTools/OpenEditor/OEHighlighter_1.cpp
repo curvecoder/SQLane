@@ -26,6 +26,7 @@
 #include "stdafx.h"
 #include "OpenEditor/OEHighlighter.h"
 #include "COMMON/VisualAttributes.h"
+#include <cwctype>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
