@@ -1,23 +1,34 @@
 @echo off
-rem Builds the portable SQLane package SQLane_25b%1.zip from the Release build.
+setlocal
+rem Builds the portable SQLane package SQLane_<version>.zip from the Release build.
 rem SQLane has no installer: the archive is unpacked anywhere and run from there.
-rem Usage: do.bat <build number>
-if "%1"=="" (
-    echo Usage: do.bat ^<build number^>
+rem The version is the ProductVersion of the built SQLane.exe (SQLTools\VersionInfo.rh), so the
+rem archive cannot carry another number than the program it holds.
+rem Usage: do.bat
+set EXE=..\_output_\Release\SQLane.exe
+if not exist %EXE% (
+    echo %EXE% not found: build the Release configuration first.
     exit /b 1
 )
+set VERSION=
+for /f "usebackq delims=" %%v in (`powershell -NoProfile -Command "(Get-Item '%EXE%').VersionInfo.ProductVersion"`) do set VERSION=%%v
+if "%VERSION%"=="" (
+    echo Cannot read the version of %EXE%.
+    exit /b 1
+)
+set PACKAGE=SQLane_%VERSION%
 
-if exist SQLane_25b%1 rmdir /S /Q SQLane_25b%1
-mkdir SQLane_25b%1
-copy ..\sqlqkref\sqlqkref.chm			SQLane_25b%1
-copy ..\_output_\Release\SQLane.chm	SQLane_25b%1
-copy ..\_output_\Release\SQLane.exe	SQLane_25b%1
-copy ..\SQLTools\License.txt			SQLane_25b%1
-copy ..\SQLTools\History.txt			SQLane_25b%1
+if exist %PACKAGE% rmdir /S /Q %PACKAGE%
+mkdir %PACKAGE%
+copy ..\sqlqkref\sqlqkref.chm			%PACKAGE%
+copy ..\_output_\Release\SQLane.chm	%PACKAGE%
+copy %EXE%					%PACKAGE%
+copy ..\SQLTools\License.txt			%PACKAGE%
+copy ..\SQLTools\History.txt			%PACKAGE%
 
-mkdir SQLane_25b%1\Launcher
-copy ..\_output_\Release\sqlt-launcher.exe .\SQLane_25b%1\Launcher
-copy ..\sqlt-launcher\sqlt-launcher.xml .\SQLane_25b%1\Launcher
+mkdir %PACKAGE%\Launcher
+copy ..\_output_\Release\sqlt-launcher.exe .\%PACKAGE%\Launcher
+copy ..\sqlt-launcher\sqlt-launcher.xml .\%PACKAGE%\Launcher
 
-powershell -NoProfile -Command "Compress-Archive -Path 'SQLane_25b%1' -DestinationPath 'SQLane_25b%1.zip' -Force"
-rmdir /S /Q SQLane_25b%1
+powershell -NoProfile -Command "Compress-Archive -Path '%PACKAGE%' -DestinationPath '%PACKAGE%.zip' -Force"
+rmdir /S /Q %PACKAGE%

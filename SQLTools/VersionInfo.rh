@@ -30,7 +30,7 @@
 #define SQLTOOLS_PLATFORM_SHORT ""
 #else
 #define SQLTOOLS_PLATFORM " 64-bit"
-#define SQLTOOLS_PLATFORM_SHORT "x64"
+#define SQLTOOLS_PLATFORM_SHORT " x64"
 #endif
 
 #define SQLTOOLS_COPYRIGHT      "Copyright © 1997-2026 Aleksey Kochetov\r\n"\
@@ -38,10 +38,14 @@
                                 "converted to 64 bit by Wilson Yeung,\r\n"\
                                 "many improvements taken from SQLTools++ by Randolf Geist"
 
-#define SQLTOOLS_BUILD          4
-#define SQLTOOLS_BUILD_S        "4"
-#define SQLTOOLS_RELEASE_STR    "SQLane 2.5"
-#define SQLTOOLS_BUILD_STR      " build " SQLTOOLS_BUILD_S
-#define SQLTOOLS_VERSION        SQLTOOLS_RELEASE_STR SQLTOOLS_BUILD_STR SQLTOOLS_PLATFORM SQLTOOLS_BUILD_TYPE
-#define SQLTOOLS_VERSION_ID     2, 5, 0, SQLTOOLS_BUILD
-#define SQLTOOLS_VERSION_STR    "2, 5, 0, " SQLTOOLS_BUILD_S
+// SQLane numbers its versions MAJOR.MINOR.PATCH (Semantic Versioning) from 1.0.0 on, instead of
+// following the "2.5 build 4" of SQLTools, so that the two programs are not confused. The patch
+// number took the place of the build number; the fourth field of the Windows version stays 0.
+// __Package/do*.bat names the archive after ProductVersion, so it follows these lines.
+#define SQLTOOLS_PATCH          0
+#define SQLTOOLS_PATCH_S        "0"
+#define SQLTOOLS_RELEASE_STR    "SQLane 1.0"
+#define SQLTOOLS_SEMVER_STR     SQLTOOLS_RELEASE_STR "." SQLTOOLS_PATCH_S
+#define SQLTOOLS_VERSION        SQLTOOLS_SEMVER_STR SQLTOOLS_PLATFORM SQLTOOLS_BUILD_TYPE
+#define SQLTOOLS_VERSION_ID     1, 0, SQLTOOLS_PATCH, 0
+#define SQLTOOLS_VERSION_STR    "1.0." SQLTOOLS_PATCH_S

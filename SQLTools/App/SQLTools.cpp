@@ -432,10 +432,7 @@ BOOL CSQLToolsApp::InitInstance()
         OEWorkspaceManager::Get().SetSnapshotExtetion(L".sqlt-snapshot");
         OEWorkspaceManager::Get().SetUpdateApplicationTitle(update_application_title);
 
-        m_orgMainWndTitle = SQLTOOLS_RELEASE_STR;
-        m_orgMainWndTitle += 'b';
-        m_orgMainWndTitle += SQLTOOLS_BUILD_S;
-        m_orgMainWndTitle += SQLTOOLS_PLATFORM_SHORT;
+        m_orgMainWndTitle = SQLTOOLS_SEMVER_STR SQLTOOLS_PLATFORM_SHORT;
 
         if (m_commandLineParser.GetAutomatedTesting())
             m_orgMainWndTitle += " (Automated)";
