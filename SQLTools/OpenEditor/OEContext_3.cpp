@@ -54,6 +54,8 @@
 #include "OpenEditor/OELanguageManager.h"
 #include "OpenEditor/OESmartIndent.h"
 #include "OpenEditor/IndentType.h"
+#include "OpenEditor/CodeFragmentAligner.h"
+#include "OpenEditor/LineSorter.h"
 #include "OpenEditor/LineSplitter.h"
 #include "OpenEditor/TabColumns.h"
 
@@ -1749,54 +1751,6 @@ void EditContext::UndentBlock ()
 }
 
 
-    struct LineRef 
-    {
-        int seq;
-        std::wstring str;
-        LineRef () : seq(0) {}
-    };
-
-    class SortFunctor
-    {
-        const SortCtx& m_ctx;
-    public:
-
-        SortFunctor (const SortCtx& ctx) : m_ctx(ctx) {}
-
-        bool operator () (const LineRef& e1, const LineRef& e2) const
-        {
-            bool res = least(e1, e2);
-            return m_ctx.mKeyOrder == 0 ? res : !res;
-        }
-
-        bool least (const LineRef& e1, const LineRef& e2) const
-        {
-            int minlen = min(e1.str.length(), e2.str.length());
-
-            if (!minlen)
-            {
-                if (e1.str.length() == e2.str.length())
-                    return e1.seq < e2.seq ? true : false;
-
-                return e1.str.length() < e2.str.length() ? true : false;
-            }
-
-            int res = m_ctx.mIgnoreCase 
-                ? wcsnicmp(e1.str.c_str(), e2.str.c_str(), minlen)
-                : wcsncmp(e1.str.c_str(), e2.str.c_str(), minlen);
-            
-            if (!res)
-            {
-                if (e1.str.length() == e2.str.length())
-                    return e1.seq < e2.seq ? true : false;
-
-                return e1.str.length() < e2.str.length() ? true : false;
-            }
-
-            return res < 0 ? true : false;
-        }
-    };
-
 void EditContext::Sort (const SortCtx& ctx)
 {
     _CHECK_ALL_PTR_
@@ -1825,41 +1779,26 @@ void EditContext::Sort (const SortCtx& ctx)
     int nLines = GetLineCount();
     int start  = min(sel.start.line, nLines);
     int end    = min(sel.end.line, nLines);
-    int keypos = ctx.mKeyStartColumn -1;
-    int keylen = !ctx.mKeyLength ? INT_MAX : ctx.mKeyLength;
-    int tabSpacing = GetTabSpacing();
 
-    vector<LineRef> lines(end - start);
+    const LineSorter sorter(SortKey{ ctx.mKeyStartColumn, ctx.mKeyLength },
+                            ctx.mKeyOrder == 0 ? SortDirection::Ascending : SortDirection::Descending,
+                            ctx.mIgnoreCase ? CaseSensitivity::Insensitive : CaseSensitivity::Sensitive,
+                            TabColumns(GetTabSpacing()));
 
-    for (unsigned long i = 0; i < lines.size(); i++)
+    vector<wstring> keys(end - start);
+
+    for (int i = 0; i < static_cast<int>(keys.size()); i++)
     {
         OEStringW lineBuff;
         GetLineW(i + start, lineBuff);
-        int len = lineBuff.length();
-        const wchar_t* str = lineBuff.data();
-
-        lines.at(i).seq = i + start;
-
-        if (keypos < len)
-        {
-            if (wmemchr(lineBuff.data(), L'\t', len) == nullptr)
-                lines[i].str.assign(str + keypos, min(len - keypos, keylen));
-            else
-            {
-                const wstring buff = TabColumns(tabSpacing).Untabify(std::wstring_view(str, len), 0, TabScope::Whole);
-                lines[i].str.assign(buff.c_str() + keypos, min((int)buff.length() - keypos, keylen));
-            }
-        }
+        keys[i] = sorter.KeyOf(std::wstring_view(lineBuff.data(), lineBuff.length()));
     }
 
     Global::SetStatusText("Sorting...");
-    sort(lines.begin(), lines.end(), SortFunctor(ctx));
+    vector<int> order = sorter.Order(keys);
 
-    vector<int> order(lines.size());
-
-    vector<LineRef>::const_iterator it = lines.begin();
-    for (int i = 0; it != lines.end(); ++it, i++)
-        order.at(i) = it->seq;
+    for (int& line : order)
+        line += start;
 
     Global::SetStatusText("Moving...");
     m_pStorage->Reorder(start, order);
@@ -1909,7 +1848,7 @@ void EditContext::Sort (const SortCtx& ctx)
     PushInUndoStack(GetBlockMode(), IsAltColumnarMode(), sel);
 
     ostringstream o;
-    o << lines.size() << " line(s) sorted";
+    o << order.size() << " line(s) sorted";
     
     if (removedCounter) 
         o << ", " << removedCounter << " duplicated line(s) removed." << ends;
@@ -2037,57 +1976,16 @@ void EditContext::RemoveBlankLines (bool excessiveOnly)
 
 int EditContext::AlignCodeFragment (const wchar_t* str, std::wstring& text)
 {
-    if (GetBlockMode() == EBlockMode::Stream)
-    {
-        int indent_size = 0;
-        bool empty_line = true;
-        
-        if (GetPosition().line < GetLineCount())
-        {
-            // calculate the indent of the current line
-            OEStringW lineBuff;
-            GetLineW(GetPosition().line, lineBuff);
-            int len = lineBuff.length();
-            const wchar_t* curLineStr = lineBuff.data();
+    if (GetBlockMode() != EBlockMode::Stream)
+        return 0;
 
-            if (len > 0) empty_line = false;
+    OEStringW lineBuff;
+    if (GetPosition().line < GetLineCount())
+        GetLineW(GetPosition().line, lineBuff);
 
-            int i = 0;
-            for (; i < len; ++i)
-                if (!iswspace(curLineStr[i]))
-                    break;
-            indent_size = inx2pos(curLineStr, len, i);
-        }
-
-        // align by the current indent or drop position
-        if (empty_line)
-            indent_size = GetPosition().column;
-        else
-            indent_size = min(indent_size, GetPosition().column);
-
-        std::wstring buffer, indent(indent_size, ' ');
-        indent.insert(indent.begin(), '\n');
-
-        LineSplitter splitter(str);
-        if (const auto first = splitter.Next())
-            buffer += first->text;
-
-        while (const auto next = splitter.Next())
-        {
-            if (!next->text.empty())
-            {
-                buffer += indent;
-                buffer += next->text;
-            }
-            else if (next->broken)
-                buffer += '\n';
-        }
-
-        text = buffer;
-
-        return indent_size;
-    }
-    return 0;
+    const CodeFragmentAligner aligner(std::wstring_view(lineBuff.data(), lineBuff.length()), GetPosition().column, TabColumns(GetTabSpacing()));
+    text = aligner.Align(str);
+    return aligner.Indent();
 }
 
 bool EditContext::ExpandTemplate (OpenEditor::TemplatePtr tmpl, int index)

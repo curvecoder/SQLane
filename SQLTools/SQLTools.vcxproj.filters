@@ -568,6 +568,15 @@
     <ClInclude Include="OpenEditor\LineTransforms.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
+    <ClInclude Include="OpenEditor\WordBounds.h">
+      <Filter>OpenEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="OpenEditor\LineSorter.h">
+      <Filter>OpenEditor</Filter>
+    </ClInclude>
+    <ClInclude Include="OpenEditor\CodeFragmentAligner.h">
+      <Filter>OpenEditor</Filter>
+    </ClInclude>
     <ClInclude Include="OpenEditor\LineTokenizer.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
@@ -1667,6 +1676,15 @@
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\LineTransforms.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenEditor\WordBounds.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenEditor\LineSorter.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenEditor\CodeFragmentAligner.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\LineTokenizer.cpp">

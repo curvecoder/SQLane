@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <COMMON/ExceptionHelper.h>
 #include "OpenEditor/OEContext.h"
+#include "OpenEditor/WordBounds.h"
 
 
 #ifdef _DEBUG
@@ -440,37 +441,6 @@ bool EditContext::SmartGoToEnd ()
         return GoToEnd();
 }
 
-    static
-    bool _skip_spaces_right (const wchar_t* str, int len, int& start)
-    {
-        int i(start);
-        for (; i < len && iswspace(str[i]); i++);
-        bool ret_val = (i != start) ? true : false;
-        start = i;
-        return ret_val;
-    }
-
-    static
-    bool _skip_delimiters_right (const wchar_t* str, int len, int& start, const DelimitersMap& delim, bool hurry)
-    {
-        int i(start);
-        for (; i < len && !iswspace(str[i]) && delim[str[i]]; i++)
-            if (!hurry && i != start) break;
-        bool ret_val = (i != start) ? true : false;
-        start = i;
-        return ret_val;
-    }
-
-    static
-    bool _skip_word_right (const wchar_t* str, int len, int& start, const DelimitersMap& delim)
-    {
-        int i(start);
-        for (; i < len && !delim[str[i]]; i++);
-        bool ret_val = (i != start) ? true : false;
-        start = i;
-        return ret_val;
-    }
-
 Position
 EditContext::wordRight (bool hurry)
 {
@@ -496,54 +466,15 @@ EditContext::wordRight (bool hurry)
     const wchar_t* str = lineBuff.data();
     int len = lineBuff.length();
 
-    int first = pos2inx(str, len, pos.column);
-
-    // sD sW dW dsW
-    int i = first;
-    if (!_skip_spaces_right(str, len, i) && !skip_space_only)
-        if (!_skip_delimiters_right(str, len, i, GetDelimiters(), hurry))
-        {
-            if (!_skip_spaces_right(str, len, i))
-                if (_skip_word_right(str, len, i, GetDelimiters()))
-                    _skip_spaces_right(str, len, i);
-        }
-        else
-            _skip_spaces_right(str, len, i);
+    const WordBounds bounds(std::wstring_view(str, len), GetDelimiters());
+    const int first = pos2inx(str, len, pos.column);
+    const int i = skip_space_only
+        ? bounds.AfterBlanks(first)
+        : bounds.NextWordStart(first, hurry ? DelimiterRun::Whole : DelimiterRun::Single);
 
     pos.column = inx2pos(str, len, i);
     return pos;
 }
-
-    static
-    bool _skip_spaces_left (const wchar_t* str, int& start)
-    {
-        int i(start);
-        for (; i >= 0 && str && iswspace(str[i]); i--);
-        bool ret_val = (i != start) ? true : false;
-        start = i;
-        return ret_val;
-    }
-
-    static
-    bool _skip_delimiters_left (const wchar_t* str, int& start, const DelimitersMap& delim, bool hurry)
-    {
-        int i(start);
-        for (; i >= 0 && str && !iswspace(str[i]) && delim[str[i]]; i--)
-            if (!hurry && i != start) break;
-        bool ret_val = (i != start) ? true : false;
-        start = i;
-        return ret_val;
-    }
-
-    static
-    bool _skip_word_left (const wchar_t* str, int& start, const DelimitersMap& delim)
-    {
-        int i(start);
-        for (; i >= 0 && str && !delim[str[i]]; i--);
-        bool ret_val = (i != start) ? true : false;
-        start = str ? i : -1;
-        return ret_val;
-    }
 
 Position
 EditContext::wordLeft (bool hurry)
@@ -573,15 +504,12 @@ EditContext::wordLeft (bool hurry)
     const wchar_t* str = lineBuff.data();
     int len = lineBuff.length();
 
+    // From the end of the previous line, the search starts on the null character after it.
     int last = max(0, pos2inx(str, len, pos.column)
                            - ((m_curPos.line == pos.line) ? 1 : 0));
 
-    int i = last;
-    _skip_spaces_left(str, i);
-    if (!_skip_delimiters_left(str, i, GetDelimiters(), hurry))
-        _skip_word_left(str, i, GetDelimiters());
-
-    pos.column = inx2pos(str, len, i + 1);
+    const WordBounds bounds(std::wstring_view(str, len), GetDelimiters());
+    pos.column = inx2pos(str, len, bounds.PreviousWordStart(last, hurry ? DelimiterRun::Whole : DelimiterRun::Single));
     return pos;
 }
 
@@ -597,49 +525,21 @@ bool EditContext::WordFromPoint (Position pos, Square& sqr, const char* delims) 
         const wchar_t* str = lineBuff.data();
         int len = lineBuff.length();
 
-        if (len > 0)
+        DelimitersMap delimsMap;
+
+        if (delims)
+            delimsMap.Set(Common::wstr(delims));
+        else
+            delimsMap = GetDelimiters();
+
+        int inx = pos2inx(str, len, pos.column); // covert screen position to string index
+
+        if (const auto word = WordBounds(std::wstring_view(str, len), delimsMap).WordAt(inx))
         {
-            int inx = pos2inx(str, len, pos.column); // covert screen position to string index
-
-            if (!(
-                  // empty line
-                  !len
-                  // OR it is the first space
-                  || !inx && iswspace(str[inx])
-                  // OR it's EOL and last char is space
-                  || inx == len && iswspace(str[inx-1])
-                  // OR it's space in the line and previous char is space again
-                  || inx != -1 && iswspace(str[inx]) && (inx > 0 && iswspace(str[inx-1]))
-               ))
-            {
-                if (inx == len 
-                || iswspace(str[inx])) --inx;
-
-                DelimitersMap delimsMap;
-
-                if (delims)
-                    delimsMap.Set(Common::wstr(delims));
-                else
-                    delimsMap = GetDelimiters();
-
-                if (delimsMap[str[inx]])
-                {
-                    sqr.start.line = sqr.end.line = pos.line;
-                    sqr.start.column = inx2pos(str, len, inx);
-                    sqr.end.column   = inx2pos(str, len, inx + 1);
-                }
-                else
-                {
-                    sqr.start.line = sqr.end.line = pos.line;
-                    sqr.start.column = inx;
-                    _skip_word_left(str, sqr.start.column, delimsMap);
-                    sqr.start.column = inx2pos(str, len, sqr.start.column + 1);
-                    sqr.end.column   = inx;
-                    _skip_word_right(str, len, sqr.end.column, delimsMap);
-                    sqr.end.column = inx2pos(str, len, sqr.end.column);
-                }
-                return true;
-            }
+            sqr.start.line = sqr.end.line = pos.line;
+            sqr.start.column = inx2pos(str, len, word->start);
+            sqr.end.column   = inx2pos(str, len, word->end);
+            return true;
         }
     }
     sqr.clear();
@@ -670,36 +570,11 @@ bool EditContext::WordOrSpaceFromPoint (Position pos, Square& sqr, const char* d
 
             int inx = pos2inx(str, len, pos.column, true); // covert screen position to string index
 
-            // ignore click belong the line except lines with trailing spaces
-            if (inx >= len && iswspace(str[len - 1])) inx = len - 1;
-
-            if (inx < len
-            && delimsMap[str[inx]]
-            && !(inx > 0 && iswspace(str[inx]) && !delimsMap[str[inx - 1]])) // if it's a space after word - try get a word later
+            if (const auto run = WordBounds(std::wstring_view(str, len), delimsMap).RunAroundDelimiter(inx))
             {
-                delimsMap.Set(L" \t");
                 sqr.start.line = sqr.end.line = pos.line;
-
-                if (iswspace(str[inx]))
-                {
-
-                    for (sqr.start.column = inx; sqr.start.column >=0 && delimsMap[str[sqr.start.column]]; sqr.start.column--)
-                        ;
-
-                    for (sqr.end.column = inx; sqr.end.column < len && delimsMap[str[sqr.end.column]]; sqr.end.column++)
-                        ;
-                }
-                else
-                {
-                    for (sqr.start.column = inx; sqr.start.column >=0 && !delimsMap[str[sqr.start.column]]; sqr.start.column--)
-                        ;
-
-                    for (sqr.end.column = inx; sqr.end.column < len && !delimsMap[str[sqr.end.column]]; sqr.end.column++)
-                        ;
-                }
-
-                sqr.start.column = inx2pos(str, len, sqr.start.column + 1);
-                sqr.end.column   = inx2pos(str, len, sqr.end.column);
+                sqr.start.column = inx2pos(str, len, run->start);
+                sqr.end.column   = inx2pos(str, len, run->end);
 
                 return true;
             }

@@ -69,6 +69,12 @@ SQLTools/OpenEditor/LineSplitter.cpp
 SQLTools/OpenEditor/LineSplitter.h
 SQLTools/OpenEditor/LineTransforms.cpp
 SQLTools/OpenEditor/LineTransforms.h
+SQLTools/OpenEditor/WordBounds.cpp
+SQLTools/OpenEditor/WordBounds.h
+SQLTools/OpenEditor/LineSorter.cpp
+SQLTools/OpenEditor/LineSorter.h
+SQLTools/OpenEditor/CodeFragmentAligner.cpp
+SQLTools/OpenEditor/CodeFragmentAligner.h
 SQLTools/ConnectData/Base64Text.cpp
 SQLTools/ConnectData/Base64Text.h
 SQLTools/ConnectData/ProtectedValue.h

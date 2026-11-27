@@ -14,12 +14,14 @@ add_executable(sqltools_strict_tests
     Base64TextTests.cpp
     CommandParserTests.cpp
     BlockModeTests.cpp
+    CodeFragmentAlignerTests.cpp
     DelimitersMapTests.cpp
     EditContextBaseTests.cpp
     GridRowIdEditTests.cpp
     IndentTypeTests.cpp
     JsonWriterTests.cpp
     LineIdTests.cpp
+    LineSorterTests.cpp
     LineSplitterTests.cpp
     LineStatusMapTests.cpp
     LineTokenizerTests.cpp
@@ -56,6 +58,7 @@ add_executable(sqltools_strict_tests
     StringTableTests.cpp
     TabColumnsTests.cpp
     ValueTableTests.cpp
+    WordBoundsTests.cpp
     XlsxCellMapTests.cpp)
 target_link_libraries(sqltools_strict_tests PRIVATE sqltools_strict doctest::doctest)
 # doctest 2.5.3 under MSVC 14.5x: errors C2027 on std::basic_ostream without the standard headers.
