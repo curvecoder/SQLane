@@ -7,7 +7,8 @@
 
     The strict rules (formatting, warnings as errors, clang-tidy as errors, coverage and duplication
     thresholds) apply to the files of quality/strict-files.txt and to the tests. The rest of the code base
-    is compiled: the MFC-free files by CMake on both systems, the application by MSBuild on Windows.
+    is compiled: the MFC-free files by CMake on both systems, the application by MSBuild on Windows. Every
+    C++ source outside SQLTools/ThirdParty is also checked for catch blocks left empty without a comment.
 .PARAMETER Preset
     CMake preset (CMakePresets.json). Default: windows-msvc on Windows, linux-gcc on Linux. The coverage
     thresholds are checked by the linux-coverage preset; the duplication threshold on Windows, where Node runs.
@@ -133,6 +134,8 @@ if (-not $clangFormat) {
 } else {
     Invoke-Step '2/7 Formatting (clang-format)' { & $clangFormat --dry-run --Werror ($strictFiles + $testFiles) }
 }
+# Charter rule 2 on the whole code base, where clang-tidy (bugprone-empty-catch) only judges the strict files.
+Invoke-Step '2/7 Empty catch blocks' { & (Join-Path (Join-Path $root 'tools') 'Test-EmptyCatch.ps1') -Root $root }
 
 # --- 3/7 to 5/7 Configuration, build, tests ---------------------------------------------------
 Invoke-Step "3/7 Configuration ($Preset)" { & $cmake --preset $Preset -DWARNINGS_AS_ERRORS=ON --log-level=WARNING }
