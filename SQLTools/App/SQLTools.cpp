@@ -632,7 +632,7 @@ void CSQLToolsApp::OnSqlHelp()
 
 void CSQLToolsApp::OnSQLToolsOnTheWeb()
 {
-    HINSTANCE result = ShellExecute( NULL, L"open", L"http://www.sqltools.net", NULL, NULL, SW_SHOW);
+    HINSTANCE result = ShellExecute( NULL, L"open", L"https://github.com/curvecoder/SQLane", NULL, NULL, SW_SHOW);
 
     if((INT_PTR)result <= HINSTANCE_ERROR)
     {

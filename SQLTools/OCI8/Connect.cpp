@@ -57,7 +57,8 @@ namespace OCI8
 ///////////////////////////////////////////////////////////////////////////////
 
 Exception::Exception ()
-: std::exception("OCI8: Cannot allocate OCI handle.\nSee http://sqltools.net/cgi-bin/yabb2/YaBB.pl?board=sqlt_faq"),
+: std::exception("OCI8: Cannot allocate OCI handle.\nCheck that an Oracle client is installed and that its "
+                 "architecture (32 or 64-bit) is the program's."),
   m_errcode(0)
 {
 }

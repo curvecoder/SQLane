@@ -713,7 +713,7 @@ BEGIN
         MENUITEM "&Help Topics",                ID_HELP_FINDER
         MENUITEM "&SQL Short Reference",        ID_SQL_HELP
         MENUITEM SEPARATOR
-        MENUITEM "SQLTools on the &Web",        ID_SQLTOOLS_ON_THE_WEB
+        MENUITEM "SQLane on the &Web",          ID_SQLTOOLS_ON_THE_WEB
         MENUITEM SEPARATOR
         MENUITEM "&About...",                   ID_APP_ABOUT
     END
@@ -1066,7 +1066,7 @@ BEGIN
         MENUITEM "&Help Topics",                ID_HELP_FINDER
         MENUITEM "&SQL Short Reference",        ID_SQL_HELP
         MENUITEM SEPARATOR
-        MENUITEM "SQLTools on the &Web",        ID_SQLTOOLS_ON_THE_WEB
+        MENUITEM "SQLane on the &Web",          ID_SQLTOOLS_ON_THE_WEB
         MENUITEM SEPARATOR
         MENUITEM "&About...",                   ID_APP_ABOUT
     END
@@ -1651,7 +1651,7 @@ END
 STRINGTABLE
 BEGIN
     ID_SQL_LOAD             "Load database DDL script object\nLoad DDL script"
-    ID_SQLTOOLS_ON_THE_WEB  "Opens SQLTools download page"
+    ID_SQLTOOLS_ON_THE_WEB  "Opens the SQLane page on GitHub"
     ID_GRID_OUTPUT_EXPORT   "Export the output in file\nSave"
     ID_GRID_OUTPUT_OPEN     "Open the output in editor window\nOpen in Editor"
     ID_GRID_OUTPUT_OPTIONS  "Change save format options\nSave option"
