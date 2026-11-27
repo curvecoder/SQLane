@@ -31,6 +31,7 @@ add_executable(sqltools_strict_tests
     PlSqlParserExTests.cpp
     PlsSqlParserTests.cpp
     PositionTests.cpp
+    QuickArrayTests.cpp
     ProtectedValueTests.cpp
     RandomBookmarkTests.cpp
     ScriptAnalyserTests.cpp

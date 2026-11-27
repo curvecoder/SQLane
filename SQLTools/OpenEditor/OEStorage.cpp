@@ -167,7 +167,7 @@ namespace OpenEditor
 #pragma warning ( disable : 4355 )
 Storage::Storage ()
     : m_Scanner(*this),
-    m_Lines(2 * 1024,  16 * 1024),
+    m_Lines(2 * 1024, Common::GrowthStep{16 * 1024}),
     m_locked(false),
     m_fileFotmat(effDefault),
     m_codepage(CP_UTF8)

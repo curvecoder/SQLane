@@ -7,6 +7,7 @@ SQLTools/OpenGrid/GridRowIdEdit.h
 SQLTools/Common/JsonWriter.cpp
 SQLTools/Common/JsonWriter.h
 SQLTools/Common/OEString.h
+SQLTools/Common/QuickArray.h
 SQLTools/Common/SqlNumber.cpp
 SQLTools/Common/SqlNumber.h
 SQLTools/Common/SqlFormat.cpp

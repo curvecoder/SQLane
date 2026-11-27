@@ -995,7 +995,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
 
                 if (cr) // multiline selection
                 {
-                    StringArrayW lines(1024, 16 * 1024);
+                    StringArrayW lines(1024, Common::GrowthStep{16 * 1024});
 
                     m_curPos.column = 0;
                     while (getLine(str, position, buff, cr))

@@ -39,9 +39,6 @@ namespace Common {
 // A string can also point to text it does not own (assign_static): a file loaded in place, a parser's buffer.
 // Its owner keeps that text alive and unchanged while strings point to it; a string never writes into it, and
 // copies it into a buffer of its own before a change.
-//
-// Line arrays move their elements by copying their bytes (Common::QuickArray): every member is relocatable
-// that way, none points into the object itself.
 template <typename T = char> class OEString {
 public:
     using size_type = std::size_t;
