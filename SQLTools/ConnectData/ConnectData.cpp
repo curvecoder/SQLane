@@ -331,7 +331,10 @@ bool ConnectData::TestPassword (const std::wstring& password) const
         Decrypt(Common::str(password), m_Probe, dummy);
         return true;
     }
-    catch (const InvalidMasterPasswordException&) {}
+    catch (const InvalidMasterPasswordException&)
+    {
+        // A wrong password is the answer this test looks for: false tells the caller so.
+    }
 
     return false;
 }
@@ -345,7 +348,10 @@ bool ConnectData::DecryptOnLoginPlSqlBlock (const std::wstring& password, std::w
         block = Common::wstr(buff);
         return true;
     }
-    catch (const InvalidMasterPasswordException&) {}
+    catch (const InvalidMasterPasswordException&)
+    {
+        // The block does not open with this password: false tells the caller to ask for another one.
+    }
 
     return false;
 }

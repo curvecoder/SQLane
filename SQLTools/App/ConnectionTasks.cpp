@@ -607,6 +607,9 @@ void SubmitDisconnectTask (bool exit /*= false*/)
                 }
                 catch (const OciException&)
                 {
+                    // The probe only tells whether the session is still alive. A lost connection shows in
+                    // IsOpen() just below and is reopened there; any other refusal comes from a live session,
+                    // which needs no reconnecting.
                 }
             }
             

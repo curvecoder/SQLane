@@ -562,7 +562,11 @@ void EditContext::Backspace ()
             chr = m_pStorage->GetCharW(m_curPos.line, inx-1);
             m_pStorage->Delete(m_curPos.line, inx-1);
         }
-        catch (std::out_of_range&) {}
+        catch (std::out_of_range&)
+        {
+            // GetCharW and Delete check the index: when the column maps to no character of the line, nothing
+            // is deleted, chr stays 0 and the cursor only moves left, as in virtual space.
+        }
 
         if (chr == '\t')
         {

@@ -431,7 +431,11 @@ bool EditGridManager::EvKeyDown (UINT key, UINT repeatCount, UINT flags)
                 retVal = false;
             }
     }
-    catch (const EditNotValid&) {}
+    catch (const EditNotValid&)
+    {
+        // EndEditMode raises it when the editor refused its input (UpdateData, whose DDX check has already
+        // shown its message): the grid stays in edit mode and the key counts as handled.
+    }
     return retVal;
 }
 

@@ -291,7 +291,11 @@ void CSQLToolsApp::OnSqlConnect()
             break;
         }
     }
-    catch (CUserException*) {}
+    catch (CUserException*)
+    {
+        // CConnectDlg throws it when the user declines to reset an unreadable connections.xml: the dialog is
+        // closed on purpose, and there is nothing to report.
+    }
      _DEFAULT_HANDLER_
 }
 

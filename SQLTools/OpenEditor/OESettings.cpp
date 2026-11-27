@@ -464,7 +464,11 @@ ClassSettings& SettingsManager::CreateClass (const std::string& name)
     try {
         cls = FindByName(name);
     }
-    catch (const Common::AppException&) {}
+    catch (const Common::AppException&)
+    {
+        // FindByName reports an unknown name by throwing; here that is the expected case, the name being free
+        // for the new class.
+    }
 
     if (cls.get())
         THROW_APP_EXCEPTION("class with name " + name + " already exists.");
@@ -607,7 +611,11 @@ TemplatePtr SettingsManager::GetTemplateByName (const string& name) const
     try {
         templ = GetTemplateCollection().Find(name);
     }
-    catch (const Common::AppException&) {}
+    catch (const Common::AppException&)
+    {
+        // Find reports an unknown name by throwing: the empty pointer returned tells the caller that no
+        // template has this name.
+    }
 
     return templ;
 }

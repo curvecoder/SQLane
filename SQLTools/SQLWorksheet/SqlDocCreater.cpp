@@ -216,7 +216,11 @@ void SqlDocCreater::Put (const DbObject& object, const SQLToolsSettings& setting
                 else
                     pPackageBody = &object.GetDictionary().LookupTypeBody(m_strOwner, m_strName);
             }
-            catch (const XNotFound&) {}
+            catch (const XNotFound&)
+            {
+                // The specification has no body in the dictionary: pPackageBody stays null and the
+                // specification is written alone.
+            }
 
         }
         else
@@ -228,7 +232,11 @@ void SqlDocCreater::Put (const DbObject& object, const SQLToolsSettings& setting
                 else
                     pPackage = &object.GetDictionary().LookupType(m_strOwner, m_strName);
             }
-            catch (const XNotFound&) {}
+            catch (const XNotFound&)
+            {
+                // The body's specification was not loaded: pPackage stays null, and a PROMPT below says it
+                // was not found before the body is written.
+            }
 
             pPackageBody = &object;
         }

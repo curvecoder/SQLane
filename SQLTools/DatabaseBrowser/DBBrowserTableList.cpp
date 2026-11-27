@@ -504,7 +504,9 @@ void check_fk_dependencies (OciConnect& connect, const std::set<std::string> tab
             }
             catch (CUserException*)
             {
-                // ignore
+                // check_fk_dependencies throws it when the user answers Abort to a dependent-table warning.
+                // That comes before any foreign key is disabled or any table truncated: there is nothing to
+                // undo or to report.
             }
         }
 

@@ -360,7 +360,10 @@ void generate_unique_name (OciConnect& connect,
                                 Constraint& constraint = dict.LookupConstraint((*it).c_str());
                                 if (constraint.m_strType[0] == 'P' || constraint.m_strType[0] == 'U')
                                     continue;
-                            } catch (const XNotFound&) {}
+                            } catch (const XNotFound&)
+                            {
+                                // No constraint uses this index: it is dropped like any other index.
+                            }
                         }
 
                         out.Put("DROP INDEX ");
@@ -444,7 +447,11 @@ void generate_unique_name (OciConnect& connect,
                                 && r_constraint.m_strTableName == table.m_strName)
                                     constraint.Write(out, settings);
 
-                            } catch (const XNotFound&) {}
+                            } catch (const XNotFound&)
+                            {
+                                // The referenced constraint was not loaded: the foreign key cannot be tied to
+                                // this table and is not written.
+                            }
                         }
                     }
                     out.NewLine();

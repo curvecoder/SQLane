@@ -161,7 +161,11 @@ void Loader::LoadTriggers (const char* owner, const char* name, bool byTable, bo
                         View& view = dict.LookupView(trigger.m_strTableOwner.c_str(), trigger.m_strTableName.c_str());
                         view.m_setTriggers.insert(strKey);
 
-                    } catch (const XNotFound&) {}
+                    } catch (const XNotFound&)
+                    {
+                        // The trigger is on neither a loaded table nor a loaded view (a schema or database
+                        // trigger, or an object outside what was loaded): it is not attached to any object.
+                    }
                 }
             } 
             else 

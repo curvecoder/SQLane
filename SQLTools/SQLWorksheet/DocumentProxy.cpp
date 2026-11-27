@@ -582,7 +582,10 @@ void DocumentProxy::Lock (bool lock)
     try {
         send(LockNote(m_doc, lock));
     }                                                               
-    catch (document_destroyed&) { // ignore if doc is alredy closed
+    catch (document_destroyed&)
+    {
+        // The worksheet was closed while the task ran in the background: there is nothing left to lock or
+        // unlock, and the task goes on to its end without it.
     }
 }
 
@@ -609,7 +612,10 @@ void DocumentProxy::SetExecutionStarted (clock64_t at, int line)
     try {
         send(SetExecutionStartedNote(m_doc, at, line));
     }                                                               
-    catch (document_destroyed&) { // ignore if doc is alredy closed
+    catch (document_destroyed&)
+    {
+        // The worksheet was closed while the task ran in the background: there is no editor left to mark, and
+        // the task goes on to its end without it.
     }
 }
 

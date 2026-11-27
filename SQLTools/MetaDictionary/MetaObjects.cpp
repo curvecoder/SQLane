@@ -247,7 +247,11 @@ namespace OraMetaDict
             if (tablespace == dictionary.LookupUser(owner.c_str()).m_strDefTablespace)
                 return true;
         } 
-        catch (const XNotFound&) {}
+        catch (const XNotFound&)
+        {
+            // The owner is not among the loaded users: the tablespace is not known to be the default one, so
+            // it is written out.
+        }
 
         return false;
     }
@@ -262,7 +266,10 @@ namespace OraMetaDict
         {
             pGrantor = &(m_Dictionary.LookupGrantor(m_strOwner.c_str()));
         } 
-        catch (const XNotFound&) {}
+        catch (const XNotFound&)
+        {
+            // No grants were loaded for this owner: pGrantor stays null and no GRANT is written.
+        }
 
         if (pGrantor)
             pGrantor->WriteObjectGrants(m_strName.c_str(), out, settings);
@@ -504,12 +511,19 @@ namespace OraMetaDict
         {
             tbs  = &dictionary.LookupTablespace(tablespace.c_str());
         } 
-        catch (const XNotFound&) {}
+        catch (const XNotFound&)
+        {
+            // The tablespace was not loaded: tbs stays null and its storage defaults are not applied below.
+        }
         try 
         {
             user = &dictionary.LookupUser(schema.c_str());
         } 
-        catch (const XNotFound&) {}
+        catch (const XNotFound&)
+        {
+            // The schema's user was not loaded: user stays null and its default tablespace is not applied
+            // below.
+        }
 
         if (tbs)
             (Storage&)storage = *((Storage*)tbs);
@@ -1143,7 +1157,10 @@ namespace OraMetaDict
                     }
                 }
             } 
-            catch (const XNotFound&) {}
+            catch (const XNotFound&)
+            {
+                // The index behind the constraint was not loaded: the USING INDEX clause is left out.
+            }
         }
 
         out.MoveIndent(-2);

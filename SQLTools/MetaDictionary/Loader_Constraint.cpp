@@ -339,7 +339,11 @@ void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool use
                     else
                         view.m_setConstraints.insert(constraint.m_strName);
                 }
-                catch (const XNotFound&) {}
+                catch (const XNotFound&)
+                {
+                    // The constraint's table is neither a loaded table nor a loaded view: it stays
+                    // unattached, and the DDL of the loaded objects does not list it.
+                }
             }
         }
         catch (const XAlreadyExists& x) 
