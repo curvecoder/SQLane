@@ -185,7 +185,7 @@ Sans effet sur l'exécutable :
 
 - un projet CMake (`CMakeLists.txt`, `CMakePresets.json`) qui compile et teste sous Windows et Linux les fichiers indépendants de MFC ; l'application reste compilée par `SQLTools.vcxproj` ;
 - 29 fichiers de tests (doctest) et un corpus de référence `TO_CHAR` (`tests/oracle`) ;
-- `verify.ps1`, qui enchaîne formatage, compilation sans avertissement, tests, couverture, duplication, `clang-tidy`, `cppcheck` et SonarQube ;
+- `verify.ps1`, qui enchaîne formatage, recherche des `catch` vides sans commentaire (`tools/Test-EmptyCatch.ps1`), compilation sans avertissement, tests, couverture, duplication, `clang-tidy`, `cppcheck` et SonarQube ;
 - les fichiers de configuration de ces outils (`.clang-format`, `.clang-tidy`, `.editorconfig`, `sonar-project.properties`, `quality/strict-files.txt`).
 
 ## Avant une publication
