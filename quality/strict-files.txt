@@ -35,6 +35,8 @@ SQLTools/SQLWorksheet/PlSqlAnalyser.cpp
 SQLTools/SQLWorksheet/PlSqlAnalyser.h
 SQLTools/SQLWorksheet/SqlPlusLaunch.cpp
 SQLTools/SQLWorksheet/SqlPlusLaunch.h
+SQLTools/SQLWorksheet/QuickQueryStatus.cpp
+SQLTools/SQLWorksheet/QuickQueryStatus.h
 sqlt-launcher/LaunchPlan.cpp
 sqlt-launcher/LaunchPlan.h
 SQLTools/SQLWorksheet/CommandParser.cpp

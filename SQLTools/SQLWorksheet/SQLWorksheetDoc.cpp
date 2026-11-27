@@ -81,6 +81,7 @@
 #include "SqlDocCreater.h"
 #include "App/SessionCache.h"
 #include "SQLWorksheet/AutocompleteTemplate.h"
+#include "SQLWorksheet/QuickQueryStatus.h"
 
 #include "MetaDictionary/Loader.h"
 #include "DatabaseBrowser/ObjectTree_Builder.h"
@@ -1933,7 +1934,7 @@ void CPLSWorksheetDoc::DoSqlQuickQuery (const char* query, const char* message) 
             subst << query;
             string _query = subst.GetResult();
 
-            TaskPtr task = TaskPtr(new BackgroundTask_DoSqlQuickQuery(*this, _query, message));
+            TaskPtr task = TaskPtr(new BackgroundTask_DoSqlQuickQuery(*this, _query, QuickQueryStatus::Format(message, QuickQueryStatus::Subject{table})));
             FrgdRequestQueue::Get().Push(task);
         }
     }
