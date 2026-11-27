@@ -20,7 +20,7 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEGeneralPageTree.h"
-#include "Common/PropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 #include "Common/MyUtf.h"
 
 #include <algorithm>

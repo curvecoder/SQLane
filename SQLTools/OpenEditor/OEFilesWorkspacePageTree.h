@@ -62,7 +62,7 @@
 //   * The classic "Using memory mapped file access for files bigger than:" check
 //     box, its IDC_OE_FILE_MEMMAP_THRESHOLD edit, its spin and its "Mb" static
 //     were four controls; here they are ONE row - the check box is the switch and
-//     the number cell is its value, the idiom CPropTreePageHelpers documents and
+//     the number cell is its value, the idiom Common/PropTreeRows.h documents and
 //     DDLPageTree already uses for "Preload DB dictionary with (%)". The unit
 //     moved into the label because a row has nowhere to put a trailing static.
 //     SetItemLimit(1, 999999999) replaces the classic DDV_MinMaxUInt, and

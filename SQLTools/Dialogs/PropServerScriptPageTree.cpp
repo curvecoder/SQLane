@@ -19,7 +19,7 @@
 
 #include "stdafx.h"
 #include "Dialogs/PropServerScriptPageTree.h"
-#include "Common/PropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 #include "Common/MyUtf.h"
 #include <climits>
 

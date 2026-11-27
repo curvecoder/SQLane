@@ -21,7 +21,7 @@
 
 #include "stdafx.h"
 #include "Dialogs/PropAutocompletePageTree.h"
-#include "Common/PropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 
 	using namespace Common::PropTreeRows;
 

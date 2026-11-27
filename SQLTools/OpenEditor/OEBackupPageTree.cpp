@@ -24,7 +24,7 @@
 #include <COMMON/ExceptionHelper.h>
 #include <COMMON/MyUtf.h>
 #include "OpenEditor/OEBackupPageTree.h"
-#include "Common/PropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 
 	using namespace Common::PropTreeRows;
 

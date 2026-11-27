@@ -19,7 +19,7 @@
 
 #include "stdafx.h"
 #include "Dialogs/DDLPageTree.h"
-#include "Common/PropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 
 	using namespace Common::PropTreeRows;
 

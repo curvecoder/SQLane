@@ -1,8 +1,8 @@
 #include "stdafx.h"
 #include "OpenEditor/OESqlFormatPageTree.h"
-#include "OpenEditor/OEPropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 
-using namespace OEPropTreePage;
+using namespace Common::PropTreeRows;
 
 static BOOL s_bShortlineHeuristicsEdpanded = FALSE;
 static BOOL s_bMiscellaneousEdpanded       = FALSE;
@@ -73,7 +73,7 @@ COESqlFormatPageTree::~COESqlFormatPageTree ()
 
 // The row builders (InsertGroup / InsertCheckedStatic / InsertCheckedEdit /
 // InsertEdit / InsertNumberEdit / InsertComboText) are shared with the other
-// CPropTree based settings pages: OpenEditor/OEPropTreePageHelpers.h
+// CPropTree based settings pages: Common/PropTreeRows.h
 
 void COESqlFormatPageTree::BuildTree ()
 {

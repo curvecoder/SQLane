@@ -21,7 +21,7 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEBlockPageTree.h"
-#include "Common/PropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 
 	using OpenEditor::GlobalSettings;
 	using namespace Common::PropTreeRows;

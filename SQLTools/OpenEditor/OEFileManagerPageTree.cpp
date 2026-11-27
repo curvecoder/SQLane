@@ -20,7 +20,7 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEFileManagerPageTree.h"
-#include "Common/PropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 
 	using namespace Common::PropTreeRows;
 

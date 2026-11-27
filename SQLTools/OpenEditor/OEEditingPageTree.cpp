@@ -18,11 +18,11 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEEditingPageTree.h"
-#include "OpenEditor/OEPropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 #include "Common/MyUtf.h"
 
 	using OpenEditor::GlobalSettings;
-	using namespace OEPropTreePage;
+	using namespace Common::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings (the pattern used by
 // COESqlFormatPageTree): written by SaveTreeState(), read by BuildTree().

@@ -27,7 +27,7 @@
 #include <vector>
 #include "OpenEditor/VisualAttributesPageTree.h"
 #include "Common/MyUtf.h"
-#include "Common/PropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 #include "Common/PropTreePage.rh"     // IDC_PTP_TREE, the id of the page's tree
 
 #ifdef _DEBUG

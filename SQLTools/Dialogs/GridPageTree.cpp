@@ -21,7 +21,7 @@
 
 #include "stdafx.h"
 #include "Dialogs/GridPageTree.h"
-#include "Common/PropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 #include "Common/MyUtf.h"
 #include <climits>  // INT_MAX, the upper limit of the classic "Row prefetch" DDV
 #include "App/SQLTools.h" // GetSQLToolsSettingsForUpdate

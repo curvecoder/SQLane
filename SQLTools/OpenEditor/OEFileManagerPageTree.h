@@ -62,7 +62,7 @@
 //     IDC_OE_FLMGR_PREVIEWLINES edit, its spin and its "line(s)" static were four
 //     controls ON ONE LINE of the template (the edit at y=27 beside the box at
 //     y=28); here they are ONE row - the check box is the switch and the number
-//     cell is its value, the idiom CPropTreePageHelpers documents and
+//     cell is its value, the idiom Common/PropTreeRows.h documents and
 //     COEFilesWorkspacePageTree already uses for "Memory mapped access for files
 //     bigger than (Mb)". The unit moved into the label because a row has nowhere
 //     to put a trailing static. SetItemLimit(1, 20) replaces the classic

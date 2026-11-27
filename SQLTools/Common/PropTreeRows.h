@@ -20,8 +20,8 @@
 #pragma once
 #endif // _MSC_VER > 1000
 
-#ifndef __PropTreePageHelpers_h__
-#define __PropTreePageHelpers_h__
+#ifndef __PropTreeRows_h__
+#define __PropTreeRows_h__
 
 #include "PropTree/PropTree.h"
 #include "PropTree/PropTreeItemEdit.h"
@@ -201,4 +201,4 @@ namespace PropTreeRows {
 
 //{{AFX_INSERT_LOCATION}}
 
-#endif//__PropTreePageHelpers_h__
+#endif//__PropTreeRows_h__

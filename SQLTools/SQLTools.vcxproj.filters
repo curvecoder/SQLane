@@ -535,9 +535,6 @@
     <ClInclude Include="OpenEditor\OEEditingPageTree.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
-    <ClInclude Include="OpenEditor\OEPropTreePageHelpers.h">
-      <Filter>OpenEditor</Filter>
-    </ClInclude>
     <ClInclude Include="OpenEditor\OEFileInfoDlg.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
@@ -1169,7 +1166,7 @@
     <ClInclude Include="Common\PropTreePage.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\PropTreePageHelpers.h">
+    <ClInclude Include="Common\PropTreeRows.h">
       <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="Common\PropTreeSearchBar.h">

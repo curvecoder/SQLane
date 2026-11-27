@@ -600,7 +600,7 @@
     <ClInclude Include="Common\PropTreeItemFolder.h" />
     <ClInclude Include="Common\PropTreeItemComboOnSelect.h" />
     <ClInclude Include="Common\PropTreePage.h" />
-    <ClInclude Include="Common\PropTreePageHelpers.h" />
+    <ClInclude Include="Common\PropTreeRows.h" />
     <ClInclude Include="Common\PropTreeSearchBar.h" />
     <ClInclude Include="Common\ScaledImageList.h" />
     <ClInclude Include="Common\ScreenScale.h" />
@@ -720,7 +720,6 @@
     <ClInclude Include="OpenEditor\OEPlsSqlSyntaxImpl2.h" />
     <ClInclude Include="OpenEditor\OEPrintPageSetup.h" />
     <ClInclude Include="OpenEditor\OEPropPage.h" />
-    <ClInclude Include="OpenEditor\OEPropTreePageHelpers.h" />
     <ClInclude Include="OpenEditor\OESaveModifiedDlg.h" />
     <ClInclude Include="OpenEditor\OESettings.h" />
     <ClInclude Include="OpenEditor\OESettingsXmlStreamer.h" />

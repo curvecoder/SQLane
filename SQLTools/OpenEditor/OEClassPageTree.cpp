@@ -25,7 +25,7 @@
 #include "OpenEditor/OEClassPageTree.h"
 #include "OpenEditor/IndentType.h"        // OpenEditor::EIndent
 #include "OpenEditor/OELanguageManager.h"  // LanguageManager::GetSmartIndent
-#include "Common/PropTreePageHelpers.h"
+#include "Common/PropTreeRows.h"
 #include "COMMON/StrHelpers.h"             // Common::to_printable_str / to_unprintable_str
 #include "COMMON/MyUtf.h"                  // Common::wstr / Common::str
 
