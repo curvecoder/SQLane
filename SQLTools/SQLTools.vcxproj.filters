@@ -2282,9 +2282,6 @@
     <ClCompile Include="Common\MyUtf.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\OEString.cpp">
-      <Filter>Common</Filter>
-    </ClCompile>
     <ClCompile Include="Common\OETabCtrl.cpp">
       <Filter>Common</Filter>
     </ClCompile>

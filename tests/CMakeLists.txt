@@ -24,6 +24,7 @@ add_executable(sqltools_strict_tests
     LineTokenizerTests.cpp
     LaunchPlanTests.cpp
     MultilineQuotesScannerTests.cpp
+    OEStringTests.cpp
     OutlineProductsTests.cpp
     PlSqlAnalyserTests.cpp
     PlSqlIdentifierTests.cpp

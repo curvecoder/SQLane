@@ -1162,7 +1162,6 @@
     <ClCompile Include="Common\ManagedListCtrlFilterDlg.cpp" />
     <ClCompile Include="Common\MemoryMappedFile.cpp" />
     <ClCompile Include="Common\MyUtf.cpp" />
-    <ClCompile Include="Common\OEString.cpp" />
     <ClCompile Include="Common\OETabCtrl.cpp" />
     <ClCompile Include="Common\OsException.cpp" />
     <ClCompile Include="Common\OsInfo.cpp" />
