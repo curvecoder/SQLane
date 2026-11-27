@@ -1822,7 +1822,10 @@ struct BackgroundTask_DoSqlQuickQuery : Threading::Task
 
             m_cursor->Execute();
         }
-        catch (const OciException& x)
+        // Not only OciException: the cursor itself refuses a query whose columns the grid cannot show (an
+        // AppException from AutoCursor::Define), and that refusal used to vanish in the handler below, leaving
+        // an empty grid under a status that announced the query. Both are reported with the query.
+        catch (const std::exception& x)
         {
             SetError(string(x.what()) + "\n\n" + m_query);
             m_cursor.reset(0);
@@ -1845,9 +1848,12 @@ struct BackgroundTask_DoSqlQuickQuery : Threading::Task
             }
             catch (...)
             {
-                // The same two calls are made again right after this handler, outside any try: a failure
-                // that persists surfaces there, as the task's error.
+                // A failure here would replace the exception rethrown below, which is the one to report.
             }
+
+            // An exception from outside the standard hierarchy (an MFC one): the task fails with it, and the
+            // background thread turns it into the error shown to the user.
+            throw;
         }
 
         m_proxy.SetActivePrimeExecution(false);
