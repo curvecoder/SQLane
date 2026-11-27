@@ -24,6 +24,7 @@
 #include <sstream>
 #include <COMMON/ExceptionHelper.h>
 #include "OpenEditor/OEContext.h"
+#include "OpenEditor/TabColumns.h"
 
 
 #ifdef _DEBUG
@@ -46,36 +47,7 @@ int EditContext::adjustPosByTab (int line, int column, bool next) const
     {
         OEStringW lineBuff;
         GetLineW(line, lineBuff);
-        int len = lineBuff.length();
-        const wchar_t* ptr = lineBuff.data();
-
-        int adjCol = 0;
-        int tabSpacing = GetTabSpacing();
-
-        int col(0);
-        for (int i(0); i < len && col < column; i++)
-        {
-            if (ptr[i] == '\t')
-            {
-                //_t--**** 1 % 4 = 1; 4 - 1 % 4 = 3
-                //01234567 1 / 4 = 0; (0 + 1) * 4 = 4
-                col = (col / tabSpacing + 1) * tabSpacing;
-
-                if (next)
-                    adjCol = col;
-
-                if (col > column)
-                    break;
-            }
-            else
-                col++;
-
-            adjCol = col;
-        }
-
-        for (; col < column ; adjCol++, col++);
-
-        return adjCol;
+        return TabColumns(GetTabSpacing()).SnapToTab(std::wstring_view(lineBuff.data(), lineBuff.length()), column, next ? TabSnap::After : TabSnap::Before);
     }
     return column;
 }
@@ -93,28 +65,7 @@ int EditContext::inx2pos (const wchar_t* ptr, int len, int inx) const
 {
     _CHECK_ALL_PTR_;
 
-    int tabSpacing = GetTabSpacing();
-
-    int i(0), pos(0);
-    for (; i < len && i < inx ; i++)
-    {
-        if (ptr[i] == '\t')
-        {
-            //_t--**** 1 % 4 = 1; 4 - 1 % 4 = 3
-            //01234567 1 / 4 = 0; (0 + 1) * 4 = 4
-            pos = (pos / tabSpacing + 1) * tabSpacing;
-        }
-        else
-            pos++;
-    }
-
-    if (i < inx)
-    {
-        pos += inx - i;
-//        _ASSERTE(0);
-    }
-
-    return pos;
+    return TabColumns(GetTabSpacing()).ColumnOf(std::wstring_view(ptr, static_cast<std::size_t>(len)), inx);
 }
 
 int EditContext::pos2inx (int line, int pos, bool virt_spaces) const
@@ -129,44 +80,15 @@ int EditContext::pos2inx (int line, int pos, bool virt_spaces) const
     }
     else
     {
-//        _ASSERTE(virt_spaces);
         return pos;
     }
 }
 
-int EditContext::pos2inx (const wchar_t* ptr, int len, int _pos, bool virt_spaces) const
+int EditContext::pos2inx (const wchar_t* ptr, int len, int pos, bool virt_spaces) const
 {
     _CHECK_ALL_PTR_;
 
-    int tabSpacing = GetTabSpacing();
-
-    int i(0), pos(0);
-    for (; i < len && pos < _pos ; i++)
-    {
-        if (ptr[i] == '\t')
-        {
-            //_t--**** 1 % 4 = 1; 4 - 1 % 4 = 3
-            //01234567 1 / 4 = 0; (0 + 1) * 4 = 4
-            pos = (pos / tabSpacing + 1) * tabSpacing;
-
-            if (pos > _pos)
-            {
-// I need to check when it's happened
-// _ASSERTE(0);
-                i++;
-                break;
-            }
-        }
-        else
-            pos++;
-    }
-
-    if (virt_spaces && pos < _pos)
-    {
-        for (; pos < _pos ; i++, pos++);
-    }
-
-    return i;
+    return TabColumns(GetTabSpacing()).IndexOf(std::wstring_view(ptr, static_cast<std::size_t>(len)), pos, virt_spaces ? VirtualSpace::Extend : VirtualSpace::Stop);
 }
 
 //
@@ -191,35 +113,11 @@ bool EditContext::adjustCursorPosition ()
 
 void EditContext::line2buff (int line, int start, int end, std::wstring& result, bool fill) const
 {
-    int appended = 0;
-
+    OEStringW lineBuff;
     if (line < GetLineCount())
-    {
-        OEStringW lineBuff;
         GetLineW(line, lineBuff);
-        int len = lineBuff.length();
-        const wchar_t* str = lineBuff.data();
 
-        std::wstring buff2;
-        if (fill)
-        {
-            untabify(str, len, buff2, 0, GetTabSpacing(), false);
-            str = buff2.c_str();
-            len = buff2.length();
-        }
-
-        if (start < inx2pos(str, len, len))
-        {
-            int _start = pos2inx(str, len, start, false);
-            int _end   = pos2inx(str, len, end, false);
-            appended = _end - _start;
-            result.append(str + _start, _end - _start);
-        }
-    }
-
-    if (fill)
-        for (int i(appended); i < (end - start); i++)
-            result += ' ';
+    result += TabColumns(GetTabSpacing()).Slice(std::wstring_view(lineBuff.data(), lineBuff.length()), ColumnSpan{start, end}, fill ? SliceFill::Padded : SliceFill::Exact);
 }
 
 bool EditContext::getLine (const wchar_t* str, int& position, std::wstring& line, bool& cr)

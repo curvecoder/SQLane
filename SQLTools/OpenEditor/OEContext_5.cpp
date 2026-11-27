@@ -31,6 +31,7 @@
 #include <COMMON/ExceptionHelper.h>
 #include "COMMON/StrHelpers.h"
 #include "OpenEditor/OEContext.h"
+#include "OpenEditor/TabColumns.h"
 
 
 #ifdef _DEBUG
@@ -311,99 +312,14 @@ bool EditContext::InvertCaseText  (const EditContext&, wstring& str)
     return true;
 }
 
-bool EditContext::tabify (const wchar_t* str, int len, std::wstring& result, int startPos, int tabSpacing, bool leading)
-{
-    std::wstring buff;
-
-    for (int i = 0; i < len && str[i]; )
-    {
-        if (str[i] == ' ')
-        {
-            // If all characters are space untill next tab position
-            // then we replace them with a tab character
-            int pos = ((i + startPos)/ tabSpacing + 1) * tabSpacing;
-
-            int k = 0;
-            for (; i + k + startPos < pos && str[i + k] == ' '; k++)
-                ;
-
-            if (i + k + startPos == pos)
-            {
-                buff +=  '\t';
-                i += k;
-                continue;
-            }
-        }
-        else if (leading) // exit when it's not space
-        {
-            buff.append(str + i, len - i);
-            break;
-        }
-
-        buff += str[i++];
-    }
-
-    result = buff;
-
-    return true;
-}
-
-// Expands tab characters in str to the equivalent number of spaces, writing
-// the result into result.
-//
-// Parameters:
-//   str        - input wide-character string to process
-//   len        - number of characters in str
-//   result     - receives the untabified string; may alias str (in-place safe)
-//   startPos   - logical column offset of str[0] used for tab-stop alignment
-//   tabSpacing - number of columns between consecutive tab stops
-//   leading    - when true, only expand leading tabs (stop at the first
-//                non-tab character and copy the remainder verbatim)
-//
-// Returns true on success (always).
-bool EditContext::untabify (const wchar_t* str, int len, std::wstring& result, int startPos, int tabSpacing, bool leading)
-{
-    std::wstring buff;
-
-    for (int i = 0, j = 0; i < len && str[i]; i++)
-    {
-        if (str[i] == '\t')
-        {
-            int pos = ((j + startPos) / tabSpacing + 1) * tabSpacing;
-
-            while ((j + startPos) < pos)
-            {
-                buff += ' ';
-                j++;
-            }
-        }
-        else
-        {
-            if (leading)  // exit when it's not space
-            {
-                buff.append(str + i, len - i);
-                break;
-            }
-            else
-            {
-                buff += str[i];
-                j++;
-            }
-        }
-    }
-
-    result = buff;
-
-    return true;
-}
-
 bool EditContext::TabifyText (const EditContext& edt, std::wstring& str)
 {
     UntabifyText(edt, str);
 
     int tabSpacing = edt.GetTabSpacing();
     int startPos = edt.inx2pos(edt.m_nScanCurrentLine, edt.m_nScanStartInx);
-    return tabify(str.c_str(), str.length(), str, startPos, tabSpacing, false);
+    str = TabColumns(tabSpacing).Tabify(str, startPos, TabScope::Whole);
+    return true;
 }
 
 bool EditContext::TabifyLeadingSpaces (const EditContext& edt, std::wstring& str)
@@ -412,21 +328,24 @@ bool EditContext::TabifyLeadingSpaces (const EditContext& edt, std::wstring& str
 
     int tabSpacing = edt.GetTabSpacing();
     int startPos = edt.inx2pos(edt.m_nScanCurrentLine, edt.m_nScanStartInx);
-    return tabify(str.c_str(), str.length(), str, startPos, tabSpacing, true);
+    str = TabColumns(tabSpacing).Tabify(str, startPos, TabScope::Leading);
+    return true;
 }
 
 bool EditContext::UntabifyText (const EditContext& edt, std::wstring& str)
 {
     int tabSpacing = edt.GetTabSpacing();
     int startPos = edt.inx2pos(edt.m_nScanCurrentLine, edt.m_nScanStartInx);
-    return untabify(str.c_str(), str.length(), str, startPos, tabSpacing, false);
+    str = TabColumns(tabSpacing).Untabify(str, startPos, TabScope::Whole);
+    return true;
 }
 
 bool EditContext::UntabifyLeadingSpaces (const EditContext& edt, std::wstring& str)
 {
     int tabSpacing = edt.GetTabSpacing();
     int startPos = edt.inx2pos(edt.m_nScanCurrentLine, edt.m_nScanStartInx);
-    return untabify(str.c_str(), str.length(), str, startPos, tabSpacing, true);
+    str = TabColumns(tabSpacing).Untabify(str, startPos, TabScope::Leading);
+    return true;
 }
 
 bool EditContext::ColumnLeftJustify (const EditContext& edt, std::wstring& str)

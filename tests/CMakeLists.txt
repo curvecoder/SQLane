@@ -52,6 +52,7 @@ add_executable(sqltools_strict_tests
     ValueTableSortTests.cpp
     StorageStringTests.cpp
     StringTableTests.cpp
+    TabColumnsTests.cpp
     ValueTableTests.cpp
     XlsxCellMapTests.cpp)
 target_link_libraries(sqltools_strict_tests PRIVATE sqltools_strict doctest::doctest)

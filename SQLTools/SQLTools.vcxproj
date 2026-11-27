@@ -699,6 +699,7 @@
     <ClInclude Include="OpenEditor\OEGoToDialog.h" />
     <ClInclude Include="OpenEditor\DelimitersMap.h" />
     <ClInclude Include="OpenEditor\LineTokenizer.h" />
+    <ClInclude Include="OpenEditor\TabColumns.h" />
     <ClInclude Include="OpenEditor\MultilineQuotesScanner.h" />
     <ClInclude Include="OpenEditor\Searcher.h" />
     <ClInclude Include="OpenEditor\OEHighlighter.h" />
@@ -1244,6 +1245,12 @@
     <ClCompile Include="OpenEditor\OEGeneralPageTree.cpp" />
     <ClCompile Include="OpenEditor\OEGoToDialog.cpp" />
     <ClCompile Include="OpenEditor\DelimitersMap.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="OpenEditor\TabColumns.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

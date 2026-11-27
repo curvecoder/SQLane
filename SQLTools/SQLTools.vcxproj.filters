@@ -562,6 +562,9 @@
     <ClInclude Include="OpenEditor\DelimitersMap.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
+    <ClInclude Include="OpenEditor\TabColumns.h">
+      <Filter>OpenEditor</Filter>
+    </ClInclude>
     <ClInclude Include="OpenEditor\LineTokenizer.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
@@ -1646,6 +1649,9 @@
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\DelimitersMap.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenEditor\TabColumns.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\LineTokenizer.cpp">

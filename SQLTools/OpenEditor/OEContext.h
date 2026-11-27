@@ -399,9 +399,6 @@ namespace OpenEditor
         Square  m_blkPos;
         EBlockMode m_BlockMode;
         bool    m_AltColumnarMode; // columnar mode was activated by pressed Alt key
-
-        static bool tabify (const wchar_t*, int, std::wstring&, int startPos, int tabSpacing, bool leading);
-        static bool untabify (const wchar_t*, int, std::wstring&, int startPos, int tabSpacing, bool leading);
     };
 
     ///////////////////////////////////////////////////////////////////////////

@@ -54,6 +54,7 @@
 #include "OpenEditor/OELanguageManager.h"
 #include "OpenEditor/OESmartIndent.h"
 #include "OpenEditor/IndentType.h"
+#include "OpenEditor/TabColumns.h"
 
 
 #ifdef _DEBUG
@@ -1084,13 +1085,13 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                 wstring buff;
                 bool cr;
                 int width = 0;
-                int tabSize = GetTabSpacing();
+                const TabColumns columns(GetTabSpacing());
                 //calculate block width
                 {
                     int position = 0;
                     while (getLine(str, position, buff, cr))
                     {
-                        untabify(buff.c_str(), buff.length(), buff, 0, tabSize, false);
+                        buff = columns.Untabify(buff, 0, TabScope::Whole);
                         width = max<int>(width, buff.size());
                     }
                 }
@@ -1101,7 +1102,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                 {
                     while (getLine(str, position, buff, cr))
                     {
-                        untabify(buff.c_str(), buff.length(), buff, 0, tabSize, false);
+                        buff = columns.Untabify(buff, 0, TabScope::Whole);
                         buff.resize(width, ' ');
                         InsertLinePart(line, m_curPos.column, buff.c_str(), buff.length());
                         line++;
@@ -1843,8 +1844,7 @@ void EditContext::Sort (const SortCtx& ctx)
                 lines[i].str.assign(str + keypos, min(len - keypos, keylen));
             else
             {
-                wstring buff;
-                untabify(str, len, buff, 0, tabSpacing, false);
+                const wstring buff = TabColumns(tabSpacing).Untabify(std::wstring_view(str, len), 0, TabScope::Whole);
                 lines[i].str.assign(buff.c_str() + keypos, min((int)buff.length() - keypos, keylen));
             }
         }
