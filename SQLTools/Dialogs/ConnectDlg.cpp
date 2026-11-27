@@ -39,7 +39,7 @@
 #include "ConnectData/ConnectDataXmlStreamer.h"
 #include <COMMON/InputDlg.h>
 #include <COMMON/MyUtf.h>
-#include <COMMON/AppUtilities.h>
+#include <COMMON/ClipboardTransfer.h>
 #include "Common/ConfigFilesLocator.h"
 
     using namespace std;

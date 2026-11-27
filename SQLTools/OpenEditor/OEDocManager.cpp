@@ -31,7 +31,7 @@
 #include "OpenEditor/OESaveModifiedDlg.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OENewFileDlg.h"
-#include <Common/AppUtilities.h>
+#include <Common/FileSystemAccess.h>
 #include <Common/MyUtf.h>
 #include "OpenEditor/RecentFileList.h"
 #include "OpenEditor/OEWorkspaceManager.h"

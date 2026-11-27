@@ -2,7 +2,7 @@
 #include "Resource.h"
 #include "RecentFileWnd.h"
 #include  "FileExplorerWnd.h"
-#include "AppUtilities.h"
+#include "ClipboardTransfer.h"
 #include "MyUtf.h"
 
 #ifdef _DEBUG

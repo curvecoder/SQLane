@@ -22,7 +22,7 @@
 #include <sstream>
 #include "ErrorDlg.h"
 #include "MyUtf.h"
-#include "AppUtilities.h"
+#include "ClipboardTransfer.h"
 
 // from Winuser.h
 #define OIC_HAND 32513

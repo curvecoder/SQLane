@@ -563,7 +563,10 @@
     <ClInclude Include="ThirdParty\PropTree\PropTreeList.h" />
     <ClInclude Include="ThirdParty\TextEncodingDetect\text_encoding_detect.h" />
     <ClInclude Include="Common\AppGlobal.h" />
-    <ClInclude Include="Common\AppUtilities.h" />
+    <ClInclude Include="Common\ComboHistory.h" />
+    <ClInclude Include="Common\FileSystemAccess.h" />
+    <ClInclude Include="Common\ClipboardTransfer.h" />
+    <ClInclude Include="Common\ResourceText.h" />
     <ClInclude Include="Common\clock64.h" />
     <ClInclude Include="Common\ConfigFilesLocator.h" />
     <ClInclude Include="Common\CustomShellContextMenu.h" />
@@ -1131,7 +1134,10 @@
     <ClCompile Include="ThirdParty\CppToolTip\PPHtmlDrawer.cpp" />
     <ClCompile Include="ThirdParty\CppToolTip\PPTooltip.cpp" />
     <ClCompile Include="Common\AppGlobal.cpp" />
-    <ClCompile Include="Common\AppUtilities.cpp" />
+    <ClCompile Include="Common\ComboHistory.cpp" />
+    <ClCompile Include="Common\FileSystemAccess.cpp" />
+    <ClCompile Include="Common\ClipboardTransfer.cpp" />
+    <ClCompile Include="Common\ResourceText.cpp" />
     <ClCompile Include="Common\clock64.cpp" />
     <ClCompile Include="Common\ConfigFilesLocator.cpp" />
     <ClCompile Include="Common\CustomShellContextMenu.cpp" />

@@ -40,7 +40,7 @@
 #include "GridSourceBase.h"
 #include "XlsxCellMap.h" // OG2::FileBaseName, for the worksheet name an XLSX export gives its sheet
 #include "COMMON/TempFilesManager.h"
-#include "COMMON/AppUtilities.h"
+#include "COMMON/FileSystemAccess.h"
 #include <COMMON/AppGlobal.h> // Global::SetStatusText, for the JD9 truncation warning on export
 //#include "COMMON/GUICommandDictionary.h"
 #include "PopupViewer.h"

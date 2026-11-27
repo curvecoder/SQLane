@@ -20,7 +20,6 @@
 #include "stdafx.h"
 #include "ConnectData.h"
 #include "TinyXml/TinyXml.h"
-#include "COMMON/AppUtilities.h"
 #include "COMMON/MyUtf.h"
 #include "ConnectData/Base64Text.h"
 #include "ConnectData/DpapiCipher.h"

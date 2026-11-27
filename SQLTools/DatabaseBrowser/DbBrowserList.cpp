@@ -25,6 +25,7 @@
 #include "MetaDictionary/Loader.h"
 #include "SQLWorksheet/SqlDocCreater.h"
 #include "COMMON/AppGlobal.h"
+#include "COMMON/ClipboardTransfer.h"
 #include "COMMON/StrHelpers.h"
 #include "Dialogs/ConfirmationDlg.h"
 #include "MetaDictionary/TextOutput.h"

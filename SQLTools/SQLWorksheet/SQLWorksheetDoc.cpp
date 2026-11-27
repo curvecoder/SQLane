@@ -52,7 +52,7 @@
 #include <iomanip>
 #include "COMMON/ExceptionHelper.h"
 #include "COMMON/AppGlobal.h"
-#include "COMMON/AppUtilities.h"
+#include "COMMON/ClipboardTransfer.h"
 #include "COMMON/StrHelpers.h"
 #include "SQLWorksheetDoc.h"
 #include "Settings/SQLToolsSettings.h"

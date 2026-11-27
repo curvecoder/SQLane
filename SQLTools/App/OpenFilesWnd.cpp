@@ -3,7 +3,6 @@
 #include "App/OpenFilesWnd.h"
 #include "App/MainFrm.h"
 #include "COMMON/GUICommandDictionary.h"
-//#include "COMMON/AppUtilities.h"
 #include "COMMON/CustomShellContextMenu.h"
 
 #define ACTIVATE_FILE_TIMER 777

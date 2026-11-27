@@ -21,7 +21,7 @@
 
 #include "stdafx.h"
 #include <COMMON/ExceptionHelper.h>
-#include "COMMON/AppUtilities.h"
+#include "COMMON/ResourceText.h"
 #include "OpenEditor/OETemplateXmlStreamer.h"
 #include "OpenEditor/OESettings.h"
 #include "TinyXml/TinyXml.h"

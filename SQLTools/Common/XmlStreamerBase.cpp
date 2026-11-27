@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "TinyXml/TinyXml.h"
 #include "Common/XmlStreamerBase.h"
-#include "COMMON/AppUtilities.h"
+#include "COMMON/ResourceText.h"
 #include "Common/ConfigFilesLocator.h"
 #include "Common/VisualAttributes.h"
 #include "TiXmlUtils.h"

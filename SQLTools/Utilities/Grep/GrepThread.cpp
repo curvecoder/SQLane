@@ -19,7 +19,6 @@
 
 #include "stdafx.h"
 #include <COMMON/AppGlobal.h>
-#include "COMMON/AppUtilities.h"
 #include "App/SQLTools.h"
 #include "GrepThread.h"
 #include "GrepDlg.h"

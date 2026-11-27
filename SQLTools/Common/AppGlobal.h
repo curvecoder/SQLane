@@ -21,7 +21,6 @@
 #define __AppGlobal_h__
 
 #include <string>
-#include "AppUtilities.h"
 
 
 namespace Global

@@ -18,7 +18,7 @@
 */
 
 #include "stdafx.h"
-#include <COMMON/AppUtilities.h>
+#include <COMMON/ComboHistory.h>
 #include "App/SQLTools.h"
 #include "GrepDlg.h"
 #include "GrepView.h"

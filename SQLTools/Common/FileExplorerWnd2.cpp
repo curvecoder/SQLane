@@ -32,7 +32,7 @@
 #include "RecentFileWnd.h"
 #include "WorkbookMDIFrame.h"
 #include "GUICommandDictionary.h"
-#include "AppUtilities.h"
+#include "FileSystemAccess.h"
 #include "StrHelpers.h"
 #include "ShellContextMenu.h"
 #include "MyUtf.h"

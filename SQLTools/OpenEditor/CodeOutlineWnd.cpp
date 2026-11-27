@@ -24,7 +24,7 @@
 #include "OpenEditor/OEStorage.h"
 #include "OpenEditor/OEPlsSqlSupport.h"
 #include "OpenEditor/OEView.h"
-#include <COMMON/AppUtilities.h>
+#include <COMMON/ClipboardTransfer.h>
 #include "OpenEditorInc.rh"
 #ifndef OE_NO_HELP
 #include "Help/HTMLDefines.h"

@@ -26,7 +26,6 @@
 #include "App/SQLTools.h"
 #include "App/MainFrm.h"
 #include "COMMON/AppGlobal.h"
-#include "COMMON/AppUtilities.h"
 #include "COMMON/ExceptionHelper.h"
 #include "Settings/SQLToolsSettings.h"
 #include "Dialogs/ConnectDlg.h"

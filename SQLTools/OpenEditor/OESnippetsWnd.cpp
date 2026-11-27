@@ -26,7 +26,7 @@
 #include "OpenEditor/OESettings.h"
 #include "OpenEditor/OETemplatesDlg.h"
 #include "OpenEditor/OETemplatesPage.h"
-#include <COMMON/AppUtilities.h>
+#include <COMMON/ClipboardTransfer.h>
 #include <COMMON/PropertySheetMem.h>
 #include "OpenEditorInc.rh"
 #ifndef OE_NO_HELP

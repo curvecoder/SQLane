@@ -36,13 +36,12 @@ TODO#2: remove shared code from NotifyDisplayTooltip  / OnRecentFilesListCtrl_No
 #include "resource.h"
 #include <Shlwapi.h>
 #include <string>
-#include "AppUtilities.h"
+#include "FileSystemAccess.h"
 #include "ExceptionHelper.h"
 #include <WinException/WinException.h>
 #include "FileExplorerWnd.h"
 #include "WorkbookMDIFrame.h"
 #include "GUICommandDictionary.h"
-#include "AppUtilities.h"
 #include "CustomShellContextMenu.h"
 
 // FilePanelWnd

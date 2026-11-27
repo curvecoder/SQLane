@@ -16,15 +16,12 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
 */
 
-// 14.08.2002 bug fix, empty string cannot be saved in in combo box history
 // 24.09.2007 some improvements taken from sqltools++ by Randolf Geist
-// 2016.06.28 cleaned up AppCopyTextToClipboard / AppSetClipboardText
 
 #include "stdafx.h"
 #include <lmerr.h>
-#include <sstream>
-#include <afxole.h>
-#include "AppUtilities.h"
+#include <list>
+#include "FileSystemAccess.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -36,82 +33,6 @@ using namespace std;
 
 namespace Common
 {
-
-void AppRestoreHistory (CComboBox& wndList, LPCTSTR szSection, LPCTSTR szEntry, int nSize)
-{
-    BOOL useRegistry = AfxGetApp()->m_pszRegistryKey ?  TRUE : FALSE;
-
-    wndList.ResetContent();
-
-    for (int i(0); i < nSize; i++)
-    {
-        CString strEntry, strBuffer;
-        strEntry.Format(useRegistry ? _T("%s_%d") : _T("%s_v2_%d"), (LPCTSTR)szEntry, i);
-        
-        if (useRegistry)
-            strBuffer = AfxGetApp()->GetProfileString(szSection, strEntry);
-        else
-        {
-            LPBYTE data; 
-            UINT   bytes;
-            if (AfxGetApp()->GetProfileBinary(szSection, strEntry, &data, &bytes))
-                strBuffer = wstr(string((const char*)data, bytes)).c_str();
-        }
-
-        if (!i)
-            wndList.SetWindowText(strBuffer);
-
-        if (!strBuffer.IsEmpty())
-            wndList.AddString(strBuffer);
-        else 
-            if (i) break; // only the first string can be null
-    }
-}
-
-void AppSaveHistory (CComboBox& wndList, LPCTSTR szSection, LPCTSTR szEntry, int nSize)
-{
-    BOOL useRegistry = AfxGetApp()->m_pszRegistryKey ?  TRUE : FALSE;
-
-    int i(0);
-    CString strText, strEntry;
-    wndList.GetWindowText(strText);
-
-    strEntry.Format(useRegistry ? L"%s_%d" : L"%s_v2_%d", szEntry, i);
-    if (useRegistry)
-        AfxGetApp()->WriteProfileString(szSection, strEntry, strText);
-    else
-    {
-        string utf8buffer = str(strText);
-        AfxGetApp()->WriteProfileBinary(szSection, strEntry, (LPBYTE)utf8buffer.data(), utf8buffer.length());
-    }
-    i++;
-
-    int nCount = wndList.GetCount();
-    for (int j(0); i < nSize && j < nCount; i++, j++)
-    {
-        CString strBuffer;
-
-        while (j < nCount)
-        {
-            wndList.GetLBText(j, strBuffer);
-
-            if (strBuffer == strText) j++;
-            else break;
-        }
-
-        if (strBuffer.IsEmpty()
-        || strBuffer == strText) break;
-
-        strEntry.Format(useRegistry ? L"%s_%d" : L"%s_v2_%d", szEntry, i);
-        if (useRegistry)
-            AfxGetApp()->WriteProfileString(szSection, strEntry, strBuffer);
-        else
-        {
-            string utf8buffer = str(strBuffer);
-            AfxGetApp()->WriteProfileBinary(szSection, strEntry, (LPBYTE)utf8buffer.data(), utf8buffer.length());
-        }
-    }
-}
 
 void AppWalkDir (LPCTSTR szPath, LPCTSTR szFileMask,
                  CStringList& fileList, BOOL bSortFiles, CStringList* folderList)
@@ -361,139 +282,6 @@ void AppGetLastError (CString& lastError)
 
     if (lastError.IsEmpty())
         lastError.Format(L"Unknown system error - %d", dwErrCode);
-}
-
-void AppCopyTextToClipboard (const CString& theText)
-{
-    if (::OpenClipboard(NULL))
-    {
-        CWaitCursor wait;
-        ::EmptyClipboard();
-
-        if (theText.GetLength())
-        {
-            size_t size = sizeof(TCHAR) * (theText.GetLength() + 1);
-            HGLOBAL hDataDest = ::GlobalAlloc(GMEM_MOVEABLE|GMEM_DDESHARE, size);
-            
-            if (hDataDest)
-            {
-                void* dest = ::GlobalLock(hDataDest);
-
-                if (dest)
-                    memcpy(dest, (LPCTSTR)theText, size);
-
-                ::GlobalUnlock(hDataDest);
-                ::SetClipboardData(CF_UNICODETEXT, hDataDest);
-            }
-        }
-        ::CloseClipboard();
-    }
-}
-
-bool AppLoadTextFromResources (LPCTSTR name, LPCTSTR type, std::string& text)
-{
-    text.clear();
-
-    if (HRSRC hrsrc = ::FindResource(AfxGetResourceHandle(), name, type))
-        if (HGLOBAL handle = ::LoadResource(AfxGetResourceHandle(), hrsrc))
-        {
-            LPCSTR ptr = (LPCSTR)::LockResource(handle);
-            int length = (int)::SizeofResource(AfxGetResourceHandle(), hrsrc);
-            text.assign(ptr, length);
-            return true;
-        }
-
-    return false;
-}
-
-bool AppSetClipboardText (const char* text, int length, UINT format /*= CF_TEXT*/)
-{
-    HGLOBAL hData = GlobalAlloc(GMEM_MOVEABLE|GMEM_DDESHARE, length + 1);
-    
-    if (hData)
-    {
-        if (void* mem = GlobalLock(hData)) 
-        {
-            memcpy(mem, text, length + 1);
-            ::GlobalUnlock(hData);
-        }
-    }
-    return ::SetClipboardData(format, hData) ? true : false;
-}
-
-bool AppSetClipboardText (const wchar_t* text, int length, UINT format /*= CF_UNICODETEXT*/)
-{
-    int size = sizeof(wchar_t) * (length + 1);
-    HGLOBAL hData = ::GlobalAlloc(GMEM_MOVEABLE|GMEM_DDESHARE, size);
-    if (hData)
-    {
-        if (void* dest = ::GlobalLock(hData))
-        {
-            memcpy(dest, text, size);
-            ::GlobalUnlock(hData);
-        }
-    }
-    return ::SetClipboardData(format, hData);
-}
-
-bool AppGetClipboardText (std::string& buffer, UINT format /*= CF_TEXT*/)
-{
-    if (HGLOBAL hData = ::GetClipboardData(format))
-        if (char* text = (char*)GlobalLock(hData)) 
-        {
-            buffer = text;
-            GlobalUnlock(hData);
-            return true;
-        }
-    return false;
-}
-
-bool AppGetClipboardText (CString& buffer, UINT format /*= CF_UNICODETEXT*/)
-{
-    if (HGLOBAL hData = ::GetClipboardData(format))
-        if (TCHAR* text = (TCHAR*)GlobalLock(hData)) 
-        {
-            buffer = text;
-            GlobalUnlock(hData);
-            return true;
-        }
-    return false;
-}
-
-bool AppGetDragAndDroData (std::string& buffer, COleDataObject* pDataObject, CLIPFORMAT format /*= CF_TEXT*/)
-{
-    if (HGLOBAL hData = pDataObject->GetGlobalData(format))
-        if (char* text = (char*)GlobalLock(hData)) 
-        {
-            buffer = text;
-            GlobalUnlock(hData);
-            return true;
-        }
-    return false;
-}
-
-bool AppGetDragAndDroData (std::wstring& buffer, COleDataObject* pDataObject, CLIPFORMAT format /*= CF_UNICODETEXT*/)
-{
-    if (HGLOBAL hData = pDataObject->GetGlobalData(format))
-        if (wchar_t* text = (wchar_t*)GlobalLock(hData)) 
-        {
-            buffer = text;
-            GlobalUnlock(hData);
-            return true;
-        }
-    return false;
-}
-
-bool AppGetDragAndDroData (CString& buffer, COleDataObject* pDataObject, CLIPFORMAT format /*= CF_UNICODETEXT*/)
-{
-    if (HGLOBAL hData = pDataObject->GetGlobalData(format))
-        if (TCHAR* text = (TCHAR*)GlobalLock(hData)) 
-        {
-            buffer = text;
-            GlobalUnlock(hData);
-            return true;
-        }
-    return false;
 }
 
 }//namespace Common

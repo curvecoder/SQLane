@@ -33,7 +33,6 @@
 #include "ExceptionHelper.h"
 #include "WorkbookMDIFrame.h"
 #include "GUICommandDictionary.h"
-#include "AppUtilities.h"
 #include "COMMON/CustomShellContextMenu.h"
 
 using namespace Common;

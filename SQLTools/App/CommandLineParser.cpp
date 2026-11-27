@@ -23,7 +23,7 @@
 // 09.01.2005 (ak) bug fix: GetConnectionInfo does not handle "/@alias..."
 
 #include "StdAfx.h"
-#include "COMMON/AppUtilities.h"
+#include "COMMON/FileSystemAccess.h"
 #include "OpenEditor/OEDocument.h"
 #include "CommandLineparser.h"
 

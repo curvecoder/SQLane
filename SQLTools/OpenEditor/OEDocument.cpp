@@ -38,7 +38,9 @@
 #include "stdafx.h"
 #include <fstream>
 #include "Shlwapi.h"
-#include "COMMON/AppUtilities.h"
+#include "COMMON/FileSystemAccess.h"
+#include "COMMON/ClipboardTransfer.h"
+#include "COMMON/ResourceText.h"
 #include "COMMON/AppGlobal.h"
 #include <COMMON/ExceptionHelper.h>
 #include "COMMON/StrHelpers.h"

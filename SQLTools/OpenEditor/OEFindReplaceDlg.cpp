@@ -35,7 +35,7 @@
 #include "stdafx.h"
 #include <algorithm>
 #include <COMMON/AppGlobal.h>
-#include <COMMON/AppUtilities.h>
+#include <COMMON/ComboHistory.h>
 #include <COMMON/ExceptionHelper.h>
 #include <COMMON/StrHelpers.h>
 #include "OpenEditor/OEFindReplaceDlg.h"

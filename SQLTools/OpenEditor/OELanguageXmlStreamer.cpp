@@ -24,7 +24,7 @@
 #include "TinyXml/TinyXml.h"
 #include "COMMON/StrHelpers.h"
 #include "COMMON/ExceptionHelper.h"
-#include "COMMON/AppUtilities.h"
+#include "COMMON/ResourceText.h"
 #include "OpenEditor/OELanguageXmlStreamer.h"
 #include "Common/MyUtf.h"
 #include "Common/TiXmlUtils.h"

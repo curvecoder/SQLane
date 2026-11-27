@@ -29,7 +29,7 @@ namespace MyMemDC
 
 #include "Common/SnippetListWnd.h"
 
-#include <COMMON/AppUtilities.h>    // AppSetClipboardText
+#include <COMMON/ClipboardTransfer.h>    // AppSetClipboardText
 
 #include <afxole.h>                 // COleDataSource
 #include <algorithm>

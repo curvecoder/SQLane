@@ -26,6 +26,7 @@
 #include "HistoryFileManager.h"
 #include "COMMON/StrHelpers.h"
 #include "COMMON/AppGlobal.h"
+#include "COMMON/FileSystemAccess.h"
 #include "COMMON/ConfigFilesLocator.h"
 #include "COMMON/ExceptionHelper.h"
 

@@ -1067,7 +1067,16 @@
     <ClInclude Include="Common\AppGlobal.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\AppUtilities.h">
+    <ClInclude Include="Common\ComboHistory.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Common\FileSystemAccess.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Common\ClipboardTransfer.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Common\ResourceText.h">
       <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="Common\clock64.h">
@@ -2234,7 +2243,16 @@
     <ClCompile Include="Common\AppGlobal.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\AppUtilities.cpp">
+    <ClCompile Include="Common\ComboHistory.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Common\FileSystemAccess.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Common\ClipboardTransfer.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Common\ResourceText.cpp">
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\clock64.cpp">

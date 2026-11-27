@@ -26,7 +26,7 @@
 #include "Common/ScaledImageList.h"
 #include "App/SQLTools.h"
 #include "TreeViewer.h"
-#include <COMMON/AppUtilities.h>
+#include <COMMON/ClipboardTransfer.h>
 #include <COMMON/ExceptionHelper.h>
 #include "App/MainFrm.h"
 #include "OpenEditor/OEView.h"

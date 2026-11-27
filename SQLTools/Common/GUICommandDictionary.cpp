@@ -27,7 +27,6 @@
 #include <vector>
 #include <fstream>
 #include <sstream>
-#include "AppUtilities.h"
 #include "GUICommandDictionary.h"
 #include "MyUtf.h"
 

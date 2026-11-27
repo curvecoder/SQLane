@@ -51,7 +51,7 @@ TODO#1:
 #include "OpenEditor/FavoritesList.h"
 #include "Common/ConfigFilesLocator.h"
 #include "Common/OsException.h"
-#include "Common/AppUtilities.h"
+#include "Common/FileSystemAccess.h"
 #include "Common/clock64.h"
 #include "Common/MyUtf.h"
 #include "Threading/MessageOnlyWindow.h"

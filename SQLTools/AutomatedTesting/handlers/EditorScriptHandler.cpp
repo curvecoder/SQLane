@@ -18,7 +18,7 @@
 #include <cwctype>
 #include "OpenEditor/OEPlsSqlSupport.h"
 #include "Common/MyUtf.h"
-#include "Common/AppUtilities.h"
+#include "Common/ClipboardTransfer.h"
 #include "App/SQLTools.h"
 
 #include <cstdio>

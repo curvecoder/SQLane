@@ -27,7 +27,7 @@
 #include "stdafx.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEView.h"
-#include "Common/AppUtilities.h"
+#include "Common/ClipboardTransfer.h"
 #include <COMMON/AppGlobal.h>
 
 

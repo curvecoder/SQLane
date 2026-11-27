@@ -15,7 +15,7 @@
 #include "stdafx.h"
 #include "FileWatch.h"
 #include <COMMON/SEException.h>
-#include <COMMON/AppUtilities.h>
+#include <COMMON/FileSystemAccess.h>
 #include <Threading\MessageOnlyWindow.h>
 using namespace Threading;
 

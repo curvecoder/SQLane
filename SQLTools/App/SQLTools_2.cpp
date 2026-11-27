@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "COMMON/AppGlobal.h"
-#include "COMMON/AppUtilities.h"
+#include "COMMON/ResourceText.h"
 #include "COMMON/GUICommandDictionary.h"
 #include <COMMON/ConfigFilesLocator.h>
 #include "OpenEditor/OEDocument.h"

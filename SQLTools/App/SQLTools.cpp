@@ -26,6 +26,7 @@ using namespace Gdiplus;
 
 #include "App/SQLTools.h"
 #include "COMMON/AppGlobal.h"
+#include "COMMON/FileSystemAccess.h"
 #include "COMMON/ExceptionHelper.h"
 #include "FileWatch/FileWatch.h"
 #include "App/MainFrm.h"

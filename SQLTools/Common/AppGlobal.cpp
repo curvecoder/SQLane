@@ -18,6 +18,7 @@
 
 #include "stdafx.h"
 #include "AppGlobal.h"
+#include "FileSystemAccess.h"
 #include "MyUtf.h"
 
 #ifdef _DEBUG
