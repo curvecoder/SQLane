@@ -114,6 +114,7 @@ Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts su
 | `OpenEditor/BlockMode` (sorti d'`OEHelpers`) | 1 | `EBlockMode` en `enum class` aux valeurs fixées, renommage des usages (`ebtStream` devient `EBlockMode::Stream`). | `8e960a7` |
 | `OpenEditor/IndentType` (sorti d'`OEHelpers`) | 1 | `EIndent` en `enum class` aux valeurs fixées, renommage des usages (`eiAuto` devient `EIndent::Auto`), comparaisons au réglage `int` explicites. | `6d8456f` |
 | `Common/OEString` | 65 | Copies partagées par un `std::shared_ptr` jusqu'à la première modification, texte courant en `std::basic_string_view`. Seuls écarts, sur des cas qu'aucun appelant n'atteignait : une chaîne n'écrit plus dans un texte externe ni dans un tampon partagé (`assign` d'un texte plus court, `reserve`), et une source prise dans son propre texte n'est plus relue après libération. | `85f9a5f` |
+| `Common/QuickArray` | 42 | Tableau sur un `std::vector`, à la croissance d'origine. Écarts : une affectation à soi-même ne vide plus le tableau, et l'ajout ou l'insertion d'un de ses propres éléments ne lit plus un tampon libéré (aucun appelant n'atteignait ces cas) ; une copie réserve exactement ses éléments ; `insert` hors limites lève « invalid QuickArray<T> subscript » au lieu de « invalid FakeArray<T> subscript ». | `a9fe644` |
 
 Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `StrHelpers.h`, `QuickArray.h`, `OEString.h`, `OEHelpers.h`) ont été rendus compilables sous GCC et sans MFC, sans changement de comportement de l'application (`dbc6214`).
 
@@ -136,6 +137,7 @@ Uniquement du code qu'aucun autre fichier n'appelait.
 | `ConnectData::Encrypt` à l'ancien format et `entropy_fun` (`ConnectData/ConnectData2.cpp`) | Remplacés par `SecretKeyring` ; l'ancien format n'est plus que lu, pour la migration (`LegacyDecrypt`). | `9f2cc69` |
 | `OpenEditor/OEHelpers.h` | Vidé par le découpage en composants ; chaque fichier inclut les en-têtes de ce qu'il utilise, et les noms que ses `using` importaient dans le namespace `OpenEditor` sont qualifiés là où ils manquaient. | `117d559` |
 | `OEString::first`, `max_size`, `is_static_str`, `Common/OEString.cpp` | Aucun appelant ; le `.cpp` ne contenait qu'un namespace vide. | `85f9a5f` |
+| `QuickArray::init`, `first`, `last() const`, `push_back()`, `swap`, `cut`, `free`, `extract`, `operator new`, `Common/QuickArray.cpp` (`FakeArray`) | Aucun appelant ; `FakeArray` ne servait qu'à `QuickArray`. | `a9fe644` |
 
 ## Changements visibles dans l'interface
 
