@@ -4,6 +4,7 @@ Compatibility=1.1 or later
 Compiled file=sqltools.chm
 Contents file=sqltools.hhc
 Default topic=about.htm
+Title=SQLane Help
 Display compile progress=Yes
 Full-text search=Yes
 Index file=sqltools.hhk

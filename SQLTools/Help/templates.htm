@@ -48,9 +48,9 @@
         &mdash; see <a href="#exclude">Exclude from snippets</a>.
     </p>
 
-    <h4>What Ships With SQLTools</h4>
+    <h4>What Ships With SQLane</h4>
     <p>
-        SQLTools comes with <strong>31 templates across 8 languages</strong>: PL/SQL, C++, Java,
+        SQLane comes with <strong>31 templates across 8 languages</strong>: PL/SQL, C++, Java,
         SQR, Shell, Text, XML and PERL. Only the templates belonging to the language of the file
         you are editing are offered, so a PL/SQL script sees <code>begin</code>, <code>cursor</code>
         and <code>exception</code>, and nothing from the Java set. You can edit or delete any of
@@ -251,9 +251,9 @@ END IF;</pre>
 
     <h4><a name="storage"></a>Where Templates Are Stored</h4>
     <p>
-        Templates live in <code>templates.xml</code> in the SQLTools settings folder, grouped by
+        Templates live in <code>templates.xml</code> in the SQLane settings folder, grouped by
         language. The file is plain XML and safe to edit by hand or to share between machines,
-        though SQLTools rewrites it whenever you change a template through the UI. The structure is:
+        though SQLane rewrites it whenever you change a template through the UI. The structure is:
     </p>
     <pre>&lt;OpenEditor&gt;
   &lt;Templates MajorVersion="1" MinorVersion="1"&gt;
@@ -282,7 +282,7 @@ END IF;</pre>
         </tr>
     </table>
     <div class="note">
-        <strong>Editing the file by hand?</strong> Leave out <code>Uuid</code> and SQLTools will
+        <strong>Editing the file by hand?</strong> Leave out <code>Uuid</code> and SQLane will
         generate one the first time it loads the entry, and leave out
         <code>ExcludeFromSnippets</code> to mean "not excluded". Both are written back on the next
         save. Do not copy a <code>Uuid</code> between two templates &mdash; it is what tells them

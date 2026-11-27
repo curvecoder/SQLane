@@ -23,7 +23,7 @@
     <h3>Autocomplete</h3>
 
     <p>
-        SQLTools provides an autocomplete feature to assist with writing SQL and PL/SQL code.
+        SQLane provides an autocomplete feature to assist with writing SQL and PL/SQL code.
     </p>
 
     <p>
@@ -39,7 +39,7 @@
 
     <p>
         If the cursor is placed after a table name or table alias followed by a dot, the autocomplete
-        list will show the columns of that table. SQLTools includes sophisticated alias‑resolution logic
+        list will show the columns of that table. SQLane includes sophisticated alias‑resolution logic
         (see the linked documentation).
     </p>
 
@@ -54,7 +54,7 @@
     </p>
 
     <p>
-        However, SQLTools also supports an advanced mode for working with table and view columns.
+        However, SQLane also supports an advanced mode for working with table and view columns.
         You can select multiple columns in the desired order using <strong>Space</strong>,
         <strong>Ins</strong>, or <strong>Ctrl + Left Click</strong>. All selected columns will then be
         inserted at the cursor position. The inserted text will be formatted either as a single line or
@@ -90,7 +90,7 @@ FROM bonus b
     <h3>Alias-Resolving Logic</h3>
 
     <p>
-        When you write SQL queries in SQLTools, the editor helps you by understanding and resolving
+        When you write SQL queries in SQLane, the editor helps you by understanding and resolving
         table and subquery aliases in your SQL statements. This makes writing, navigating, and
         understanding complex SQL much easier.
     </p>
@@ -99,7 +99,7 @@ FROM bonus b
     <ul>
         <li>
             When you use an alias for a table (e.g., <code>SELECT e.name FROM employees e</code>),
-            SQLTools tracks which alias refers to which table.
+            SQLane tracks which alias refers to which table.
         </li>
         <li>
             The tool supports standard SQL aliasing patterns, such as:
@@ -111,24 +111,24 @@ FROM bonus b
         </li>
         <li>
             When you reference columns using an alias (e.g., <code>alias.column</code>),
-            SQLTools resolves which table or subquery that alias refers to.
+            SQLane resolves which table or subquery that alias refers to.
         </li>
     </ul>
 
     <h4>Subquery Handling</h4>
     <ul>
         <li>
-            SQLTools recognizes subqueries in the <code>FROM</code> clause, such as
+            SQLane recognizes subqueries in the <code>FROM</code> clause, such as
             <code>FROM (SELECT ...) subquery_alias</code>.
         </li>
         <li>
             For simple subqueries (those selecting from a single table and using
-            <code>SELECT *</code> or <code>SELECT alias.*</code>), SQLTools can resolve the
+            <code>SELECT *</code> or <code>SELECT alias.*</code>), SQLane can resolve the
             underlying table name. Even if you use an alias for the subquery, the tool can often
             determine which real table is being referenced.
         </li>
         <li>
-            For more complex subqueries, SQLTools maintains alias isolation: aliases defined inside
+            For more complex subqueries, SQLane maintains alias isolation: aliases defined inside
             a subquery are not visible outside, and outer aliases are not visible inside. This
             matches SQL’s scoping rules and prevents confusion between different query levels.
         </li>
@@ -142,7 +142,7 @@ FROM bonus b
         </li>
         <li>
             This ensures that when you reuse the same alias name in different subqueries or at
-            different nesting levels, SQLTools keeps them separate and resolves them correctly
+            different nesting levels, SQLane keeps them separate and resolves them correctly
             according to SQL rules.
         </li>
     </ul>
@@ -161,7 +161,7 @@ WHERE e.salary > 1000
 </code></pre>
     <p>
         In this example, <code>e</code> and <code>d</code> are aliases for <code>employees</code> and
-        <code>departments</code>, and SQLTools resolves them automatically.
+        <code>departments</code>, and SQLane resolves them automatically.
     </p>
 
     <h5>Example 2</h5>
@@ -170,7 +170,7 @@ FROM (SELECT * FROM departments) d
 WHERE d.department_id > 10
 </code></pre>
     <p>
-        Here, <code>d</code> is an alias for the subquery, and SQLTools resolves that it refers to the
+        Here, <code>d</code> is an alias for the subquery, and SQLane resolves that it refers to the
         <code>departments</code> table.
     </p>
 
@@ -184,7 +184,7 @@ WHERE d.department_id > 10
 </code></pre>
     <p>
         In this example, <code>d</code> is an alias for the subquery. <i>
-            SQLTools can extract the column
+            SQLane can extract the column
             list directly from the subquery
         </i> and understands that there is no need to retrieve the full
         column list from the <code>departments</code> table.

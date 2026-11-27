@@ -20,7 +20,7 @@
     <p>
         Object Viewer is a better alternative to the SQL*Plus DESC command. It is designed to work with the editor.
         <br>Press F12 to pass the current word (under the cursor) or selection into Object Viewer. If the cursor is on a
-        <br>table alias in a SQL statement, SQLTools resolves the alias to its actual table name and opens the viewer for
+        <br>table alias in a SQL statement, SQLane resolves the alias to its actual table name and opens the viewer for
         <br>that table, remembering the alias. You can also enter an object name directly into the top field of Object Viewer.
     </p>
 
@@ -38,7 +38,7 @@
 
     <h5>Inserting columns</h5>
     <p>
-        When one or more <b>Column</b> nodes are selected, SQLTools uses an autocomplete-style insertion path.
+        When one or more <b>Column</b> nodes are selected, SQLane uses an autocomplete-style insertion path.
         If the selection is a mix of columns and other item types, the non-column items are automatically
         deselected and only the columns are inserted.
     </p>
@@ -76,7 +76,7 @@ alias.col3,
     </ul>
 
     <h5>Inserting on a non-empty line if "Insert columns on separate lines" is disabled</h5>
-    <p>If the cursor is on a line that already contains text, SQLTools applies several rules based on the characters immediately before and after the cursor:</p>
+    <p>If the cursor is on a line that already contains text, SQLane applies several rules based on the characters immediately before and after the cursor:</p>
     <ul>
         <li>If the cursor is right after a comma, the inserted column will end with a comma.</li>
         <li>If the cursor is right before a comma, the inserted column will start with a comma.</li>
@@ -86,7 +86,7 @@ alias.col3,
 
     <p>These rules prevent duplicated commas or missing separators.</p>
 
-    <p>SQLTools also checks whether the characters next to the cursor are alphanumeric:</p>
+    <p>SQLane also checks whether the characters next to the cursor are alphanumeric:</p>
     <ul>
         <li>If the character before the cursor is a letter or digit, a space is added before the inserted column.</li>
         <li>If the character after the cursor is a letter or digit, a space is added after the inserted column.</li>
@@ -118,7 +118,7 @@ alias.col3,
 
     <h5>Package procedure / function smart insertion</h5>
     <p>
-        When a single package procedure or package function is inserted, SQLTools checks what already precedes
+        When a single package procedure or package function is inserted, SQLane checks what already precedes
         the cursor and inserts only what is missing:
     </p>
     <ul>

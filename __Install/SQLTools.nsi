@@ -1,8 +1,8 @@
-Name "SQLTools v${SQLTOOLSVER}"
+Name "SQLane v${SQLTOOLSVER}"
 
 !define MUI_VERSION 	"v${SQLTOOLSVER}"
 
-!define DEST_NAME		"SQLTools 2.0"
+!define DEST_NAME		"SQLane"
 !define SRCDIR 			"..\SQLTools"
 !define EXEDIR  		"..\_output_\${SQLTOOLS_BUILDDIR}"
 !define SQLHELP_PATH 	"..\sqlqkref"
@@ -16,10 +16,10 @@ Name "SQLTools v${SQLTOOLSVER}"
 ;--------------------------------
 ;Configuration
 !ifdef NOADMIN
-OutFile InstallSQLTools_${SQLTOOLSVER}_no-admin.exe
+OutFile InstallSQLane_${SQLTOOLSVER}_no-admin.exe
 RequestExecutionLevel user
 !else
-OutFile InstallSQLTools_${SQLTOOLSVER}.exe
+OutFile InstallSQLane_${SQLTOOLSVER}.exe
 RequestExecutionLevel admin
 !endif
 SetCompressor bzip2
@@ -40,9 +40,9 @@ SetCompressor bzip2
 ;Pages
 ;--------------------------------
 !ifdef NOADMIN
-	!define MUI_WELCOMEPAGE_TITLE "Welcome to SQLTools 2.0 32-bit Setup (for user w/o admin rights)"
+	!define MUI_WELCOMEPAGE_TITLE "Welcome to SQLane 32-bit Setup (for user w/o admin rights)"
 !else
-	!define MUI_WELCOMEPAGE_TITLE "Welcome to SQLTools 2.0 32-bit Setup (for user with admin rights)"
+	!define MUI_WELCOMEPAGE_TITLE "Welcome to SQLane 32-bit Setup (for user with admin rights)"
 !endif
 !define MUI_WELCOMEPAGE_TEXT "PLEASE READ THIS INFORMATION CAREFULLY:$\n$\n\
 Oracle Client (11g, 12c, 18c or 19c) 32-bit is REQUIRED!$\n$\n\
@@ -76,14 +76,14 @@ Run the installer with the /S flag for silent installation.$\n$\n$_CLICK"
 !insertmacro MUI_LANGUAGE "English"
 
 	;Descriptions
-	LangString DESC_SecCopyProgramFiles   ${LANG_ENGLISH} "Copy SQLTools.exe and other required components to the application folder."
-	LangString DESC_SecCreateMenuGroup 	  ${LANG_ENGLISH} "Crete SQLTools menu group in Windows menu."
-	LangString DESC_SecCreateDesktopIcon  ${LANG_ENGLISH} "Create SQLTools shortcut on your descktop."
-	LangString DESC_SecQuickLaunchIcon    ${LANG_ENGLISH} "Create SQLTools quick launch shortcut."
+	LangString DESC_SecCopyProgramFiles   ${LANG_ENGLISH} "Copy SQLane.exe and other required components to the application folder."
+	LangString DESC_SecCreateMenuGroup 	  ${LANG_ENGLISH} "Create SQLane menu group in Windows menu."
+	LangString DESC_SecCreateDesktopIcon  ${LANG_ENGLISH} "Create SQLane shortcut on your desktop."
+	LangString DESC_SecQuickLaunchIcon    ${LANG_ENGLISH} "Create SQLane quick launch shortcut."
 
 ;--------------------------------
 ;General
-Icon "${SRCDIR}\Res\InstallSQLTools14.ico"
+Icon "${SRCDIR}\res\SQLane.ico"
 UninstallIcon "${SRCDIR}\Res\Uninstall.ico"
 
 ;--------------------------------
@@ -94,8 +94,8 @@ Section "!Program files (required)" SecCopyProgramFiles
 
 	SetOutPath "$INSTDIR"
 	File "${SQLHELP_PATH}\sqlqkref.chm"
-	File /oname=SQLToolsU.chm "${EXEDIR}\sqltools.chm"
-	File /oname=SQLToolsU.exe "${EXEDIR}\SQLTools.exe"
+	File "${EXEDIR}\SQLane.chm"
+	File "${EXEDIR}\SQLane.exe"
 	File "${SRCDIR}\LICENSE.TXT"
 	File "${SRCDIR}\History.TXT"
 
@@ -120,7 +120,7 @@ Section "!Program files (required)" SecCopyProgramFiles
 	File "${LAUNCHER_PATH}\sqlt-launcher.xml"
 SqltLauncherXmlExists:
 
-	Exec 'hh $INSTDIR\sqltoolsu.chm::/init_setup.htm'
+	Exec 'hh $INSTDIR\SQLane.chm::/init_setup.htm'
 
 SectionEnd
 
@@ -136,8 +136,8 @@ Section "Menu Group" SecCreateMenuGroup
     SetOutPath "$SMPROGRAMS\${DEST_NAME}"
     WriteINIStr "$SMPROGRAMS\${DEST_NAME}\SQLTools Home Page.url" "InternetShortcut" "URL" "http://www.sqltools.net"
     WriteINIStr "$SMPROGRAMS\${DEST_NAME}\Download SQLTools Tutorial.url" "InternetShortcut" "URL" "https://sourceforge.net/projects/sqlt/files/Tutorial/Version%200.1%20%28EN%2CPL%2CFR%2CSP%2CHU%29/"
-    CreateShortCut "$SMPROGRAMS\${DEST_NAME}\Uninstall SQLTools.lnk" "$INSTDIR\uninst.exe"
-    CreateShortCut "$SMPROGRAMS\${DEST_NAME}\SQLTools.lnk" "$INSTDIR\SQLToolsU.exe"
+    CreateShortCut "$SMPROGRAMS\${DEST_NAME}\Uninstall SQLane.lnk" "$INSTDIR\uninst.exe"
+    CreateShortCut "$SMPROGRAMS\${DEST_NAME}\SQLane.lnk" "$INSTDIR\SQLane.exe"
     CreateShortCut "$SMPROGRAMS\${DEST_NAME}\LICENSE.lnk" "$INSTDIR\LICENSE.TXT"
     CreateShortCut "$SMPROGRAMS\${DEST_NAME}\History.lnk" "$INSTDIR\History.txt"
     SetOutPath $INSTDIR
@@ -150,7 +150,7 @@ Section "Desktop Icon" SecCreateDesktopIcon
 !else
 	SetShellVarContext all
 !endif
-    CreateShortCut "$DESKTOP\${DEST_NAME}.lnk" "$INSTDIR\SQLToolsU.exe"
+    CreateShortCut "$DESKTOP\${DEST_NAME}.lnk" "$INSTDIR\SQLane.exe"
 SectionEnd
 
 Section "Quick Launch Icon" SecQuickLaunchIcon
@@ -160,7 +160,7 @@ Section "Quick Launch Icon" SecQuickLaunchIcon
 !else
 	SetShellVarContext all
 !endif
-    CreateShortCut "$QUICKLAUNCH\${DEST_NAME}.lnk" "$INSTDIR\SQLToolsU.exe"
+    CreateShortCut "$QUICKLAUNCH\${DEST_NAME}.lnk" "$INSTDIR\SQLane.exe"
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
@@ -175,8 +175,8 @@ Section Uninstall
 	Delete "$INSTDIR\sqlnet.log"
 	Delete "$INSTDIR\uninst.exe"
 	Delete "$INSTDIR\sqlqkref.chm"
-	Delete "$INSTDIR\SQLToolsU.chm"
-	Delete "$INSTDIR\SQLToolsU.exe"
+	Delete "$INSTDIR\SQLane.chm"
+	Delete "$INSTDIR\SQLane.exe"
 	Delete "$INSTDIR\License.txt"
 	Delete "$INSTDIR\History.txt"
 
