@@ -132,6 +132,7 @@ Uniquement du code qu'aucun autre fichier n'appelait.
 | Paramètre `persistent` et auto-destruction de `Searcher`, seconde tentative de `Searcher::Find` | Aucun chercheur non persistant n'était attaché ; la condition de la seconde tentative valait toujours 1. | `5af9926` |
 | Constructeur `LineStatusMap(int baseLine, int count)` | Aucun appelant : les vues et le harnais créent la carte vide, puis la remplissent par `Reset`. | `233957b` |
 | `ConnectData::Encrypt` à l'ancien format et `entropy_fun` (`ConnectData/ConnectData2.cpp`) | Remplacés par `SecretKeyring` ; l'ancien format n'est plus que lu, pour la migration (`LegacyDecrypt`). | `9f2cc69` |
+| `OpenEditor/OEHelpers.h` | Vidé par le découpage en composants ; chaque fichier inclut les en-têtes de ce qu'il utilise, et les noms que ses `using` importaient dans le namespace `OpenEditor` sont qualifiés là où ils manquaient. | `117d559` |
 
 ## Changements visibles dans l'interface
 
