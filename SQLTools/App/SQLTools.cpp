@@ -253,12 +253,64 @@ CSQLToolsApp theApp;
             info += theApp.GetServerVersionStr().c_str();
         }
 
-        filePrefix = "SQLTools_BugReport";
+        filePrefix = "SQLane_BugReport";
     }
 
     static void update_application_title ()
     {
         theApp.UpdateApplicationTitle();
+    }
+
+    // MFC keeps the window layout under HKCU\Software\<registry key>\<profile>. The SQLTools key
+    // is only read, and copied only into a SQLane key that does not exist yet.
+    static bool copy_sqltools_workspace ()
+    {
+        HKEY source = nullptr;
+        if (::RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\KochWare\\SQLToolsU", 0, KEY_READ, &source) != ERROR_SUCCESS)
+            return true; // SQLTools never saved a layout: nothing to import
+
+        const std::wstring targetPath = std::wstring(L"Software\\") + theApp.m_pszRegistryKey + L"\\" + theApp.m_pszProfileName;
+        HKEY target = nullptr;
+        DWORD disposition = 0;
+        LSTATUS status = ::RegCreateKeyExW(HKEY_CURRENT_USER, targetPath.c_str(), 0, nullptr, 0, KEY_ALL_ACCESS, nullptr, &target, &disposition);
+        if (status == ERROR_SUCCESS)
+        {
+            if (disposition == REG_CREATED_NEW_KEY)
+                status = ::RegCopyTreeW(source, nullptr, target);
+            ::RegCloseKey(target);
+        }
+        ::RegCloseKey(source);
+        return status == ERROR_SUCCESS;
+    }
+
+    // SQLane started as SQLTools 2.5 and no longer shares its settings, so that both programs
+    // can run side by side. On the first run, the settings of an installed SQLTools are offered
+    // for import; its Instances folder holds the open editors of its own sessions and stays there.
+    static void import_sqltools_settings ()
+    {
+        const std::wstring sqltoolsFolder = Common::ConfigFilesLocator::LocateConfiguration(L"GNU\\SQLToolsU", L"SharedDataU", L"settings.xml");
+        if (sqltoolsFolder.empty())
+        {
+            Common::ConfigFilesLocator::ImportFromOldConfiguration (L"GNU\\SQLTools", L"SharedData", L"settings.xml",
+                L"connections.xml,custom.keymap,favorites.xml,history.xml,languages.xml,schemaddl.xml,settings.xml,sqltools.xml,SQLToolsApp.ini,templates.xml");
+            return;
+        }
+
+        const std::wstring question = L"Would you like to import the SQLTools settings (connections, history, keymap and window layout) from\n\""
+            + sqltoolsFolder + L"\"?\n\nThe SQLTools files are only read.";
+        if (::MessageBox(NULL, question.c_str(), L"SQLane Setup", MB_ICONQUESTION|MB_YESNO) != IDYES)
+            return;
+
+        std::vector<std::wstring> failed = Common::ConfigFilesLocator::CopyConfiguration(sqltoolsFolder, L"Instances");
+        if (!copy_sqltools_workspace())
+            failed.push_back(L"window layout (registry key HKCU\\Software\\KochWare\\SQLToolsU)");
+        if (failed.empty())
+            return;
+
+        std::wstring message = L"These SQLTools settings could not be imported; SQLane uses its defaults for them:\n";
+        for (const std::wstring& entry : failed)
+            message += L"\n    " + entry;
+        ::MessageBox(NULL, message.c_str(), L"SQLane Setup", MB_ICONWARNING|MB_OK);
     }
 
 BOOL CSQLToolsApp::InitInstance()
@@ -273,7 +325,7 @@ BOOL CSQLToolsApp::InitInstance()
 
     try { EXCEPTION_FRAME;
 
-        SetRegistryKey(L"KochWare");
+        SetRegistryKey(L"SQLane");
         SetRegistryBase(L"Workspace_2.5.2");
 
         Threading::MessageOnlyWindow::GetWindow(); // let's make sure this window is created in the main thread
@@ -294,11 +346,8 @@ BOOL CSQLToolsApp::InitInstance()
 
         getSettings().AddSubscriber(this);
         
-        if (Common::ConfigFilesLocator::Initialize(L"GNU\\SQLToolsU", L"SharedDataU", L"settings.xml"))
-        {
-            Common::ConfigFilesLocator::ImportFromOldConfiguration (L"GNU\\SQLTools", L"SharedData", L"settings.xml", 
-                L"connections.xml,custom.keymap,favorites.xml,history.xml,languages.xml,schemaddl.xml,settings.xml,sqltools.xml,SQLToolsApp.ini,templates.xml");
-        }
+        if (Common::ConfigFilesLocator::Initialize(L"SQLane", L"SharedDataU", L"settings.xml"))
+            import_sqltools_settings();
         LoadSettings();
         COEDocument::LoadSettingsManager(); // Load editor settings
 

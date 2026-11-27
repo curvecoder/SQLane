@@ -22,13 +22,13 @@ BEGIN
     BEGIN
         BLOCK "000004b0"
         BEGIN
-            VALUE "CompanyName", "Freeware by Aleksey Kochetov"
-            VALUE "FileDescription", "SQLTools"
+            VALUE "CompanyName", "Based on SQLTools by Aleksey Kochetov"
+            VALUE "FileDescription", "SQLane"
             VALUE "FileVersion", SQLTOOLS_VERSION_STR
-            VALUE "InternalName", "SQLTools"
+            VALUE "InternalName", "SQLane"
             VALUE "LegalCopyright", SQLTOOLS_COPYRIGHT
-            VALUE "OriginalFilename", "SQLTools.exe"
-            VALUE "ProductName", "SQLTools"
+            VALUE "OriginalFilename", "SQLane.exe"
+            VALUE "ProductName", "SQLane"
             VALUE "ProductVersion", SQLTOOLS_VERSION_STR
         END
     END

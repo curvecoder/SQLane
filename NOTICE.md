@@ -1,6 +1,6 @@
 # Avis : version modifiée de SQLTools
 
-Ce dépôt contient une **version modifiée et non officielle** de SQLTools. Elle n'a été ni produite, ni relue, ni approuvée par l'auteur du programme d'origine. Les défauts propres à cette version ne doivent pas lui être signalés.
+Ce dépôt contient une **version modifiée et non officielle** de SQLTools, distribuée sous le nom **SQLane**. Elle n'a été ni produite, ni relue, ni approuvée par l'auteur du programme d'origine. Les défauts propres à cette version ne doivent pas lui être signalés.
 
 ## Programme d'origine
 

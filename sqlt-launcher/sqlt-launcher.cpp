@@ -713,7 +713,7 @@ int APIENTRY WinMain (HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPTSTR /
         tdc.dwFlags = TDF_USE_COMMAND_LINKS|TDF_USE_HICON_MAIN|TDF_ALLOW_DIALOG_CANCELLATION;
         tdc.pButtons = buttons.data();
         tdc.cButtons = static_cast<UINT>(buttons.size());
-        tdc.pszWindowTitle = L"SQLTools Launcher";
+        tdc.pszWindowTitle = L"SQLane Launcher";
         tdc.hMainIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_MAIN));
         tdc.pszMainInstruction = L"Select the configuration to execute:";
         tdc.pszFooter = L"Configurations are stored in sqlt-launcher.xml";

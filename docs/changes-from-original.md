@@ -150,6 +150,8 @@ Avec un changement de fonctionnement :
 
 - le formatage de la grille suit le `TO_CHAR` d'Oracle (voir « Anomalies corrigées ») ;
 - « Exécuter dans SQL*Plus » tape le mot de passe à l'invite au lieu de le passer en argument (`010ab52`) ;
+- le programme s'appelle SQLane : titre, fenêtre « À propos », exécutable `SQLane.exe`, aide `SQLane.chm`, informations de version et nouvelle icône (tuile bleue, cylindre de base de données traversé par une voie ambre, produite par `tools/app_icon.py`). Le copyright et le nom de l'auteur d'origine restent affichés ;
+- les réglages ne sont plus partagés avec le SQLTools d'origine : registre `HKCU\Software\SQLane\SQLane` au lieu de `HKCU\Software\KochWare\SQLToolsU`, dossier `%APPDATA%\SQLane` au lieu de `%APPDATA%\GNU\SQLToolsU`, type de document `SQLane.Document`, et noms propres pour l'instance unique, la classe de la fenêtre principale, la fenêtre d'automatisation et les verrous des fichiers de réglages. Au premier lancement, SQLane propose de copier les réglages de SQLTools (fichiers, sauf le dossier `Instances`, et disposition des fenêtres) ; ceux de SQLTools sont seulement lus. Sans SQLTools 2.5, l'import de l'ancienne version non Unicode (`%APPDATA%\GNU\SQLTools`) reste proposé comme à l'origine ;
 - les mots de passe enregistrés sont protégés par le compte Windows quand aucun mot de passe maître n'est saisi : l'avertissement sur le mot de passe « none » disparaît, et le libellé de Connect Settings dit ce que vaut un mot de passe maître vide. `connections.xml` passe en version 2, que le SQLTools d'origine refuse ; la copie `connections.xml.v1` permet d'y revenir. Un profil dont le mot de passe enregistré est illisible reste utilisable : le dialogue le signale une fois et le mot de passe est redemandé (`0c0bfcb`, `9f2cc69`).
 
 ## Bibliothèques tierces
@@ -196,7 +198,8 @@ Sans effet sur l'exécutable :
 Points restant à régler avant de distribuer un exécutable :
 
 - **Fenêtre « À propos »** : elle affiche le site et le copyright d'origine, mais n'indique pas qu'il s'agit d'une version modifiée. La GPL version 3 (section 5) demande des mentions visibles de la modification ; les afficher aussi dans le programme évite qu'un utilisateur prenne cette version pour l'originale.
-- **Coexistence avec l'original** : cette version lit et écrit les mêmes réglages que SQLTools d'origine (`HKCU\Software\KochWare\SQLToolsU`, `%APPDATA%\GNU\SQLToolsU`). Les deux programmes installés sur le même poste partagent donc leur configuration.
+- **Installateurs et aide** : les scripts NSIS (`__Install`) et le texte de l'aide (`SQLTools/Help`) portent encore le nom SQLTools et l'exécutable `SQLTools.exe`.
+- **Numéro de version** : SQLane affiche encore le numéro de l'original (2.5 build 4) ; le numéro propre à cette version reste à décider.
 - **Licences tierces** : la clause « usage commercial soumis à permission » de `ColourPickerXP` ajoute une restriction que la GPL ne prévoit pas. Elle figure déjà dans la distribution d'origine ; à examiner avant une diffusion large.
 - **Oracle Instant Client** : sa licence est à vérifier avant de le livrer avec l'exécutable.
 - **Inventaire** : régénérer [changes-inventory.md](changes-inventory.md) sur le commit publié (`tools/Export-ChangeInventory.ps1`).

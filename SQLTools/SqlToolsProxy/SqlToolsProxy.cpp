@@ -38,7 +38,7 @@ static const wchar_t* kHiddenWndClass = L"SQLTools.Proxy.HiddenWnd";
 // recognise was echoed back as SQL instead of being consumed, and no test could
 // tell. Not finding a window is now the correct answer, because the harness
 // treats it as "start one" (SqlFormatterTestLib.ps1, start_sqltools.ps1).
-static const wchar_t* kAutomationWndClass = L"Automated SQLTools";
+static const wchar_t* kAutomationWndClass = L"Automated SQLane";
 
 // NULL when no automated-testing instance is running.
 static HWND FindTargetWindow()

@@ -185,7 +185,7 @@ bool CCommandLineParser::Parse ()
     else if (m_help)
     {
         AfxMessageBox(
-            L"SQLTools command line options:\n"
+            L"SQLane command line options:\n"
             L"\n"
             L"sqltools [/h[elp]]\n"
             L"\n"

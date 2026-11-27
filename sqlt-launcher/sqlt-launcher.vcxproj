@@ -63,7 +63,7 @@
       <AdditionalDependencies>comctl32.lib;shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <ResourceCompile>
-      <!-- The icon is shared with the application: res\SQLToolsMainFrame.ico is found under SQLTools. -->
+      <!-- The icon is shared with the application: res\SQLane.ico is found under SQLTools. -->
       <AdditionalIncludeDirectories>..\SQLTools;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
   </ItemDefinitionGroup>

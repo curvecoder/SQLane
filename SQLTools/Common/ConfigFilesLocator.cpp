@@ -21,6 +21,9 @@
 #include <commctrl.h>
 #include <afxtaskdialog.h>
 #include <shlwapi.h>
+#include <filesystem>
+#include <system_error>
+#include <vector>
 #include <Common/ConfigFilesLocator.h>
 #include <Common/AppUtilities.h>
 #include <Common/StrHelpers.h>
@@ -176,6 +179,40 @@ void ConfigFilesLocator::ImportFromOldConfiguration (LPCTSTR oldPrivateSubfolder
             }
         }
     }
+}
+
+std::wstring ConfigFilesLocator::LocateConfiguration (LPCTSTR privateSubfolder, LPCTSTR sharedSubfolder, LPCTSTR keyFile)
+{
+    wstring baseFolder, unused1, unused2;
+    identify_config_folder(privateSubfolder, sharedSubfolder, keyFile, baseFolder, unused1, unused2);
+    return baseFolder;
+}
+
+std::vector<std::wstring> ConfigFilesLocator::CopyConfiguration (const std::wstring& sourceFolder, LPCTSTR skippedEntry)
+{
+    namespace fs = std::filesystem;
+
+    std::vector<std::wstring> failed;
+    std::error_code error;
+    fs::directory_iterator entries(sourceFolder, error);
+    if (error)
+    {
+        failed.push_back(sourceFolder);
+        return failed;
+    }
+
+    for (const fs::directory_entry& entry : entries)
+    {
+        const fs::path name = entry.path().filename();
+        if (_wcsicmp(name.c_str(), skippedEntry) == 0)
+            continue;
+
+        fs::copy(entry.path(), fs::path(m_baseFolder) / name,
+                 fs::copy_options::recursive | fs::copy_options::skip_existing, error);
+        if (error)
+            failed.push_back(name.wstring());
+    }
+    return failed;
 }
 
 void ConfigFilesLocator::RegisterExplicitly (LPCTSTR file, LPCTSTR path)

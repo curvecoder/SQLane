@@ -196,10 +196,10 @@
     <None Include="res\SqlToolbar.bmp">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="res\SQLTools256s.bmp">
+    <None Include="res\SQLane128.bmp">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="res\SQLToolsMainFrame.ico">
+    <None Include="res\SQLane.ico">
       <Filter>Resource Files</Filter>
     </None>
     <None Include="res\valid_btn.ico">

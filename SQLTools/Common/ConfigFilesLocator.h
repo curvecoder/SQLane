@@ -36,6 +36,14 @@ public:
 
     static void ImportFromOldConfiguration (LPCTSTR oldPrivateFolder, LPCTSTR oldSharedFolder, LPCTSTR keyFile, LPCTSTR files);
 
+    // returns the existing configuration folder of another program laid out the same way
+    // (%APPDATA%\<privateFolder> first, then <program folder>\<sharedFolder>), empty if none holds keyFile
+    static std::wstring LocateConfiguration (LPCTSTR privateFolder, LPCTSTR sharedFolder, LPCTSTR keyFile);
+
+    // copies the files and subfolders of sourceFolder into the base folder byte for byte,
+    // except skippedEntry and anything already there; returns the entries that could not be copied
+    static std::vector<std::wstring> CopyConfiguration (const std::wstring& sourceFolder, LPCTSTR skippedEntry);
+
     // adds unconditional file location 
     static void RegisterExplicitly (LPCTSTR file, LPCTSTR path);
 

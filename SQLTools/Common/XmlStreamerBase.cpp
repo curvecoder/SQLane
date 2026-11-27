@@ -46,7 +46,7 @@ static const char* VISUAL_ATTRIBUTE  = "VisualAttribute";
 XmlStreamerBase::XmlStreamerBase (const std::wstring& filename, bool backup) 
 : m_backup(backup), 
 m_filename(filename),
-m_fileAccessMutex(FALSE, (L"GNU.SQLTools." + filename).c_str())
+m_fileAccessMutex(FALSE, (L"SQLane." + filename).c_str())
 {
     ASSERT(m_filename.c_str() == ::PathFindFileName(m_filename.c_str()));
 }

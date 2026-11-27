@@ -467,7 +467,7 @@ BOOL CSQLToolsApp::AllowThisInstance ()
             return TRUE;
     }
 
-    const wchar_t* cszMutex = L"Kochware.SQLTools";
+    const wchar_t* cszMutex = L"SQLane.SingleInstance";
     const wchar_t* cszError = L"Cannot connect to another program instance. ";
 
     m_hMutex = CreateMutex(NULL, FALSE, cszMutex);

@@ -75,7 +75,7 @@ IDC_ROW_SIZE            CURSOR                  "res\\Vertsize.cur"
 
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
-IDR_MAINFRAME           ICON                    "res\\SQLToolsMainFrame.ico"
+IDR_MAINFRAME           ICON                    "res\\SQLane.ico"
 
 IDI_AS_LIST             ICON                    "res\\as_list_btn.ico"
 
@@ -568,7 +568,7 @@ IDB_SQL_GENERAL_LIST    BITMAP                  "res\\sql_gen_list.bmp"
 
 IDB_DB_OBJ              BITMAP                  "res\\db_obj_list.bmp"
 
-IDB_SQLTOOLS            BITMAP                  "res\\SQLTools256s.bmp"
+IDB_SQLTOOLS            BITMAP                  "res\\SQLane128.bmp"
 
 IDT_SQL                 BITMAP                  "res\\SqlToolbar.bmp"
 
@@ -1542,13 +1542,13 @@ END
 
 STRINGTABLE
 BEGIN
-    IDR_MAINFRAME           "SQLTools"
-    IDR_SQLTYPE             "\nSQL\nSQL Script\n\n\nSQLTools.Document\nSQL Script"
+    IDR_MAINFRAME           "SQLane"
+    IDR_SQLTYPE             "\nSQL\nSQL Script\n\n\nSQLane.Document\nSQL Script"
 END
 
 STRINGTABLE
 BEGIN
-    AFX_IDS_APP_TITLE       "SQLToolsU"
+    AFX_IDS_APP_TITLE       "SQLane"
     AFX_IDS_IDLEMESSAGE     "For Help, press F1"
     AFX_IDS_HELPMODEMESSAGE "Select an object on which to get Help"
 END

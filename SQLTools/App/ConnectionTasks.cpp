@@ -149,7 +149,7 @@ bool before_closing_connect (OciConnect& connect, bool autoCommit, int commitOnD
                         (transaction == etUnknown)
                             ? L"Auto commit is disabled and the current session may have an open transaction."
                               L"\nDo you want to perform a commit before closing this session?"
-                            : L"SQLTools detected that the current session has an open transaction."
+                            : L"SQLane detected that the current session has an open transaction."
                               L"\nDo yo want to perform commit before closing this session?",
                         MB_YESNOCANCEL|MB_ICONEXCLAMATION);
 
@@ -682,7 +682,7 @@ void SubmitReconnectTask ()
                                 (transaction == etUnknown)
                                     ? L"Auto commit is disabled and the current session may have an open transaction."
                                       L"\nDo you want to perform a commit before switching to READ-ONLY mode?"
-                                    : L"SQLTools detected that the current session has an open transaction."
+                                    : L"SQLane detected that the current session has an open transaction."
                                       L"\nDo yo want to perform commit before switching to READ-ONLY mode?",
                                 MB_YESNOCANCEL|MB_ICONEXCLAMATION);
 

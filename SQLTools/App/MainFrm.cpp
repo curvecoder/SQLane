@@ -51,11 +51,11 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-    LPCWSTR CMDIMainFrame::m_cszClassName = L"Kochware.SQLTools.MainFrame";
+    LPCWSTR CMDIMainFrame::m_cszClassName = L"SQLane.MainFrame";
     // Separate name for /AutomatedTesting instances - see the declaration in
     // MainFrm.h. Must stay in sync with kAutomationWndClass in
     // SqlToolsProxy/SqlToolsProxy.cpp.
-    LPCWSTR CMDIMainFrame::m_cszAutomationClassName = L"Automated SQLTools";
+    LPCWSTR CMDIMainFrame::m_cszAutomationClassName = L"Automated SQLane";
     static LPCWSTR lpszQuickViewer    = L"Object Viewer";
     static LPCWSTR lpszObjectsList    = L"Object List";
     static LPCWSTR lpszFindInFiles    = L"Find in Files Results";
