@@ -1,7 +1,21 @@
 <?xml version="1.0" encoding="us-ascii" ?>
+<!--
+    Programs that sqlt-launcher offers, each started with its own Oracle client settings.
+    Change the paths below to yours, here or with "Edit Configurations..." in the launcher.
+
+    <programs>
+      default          id of the program started without asking; 0 (no such id) always asks
+      detailed_labels  1 shows the Oracle settings under each name
+    <program>
+      id               identifier used by "default"
+      name             label shown in the launcher
+      executable       full path of SQLane.exe (required)
+      oracle_bin_path  folder of the Oracle client, put in front of PATH
+      oracle_home      ORACLE_HOME, for a full Oracle client
+      tns_admin        folder of tnsnames.ora and sqlnet.ora
+      nls_lang         NLS_LANG, for example AMERICAN_AMERICA.AL32UTF8
+-->
 <programs default="0" detailed_labels="1">
-    <program id="4" name="the current build with 19c" executable="D:\_cpp\sqlt.20\_output_\Debug.x64\SQLTools.exe" oracle_bin_path="C:\Apps\instantclient_19_12_64bit" oracle_home="C:\Apps\instantclient_19_12_64bit" />
-    <program id="1" name="sqltools 20b19 with 10g client" executable="D:\_cpp\SQLTools_20b19_x64\SQLTools_x64.exe" oracle_bin_path="C:\Apps\instantclient_10_2" tns_admin="C:\Apps\instantclient_10_2" />
-    <program id="2" name="sqltools 20b23 with 10g client" executable="D:\_cpp\SQLTools_20b23_x64\SQLTools_x64.exe" oracle_bin_path="C:\Apps\instantclient_10_2" />
-    <program id="3" name="sqltools 20b24 with 11g client" executable="D:\_cpp\SQLTools_20b24_x64\SQLTools_x64.exe" oracle_bin_path="C:\Apps\instantclient_11_2" oracle_home="C:\Apps\instantclient_11_2" />
+    <program id="1" name="SQLane with Instant Client 23ai" executable="C:\Apps\SQLane\SQLane.exe" oracle_bin_path="C:\Apps\instantclient_23_x64" tns_admin="C:\Apps\instantclient_23_x64\network\admin" />
+    <program id="2" name="SQLane with Oracle Client 19c" executable="C:\Apps\SQLane\SQLane.exe" oracle_bin_path="C:\Apps\oracle\product\19.0.0\client_1\bin" oracle_home="C:\Apps\oracle\product\19.0.0\client_1" />
 </programs>
