@@ -30,10 +30,16 @@ CAboutDlg::CAboutDlg(CWnd* pParent /*=NULL*/)
     m_minSize(302, 114)
 //    , m_license(_T(""))
 {
+    // The GPL asks a modified version to say so, with a date, and NOTICE.md asks that its problems
+    // are not reported to the author of the original.
     m_license = SQLTOOLS_VERSION
-        "\r\nDevelopment tools for Oracle 8i/9i/10g/11g/12c"
+        "\r\nDevelopment tool for Oracle databases"
         "\r\ngithub.com/curvecoder/SQLane"
-        "\r\n" SQLTOOLS_COPYRIGHT
+        "\r\n\r\n"
+        "Modified, unofficial version of SQLTools by Aleksey Kochetov,"
+        " changed by curvecoder since 2026-11-21."
+        " Please report its problems on the page above, not to the original author."
+        "\r\n\r\n" SQLTOOLS_COPYRIGHT
         //"\r\n\r\nThis program is free software; you can redistribute it and/or modify it" 
         //" under the terms of the GNU General Public License as published by the Free Software Foundation;" 
         //" either version 2 of the License, or (at your option) any later version." 

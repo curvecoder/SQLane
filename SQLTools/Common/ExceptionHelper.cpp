@@ -38,8 +38,8 @@ static char THIS_FILE[] = __FILE__;
 
 static const char* REPORT_TITLE = 
 #if !defined(_WIN64)
-    "Please make a post about this problem in the forum:"
-    "\n\thttp://www.sqltools.net/cgi-bin/yabb25/YaBB.pl,"
+    "Please report this problem at:"
+    "\n\thttps://github.com/curvecoder/SQLane/issues,"
     "\ninclude the stack trace (see below) and optionally a short description"
     "\nwhat were you doing when this problem occurred.\n\n";
 #else
