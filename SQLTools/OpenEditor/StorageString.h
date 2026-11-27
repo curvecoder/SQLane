@@ -18,75 +18,64 @@
 
 #pragma once
 
-#include <cstring>
 #include "Common/OEString.h"
 #include "Common/QuickArray.h"
 
-namespace OpenEditor
+#include <cstdint>
+
+namespace OpenEditor {
+
+// The change marker of a line in the gutter: changed since it was loaded, changed and saved, or brought back
+// by an undo past the last save.
+enum class ELineStatus : std::uint8_t { Nothing = 0, Updated = 1, UpdatedSaved = 2, RevertedBeforeSaved = 3 };
+
+// Widths of the fields of Tag, in bits: together they fill one 32-bit word.
+constexpr int STRING_ID_SIZE = 24;
+constexpr int STRING_STATUS_SIZE = 2;
+constexpr int BOOKMARK_GROUPS_SIZE = 2;
+constexpr int RANDOM_BOOKMARK_SIZE = 4;
+
+// Bookmark groups, one bit each in Tag::bmkmask: the toggled bookmarks, and the numbered ones
+// (RandomBookmark).
+enum class EBookmarkGroup : std::uint8_t { Group1 = 0, Random = 1 };
+
+// The index of a group in the per-group counters, and its bit in Tag::bmkmask.
+constexpr int BookmarkGroupIndex(EBookmarkGroup group) noexcept
 {
-    enum ELineStatus { elsNothing = 0, elsUpdated = 1, elsUpdatedSaved = 2, elsRevertedBevoreSaved = 3 };
-
-    const int STRING_ID_SIZE         = 24;
-    const int STRING_STATUS_SIZE     =  2;
-    const int BOOKMARK_GROUPS_SIZE   =  2;
-    const int RANDOM_BOOKMARK_SIZE   =  4;
-
-    enum EBookmarkGroup { eBmkGroup1 = 0, /*eBmkGroup2, eBmkGroup3,*/ eRandomBmkGroup };
-
-#pragma pack(push, 1)
-    struct Tag
-    {
-        unsigned status   : STRING_STATUS_SIZE;
-        unsigned id       : STRING_ID_SIZE;
-        unsigned bookmark : RANDOM_BOOKMARK_SIZE;
-        unsigned bmkmask  : BOOKMARK_GROUPS_SIZE;
-    };
-
-    template <class T>
-    class StorageString : public Common::OEString<T>
-    {
-    public:
-        // overflow of 24-bit id is theoretically possible 
-        // - we can either expand it to 32-bit integer 
-        // - or assign id only on request "GetLineId"
-        Tag tag;
-
-        StorageString ();
-        StorageString (const StorageString& other);
-        void operator = (const StorageString& other);
-
-        ELineStatus get_status () const      { return (ELineStatus)tag.status; }
-        void set_status (ELineStatus status) { tag.status = status; }
-    };
-#pragma pack(pop)
-
-    typedef StorageString<char> StorageStringA;
-    typedef Common::QuickArray<StorageStringA> StringArrayA;
-    typedef StorageString<wchar_t> StorageStringW;
-    typedef Common::QuickArray<StorageStringW> StringArrayW;
-
-    // String inline methods //
-    template <class T>
-    inline
-    StorageString<T>::StorageString ()
-    {
-        memset(&tag, 0, sizeof(tag));
-    }
-
-    template <class T>
-    inline
-    StorageString<T>::StorageString (const StorageString& other)
-    : Common::OEString<T> (other)
-    {
-        *this = other;
-    }
-
-    template <class T>
-    inline
-    void StorageString<T>::operator = (const StorageString& other)
-    {
-        Common::OEString<T>::assign(other);
-        tag = other.tag;
-    }
-
+    return static_cast<int>(group);
 }
+
+constexpr unsigned BookmarkGroupBit(EBookmarkGroup group) noexcept
+{
+    return 1U << static_cast<unsigned>(group);
+}
+
+// What the editor keeps beside the text of a line, packed in four bytes because there is one per line.
+struct Tag {
+    unsigned status : STRING_STATUS_SIZE;
+    // A 24-bit id can overflow after 16 million new lines in one session; the id would then have to grow to
+    // 32 bits or be assigned on request only (GetLineId).
+    unsigned id : STRING_ID_SIZE;
+    unsigned bookmark : RANDOM_BOOKMARK_SIZE;
+    unsigned bmkmask : BOOKMARK_GROUPS_SIZE;
+};
+
+// A line of the editor's storage: its text and its tag. Copies share the text (Common::OEString).
+template <class T> class StorageString : public Common::OEString<T> {
+public:
+    Tag tag{};
+
+    [[nodiscard]] ELineStatus get_status() const noexcept { return static_cast<ELineStatus>(tag.status); }
+    void set_status(ELineStatus status) noexcept
+    {
+        // Every status fits in the two bits of the field; the mask lets the compiler see it.
+        tag.status = static_cast<unsigned>(status) & ((1U << STRING_STATUS_SIZE) - 1U);
+    }
+};
+
+using StorageStringA = StorageString<char>;
+using StringArrayA = Common::QuickArray<StorageStringA>;
+using StorageStringW = StorageString<wchar_t>;
+using StringArrayW = Common::QuickArray<StorageStringW>;
+
+} // namespace OpenEditor

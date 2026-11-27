@@ -3395,7 +3395,7 @@ void COEditorView::SetQueueBookmark (int line, bool on)
 {
     try
     {
-        SetBookmark(line, eBmkGroup1, on);
+        SetBookmark(line, EBookmarkGroup::Group1, on);
     }
     catch (const std::out_of_range&)
     {
@@ -3409,7 +3409,7 @@ void COEditorView::OnEditBookmarkToggle ()
     try
     {
         Position pos = GetPosition();
-        SetBookmark(pos.line, eBmkGroup1, !IsBookmarked(pos.line, eBmkGroup1));
+        SetBookmark(pos.line, EBookmarkGroup::Group1, !IsBookmarked(pos.line, EBookmarkGroup::Group1));
     }
     catch (const std::out_of_range&)
     {
@@ -3422,7 +3422,7 @@ void COEditorView::OnEditBookmarkNext ()
 {
     Position pos = GetPosition();
 
-    if (EditContext::NextBookmark(pos.line, eBmkGroup1))
+    if (EditContext::NextBookmark(pos.line, EBookmarkGroup::Group1))
     {
         pos.column = 0;
         MoveToAndCenter(pos);
@@ -3433,7 +3433,7 @@ void COEditorView::OnEditBookmarkPrev ()
 {
     Position pos = GetPosition();
 
-    if (EditContext::PreviousBookmark(pos.line, eBmkGroup1))
+    if (EditContext::PreviousBookmark(pos.line, EBookmarkGroup::Group1))
     {
         pos.column = 0;
         MoveToAndCenter(pos);
@@ -3442,7 +3442,7 @@ void COEditorView::OnEditBookmarkPrev ()
 
 void COEditorView::OnEditBookmarkRemoveAll ()
 {
-    EditContext::RemoveAllBookmark(eBmkGroup1);
+    EditContext::RemoveAllBookmark(EBookmarkGroup::Group1);
 }
 
 void COEditorView::OnSetRandomBookmark (UINT nBookmarkCmd)
@@ -3504,12 +3504,12 @@ void COEditorView::OnUpdate_GetRandomBookmark (CCmdUI* pCmdUI)
 
 void COEditorView::OnUpdate_BookmarkGroup (CCmdUI* pCmdUI)
 {
-    pCmdUI->Enable(!IsLocked() && GetBookmarkNumber(eBmkGroup1) > 0);
+    pCmdUI->Enable(!IsLocked() && GetBookmarkNumber(EBookmarkGroup::Group1) > 0);
 }
 
 void COEditorView::OnUpdate_BookmarkGroupRO (CCmdUI* pCmdUI)
 {
-    pCmdUI->Enable(GetBookmarkNumber(eBmkGroup1) > 0);
+    pCmdUI->Enable(GetBookmarkNumber(EBookmarkGroup::Group1) > 0);
 }
 
 void COEditorView::OnContextMenu (CWnd*, CPoint point)

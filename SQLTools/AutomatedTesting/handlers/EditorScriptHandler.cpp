@@ -917,6 +917,13 @@ namespace
         { L"EditCopyBookmarked", ID_EDIT_COPY_BOOKMARKED  },  // 50030
         { L"EditCutBookmarked",  ID_EDIT_CUT_BOOKMARKED   },  // 50032
 
+        // Bookmarks. Their keys (Ctrl+F2, F2) go through the accelerator table, which `.key`
+        // bypasses by sending the key to the view.
+        { L"BookmarkToggle",     ID_EDIT_BKM_TOGGLE       },  // 50026
+        { L"BookmarkNext",       ID_EDIT_BKM_NEXT         },  // 50013
+        { L"BookmarkPrevious",   ID_EDIT_BKM_PREV         },  // 50014
+        { L"BookmarkRemoveAll",  ID_EDIT_BKM_REMOVE_ALL   },  // 50015
+
         // OpenEditor commands from OpenEditorInc.rh.
         { L"EditDelete",         ID_EDIT_DELETE         },  // 50035
         { L"DeleteLine",         ID_EDIT_DELETE_LINE    },  // 50037

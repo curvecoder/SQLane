@@ -901,7 +901,7 @@ void OEWorkspaceManager::DoSave (CFile& file, bool use_relative, const std::wstr
 
             {
                 std::vector<int> bookmarks;
-                pOEDoc->GetStorage().GetBookmarkedLines(bookmarks, eBmkGroup1);
+                pOEDoc->GetStorage().GetBookmarkedLines(bookmarks, EBookmarkGroup::Group1);
                 if (!bookmarks.empty())
                 {
                     TiXmlElement* bmksEl = new TiXmlElement("Bookmarks");
@@ -1218,7 +1218,7 @@ void OEWorkspaceManager::DoOpen (CFile& file, const std::wstring& filepath, bool
                         vector<int>::const_iterator it = bookmarks.begin();
                         for (; it != bookmarks.end(); ++it)
                             if (*it < nlines) // 2018-12-09 bug fix, cannot open a workspace with a bookmark beyond eof
-                                pOEDoc->GetStorage().SetBookmark(*it, eBmkGroup1, true);
+                                pOEDoc->GetStorage().SetBookmark(*it, EBookmarkGroup::Group1, true);
                     }
                     {
                         vector<pair<int,int>>::const_iterator it = randomBookmarks.begin();

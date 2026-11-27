@@ -125,17 +125,17 @@ namespace OpenEditor
 
         // string mustn't have '\r' or '\n'
         void InsertLine     (int, const wchar_t*, int, ELineStatus[2]);
-        void InsertLinePart (int, int, const wchar_t*, int, ELineStatus = elsUpdated);
+        void InsertLinePart (int, int, const wchar_t*, int, ELineStatus = ELineStatus::Updated);
 
-        void ReplaceLinePart(int, int, int, const wchar_t*, int, ELineStatus = elsUpdated);
-        void DeleteLine     (int, ELineStatus = elsUpdated);
-        void DeleteLinePart (int, int, int, ELineStatus = elsUpdated);
-        void SplitLine      (int, int, ELineStatus = elsUpdated, ELineStatus = elsUpdated);
-        void MergeLines     (int, ELineStatus = elsUpdated);
+        void ReplaceLinePart(int, int, int, const wchar_t*, int, ELineStatus = ELineStatus::Updated);
+        void DeleteLine     (int, ELineStatus = ELineStatus::Updated);
+        void DeleteLinePart (int, int, int, ELineStatus = ELineStatus::Updated);
+        void SplitLine      (int, int, ELineStatus = ELineStatus::Updated, ELineStatus = ELineStatus::Updated);
+        void MergeLines     (int, ELineStatus = ELineStatus::Updated);
         void ExpandLinesTo  (int);
 
-        void InsertLines (int, const StringArrayW&, ELineStatus = elsUpdated, const vector<ELineStatus>* = 0);
-        void DeleteLines (int, int, ELineStatus = elsUpdated);
+        void InsertLines (int, const StringArrayW&, ELineStatus = ELineStatus::Updated, const vector<ELineStatus>* = 0);
+        void DeleteLines (int, int, ELineStatus = ELineStatus::Updated);
 
         void Reorder (int, const vector<int>&, const vector<ELineStatus>* = 0);
 
@@ -575,13 +575,13 @@ private:
     inline
     bool Storage::IsBookmarked (int line, EBookmarkGroup group) const
     {
-        return m_Lines.at(line).tag.bmkmask & (1 << group) ? true : false;
+        return m_Lines.at(line).tag.bmkmask & BookmarkGroupBit(group) ? true : false;
     }
 
     inline
     bool Storage::IsRandomBookmarked (int line, RandomBookmark& bookmarkId) const
     {
-        if (Storage::IsBookmarked(line, eRandomBmkGroup))
+        if (Storage::IsBookmarked(line, EBookmarkGroup::Random))
         {
             bookmarkId = RandomBookmark(m_Lines[line].tag.bookmark);
             return true;

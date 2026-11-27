@@ -409,14 +409,14 @@ bool UndoInsert::Append (int line, int col, const wchar_t* str, int len, const D
 
 void UndoInsert::Undo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : elsRevertedBevoreSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : ELineStatus::RevertedBeforeSaved;
     cxt.m_position = m_position;
     cxt.m_storage.DeleteLinePart(cxt.m_position.line, cxt.m_position.column, cxt.m_position.column + m_str.length(), status);
 }
 
 void UndoInsert::Redo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
     cxt.m_position = m_position;
     cxt.m_storage.InsertLinePart(cxt.m_position.line, cxt.m_position.column, m_str.data(), m_str.length(), status);
     cxt.m_position.column += m_str.length();
@@ -424,7 +424,7 @@ void UndoInsert::Redo (UndoContext& cxt) const
 
 void UndoOverwrite::Undo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : elsRevertedBevoreSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : ELineStatus::RevertedBeforeSaved;
     cxt.m_position = m_position;
     cxt.m_storage.ReplaceLinePart(cxt.m_position.line, cxt.m_position.column, cxt.m_position.column + m_newStr.length(),
                             m_orgStr.data(), m_orgStr.length(), status);
@@ -432,7 +432,7 @@ void UndoOverwrite::Undo (UndoContext& cxt) const
 
 void UndoOverwrite::Redo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
     cxt.m_position = m_position;
     cxt.m_storage.ReplaceLinePart(cxt.m_position.line, cxt.m_position.column, cxt.m_position.column + m_orgStr.length(),
                             m_newStr.data(), m_newStr.length(), status);
@@ -442,20 +442,20 @@ void UndoOverwrite::Redo (UndoContext& cxt) const
 void UndoConvertLine::Undo (UndoContext& cxt) const
 {
     cxt.m_onlyStorageAffected = true;
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : elsRevertedBevoreSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : ELineStatus::RevertedBeforeSaved;
     cxt.m_storage.ReplaceLinePart(m_line, 0, INT_MAX, m_str.data(), m_str.length(), status);
 }
 
 void UndoConvertLine::Redo (UndoContext& cxt) const
 {
     cxt.m_onlyStorageAffected = true;
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
     cxt.m_storage.ReplaceLinePart(m_line, 0, INT_MAX, m_str.data(), m_str.length(), status);
 }
 
 void UndoDelete::Undo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : elsRevertedBevoreSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : ELineStatus::RevertedBeforeSaved;
     cxt.m_position = m_position;
     cxt.m_storage.InsertLinePart(cxt.m_position.line, cxt.m_position.column, m_str.data(), m_str.length(), status);
     cxt.m_position.column += m_str.length();
@@ -463,7 +463,7 @@ void UndoDelete::Undo (UndoContext& cxt) const
 
 void UndoDelete::Redo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
     cxt.m_position = m_position;
     cxt.m_storage.DeleteLinePart(cxt.m_position.line, cxt.m_position.column, cxt.m_position.column + m_str.length(), status);
 }
@@ -473,7 +473,7 @@ it seems it is not used so it is not tested!
 */
 void UndoInsertLine::Undo (UndoContext& cxt) const
 {
-    //ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : elsRevertedBevoreSaved;
+    //ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : ELineStatus::RevertedBeforeSaved;
     cxt.m_position.column = 0;
     cxt.m_position.line = m_line;
     cxt.m_storage.DeleteLine(cxt.m_position.line);
@@ -481,11 +481,11 @@ void UndoInsertLine::Undo (UndoContext& cxt) const
 
 void UndoInsertLine::Redo (UndoContext& cxt) const
 {
-    //ELineStatus status = AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved;
+    //ELineStatus status = AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
     
     ELineStatus status[2] = {
-        AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved,
-        AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved
+        AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved,
+        AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved
     };
 
     cxt.m_position.column = 0;
@@ -496,8 +496,8 @@ void UndoInsertLine::Redo (UndoContext& cxt) const
 void UndoDeleteLine::Undo (UndoContext& cxt) const
 {
     ELineStatus status[2] = {
-        AboveSaved(cxt.m_lastSaved) ? m_status[0] : elsRevertedBevoreSaved,
-        AboveSaved(cxt.m_lastSaved) ? m_status[1] : elsRevertedBevoreSaved
+        AboveSaved(cxt.m_lastSaved) ? m_status[0] : ELineStatus::RevertedBeforeSaved,
+        AboveSaved(cxt.m_lastSaved) ? m_status[1] : ELineStatus::RevertedBeforeSaved
     };
 
     cxt.m_position.column = 0;
@@ -507,7 +507,7 @@ void UndoDeleteLine::Undo (UndoContext& cxt) const
 
 void UndoDeleteLine::Redo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
     cxt.m_position.column = 0;
     cxt.m_position.line = m_line;
     cxt.m_storage.DeleteLine(cxt.m_position.line, status);
@@ -515,14 +515,14 @@ void UndoDeleteLine::Redo (UndoContext& cxt) const
 
 void UndoSplitLine::Undo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : elsRevertedBevoreSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : ELineStatus::RevertedBeforeSaved;
     cxt.m_position = m_position;
     cxt.m_storage.MergeLines(cxt.m_position.line, status);
 }
 
 void UndoSplitLine::Redo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
     cxt.m_position = m_position;
     cxt.m_storage.SplitLine(cxt.m_position.line, cxt.m_position.column, status, status);
 }
@@ -530,8 +530,8 @@ void UndoSplitLine::Redo (UndoContext& cxt) const
 void UndoMergeLine::Undo (UndoContext& cxt) const
 {
     ELineStatus status[2] = { 
-        AboveSaved(cxt.m_lastSaved) ? m_status[0] : elsRevertedBevoreSaved,
-        AboveSaved(cxt.m_lastSaved) ? m_status[1] : elsRevertedBevoreSaved
+        AboveSaved(cxt.m_lastSaved) ? m_status[0] : ELineStatus::RevertedBeforeSaved,
+        AboveSaved(cxt.m_lastSaved) ? m_status[1] : ELineStatus::RevertedBeforeSaved
     };
     cxt.m_position = m_position;
     cxt.m_storage.SplitLine(cxt.m_position.line, cxt.m_position.column, status[0], status[1]);
@@ -539,14 +539,14 @@ void UndoMergeLine::Undo (UndoContext& cxt) const
 
 void UndoMergeLine::Redo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
     cxt.m_position = m_position;
     cxt.m_storage.MergeLines(cxt.m_position.line, status);
 }
 
 void UndoInsertLines::Undo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : elsRevertedBevoreSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? m_status : ELineStatus::RevertedBeforeSaved;
     cxt.m_position.column = 0;
     cxt.m_position.line = m_line;
     cxt.m_storage.DeleteLines(m_line, m_lines.size(), status);
@@ -554,7 +554,7 @@ void UndoInsertLines::Undo (UndoContext& cxt) const
 
 void UndoInsertLines::Redo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
     vector<ELineStatus> statuses(m_lines.size(), status);
     cxt.m_position.column = 0;
     cxt.m_position.line = m_line;
@@ -574,11 +574,11 @@ unsigned UndoInsertLines::GetMemUsage() const
 void UndoDeleteLines::Undo (UndoContext& cxt) const
 {
     bool above = AboveSaved(cxt.m_lastSaved);
-    ELineStatus status = above ? m_status : elsRevertedBevoreSaved;
+    ELineStatus status = above ? m_status : ELineStatus::RevertedBeforeSaved;
 
     vector<ELineStatus> statuses;
     for (unsigned int i = 0; i < m_lines.size(); ++i)
-        statuses.push_back(above ? m_lines[i].get_status() : elsRevertedBevoreSaved);
+        statuses.push_back(above ? m_lines[i].get_status() : ELineStatus::RevertedBeforeSaved);
 
     cxt.m_position.column = 0;
     cxt.m_position.line = m_line;
@@ -587,7 +587,7 @@ void UndoDeleteLines::Undo (UndoContext& cxt) const
 
 void UndoDeleteLines::Redo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
     cxt.m_position.column = 0;
     cxt.m_position.line = m_line;
     cxt.m_storage.DeleteLines(cxt.m_position.line, m_lines.size(), status);
@@ -615,7 +615,7 @@ void UndoReorder::Undo (UndoContext& cxt) const
 
     vector<ELineStatus> statuses;
     for (unsigned int i = 0; i < m_statuses.size(); ++i)
-        statuses.push_back(above ? m_statuses[i] : elsRevertedBevoreSaved);
+        statuses.push_back(above ? m_statuses[i] : ELineStatus::RevertedBeforeSaved);
 
     vector<int> reversed(m_order.size());
 
@@ -631,7 +631,7 @@ void UndoReorder::Undo (UndoContext& cxt) const
 
 void UndoReorder::Redo (UndoContext& cxt) const
 {
-    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? elsUpdated : elsUpdatedSaved;
+    ELineStatus status = AboveSaved(cxt.m_lastSaved) ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
     vector<ELineStatus> statuses(m_order.size(), status);
 
     cxt.m_position.column = 0;

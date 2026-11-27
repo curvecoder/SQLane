@@ -681,7 +681,7 @@ void Storage::TruncateSpaces (bool force)
                 PUSH_IN_UNDO_STACK(new UndoDelete(line, newStr.size(), 
                     orgStr.data() + newStr.size(), orgStr.size() - newStr.size(), orgStatus));
                 toMultibyte(newStr, m_Lines[line]);
-                m_Lines[line].set_status(elsUpdated);
+                m_Lines[line].set_status(ELineStatus::Updated);
             }
         }
     }
@@ -772,7 +772,7 @@ void Storage::Overwrite (wchar_t ch, int line, int pos)
         wchar_t newStr =  ch;
 
         ELineStatus orgStatus = m_Lines[line].get_status();
-        m_Lines[line].set_status(elsUpdated);
+        m_Lines[line].set_status(ELineStatus::Updated);
 
         PUSH_IN_UNDO_STACK(new UndoOverwrite(line, pos, &orgStr, 1, &newStr, 1, orgStatus));
 
@@ -817,7 +817,7 @@ void Storage::InsertLine (int line, const wchar_t* str, int len, ELineStatus sta
         toMultibyte(str, len, buff);
 
     m_Lines.insert(buff, line);
-    PUSH_IN_UNDO_STACK(new UndoInsertLine(line, str, len, elsNothing));
+    PUSH_IN_UNDO_STACK(new UndoInsertLine(line, str, len, ELineStatus::Nothing));
 
     Notify_ChangedLinesQuantity(line, 1);
     Notify_ChangedLines(line, m_Lines.size());
@@ -832,7 +832,7 @@ void Storage::InsertLines (int line, const StringArrayW& lines, ELineStatus line
 
     ++m_actionSeq;
 
-    ELineStatus orgStatus = elsNothing;
+    ELineStatus orgStatus = ELineStatus::Nothing;
     if (line < static_cast<int>(m_Lines.size()))
     {
         orgStatus = m_Lines[line].get_status();
@@ -850,7 +850,7 @@ void Storage::InsertLines (int line, const StringArrayW& lines, ELineStatus line
         if (statuses && (i-line) < statuses->size())
             m_Lines[i].set_status((*statuses)[(i-line)]);
         else
-            m_Lines[i].set_status(elsUpdated);
+            m_Lines[i].set_status(ELineStatus::Updated);
     }
 
     PUSH_IN_UNDO_STACK(new UndoInsertLines(line, lines, orgStatus));
@@ -954,7 +954,7 @@ void Storage::DeleteLine (int line, ELineStatus nextLineStatus)
             m_Lines[line+1].set_status(nextLineStatus);
         }
         else
-            orgStatus[1] = elsNothing;
+            orgStatus[1] = ELineStatus::Nothing;
         
         OEStringW orgStr;
         GetLineW(line, orgStr);
@@ -994,7 +994,7 @@ void Storage::DeleteLines (int line, int count, ELineStatus status)
                         m_BookmarkCountersByGroup[j]--;
         }
 
-        ELineStatus orgStatus = elsNothing;
+        ELineStatus orgStatus = ELineStatus::Nothing;
         if ((line + count) < static_cast<int>(m_Lines.size()))
         {
             orgStatus = m_Lines[line + count].get_status();
@@ -1043,7 +1043,7 @@ void Storage::Reorder (int top, const vector<int>& order, const vector<ELineStat
                 m_Lines[i + top].set_status((*statuses)[i]);
         else
             for (unsigned int i = 0; i < lines.size(); i++)
-                m_Lines[i + top].set_status(elsUpdated);
+                m_Lines[i + top].set_status(ELineStatus::Updated);
 
         PUSH_IN_UNDO_STACK(new UndoReorder(top, order, orgStatuses));
 
@@ -1193,11 +1193,11 @@ void Storage::ExpandLinesTo (int line)
         for (int i = 0; i + nlines < line + 1; ++i)
         {
             lines.at(i).tag.id = m_Lines.at(i + nlines).tag.id = m_lineSeq.GetNextVal();
-            m_Lines.at(i + nlines).set_status(elsUpdated);
-            lines.at(i).set_status(elsUpdated);
+            m_Lines.at(i + nlines).set_status(ELineStatus::Updated);
+            lines.at(i).set_status(ELineStatus::Updated);
         }
 
-        PUSH_IN_UNDO_STACK(new UndoInsertLines(nlines, lines, elsNothing));
+        PUSH_IN_UNDO_STACK(new UndoInsertLines(nlines, lines, ELineStatus::Nothing));
 
         Notify_ChangedLines(nlines, GetLineCount());
     }
@@ -1286,7 +1286,7 @@ void Storage::ConvertToCodepage (int codepage)
                 PUSH_IN_UNDO_STACK(new UndoConvertLine(line, buffStr, orgStatus));
 
                 m_Lines[line].assign(newStr);
-                m_Lines[line].set_status(elsUpdated);
+                m_Lines[line].set_status(ELineStatus::Updated);
             }
         }
     }
@@ -1333,7 +1333,7 @@ void Storage::ReplaceInLine (int line, int from, int to, std::wstring_view text)
 
 void Storage::BookmarkLine (int line)
 {
-    SetBookmark(line, eBmkGroup1, true);
+    SetBookmark(line, EBookmarkGroup::Group1, true);
 }
 
 std::unique_ptr<SearchTarget::Scope> Storage::GroupEdits ()
@@ -1348,32 +1348,32 @@ std::unique_ptr<SearchTarget::Scope> Storage::SuspendNotifications (bool undoabl
 
 void Storage::SetBookmark (int line, EBookmarkGroup group, bool on)
 {
-    _CHECK_AND_THROW_(group < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
+    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
 
     ++m_actionSeq;
 
     unsigned int oldState = m_Lines.at(line).tag.bmkmask;
 
     if (on)
-      m_Lines[line].tag.bmkmask |= 1 << group;
+      m_Lines[line].tag.bmkmask |= BookmarkGroupBit(group);
     else
-      m_Lines[line].tag.bmkmask &= ~(1 << group);
+      m_Lines[line].tag.bmkmask &= ~BookmarkGroupBit(group);
 
     if (oldState != m_Lines[line].tag.bmkmask)
     {
-        m_BookmarkCountersByGroup[group] += on ? 1 : -1;
-        _ASSERTE(m_BookmarkCountersByGroup[group] >= 0);
+        m_BookmarkCountersByGroup[BookmarkGroupIndex(group)] += on ? 1 : -1;
+        _ASSERTE(m_BookmarkCountersByGroup[BookmarkGroupIndex(group)] >= 0);
         Notify_ChangedLines(line, line);
     }
 }
 
 void Storage::RemoveAllBookmark (EBookmarkGroup group)
 {
-    _CHECK_AND_THROW_(group < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
+    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
 
     ++m_actionSeq;
 
-    unsigned mask = 1 << group;
+    unsigned mask = BookmarkGroupBit(group);
 
     NotificationDisabler disabler(this, true);
 
@@ -1386,7 +1386,7 @@ void Storage::RemoveAllBookmark (EBookmarkGroup group)
             last = line;
         }
 
-   m_BookmarkCountersByGroup[group] = 0;
+   m_BookmarkCountersByGroup[BookmarkGroupIndex(group)] = 0;
 
    disabler.Enable();
    Notify_ChangedLines(first, last); // actually we need invalidate only line state :(
@@ -1394,16 +1394,16 @@ void Storage::RemoveAllBookmark (EBookmarkGroup group)
 
 int Storage::GetBookmarkNumber (EBookmarkGroup group)
 {
-    _CHECK_AND_THROW_(group < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
+    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
 
-    return m_BookmarkCountersByGroup[group];
+    return m_BookmarkCountersByGroup[BookmarkGroupIndex(group)];
 }
 
 bool Storage::NextBookmark (int& _line, EBookmarkGroup group) const
 {
-    _CHECK_AND_THROW_(group < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
+    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
 
-    unsigned mask = 1 << group;
+    unsigned mask = BookmarkGroupBit(group);
 
     if (_line + 1 < static_cast<int>(m_Lines.size()))
     {
@@ -1427,9 +1427,9 @@ bool Storage::NextBookmark (int& _line, EBookmarkGroup group) const
 
 bool Storage::PreviousBookmark (int& _line, EBookmarkGroup group) const
 {
-    _CHECK_AND_THROW_(group < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
+    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
 
-    unsigned mask = 1 << group;
+    unsigned mask = BookmarkGroupBit(group);
 
     int line = min<unsigned int>((unsigned)_line, m_Lines.size())-1;
 
@@ -1455,11 +1455,11 @@ bool Storage::PreviousBookmark (int& _line, EBookmarkGroup group) const
 
 void Storage::GetBookmarkedLines (std::vector<int>& lines, EBookmarkGroup group) const
 {
-    _CHECK_AND_THROW_(group < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
+    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
 
     lines.clear();
 
-    unsigned mask = 1 << group;
+    unsigned mask = BookmarkGroupBit(group);
 
     for (int line = 0, nlines = m_Lines.size(); line < nlines; line++)
         if (m_Lines[line].tag.bmkmask & mask)
@@ -1469,7 +1469,7 @@ void Storage::GetBookmarkedLines (std::vector<int>& lines, EBookmarkGroup group)
 void Storage::SetRandomBookmark (RandomBookmark bookmark, int line, bool on)
 {
     _CHECK_AND_THROW_(bookmark.Valid(), "Invalid id for random bookmark!");
-    SetBookmark(line, eRandomBmkGroup, on);
+    SetBookmark(line, EBookmarkGroup::Random, on);
     m_Lines[line].tag.bookmark = bookmark.GetId();
 }
 
@@ -1499,7 +1499,7 @@ const RandomBookmarkArray& Storage::GetRandomBookmarks () const
         m_RandomBookmarks.Reset();
 
         for (int line = 0, nlines = m_Lines.size(); line < nlines; line++)
-            if (m_Lines[line].tag.bmkmask & 1 << eRandomBmkGroup)
+            if (m_Lines[line].tag.bmkmask & BookmarkGroupBit(EBookmarkGroup::Random))
                 m_RandomBookmarks.SetLine(RandomBookmark(m_Lines[line].tag.bookmark), line);
 
         m_RandomBookmarks.SetActionNumber(m_actionSeq);
@@ -1523,10 +1523,10 @@ void Storage::ResetLineStatusOnSave ()
 {
     int nlines = m_Lines.size();
     for (int line = 0; line < nlines; line++)
-        if (m_Lines[line].get_status() == elsUpdated)
-            m_Lines[line].set_status(elsUpdatedSaved);
-        else if (m_Lines[line].get_status() == elsRevertedBevoreSaved)
-            m_Lines[line].set_status(elsNothing);
+        if (m_Lines[line].get_status() == ELineStatus::Updated)
+            m_Lines[line].set_status(ELineStatus::UpdatedSaved);
+        else if (m_Lines[line].get_status() == ELineStatus::RevertedBeforeSaved)
+            m_Lines[line].set_status(ELineStatus::Nothing);
 
     Notify_ChangedLinesStatus(0, nlines);
 }

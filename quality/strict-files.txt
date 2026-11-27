@@ -49,6 +49,7 @@ SQLTools/OpenEditor/EditContextBase.h
 SQLTools/OpenEditor/IndentType.h
 SQLTools/OpenEditor/LineId.h
 SQLTools/OpenEditor/LineStatusMap.h
+SQLTools/OpenEditor/StorageString.h
 SQLTools/OpenEditor/LineTokenizer.cpp
 SQLTools/OpenEditor/LineTokenizer.h
 SQLTools/OpenEditor/MultilineQuotesScanner.cpp

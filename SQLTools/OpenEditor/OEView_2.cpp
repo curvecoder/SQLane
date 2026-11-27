@@ -331,18 +331,18 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
         stdGutterRc.bottom = stdGutterRc.top + m_Rulers[1].m_CharSize;
 
         RandomBookmark bookmarkId;
-        bool isBmkLine = IsBookmarked(line, eBmkGroup1);
+        bool isBmkLine = IsBookmarked(line, EBookmarkGroup::Group1);
         bool isRandomBmkLine = IsRandomBookmarked(line, bookmarkId);
         ELineStatus status = GetLineStatus(line);
 
-        if (status != elsNothing)
+        if (status != ELineStatus::Nothing)
         {
             CRect gtRc = stdGutterRc;
             gtRc.right -= 1;
             gtRc.left  = gtRc.right - LineStatusWidth();
             dc.FillSolidRect(gtRc, 
-                    status == elsUpdated ? RGB(255, 255, 0) 
-                        : status == elsRevertedBevoreSaved ? RGB(255, 215, 0) 
+                    status == ELineStatus::Updated ? RGB(255, 255, 0) 
+                        : status == ELineStatus::RevertedBeforeSaved ? RGB(255, 215, 0) 
                             : RGB(124, 252, 0));
         }
 

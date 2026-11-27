@@ -469,7 +469,7 @@ void RecentFileList::OnOpenDocument (COEDocument* doc, bool restoreState /*= tru
                     vector<int>::const_iterator it = fi.bookmarks.begin();
                     for (; it != fi.bookmarks.end(); ++it)
                         if (*it < nlines) // 2018-12-09 bug fix, cannot open a workspace with a bookmark beyond eof
-                            doc->GetStorage().SetBookmark(*it, eBmkGroup1, true);
+                            doc->GetStorage().SetBookmark(*it, EBookmarkGroup::Group1, true);
                 }
                 {
                     vector<pair<int,int>>::const_iterator it = fi.random_bookmarks.begin();
@@ -530,7 +530,7 @@ void RecentFileList::OnCloseDocument (COEDocument* doc)
             m_modified = true;
 
             fi.bookmarks.clear();
-            doc->GetStorage().GetBookmarkedLines(fi.bookmarks, eBmkGroup1);
+            doc->GetStorage().GetBookmarkedLines(fi.bookmarks, EBookmarkGroup::Group1);
             fi.codepage = doc->GetEncodingCodepage();
 
             fi.random_bookmarks.clear();

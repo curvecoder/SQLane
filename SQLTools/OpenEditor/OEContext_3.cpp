@@ -1924,7 +1924,7 @@ void EditContext::CopyBookmarkedLines (std::wstring& buff) const
     vector<int> lines;
     int reserve = 0;
     
-    m_pStorage->GetBookmarkedLines(lines, eBmkGroup1);
+    m_pStorage->GetBookmarkedLines(lines, EBookmarkGroup::Group1);
 
     vector<int>::const_iterator it = lines.begin();
     for (; it != lines.end(); ++it)
@@ -1949,7 +1949,7 @@ void EditContext::DeleteBookmarkedLines ()
     _CHECK_ALL_PTR_
 
     vector<int> lines;
-    m_pStorage->GetBookmarkedLines(lines, eBmkGroup1);
+    m_pStorage->GetBookmarkedLines(lines, EBookmarkGroup::Group1);
     
     UndoGroup undoGroup(*this);
     Storage::NotificationDisabler disabler(m_pStorage);
