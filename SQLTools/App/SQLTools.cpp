@@ -750,8 +750,10 @@ BOOL CSQLToolsApp::OnIdle (LONG lCount)
             more = CWinThread::OnIdle(lCount);
         }
     }
-    catch (...) { 
-        /*it's silent*/ 
+    catch (...) {
+        // OnIdle runs up to eight times a second (the 0.125 s throttle above): a lasting failure reported
+        // here would raise the same report on every pass. The idle work, command UI updates and keyword
+        // navigation, is tried again at the next pass; returning FALSE only waits for the next message.
     }
 
     return more;

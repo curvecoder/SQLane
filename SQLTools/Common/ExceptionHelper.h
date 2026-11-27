@@ -140,7 +140,11 @@ namespace Common
     catch (...)                     { DEFAULT_HANDLER_ALL; }
 #endif//_AFX
 
-#define _DESTRUCTOR_HANDLER_ catch (...) {}
+// Closes the try block of a destructor. An exception leaving a destructor ends the program (destructors
+// are noexcept), or, during stack unwinding, would meet another one in flight. What a destructor releases
+// (a handle, memory, a temporary file) has no caller left to report to, so the failure is dropped and the
+// object is gone either way; under /EHa this also covers structured exceptions (Common/SEException.cpp).
+#define _DESTRUCTOR_HANDLER_ catch (...) { /* see the comment above the macro */ }
 
 #if !defined(NDEBUG) && !defined(_CONSOLE)
 #define EXCEPTION_FRAME Common::ExceptionFrame frame##__LINE__

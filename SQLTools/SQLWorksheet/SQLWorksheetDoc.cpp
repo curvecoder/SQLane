@@ -1832,13 +1832,22 @@ struct BackgroundTask_DoSqlQuickQuery : Threading::Task
             try {
                 m_cursor.reset(0);
             }
-            catch (...) {}
+            catch (...)
+            {
+                // ~Statement already drops a failure to free the handle, so nothing is expected here; were
+                // anything to arrive, the cursor is given up either way and the state below must still be
+                // cleared.
+            }
 
             try {
                 m_proxy.SetActivePrimeExecution(false);
                 m_proxy.SetExecutionStarted(0, -1);
             }
-            catch (...) {}
+            catch (...)
+            {
+                // The same two calls are made again right after this handler, outside any try: a failure
+                // that persists surfaces there, as the task's error.
+            }
         }
 
         m_proxy.SetActivePrimeExecution(false);

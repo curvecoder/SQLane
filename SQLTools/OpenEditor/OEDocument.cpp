@@ -974,18 +974,21 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
         if (vmdata) VirtualFree(vmdata, 0, MEM_RELEASE);
         vmdata = 0;
     }
+    // Each cleanup step below drops its own failure: the load error rethrown at the end is the one the user
+    // must see, and under /EHa even a structured exception from a Win32 call would arrive as a C++ one
+    // (Common/SEException.cpp) and replace it. A step that fails leaves only memory or a handle behind.
     catch (...)
-    { 
-        try { 
+    {
+        try {
             if (vmdata) VirtualFree(vmdata, 0, MEM_RELEASE);
             vmdata = 0;
-        } catch (...) {}
-        
+        } catch (...) { /* dropped: the load error rethrown below is the one to report */ }
+
         if (irrecoverable)
-        { 
-            try { m_storage.SetText("", 0, false, false, false, true); } catch (...) {}
-            try { if (m_vmdata) VirtualFree(m_vmdata, 0, MEM_RELEASE); m_vmdata = 0; m_vmsize = 0; } catch (...) {}
-            try { m_mmfile.Close(); } catch (...) {}
+        {
+            try { m_storage.SetText("", 0, false, false, false, true); } catch (...) { /* dropped: see above */ }
+            try { if (m_vmdata) VirtualFree(m_vmdata, 0, MEM_RELEASE); m_vmdata = 0; m_vmsize = 0; } catch (...) { /* dropped: see above */ }
+            try { m_mmfile.Close(); } catch (...) { /* dropped: see above */ }
         }
         throw;
     }

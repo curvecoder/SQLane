@@ -126,7 +126,12 @@ void MemoryMappedFile::Open (const wchar_t* filename, unsigned options, unsigned
     }
     catch (...)   
     { 
-        try { Close(); } catch (...) {}
+        try { Close(); }
+        catch (...)
+        {
+            // The open error rethrown below is the one to report; a failure to release what was half
+            // opened (a structured exception under /EHa, Common/SEException.cpp) would replace it.
+        }
         throw;
     }
 }

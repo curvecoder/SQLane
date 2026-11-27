@@ -7,6 +7,7 @@
 #include "App/SQLTools.h"
 #include "Common/StackTracer.h"
 #include <memory>
+#include <stdexcept>
 #include <exception>
 #include <string>
 
@@ -302,7 +303,12 @@ bool SqlFormatterHandler::Execute(const std::wstring& payload, std::wstring& out
                         else if (key == L".FmtSelectShortListMaxLen") { fmtSelectShortListMaxLen = ival; consumed = true; }
                         else if (key == L".FmtTraceTree") { fmtTraceTree = ival; consumed = true; }
                     }
-                    catch (...) { /* ignore parse errors */ }
+                    catch (const std::logic_error&)
+                    {
+                        // std::stoi refuses a value that is not a number (invalid_argument, out_of_range):
+                        // the line stays unconsumed and is read below as the first line of the SQL, where
+                        // the formatted output shows it.
+                    }
                 }
             }
 

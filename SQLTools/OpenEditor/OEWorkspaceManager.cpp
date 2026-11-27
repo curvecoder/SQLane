@@ -827,7 +827,11 @@ void OEWorkspaceManager::BuildDocumentList (std::vector<COEDocument*>& docs)
         if (docs.size() == orderedDocs.size()) // basic check if the ordered result is good
             std::swap(docs, orderedDocs);
     }
-    catch (...) {} // ingnore, if we have non-ordered documents, it's still good for backup
+    catch (...)
+    {
+        // The display order is a convenience: when it cannot be read from the frame, the documents keep the
+        // order they were given in, and every one of them is still saved.
+    }
 }
 
 void OEWorkspaceManager::DoSave (CFile& file, bool use_relative, const std::wstring& filepath)

@@ -156,7 +156,14 @@ OciGridSource::OciGridSource ()
 
         void DoInBackground (OciConnect&)
         {
-            try { if (m_cursor.get()) m_cursor->Close(); } catch (...) {}
+            try { if (m_cursor.get()) m_cursor->Close(); }
+            catch (...)
+            {
+                // Close only frees the statement handle and reports no OCI error; what can arrive here is a
+                // structured exception translated under /EHa (Common/SEException.cpp). The user has already
+                // left this fetch and the task is silent: an error result would pop up for a cursor nobody
+                // reads any more. The handle is freed again, if still held, by ~Statement.
+            }
         }
     };
 
@@ -362,7 +369,11 @@ OciGridSource::~OciGridSource ()
 
         try { connect.Rollback(); }
         catch (const OciUserCancel&) { throw; }
-        catch (...) { }   // the error already recorded is the one worth showing
+        catch (...)
+        {
+            // Called on the way out of a refused lock or write: the error already recorded is the one worth
+            // showing, and a failed rollback would replace it.
+        }
     }
 
     // The write that follows LockRowForWrite. A refused UPDATE or DELETE (a value the column rejects,
@@ -1021,7 +1032,13 @@ void OciGridSource::OnGridSettingsChanged ()
 
         void AbandonCursor ()
         {
-            try { if (m_cursor.get()) m_cursor->Close(true); } catch (...) {}
+            try { if (m_cursor.get()) m_cursor->Close(true); }
+            catch (...)
+            {
+                // Called just before the fetch error is rethrown, which is the one to report. Close only
+                // frees the statement handle; what can arrive here is a structured exception translated
+                // under /EHa (Common/SEException.cpp), and the cursor is dropped on the next line anyway.
+            }
             m_cursor.reset();
         }
 

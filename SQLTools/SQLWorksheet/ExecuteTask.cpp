@@ -10,6 +10,21 @@
 using Common::print_time;
 using namespace Threading;
 
+namespace {
+
+// Called while an execution error is being handled: that error is the one the user must see.
+void DiscardCursor (std::unique_ptr<OciAutoCursor>& cursor)
+{
+    try { cursor.reset(0); }
+    catch (...)
+    {
+        // ~Statement already drops a failure to free the handle, so nothing is expected here. Were anything
+        // to arrive, letting it out would replace the execution error, and the cursor is given up either way.
+    }
+}
+
+} // namespace
+
 BackgroundTask_Execute::BackgroundTask_Execute (CPLSWorksheetDoc& doc) 
     : Task("Execute script/statement", 0),
     m_doc(doc),
@@ -102,7 +117,7 @@ void BackgroundTask_Execute::DoInBackground (OciConnect& connect)
         m_ctx.seriousError = true;
         m_ctx.seriousErrorText = x.what();
         m_ctx.seriousErrorLine = -1;
-        try { m_ctx.cursor.reset(0); } catch (...) {}
+        DiscardCursor(m_ctx.cursor);
     }
     catch (const OciException& x)
     {
@@ -110,7 +125,7 @@ void BackgroundTask_Execute::DoInBackground (OciConnect& connect)
         m_ctx.seriousError = true;
         m_ctx.seriousErrorText = x.what();
         m_ctx.seriousErrorLine = -1;
-        try { m_ctx.cursor.reset(0); } catch (...) {}
+        DiscardCursor(m_ctx.cursor);
     }
     // currently we break script execution on substitution exception,
     // but probably we should ask a user
@@ -120,18 +135,18 @@ void BackgroundTask_Execute::DoInBackground (OciConnect& connect)
         m_ctx.seriousError = true;
         m_ctx.seriousErrorText = x.what();
         m_ctx.seriousErrorLine = line;
-        try { m_ctx.cursor.reset(0); } catch (...) {}
+        DiscardCursor(m_ctx.cursor);
     }
     catch (const DocumentProxy::document_destroyed& x)
     {
-        try { m_ctx.cursor.reset(0); } catch (...) {}
+        DiscardCursor(m_ctx.cursor);
         m_proxy.SetActivePrimeExecution(false);
         SetError(x.what());
         throw;
     }
     catch (...)
     {
-        try { m_ctx.cursor.reset(0); } catch (...) {}
+        DiscardCursor(m_ctx.cursor);
         m_proxy.SetActivePrimeExecution(false);
         throw;
     }
