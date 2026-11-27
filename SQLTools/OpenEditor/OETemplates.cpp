@@ -21,6 +21,10 @@
 
 #include "stdafx.h"
 #include <algorithm>
+#ifndef _WIN32
+#include <cstdio>
+#include <random>
+#endif
 #include <COMMON/ExceptionHandling.h>
 #include "OpenEditor/OETemplates.h"
 
@@ -92,12 +96,24 @@ bool Template::ExpandKeyword (const string& keyword, string& text, Position& pos
 
 void Template::GenUUID (Entry& entry)
 {
+#ifdef _WIN32
     UUID uuid;
     UuidCreate(&uuid);
     char* pszUuid;
     UuidToStringA(&uuid, (RPC_CSTR*)&pszUuid);
     entry.uuid = pszUuid;
     RpcStringFreeA((RPC_CSTR*)&pszUuid);
+#else
+    // Outside Windows (the CMake build of the tests): a random UUID, version 4, written like UuidToStringA.
+    static std::mt19937_64 generator{std::random_device{}()};
+    unsigned long long high = generator(), low = generator();
+    high = (high & 0xFFFFFFFFFFFF0FFFULL) | 0x0000000000004000ULL;
+    low  = (low  & 0x3FFFFFFFFFFFFFFFULL) | 0x8000000000000000ULL;
+    char buffer[37];
+    std::snprintf(buffer, sizeof(buffer), "%08llx-%04llx-%04llx-%04llx-%012llx",
+        high >> 32, (high >> 16) & 0xFFFFULL, high & 0xFFFFULL, low >> 48, low & 0xFFFFFFFFFFFFULL);
+    entry.uuid = buffer;
+#endif
 }
 
 void Template::AppendEntry (const Entry& entry)

@@ -4258,6 +4258,16 @@ void COEditorView::MoveToBottom ()
     AdjustCaretPosition();
 }
 
+void COEditorView::ShowStatus (const char* text)
+{
+    Global::SetStatusText(text);
+}
+
+void COEditorView::Beep ()
+{
+    MessageBeep((UINT)-1);
+}
+
 void COEditorView::MoveToAndCenter (Position pos)
 {
     // Open any fold hiding the target BEFORE moving, and before the `center` test

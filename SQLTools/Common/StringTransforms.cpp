@@ -136,6 +136,7 @@ namespace Common
         to = wstr(_to);
     }
 
+#ifdef _AFX
     void make_safe_filename (const char* from, CString& to)
     {
         string _to;
@@ -149,6 +150,7 @@ namespace Common
         make_safe_filename(str(from).c_str(), _to);
         to = wstr(_to).c_str();
     }
+#endif//_AFX
 
     bool is_blank_line (const char *str, const int len)
     {

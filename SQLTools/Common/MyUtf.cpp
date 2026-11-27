@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include <codecvt>
+#include <locale>
 #include "MyUtf.h"
 
 namespace Common
@@ -51,11 +52,13 @@ std::string str (const wchar_t* wstr, int len)
     return conv.to_bytes(std::wstring(wstr, len));
 }
 
+#ifdef _AFX
 std::string str (const CString& cstr)
 {
     static std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> conv;
     return conv.to_bytes(std::wstring(cstr));
 }
+#endif//_AFX
 
 bool is_combining_implementation (wchar_t ch)
 {

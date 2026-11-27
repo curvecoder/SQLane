@@ -179,6 +179,11 @@ namespace OpenEditor
         virtual void InvalidateSquare (const Square&) = 0;
         virtual void MoveToAndCenter (Position pos) = 0;
 
+        // The status bar and the bell belong to the window: EditContext reports through the view, the same
+        // way it asks for repaints, so that it can run without one (the tests give it a recording view).
+        virtual void ShowStatus (const char* text) = 0;
+        virtual void Beep () = 0;
+
         // The line a one-line vertical caret step from `line` lands on.
         //
         // EditContext works in BUFFER lines only and must never see a visual row
@@ -264,8 +269,8 @@ namespace OpenEditor
         //OEC_DECLARE_GET_PROPERTY(int, TabSpacing);
         //OEC_DECLARE_GET_PROPERTY(int, IndentSpacing);
 
-        static const int MIN_TAB_SIZE = 1;
-        static const int MAX_TAB_SIZE = 32;
+        static constexpr int MIN_TAB_SIZE = 1;
+        static constexpr int MAX_TAB_SIZE = 32;
 
         const int GetTabSpacing ()   const;
         const int GetIndentSpacing () const;

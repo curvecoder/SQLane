@@ -68,3 +68,18 @@ target_compile_definitions(sqltools_strict_tests PRIVATE
 target_compile_definitions(sqltools_strict_tests PRIVATE
     SQLTOOLS_TOCHAR_CORPUS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/oracle")
 add_test(NAME sqltools_strict_tests COMMAND sqltools_strict_tests)
+
+# The editor assembled from its legacy sources (sqltools_editor, built for GCC and Clang only): compiled
+# without the strict options, which belong to the strict files and not to the legacy headers it includes.
+if(TARGET sqltools_editor)
+    add_executable(sqltools_editor_tests TestMain.cpp EditContextSmokeTests.cpp)
+    target_link_libraries(sqltools_editor_tests PRIVATE sqltools_editor doctest::doctest)
+    # The legacy headers are not self-contained: like the sources, they expect the precompiled header first.
+    target_compile_options(sqltools_editor_tests PRIVATE -include "${PROJECT_SOURCE_DIR}/compat/winapi/stdafx.h")
+    # The language definitions the application ships, copied: LanguageXmlStreamer rewrites a file it upgrades.
+    configure_file("${PROJECT_SOURCE_DIR}/SQLTools/Settings/Data/languages.xml"
+        "${CMAKE_CURRENT_BINARY_DIR}/languages.xml" COPYONLY)
+    target_compile_definitions(sqltools_editor_tests PRIVATE
+        SQLTOOLS_LANGUAGES_XML=L"${CMAKE_CURRENT_BINARY_DIR}/languages.xml")
+    add_test(NAME sqltools_editor_tests COMMAND sqltools_editor_tests)
+endif()

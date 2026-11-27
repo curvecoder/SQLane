@@ -562,6 +562,8 @@ protected:
 
     // override base methods
     void InvalidateWindow ();
+    void ShowStatus (const char* text) override;
+    void Beep () override;
     void InvalidateLines  (int start, int end);
     void InvalidateSquare (const OpenEditor::Square&);
 

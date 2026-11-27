@@ -25,7 +25,6 @@
 #include <map>
 #include <boost/array.hpp>
 //#include <boost/pool/object_pool.hpp>
-#include <COMMON/AppGlobal.h>
 #include <COMMON/ExceptionHandling.h>
 #include "OpenEditor/OEPlsSqlSyntaxImpl.h"
 #include "OpenEditor/OEPlsSqlSyntaxImpl2.h"

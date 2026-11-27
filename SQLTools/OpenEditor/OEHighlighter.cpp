@@ -193,7 +193,6 @@ CommonHighlighter::CommonHighlighter (const char* langName)
     }
 }
 
-    inline
     void HighlighterBase::Attrib::operator = (const VisualAttribute& attr)
     {
         color = attr.m_Foreground;

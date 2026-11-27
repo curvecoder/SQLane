@@ -56,7 +56,7 @@ namespace OpenEditor
     }
     template <class TCollection> 
     void writeXml (TiXmlElement* parentElem, const char* elemName, TCollection collection) {
-        TCollection::const_iterator it = collection.begin();
+        typename TCollection::const_iterator it = collection.begin();
         for (; it != collection.end(); ++it) {
             std::unique_ptr<TiXmlElement> elem(new TiXmlElement(elemName));
             writeXml(elem.get(), "value", *it);

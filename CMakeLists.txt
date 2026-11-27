@@ -51,6 +51,63 @@ add_library(sqltools_strict STATIC ${strict_sources})
 target_include_directories(sqltools_strict PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools" "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options boost_regex_posix)
 
+# The editor's legacy sources (EditContext, Storage, UndoStack, Settings, LanguageManager and its language
+# supports), compiled outside the strict rules so that the editor can be tested on Linux. They go strict one
+# at a time, like the rest of the list; until then no -Werror and no strict warnings apply to them. Their
+# Win32 and MFC calls are answered by compat/winapi, written for GCC and Clang: MSVC has the real ones, and
+# MSBuild builds the application with them, so this library is not built by MSVC.
+if(NOT MSVC)
+    find_package(Threads REQUIRED)
+    # TinyXML, vendored with the application: the editor reads its language definitions with it.
+    set(tinyxml_root "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools/ThirdParty/tinyxml")
+    add_library(tinyxml STATIC
+        "${tinyxml_root}/tinyxml.cpp" "${tinyxml_root}/tinyxmlerror.cpp" "${tinyxml_root}/tinyxmlparser.cpp")
+    target_include_directories(tinyxml SYSTEM PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools/ThirdParty")
+    target_compile_definitions(tinyxml PUBLIC TIXML_USE_STL)
+    target_compile_features(tinyxml PUBLIC cxx_std_17)
+
+    add_library(sqltools_editor STATIC
+        compat/winapi/afxmt.cpp
+        compat/winapi/ExceptionHandlingStandIn.cpp
+        compat/winapi/ResourceTextStandIn.cpp
+        compat/winapi/Win32Api.cpp
+        SQLTools/Common/MyUtf.cpp
+        SQLTools/Common/StringTransforms.cpp
+        SQLTools/Common/Substitutor.cpp
+        SQLTools/Common/TiXmlUtils.cpp
+        SQLTools/Common/VisualAttributes.cpp
+        SQLTools/OpenEditor/OECommonLanguageSupport.cpp
+        SQLTools/OpenEditor/OEContext_1.cpp
+        SQLTools/OpenEditor/OEContext_2.cpp
+        SQLTools/OpenEditor/OEContext_3.cpp
+        SQLTools/OpenEditor/OEContext_4.cpp
+        SQLTools/OpenEditor/OEContext_5.cpp
+        SQLTools/OpenEditor/OEHighlighter.cpp
+        SQLTools/OpenEditor/OEHighlighter_1.cpp
+        SQLTools/OpenEditor/OEHighlighter_2.cpp
+        SQLTools/OpenEditor/OELanguage.cpp
+        SQLTools/OpenEditor/OELanguageManager.cpp
+        SQLTools/OpenEditor/OELanguageXmlStreamer.cpp
+        SQLTools/OpenEditor/OEParseQueue.cpp
+        SQLTools/OpenEditor/OEPlsSqlParser.cpp
+        SQLTools/OpenEditor/OEPlsSqlSupport.cpp
+        SQLTools/OpenEditor/OEPlsSqlSyntax.cpp
+        SQLTools/OpenEditor/OEPlsSqlSyntaxImpl.cpp
+        SQLTools/OpenEditor/OEPlsSqlSyntaxImpl2.cpp
+        SQLTools/OpenEditor/OESettings.cpp
+        SQLTools/OpenEditor/OESmartIndent.cpp
+        SQLTools/OpenEditor/OEStorage.cpp
+        SQLTools/OpenEditor/OETemplates.cpp
+        SQLTools/OpenEditor/OEUndo.cpp)
+    target_compile_features(sqltools_editor PUBLIC cxx_std_17)
+    # compat/winapi first: its stdafx.h replaces the MFC one for "#include "stdafx.h"".
+    target_include_directories(sqltools_editor BEFORE PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/compat/winapi")
+    target_include_directories(sqltools_editor PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools" "${CMAKE_CURRENT_SOURCE_DIR}")
+    # LINK_ONLY: the warning options of the strict library are not usage requirements of these files.
+    target_link_libraries(sqltools_editor PUBLIC $<LINK_ONLY:sqltools_strict> boost_regex_posix tinyxml Threads::Threads)
+    target_link_options(sqltools_editor INTERFACE $<TARGET_PROPERTY:sqltools_strict_options,INTERFACE_LINK_OPTIONS>)
+endif()
+
 if(BUILD_TESTING)
     enable_testing()
     add_subdirectory(tests)

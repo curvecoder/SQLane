@@ -47,7 +47,6 @@
 #include "stdafx.h"
 #include <algorithm>
 #include <sstream>
-#include <COMMON/AppGlobal.h>
 #include <COMMON/ExceptionHandling.h>
 #include <COMMON/StringTransforms.h>
 #include "OpenEditor/OEContext.h"
@@ -1794,20 +1793,20 @@ void EditContext::Sort (const SortCtx& ctx)
         keys[i] = sorter.KeyOf(std::wstring_view(lineBuff.data(), lineBuff.length()));
     }
 
-    Global::SetStatusText("Sorting...");
+    ShowStatus("Sorting...");
     vector<int> order = sorter.Order(keys);
 
     for (int& line : order)
         line += start;
 
-    Global::SetStatusText("Moving...");
+    ShowStatus("Moving...");
     m_pStorage->Reorder(start, order);
 
     int removedCounter = 0;
 
     if (ctx.mRemoveDuplicates)
     {
-        Global::SetStatusText("Removing duplicates (it may take more time than sorting)...");
+        ShowStatus("Removing duplicates (it may take more time than sorting)...");
         Storage::NotificationDisabler disabler(m_pStorage);
 
         OEStringW prevStr;
@@ -1855,7 +1854,7 @@ void EditContext::Sort (const SortCtx& ctx)
     else
         o << '.' << ends;
 
-    Global::SetStatusText(o.str().c_str());
+    ShowStatus(o.str().c_str());
 }
 
 void EditContext::CopyBookmarkedLines (std::wstring& buff) const
@@ -2166,12 +2165,12 @@ void EditContext::FindMatch (bool select)
             }
             
             if (match.broken) 
-                MessageBeep((UINT)-1);
+                Beep();
 
-            Global::SetStatusText(!match.broken ? "Match found." : "Match brocken.");
+            ShowStatus(!match.broken ? "Match found." : "Match brocken.");
         }
         else
-            Global::SetStatusText("Match not found.");
+            ShowStatus("Match not found.");
     }
 }
 

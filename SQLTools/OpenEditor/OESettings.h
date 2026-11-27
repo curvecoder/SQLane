@@ -109,7 +109,7 @@ namespace OpenEditor
     typedef std::vector<ClassSettingsPtr> ClassSettingsVector;
 
     enum EFileEncoding { feANSI, feUTF8, feUTF8BOM, feUTF16BOM };
-    enum EFileFormat { effDefault = -1, effDos = 0, effUnix = 1, effMac = 2 };
+    enum EFileFormat : int { effDefault = -1, effDos = 0, effUnix = 1, effMac = 2 };
     enum EBackupMode { ebmNone = 0, ebmCurrentDirectory = 1, ebmBackupDirectory = 2 };
 
     // The semicolon delimited list of keymap layouts the "Editor::General" settings page

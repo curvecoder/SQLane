@@ -216,10 +216,21 @@ if ($SkipStaticAnalysis) {
     Skip-Step '6/7 Static analysis' '-SkipStaticAnalysis'
 } else {
     if ($clangTidy) {
+        # A test built by some compilers only (the editor tests need compat/winapi, written for GCC and Clang)
+        # is analyzed where it is built: without its compilation command, clang-tidy cannot compile it.
+        $builtFiles = @{}
+        foreach ($entry in (Get-Content (Join-Path $buildDir 'compile_commands.json') -Raw | ConvertFrom-Json)) {
+            $file = if ([IO.Path]::IsPathRooted($entry.file)) { $entry.file } else { Join-Path $entry.directory $entry.file }
+            $builtFiles[[IO.Path]::GetFullPath($file)] = $true
+        }
+        $analyzedTests = @($testSources | Where-Object { $builtFiles.ContainsKey([IO.Path]::GetFullPath($_)) })
+        foreach ($test in @($testSources | Where-Object { $analyzedTests -notcontains $_ })) {
+            Write-Host "  not built by $Preset, analyzed by the presets that build it: $test" -ForegroundColor DarkGray
+        }
         # The MSVC compilation database contains options the clang-cl driver does not know
         # (/external:anglebrackets): this diagnostic concerns the command line, not the analyzed code.
         Invoke-Step '6/7 clang-tidy' {
-            & $clangTidy -p $buildDir --quiet --extra-arg=-Wno-unused-command-line-argument ($strictSources + $testSources)
+            & $clangTidy -p $buildDir --quiet --extra-arg=-Wno-unused-command-line-argument ($strictSources + $analyzedTests)
         }
     } else {
         Skip-Step '6/7 clang-tidy' 'missing'

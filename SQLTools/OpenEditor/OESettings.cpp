@@ -263,6 +263,7 @@ GlobalSettings::GlobalSettings ()
 
 int GlobalSettings::GetSysPrintMeasuremnt ()
 {
+#ifdef _WIN32
     WCHAR buff[4];
 
     if (::GetLocaleInfo(LOCALE_USER_DEFAULT, LOCALE_IMEASURE, buff, sizeof(buff)/sizeof(buff[0])))
@@ -271,6 +272,11 @@ int GlobalSettings::GetSysPrintMeasuremnt ()
     }
 
     return 0;
+#else
+    // Outside Windows (the CMake build of the tests) there is no user locale to ask: metric, the answer
+    // Windows gives when GetLocaleInfo fails.
+    return 0;
+#endif
 }
 
 

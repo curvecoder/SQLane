@@ -141,7 +141,7 @@ void PropertyAwareImpl<T,V>::setAsString (T& inst, const char* str) const
     void _set_##name (const type& val) { m_##name = val; } \
     static struct PropertyAware_##name : PropertyAwareImpl<PropertyOwner,type> { \
         PropertyAware_##name (const type& defVal) \
-            : PropertyAwareImpl<PropertyOwner,type> (m_propertyBinder, #name, &_get_##name, &_set_##name, defVal) {} \
+            : PropertyAwareImpl<PropertyOwner,type> (m_propertyBinder, #name, &PropertyOwner::_get_##name, &PropertyOwner::_set_##name, defVal) {} \
     } m_propertyAware_##name;
 
 #define CMN_DECL_PUBLIC_PROPERTY(type,name)  \

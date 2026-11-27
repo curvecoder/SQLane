@@ -53,7 +53,7 @@ namespace OpenEditor
 
     class Storage;
 
-    enum EFileFormat;
+    enum EFileFormat : int;
 
     //enum EEditOperation
     //{

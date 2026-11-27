@@ -37,7 +37,7 @@ namespace OpenEditor
             && (back.line > line
                 || (back.line == line && (back.offset + back.length) > offset)))
             {
-                for (TokenArray::const_iterator it = m_tokens.begin();
+                for (typename TokenArray::const_iterator it = m_tokens.begin();
                     it != m_tokens.end();
                     ++it)
                 {
