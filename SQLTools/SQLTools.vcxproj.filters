@@ -1178,9 +1178,6 @@
     <ClInclude Include="Common\QuickArray.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\RecArray.h">
-      <Filter>Common</Filter>
-    </ClInclude>
     <ClInclude Include="Common\RecentFilesListCtrl.h">
       <Filter>Common</Filter>
     </ClInclude>
@@ -2048,9 +2045,6 @@
     <ClCompile Include="ConnectData\ConnectData2.cpp">
       <Filter>ConnectData</Filter>
     </ClCompile>
-    <ClCompile Include="ConnectData\ConnectData3.cpp">
-      <Filter>ConnectData</Filter>
-    </ClCompile>
     <ClCompile Include="ConnectData\ConnectDataXmlStreamer.cpp">
       <Filter>ConnectData</Filter>
     </ClCompile>
@@ -2322,9 +2316,6 @@
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\ScreenScale.cpp">
-      <Filter>Common</Filter>
-    </ClCompile>
-    <ClCompile Include="Common\RecArray.cpp">
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\RecentFilesListCtrl.cpp">
