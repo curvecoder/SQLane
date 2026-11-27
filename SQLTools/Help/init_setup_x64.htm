@@ -11,7 +11,7 @@
         <h3>Initial setup for 64-bit build</h3>
         <hr size="3">
         <p>
-            If you are installing SQLane for the first time, please read the following:</p>
+            If you are using SQLane for the first time, please read the following:</p>
         <h4>Oracle client</h4>
         <p><span class="highlight-red"><strong><span class="highlight-yellow">Oracle 64-bit client</span></strong><span class="highlight-yellow"> (12c to 21c) is required.</span></span> If you don't have any 
             Oracle client then the program fails to start with a message like &quot;OCI.DLL not 
@@ -80,8 +80,12 @@ color:black;mso-ansi-language:EN-US">
         <img src="Images\connect_settings.jpg">
         <p>
             Another choice during the initial setup is <a href="connect_dialog_settings.htm">
-            the master password</a> for encrypting some connection attributes. You can leave it 
-            blank, a default password will be used.&nbsp;
+            the master password</a>, which protects the stored connection passwords and the
+            on-login PL/SQL block. If you leave it blank, they are protected by your Windows
+            account: nothing has to be typed, but they can only be read under that account.
+            If you run SQLane from a USB drive on several computers, set a master password:
+            otherwise, on another computer, the profiles are kept but their passwords have
+            to be typed again.
         </p>
     </body>
 </html>

@@ -15,11 +15,13 @@
     <P>The&nbsp;dialog allows you to change settings for the Connect Dialog.</P>
     <H4>Master Password</H4>
     <P>
-        User Connection information is stored in connections.xml. Some connection
-        attributes are always encrypted. If user does not supply Master password then
-        NONE is used as default for encryption. If Master password is&nbsp;not
-        default&nbsp;then user will be asked to enter the password when SQLane is
-        starting.
+        User Connection information is stored in connections.xml. The stored passwords
+        and the on-login PL/SQL block are always encrypted. If the Master password is
+        left empty, they are protected by your Windows account and nothing has to be
+        typed; they can then only be read under that account, so a connections.xml
+        taken to another computer keeps its profiles but asks for their passwords again.
+        If a Master password is set, they are encrypted with it, and the user is asked
+        for it once per session, the first time the connection data are read.
     </P>
     <H4>Save passwords</H4>
     <P>Enable to keep passwords in connections.xml.</P>
@@ -37,7 +39,7 @@
 
     <p>
         The on-login block is stored encrypted, so you will be asked for the master password
-        (if it is different from the default) when retrieving the text.
+        (if one is set) when retrieving the text.
         You can use two predefined substitution variables:
         <code>_USER</code> and <code>_CONNECT_IDENTIFIER</code> (see example below).
     </p>
