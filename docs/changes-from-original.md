@@ -127,6 +127,8 @@ Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `
 
 `StorageString` (ligne du texte de l'éditeur, avec son étiquette `Tag`) est sorti tel quel d'`OEHelpers.h` dans `OpenEditor/StorageString.h`, hors règles strictes ; `OEString.h` et `QuickArray.h` ont reçu deux corrections sans effet sous Windows pour compiler sans avertissement sous GCC (`851ad8b`).
 
+Noms génériques des en-têtes de `Common` (2026-11-27), code déplacé tel quel et noms des fonctions et classes inchangés, chaque fichier n'incluant plus que les en-têtes de ce qu'il utilise : `PropTreePageHelpers.h` devient `PropTreeRows.h`, et le relais `OpenEditor/OEPropTreePageHelpers.h`, qui réexportait ses fonctions sous `OEPropTreePage::`, est retiré (`25ae8c9`) ; `AppUtilities` est découpé en `ComboHistory`, `FileSystemAccess`, `ClipboardTransfer` et `ResourceText`, et le `#pragma warning (disable : 4786)` de son en-tête, qui visait un avertissement de Visual C++ 6, disparaît avec lui (`26d7963`) ; `ExceptionHelper` devient `ExceptionHandling` (`c3c6edd`) ; `StrHelpers` est découpé en `Substitutor`, `StringTransforms`, `EscapeSequences` et `DisplayFormatting` (`c50093d`).
+
 ## Code retiré
 
 Uniquement du code qu'aucun autre fichier n'appelait.
