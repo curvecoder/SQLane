@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "TestController.h"
 #include <utility>
-#include "COMMON/ExceptionHelper.h"
+#include "COMMON/ExceptionHandling.h"
 
 // forward declare built-in handlers registration
 namespace TestingHandlers { void RegisterAll(TestController& ctl); }

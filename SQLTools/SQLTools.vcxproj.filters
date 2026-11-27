@@ -1109,7 +1109,7 @@
     <ClInclude Include="Common\ErrorDlg.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ExceptionHelper.h">
+    <ClInclude Include="Common\ExceptionHandling.h">
       <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="Common\FakeRClick.h">
@@ -2294,7 +2294,7 @@
     <ClCompile Include="Common\ErrorDlg.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ExceptionHelper.cpp">
+    <ClCompile Include="Common\ExceptionHandling.cpp">
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\FakeRClick.cpp">

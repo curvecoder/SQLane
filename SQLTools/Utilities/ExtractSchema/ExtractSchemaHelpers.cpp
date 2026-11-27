@@ -21,7 +21,7 @@
 
 #include "stdafx.h"
 #include "Common/StrHelpers.h"
-#include "Common/ExceptionHelper.h"
+#include "Common/ExceptionHandling.h"
 #include "ExtractSchemaHelpers.h"
 
 

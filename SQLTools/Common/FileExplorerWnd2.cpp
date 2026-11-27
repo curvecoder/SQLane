@@ -26,7 +26,7 @@
 #include <fstream>
 #include <sstream>
 
-#include "ExceptionHelper.h"
+#include "ExceptionHandling.h"
 #include <WinException/WinException.h>
 #include "FileExplorerWnd.h"
 #include "RecentFileWnd.h"

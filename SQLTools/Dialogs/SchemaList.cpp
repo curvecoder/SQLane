@@ -19,7 +19,7 @@
 
 #include "stdafx.h"
 #include "App/SQLTools.h"
-#include "COMMON/ExceptionHelper.h"
+#include "COMMON/ExceptionHandling.h"
 #include "Dialogs/SchemaList.h"
 #include <OCI8/BCursor.h>
 #include "Threading/TaskQueue.h"

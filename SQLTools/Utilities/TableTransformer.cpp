@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "TableTransformer.h"
-#include "COMMON/ExceptionHelper.h"
+#include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/TextOutput.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "MetaDictionary/Loader.h"

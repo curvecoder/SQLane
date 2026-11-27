@@ -28,7 +28,7 @@
 #include "stdafx.h"
 #include <algorithm>
 #include <sstream>
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include "OpenEditor/LineTransforms.h"
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/TabColumns.h"

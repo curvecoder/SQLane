@@ -22,7 +22,7 @@
 #include <string>
 #include <sstream>
 #include <signal.h>
-#include "ExceptionHelper.h"
+#include "ExceptionHandling.h"
 #include "StackTracer.h"
 #include "ErrorDlg.h"
 #include "OsInfo.h"

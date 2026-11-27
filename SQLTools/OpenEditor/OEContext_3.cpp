@@ -48,7 +48,7 @@
 #include <algorithm>
 #include <sstream>
 #include <COMMON/AppGlobal.h>
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include <COMMON/StrHelpers.h>
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/OELanguageManager.h"

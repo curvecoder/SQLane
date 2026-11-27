@@ -20,7 +20,7 @@
 #pragma once
 #include <string>
 #include <afxmt.h>
-#include "Common/ExceptionHelper.h"
+#include "Common/ExceptionHandling.h"
 #include "ConnectData/SecretKeyring.h"
 #include <OpenEditor/OESettings.h>
 

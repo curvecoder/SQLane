@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Common/ExceptionHelper.h"
+#include "Common/ExceptionHandling.h"
 #include "SQLWorksheet/BindVariableTypes.h"
 #include "SQLWorksheet/PlSqlAnalyser.h"
 #include "SQLWorksheet/PlsSqlParser.h"

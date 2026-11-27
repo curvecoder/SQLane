@@ -27,7 +27,7 @@ using namespace Gdiplus;
 #include "App/SQLTools.h"
 #include "COMMON/AppGlobal.h"
 #include "COMMON/FileSystemAccess.h"
-#include "COMMON/ExceptionHelper.h"
+#include "COMMON/ExceptionHandling.h"
 #include "FileWatch/FileWatch.h"
 #include "App/MainFrm.h"
 #include "App/ChildFrm.h"
@@ -37,7 +37,7 @@ using namespace Gdiplus;
 #include "CommandLineparser.h"
 #include "VersionInfo.rh"
 #include <COMMON/OsInfo.h>
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include "COMMON/NVector.h"
 #include <COMMON/ConfigFilesLocator.h>
 #include "DatabaseBrowser/ObjectTree_Builder.h"

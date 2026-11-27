@@ -27,7 +27,7 @@
 #include "App/SQLTools.h"
 #include "TreeViewer.h"
 #include <COMMON/ClipboardTransfer.h>
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include "App/MainFrm.h"
 #include "OpenEditor/OEView.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h"

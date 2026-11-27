@@ -1,4 +1,4 @@
-#include "Common/ExceptionHelper.h"
+#include "Common/ExceptionHandling.h"
 #include "OpenEditor/DelimitersMap.h"
 #include "OpenEditor/Searcher.h"
 

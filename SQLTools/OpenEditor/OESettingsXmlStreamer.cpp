@@ -21,7 +21,7 @@
 
 #include "stdafx.h"
 #include <shlwapi.h>
-#include "COMMON/ExceptionHelper.h"
+#include "COMMON/ExceptionHandling.h"
 #include "COMMON/ResourceText.h"
 #include "OpenEditor/OESettingsXmlStreamer.h"
 #include "TinyXml/TinyXml.h"

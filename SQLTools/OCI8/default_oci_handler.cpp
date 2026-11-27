@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include <iostream>
 #include "OCI8/Connect.h"
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 
 void default_oci_handler (const OciException& x, const char* file, int line)
 {

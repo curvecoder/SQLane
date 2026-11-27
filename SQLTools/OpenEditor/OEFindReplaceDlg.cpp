@@ -36,7 +36,7 @@
 #include <algorithm>
 #include <COMMON/AppGlobal.h>
 #include <COMMON/ComboHistory.h>
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include <COMMON/StrHelpers.h>
 #include "OpenEditor/OEFindReplaceDlg.h"
 #include "OpenEditor/OEView.h"

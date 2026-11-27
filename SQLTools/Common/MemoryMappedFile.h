@@ -20,7 +20,7 @@
 #ifndef __MemoryMappedFile_h__
 #define __MemoryMappedFile_h__
 
-#include "ExceptionHelper.h"
+#include "ExceptionHandling.h"
 
 
 namespace Common

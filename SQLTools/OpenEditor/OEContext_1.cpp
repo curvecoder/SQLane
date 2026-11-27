@@ -21,7 +21,7 @@
 
 #include "stdafx.h"
 #include <algorithm>
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include <OpenEditor/OEContext.h>
 #include <OpenEditor/OELanguage.h>
 

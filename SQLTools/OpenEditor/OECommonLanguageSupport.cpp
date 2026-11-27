@@ -27,7 +27,7 @@
 #include <algorithm>
 #include <COMMON/Fastmap.h>
 #include "COMMON/StrHelpers.h"
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include "OpenEditor/OECommonLanguageSupport.h"
 #include "OpenEditor/OELanguage.h"
 #include "OpenEditor/OEStorage.h"

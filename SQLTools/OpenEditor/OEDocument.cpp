@@ -42,7 +42,7 @@
 #include "COMMON/ClipboardTransfer.h"
 #include "COMMON/ResourceText.h"
 #include "COMMON/AppGlobal.h"
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include "COMMON/StrHelpers.h"
 //#include "COMMON/VisualAttributesPage.h" // replaced by the CPropTree based page below
 #include "OpenEditor/VisualAttributesPageTree.h"

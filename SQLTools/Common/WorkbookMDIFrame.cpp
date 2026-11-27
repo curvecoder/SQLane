@@ -30,7 +30,7 @@
 #include "stdafx.h"
 #include "resource.h"
 #include <Shlwapi.h>
-#include "ExceptionHelper.h"
+#include "ExceptionHandling.h"
 #include "WorkbookMDIFrame.h"
 #include "GUICommandDictionary.h"
 #include "COMMON/CustomShellContextMenu.h"

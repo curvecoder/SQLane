@@ -24,7 +24,7 @@
 #include <COMMON/AppGlobal.h>
 #include <COMMON/FileSystemAccess.h>
 #include "COMMON/StrHelpers.h"
-#include "COMMON/ExceptionHelper.h"
+#include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "ExtractSchemaDlg.h"
 #include "ExtractSchemaHelpers.h"

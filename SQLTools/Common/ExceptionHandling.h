@@ -20,8 +20,8 @@
 // 17.01.2005 (ak) added THROW_APP_EXCEPTION macro
 
 #pragma once
-#ifndef __ExceptionHelper_h__
-#define __ExceptionHelper_h__
+#ifndef __ExceptionHandling_h__
+#define __ExceptionHandling_h__
 
 #include <string>
 #include <exception>
@@ -154,4 +154,4 @@ namespace Common
 #define ASSERT_EXCEPTION_FRAME
 #endif
 
-#endif//__ExceptionHelper_h__
+#endif//__ExceptionHandling_h__

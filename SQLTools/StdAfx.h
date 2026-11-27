@@ -43,7 +43,7 @@
 #pragma warning ( disable : 4239 )
 
 //#include <xstddef>
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #pragma warning (disable : 4005)
 #pragma message ("ATTENTION: stl macros _RAISE & _THROW are redefined for this project")
 #define _RAISE(x)	 do { Common::TraceStackOnThrow(); throw (x); } while(false)

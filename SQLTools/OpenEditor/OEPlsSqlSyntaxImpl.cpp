@@ -26,7 +26,7 @@
 #include "stdafx.h"
 #include <map>
 #include <COMMON/AppGlobal.h>
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include "OpenEditor/OEPlsSqlSyntaxImpl.h"
 #include "OpenEditor/OEPlsSqlSyntaxImpl.inl"
 #include "OpenEditor/OEPlsSqlSyntaxImpl2.h"

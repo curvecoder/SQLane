@@ -50,7 +50,7 @@
 #include "stdafx.h"
 #include <sstream>
 #include <iomanip>
-#include "COMMON/ExceptionHelper.h"
+#include "COMMON/ExceptionHandling.h"
 #include "COMMON/AppGlobal.h"
 #include "COMMON/ClipboardTransfer.h"
 #include "COMMON/StrHelpers.h"

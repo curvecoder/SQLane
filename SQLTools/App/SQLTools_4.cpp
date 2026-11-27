@@ -21,7 +21,7 @@
 #include "App/SQLTools.h"
 #include "App/MainFrm.h"
 #include "COMMON/AppGlobal.h"
-#include "COMMON/ExceptionHelper.h"
+#include "COMMON/ExceptionHandling.h"
 #include "COMMON/PropertySheetMem.h"
 #include "Dialogs/PropServerScriptPageTree.h"
 #include "Dialogs/GridPageTree.h"

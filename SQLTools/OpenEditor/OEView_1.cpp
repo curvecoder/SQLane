@@ -56,7 +56,7 @@
 #include <io.h>
 #include <COMMON/AppGlobal.h>
 #include <Common/ClipboardTransfer.h>
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include "COMMON/GUICommandDictionary.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEView.h"

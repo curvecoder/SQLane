@@ -35,7 +35,7 @@
 #include <istream>
 #include <ostream>
 #include <stdexcept>
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include "OpenEditor/DelimitersMap.h"
 #include "OpenEditor/MultilineQuotesScanner.h"
 #include "OpenEditor/Searcher.h"

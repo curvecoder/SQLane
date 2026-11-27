@@ -20,7 +20,7 @@
 // 2017-12-25 improvement, added quick access to template dialog using context menu
 
 #include "stdafx.h"
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include "OpenEditor/OETemplates.h"
 #include "OpenEditor/OETemplatesPage.h"
 #include "OpenEditor/OETemplatesDlg.h"

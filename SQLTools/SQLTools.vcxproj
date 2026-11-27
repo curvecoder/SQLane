@@ -575,7 +575,7 @@
     <ClInclude Include="Common\DockableContainer.h" />
     <ClInclude Include="Common\EditWithSelPos.h" />
     <ClInclude Include="Common\ErrorDlg.h" />
-    <ClInclude Include="Common\ExceptionHelper.h" />
+    <ClInclude Include="Common\ExceptionHandling.h" />
     <ClInclude Include="Common\FakeRClick.h" />
     <ClInclude Include="Common\Fastmap.h" />
     <ClInclude Include="Common\FileExplorerWnd.h" />
@@ -1149,7 +1149,7 @@
     <ClCompile Include="Common\DockableContainer.cpp" />
     <ClCompile Include="Common\EditWithSelPos.cpp" />
     <ClCompile Include="Common\ErrorDlg.cpp" />
-    <ClCompile Include="Common\ExceptionHelper.cpp" />
+    <ClCompile Include="Common\ExceptionHandling.cpp" />
     <ClCompile Include="Common\FakeRClick.cpp" />
     <ClCompile Include="Common\FileExplorerWnd.cpp" />
     <ClCompile Include="Common\FileExplorerWnd2.cpp" />

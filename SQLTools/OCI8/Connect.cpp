@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "OCI8/Connect.h"
 #include "OCI8/BCursor.h"
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include <COMMON/OsInfo.h>
 
 // 23.06.2003 bug fix, 8.0.5 compatibility

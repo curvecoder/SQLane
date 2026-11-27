@@ -19,7 +19,7 @@
 
 #include "stdafx.h"
 #include "MetaDictionary/TextOutput.h"
-#include <COMMON/ExceptionHelper.h>
+#include <COMMON/ExceptionHandling.h>
 #include "OpenEditor/DelimitersMap.h"
 #include <climits>
 

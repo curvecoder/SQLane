@@ -28,7 +28,7 @@
 #include "COMMON/AppGlobal.h"
 #include "COMMON/FileSystemAccess.h"
 #include "COMMON/ConfigFilesLocator.h"
-#include "COMMON/ExceptionHelper.h"
+#include "COMMON/ExceptionHandling.h"
 
 //TODO: test ALL!!
 
