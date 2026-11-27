@@ -610,10 +610,17 @@ TEST_CASE("PutLine_WhenSizeIsNotInParentheses_Throws")
     CHECK(sheet.Line("var v_paren char 1 2 3") == "THROW Variable size must be in parentheses.");
 }
 
-TEST_CASE("PutLine_WhenOnlyOneParenthesisIsRight_AcceptsTheSize")
+// The size used to be refused only when both parentheses were wrong (&& instead of ||).
+TEST_CASE("PutLine_WhenClosingParenthesisIsMissing_Throws")
 {
     Worksheet sheet;
-    CHECK(sheet.Line("var v_half char(5 x") == "BIND V_HALF 2 5");
+    CHECK(sheet.Line("var v_half char(5 x") == "THROW Variable size must be in parentheses.");
+}
+
+TEST_CASE("PutLine_WhenOpeningParenthesisIsMissing_Throws")
+{
+    Worksheet sheet;
+    CHECK(sheet.Line("var v_half char x 5)") == "THROW Variable size must be in parentheses.");
 }
 
 TEST_CASE("PutLine_WhenVarchar2SizeIsMalformed_Throws")

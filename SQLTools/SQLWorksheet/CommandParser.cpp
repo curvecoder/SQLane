@@ -233,8 +233,7 @@ std::uint16_t ReadVariableSize(const std::string& type, const std::vector<Token>
 {
     switch (tokens.size()) {
     case VariableWithSize: {
-        // Only a size between two wrong brackets is refused.
-        if (tokens.at(VariableOpening).token != EToken::etLEFT_ROUND_BRACKET &&
+        if (tokens.at(VariableOpening).token != EToken::etLEFT_ROUND_BRACKET ||
             tokens.at(VariableClosing).token != EToken::etRIGHT_ROUND_BRACKET) {
             throw CommandParserException("Variable size must be in parentheses.");
         }
