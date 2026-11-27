@@ -141,6 +141,7 @@ Uniquement du code qu'aucun autre fichier n'appelait.
 | `OpenEditor/OEHelpers.h` | Vidé par le découpage en composants ; chaque fichier inclut les en-têtes de ce qu'il utilise, et les noms que ses `using` importaient dans le namespace `OpenEditor` sont qualifiés là où ils manquaient. | `117d559` |
 | `OEString::first`, `max_size`, `is_static_str`, `Common/OEString.cpp` | Aucun appelant ; le `.cpp` ne contenait qu'un namespace vide. | `85f9a5f` |
 | `QuickArray::init`, `first`, `last() const`, `push_back()`, `swap`, `cut`, `free`, `extract`, `operator new`, `Common/QuickArray.cpp` (`FakeArray`) | Aucun appelant ; `FakeArray` ne servait qu'à `QuickArray`. | `a9fe644` |
+| `Common/RecArray.{h,cpp}`, `ConnectData/ConnectData3.cpp` | Aucun appelant : `RecArray` n'était inclus par aucun fichier ; `ConnectData3.cpp` ne contenait que deux fonctions `static` inutilisées et l'ancien import des connexions depuis le registre, en commentaire. | `cbaebe6` |
 
 ## Changements visibles dans l'interface
 
