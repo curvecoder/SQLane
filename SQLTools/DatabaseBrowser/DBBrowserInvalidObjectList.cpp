@@ -21,7 +21,6 @@
 #include "App/SQLTools.h"
 #include "DatabaseBrowser/DBBrowserInvalidObjectList.h"
 #include "OCI8/BCursor.h"
-#include "COMMON/StrHelpers.h"
 #include "COMMON/AppGlobal.h"
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>

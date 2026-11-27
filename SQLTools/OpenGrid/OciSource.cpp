@@ -31,7 +31,7 @@
 #include "GridRowIdEdit.h"
 #include "OCI8/ACursor.h"
 #include <COMMON/AppGlobal.h>
-#include "COMMON/StrHelpers.h" // for print_time
+#include "COMMON/DisplayFormatting.h" // for print_time
 
 #include "App/SQLTools.h"
 #include "App/SQLUtilities.h"

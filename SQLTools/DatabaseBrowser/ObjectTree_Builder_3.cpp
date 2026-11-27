@@ -20,7 +20,8 @@
 #include "stdafx.h"
 #include "ObjectTree_Builder.h"
 #include "App/SQLTools.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/Substitutor.h"
+#include "COMMON/StringTransforms.h"
 #include <OCI8/BCursor.h>
 #include "SQLWorksheet/PlsSqlParser.h"
 #include "Threading/TaskQueue.h"
@@ -133,7 +134,6 @@ void parseInput (const std::string& input, std::vector<std::pair<std::string, bo
 }
 
 #include <OCI8/BCursor.h>
-#include "COMMON/StrHelpers.h"
 
 static const char* cszSelectFromAllObjects =
     "SELECT <RULE> owner, object_name, object_type FROM sys.all_objects"

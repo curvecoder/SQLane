@@ -77,7 +77,7 @@
 #include <algorithm>
 #include <sstream>
 #include "COMMON/ExceptionHandling.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/StringTransforms.h"
 #include "MetaDictionary/TextOutput.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"

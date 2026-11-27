@@ -49,7 +49,7 @@
 #include <sstream>
 #include <COMMON/AppGlobal.h>
 #include <COMMON/ExceptionHandling.h>
-#include <COMMON/StrHelpers.h>
+#include <COMMON/StringTransforms.h>
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/OELanguageManager.h"
 #include "OpenEditor/OESmartIndent.h"

@@ -22,7 +22,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/Substitutor.h"
 #include "OCI8/BCursor.h"
 
 #ifdef _DEBUG

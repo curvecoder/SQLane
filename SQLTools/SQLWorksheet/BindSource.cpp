@@ -27,7 +27,7 @@
 #include "App/SQLTools.h"
 #include "OCI8/ACursor.h"
 #include "ScriptAnalyser.h"
-#include "Common/StrHelpers.h"
+#include "Common/StringTransforms.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

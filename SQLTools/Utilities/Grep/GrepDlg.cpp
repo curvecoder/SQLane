@@ -27,7 +27,7 @@
 #include "GrepImplementation.h"
 #include "OpenEditor/OEView.h"
 #include "Common/MyUtf.h"
-#include "Common/StrHelpers.h"
+#include "Common/EscapeSequences.h"
 #include "OpenEditor/OEWorkspaceManager.h"
 #include "OpenEditor/OEDocument.h"
 #include "Common/ConfigFilesLocator.h"

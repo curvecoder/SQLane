@@ -22,7 +22,7 @@
 #include <sstream>
 #include <algorithm>
 #include "TinyXml/TinyXml.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/StringTransforms.h"
 #include "COMMON/ExceptionHandling.h"
 #include "COMMON/ResourceText.h"
 #include "OpenEditor/OELanguageXmlStreamer.h"

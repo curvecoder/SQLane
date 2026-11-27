@@ -42,7 +42,7 @@
 #include "App/ConnectionTasks.h"
 #include "OpenEditor/OEWorkspaceManager.h"
 #include <App/ActivePrimeExecutionNote.h>
-#include "Common/StrHelpers.h"
+#include "Common/StringTransforms.h"
 
 
 using namespace OpenEditor;

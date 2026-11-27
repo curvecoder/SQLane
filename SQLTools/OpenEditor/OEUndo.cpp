@@ -26,7 +26,6 @@
 */
 
 #include "stdafx.h"
-#include "COMMON/StrHelpers.h"
 #include "OpenEditor/OEUndo.h"
 #include "OpenEditor/OEStorage.h"
 

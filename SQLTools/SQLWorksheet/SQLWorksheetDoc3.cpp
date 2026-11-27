@@ -21,7 +21,7 @@
 #include "App/SQLTools.h"
 #include "SQLWorksheetDoc.h"
 #include "COMMON/TempFilesManager.h"
-#include <Common/StrHelpers.h>
+#include <Common/Substitutor.h>
 #include "COMMON/AppGlobal.h"
 #include "SQLWorksheet/SqlPlusLaunch.h"
 

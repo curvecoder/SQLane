@@ -38,7 +38,6 @@
 #include "App/SessionCache.h"
 #include "COMMON/GUICommandDictionary.h"
 #include "App/SQLUtilities.h"
-#include <Common/StrHelpers.h>
 #include "Threading/TaskQueue.h"
 #include "App/ConnectionTasks.h"
 #include "App/ActivePrimeExecutionNote.h"

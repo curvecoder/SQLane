@@ -23,7 +23,7 @@
 #include <iomanip>
 #include "resource.h"
 #include "ExplainPlanSource.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/StringTransforms.h"
 
 using namespace OG2;
 

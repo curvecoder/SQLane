@@ -20,7 +20,8 @@
 #include "stdafx.h"
 #include "ObjectTree_Builder.h"
 #include "App/SQLTools.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/Substitutor.h"
+#include "COMMON/StringTransforms.h"
 #include <OCI8/BCursor.h>
 #include "MetaDictionary/MetaObjects.h" // for OraMetaDict::TabColumn
 #include "MetaDictionary/Loader.h"      // for Loader::IsYes

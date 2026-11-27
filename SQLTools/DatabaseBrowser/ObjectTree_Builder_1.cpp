@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "ObjectTree_Builder.h"
 #include "App/SQLTools.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/StringTransforms.h"
 #include <OCI8/BCursor.h>
 #include "App/SQLUtilities.h"
 #include <OpenEditor/OELanguage.h> // for SQL keywords

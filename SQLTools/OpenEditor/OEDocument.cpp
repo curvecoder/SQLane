@@ -43,7 +43,9 @@
 #include "COMMON/ResourceText.h"
 #include "COMMON/AppGlobal.h"
 #include <COMMON/ExceptionHandling.h>
-#include "COMMON/StrHelpers.h"
+#include "COMMON/Substitutor.h"
+#include "COMMON/StringTransforms.h"
+#include "COMMON/DisplayFormatting.h"
 //#include "COMMON/VisualAttributesPage.h" // replaced by the CPropTree based page below
 #include "OpenEditor/VisualAttributesPageTree.h"
 #include "COMMON/PropertySheetMem.h"

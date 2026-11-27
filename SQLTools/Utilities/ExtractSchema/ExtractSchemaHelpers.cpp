@@ -20,7 +20,7 @@
 // 03.03.2004 bug fix, export DDL fails if an object name contains on of \/:*?"<>|
 
 #include "stdafx.h"
-#include "Common/StrHelpers.h"
+#include "Common/StringTransforms.h"
 #include "Common/ExceptionHandling.h"
 #include "ExtractSchemaHelpers.h"
 

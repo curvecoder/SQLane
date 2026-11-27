@@ -618,7 +618,10 @@
     <ClInclude Include="Common\SqlNumber.h" />
     <ClInclude Include="Common\SqlValue.h" />
     <ClInclude Include="Common\StackTracer.h" />
-    <ClInclude Include="Common\StrHelpers.h" />
+    <ClInclude Include="Common\Substitutor.h" />
+    <ClInclude Include="Common\StringTransforms.h" />
+    <ClInclude Include="Common\EscapeSequences.h" />
+    <ClInclude Include="Common\DisplayFormatting.h" />
     <ClInclude Include="Common\TempFilesManager.h" />
     <ClInclude Include="Common\ValueDict.h" />
     <ClInclude Include="Common\VisualAttributes.h" />
@@ -1220,7 +1223,10 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Common\StackTracer.cpp" />
-    <ClCompile Include="Common\StrHelpers.cpp" />
+    <ClCompile Include="Common\Substitutor.cpp" />
+    <ClCompile Include="Common\StringTransforms.cpp" />
+    <ClCompile Include="Common\EscapeSequences.cpp" />
+    <ClCompile Include="Common\DisplayFormatting.cpp" />
     <ClCompile Include="Common\TempFilesManager.cpp" />
     <ClCompile Include="Common\ValueDict.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>

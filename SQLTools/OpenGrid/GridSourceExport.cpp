@@ -36,7 +36,7 @@
 #include "stdafx.h"
 #include <sstream>
 #include <COMMON/SimpleDragDataSource.h>         // for Drag & Drop
-#include <COMMON/StrHelpers.h>
+#include <COMMON/StringTransforms.h>
 #include <COMMON/JsonWriter.h>
 #include <COMMON/SqlNumber.h>
 #include <COMMON/AppGlobal.h> // Global::SetStatusText, so a streamer can refuse without a modal box (B15)

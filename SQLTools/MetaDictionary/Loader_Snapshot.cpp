@@ -22,7 +22,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/Substitutor.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE

@@ -20,7 +20,6 @@
 #include "resource.h"
 #include "OESplitLinesDlg.h"
 #include "Common/DlgDataExt.h"
-#include "COMMON/StrHelpers.h"
 #include "./oesplitlinesdlg.h"
 
 OESplitLinesDlg::OESplitLinesDlg(CWnd* pParent /*=NULL*/)

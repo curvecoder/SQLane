@@ -22,7 +22,6 @@
 #include <string>
 #include "App/SQLTools.h"
 #include <COMMON/AppGlobal.h>
-#include "COMMON/StrHelpers.h"
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "ExtractSchemaDlg.h"

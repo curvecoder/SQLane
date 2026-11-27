@@ -27,7 +27,7 @@
 #include "SQLWorksheetDoc.h"
 #include <SQLWorksheet/CommandParser.h>
 #include "App/MainFrm.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/Substitutor.h"
 #include "COMMON/ExceptionHandling.h"
 #include "Settings/SQLToolsSettings.h"
 #include <OCI8/BCursor.h>

@@ -25,7 +25,6 @@
 #include "App/SQLTools.h"
 #include "DatabaseBrowser/DBBrowserTypeList.h"
 #include "OCI8/BCursor.h"
-#include "COMMON/StrHelpers.h"
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>
 

@@ -23,7 +23,7 @@
 #include "App/SQLTools.h"
 #include <COMMON/AppGlobal.h>
 #include <COMMON/FileSystemAccess.h>
-#include "COMMON/StrHelpers.h"
+#include "COMMON/StringTransforms.h"
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "ExtractSchemaDlg.h"

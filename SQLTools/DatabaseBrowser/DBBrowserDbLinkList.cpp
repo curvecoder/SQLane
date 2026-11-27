@@ -23,7 +23,7 @@
 #include "App/SQLTools.h"
 #include "DatabaseBrowser/DBBrowserDbLinkList.h"
 #include "OCI8/BCursor.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/Substitutor.h"
 #include "COMMON/AppGlobal.h"
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>

@@ -25,7 +25,7 @@
 #include "DatabaseBrowser/DBBrowserSequenceList.h"
 #include "OCI8/BCursor.h"
 #include "Threading/TaskQueue.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/Substitutor.h"
 #include <App/ActivePrimeExecutionNote.h>
 
 using namespace OraMetaDict;

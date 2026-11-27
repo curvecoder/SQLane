@@ -33,7 +33,7 @@
 #include <OCI8/ACursor.h>
 #include <OCI8/Statement.h>
 #include "OCI8/SQLFunctionCodes.h"
-#include <COMMON/StrHelpers.h>
+#include <COMMON/DisplayFormatting.h>
 #include <COMMON/InputDlg.h>
 #include "ErrorLoader.h"
 #include "App/ConnectionTasks.h"

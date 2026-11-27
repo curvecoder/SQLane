@@ -2,7 +2,7 @@
 #include "ExecuteTask.h"
 #include "SQLWorksheetDoc.h"
 #include "CommandPerformerImpl.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/DisplayFormatting.h"
 #include <OCI8/ACursor.h>
 #include "BindSource.h" // for BindVarHolder
 #include "StatView.h" // for StatGauge

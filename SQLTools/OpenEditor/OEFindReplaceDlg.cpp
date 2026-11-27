@@ -37,7 +37,7 @@
 #include <COMMON/AppGlobal.h>
 #include <COMMON/ComboHistory.h>
 #include <COMMON/ExceptionHandling.h>
-#include <COMMON/StrHelpers.h>
+#include <COMMON/EscapeSequences.h>
 #include "OpenEditor/OEFindReplaceDlg.h"
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/OEDocument.h"   // GetSettingsManager - the two Find/Replace settings

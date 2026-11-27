@@ -32,7 +32,7 @@
 #include <fstream>
 #include "resource.h"
 #include "ConnectDlg.h"
-#include <COMMON/StrHelpers.h>
+#include <COMMON/StringTransforms.h>
 #include <COMMON/DlgDataExt.h>
 #include <OCI8/Connect.h>
 #include "Dialogs/ConnectSettingsDlg.h"

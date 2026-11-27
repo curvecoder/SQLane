@@ -23,7 +23,6 @@
 #include "App/SQLTools.h"
 #include "HistorySource.h"
 #include "HistoryFileManager.h"
-#include "COMMON/StrHelpers.h"
 
     using namespace std;
     using namespace OG2;

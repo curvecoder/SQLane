@@ -18,7 +18,7 @@
 
 #include "stdafx.h"
 #include "FilenameTemplate.h"
-#include "StrHelpers.h"
+#include "Substitutor.h"
 
 namespace Common
 {

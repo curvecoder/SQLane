@@ -457,7 +457,7 @@ void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* 
             bool operator < (const cleanup_file_info& other) const { return time < other.time; }
         };
 
-#include <Common/StrHelpers.h>
+#include <Common/DisplayFormatting.h>
 
     static
     void cleanup_backup_folder (const std::wstring& backupFolder, int fileBackupKeepDays, int fileBackupFolderMaxSize)
@@ -1091,7 +1091,7 @@ void OEWorkspaceManager::DoOpen (CFile& file, const std::wstring& filepath, bool
             {
                 if (path.empty())
                 {
-                    wstring title;
+                    std::wstring title;
                     try
                     {
                         title = Common::wstr(fileEl->Attribute("title"));

@@ -24,7 +24,6 @@
 #include "HistorySource.h"
 #include "HistoryFileManager.h"
 #include "OpenGrid/GridSourceBase.h"
-#include "COMMON/StrHelpers.h"
 
     using namespace std;
     using namespace Common;

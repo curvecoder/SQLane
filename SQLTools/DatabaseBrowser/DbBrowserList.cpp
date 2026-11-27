@@ -26,7 +26,7 @@
 #include "SQLWorksheet/SqlDocCreater.h"
 #include "COMMON/AppGlobal.h"
 #include "COMMON/ClipboardTransfer.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/Substitutor.h"
 #include "Dialogs/ConfirmationDlg.h"
 #include "MetaDictionary/TextOutput.h"
 #include "COMMON/SimpleDragDataSource.h"

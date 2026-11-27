@@ -26,7 +26,7 @@
 #include <vector>
 #include <Common/ConfigFilesLocator.h>
 #include <Common/FileSystemAccess.h>
-#include <Common/StrHelpers.h>
+#include <Common/StringTransforms.h>
 
 using namespace std;
 

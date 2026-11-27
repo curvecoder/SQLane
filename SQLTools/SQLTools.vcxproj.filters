@@ -1220,7 +1220,16 @@
     <ClInclude Include="Common\AlternativeQuote.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\StrHelpers.h">
+    <ClInclude Include="Common\Substitutor.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Common\StringTransforms.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Common\EscapeSequences.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="Common\DisplayFormatting.h">
       <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="Common\TempFilesManager.h">
@@ -2384,7 +2393,16 @@
     <ClCompile Include="Common\AlternativeQuote.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\StrHelpers.cpp">
+    <ClCompile Include="Common\Substitutor.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Common\StringTransforms.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Common\EscapeSequences.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Common\DisplayFormatting.cpp">
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\TempFilesManager.cpp">

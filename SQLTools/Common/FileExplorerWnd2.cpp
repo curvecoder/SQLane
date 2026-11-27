@@ -33,7 +33,8 @@
 #include "WorkbookMDIFrame.h"
 #include "GUICommandDictionary.h"
 #include "FileSystemAccess.h"
-#include "StrHelpers.h"
+#include "StringTransforms.h"
+#include "DisplayFormatting.h"
 #include "ShellContextMenu.h"
 #include "MyUtf.h"
 

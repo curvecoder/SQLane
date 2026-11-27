@@ -48,7 +48,7 @@ using namespace Gdiplus;
 #include "OpenEditor/OEParseQueue.h"
 #include "OpenEditor/RecentFileList.h"
 #include "OpenEditor/FavoritesList.h"
-#include "COMMON/StrHelpers.h" // for print_time
+#include "COMMON/DisplayFormatting.h" // for print_time
 #include "COMMON/ErrorDlg.h"
 
 #ifdef _DEBUG

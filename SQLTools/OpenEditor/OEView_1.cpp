@@ -65,7 +65,9 @@
 #include "OpenEditor/OEHighlighter.h" // for a destructor
 #include "OpenEditor/OESortDlg.h"
 #include "OpenEditor/OEInsertNumberDlg.h"
-#include "COMMON/StrHelpers.h"
+#include "COMMON/StringTransforms.h"
+#include "COMMON/DisplayFormatting.h"
+#include "COMMON/AlternativeQuote.h"
 #include "COMMON/InputDlg.h"
 #include "COMMON/CustomShellContextMenu.h"
 #include "OpenEditor/IndentType.h"

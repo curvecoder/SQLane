@@ -26,7 +26,6 @@
 #include "App/SQLTools.h"
 #include "COMMON/AppGlobal.h"
 #include <COMMON/DlgDataExt.h>
-#include "COMMON/StrHelpers.h"
 #include "DatabaseBrowser/ObjectViewerWnd.h"
 #include "SQLWorksheet/PlsSqlParser.h"
 #include "ObjectTree_Builder.h"
