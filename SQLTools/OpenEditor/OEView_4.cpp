@@ -388,12 +388,12 @@ BOOL COEditorView::OnDrop (COleDataObject* pDataObject, DROPEFFECT dropEffect, C
                         int inx = -1;
                         if (orgSel.line_in_rect(pos.line) && pos.column > orgSel.end.column)
                         {
-                            int len = pos2inx(pos.line, orgSel.end.column) - pos2inx(pos.line, orgSel.start.column);
-                            inx = pos2inx(pos.line, pos.column) - len;
+                            int len = pos2inx(Position{orgSel.end.column, pos.line}) - pos2inx(Position{orgSel.start.column, pos.line});
+                            inx = pos2inx(pos) - len;
                         }
                         DeleteBlock();
                         if (inx != -1)
-                            pos.column = inx2pos(pos.line, inx);
+                            pos.column = inx2pos(Position{inx, pos.line});
                     }
                     break;
                 case EBlockMode::Stream:
@@ -437,10 +437,10 @@ BOOL COEditorView::OnDrop (COleDataObject* pDataObject, DROPEFFECT dropEffect, C
                 
                 // restore the original selection and delete it
                 SetSelection(orgSel);
-                int _orgSel_start_column = pos2inx(orgSel.start.line, orgSel.start.column);
-                int _orgSel_end_column   = pos2inx(orgSel.end.line, orgSel.end.column);
-                int _newSel_start_column = pos2inx(newSel.start.line, newSel.start.column);
-                int _newSel_end_column   = pos2inx(newSel.end.line, newSel.end.column);
+                int _orgSel_start_column = pos2inx(orgSel.start);
+                int _orgSel_end_column   = pos2inx(orgSel.end);
+                int _newSel_start_column = pos2inx(newSel.start);
+                int _newSel_end_column   = pos2inx(newSel.end);
                 DeleteBlock();
 
                 // calculate offset for the new selection
@@ -449,9 +449,9 @@ BOOL COEditorView::OnDrop (COleDataObject* pDataObject, DROPEFFECT dropEffect, C
                 if (orgSel.end.line == newSel.start.line) // "near" drag and drop
                 {
                     int len = _orgSel_end_column - _orgSel_start_column;
-                    newSel.start.column = inx2pos(newSel.start.line, _newSel_start_column - len);
+                    newSel.start.column = inx2pos(Position{_newSel_start_column - len, newSel.start.line});
                     if (!lines) // once line
-                        newSel.end.column   = inx2pos(newSel.end.line, _newSel_end_column - len);
+                        newSel.end.column   = inx2pos(Position{_newSel_end_column - len, newSel.end.line});
                 }
                 newSel.start.line -= lines;
                 newSel.end.line   -= lines;

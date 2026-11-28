@@ -97,7 +97,7 @@ bool EditContext::GoToUp (bool force)
             m_curPos.column
                 = min(m_orgHrzPos, GetLineLength(m_curPos.line));
         }
-        m_curPos.column = adjustPosByTab(m_curPos.line, m_curPos.column);
+        m_curPos.column = adjustPosByTab(m_curPos);
 
         return true;
     }
@@ -135,7 +135,7 @@ bool EditContext::GoToDown (bool force)
             m_curPos.column
                 = min(m_orgHrzPos, GetLineLength(m_curPos.line));
         }
-        m_curPos.column = adjustPosByTab(m_curPos.line, m_curPos.column);
+        m_curPos.column = adjustPosByTab(m_curPos);
 
         return true;
     }
@@ -155,7 +155,7 @@ bool EditContext::GoToLeft (bool force)
         m_curPos.column--;
         // 17/04/2002 bug fix, strange vertical cursor movement on leading tabs and spaces
         m_orgHrzPos = /*m_curPos.column;*/
-        m_curPos.column = adjustPosByTab(m_curPos.line, m_curPos.column);
+        m_curPos.column = adjustPosByTab(m_curPos);
 
         return true;
     }
@@ -189,7 +189,7 @@ bool EditContext::GoToRight (bool force)
         m_curPos.column++;
         // 17/04/2002 bug fix, strange vertical cursor movement on leading tabs and spaces
         m_orgHrzPos = /*m_curPos.column;*/
-        m_curPos.column = adjustPosByTab(m_curPos.line, m_curPos.column, true);
+        m_curPos.column = adjustPosByTab(m_curPos, TabSnap::After);
         return true;
     }
     else if (m_curPos.line < count - 1)
@@ -356,7 +356,7 @@ bool EditContext::MoveTo (Position pos, bool force)
     }
 
     //if (!force)
-        m_curPos.column = adjustPosByTab(m_curPos.line, m_curPos.column);
+        m_curPos.column = adjustPosByTab(m_curPos);
 
     AdjustCaretPosition();
 
@@ -388,7 +388,7 @@ void EditContext::AdjustPosition (Position& pos, bool force) const
     }
 
     if (!force)
-        pos.column = adjustPosByTab(pos.line, pos.column);
+        pos.column = adjustPosByTab(pos);
 }
 
 bool EditContext::SmartGoToStart ()
@@ -406,7 +406,7 @@ bool EditContext::SmartGoToStart ()
         int true_pos(0);
         for (; true_pos < len && iswspace(str[true_pos]); true_pos++)
             ;
-        true_pos = inx2pos(str, len, true_pos);
+        true_pos = inx2pos(std::wstring_view(str, len), true_pos);
         m_orgHrzPos = (m_curPos.column == true_pos) ? 0 : true_pos;
         bool ret_val = (m_curPos.column != m_orgHrzPos) ? true : false;
         m_curPos.column = m_orgHrzPos;
@@ -431,8 +431,8 @@ bool EditContext::SmartGoToEnd ()
         int true_pos(len);
         for (; true_pos > 0 && iswspace(str[true_pos-1]); true_pos--)
             ;
-        true_pos = inx2pos(str, len, true_pos);
-        m_orgHrzPos = (m_curPos.column == true_pos) ? inx2pos(str, len, len) : true_pos;
+        true_pos = inx2pos(std::wstring_view(str, len), true_pos);
+        m_orgHrzPos = (m_curPos.column == true_pos) ? inx2pos(std::wstring_view(str, len), len) : true_pos;
         bool ret_val = (m_curPos.column != m_orgHrzPos) ? true : false;
         m_curPos.column = m_orgHrzPos;
         return ret_val;
@@ -467,12 +467,12 @@ EditContext::wordRight (bool hurry)
     int len = lineBuff.length();
 
     const WordBounds bounds(std::wstring_view(str, len), GetDelimiters());
-    const int first = pos2inx(str, len, pos.column);
+    const int first = pos2inx(std::wstring_view(str, len), pos.column);
     const int i = skip_space_only
         ? bounds.AfterBlanks(first)
         : bounds.NextWordStart(first, hurry ? DelimiterRun::Whole : DelimiterRun::Single);
 
-    pos.column = inx2pos(str, len, i);
+    pos.column = inx2pos(std::wstring_view(str, len), i);
     return pos;
 }
 
@@ -505,11 +505,11 @@ EditContext::wordLeft (bool hurry)
     int len = lineBuff.length();
 
     // From the end of the previous line, the search starts on the null character after it.
-    int last = max(0, pos2inx(str, len, pos.column)
+    int last = max(0, pos2inx(std::wstring_view(str, len), pos.column)
                            - ((m_curPos.line == pos.line) ? 1 : 0));
 
     const WordBounds bounds(std::wstring_view(str, len), GetDelimiters());
-    pos.column = inx2pos(str, len, bounds.PreviousWordStart(last, hurry ? DelimiterRun::Whole : DelimiterRun::Single));
+    pos.column = inx2pos(std::wstring_view(str, len), bounds.PreviousWordStart(last, hurry ? DelimiterRun::Whole : DelimiterRun::Single));
     return pos;
 }
 
@@ -532,13 +532,13 @@ bool EditContext::WordFromPoint (Position pos, Square& sqr, const char* delims) 
         else
             delimsMap = GetDelimiters();
 
-        int inx = pos2inx(str, len, pos.column); // covert screen position to string index
+        int inx = pos2inx(std::wstring_view(str, len), pos.column); // covert screen position to string index
 
         if (const auto word = WordBounds(std::wstring_view(str, len), delimsMap).WordAt(inx))
         {
             sqr.start.line = sqr.end.line = pos.line;
-            sqr.start.column = inx2pos(str, len, word->start);
-            sqr.end.column   = inx2pos(str, len, word->end);
+            sqr.start.column = inx2pos(std::wstring_view(str, len), word->start);
+            sqr.end.column   = inx2pos(std::wstring_view(str, len), word->end);
             return true;
         }
     }
@@ -568,13 +568,13 @@ bool EditContext::WordOrSpaceFromPoint (Position pos, Square& sqr, const char* d
             else
                 delimsMap = GetDelimiters();
 
-            int inx = pos2inx(str, len, pos.column, true); // covert screen position to string index
+            int inx = pos2inx(std::wstring_view(str, len), pos.column, true); // covert screen position to string index
 
             if (const auto run = WordBounds(std::wstring_view(str, len), delimsMap).RunAroundDelimiter(inx))
             {
                 sqr.start.line = sqr.end.line = pos.line;
-                sqr.start.column = inx2pos(str, len, run->start);
-                sqr.end.column   = inx2pos(str, len, run->end);
+                sqr.start.column = inx2pos(std::wstring_view(str, len), run->start);
+                sqr.end.column   = inx2pos(std::wstring_view(str, len), run->end);
 
                 return true;
             }

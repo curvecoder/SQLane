@@ -66,7 +66,19 @@ if(NOT MSVC)
     target_compile_definitions(tinyxml PUBLIC TIXML_USE_STL)
     target_compile_features(tinyxml PUBLIC cxx_std_17)
 
+    # The strict files of the editor (quality/strict-editor-files.txt): held to the rules of the strict list,
+    # but they compile only with the legacy editor below, hence outside MSVC as well. An object library, built
+    # into sqltools_editor: the legacy sources and these call each other.
+    file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/quality/strict-editor-files.txt" strict_editor_sources REGEX "^[^#].*\\.cpp$")
+    list(TRANSFORM strict_editor_sources PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/quality/strict-editor-files.txt")
+    add_library(sqltools_strict_editor OBJECT ${strict_editor_sources})
+    target_include_directories(sqltools_strict_editor BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/compat/winapi")
+    target_include_directories(sqltools_strict_editor PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools" "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(sqltools_strict_editor PRIVATE sqltools_strict_options boost_regex_posix tinyxml)
+
     add_library(sqltools_editor STATIC
+        $<TARGET_OBJECTS:sqltools_strict_editor>
         compat/winapi/afxmt.cpp
         compat/winapi/ExceptionHandlingStandIn.cpp
         compat/winapi/ResourceTextStandIn.cpp
@@ -77,11 +89,8 @@ if(NOT MSVC)
         SQLTools/Common/TiXmlUtils.cpp
         SQLTools/Common/VisualAttributes.cpp
         SQLTools/OpenEditor/OECommonLanguageSupport.cpp
-        SQLTools/OpenEditor/OEContext_1.cpp
         SQLTools/OpenEditor/OEContext_2.cpp
         SQLTools/OpenEditor/OEContext_3.cpp
-        SQLTools/OpenEditor/OEContext_4.cpp
-        SQLTools/OpenEditor/OEContext_5.cpp
         SQLTools/OpenEditor/OEHighlighter.cpp
         SQLTools/OpenEditor/OEHighlighter_1.cpp
         SQLTools/OpenEditor/OEHighlighter_2.cpp

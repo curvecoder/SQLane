@@ -13,6 +13,9 @@ NamespaceIndentation: None
 FixNamespaceComments: true
 IncludeBlocks: Regroup
 IncludeCategories:
+  # The precompiled header of the application: MSVC ignores whatever comes before it.
+  - Regex: '^"stdafx\.h"$'
+    Priority: -1
   - Regex: '^"'
     Priority: 1
   - Regex: '^<.*\.h>'

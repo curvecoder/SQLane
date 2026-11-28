@@ -1,4 +1,4 @@
-/* 
+/*
     Copyright (C) 2002 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -13,111 +13,88 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 // 07/09/2002 bug fix, copy/paste operation loses the first blank line
 // 2011.11.28 bug fix, insert and delete of selection do not handle tabified lines properly in the column mode
 
 #include "stdafx.h"
-#include <algorithm>
-#include <sstream>
-#include <COMMON/ExceptionHandling.h>
+
 #include "OpenEditor/OEContext.h"
+#include "OpenEditor/Position.h"
 #include "OpenEditor/TabColumns.h"
 
+#include <string>
+#include <string_view>
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#endif
+namespace OpenEditor {
 
-#define _CHECK_ALL_PTR_ _CHECK_AND_THROW_(m_pStorage, "Editor has not been initialized properly!")
+namespace {
 
-namespace OpenEditor
+std::wstring_view ViewOf(const OEStringW& line)
 {
-    using namespace std;
-
-int EditContext::adjustPosByTab (int line, int column, bool next) const
-{
-    _CHECK_ALL_PTR_;
-
-    if (line < GetLineCount())
-    {
-        OEStringW lineBuff;
-        GetLineW(line, lineBuff);
-        return TabColumns(GetTabSpacing()).SnapToTab(std::wstring_view(lineBuff.data(), lineBuff.length()), column, next ? TabSnap::After : TabSnap::Before);
-    }
-    return column;
+    return {line.data(), line.length()};
 }
 
-int EditContext::inx2pos (int line, int inx) const
-{
-    _CHECK_ALL_PTR_;
+} // namespace
 
+int EditContext::adjustPosByTab(Position pos, TabSnap snap) const
+{
+    if (pos.line >= GetLineCount()) {
+        return pos.column;
+    }
+    OEStringW lineBuff;
+    GetLineW(pos.line, lineBuff);
+    return TabColumns(GetTabSpacing()).SnapToTab(ViewOf(lineBuff), pos.column, snap);
+}
+
+int EditContext::inx2pos(Position raw) const
+{
     OEStringW str;
-    GetLineW(line, str);
-    return inx2pos(str.data(), str.length(), inx);
+    GetLineW(raw.line, str);
+    return inx2pos(ViewOf(str), raw.column);
 }
 
-int EditContext::inx2pos (const wchar_t* ptr, int len, int inx) const
+int EditContext::inx2pos(std::wstring_view line, int inx) const
 {
-    _CHECK_ALL_PTR_;
-
-    return TabColumns(GetTabSpacing()).ColumnOf(std::wstring_view(ptr, static_cast<std::size_t>(len)), inx);
+    return TabColumns(GetTabSpacing()).ColumnOf(line, inx);
 }
 
-int EditContext::pos2inx (int line, int pos, bool virt_spaces) const
+int EditContext::pos2inx(Position pos, bool virtualSpaces) const
 {
-    _CHECK_ALL_PTR_;
-
-    if (line < m_pStorage->GetLineCount())
-    {
-        OEStringW str;
-        GetLineW(line, str);
-        return pos2inx(str.data(), str.length(), pos, virt_spaces);
+    if (pos.line >= linkedStorage().GetLineCount()) {
+        return pos.column;
     }
-    else
-    {
-        return pos;
-    }
+    OEStringW str;
+    GetLineW(pos.line, str);
+    return pos2inx(ViewOf(str), pos.column, virtualSpaces);
 }
 
-int EditContext::pos2inx (const wchar_t* ptr, int len, int pos, bool virt_spaces) const
+int EditContext::pos2inx(std::wstring_view line, int pos, bool virtualSpaces) const
 {
-    _CHECK_ALL_PTR_;
-
-    return TabColumns(GetTabSpacing()).IndexOf(std::wstring_view(ptr, static_cast<std::size_t>(len)), pos, virt_spaces ? VirtualSpace::Extend : VirtualSpace::Stop);
+    return TabColumns(GetTabSpacing())
+        .IndexOf(line, pos, virtualSpaces ? VirtualSpace::Extend : VirtualSpace::Stop);
 }
 
-//
-// maybe the best way is throwing exceptions insted of ...
-//
-bool EditContext::adjustCursorPosition ()
+bool EditContext::adjustCursorPosition()
 {
-    _CHECK_ALL_PTR_;
-
     Position pos = m_curPos;
-    
     AdjustPosition(pos, false);
-
-    if (m_curPos != pos)
-    {
-        m_curPos = pos;
-        return true;
+    if (m_curPos == pos) {
+        return false;
     }
-
-    return false;
+    m_curPos = pos;
+    return true;
 }
 
-void EditContext::line2buff (int line, int start, int end, std::wstring& result, bool fill) const
+void EditContext::line2buff(int line, ColumnSpan columns, std::wstring& result, SliceFill fill) const
 {
     OEStringW lineBuff;
-    if (line < GetLineCount())
+    if (line < GetLineCount()) {
         GetLineW(line, lineBuff);
-
-    result += TabColumns(GetTabSpacing()).Slice(std::wstring_view(lineBuff.data(), lineBuff.length()), ColumnSpan{start, end}, fill ? SliceFill::Padded : SliceFill::Exact);
+    }
+    result += TabColumns(GetTabSpacing()).Slice(ViewOf(lineBuff), columns, fill);
 }
 
-};
+} // namespace OpenEditor

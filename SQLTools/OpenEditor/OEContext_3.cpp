@@ -95,14 +95,14 @@ namespace OpenEditor
 
 void EditContext::PushInUndoStack (Position pos)
 {
-    pos.column = pos2inx(pos.line, pos.column, true); // 07.03.2003 bug fix, wrong columnar selection after undo
+    pos.column = pos2inx(pos, true); // 07.03.2003 bug fix, wrong columnar selection after undo
     m_pStorage->PushInUndoStack(pos);
 }
 
 void EditContext::PushInUndoStack (EBlockMode mode, bool altColumnarMode, Square sel)
 {
-    sel.start.column = pos2inx(sel.start.line, sel.start.column, true); // 07.03.2003 bug fix, wrong columnar selection after undo
-    sel.end.column = pos2inx(sel.end.line, sel.end.column, true);
+    sel.start.column = pos2inx(sel.start, true); // 07.03.2003 bug fix, wrong columnar selection after undo
+    sel.end.column = pos2inx(sel.end, true);
     m_pStorage->PushInUndoStack(mode, altColumnarMode, sel);
 }
 
@@ -122,14 +122,14 @@ void EditContext::expandVirtualSpace (int line, int column)
 void EditContext::InsertLinePart (int line, int column, const wchar_t* str, int len)
 {
     expandVirtualSpace(line, column);
-    m_pStorage->InsertLinePart(line, !column ? 0 : pos2inx(line, column), str, len);
+    m_pStorage->InsertLinePart(line, !column ? 0 : pos2inx(Position{column, line}), str, len);
 }
 
 void EditContext::DeleteLinePart (int line, int from, int to)
 {
     if (line < GetLineCount())
     {
-        m_pStorage->DeleteLinePart(line, !from ? 0 : pos2inx(line, from), !to   ? 0 : pos2inx(line, to));
+        m_pStorage->DeleteLinePart(line, !from ? 0 : pos2inx(Position{from, line}), !to   ? 0 : pos2inx(Position{to, line}));
     }
 }
 
@@ -137,7 +137,7 @@ void EditContext::SplitLine (int line, int pos)
 {
     if (line < GetLineCount())
     {
-        m_pStorage->SplitLine(line, !pos ? 0 : pos2inx(line, pos, true));
+        m_pStorage->SplitLine(line, !pos ? 0 : pos2inx(Position{pos, line}, true));
     }
 }
 
@@ -183,7 +183,7 @@ void EditContext::DoCarriageReturn ()
         column = 0;
 
     expandVirtualSpace(m_curPos.line, column);
-    m_pStorage->Insert('\r', m_curPos.line, !column ? 0 : pos2inx(m_curPos.line, column));
+    m_pStorage->Insert('\r', m_curPos.line, !column ? 0 : pos2inx(Position{column, m_curPos.line}));
 
     if (GoToDown(true) && GoToStart(true))
     {
@@ -235,7 +235,7 @@ bool EditContext::computeAutoIndentBase (Position& pos) const
     int i(0);
     for (; i < len && iswspace(str[i]); i++);
 
-    pos.column = inx2pos(str, len, i);
+    pos.column = inx2pos(std::wstring_view(str, len), i);
     return true;
 }
 
@@ -301,7 +301,7 @@ void EditContext::clearLeadingWhitespace (int line)
     const int i = leadingWhitespaceEnd(line, length);
 
     if (i > 0)
-        DeleteLinePart(line, 0, inx2pos(line, i));
+        DeleteLinePart(line, 0, inx2pos(Position{i, line}));
 }
 
 void EditContext::clearLineIfBlank (int line)
@@ -310,7 +310,7 @@ void EditContext::clearLineIfBlank (int line)
     const int i = leadingWhitespaceEnd(line, length);
 
     if (length > 0 && i == length)
-        DeleteLinePart(line, 0, inx2pos(line, i));
+        DeleteLinePart(line, 0, inx2pos(Position{i, line}));
 }
 
     // Stage 3(a) trigger (a): keywords whose completion pulls a line back out of the block it was
@@ -353,7 +353,7 @@ void EditContext::clearLineIfBlank (int line)
 
         // Bound the pre-filter at the caret: the `end` of `x := 1; end` is not a line-start dedent.
         // Clamped because CursorBeyondEOL lets the caret sit past the end of the line.
-        const int caretInx = min(pos2inx(caret.line, caret.column), length);
+        const int caretInx = min(pos2inx(caret), length);
 
         if (caretInx <= wsEnd)
             return -1;      // nothing but indent before the caret
@@ -406,7 +406,7 @@ void EditContext::clearLineIfBlank (int line)
         if (wsEnd < 0)
             return false;
 
-        const int caretInx = min(pos2inx(caret.line, caret.column), length);
+        const int caretInx = min(pos2inx(caret), length);
 
         if (caretInx < wsEnd)
             return false;
@@ -459,7 +459,7 @@ void EditContext::clearLineIfBlank (int line)
         if (wsEnd < 0)
             return 0;
 
-        const int haveColumn = inx2pos(line, wsEnd);
+        const int haveColumn = inx2pos(Position{wsEnd, line});
 
         if (haveColumn == wantColumn)
             return 0;
@@ -500,7 +500,7 @@ void EditContext::clearLineIfBlank (int line)
         if (indentSize <= 0)
             return -1;
 
-        const int haveColumn = inx2pos(line, wsEnd);
+        const int haveColumn = inx2pos(Position{wsEnd, line});
 
         // Already flush left. Returning 0 here would make the caller open an undo group, write
         // nothing, and leave a Ctrl+Z step that appears to do nothing.
@@ -530,7 +530,7 @@ void EditContext::Insert (wchar_t chr)
             UndoGroup undoGroup(*this);
 
             expandVirtualSpace(m_curPos.line, m_curPos.column);
-            m_pStorage->Insert(chr, m_curPos.line, pos2inx(m_curPos.line, m_curPos.column));
+            m_pStorage->Insert(chr, m_curPos.line, pos2inx(m_curPos));
             GoToRight(true);
         }
     }
@@ -551,13 +551,13 @@ void EditContext::Backspace ()
         {
             if (GoToLeft())
             {
-                int inx = pos2inx(m_curPos.line, m_curPos.column, true);
+                int inx = pos2inx(m_curPos, true);
                 m_pStorage->Delete(m_curPos.line, inx);
             }
             return;
         }
 
-        int inx = pos2inx(m_curPos.line, m_curPos.column);
+        int inx = pos2inx(m_curPos);
 
         wchar_t chr(0);
         try
@@ -574,7 +574,7 @@ void EditContext::Backspace ()
         if (chr == '\t')
         {
             m_curPos.column =
-            m_orgHrzPos     = inx2pos(m_curPos.line, inx-1);
+            m_orgHrzPos     = inx2pos(Position{inx-1, m_curPos.line});
         }
         else
             GoToLeft();
@@ -612,7 +612,7 @@ void EditContext::Overwrite (wchar_t chr)
         break;
     default:
         expandVirtualSpace(m_curPos.line, m_curPos.column + 1);
-        m_pStorage->Overwrite(chr, m_curPos.line, pos2inx(m_curPos.line, m_curPos.column));
+        m_pStorage->Overwrite(chr, m_curPos.line, pos2inx(m_curPos));
         GoToRight(true);
         break;
     }
@@ -627,7 +627,7 @@ void EditContext::Delete ()
         UndoGroup undoGroup(*this);
 
         expandVirtualSpace(m_curPos.line, m_curPos.column);
-        m_pStorage->Delete(m_curPos.line, pos2inx(m_curPos.line, m_curPos.column));
+        m_pStorage->Delete(m_curPos.line, pos2inx(m_curPos));
     }
 }
 
@@ -694,16 +694,16 @@ void EditContext::Undo ()
     if (m_pStorage->Undo(cxt) && !cxt.m_onlyStorageAffected)
     {
         if (cxt.m_position.line < GetLineCount())
-            cxt.m_position.column = inx2pos(cxt.m_position.line, cxt.m_position.column);
+            cxt.m_position.column = inx2pos(cxt.m_position);
         // 26.06.2003 bug fix, selection may still be out of visible text after undo
         MoveToAndCenter(cxt.m_position);
 
         if (cxt.m_selMode != EBlockMode::Undefined)
         {
             if (cxt.m_selection.start.line < GetLineCount())
-                cxt.m_selection.start.column = inx2pos(cxt.m_selection.start.line, cxt.m_selection.start.column);
+                cxt.m_selection.start.column = inx2pos(cxt.m_selection.start);
             if (cxt.m_selection.end.line < GetLineCount())
-                cxt.m_selection.end.column = inx2pos(cxt.m_selection.end.line, cxt.m_selection.end.column);
+                cxt.m_selection.end.column = inx2pos(cxt.m_selection.end);
 
             SetBlockMode(cxt.m_selMode,  cxt.m_altColumnarMode);
             
@@ -732,9 +732,9 @@ void EditContext::Redo ()
         if (cxt.m_selMode != EBlockMode::Undefined)
         {
             if (cxt.m_selection.start.line < GetLineCount())
-                cxt.m_selection.start.column = inx2pos(cxt.m_selection.start.line, cxt.m_selection.start.column);
+                cxt.m_selection.start.column = inx2pos(cxt.m_selection.start);
             if (cxt.m_selection.end.line < GetLineCount())
-                cxt.m_selection.end.column = inx2pos(cxt.m_selection.end.line, cxt.m_selection.end.column);
+                cxt.m_selection.end.column = inx2pos(cxt.m_selection.end);
 
             SetBlockMode(cxt.m_selMode, cxt.m_altColumnarMode);
             
@@ -749,7 +749,7 @@ void EditContext::Redo ()
             ClearSelection(true);
 
         if (cxt.m_position.line < GetLineCount())
-            cxt.m_position.column = inx2pos(cxt.m_position.line, cxt.m_position.column);
+            cxt.m_position.column = inx2pos(cxt.m_position);
         MoveTo(cxt.m_position);
     }
 }
@@ -916,11 +916,11 @@ void EditContext::GetBlock (std::wstring& str, const Square* sqr) const
 
                 if (blk.start.line == blk.end.line)
                 {
-                    line2buff(blk.start.line, blk.start.column, blk.end.column, str);
+                    line2buff(blk.start.line, ColumnSpan{blk.start.column, blk.end.column}, str);
                 }
                 else
                 {
-                    line2buff(blk.start.line, blk.start.column, INT_MAX, str);
+                    line2buff(blk.start.line, ColumnSpan{blk.start.column, INT_MAX}, str);
                     for (int i(blk.start.line + 1); i <= blk.end.line - 1; i++)
                     {
                         str += L"\r\n";
@@ -932,7 +932,7 @@ void EditContext::GetBlock (std::wstring& str, const Square* sqr) const
                         }
                     }
                     str += L"\r\n";
-                    line2buff(blk.end.line, 0, blk.end.column, str);
+                    line2buff(blk.end.line, ColumnSpan{0, blk.end.column}, str);
                 }
                 TRACE("Copy Block reserved = %d, actual length = %d\n",  reserve, str.length());
 
@@ -955,7 +955,7 @@ void EditContext::GetBlock (std::wstring& str, const Square* sqr) const
                     if (line > blk.start.line)
                         str += L"\r\n";
 
-                    line2buff(line, blk.start.column, blk.end.column, str, true);
+                    line2buff(line, ColumnSpan{blk.start.column, blk.end.column}, str, SliceFill::Padded);
                 }
             }
             break;
@@ -1010,7 +1010,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                         else
                         {
                             InsertLinePart(m_curPos.line+1, 0, next->text.data(), length);
-                            m_curPos.column = inx2pos(next->text.data(), length, length);
+                            m_curPos.column = inx2pos(std::wstring_view(next->text.data(), length), length);
                         }
                     }
 
@@ -1020,7 +1020,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                     m_curPos.line += lines.size() + 1;
                 }
                 else
-                    m_curPos.column = inx2pos(m_curPos.line, pos2inx(m_curPos.line, m_curPos.column) + firstLength);
+                    m_curPos.column = inx2pos(Position{pos2inx(m_curPos) + firstLength, m_curPos.line});
 
                 MoveTo(m_curPos);
             }
@@ -1054,7 +1054,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                 disabler.Enable();
 
                 // move to the right size of the inserted text
-                pos.column = inx2pos(pos.line, pos2inx(pos.line, pos.column) + length);
+                pos.column = inx2pos(Position{pos2inx(pos) + length, pos.line});
                 MoveTo(pos, true);
                 hideSelection = false;
                 // restore 0-width selection
@@ -1116,7 +1116,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                 disabler.Enable();
 
                 pos.line  += line - m_curPos.line - 1;
-                pos.column = inx2pos(pos.line, pos2inx(pos.line, m_curPos.column) + lastLineLen);
+                pos.column = inx2pos(Position{pos2inx(Position{m_curPos.column, pos.line}) + lastLineLen, pos.line});
                 sel.start = m_curPos;
                 sel.end   = pos;
                 SetSelection(sel);
@@ -1470,14 +1470,14 @@ void EditContext::ColumnarUndent ()
         int len = lineBuff.length();
         const wchar_t* str = lineBuff.data();
 
-        int indentInx = pos2inx(str, len, blk.start.column, true);
-        int newIndentInx = pos2inx(str, len, newIndent, true);
+        int indentInx = pos2inx(std::wstring_view(str, len), blk.start.column, true);
+        int newIndentInx = pos2inx(std::wstring_view(str, len), newIndent, true);
 
         if (newIndentInx < len)
         {
             int i = min(indentInx-1, len-1);
             for (; newIndentInx <= i && iswspace(str[i]); i--) {}
-            newIndent = max<int>(newIndent, inx2pos(str, len, i + 1));
+            newIndent = max<int>(newIndent, inx2pos(std::wstring_view(str, len), i + 1));
         }
     }
 
@@ -1596,7 +1596,7 @@ void EditContext::IndentBlock ()
 
             if (indentLevel != -1)
             {
-                indentLevel = inx2pos(str, len, indentLevel);
+                indentLevel = inx2pos(std::wstring_view(str, len), indentLevel);
                 int newIndentLevel = (indentLevel / indentSize + 1) * indentSize;
 
                 std::wstring buff;
@@ -1682,7 +1682,7 @@ void EditContext::UndentBlock ()
 
             if (indentLevel > 0)
             {
-                indentLevel = inx2pos(str, len, indentLevel);
+                indentLevel = inx2pos(std::wstring_view(str, len), indentLevel);
                 int newIndentLevel = max(0, 
                     (indentLevel / indentSize - ((indentLevel  % indentSize) ? 0 : 1)) * indentSize);
 
@@ -1699,8 +1699,8 @@ void EditContext::UndentBlock ()
                     std::wstring padding(max(0, newIndentLevel - newTabLevel), ' ');
 
                     m_pStorage->ReplaceLinePart(line, 
-                        !newTabLevel ? 0 : pos2inx(line, newTabLevel), 
-                        !indentLevel ? 0 : pos2inx(line, indentLevel), 
+                        !newTabLevel ? 0 : pos2inx(Position{newTabLevel, line}), 
+                        !indentLevel ? 0 : pos2inx(Position{indentLevel, line}), 
                         padding.c_str(), padding.length()
                     );
                 }
@@ -2061,7 +2061,7 @@ bool EditContext::GetMatchInfo (Position pos, LanguageSupport::Match & match)
     if (ls.get())
     {
         int line = pos.line, 
-            offset = pos2inx(pos.line, pos.column);
+            offset = pos2inx(pos);
 
         if (ls->FindMatch(line, offset, match, true) )
             retVal = true;
@@ -2096,7 +2096,7 @@ void EditContext::FindMatch (bool select)
     if (ls.get())
     {
         int line = m_curPos.line, 
-            offset = pos2inx(m_curPos.line, m_curPos.column);
+            offset = pos2inx(m_curPos);
 
         LanguageSupport::Match match;
         ls->FindMatch(line, offset, match);

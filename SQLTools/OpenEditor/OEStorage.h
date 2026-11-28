@@ -70,7 +70,7 @@ namespace OpenEditor
     {
     public:
         Storage ();
-        ~Storage ();
+        ~Storage () override;
 
         bool IsLocked  () const;
         void Lock (bool);
@@ -82,7 +82,7 @@ namespace OpenEditor
         void Notify_ChangedLines (int, int);
         void Notify_ChangedLinesQuantity (int, int);
         void Notify_ChangedLinesStatus (int, int);
-        void OnSettingsChanged ();
+        void OnSettingsChanged () override;
 
         // Load & Save
         void SetText (
@@ -214,7 +214,7 @@ namespace OpenEditor
         class NotificationDisabler
         {
         public:
-            NotificationDisabler (Storage*, bool noNotificationUndo = false);
+            explicit NotificationDisabler (Storage*, bool noNotificationUndo = false);
             ~NotificationDisabler ();
 
             void Enable ();
@@ -229,7 +229,7 @@ namespace OpenEditor
         class UndoGroup
         {
         public:
-            UndoGroup (Storage&, const Position* = 0);
+            explicit UndoGroup (Storage&, const Position* = 0);
             ~UndoGroup ();
         private:
             Storage& m_Storage;
@@ -348,13 +348,13 @@ private:
     inline
     int Storage::GetLineCount () const
     {
-        return m_Lines.size();
+        return static_cast<int>(m_Lines.size());
     }
 
     inline
     LineId Storage::GetLineId (int line) const
     {
-        return LineId(m_Lines.at(line).tag.id);
+        return LineId(m_Lines.at(static_cast<std::size_t>(line)).tag.id);
     }
 
     inline
@@ -575,7 +575,7 @@ private:
     inline
     bool Storage::IsBookmarked (int line, EBookmarkGroup group) const
     {
-        return m_Lines.at(line).tag.bmkmask & BookmarkGroupBit(group) ? true : false;
+        return (m_Lines.at(static_cast<std::size_t>(line)).tag.bmkmask & BookmarkGroupBit(group)) != 0;
     }
 
     inline
@@ -583,7 +583,7 @@ private:
     {
         if (Storage::IsBookmarked(line, EBookmarkGroup::Random))
         {
-            bookmarkId = RandomBookmark(m_Lines[line].tag.bookmark);
+            bookmarkId = RandomBookmark(m_Lines[static_cast<std::size_t>(line)].tag.bookmark);
             return true;
         }
         return false;
@@ -592,7 +592,7 @@ private:
     inline
     ELineStatus Storage::GetLineStatus (int line) const
     {
-        return (ELineStatus)m_Lines.at(line).tag.status;
+        return (ELineStatus)m_Lines.at(static_cast<std::size_t>(line)).tag.status;
     }
 
     inline

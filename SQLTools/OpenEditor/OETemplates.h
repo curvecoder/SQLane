@@ -113,7 +113,7 @@ namespace OpenEditor
 
     private:
         bool m_alwaysListIfAlternative;
-        bool m_sortedList;
+        bool m_sortedList = false;
         mutable vector<Entry> m_entries;
         mutable bool m_modified;
     };
@@ -154,7 +154,7 @@ namespace OpenEditor
 
     
     inline
-    Template::Template () : m_KeyColumnHeader("Key"), m_NameColumnHeader("Name"), m_ImageListRes((UINT)-1)
+    Template::Template () : m_ImageListRes(static_cast<UINT>(-1)), m_KeyColumnHeader("Key"), m_NameColumnHeader("Name")
         {
             m_alwaysListIfAlternative = false; 
             m_modified = false; 
@@ -163,7 +163,7 @@ namespace OpenEditor
 
     inline
     const Template::Entry& Template::GetEntry (int inx) const
-        { return m_entries.at(inx); }
+        { return m_entries.at(static_cast<std::size_t>(inx)); }
 
     inline
     Template::ConstIterator Template::Begin () const
@@ -175,7 +175,7 @@ namespace OpenEditor
     
     inline
     int Template::GetCount () const
-        { return m_entries.size(); }
+        { return static_cast<int>(m_entries.size()); }
 
     inline
     TemplateCollection::ConstIterator TemplateCollection::Begin () const
@@ -187,7 +187,7 @@ namespace OpenEditor
     
     inline
     int TemplateCollection::GetCount () const
-        { return m_templates.size(); }
+        { return static_cast<int>(m_templates.size()); }
 
     inline
     void TemplateCollection::Clear ()

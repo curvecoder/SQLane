@@ -38,9 +38,6 @@
 #include "Common/OEString.h"
 #include <memory>
 
-#pragma warning(push)
-#pragma warning(disable : 4244)
-
 namespace OpenEditor
 {
     using Common::OEString;
@@ -74,7 +71,7 @@ namespace OpenEditor
 
     struct UndoContext
     {
-        UndoContext (Storage&);
+        explicit UndoContext (Storage&);
         Storage&   m_storage;
         EBlockMode m_selMode;
         bool       m_altColumnarMode;
@@ -156,22 +153,24 @@ namespace OpenEditor
         virtual bool Append (int, int, const wchar_t*, int, const DelimitersMap&) { return false; }
         bool AboveSaved (void* saved) const;
     protected:
+        // Set by UndoStack::Push, which every item goes through before its group is read.
         SequenceId m_groupId;
         friend class UndoStack;
-        UndoBase* m_below, *m_above;
+        UndoBase* m_below = nullptr;
+        UndoBase* m_above = nullptr;
     };
 
     class UndoInsert : public UndoBase
     {
     public:
         UndoInsert (int, int, const wchar_t*, int, ELineStatus);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoInsert; };
-        virtual unsigned GetMemUsage() const { return sizeof(*this) + m_str.length(); };
+        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_str.length()); };
 
-        virtual bool IsAppendable () const { return true; }
-        virtual bool Append (int, int, const wchar_t*, int, const DelimitersMap&);
+        bool IsAppendable () const override { return true; }
+        bool Append (int, int, const wchar_t*, int, const DelimitersMap&) override;
     private:
         Position m_position;
         OEStringW m_str;
@@ -183,10 +182,10 @@ namespace OpenEditor
     public:
         UndoOverwrite (int, int, const OEStringW&, const OEStringW&, ELineStatus);
         UndoOverwrite (int, int, const wchar_t*, int, const wchar_t*, int, ELineStatus);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoOverwrite; };
-        virtual unsigned GetMemUsage() const { return sizeof(*this) + m_orgStr.length() + m_newStr.length(); };
+        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_orgStr.length() + m_newStr.length()); };
 
     private:
         Position m_position;
@@ -198,9 +197,9 @@ namespace OpenEditor
     {
     public:
         UndoConvertLine (int, const OEStringW&, ELineStatus);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
-        virtual unsigned GetMemUsage() const { return sizeof(*this) + m_str.length(); };
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
+        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_str.length()); };
 
     private:
         int m_line;
@@ -212,10 +211,10 @@ namespace OpenEditor
     {
     public:
         UndoDelete (int, int, const wchar_t*, int, ELineStatus);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoDelete; };
-        virtual unsigned GetMemUsage() const { return sizeof(*this) + m_str.length(); };
+        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_str.length()); };
     private:
         Position m_position;
         OEStringW m_str;
@@ -226,10 +225,10 @@ namespace OpenEditor
     {
     public:
         UndoInsertLine (int, const wchar_t*, int, ELineStatus);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoInsertLine; };
-        virtual unsigned GetMemUsage() const { return sizeof(*this) + m_str.length(); };
+        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_str.length()); };
     private:
         int m_line;
         OEStringW m_str;
@@ -239,11 +238,11 @@ namespace OpenEditor
     class UndoDeleteLine : public UndoBase
     {
     public:
-        UndoDeleteLine (int, const wchar_t*, int, ELineStatus[2]);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        UndoDeleteLine (int, const wchar_t*, int, const ELineStatus[2]);
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoDeleteLine; };
-        virtual unsigned GetMemUsage() const { return sizeof(*this) + m_str.length(); };
+        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_str.length()); };
     private:
         int m_line;
         OEStringW m_str;
@@ -254,10 +253,10 @@ namespace OpenEditor
     {
     public:
         UndoSplitLine (int, int, ELineStatus);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoSplitLine; };
-        virtual unsigned GetMemUsage() const { return sizeof(*this); };
+        unsigned GetMemUsage() const override { return sizeof(*this); };
     private:
         Position m_position;
         ELineStatus m_status;
@@ -266,11 +265,11 @@ namespace OpenEditor
     class UndoMergeLine : public UndoBase
     {
     public:
-        UndoMergeLine (int, int, ELineStatus[2]);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        UndoMergeLine (int, int, const ELineStatus[2]);
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoMergeLine; };
-        virtual unsigned GetMemUsage() const { return sizeof(*this); };
+        unsigned GetMemUsage() const override { return sizeof(*this); };
     private:
         Position m_position;
         ELineStatus m_status[2];
@@ -280,10 +279,10 @@ namespace OpenEditor
     {
     public:
         UndoInsertLines (unsigned line, const StringArrayW& lines, ELineStatus status);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoInsertLines; };
-        virtual unsigned GetMemUsage() const;
+        unsigned GetMemUsage() const override;
     private:
         unsigned m_line;
         StringArrayW m_lines;
@@ -294,10 +293,10 @@ namespace OpenEditor
     {
     public:
         UndoDeleteLines (unsigned line, const StringArrayW& lines, ELineStatus status);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoDeleteLines; };
-        virtual unsigned GetMemUsage() const;
+        unsigned GetMemUsage() const override;
     private:
         unsigned m_line;
         StringArrayW m_lines;
@@ -308,10 +307,10 @@ namespace OpenEditor
     {
     public:
         UndoReorder (int top, const vector<int>& order, const vector<ELineStatus>&);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoReorder; };
-        virtual unsigned GetMemUsage() const;
+        unsigned GetMemUsage() const override;
     private:
         int m_top;
         const vector<int> m_order;
@@ -322,9 +321,9 @@ namespace OpenEditor
     {
     public:
         UndoSetFileFormat (EFileFormat oldFormat, EFileFormat newFormat);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
-        virtual unsigned GetMemUsage() const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
+        unsigned GetMemUsage() const override;
     private:
         EFileFormat m_oldFormat, m_newFormat;
     };
@@ -333,9 +332,9 @@ namespace OpenEditor
     {
     public:
         UndoSetCodepage (int oldCodepage, int newCodepage);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
-        virtual unsigned GetMemUsage() const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
+        unsigned GetMemUsage() const override;
     private:
         int m_oldCodepage, m_newCodepage;
     };
@@ -344,11 +343,11 @@ namespace OpenEditor
     {
     public:
         UndoCursorPosition (int, int);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoCursorPosition; };
-        virtual bool Modifying () const { return false; };
-        virtual unsigned GetMemUsage() const { return sizeof(*this); };
+        bool Modifying () const override { return false; };
+        unsigned GetMemUsage() const override { return sizeof(*this); };
     private:
         Position m_position;
     };
@@ -357,11 +356,11 @@ namespace OpenEditor
     {
     public:
         UndoSelection (EBlockMode selMode, bool altColumnarMode, const Square& selection);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoSelection; };
-        virtual bool Modifying () const { return false; };
-        virtual unsigned GetMemUsage() const { return sizeof(*this); };
+        bool Modifying () const override { return false; };
+        unsigned GetMemUsage() const override { return sizeof(*this); };
     private:
         Square m_selection;
         EBlockMode m_selMode;
@@ -371,12 +370,12 @@ namespace OpenEditor
     class UndoNotification : public UndoBase
     {
     public:
-        UndoNotification (bool);
-        virtual void Undo (UndoContext&) const;
-        virtual void Redo (UndoContext&) const;
+        explicit UndoNotification (bool);
+        void Undo (UndoContext&) const override;
+        void Redo (UndoContext&) const override;
         //virtual EEditOperation Type () const { return eeoNotification; }
-        virtual bool Modifying () const { return false; };
-        virtual unsigned GetMemUsage() const { return sizeof(*this); };
+        bool Modifying () const override { return false; };
+        unsigned GetMemUsage() const override { return sizeof(*this); };
     private:
         bool m_disabled;
     };
@@ -430,37 +429,36 @@ namespace OpenEditor
         { return m_memUsage + sizeof(*this); }
 
     inline
-    UndoBase::UndoBase ()
-        { memset(this, 0, sizeof(*this)); };
+    UndoBase::UndoBase () = default;
     inline
     UndoBase::~UndoBase ()
         { _ASSERTE(!m_above && !m_below); }
     inline
     UndoInsert::UndoInsert (int line, int col, const wchar_t* str, int len, ELineStatus status)
-        : m_str(str, len) { m_position.line = line; m_position.column = col; m_status = status; }
+        : m_str(str, static_cast<OEStringW::size_type>(len)) { m_position.line = line; m_position.column = col; m_status = status; }
     inline
     UndoOverwrite::UndoOverwrite (int line, int col, const OEStringW& orgStr, const OEStringW& newStr, ELineStatus status)
         : m_orgStr(orgStr), m_newStr(newStr) { m_position.line = line; m_position.column = col; m_status = status; }
     inline
     UndoOverwrite::UndoOverwrite (int line, int col, const wchar_t* orgStr, int orgLen, const wchar_t* newStr, int newLen, ELineStatus status)
-        : m_orgStr(orgStr, orgLen), m_newStr(newStr, newLen) { m_position.line = line; m_position.column = col; m_status = status; }
+        : m_orgStr(orgStr, static_cast<OEStringW::size_type>(orgLen)), m_newStr(newStr, static_cast<OEStringW::size_type>(newLen)) { m_position.line = line; m_position.column = col; m_status = status; }
     inline
     UndoConvertLine::UndoConvertLine (int line, const OEStringW& str, ELineStatus status)
         : m_str(str) { m_line = line; m_status = status; }
     inline
     UndoDelete::UndoDelete (int line, int col, const wchar_t* str, int len, ELineStatus status)
-        : m_str(str, len){ m_position.line = line; m_position.column = col; m_status = status; }
+        : m_str(str, static_cast<OEStringW::size_type>(len)){ m_position.line = line; m_position.column = col; m_status = status; }
     inline
     UndoInsertLine::UndoInsertLine (int line, const wchar_t* str, int len, ELineStatus status)
-        : m_str(str, len){ m_line = line; m_status = status; }
+        : m_str(str, static_cast<OEStringW::size_type>(len)){ m_line = line; m_status = status; }
     inline
-    UndoDeleteLine::UndoDeleteLine (int line, const wchar_t* str, int len, ELineStatus status[2])
-        : m_str(str, len){ m_line = line; ; m_status[0] = status[0]; m_status[1] = status[1]; }
+    UndoDeleteLine::UndoDeleteLine (int line, const wchar_t* str, int len, const ELineStatus status[2])
+        : m_str(str, static_cast<OEStringW::size_type>(len)){ m_line = line; ; m_status[0] = status[0]; m_status[1] = status[1]; }
     inline
     UndoSplitLine::UndoSplitLine (int line, int col, ELineStatus status)
         { m_position.line = line; m_position.column = col; m_status = status; }
     inline
-    UndoMergeLine::UndoMergeLine (int line, int col, ELineStatus status[2])
+    UndoMergeLine::UndoMergeLine (int line, int col, const ELineStatus status[2])
         { m_position.line = line; m_position.column = col; m_status[0] = status[0]; m_status[1] = status[1]; }
     inline
     UndoInsertLines::UndoInsertLines (unsigned line, const StringArrayW& lines, ELineStatus status)
@@ -473,12 +471,11 @@ namespace OpenEditor
         { m_position.line = line; m_position.column = col; }
     inline
     UndoSelection::UndoSelection (EBlockMode selMode, bool altColumnarMode, const Square& selection)
-        { m_selMode = selMode; m_AltColumnarMode = altColumnarMode; m_selection = selection; }
+        : m_selection(selection) { m_selMode = selMode; m_AltColumnarMode = altColumnarMode; }
     inline
     UndoNotification::UndoNotification (bool disabled) : m_disabled(disabled) {}
 
 }
 
-#pragma warning(pop)
 
 #endif//__OEUndo_h__

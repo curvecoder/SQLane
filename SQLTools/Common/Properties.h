@@ -70,12 +70,12 @@ struct PropertyAwareImpl : PropertyAware<T>
     PropertyAwareImpl (PropertyBinder<T>& binder, const char* name, GetPfm getPfm, SetPfm setPfm, const V& defVal) 
         : m_name(name), m_getPfm(getPfm), m_setPfm(setPfm), m_defVal(defVal) { binder.add(this); }
 
-    std::string getName () const { return m_name; }
+    std::string getName () const override { return m_name; }
 
-    void initialize (T& inst) const { (inst.*m_setPfm)(m_defVal); }
+    void initialize (T& inst) const override { (inst.*m_setPfm)(m_defVal); }
 
-    void getAsString (const T&, std::string&) const;
-    void setAsString (T&, const char*) const;
+    void getAsString (const T&, std::string&) const override;
+    void setAsString (T&, const char*) const override;
 
     static void to_string (const std::string& val, std::string& str)   { str = val; }
     static void to_string (const std::wstring& val, std::string& str)  { str = Common::str(val); }
@@ -135,12 +135,12 @@ void PropertyAwareImpl<T,V>::setAsString (T& inst, const char* str) const
 
 #define CMN_DECL_PROPERTY(access,type,name) \
     access: \
-    type m_##name; \
+    type m_##name{}; \
     private: \
     const type& _get_##name () const { return m_##name; } \
     void _set_##name (const type& val) { m_##name = val; } \
     static struct PropertyAware_##name : PropertyAwareImpl<PropertyOwner,type> { \
-        PropertyAware_##name (const type& defVal) \
+        explicit PropertyAware_##name (const type& defVal) \
             : PropertyAwareImpl<PropertyOwner,type> (m_propertyBinder, #name, &PropertyOwner::_get_##name, &PropertyOwner::_set_##name, defVal) {} \
     } m_propertyAware_##name;
 

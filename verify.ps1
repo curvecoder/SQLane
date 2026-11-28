@@ -6,7 +6,9 @@
     succeeds; a skipped step is reported as "not run".
 
     The strict rules (formatting, warnings as errors, clang-tidy as errors, coverage and duplication
-    thresholds) apply to the files of quality/strict-files.txt and to the tests. The rest of the code base
+    thresholds) apply to the files of quality/strict-files.txt and quality/strict-editor-files.txt and to
+    the tests; the files of the second list are built by CMake under GCC and Clang only, so the build,
+    clang-tidy and coverage judge them on Linux. The rest of the code base
     is compiled: the MFC-free files by CMake on both systems, the application by MSBuild on Windows. Every
     C++ source outside SQLTools/ThirdParty is also checked for catch blocks left empty without a comment.
 .PARAMETER Preset
@@ -116,14 +118,23 @@ if ($onWindows) {
     Write-Host "  OCI SDK: $(if ($hasOciSdk) { $env:SQLTOOLS_OCI_SDK } else { 'missing (SQLTOOLS_OCI_SDK)' })"
 }
 
-# The files judged by the strict rules, and the tests, which are always judged.
-$strictList = Join-Path (Join-Path $root 'quality') 'strict-files.txt'
-$strictRelative = @(Get-Content $strictList | Where-Object { $_ -and -not $_.StartsWith('#') })
-$strictFiles = @($strictRelative | ForEach-Object { Join-Path $root $_ })
-foreach ($file in $strictFiles) {
-    if (-not (Test-Path $file)) { throw "quality/strict-files.txt names a missing file: $file" }
+# The files judged by the strict rules, and the tests, which are always judged. The second list holds the
+# strict files of the editor, built by the presets that build the editor (GCC and Clang): the steps that
+# need a build judge them there, the others everywhere.
+function Read-StrictList([string]$listName) {
+    $list = Join-Path (Join-Path $root 'quality') $listName
+    $listed = @(Get-Content $list | Where-Object { $_ -and -not $_.StartsWith('#') })
+    foreach ($file in $listed) {
+        if (-not (Test-Path (Join-Path $root $file))) { throw "quality/$listName names a missing file: $file" }
+    }
+    return $listed
 }
+$editorRelative = @(Read-StrictList 'strict-editor-files.txt')
+$strictRelative = @(Read-StrictList 'strict-files.txt') + $editorRelative
+$strictFiles = @($strictRelative | ForEach-Object { Join-Path $root $_ })
 $strictSources = @($strictFiles | Where-Object { $_ -like '*.cpp' })
+$editorSources = @($editorRelative | Where-Object { $_ -like '*.cpp' } | ForEach-Object { Join-Path $root $_ })
+$coreSources = @($strictSources | Where-Object { $editorSources -notcontains $_ })
 $testFiles = @(Get-ChildItem (Join-Path $root 'tests') -Recurse -Include '*.cpp', '*.h' | ForEach-Object { $_.FullName })
 $testSources = @($testFiles | Where-Object { $_ -like '*.cpp' })
 Write-Host "  strict files: $($strictFiles.Count), test files: $($testFiles.Count)"
@@ -216,29 +227,37 @@ if ($SkipStaticAnalysis) {
     Skip-Step '6/7 Static analysis' '-SkipStaticAnalysis'
 } else {
     if ($clangTidy) {
-        # A test built by some compilers only (the editor tests need compat/winapi, written for GCC and Clang)
-        # is analyzed where it is built: without its compilation command, clang-tidy cannot compile it.
+        # A file built by some compilers only (the editor and its tests need compat/winapi, written for GCC and
+        # Clang) is analyzed where it is built: without its compilation command, clang-tidy cannot compile it.
         $builtFiles = @{}
         foreach ($entry in (Get-Content (Join-Path $buildDir 'compile_commands.json') -Raw | ConvertFrom-Json)) {
             $file = if ([IO.Path]::IsPathRooted($entry.file)) { $entry.file } else { Join-Path $entry.directory $entry.file }
             $builtFiles[[IO.Path]::GetFullPath($file)] = $true
         }
-        $analyzedTests = @($testSources | Where-Object { $builtFiles.ContainsKey([IO.Path]::GetFullPath($_)) })
-        foreach ($test in @($testSources | Where-Object { $analyzedTests -notcontains $_ })) {
-            Write-Host "  not built by $Preset, analyzed by the presets that build it: $test" -ForegroundColor DarkGray
+        $candidates = $strictSources + $testSources
+        $analyzed = @($candidates | Where-Object { $builtFiles.ContainsKey([IO.Path]::GetFullPath($_)) })
+        foreach ($source in @($candidates | Where-Object { $analyzed -notcontains $_ })) {
+            Write-Host "  not built by $Preset, analyzed by the presets that build it: $source" -ForegroundColor DarkGray
         }
         # The MSVC compilation database contains options the clang-cl driver does not know
         # (/external:anglebrackets): this diagnostic concerns the command line, not the analyzed code.
         Invoke-Step '6/7 clang-tidy' {
-            & $clangTidy -p $buildDir --quiet --extra-arg=-Wno-unused-command-line-argument ($strictSources + $analyzedTests)
+            & $clangTidy -p $buildDir --quiet --extra-arg=-Wno-unused-command-line-argument $analyzed
         }
     } else {
         Skip-Step '6/7 clang-tidy' 'missing'
     }
     if ($cppcheck) {
+        $cppcheckOptions = @('--enable=warning,performance,portability,style', '--std=c++17', '--error-exitcode=1', '--quiet')
         Invoke-Step '6/7 cppcheck' {
-            & $cppcheck --enable=warning,performance,portability,style --std=c++17 `
-                --error-exitcode=1 --quiet -I (Join-Path $root 'SQLTools') $strictSources
+            & $cppcheck $cppcheckOptions -I (Join-Path $root 'SQLTools') $coreSources
+        }
+        # The editor files read their headers as the build does: compat/winapi first, for "stdafx.h".
+        if ($editorSources.Count -gt 0) {
+            Invoke-Step '6/7 cppcheck (editor)' {
+                & $cppcheck $cppcheckOptions -I (Join-Path (Join-Path $root 'compat') 'winapi') `
+                    -I (Join-Path $root 'SQLTools') $editorSources
+            }
         }
     } else {
         Skip-Step '6/7 cppcheck' 'missing'

@@ -2237,8 +2237,8 @@ void COEditorView::OnUpdate_Pos (CCmdUI* pCmdUI)
                         nChars += blk.end.column - blk.start.column;
                     else
                     {
-                        int nStartColumn = pos2inx(i, blk.start.column);
-                        int nEndColumn = pos2inx(i, blk.end.column);
+                        int nStartColumn = pos2inx(Position{blk.start.column, i});
+                        int nEndColumn = pos2inx(Position{blk.end.column, i});
                         nChars += nEndColumn - nStartColumn;
                     }
                 }
@@ -2262,8 +2262,8 @@ void COEditorView::OnUpdate_Pos (CCmdUI* pCmdUI)
                 }
                 const char* currentLine; 
                 int currentLineLength;
-                int nStartColumn = (blk.start.line < GetLineCount()) ? pos2inx(blk.start.line, blk.start.column) : blk.start.column;
-                int nEndColumn = (blk.end.line < GetLineCount()) ? pos2inx(blk.end.line, blk.end.column) : blk.end.column;
+                int nStartColumn = (blk.start.line < GetLineCount()) ? pos2inx(blk.start) : blk.start.column;
+                int nEndColumn = (blk.end.line < GetLineCount()) ? pos2inx(blk.end) : blk.end.column;
                 int nChars = 0;
                 for (int i = blk.start.line; i <= blk.end.line; i++)
                 {
@@ -2412,7 +2412,7 @@ void COEditorView::OnUpdate_CurChar (CCmdUI* pCmdUI)
             int len = lineBuff.length();
             const wchar_t* str = lineBuff.data();
 
-            int inx = pos2inx(str, len, pos.column);
+            int inx = pos2inx(std::wstring_view(str, len), pos.column);
             if (iswprint(str[inx])) // because cannot convert signle byte to utf16
             {
                 message += '\'';
@@ -3151,7 +3151,7 @@ bool COEditorView::PreviewSearch (const wchar_t* text, bool wholeWords, bool mat
     // works in RAW INDEX space, so convert - the same pos2inx/inx2pos pair EditContext::Find uses
     // for committed searches. Without it every tab before the anchor shifted the preview start, and
     // the selection it set, right by the tab expansion.
-    ctx.m_start    = ctx.m_end = pos2inx(anchor.line, anchor.column, GetCursorBeyondEOL());
+    ctx.m_start    = ctx.m_end = pos2inx(anchor, GetCursorBeyondEOL());
     ctx.m_backward = backward;   // typing preview: forward; scoped committed step: per-call
 
     if (!searcher.Find(ctx))
@@ -3167,14 +3167,14 @@ bool COEditorView::PreviewSearch (const wchar_t* text, bool wholeWords, bool mat
     {
         if (backward)
         {
-            const int startInx = pos2inx(regionPos->start.line, regionPos->start.column, GetCursorBeyondEOL());
+            const int startInx = pos2inx(regionPos->start, GetCursorBeyondEOL());
             if (ctx.m_line < regionPos->start.line
             || (ctx.m_line == regionPos->start.line && ctx.m_start < startInx))
                 return false;
         }
         else
         {
-            const int endInx = pos2inx(regionPos->end.line, regionPos->end.column, GetCursorBeyondEOL());
+            const int endInx = pos2inx(regionPos->end, GetCursorBeyondEOL());
             if (ctx.m_line > regionPos->end.line
             || (ctx.m_line == regionPos->end.line && ctx.m_end > endInx))
                 return false;
@@ -3199,8 +3199,8 @@ bool COEditorView::PreviewSearch (const wchar_t* text, bool wholeWords, bool mat
 
     Square blk;
     blk.start.line   = blk.end.line = ctx.m_line;
-    blk.start.column = inx2pos(ctx.m_line, ctx.m_start);   // raw -> position, the EditContext::Find pair
-    blk.end.column   = inx2pos(ctx.m_line, ctx.m_end);
+    blk.start.column = inx2pos(Position{ctx.m_start, ctx.m_line});   // raw -> position, the EditContext::Find pair
+    blk.end.column   = inx2pos(Position{ctx.m_end, ctx.m_line});
 
     // The same reveal/selection tail as RepeadSearch (D5: a search hit is a
     // deliberate jump, so a fold hiding it opens first; vcenter only when the
@@ -3344,8 +3344,8 @@ bool COEditorView::CountSearchMatches (const wchar_t* text, bool wholeWords, boo
     {
         regionRaw.start.line   = regionPos->start.line;
         regionRaw.end.line     = regionPos->end.line;
-        regionRaw.start.column = pos2inx(regionPos->start.line, regionPos->start.column, GetCursorBeyondEOL());
-        regionRaw.end.column   = pos2inx(regionPos->end.line,   regionPos->end.column,   GetCursorBeyondEOL());
+        regionRaw.start.column = pos2inx(regionPos->start, GetCursorBeyondEOL());
+        regionRaw.end.column   = pos2inx(regionPos->end, GetCursorBeyondEOL());
     }
 
     if (!countMatchesIn(*GetStorage(), searcher, targetRaw, matchIndex, matchTotal, capped,
@@ -3371,8 +3371,8 @@ bool COEditorView::countCommittedMatches (const Square& blkPos, CString& counter
 
     Square targetRaw;
     targetRaw.start.line   = targetRaw.end.line = blkPos.start.line;
-    targetRaw.start.column = pos2inx(blkPos.start.line, blkPos.start.column, GetCursorBeyondEOL());
-    targetRaw.end.column   = pos2inx(blkPos.end.line,   blkPos.end.column,   GetCursorBeyondEOL());
+    targetRaw.start.column = pos2inx(blkPos.start, GetCursorBeyondEOL());
+    targetRaw.end.column   = pos2inx(blkPos.end, GetCursorBeyondEOL());
 
     int  matchIndex = 0, matchTotal = 0;
     bool capped = false;

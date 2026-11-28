@@ -1,4 +1,4 @@
-/* 
+/*
     Copyright (C) 2002 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -13,156 +13,133 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 // 30.06.2004 improvement/bug fix, text search/replace interface has been changed
-// 2016.06.14 improvement, Alternative Columnar selection mode 
+// 2016.06.14 improvement, Alternative Columnar selection mode
 
 #include "stdafx.h"
-#include <algorithm>
-#include <COMMON/ExceptionHandling.h>
-#include <OpenEditor/OEContext.h>
-#include <OpenEditor/OELanguage.h>
 
+#include "OpenEditor/OEContext.h"
+#include "OpenEditor/OEStorage.h"
+#include "OpenEditor/Position.h"
+#include "OpenEditor/Searcher.h"
+#include "OpenEditor/Square.h"
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#endif
+#include <stdexcept>
+#include <string_view>
+#include <vector>
 
-#define _CHECK_ALL_PTR_ _CHECK_AND_THROW_(m_pStorage, "Editor has not been initialized properly!")
+namespace OpenEditor {
 
-namespace OpenEditor
+EditContext::~EditContext()
 {
-    using namespace std;
-
-EditContext::EditContext ()
-{
-    m_pStorage = 0;
-    m_BlockMode = EBlockMode::Stream;
-
-    Init ();
-}
-
-EditContext::~EditContext ()
-{
-    try {
-        if (m_pStorage)
-            m_pStorage->UnlinkContext(this);
+    // Storage::UnlinkContext only erases a pointer from a vector: it does not throw.
+    if (m_pStorage != nullptr) {
+        m_pStorage->UnlinkContext(this);
     }
-    _DESTRUCTOR_HANDLER_;
 }
 
-void EditContext::Init ()
+Storage& EditContext::linkedStorage() const
 {
-    m_orgHrzPos     =
-    m_curPos.line   =
-    m_curPos.column = 0;
+    if (m_pStorage == nullptr) {
+        throw std::runtime_error("Editor has not been initialized properly!");
+    }
+    return *m_pStorage;
+}
 
-    m_blkPos.start.line   =
-    m_blkPos.start.column =
-    m_blkPos.end.line     =
-    m_blkPos.end.column   = 0;
-
+void EditContext::Init()
+{
+    m_orgHrzPos = 0;
+    m_curPos = Position{};
+    m_blkPos = Square{};
     m_bDirtyPosition = false;
     m_bCurrentLineHighlighted = true;
     m_AltColumnarMode = false;
 }
 
-void EditContext::SetStorage (Storage* pStorage)
+void EditContext::SetStorage(Storage* pStorage)
 {
-    if (m_pStorage)
+    if (m_pStorage != nullptr) {
         m_pStorage->UnlinkContext(this);
+    }
 
+    // Without a storage, linkedStorage throws: the view is then linked to none.
     m_pStorage = pStorage;
+    linkedStorage().LinkContext(this);
 
-    if (m_pStorage)
-        m_pStorage->LinkContext(this);
-
-    _CHECK_ALL_PTR_;
-
-    Init ();
+    Init();
 }
 
-void EditContext::OnSettingsChanged ()
+void EditContext::OnSettingsChanged()
 {
-    InvalidateWindow ();
+    InvalidateWindow();
     adjustCursorPosition();
 }
 
-int EditContext::GetLineLength (int line) const
+int EditContext::GetLineLength(int line) const
 {
-    _CHECK_ALL_PTR_;
-
-    //_ASSERTE(line < GetLineCount());
-
-    if (line < GetLineCount())
-    {
-        OEStringW str;
-        GetLineW(line, str);
-        return EditContext::inx2pos(str.data(), str.length(), str.length());
+    if (line >= GetLineCount()) {
+        return 0;
     }
-
-    return 0;
+    OEStringW str;
+    GetLineW(line, str);
+    const std::wstring_view text(str.data(), str.length());
+    return inx2pos(text, static_cast<int>(text.length()));
 }
 
-bool EditContext::Find (const EditContext*& pEditContext, FindCtx& ctx) const
+bool EditContext::Find(const EditContext*& pEditContext, FindCtx& ctx) const
 {
-    _ASSERTE(m_pStorage);
+    Storage& storage = linkedStorage();
+    ctx.m_storage = &storage;
 
-    ctx.m_storage = m_pStorage;
+    ctx.m_start = pos2inx(Position{ctx.m_start, ctx.m_line}, GetCursorBeyondEOL());
+    ctx.m_end = pos2inx(Position{ctx.m_end, ctx.m_line}, GetCursorBeyondEOL());
 
-    ctx.m_start = pos2inx(ctx.m_line, ctx.m_start, GetCursorBeyondEOL());
-    ctx.m_end   = pos2inx(ctx.m_line, ctx.m_end, GetCursorBeyondEOL());
-
-    bool retVal = m_pStorage->Find(ctx);
-
-    if (retVal)
-    {
-        if (ctx.m_storage != m_pStorage)
-            pEditContext = (EditContext*)static_cast<Storage*>(ctx.m_storage)->GetFistEditContext();
-        else
-            pEditContext = this;
-
-        ctx.m_start = pEditContext->inx2pos(ctx.m_line, ctx.m_start);
-        ctx.m_end   = pEditContext->inx2pos(ctx.m_line, ctx.m_end);
+    if (!storage.Find(ctx)) {
+        return false;
     }
 
-    return retVal;
-}
-
-bool EditContext::Replace (FindCtx& ctx)
-{
-    _ASSERTE(m_pStorage);
-
-    ctx.m_start = pos2inx(ctx.m_line, ctx.m_start, GetCursorBeyondEOL());
-    ctx.m_end   = pos2inx(ctx.m_line, ctx.m_end, GetCursorBeyondEOL());
-
-    bool retVal = m_pStorage->Replace(ctx);
-
-    if (retVal)
-    {
-        ctx.m_start = inx2pos(ctx.m_line, ctx.m_start);
-        ctx.m_end   = inx2pos(ctx.m_line, ctx.m_end);
-
-        Square blk;
-        blk.start.column = ctx.m_start;
-        blk.end.column = ctx.m_end;
-        blk.end.line = blk.start.line = ctx.m_line;
-
-        SetSelection(blk);
-        MoveTo(blk.end);
+    if (ctx.m_storage == &storage) {
+        pEditContext = this;
+    } else {
+        // With "search all", the match can be in another text: its columns are those of its own view.
+        const auto* other = dynamic_cast<const Storage*>(ctx.m_storage);
+        pEditContext =
+            other != nullptr ? dynamic_cast<const EditContext*>(other->GetFistEditContext()) : nullptr;
+        if (pEditContext == nullptr) {
+            throw std::logic_error("The text where the match was found has no view.");
+        }
     }
 
-    return retVal;
+    ctx.m_start = pEditContext->inx2pos(Position{ctx.m_start, ctx.m_line});
+    ctx.m_end = pEditContext->inx2pos(Position{ctx.m_end, ctx.m_line});
+    return true;
 }
 
-int EditContext::SearchBatch (const wchar_t* text, ESearchBatch mode)
+bool EditContext::Replace(FindCtx& ctx)
 {
-    _ASSERTE(m_pStorage);
+    Storage& storage = linkedStorage();
 
+    ctx.m_start = pos2inx(Position{ctx.m_start, ctx.m_line}, GetCursorBeyondEOL());
+    ctx.m_end = pos2inx(Position{ctx.m_end, ctx.m_line}, GetCursorBeyondEOL());
+
+    if (!storage.Replace(ctx)) {
+        return false;
+    }
+
+    ctx.m_start = inx2pos(Position{ctx.m_start, ctx.m_line});
+    ctx.m_end = inx2pos(Position{ctx.m_end, ctx.m_line});
+
+    const Square blk{Position{ctx.m_start, ctx.m_line}, Position{ctx.m_end, ctx.m_line}};
+    SetSelection(blk);
+    MoveTo(blk.end);
+    return true;
+}
+
+int EditContext::SearchBatch(const wchar_t* text, ESearchBatch mode)
+{
     // D8: Replace All rewrites its occurrences through Storage::Replace, so every
     // hit that sits on a hidden row modifies text a fold is hiding and the user
     // never sees it. Ask DoBatch which BUFFER lines it actually changed and open
@@ -172,19 +149,18 @@ int EditContext::SearchBatch (const wchar_t* text, ESearchBatch mode)
     // Searcher.h) and would leave all earlier hidden edits unrevealed.
     //
     // Revealing here rather than inside DoBatch is forced by layering - RevealLine
-    // is an EditContext virtual (OEContext.h:193) while Searcher only holds a
+    // is an EditContext virtual (OEContext.h) while Searcher only holds a
     // SearchTarget, and Storage::GetFistEditContext() returns the base class that
     // has no such member. It is also the correct moment: DoBatch keeps a NotificationDisabler
     // and an UndoGroup open across the whole batch, and RevealLine must run
     // outside that window or ApplyFoldChange is deferred and the reveal lands
     // after the caret has already moved.
-    vector<int> changedLines;
+    std::vector<int> changedLines;
 
     Square blk;
-    int retVal = m_pStorage->SearchBatch(text, mode, blk, &changedLines);
+    const int retVal = linkedStorage().SearchBatch(text, mode, blk, &changedLines);
 
-    if (mode == ESearchBatch::Replace && retVal > 0)
-    {
+    if (mode == ESearchBatch::Replace && retVal > 0) {
         // Before SetSelection/MoveTo, so the caret is never parked on a row the
         // reveal has not made visible yet - the ordering MoveToAndCenter states at
         // OEView_1.cpp:3241-3243.
@@ -194,11 +170,12 @@ int EditContext::SearchBatch (const wchar_t* text, ESearchBatch mode)
         // batch replace never changes the line count and every index recorded on an
         // earlier pass still addresses the same BUFFER line by the time this runs.
         // Buffer lines, not rows - the buffer stays whole behind its folds (D1).
-        for (size_t i = 0; i < changedLines.size(); i++)
-            RevealLine(changedLines[i]);
+        for (const int line : changedLines) {
+            RevealLine(line);
+        }
 
-        blk.start.column = inx2pos(blk.start.line, blk.start.column);
-        blk.end.column = inx2pos(blk.end.line, blk.end.column);
+        blk.start.column = inx2pos(blk.start);
+        blk.end.column = inx2pos(blk.end);
         SetSelection(blk);
         MoveTo(blk.end);
     }
@@ -206,4 +183,4 @@ int EditContext::SearchBatch (const wchar_t* text, ESearchBatch mode)
     return retVal;
 }
 
-};
+} // namespace OpenEditor

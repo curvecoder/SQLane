@@ -621,7 +621,7 @@ CRect COEditorView::FoldMarkerRect (int line)
     GetLineW(line, lineBuff);
 
     const int len          = (int)lineBuff.length();
-    const int displayWidth = len ? inx2pos(lineBuff.data(), len, len - 1) : 0;
+    const int displayWidth = len ? inx2pos(std::wstring_view(lineBuff.data(), len), len - 1) : 0;
     const int markerPos    = displayWidth + 1;
 
     const int row = LineToRow(line) - GetTopmostRow();
@@ -1502,7 +1502,7 @@ void COEditorView::OnPaint ()
                     // No tab => column == index, so wmemchr beats inx2pos's per-character
                     // branch. -1 yields the column OF the last character, as inx2pos does.
                     lineDisplayWidth = wmemchr(currentLine, L'\t', currentLineLength)
-                                     ? inx2pos(currentLine, currentLineLength, currentLineLength - 1)
+                                     ? inx2pos(std::wstring_view(currentLine, currentLineLength), currentLineLength - 1)
                                      : currentLineLength - 1;
 
                     if (maxLineLength < lineDisplayWidth)

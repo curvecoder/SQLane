@@ -1,0 +1,10 @@
+# Files held to the same strict rules as quality/strict-files.txt, but which compile only with the legacy
+# editor sources (sqltools_editor in CMakeLists.txt): that library stands on compat/winapi, written for GCC
+# and Clang, so these files are built and judged by the Linux presets (warnings as errors, clang-tidy,
+# coverage). On Windows, MSBuild compiles them into the application, and the steps that need no build
+# (formatting, cppcheck, duplication) judge them there too. Same rule as the other list: a file is added
+# once it passes every rule, and it is never removed.
+SQLTools/OpenEditor/OEContext.h
+SQLTools/OpenEditor/OEContext_1.cpp
+SQLTools/OpenEditor/OEContext_4.cpp
+SQLTools/OpenEditor/OEContext_5.cpp

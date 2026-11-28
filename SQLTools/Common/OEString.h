@@ -52,7 +52,7 @@ public:
         : m_owned(std::move(other.m_owned)), m_text(std::exchange(other.m_text, {}))
     {
     }
-    explicit OEString(const T* str, size_type len = maxlen) { assign(str, len); }
+    explicit OEString(const T* text, size_type len = maxlen) { assign(text, len); }
     ~OEString() = default;
 
     OEString& operator=(const OEString& other) = default;
@@ -88,14 +88,14 @@ public:
     void assign(const OEString& other) { *this = other; }
 
     // exact: a buffer of exactly len characters instead of the next multiple of 16.
-    void assign(const T* str, size_type len = maxlen, bool exact = false)
+    void assign(const T* text, size_type len = maxlen, bool exact = false)
     {
-        const std::basic_string_view<T> source = Source(str, len);
+        const std::basic_string_view<T> source = Source(text, len);
         if (source.empty()) {
             cleanup();
             return;
         }
-        std::shared_ptr<std::vector<T>> previous;
+        [[maybe_unused]] Buffer previous;
         if (capacity() == 0 || source.size() > capacity() || IsShared()) {
             const size_type wanted = (std::max)(source.size(), capacity());
             // The old text is replaced: nothing of it moves to the new buffer.
@@ -106,27 +106,27 @@ public:
         SetLength(source.size());
     }
 
-    void assign_static(const T* str, size_type len)
+    void assign_static(const T* text, size_type len)
     {
         if (len > maxlen) {
             ThrowTooLong();
         }
         m_owned.reset();
-        m_text = std::basic_string_view<T>(str, len);
+        m_text = std::basic_string_view<T>(text, len);
     }
 
     void append(T ch)
     {
         const size_type oldLength = length();
-        const std::shared_ptr<std::vector<T>> previous = PrepareChange(oldLength + 1);
+        [[maybe_unused]] const Buffer previous = PrepareChange(oldLength + 1);
         (*m_owned)[oldLength] = ch;
         SetLength(oldLength + 1);
     }
 
-    void append(const T* str, size_type len)
+    void append(const T* text, size_type len)
     {
         if (len > 0) {
-            AppendText(std::basic_string_view<T>(str, len));
+            AppendText(std::basic_string_view<T>(text, len));
         }
     }
 
@@ -137,7 +137,7 @@ public:
         }
     }
 
-    void insert(size_type pos, const T* str, size_type len = maxlen)
+    void insert(size_type pos, const T* text, size_type len = maxlen)
     {
         if (len == 0) {
             return;
@@ -145,17 +145,17 @@ public:
         if (pos > length()) {
             ThrowOutOfRange("OEString<T>::insert");
         }
-        const std::basic_string_view<T> source = Source(str, len);
+        const std::basic_string_view<T> source = Source(text, len);
         if (source.empty()) {
             return;
         }
         const size_type oldLength = length();
-        const std::shared_ptr<std::vector<T>> previous = PrepareChange(oldLength + source.size());
+        [[maybe_unused]] const Buffer previous = PrepareChange(oldLength + source.size());
         const auto first = m_owned->begin();
-        const auto at = std::next(first, Offset(pos));
-        std::copy_backward(at, std::next(first, Offset(oldLength)),
+        const auto where = std::next(first, Offset(pos));
+        std::copy_backward(where, std::next(first, Offset(oldLength)),
                            std::next(first, Offset(oldLength + source.size())));
-        std::copy(source.begin(), source.end(), at);
+        std::copy(source.begin(), source.end(), where);
         SetLength(oldLength + source.size());
     }
 
@@ -164,7 +164,7 @@ public:
         if (pos >= length()) {
             ThrowOutOfRange("OEString<T>::replace");
         }
-        const std::shared_ptr<std::vector<T>> previous = PrepareChange(length());
+        [[maybe_unused]] const Buffer previous = PrepareChange(length());
         (*m_owned)[pos] = ch;
     }
 
@@ -185,7 +185,7 @@ public:
             return;
         }
         const size_type oldLength = length();
-        const std::shared_ptr<std::vector<T>> previous = PrepareChange(oldLength);
+        [[maybe_unused]] const Buffer previous = PrepareChange(oldLength);
         const auto first = m_owned->begin();
         std::copy(std::next(first, Offset(from + count)), std::next(first, Offset(oldLength)),
                   std::next(first, Offset(from)));
@@ -248,14 +248,14 @@ private:
         return {};
     }
 
-    // A new buffer of `capacity` characters, at least the length, holding the text. Returns the previous
+    // A new buffer of `bufferSize` characters, at least the length, holding the text. Returns the previous
     // buffer, for the callers that still read from it.
-    Buffer Allocate(size_type capacity)
+    Buffer Allocate(size_type bufferSize)
     {
-        if (capacity + 1 > maxlen) {
+        if (bufferSize + 1 > maxlen) {
             ThrowTooLong();
         }
-        Buffer buffer = std::make_shared<std::vector<T>>(capacity);
+        Buffer buffer = std::make_shared<std::vector<T>>(bufferSize);
         std::copy(m_text.begin(), m_text.end(), buffer->begin());
         const size_type kept = m_text.size();
         Buffer previous = std::exchange(m_owned, std::move(buffer));
@@ -266,7 +266,7 @@ private:
     void AppendText(std::basic_string_view<T> source)
     {
         const size_type oldLength = length();
-        const Buffer previous = PrepareChange(oldLength + source.size());
+        [[maybe_unused]] const Buffer previous = PrepareChange(oldLength + source.size());
         std::copy(source.begin(), source.end(), std::next(m_owned->begin(), Offset(oldLength)));
         SetLength(oldLength + source.size());
     }

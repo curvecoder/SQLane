@@ -53,7 +53,7 @@ bool COEditorView::PreNormalizeOnChar (NormalizeOnCharCxt& cxt, wchar_t ch)
             GetLineW(pos.line, lineBuff);
             const wchar_t* str = lineBuff.data();
             int len = lineBuff.length();
-            pos.column = pos2inx(str, len, pos.column);
+            pos.column = pos2inx(std::wstring_view(str, len), pos.column);
             int i = pos.column - 1;
             for (; i >= 0 && !phighlighter->GetDelimiters()[str[i]]; i--)
                 ;
@@ -75,8 +75,8 @@ bool COEditorView::PreNormalizeOnChar (NormalizeOnCharCxt& cxt, wchar_t ch)
                         return false;
 
                     cxt.matched = true;
-                    cxt.sqr.start.column = inx2pos(str, len, cxt.sqr.start.column);
-                    cxt.sqr.end.column   = inx2pos(str, len, cxt.sqr.end.column);
+                    cxt.sqr.start.column = inx2pos(std::wstring_view(str, len), cxt.sqr.start.column);
+                    cxt.sqr.end.column   = inx2pos(std::wstring_view(str, len), cxt.sqr.end.column);
                 }
             }
         }
@@ -378,8 +378,10 @@ bool COEditorView::FindAutoCloser (int line, int inx, wchar_t& closer)
 
 bool COEditorView::NormalizeText (const EditContext& cxt, std::wstring& _str)
 {
-    int line, start, end;
-    cxt.GetScanPosition(line, start, end);
+    const OpenEditor::ScanPosition scan = cxt.GetScanPosition();
+    const int line = scan.line;
+    const int start = scan.start;
+    const int end = scan.end;
     
     const COEditorView& view = static_cast<const COEditorView&>(cxt);
     HighlighterBase* phighlighter = view.m_bSyntaxHighlight ? view.m_highlighter.get() : 0;

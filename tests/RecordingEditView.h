@@ -16,6 +16,7 @@ public:
     [[nodiscard]] const std::vector<std::string>& Statuses() const { return m_statuses; }
     [[nodiscard]] int BeepCount() const { return m_beepCount; }
     [[nodiscard]] int RepaintCount() const { return m_repaintCount; }
+    [[nodiscard]] const std::vector<int>& RevealedLines() const { return m_revealedLines; }
 
     // What COEditorView::OnSettingsChanged does besides painting: the highlighter of the language sets up the
     // quote scanner of the storage (delimiters, comments, strings), which bracket matching reads.
@@ -35,6 +36,12 @@ public:
     void MoveToAndCenter(OpenEditor::Position pos) override { MoveTo(pos); }
     void ShowStatus(const char* text) override { m_statuses.emplace_back(text); }
     void Beep() override { ++m_beepCount; }
+    // Folding belongs to the view: nothing is hidden here, so no line opens.
+    bool RevealLine(int line) override
+    {
+        m_revealedLines.push_back(line);
+        return false;
+    }
     void OnChangedLines(int /*startLine*/, int /*endLine*/) override { ++m_repaintCount; }
     void OnChangedLinesQuantity(int /*line*/, int /*quantity*/) override { ++m_repaintCount; }
     void OnChangedLinesStatus(int /*startLine*/, int /*endLine*/) override { ++m_repaintCount; }
@@ -42,6 +49,7 @@ public:
 private:
     OpenEditor::HighlighterBasePtr m_highlighter;
     std::vector<std::string> m_statuses;
+    std::vector<int> m_revealedLines;
     int m_beepCount = 0;
     int m_repaintCount = 0;
     int m_caretAdjustments = 0;

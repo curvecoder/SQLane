@@ -64,7 +64,7 @@ struct VisualAttribute
         const char* name,
         const char* font, int size = 11,
         bool bold = false, bool italic = false, bool underline = false,
-        COLORREF foreground = -1, COLORREF background = -1,
+        COLORREF foreground = static_cast<COLORREF>(-1), COLORREF background = static_cast<COLORREF>(-1),
         unsigned mask = vaoFont
         );
 
@@ -120,8 +120,8 @@ public:
     int  Add (const VisualAttribute&);
     void Clear ();
 
-    VisualAttribute& operator [] (int index)             { return m_attrs.at(index); }
-    const VisualAttribute& operator [] (int index) const { return m_attrs.at(index); }
+    VisualAttribute& operator [] (int index)             { return m_attrs.at(static_cast<std::size_t>(index)); }
+    const VisualAttribute& operator [] (int index) const { return m_attrs.at(static_cast<std::size_t>(index)); }
 
     const VisualAttribute& FindByName (const char* name) const;
 
@@ -144,7 +144,7 @@ const char* VisualAttributesSet::GetName () const
 inline
 const char* VisualAttributesSet::GetName (int index) const
 {
-    return m_attrs.at(index).m_Name.c_str();
+    return m_attrs.at(static_cast<std::size_t>(index)).m_Name.c_str();
 }
 
 inline
@@ -163,14 +163,14 @@ void VisualAttributesSet::SetName (const string& name)
 inline
 int VisualAttributesSet::GetCount () const
 {
-    return m_attrs.size();
+    return static_cast<int>(m_attrs.size());
 }
 
 inline
 int VisualAttributesSet::Add (const VisualAttribute& attr)
 {
     m_attrs.push_back(attr);
-    return m_attrs.size() - 1;
+    return static_cast<int>(m_attrs.size()) - 1;
 }
 
 inline

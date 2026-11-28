@@ -72,7 +72,12 @@ add_test(NAME sqltools_strict_tests COMMAND sqltools_strict_tests)
 # The editor assembled from its legacy sources (sqltools_editor, built for GCC and Clang only): compiled
 # without the strict options, which belong to the strict files and not to the legacy headers it includes.
 if(TARGET sqltools_editor)
-    add_executable(sqltools_editor_tests TestMain.cpp EditContextSmokeTests.cpp)
+    add_executable(sqltools_editor_tests
+        TestMain.cpp
+        EditContextColumnsTests.cpp
+        EditContextScanTests.cpp
+        EditContextSearchTests.cpp
+        EditContextSmokeTests.cpp)
     target_link_libraries(sqltools_editor_tests PRIVATE sqltools_editor doctest::doctest)
     # The legacy headers are not self-contained: like the sources, they expect the precompiled header first.
     target_compile_options(sqltools_editor_tests PRIVATE -include "${PROJECT_SOURCE_DIR}/compat/winapi/stdafx.h")

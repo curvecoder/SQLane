@@ -554,8 +554,8 @@ namespace OpenEditor
 
     public:
         // constructors, destructor
-        Settings (const SettingsManager&);
-        ~Settings ();
+        explicit Settings (const SettingsManager&);
+        ~Settings () override;
 
         // assign operator
         Settings& operator = (const Settings&);
@@ -565,7 +565,7 @@ namespace OpenEditor
         ClassSettingsPtr  m_classSettings;
 
         // forwading notification from m_globalSettings and m_classSettings
-        virtual void OnSettingsChanged () { NotifySettingsChanged(); };
+        void OnSettingsChanged () override { NotifySettingsChanged(); };
 
         void SetClassSetting (ClassSettingsPtr, bool notify = true);
 
@@ -638,7 +638,7 @@ namespace OpenEditor
     inline
     int SettingsManager::GetClassCount () const
     {
-        return m_classSettingsVector.size();
+        return static_cast<int>(m_classSettingsVector.size());
     }
 
     inline
@@ -650,7 +650,7 @@ namespace OpenEditor
     inline
     ClassSettingsPtr SettingsManager::GetClassByPos (int i) const
     {
-        return m_classSettingsVector.at(i);
+        return m_classSettingsVector.at(static_cast<std::size_t>(i));
     }
 
     inline
