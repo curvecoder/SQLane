@@ -129,6 +129,8 @@ Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `
 
 Noms génériques des en-têtes de `Common` (2026-11-27), code déplacé tel quel et noms des fonctions et classes inchangés, chaque fichier n'incluant plus que les en-têtes de ce qu'il utilise : `PropTreePageHelpers.h` devient `PropTreeRows.h`, et le relais `OpenEditor/OEPropTreePageHelpers.h`, qui réexportait ses fonctions sous `OEPropTreePage::`, est retiré (`25ae8c9`) ; `AppUtilities` est découpé en `ComboHistory`, `FileSystemAccess`, `ClipboardTransfer` et `ResourceText`, et le `#pragma warning (disable : 4786)` de son en-tête, qui visait un avertissement de Visual C++ 6, disparaît avec lui (`26d7963`) ; `ExceptionHelper` devient `ExceptionHandling` (`c3c6edd`) ; `StrHelpers` est découpé en `Substitutor`, `StringTransforms`, `EscapeSequences` et `DisplayFormatting` (`c50093d`).
 
+Pour compiler l'éditeur sous GCC (lot 4 du passage d'`OEContext` en strict, `ed472d9`), quelques tournures acceptées par MSVC seul sont corrigées sans effet sur l'exécutable (`typename` manquants, déclaration anticipée d'`EFileFormat` avec son type, `inline` d'une fonction appelée depuis un autre fichier, adresse de membre qualifiée dans `Properties.h`, bornes de tabulation `constexpr`), deux appels Win32 sont mis sous `#ifdef _WIN32` (`GetLocaleInfo`, `UuidCreate`), et `EditContext` passe par deux méthodes de la vue pour la barre d'état et le bip (`ShowStatus`, `Beep`), que `COEditorView` implémente par les appels d'avant.
+
 ## Code retiré
 
 Uniquement du code qu'aucun autre fichier n'appelait.
@@ -206,6 +208,7 @@ Sans effet sur l'exécutable :
 
 - un projet CMake (`CMakeLists.txt`, `CMakePresets.json`) qui compile et teste sous Windows et Linux les fichiers indépendants de MFC ; l'application reste compilée par `SQLTools.vcxproj` ;
 - 29 fichiers de tests (doctest) et un corpus de référence `TO_CHAR` (`tests/oracle`) ;
+- sous GCC et Clang, l'éditeur compilé hors règles strictes (`sqltools_editor` : `EditContext`, stockage, annulation, réglages, gestionnaire de langages et supports PL/SQL) sur une couche `compat/winapi` qui tient lieu de MFC et de Win32 (threads, pages de code, chemins), et un test de fumée de l'éditeur (`sqltools_editor_tests`) avec une vue de test ;
 - `verify.ps1`, qui enchaîne formatage, recherche des `catch` vides sans commentaire (`tools/Test-EmptyCatch.ps1`), compilation sans avertissement, tests, couverture, duplication, `clang-tidy`, `cppcheck` et SonarQube ;
 - les fichiers de configuration de ces outils (`.clang-format`, `.clang-tidy`, `.editorconfig`, `sonar-project.properties`, `quality/strict-files.txt`).
 
