@@ -279,9 +279,9 @@ void COEAutocompleteCtrl::CheckMatch (bool init)
             }
         }
 
-        if (!init 
-        && (selection.start.line != selection.start.line
-            || selection.start.column != m_selection.start.column))
+        // The list completes the word that starts at m_selection.start: once the caret
+        // leaves that word, on this line or on another one, there is nothing left to complete.
+        if (!init && selection.start != m_selection.start)
         {
             HideControl();
         }
