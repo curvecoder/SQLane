@@ -11,6 +11,7 @@
 namespace {
 
 using OpenEditor::ColumnSpan;
+using OpenEditor::PaddingFill;
 using OpenEditor::SliceFill;
 using OpenEditor::TabColumns;
 using OpenEditor::TabScope;
@@ -280,4 +281,39 @@ TEST_CASE("Slice_WhenFillIsPadded_ExpandsTabsAndPadsToTheSpanWidth")
     CHECK(columns.Slice(L"a\tb", ColumnSpan{2, 5}, SliceFill::Padded) == L"  b");
     CHECK(columns.Slice(L"ab", ColumnSpan{1, 4}, SliceFill::Padded) == L"b  ");
     CHECK(columns.Slice(L"abcdef", ColumnSpan{1, 3}, SliceFill::Padded) == L"bc");
+}
+
+TEST_CASE("Padding_WhenFillIsSpaces_ReturnsOneSpacePerColumn")
+{
+    const TabColumns columns(4);
+
+    CHECK(columns.Padding(ColumnSpan{2, 7}, PaddingFill::Spaces) == L"     ");
+    CHECK(columns.Padding(ColumnSpan{0, 1}, PaddingFill::Spaces) == L" ");
+}
+
+TEST_CASE("Padding_WhenFillIsTabs_PutsATabPerTabStopReachedThenSpaces")
+{
+    const TabColumns columns(4);
+
+    CHECK(columns.Padding(ColumnSpan{2, 11}, PaddingFill::Tabs) == L"\t\t   ");
+    CHECK(columns.Padding(ColumnSpan{0, 8}, PaddingFill::Tabs) == L"\t\t");
+    CHECK(columns.Padding(ColumnSpan{0, 3}, PaddingFill::Tabs) == L"   ");
+    CHECK(columns.Padding(ColumnSpan{3, 4}, PaddingFill::Tabs) == L"\t");
+}
+
+TEST_CASE("Padding_WhenFillIsTabsAndBothColumnsAreInTheSameTabCell_ReturnsOnlyTheSpacesBetweenThem")
+{
+    const TabColumns columns(4);
+
+    CHECK(columns.Padding(ColumnSpan{5, 7}, PaddingFill::Tabs) == L"  ");
+    CHECK(columns.Padding(ColumnSpan{1, 2}, PaddingFill::Tabs) == L" ");
+}
+
+TEST_CASE("Padding_WhenSpanIsEmptyOrEndsBeforeItStarts_ReturnsAnEmptyText")
+{
+    const TabColumns columns(4);
+
+    CHECK(columns.Padding(ColumnSpan{3, 3}, PaddingFill::Tabs).empty());
+    CHECK(columns.Padding(ColumnSpan{6, 2}, PaddingFill::Spaces).empty());
+    CHECK(columns.Padding(ColumnSpan{6, 2}, PaddingFill::Tabs).empty());
 }

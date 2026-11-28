@@ -36,6 +36,9 @@ enum class TabScope : std::uint8_t { Whole, Leading };
 // Whether a slice is padded with spaces up to the width of its span.
 enum class SliceFill : std::uint8_t { Exact, Padded };
 
+// Whether blanks inserted to reach a column are all spaces, or tabs up to the last tab stop then spaces.
+enum class PaddingFill : std::uint8_t { Spaces, Tabs };
+
 // A range of display columns, end excluded.
 struct ColumnSpan {
     int start = 0;
@@ -64,6 +67,10 @@ public:
     // The characters of line between the columns of span; padded, tabs are expanded first. A span that ends
     // before it starts gives an empty text.
     [[nodiscard]] std::wstring Slice(std::wstring_view line, ColumnSpan span, SliceFill fill) const;
+
+    // The blanks that, inserted at column span.start, move what follows to column span.end. A span that ends
+    // before it starts gives an empty text.
+    [[nodiscard]] std::wstring Padding(ColumnSpan span, PaddingFill fill) const;
 
 private:
     [[nodiscard]] int NextTabStop(int column) const;

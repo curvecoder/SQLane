@@ -362,12 +362,20 @@ private:
     // Rewrites each line of the scan through `rewrite` until it refuses one; returns the lines it changed.
     std::vector<int> rewriteScannedLines(LineRewrite rewrite);
 
-    // string mustn't have '\r' or '\n'
-    void InsertLinePart(int line, int column, const wchar_t* str, int len);
-    void DeleteLinePart(int line, int from, int to);
-    void SplitLine(int line, int pos);
+    // The text mustn't have '\r' or '\n'. Positions and spans are screen columns.
+    void InsertLinePart(Position at, std::wstring_view text);
+    void DeleteLinePart(int line, ColumnSpan columns);
+    void SplitLine(Position at);
 
-    void expandVirtualSpace(int line, int column);
+    // Adds the lines missing up to the line of `at`, then pads that line with blanks up to its column.
+    void expandVirtualSpace(Position at);
+    // The blanks that move a text from columns.start to columns.end: tabs, then spaces past the last tab
+    // stop, or spaces only when the tabs are expanded.
+    [[nodiscard]] std::wstring blanksBetween(ColumnSpan columns) const;
+
+    // The two halves of Backspace: within the line, past its start; past the end of the line or of the text.
+    void deleteCharacterBeforeCursor();
+    void backspaceBeyondEnd(int lineLength);
 
     // Indentation on Enter, shared by EIndent::Auto and EIndent::Smart; the base is a POSITION
     // column, not a character index, so tabs count as their width.

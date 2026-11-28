@@ -173,4 +173,22 @@ std::wstring TabColumns::Slice(std::wstring_view line, ColumnSpan span, SliceFil
     return result;
 }
 
+std::wstring TabColumns::Padding(ColumnSpan span, PaddingFill fill) const
+{
+    if (span.end <= span.start) {
+        return {};
+    }
+    int tabs = 0;
+    int spacesFrom = span.start;
+    if (fill == PaddingFill::Tabs) {
+        tabs = (span.end / m_tabSpacing) - (span.start / m_tabSpacing);
+        // Without a tab stop between the two columns, the spaces count from span.start, not from the start of
+        // its tab cell: the editor inserted extra blanks there before.
+        spacesFrom = std::max(span.start, (span.end / m_tabSpacing) * m_tabSpacing);
+    }
+    std::wstring result(static_cast<std::size_t>(tabs), L'\t');
+    result.append(static_cast<std::size_t>(span.end - spacesFrom), L' ');
+    return result;
+}
+
 } // namespace OpenEditor

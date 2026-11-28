@@ -72,75 +72,6 @@ namespace OpenEditor
     using namespace std;
 
 
-    void space4insertion (std::wstring& buff, int from, int to, bool use_tab, int tab_spacing)
-    {
-        _ASSERTE(to - from >= 0);
-
-        buff.erase();
-
-        int cur_tabs = from / tab_spacing;
-        int new_tabs = to / tab_spacing;
-
-        if (use_tab)
-        {
-            int spaces   = to - new_tabs * tab_spacing;
-            int tabs     = new_tabs - cur_tabs;
-            buff.append(tabs, '\t');
-            buff.append(spaces, ' ');
-        }
-        else
-            buff.append(to - from, ' ');
-    }
-
-
-void EditContext::PushInUndoStack (Position pos)
-{
-    pos.column = pos2inx(pos, true); // 07.03.2003 bug fix, wrong columnar selection after undo
-    m_pStorage->PushInUndoStack(pos);
-}
-
-void EditContext::PushInUndoStack (EBlockMode mode, bool altColumnarMode, Square sel)
-{
-    sel.start.column = pos2inx(sel.start, true); // 07.03.2003 bug fix, wrong columnar selection after undo
-    sel.end.column = pos2inx(sel.end, true);
-    m_pStorage->PushInUndoStack(mode, altColumnarMode, sel);
-}
-
-void EditContext::expandVirtualSpace (int line, int column)
-{
-    m_pStorage->ExpandLinesTo(line);
-
-    int length = GetLineLength(line);
-    if (column > length)
-    {
-        std::wstring buff;
-        space4insertion(buff, length, column, !GetTabExpand(), GetTabSpacing());
-        InsertLinePart(line, length, buff.c_str(), buff.length());
-    }
-}
-
-void EditContext::InsertLinePart (int line, int column, const wchar_t* str, int len)
-{
-    expandVirtualSpace(line, column);
-    m_pStorage->InsertLinePart(line, !column ? 0 : pos2inx(Position{column, line}), str, len);
-}
-
-void EditContext::DeleteLinePart (int line, int from, int to)
-{
-    if (line < GetLineCount())
-    {
-        m_pStorage->DeleteLinePart(line, !from ? 0 : pos2inx(Position{from, line}), !to   ? 0 : pos2inx(Position{to, line}));
-    }
-}
-
-void EditContext::SplitLine (int line, int pos)
-{
-    if (line < GetLineCount())
-    {
-        m_pStorage->SplitLine(line, !pos ? 0 : pos2inx(Position{pos, line}, true));
-    }
-}
-
 void EditContext::DoIndent (bool moveOnly)
 {
     UndoGroup undoGroup(*this);
@@ -152,9 +83,8 @@ void EditContext::DoIndent (bool moveOnly)
     if (!moveOnly && (!GetCursorBeyondEOL()
     || (pos.line < GetLineCount() && pos.column < GetLineLength(pos.line))))
     {
-        std::wstring buff;
-        space4insertion(buff, pos.column, newColumn, !GetTabExpand(), GetTabSpacing());
-        InsertLinePart(pos.line, pos.column, buff.c_str(), buff.length());
+        const std::wstring buff = blanksBetween(ColumnSpan{pos.column, newColumn});
+        InsertLinePart(Position{pos.column, pos.line}, buff);
     }
     pos.column = newColumn;
 
@@ -182,7 +112,7 @@ void EditContext::DoCarriageReturn ()
     else
         column = 0;
 
-    expandVirtualSpace(m_curPos.line, column);
+    expandVirtualSpace(Position{column, m_curPos.line});
     m_pStorage->Insert('\r', m_curPos.line, !column ? 0 : pos2inx(Position{column, m_curPos.line}));
 
     if (GoToDown(true) && GoToStart(true))
@@ -265,9 +195,8 @@ void EditContext::insertAutoIndent (const Position& pos)
 {
     if (!(GetCursorBeyondEOL() && GetLineLength(pos.line) == 0))
     {
-        std::wstring buff;
-        space4insertion(buff, 0, pos.column, !GetTabExpand(), GetTabSpacing());
-        InsertLinePart(pos.line, 0, buff.c_str(), buff.length());
+        const std::wstring buff = blanksBetween(ColumnSpan{0, pos.column});
+        InsertLinePart(Position{0, pos.line}, buff);
     }
 
     MoveTo(pos, true);
@@ -301,7 +230,7 @@ void EditContext::clearLeadingWhitespace (int line)
     const int i = leadingWhitespaceEnd(line, length);
 
     if (i > 0)
-        DeleteLinePart(line, 0, inx2pos(Position{i, line}));
+        DeleteLinePart(line, ColumnSpan{0, inx2pos(Position{i, line})});
 }
 
 void EditContext::clearLineIfBlank (int line)
@@ -310,7 +239,7 @@ void EditContext::clearLineIfBlank (int line)
     const int i = leadingWhitespaceEnd(line, length);
 
     if (length > 0 && i == length)
-        DeleteLinePart(line, 0, inx2pos(Position{i, line}));
+        DeleteLinePart(line, ColumnSpan{0, inx2pos(Position{i, line})});
 }
 
     // Stage 3(a) trigger (a): keywords whose completion pulls a line back out of the block it was
@@ -465,13 +394,12 @@ void EditContext::clearLineIfBlank (int line)
             return 0;
 
         if (wsEnd > 0)
-            DeleteLinePart(line, 0, haveColumn);
+            DeleteLinePart(line, ColumnSpan{0, haveColumn});
 
-        std::wstring buff;
-        space4insertion(buff, 0, wantColumn, !GetTabExpand(), GetTabSpacing());
+        const std::wstring buff = blanksBetween(ColumnSpan{0, wantColumn});
 
         if (!buff.empty())
-            InsertLinePart(line, 0, buff.c_str(), static_cast<int>(buff.length()));
+            InsertLinePart(Position{0, line}, buff);
 
         Position pos = caret;
         pos.column   = max(0, caret.column - haveColumn + wantColumn);
@@ -512,178 +440,6 @@ void EditContext::clearLineIfBlank (int line)
         return max(0, (haveColumn / indentSize
                        - ((haveColumn % indentSize) ? 0 : 1)) * indentSize);
     }
-
-void EditContext::Insert (wchar_t chr)
-{
-    _CHECK_ALL_PTR_
-
-    switch (chr)
-    {
-    case '\r':
-        DoCarriageReturn();
-        break;
-    case '\t':
-        DoIndent();
-        break;
-    default:
-        {
-            UndoGroup undoGroup(*this);
-
-            expandVirtualSpace(m_curPos.line, m_curPos.column);
-            m_pStorage->Insert(chr, m_curPos.line, pos2inx(m_curPos));
-            GoToRight(true);
-        }
-    }
-}
-
-void EditContext::Backspace ()
-{
-    _CHECK_ALL_PTR_
-
-    int nlines = GetLineCount();
-    int length = (m_curPos.line < nlines) ? GetLineLength(m_curPos.line) : 0;
-
-    if (m_curPos.line < nlines && m_curPos.column <= length)
-    {
-        UndoGroup undoGroup(*this);
-
-        if (!m_curPos.column)
-        {
-            if (GoToLeft())
-            {
-                int inx = pos2inx(m_curPos, true);
-                m_pStorage->Delete(m_curPos.line, inx);
-            }
-            return;
-        }
-
-        int inx = pos2inx(m_curPos);
-
-        wchar_t chr(0);
-        try
-        {
-            chr = m_pStorage->GetCharW(m_curPos.line, inx-1);
-            m_pStorage->Delete(m_curPos.line, inx-1);
-        }
-        catch (std::out_of_range&)
-        {
-            // GetCharW and Delete check the index: when the column maps to no character of the line, nothing
-            // is deleted, chr stays 0 and the cursor only moves left, as in virtual space.
-        }
-
-        if (chr == '\t')
-        {
-            m_curPos.column =
-            m_orgHrzPos     = inx2pos(Position{inx-1, m_curPos.line});
-        }
-        else
-            GoToLeft();
-    }
-    else
-    {
-        if (m_curPos.column > 0)
-        {
-            int indentSize = GetIndentSpacing();
-            int lastIndent = (length / indentSize + 1) * indentSize;
-
-            if (m_curPos.column <= lastIndent)
-                GoToEnd();
-            else
-                DoUndent();
-        }
-        else
-            GoToLeft();
-    }
-}
-
-void EditContext::Overwrite (wchar_t chr)
-{
-    _CHECK_ALL_PTR_
-
-    UndoGroup undoGroup(*this);
-
-    switch (chr)
-    {
-    case '\r':
-        if (GoToDown()) GoToStart();
-        break;
-    case '\t':
-        DoIndent();
-        break;
-    default:
-        expandVirtualSpace(m_curPos.line, m_curPos.column + 1);
-        m_pStorage->Overwrite(chr, m_curPos.line, pos2inx(m_curPos));
-        GoToRight(true);
-        break;
-    }
-}
-
-void EditContext::Delete ()
-{
-    _CHECK_ALL_PTR_
-
-    if (m_curPos.line < GetLineCount())
-    {
-        UndoGroup undoGroup(*this);
-
-        expandVirtualSpace(m_curPos.line, m_curPos.column);
-        m_pStorage->Delete(m_curPos.line, pos2inx(m_curPos));
-    }
-}
-
-void EditContext::DeleteLine ()
-{
-    if (m_curPos.line < GetLineCount())
-    {
-        UndoGroup undoGroup(*this);
-
-        // save pos because it can be changed by notification handler
-        Position pos = GetPosition();
-        m_pStorage->DeleteLine(pos.line);
-        MoveTo(pos);
-
-        AdjustCaretPosition();
-        ClearSelection(true);
-    }
-}
-
-void EditContext::DeleteWordToLeft ()
-{
-    Square blkPos;
-    blkPos.start = m_curPos;
-    blkPos.end   = wordLeft(false);
-
-    if (!blkPos.is_empty())
-    {
-        EBlockMode blkMode = GetBlockMode();
-        bool isAltColumnarMode = IsAltColumnarMode();
-        SetBlockMode(EBlockMode::Stream);
-        SetSelection(blkPos);
-        DeleteBlock(false);
-        if (!isAltColumnarMode)
-            SetBlockMode(blkMode);
-        AdjustCaretPosition();
-    }
-}
-
-void EditContext::DeleteWordToRight ()
-{
-    Square blkPos;
-    blkPos.start = wordRight(false);
-    blkPos.end   = m_curPos;
-
-    if (!blkPos.is_empty())
-    {
-        EBlockMode blkMode = GetBlockMode();
-        bool isAltColumnarMode = IsAltColumnarMode();
-        SetBlockMode(EBlockMode::Stream);
-        SetSelection(blkPos);
-        DeleteBlock(false);
-        if (!isAltColumnarMode)
-            SetBlockMode(blkMode);
-        AdjustCaretPosition();
-    }
-}
 
 void EditContext::Undo ()
 {
@@ -992,9 +748,9 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                 const int firstLength = static_cast<int>(first->text.size());
 
                 if (first->broken)
-                    SplitLine(m_curPos.line, m_curPos.column); // multiline selection
+                    SplitLine(m_curPos); // multiline selection
 
-                InsertLinePart(m_curPos.line, m_curPos.column, first->text.data(), firstLength);
+                InsertLinePart(m_curPos, std::wstring_view(first->text.data(), static_cast<std::size_t>(firstLength)));
 
                 if (first->broken) // multiline selection
                 {
@@ -1009,7 +765,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                             lines.append().assign(next->text.data(), next->text.size(), true);
                         else
                         {
-                            InsertLinePart(m_curPos.line+1, 0, next->text.data(), length);
+                            InsertLinePart(Position{0, m_curPos.line+1}, std::wstring_view(next->text.data(), static_cast<std::size_t>(length)));
                             m_curPos.column = inx2pos(std::wstring_view(next->text.data(), length), length);
                         }
                     }
@@ -1049,7 +805,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                 Storage::NotificationDisabler disabler(m_pStorage);
 
                 for (int line = sel.start.line; line <= sel.end.line; ++line)
-                    InsertLinePart(line, sel.start.column, str, length);
+                    InsertLinePart(Position{sel.start.column, line}, std::wstring_view(str, static_cast<std::size_t>(length)));
                 
                 disabler.Enable();
 
@@ -1107,7 +863,7 @@ void EditContext::InsertBlock (const wchar_t* str, bool hideSelection, bool putS
                     {
                         buff = columns.Untabify(next->text, 0, TabScope::Whole);
                         buff.resize(width, ' ');
-                        InsertLinePart(line, m_curPos.column, buff.c_str(), buff.length());
+                        InsertLinePart(Position{m_curPos.column, line}, buff);
                         line++;
                         lastLineLen = buff.size();
                     }
@@ -1165,7 +921,7 @@ void EditContext::DeleteBlock (bool putSelInUndo)
                 // for single-line selection
                 if (sel.start.line == sel.end.line)
                 {
-                    DeleteLinePart(sel.start.line, sel.start.column, sel.end.column);
+                    DeleteLinePart(sel.start.line, ColumnSpan{sel.start.column, sel.end.column});
                 }
                 else if (sel.start.line < nLines) // 22/07/2002 bug fix, stream block delete fails below EOF
                 {
@@ -1174,9 +930,9 @@ void EditContext::DeleteBlock (bool putSelInUndo)
                         m_pStorage->DeleteLines(sel.start.line + 1, 
                             sel.end.line - sel.start.line - 1);
 
-                    DeleteLinePart(sel.start.line, sel.start.column, OEStringA::maxlen);
-                    expandVirtualSpace(sel.start.line, sel.start.column);
-                    DeleteLinePart(sel.start.line + 1, 0, sel.end.column);
+                    DeleteLinePart(sel.start.line, ColumnSpan{sel.start.column, OEStringA::maxlen});
+                    expandVirtualSpace(Position{sel.start.column, sel.start.line});
+                    DeleteLinePart(sel.start.line + 1, ColumnSpan{0, sel.end.column});
                     m_pStorage->MergeLines(sel.start.line);
                 }
 
@@ -1202,10 +958,10 @@ void EditContext::DeleteBlock (bool putSelInUndo)
 
                 for (int i(sel.start.line); i <= sel.end.line && i < nLines; i++)
                 {
-                    DeleteLinePart(i, sel.start.column, sel.end.column);
+                    DeleteLinePart(i, ColumnSpan{sel.start.column, sel.end.column});
 
                     if (!deleteSpace)
-                        InsertLinePart(i, sel.start.column, space.c_str(), space.length());
+                        InsertLinePart(Position{sel.start.column, i}, space);
                 }
 
                 disabler.Enable();
@@ -1380,7 +1136,7 @@ void EditContext::ColumnarSurround (wchar_t opener, wchar_t closer)
         for (int line = blk.start.line; line <= blk.end.line && line < nlines; line++)
         {
             // Right edge before left edge. InsertLinePart takes display columns and converts with
-            // pos2inx (:119), but only after expandVirtualSpace (:103-114) has materialized the
+            // pos2inx, but only after expandVirtualSpace has materialized the
             // cells the line is short - the common case, since a column block may run past
             // end-of-line. Writing the closer first leaves the opener's column valid, so neither
             // call needs an offset applied to it.
@@ -1390,8 +1146,8 @@ void EditContext::ColumnarSurround (wchar_t opener, wchar_t closer)
             // immediately after the first, and blk.start.column < blk.end.column rules that out.
             // A merged record would claim a 2-character insert where the buffer really gained
             // 1 + width + 1, and undoing it would eat the selected text along with the pair.
-            InsertLinePart(line, blk.end.column,   closerStr, 1);
-            InsertLinePart(line, blk.start.column, openerStr, 1);
+            InsertLinePart(Position{blk.end.column, line}, std::wstring_view(closerStr, 1));
+            InsertLinePart(Position{blk.start.column, line}, std::wstring_view(openerStr, 1));
         }
 
         disabler.Enable();
@@ -1488,7 +1244,7 @@ void EditContext::ColumnarUndent ()
     PushInUndoStack(GetPosition());
 
     for (int line = blk.start.line; line <= blk.end.line; line++)
-        DeleteLinePart(line, newIndent, blk.start.column);
+        DeleteLinePart(line, ColumnSpan{newIndent, blk.start.column});
 
     int offset = blk.start.column - newIndent;
     Position pos = GetPosition();
@@ -1599,9 +1355,8 @@ void EditContext::IndentBlock ()
                 indentLevel = inx2pos(std::wstring_view(str, len), indentLevel);
                 int newIndentLevel = (indentLevel / indentSize + 1) * indentSize;
 
-                std::wstring buff;
-                space4insertion (buff, indentLevel, newIndentLevel, !GetTabExpand(), GetTabSpacing());
-                InsertLinePart(line, indentLevel, buff.c_str(), buff.length());
+                const std::wstring buff = blanksBetween(ColumnSpan{indentLevel, newIndentLevel});
+                InsertLinePart(Position{indentLevel, line}, buff);
 
                 // 2011.09.18 improvement, block indent keeps a selection anchored to a text
                 // Two `if`s, NOT `else if`: a single-line selection has both endpoints on this line.
@@ -1691,7 +1446,7 @@ void EditContext::UndentBlock ()
                 // 2011.09.18 bug fix, block undent does not work correctly if tab size > indent size
                 if (tabSize <= indentSize || newTabLevel == newIndentLevel)
                 {
-                    DeleteLinePart(line, newIndentLevel, indentLevel);
+                    DeleteLinePart(line, ColumnSpan{newIndentLevel, indentLevel});
                 }
                 else
                 {

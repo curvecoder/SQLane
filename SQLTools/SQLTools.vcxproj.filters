@@ -1645,6 +1645,9 @@
     <ClCompile Include="OpenEditor\OEContext_5.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
+    <ClCompile Include="OpenEditor\OEContextTyping.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
     <ClCompile Include="OpenEditor\OEDocManager.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>

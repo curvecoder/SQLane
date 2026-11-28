@@ -78,7 +78,8 @@ if(TARGET sqltools_editor)
         EditContextNavigationTests.cpp
         EditContextScanTests.cpp
         EditContextSearchTests.cpp
-        EditContextSmokeTests.cpp)
+        EditContextSmokeTests.cpp
+        EditContextTypingTests.cpp)
     target_link_libraries(sqltools_editor_tests PRIVATE sqltools_editor doctest::doctest)
     # The legacy headers are not self-contained: like the sources, they expect the precompiled header first.
     target_compile_options(sqltools_editor_tests PRIVATE -include "${PROJECT_SOURCE_DIR}/compat/winapi/stdafx.h")

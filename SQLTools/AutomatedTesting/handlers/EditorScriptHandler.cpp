@@ -72,6 +72,10 @@
 //                           Pin the DOCUMENT's IndentType - an OpenEditor::EIndent. It is a
 //                           class setting, not a global one, which is why it is not a
 //                           `.settings` key. Sticky across cases, restored at run end.
+//   .tabs <T> <I> tabs|spaces
+//                           Pin the DOCUMENT's TabSpacing (T), IndentSpacing (I) and TabExpand
+//                           (spaces = expanded). Class settings like IndentType, so not `.settings`
+//                           keys either. Sticky across cases, restored at run end.
 //   .clipboard |...| [code][,columnar]
 //                           Put a payload on the clipboard shaped like SQLTools' own copy
 //                           output; the two options add the markers paste reacts to.
@@ -1361,6 +1365,10 @@ namespace
             , m_markedSupportId(0)
             , m_savedIndentType(false)
             , m_origIndentType(0)
+            , m_savedTabs(false)
+            , m_origTabSpacing(0)
+            , m_origIndentSpacing(0)
+            , m_origTabExpand(false)
         {
         }
 
@@ -1409,6 +1417,7 @@ namespace
         bool DoUndo     (int lineNo, const std::wstring& args, bool redo);
         bool DoSettings (int lineNo, const std::wstring& args);
         bool DoIndentType (int lineNo, const std::wstring& args);
+        bool DoTabs     (int lineNo, const std::wstring& args);
         bool DoClipboard (int lineNo, const std::wstring& args);
         bool DoSupportMark (int lineNo, const std::wstring& args);
         bool DoFoldSettle (int lineNo, const std::wstring& args);
@@ -1470,6 +1479,12 @@ namespace
         // table above can reach, so it keeps its own one-slot snapshot.
         bool m_savedIndentType;
         int  m_origIndentType;
+
+        // `.tabs` writes three more overrides on the same Settings, with the same one-slot snapshot.
+        bool m_savedTabs;
+        int  m_origTabSpacing;
+        int  m_origIndentSpacing;
+        bool m_origTabExpand;
     };
 
     OpenEditor::GlobalSettings& Runner::Globals ()
@@ -1633,6 +1648,14 @@ namespace
             m_savedIndentType = false;
         }
 
+        if (m_savedTabs)
+        {
+            m_doc->GetSettings().SetTabSpacing(m_origTabSpacing, false /*notify*/);
+            m_doc->GetSettings().SetIndentSpacing(m_origIndentSpacing, false /*notify*/);
+            m_doc->GetSettings().SetTabExpand(m_origTabExpand, false /*notify*/);
+            m_savedTabs = false;
+        }
+
         if (m_saved.empty())
             return;
 
@@ -1700,6 +1723,7 @@ namespace
             else if (verb == L".redo")      ok = DoUndo(lineNo, args, true);
             else if (verb == L".settings")  ok = DoSettings(lineNo, args);
             else if (verb == L".indenttype") ok = DoIndentType(lineNo, args);
+            else if (verb == L".tabs")      ok = DoTabs(lineNo, args);
             else if (verb == L".clipboard") ok = DoClipboard(lineNo, args);
         else if (verb == L".supportmark") ok = DoSupportMark(lineNo, args);
             else if (verb == L".foldsettle") ok = DoFoldSettle(lineNo, args);
@@ -2088,6 +2112,40 @@ namespace
         m_doc->GetSettings().SetIndentType(type, false /*notify*/);
 
         Emit(L"indenttype " + v);
+        return true;
+    }
+
+    // ---------------------------------------------------------------------- tabs ---
+
+    bool Runner::DoTabs (int lineNo, const std::wstring& args)
+    {
+        const std::vector<std::wstring> toks = SplitWs(args);
+        int tabSpacing = 0, indentSpacing = 0;
+        std::wstring err;
+
+        if (toks.size() != 3
+        || !ParseInt(toks[0], tabSpacing, err) || !ParseInt(toks[1], indentSpacing, err)
+        || tabSpacing < 1 || indentSpacing < 1
+        || (Lower(toks[2]) != L"tabs" && Lower(toks[2]) != L"spaces"))
+            return Error(lineNo, L".tabs", L"expected <tab> <indent> tabs|spaces, got '" + args + L"'");
+
+        const std::wstring fill = toks[2];
+
+        if (!m_savedTabs)
+        {
+            m_origTabSpacing    = m_doc->GetSettings().GetTabSpacing();
+            m_origIndentSpacing = m_doc->GetSettings().GetIndentSpacing();
+            m_origTabExpand     = m_doc->GetSettings().GetTabExpand();
+            m_savedTabs = true;
+        }
+
+        // notify=false, as for `.indenttype`: EditContext reads the three off Storage's Settings on
+        // every edit, so the text model needs no notification; only the painting may lag behind.
+        m_doc->GetSettings().SetTabSpacing(tabSpacing, false /*notify*/);
+        m_doc->GetSettings().SetIndentSpacing(indentSpacing, false /*notify*/);
+        m_doc->GetSettings().SetTabExpand(Lower(fill) == L"spaces", false /*notify*/);
+
+        Emit(L"tabs " + args);
         return true;
     }
 
