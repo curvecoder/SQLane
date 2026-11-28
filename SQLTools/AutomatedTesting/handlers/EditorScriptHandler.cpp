@@ -1224,6 +1224,18 @@ namespace
           &OpenEditor::GlobalSettings::GetCursorBeyondEOL,
           &OpenEditor::GlobalSettings::SetCursorBeyondEOL },
 
+        // The cursor moves (arrows, Home and End, word steps) read these and CursorBeyondEOL: a
+        // navigation case pins them instead of inheriting the values of the profile.
+        { L"CursorBeyondEOF",
+          &OpenEditor::GlobalSettings::GetCursorBeyondEOF,
+          &OpenEditor::GlobalSettings::SetCursorBeyondEOF },
+        { L"UseSmartHome",
+          &OpenEditor::GlobalSettings::GetUseSmartHome,
+          &OpenEditor::GlobalSettings::SetUseSmartHome },
+        { L"UseSmartEnd",
+          &OpenEditor::GlobalSettings::GetUseSmartEnd,
+          &OpenEditor::GlobalSettings::SetUseSmartEnd },
+
         // The three-setting conjunction COEDocument::IsFoldingEnabled() gates on:
         // PlSqlKeywordNavigation drives the parser that produces the outline,
         // PlSqlOutlineEnabled the snapshot itself, and PlSqlOutlineFoldingEnabled is the

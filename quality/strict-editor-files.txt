@@ -6,5 +6,6 @@
 # once it passes every rule, and it is never removed.
 SQLTools/OpenEditor/OEContext.h
 SQLTools/OpenEditor/OEContext_1.cpp
+SQLTools/OpenEditor/OEContext_2.cpp
 SQLTools/OpenEditor/OEContext_4.cpp
 SQLTools/OpenEditor/OEContext_5.cpp

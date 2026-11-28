@@ -89,7 +89,6 @@ if(NOT MSVC)
         SQLTools/Common/TiXmlUtils.cpp
         SQLTools/Common/VisualAttributes.cpp
         SQLTools/OpenEditor/OECommonLanguageSupport.cpp
-        SQLTools/OpenEditor/OEContext_2.cpp
         SQLTools/OpenEditor/OEContext_3.cpp
         SQLTools/OpenEditor/OEHighlighter.cpp
         SQLTools/OpenEditor/OEHighlighter_1.cpp

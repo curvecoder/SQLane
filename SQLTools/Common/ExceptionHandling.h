@@ -27,7 +27,7 @@
 #include <exception>
 #include <stdexcept>
 #include <COMMON/SEException.h>
-#include <COMMON/MyUtf.h>
+#include <Common/MyUtf.h>
 
 // _ASSERTE comes from the MSVC debug CRT. The lexers and the editor helpers that use it are also
 // compiled by GCC and Clang for the tests, where the standard assert carries the same meaning.

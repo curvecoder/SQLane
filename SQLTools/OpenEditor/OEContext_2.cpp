@@ -16,603 +16,504 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
- /*
+/*
     17.04.2002 bug fix, strange vertical cursor movement on leading tabs and spaces
     26.07.2002 bug fix, program hangs on template expanding
     08.09.2002 bug fix, WordFromPoint has been updated
     09.01.2003 bug fix, unkown exception on word left on empty line
-    29.06.2003 improvement, "Restrict cursor" has been replaced with "Cursor beyond EOL" and "Cursor beyond EOF"
-    09.01.2003 bug fix, template cannot be expanded properly for a word at the end of line
-    10.09.2025 bug fix, unintended appending to existing buffer
+    29.06.2003 improvement, "Restrict cursor" has been replaced with "Cursor beyond EOL" and "Cursor beyond
+   EOF" 09.01.2003 bug fix, template cannot be expanded properly for a word at the end of line 10.09.2025 bug
+   fix, unintended appending to existing buffer
 */
 
 #include "stdafx.h"
-#include <algorithm>
-#include <COMMON/ExceptionHandling.h>
+
+#include "Common/MyUtf.h"
+#include "Common/OEString.h"
+#include "OpenEditor/DelimitersMap.h"
 #include "OpenEditor/OEContext.h"
+#include "OpenEditor/Position.h"
+#include "OpenEditor/Square.h"
+#include "OpenEditor/TabColumns.h"
 #include "OpenEditor/WordBounds.h"
 
+#include <algorithm>
+#include <cwctype>
+#include <iterator>
+#include <string>
+#include <string_view>
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#endif
+// An editor without a text throws from linkedStorage() before a move changes anything: the functions that
+// would change the cursor before reading the text ask for the storage first.
 
-#define _CHECK_ALL_PTR_ _CHECK_AND_THROW_(m_pStorage, "Editor has not been initialized properly!")
+namespace OpenEditor {
 
-namespace OpenEditor
-{
-    using namespace std;
+namespace {
 
-    class LineWatcher
+// Repaints the line the cursor leaves and the line it reaches, when the current line is highlighted.
+class LineWatcher {
+public:
+    explicit LineWatcher(EditContext& context) : m_context(&context), m_line(context.GetPosition().line) {}
+    LineWatcher(const LineWatcher&) = delete;
+    LineWatcher& operator=(const LineWatcher&) = delete;
+    LineWatcher(LineWatcher&&) = delete;
+    LineWatcher& operator=(LineWatcher&&) = delete;
+
+    ~LineWatcher()
     {
-        EditContext& m_context;
-        int m_line;
-    public:
-        LineWatcher (EditContext& context)
-        : m_context(context)
-        {
-            m_line = m_context.GetPosition().line;
+        const int line = m_context->GetPosition().line;
+        if (m_context->IsCurrentLineHighlighted() && m_line != line) {
+            m_context->InvalidateLines(m_line, m_line);
+            m_context->InvalidateLines(line, line);
         }
+    }
 
-        ~LineWatcher ()
-        {
-            if (m_context.IsCurrentLineHighlighted()
-            && m_line != m_context.GetPosition().line)
-            {
-                m_context.InvalidateLines(m_line, m_line);
-                m_context.InvalidateLines(m_context.GetPosition().line, m_context.GetPosition().line);
-            }
-        }
-    };
+private:
+    EditContext* m_context;
+    int m_line;
+};
 
-bool EditContext::GoToUp (bool force)
+// A line of the text, read once from the storage.
+class LineText {
+public:
+    LineText(const EditContext& context, int line) { context.GetLineW(line, m_text); }
+
+    [[nodiscard]] std::wstring_view View() const { return {m_text.data(), m_text.length()}; }
+
+private:
+    Common::OEStringW m_text;
+};
+
+bool IsBlank(wchar_t ch)
 {
-    _CHECK_ALL_PTR_;
+    return std::iswspace(static_cast<std::wint_t>(ch)) != 0;
+}
 
-    if (!force && m_bDirtyPosition && adjustCursorPosition())
+DelimiterRun RunOf(bool hurry)
+{
+    return hurry ? DelimiterRun::Whole : DelimiterRun::Single;
+}
+
+DelimitersMap DelimitersFor(const EditContext& context, const char* delims)
+{
+    if (delims == nullptr) {
+        return context.GetDelimiters();
+    }
+    return DelimitersMap(Common::wstr(delims));
+}
+
+Position NonNegative(Position pos)
+{
+    return Position{std::max(0, pos.column), std::max(0, pos.line)};
+}
+
+// Where a position lands when the settings keep the cursor inside the text: on the last line at most unless
+// it may go beyond the end of the text, and within the line it lands on unless it may go beyond the end of
+// a line.
+Position BoundedToText(const EditContext& context, Position pos)
+{
+    const bool beyondLines = context.GetCursorBeyondEOL();
+    const bool beyondText = context.GetCursorBeyondEOF();
+    if (beyondLines && beyondText) {
+        return pos;
+    }
+    const int lines = context.GetLineCount();
+    if (lines == 0) {
+        return Position{};
+    }
+    if (!beyondText) {
+        pos.line = std::min(pos.line, lines - 1);
+    }
+    if (!beyondLines) {
+        pos.column = std::min(pos.column, context.GetLineLength(pos.line));
+    }
+    return pos;
+}
+
+// The column a vertical move lands on: the column kept for vertical moves, within the line unless the
+// cursor may go beyond its end.
+int VerticalColumn(const EditContext& context, int line, int kept, bool force)
+{
+    if (force || context.GetCursorBeyondEOL()) {
+        return kept;
+    }
+    return std::min(kept, context.GetLineLength(line));
+}
+
+} // namespace
+
+bool EditContext::GoToUp(bool force)
+{
+    static_cast<void>(linkedStorage());
+
+    if (!force && m_bDirtyPosition && adjustCursorPosition()) {
         return false;
+    }
 
-    LineWatcher watcher(*this);
+    const LineWatcher watcher(*this);
 
-    // The landing line comes from NextNavigableLine instead of being
-    // m_curPos.line - 1 outright. With folding on the view redirects the step
-    // over any lines hidden inside a collapsed run, so one arrow press moves one
-    // visible ROW and a step that would land inside a fold lands on that fold's
-    // anchor instead (md/CodeFolding.md stage 5, D4 and D5). While folding is off
-    // the hook returns m_curPos.line - 1, so the test below is still the original
-    // m_curPos.line > 0; it returns -1 when nothing visible is above, which the
-    // same test rejects.
+    // The landing line comes from NextNavigableLine instead of being m_curPos.line - 1 outright. With
+    // folding on the view redirects the step over any lines hidden inside a collapsed run, so one arrow
+    // press moves one visible ROW and a step that would land inside a fold lands on that fold's anchor
+    // instead (md/CodeFolding.md stage 5, D4 and D5). It returns -1 when nothing visible is above.
     const int target = NextNavigableLine(m_curPos.line, -1);
-
-    if (target >= 0)
-    {
-        m_curPos.line = target;
-
-        m_curPos.column = m_orgHrzPos;
-
-        if (!force && !GetCursorBeyondEOL())
-        {
-            m_curPos.column
-                = min(m_orgHrzPos, GetLineLength(m_curPos.line));
-        }
-        m_curPos.column = adjustPosByTab(m_curPos);
-
-        return true;
-    }
-    return false;
-}
-
-bool EditContext::GoToDown (bool force)
-{
-    _CHECK_ALL_PTR_;
-
-    if (!force && m_bDirtyPosition && adjustCursorPosition())
+    if (target < 0) {
         return false;
-
-    LineWatcher watcher(*this);
-
-    int lines = GetLineCount();
-
-    // As in GoToUp the step goes through the view so that it lands on a VISIBLE
-    // line and one press clears a whole collapsed run. NextVisibleLine reports
-    // `lines` when nothing visible is below, and that is precisely the
-    // one-past-EOF line "Cursor beyond end of file" parks the caret on - so
-    // target == lines is acceptable exactly when that setting, or force, allows
-    // it. With folding off target is m_curPos.line + 1, which makes
-    // "target < lines" the original "m_curPos.line < lines - 1".
-    const int target = NextNavigableLine(m_curPos.line, +1);
-
-    if (target >= 0 && (target < lines || force || GetCursorBeyondEOF()))
-    {
-        m_curPos.line = target;
-
-        m_curPos.column = m_orgHrzPos;
-
-        if (!force && !GetCursorBeyondEOL())
-        {
-            m_curPos.column
-                = min(m_orgHrzPos, GetLineLength(m_curPos.line));
-        }
-        m_curPos.column = adjustPosByTab(m_curPos);
-
-        return true;
     }
-
-    return false;
-}
-
-bool EditContext::GoToLeft (bool force)
-{
-    _CHECK_ALL_PTR_;
-
-    if (!force && m_bDirtyPosition && adjustCursorPosition())
-        return false;
-
-    if (m_curPos.column > 0)
-    {
-        m_curPos.column--;
-        // 17/04/2002 bug fix, strange vertical cursor movement on leading tabs and spaces
-        m_orgHrzPos = /*m_curPos.column;*/
-        m_curPos.column = adjustPosByTab(m_curPos);
-
-        return true;
-    }
-    else if (m_curPos.line > 0)
-    {
-        LineWatcher watcher(*this);
-
-        bool retVal = false;
-        if (GoToUp())
-        {
-            GoToEnd();
-            retVal = true;
-        }
-        return retVal;
-    }
-    return false;
-}
-
-bool EditContext::GoToRight (bool force)
-{
-    _CHECK_ALL_PTR_;
-
-    if (!force && m_bDirtyPosition && adjustCursorPosition())
-        return false;
-
-    int count = GetLineCount();
-    int len = (m_curPos.line < count) ? GetLineLength(m_curPos.line) : 0;
-
-    if (force || GetCursorBeyondEOL() || m_curPos.column < len)
-    {
-        m_curPos.column++;
-        // 17/04/2002 bug fix, strange vertical cursor movement on leading tabs and spaces
-        m_orgHrzPos = /*m_curPos.column;*/
-        m_curPos.column = adjustPosByTab(m_curPos, TabSnap::After);
-        return true;
-    }
-    else if (m_curPos.line < count - 1)
-    {
-        LineWatcher watcher(*this);
-
-        bool retVal = false;
-        if (GoToDown())
-        {
-            GoToStart();
-            retVal = true;
-        }
-        return retVal;
-    }
-    return false;
-}
-
-bool EditContext::GoToTop ()
-{
-    _CHECK_ALL_PTR_;
-
-    LineWatcher watcher(*this);
-
-    if (m_curPos.line > 0 || m_curPos.column > 0)
-    {
-        m_curPos.line   =
-        m_orgHrzPos     =
-        m_curPos.column = 0;
-        return true;
-    }
-    return false;
-}
-
-bool EditContext::GoToBottom ()
-{
-    _CHECK_ALL_PTR_;
-
-    LineWatcher watcher(*this);
-
-    int lines  = GetLineCount();
-
-    if (lines > 0)
-    {
-        int column = GetLineLength(lines - 1);
-
-        if (m_curPos.line != lines - 1 || m_curPos.column != column)
-        {
-            m_curPos.line   = lines - 1;
-            m_orgHrzPos     =
-            m_curPos.column = column;
-            return true;
-        }
-    }
-    else
-    {
-        if (m_curPos.line || m_curPos.column)
-        {
-            m_curPos.line   =
-            m_orgHrzPos     =
-            m_curPos.column = 0;
-            return true;
-        }
-    }
-
-    return false;
-}
-
-bool EditContext::GoToStart (bool force)
-{
-    if (!force && m_bDirtyPosition && adjustCursorPosition())
-        return false;
-
-    if (m_curPos.column > 0 || m_orgHrzPos > 0)
-    {
-        m_curPos.column = 0;
-        m_orgHrzPos = m_curPos.column;
-        return true;
-    }
-    return false;
-}
-
-bool EditContext::GoToEnd (bool force)
-{
-    _CHECK_ALL_PTR_;
-
-    if (!force && m_bDirtyPosition && adjustCursorPosition())
-        return false;
-
-    if (m_curPos.line < GetLineCount())
-    {
-        int len = GetLineLength(m_curPos.line);
-
-        if (m_curPos.column != len)
-        {
-            m_curPos.column = len;
-            m_orgHrzPos = m_curPos.column;
-            return true;
-        }
-    }
-    else
-        return GoToStart();
-
-    return false;
-}
-
-bool EditContext::WordRight ()
-{
-    if (m_bDirtyPosition && adjustCursorPosition())
-        return false;
-
-    Position pos = wordRight(true);
-    bool ret_val = (m_curPos != pos);
-    //m_curPos = pos;
-    MoveTo(pos);
-    return ret_val;
-}
-
-bool EditContext::WordLeft ()
-{
-    if (m_bDirtyPosition && adjustCursorPosition())
-        return false;
-
-    Position pos = wordLeft(true);
-    bool ret_val = (m_curPos != pos);
-    //m_curPos = pos;
-    MoveTo(pos);
-    return ret_val;
-}
-
-bool EditContext::MoveTo (Position pos, bool force)
-{
-    _CHECK_ALL_PTR_;
-
-    LineWatcher watcher(*this);
-
-    pos.line   = max(0, pos.line);
-    pos.column = max(0, pos.column);
-
-    if (force || (GetCursorBeyondEOL() && GetCursorBeyondEOF()))
-    {
-        m_curPos.line   = pos.line;
-        m_orgHrzPos     =
-        m_curPos.column = pos.column;
-
-        if (force)
-            m_bDirtyPosition = force;
-    }
-    else
-    {
-        int lines = GetLineCount();
-
-        if (lines > 0)
-        {
-            m_curPos.line   = GetCursorBeyondEOF() ? pos.line : min(pos.line, lines - 1);
-            m_orgHrzPos     =
-            m_curPos.column = GetCursorBeyondEOL() ? pos.column : min(pos.column, GetLineLength(pos.line));
-        }
-        else
-        {
-            m_curPos.line   =
-            m_orgHrzPos     =
-            m_curPos.column = 0;
-        }
-    }
-
-    //if (!force)
-        m_curPos.column = adjustPosByTab(m_curPos);
-
-    AdjustCaretPosition();
-
+    m_curPos.line = target;
+    m_curPos.column = VerticalColumn(*this, target, m_orgHrzPos, force);
+    m_curPos.column = adjustPosByTab(m_curPos);
     return true;
 }
 
-void EditContext::AdjustPosition (Position& pos, bool force) const
+bool EditContext::GoToDown(bool force)
 {
-    _CHECK_ALL_PTR_;
-
-    pos.line   = max(0, pos.line);
-    pos.column = max(0, pos.column);
-
-    if (!force
-    && !(GetCursorBeyondEOL() && GetCursorBeyondEOF()))
-    {
-        int lines = GetLineCount();
-
-        if (lines > 0)
-        {
-            pos.line   = GetCursorBeyondEOF() ? pos.line : min(pos.line, lines - 1);
-            pos.column = GetCursorBeyondEOL() ? pos.column : min(pos.column, GetLineLength(pos.line));
-        }
-        else
-        {
-            pos.line   =
-            pos.column = 0;
-        }
+    if (!force && m_bDirtyPosition && adjustCursorPosition()) {
+        return false;
     }
 
-    if (!force)
-        pos.column = adjustPosByTab(pos);
+    const LineWatcher watcher(*this);
+
+    const int lines = GetLineCount();
+    // As in GoToUp the step goes through the view so that it lands on a VISIBLE line and one press clears a
+    // whole collapsed run. NextNavigableLine reports `lines` when nothing visible is below, and that is
+    // precisely the one-past-EOF line "Cursor beyond end of file" parks the caret on.
+    const int target = NextNavigableLine(m_curPos.line, +1);
+    if (target < 0 || (target >= lines && !force && !GetCursorBeyondEOF())) {
+        return false;
+    }
+    m_curPos.line = target;
+    m_curPos.column = VerticalColumn(*this, target, m_orgHrzPos, force);
+    m_curPos.column = adjustPosByTab(m_curPos);
+    return true;
 }
 
-bool EditContext::SmartGoToStart ()
+bool EditContext::GoToLeft(bool force)
 {
-    _CHECK_ALL_PTR_;
+    static_cast<void>(linkedStorage());
 
-    // if before the end and 'Home key goes to the beggining of text' in preferences 
-    if (m_curPos.line < GetLineCount() && GetSettings().GetUseSmartHome())
-    {
-        OEStringW lineBuff;
-        GetLineW(m_curPos.line, lineBuff);
-        const wchar_t* str = lineBuff.data(); 
-        int len = lineBuff.length();
-
-        int true_pos(0);
-        for (; true_pos < len && iswspace(str[true_pos]); true_pos++)
-            ;
-        true_pos = inx2pos(std::wstring_view(str, len), true_pos);
-        m_orgHrzPos = (m_curPos.column == true_pos) ? 0 : true_pos;
-        bool ret_val = (m_curPos.column != m_orgHrzPos) ? true : false;
-        m_curPos.column = m_orgHrzPos;
-        return ret_val;
+    if (!force && m_bDirtyPosition && adjustCursorPosition()) {
+        return false;
     }
-    else
+
+    if (m_curPos.column > 0) {
+        // The column kept for vertical moves is the one snapped to the tab, so that a vertical move over
+        // leading tabs and spaces does not drift (17.04.2002 fix).
+        m_curPos.column = adjustPosByTab(Position{m_curPos.column - 1, m_curPos.line});
+        m_orgHrzPos = m_curPos.column;
+        return true;
+    }
+    if (m_curPos.line <= 0) {
+        return false;
+    }
+
+    const LineWatcher watcher(*this);
+    if (!GoToUp()) {
+        return false;
+    }
+    GoToEnd();
+    return true;
+}
+
+bool EditContext::GoToRight(bool force)
+{
+    if (!force && m_bDirtyPosition && adjustCursorPosition()) {
+        return false;
+    }
+
+    const int lines = GetLineCount();
+    if (force || GetCursorBeyondEOL() || m_curPos.column < GetLineLength(m_curPos.line)) {
+        // Snapped to the tab as in GoToLeft.
+        m_curPos.column = adjustPosByTab(Position{m_curPos.column + 1, m_curPos.line}, TabSnap::After);
+        m_orgHrzPos = m_curPos.column;
+        return true;
+    }
+    if (m_curPos.line >= lines - 1) {
+        return false;
+    }
+
+    const LineWatcher watcher(*this);
+    if (!GoToDown()) {
+        return false;
+    }
+    GoToStart();
+    return true;
+}
+
+bool EditContext::GoToTop()
+{
+    static_cast<void>(linkedStorage());
+
+    const LineWatcher watcher(*this);
+
+    if (m_curPos.line <= 0 && m_curPos.column <= 0) {
+        return false;
+    }
+    m_curPos = Position{};
+    m_orgHrzPos = 0;
+    return true;
+}
+
+bool EditContext::GoToBottom()
+{
+    const LineWatcher watcher(*this);
+
+    const int lines = GetLineCount();
+    const Position bottom = lines > 0 ? Position{GetLineLength(lines - 1), lines - 1} : Position{};
+    if (m_curPos == bottom) {
+        return false;
+    }
+    m_curPos = bottom;
+    m_orgHrzPos = bottom.column;
+    return true;
+}
+
+bool EditContext::GoToStart(bool force)
+{
+    if (!force && m_bDirtyPosition && adjustCursorPosition()) {
+        return false;
+    }
+
+    if (m_curPos.column <= 0 && m_orgHrzPos <= 0) {
+        return false;
+    }
+    m_curPos.column = 0;
+    m_orgHrzPos = 0;
+    return true;
+}
+
+bool EditContext::GoToEnd(bool force)
+{
+    if (!force && m_bDirtyPosition && adjustCursorPosition()) {
+        return false;
+    }
+
+    if (m_curPos.line >= GetLineCount()) {
         return GoToStart();
+    }
+    const int length = GetLineLength(m_curPos.line);
+    if (m_curPos.column == length) {
+        return false;
+    }
+    m_curPos.column = length;
+    m_orgHrzPos = length;
+    return true;
 }
 
-bool EditContext::SmartGoToEnd ()
+bool EditContext::WordRight()
 {
-    _CHECK_ALL_PTR_;
-
-    // if before the end and 'Home key goes to the beggining of text' in preferences 
-    if (m_curPos.line < GetLineCount() && GetSettings().GetUseSmartEnd())
-    {
-        OEStringW lineBuff;
-        GetLineW(m_curPos.line, lineBuff);
-        const wchar_t* str = lineBuff.data(); 
-        int len = lineBuff.length();
-
-        int true_pos(len);
-        for (; true_pos > 0 && iswspace(str[true_pos-1]); true_pos--)
-            ;
-        true_pos = inx2pos(std::wstring_view(str, len), true_pos);
-        m_orgHrzPos = (m_curPos.column == true_pos) ? inx2pos(std::wstring_view(str, len), len) : true_pos;
-        bool ret_val = (m_curPos.column != m_orgHrzPos) ? true : false;
-        m_curPos.column = m_orgHrzPos;
-        return ret_val;
+    if (m_bDirtyPosition && adjustCursorPosition()) {
+        return false;
     }
-    else
+
+    const Position pos = wordRight(true);
+    const bool moved = m_curPos != pos;
+    MoveTo(pos);
+    return moved;
+}
+
+bool EditContext::WordLeft()
+{
+    if (m_bDirtyPosition && adjustCursorPosition()) {
+        return false;
+    }
+
+    const Position pos = wordLeft(true);
+    const bool moved = m_curPos != pos;
+    MoveTo(pos);
+    return moved;
+}
+
+bool EditContext::MoveTo(Position pos, bool force)
+{
+    static_cast<void>(linkedStorage());
+
+    const LineWatcher watcher(*this);
+
+    m_curPos = force ? NonNegative(pos) : BoundedToText(*this, NonNegative(pos));
+    m_orgHrzPos = m_curPos.column;
+    if (force) {
+        m_bDirtyPosition = true;
+    }
+    // A forced position may stay past the ends of the text, but not inside a tab, unlike AdjustPosition.
+    m_curPos.column = adjustPosByTab(m_curPos);
+
+    AdjustCaretPosition();
+    return true;
+}
+
+void EditContext::AdjustPosition(Position& pos, bool force) const
+{
+    static_cast<void>(linkedStorage());
+
+    pos = NonNegative(pos);
+    if (force) {
+        return;
+    }
+    pos = BoundedToText(*this, pos);
+    pos.column = adjustPosByTab(pos);
+}
+
+bool EditContext::SmartGoToStart()
+{
+    // Home goes to the start of the text of the line, then to column 0, when the settings ask for it.
+    if (m_curPos.line >= GetLineCount() || !GetSettings().GetUseSmartHome()) {
+        return GoToStart();
+    }
+
+    const LineText text(*this, m_curPos.line);
+    const std::wstring_view line = text.View();
+    const auto blanks = std::distance(line.begin(), std::find_if_not(line.begin(), line.end(), IsBlank));
+    const int textStart = inx2pos(line, static_cast<int>(blanks));
+
+    m_orgHrzPos = m_curPos.column == textStart ? 0 : textStart;
+    const bool moved = m_curPos.column != m_orgHrzPos;
+    m_curPos.column = m_orgHrzPos;
+    return moved;
+}
+
+bool EditContext::SmartGoToEnd()
+{
+    // End goes after the text of the line, then after its trailing blanks, when the settings ask for it.
+    if (m_curPos.line >= GetLineCount() || !GetSettings().GetUseSmartEnd()) {
         return GoToEnd();
-}
-
-Position
-EditContext::wordRight (bool hurry)
-{
-    _CHECK_ALL_PTR_;
-
-    bool skip_space_only = false;
-    Position pos = m_curPos;
-
-    if (pos.line >= GetLineCount()
-    || pos.column >= GetLineLength(pos.line))
-    {
-        pos.column = 0;
-        pos.line++;
-
-        if (pos.line >= GetLineCount())
-            return pos;
-
-        skip_space_only = true;
     }
 
-    OEStringW lineBuff;
-    GetLineW(pos.line, lineBuff);
-    const wchar_t* str = lineBuff.data();
-    int len = lineBuff.length();
+    const LineText text(*this, m_curPos.line);
+    const std::wstring_view line = text.View();
+    const auto throughText =
+        std::distance(std::find_if_not(line.rbegin(), line.rend(), IsBlank), line.rend());
+    const int textEnd = inx2pos(line, static_cast<int>(throughText));
 
-    const WordBounds bounds(std::wstring_view(str, len), GetDelimiters());
-    const int first = pos2inx(std::wstring_view(str, len), pos.column);
-    const int i = skip_space_only
-        ? bounds.AfterBlanks(first)
-        : bounds.NextWordStart(first, hurry ? DelimiterRun::Whole : DelimiterRun::Single);
+    m_orgHrzPos = m_curPos.column == textEnd ? inx2pos(line, static_cast<int>(line.length())) : textEnd;
+    const bool moved = m_curPos.column != m_orgHrzPos;
+    m_curPos.column = m_orgHrzPos;
+    return moved;
+}
 
-    pos.column = inx2pos(std::wstring_view(str, len), i);
+Position EditContext::wordRight(bool hurry)
+{
+    Position pos = m_curPos;
+    const int lines = GetLineCount();
+    bool blanksOnly = false;
+
+    if (pos.line >= lines || pos.column >= GetLineLength(pos.line)) {
+        pos = Position{0, pos.line + 1};
+        if (pos.line >= lines) {
+            return pos;
+        }
+        blanksOnly = true;
+    }
+
+    const LineText text(*this, pos.line);
+    const std::wstring_view line = text.View();
+    const WordBounds bounds(line, GetDelimiters());
+    const int first = pos2inx(line, pos.column);
+    const int next = blanksOnly ? bounds.AfterBlanks(first) : bounds.NextWordStart(first, RunOf(hurry));
+    pos.column = inx2pos(line, next);
     return pos;
 }
 
-Position
-EditContext::wordLeft (bool hurry)
+Position EditContext::wordLeft(bool hurry)
 {
-    _CHECK_ALL_PTR_;
-
     Position pos = m_curPos;
+    const int lines = GetLineCount();
 
-    if (pos.line >= GetLineCount()) // on virtual space
-    {
-        if (pos.column || --pos.line >= GetLineCount())
-        {
-            pos.column = 0;
+    if (pos.line >= lines) { // on the virtual lines below the text
+        if (pos.column != 0) {
+            return Position{0, pos.line};
+        }
+        --pos.line;
+        if (pos.line >= lines) {
             return pos;
         }
-        else
-            pos.column = GetLineLength(pos.line);
+        pos.column = GetLineLength(pos.line);
     }
-    if (!pos.column)  // on line begin
-    {
-        if (pos.line == 0) return pos;
-        pos.column = GetLineLength(--pos.line);
+    if (pos.column == 0) { // at the start of a line
+        if (pos.line == 0) {
+            return pos;
+        }
+        --pos.line;
+        pos.column = GetLineLength(pos.line);
     }
 
-    OEStringW lineBuff;
-    GetLineW(pos.line, lineBuff);
-    const wchar_t* str = lineBuff.data();
-    int len = lineBuff.length();
-
+    const LineText text(*this, pos.line);
+    const std::wstring_view line = text.View();
     // From the end of the previous line, the search starts on the null character after it.
-    int last = max(0, pos2inx(std::wstring_view(str, len), pos.column)
-                           - ((m_curPos.line == pos.line) ? 1 : 0));
-
-    const WordBounds bounds(std::wstring_view(str, len), GetDelimiters());
-    pos.column = inx2pos(std::wstring_view(str, len), bounds.PreviousWordStart(last, hurry ? DelimiterRun::Whole : DelimiterRun::Single));
+    const int before = pos.line == m_curPos.line ? 1 : 0;
+    const int last = std::max(0, pos2inx(line, pos.column) - before);
+    const WordBounds bounds(line, GetDelimiters());
+    pos.column = inx2pos(line, bounds.PreviousWordStart(last, RunOf(hurry)));
     return pos;
 }
 
-bool EditContext::WordFromPoint (Position pos, Square& sqr, const char* delims) const
+bool EditContext::WordFromPoint(Position pos, Square& sqr, const char* delims) const
 {
-    _CHECK_ALL_PTR_;
-
-    if (pos.line < GetLineCount()
-    && pos.column <= GetLineLength(pos.line))
-    {
-        OEStringW lineBuff;
-        GetLineW(pos.line, lineBuff);
-        const wchar_t* str = lineBuff.data();
-        int len = lineBuff.length();
-
-        DelimitersMap delimsMap;
-
-        if (delims)
-            delimsMap.Set(Common::wstr(delims));
-        else
-            delimsMap = GetDelimiters();
-
-        int inx = pos2inx(std::wstring_view(str, len), pos.column); // covert screen position to string index
-
-        if (const auto word = WordBounds(std::wstring_view(str, len), delimsMap).WordAt(inx))
-        {
-            sqr.start.line = sqr.end.line = pos.line;
-            sqr.start.column = inx2pos(std::wstring_view(str, len), word->start);
-            sqr.end.column   = inx2pos(std::wstring_view(str, len), word->end);
-            return true;
-        }
-    }
+    const int lines = GetLineCount();
     sqr.clear();
-    return false;
-}
-
-bool EditContext::WordOrSpaceFromPoint (Position pos, Square& sqr, const char* delims) const
-{
-    _CHECK_ALL_PTR_;
-
-    sqr.clear();
-
-    if (pos.line < GetLineCount())
-    {
-        OEStringW lineBuff;
-        GetLineW(pos.line, lineBuff);
-        const wchar_t* str = lineBuff.data();
-        int len = lineBuff.length();
-
-        if (len > 0)
-        {
-            DelimitersMap delimsMap;
-
-            if (delims)
-                delimsMap.Set(Common::wstr(delims));
-            else
-                delimsMap = GetDelimiters();
-
-            int inx = pos2inx(std::wstring_view(str, len), pos.column, true); // covert screen position to string index
-
-            if (const auto run = WordBounds(std::wstring_view(str, len), delimsMap).RunAroundDelimiter(inx))
-            {
-                sqr.start.line = sqr.end.line = pos.line;
-                sqr.start.column = inx2pos(std::wstring_view(str, len), run->start);
-                sqr.end.column   = inx2pos(std::wstring_view(str, len), run->end);
-
-                return true;
-            }
-            else
-                return WordFromPoint(pos, sqr, delims);
-        }
+    if (pos.line >= lines || pos.column > GetLineLength(pos.line)) {
+        return false;
     }
 
-    return false;
+    const LineText text(*this, pos.line);
+    const std::wstring_view line = text.View();
+    const DelimitersMap delimiters = DelimitersFor(*this, delims);
+    const auto word = WordBounds(line, delimiters).WordAt(pos2inx(line, pos.column));
+    if (!word) {
+        return false;
+    }
+    sqr =
+        Square{Position{inx2pos(line, word->start), pos.line}, Position{inx2pos(line, word->end), pos.line}};
+    return true;
 }
 
-bool EditContext::GetBlockOrWordUnderCursor (std::wstring& buff, Square& sqr, bool onlyOneLine, const char* delims)
+bool EditContext::WordOrSpaceFromPoint(Position pos, Square& sqr, const char* delims) const
 {
-    _CHECK_ALL_PTR_;
+    const int lines = GetLineCount();
+    sqr.clear();
+    if (pos.line >= lines) {
+        return false;
+    }
 
-	buff.clear(); // 10.09.2025 bug fix, unintended appending to existing buffer
-    sqr.clear(); // 26/07/2002 bug fix, program hangs on template expanding
+    const LineText text(*this, pos.line);
+    const std::wstring_view line = text.View();
+    if (line.empty()) {
+        return false;
+    }
+    const DelimitersMap delimiters = DelimitersFor(*this, delims);
+    const auto run = WordBounds(line, delimiters).RunAroundDelimiter(pos2inx(line, pos.column, true));
+    if (!run) {
+        return WordFromPoint(pos, sqr, delims);
+    }
+    sqr = Square{Position{inx2pos(line, run->start), pos.line}, Position{inx2pos(line, run->end), pos.line}};
+    return true;
+}
 
-    if (!IsSelectionEmpty())
-    {
+bool EditContext::GetBlockOrWordUnderCursor(std::wstring& buff, Square& sqr, bool onlyOneLine,
+                                            const char* delims)
+{
+    static_cast<void>(linkedStorage());
+
+    // Both cleared first: a buffer still holding an earlier word was appended to (10.09.2025 fix), and a
+    // stale square made template expansion loop (26.07.2002 fix).
+    buff.clear();
+    sqr.clear();
+
+    if (IsSelectionEmpty()) {
+        WordFromPoint(GetPosition(), sqr, delims);
+    } else {
         GetSelection(sqr);
         sqr.normalize();
-
-        if (onlyOneLine && sqr.end.line != sqr.start.line)
+        if (onlyOneLine && sqr.end.line != sqr.start.line) {
             return false;
-    }
-    else
-    {
-        WordFromPoint(GetPosition(), sqr, delims);
+        }
     }
 
-    if (!sqr.is_empty())
-    {
-        GetBlock(buff, &sqr);
-        return buff.size() ? true : false;
+    if (sqr.is_empty()) {
+        return false;
     }
-
-    return false;
+    GetBlock(buff, &sqr);
+    return !buff.empty();
 }
 
-};
+} // namespace OpenEditor
