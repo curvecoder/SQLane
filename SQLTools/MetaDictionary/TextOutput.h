@@ -1,5 +1,5 @@
-/* 
-	SQLTools is a tool for Oracle database developers and DBAs.
+/*
+        SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2004 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -14,198 +14,124 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
-#ifndef __TEXTOUTPUT_H__
-#define __TEXTOUTPUT_H__
 #pragma once
-#pragma warning ( push )
-#pragma warning ( disable : 4786 )
 
-#include <OpenEditor/OELanguage.h>
+#include <cstdio>
+#include <list>
+#include <map>
+#include <string>
+#include <string_view>
+#include <vector>
 
-namespace OraMetaDict 
+namespace OraMetaDict {
+
+/// The text stream the DDL of the schema objects is written to: indentation, quoting of the database names
+/// (a name that is not a plain upper-case identifier, or that is an SQL keyword, is written in double quotes)
+/// and an optional count of the lines written.
+class TextOutput {
+public:
+    explicit TextOutput(bool lowerDBName);
+    TextOutput(const TextOutput&) = delete;
+    TextOutput& operator=(const TextOutput&) = delete;
+    TextOutput(TextOutput&&) = delete;
+    TextOutput& operator=(TextOutput&&) = delete;
+    virtual ~TextOutput() = default;
+
+    /// Takes the indentation and the case of the names of another stream, to write a part of its text apart.
+    void SetLike(const TextOutput& other);
+
+    void SetLowerDBName(bool lower) { m_lowerDBName = lower; }
+    [[nodiscard]] int GetLineCounter() const { return m_lineCounter; }
+    /// Starts or stops counting the lines written, from zero either way.
+    void EnableLineCounter(bool enable);
+
+    [[nodiscard]] virtual int GetPosition() const = 0;
+
+    /// Both return the previous indentation.
+    int SetIndent(int indent);
+    int MoveIndent(int offset);
+
+    void PutIndent();
+    void NewLine();
+    void Put(const std::string& text);
+    void Put(const char* text);
+    void Put(const char* text, int length);
+
+    void PutLine(const std::string& text);
+    void PutLine(const char* text);
+    void PutLine(const char* text, int length);
+    void PutOwnerAndName(const char* owner, const char* name, bool putOwner);
+    void PutOwnerAndName(const std::string& owner, const std::string& name, bool putOwner);
+    void WriteColumns(const std::vector<std::string>& columns, int indent, bool safeWriteDBName = true);
+    void WriteColumns(const std::list<std::string>& columns, int indent, bool safeWriteDBName = true);
+    /// A column is quoted when needed unless its rank, not its key, is mapped to false in safeWriteDBName.
+    void WriteColumns(const std::map<int, std::string>& columns, int indent,
+                      const std::map<int, bool>& safeWriteDBName = std::map<int, bool>());
+    void SafeWriteDBName(const char* name);
+    void SafeWriteDBName(const std::string& name);
+    void WriteSQLString(const std::string& text);
+
+private:
+    virtual void write(std::string_view text) = 0;
+
+    template <class Columns> void writeColumnList(const Columns& columns, int indent, bool safeWriteDBName);
+    void putCounted(std::string_view text);
+
+    int m_lineCounter = 0;
+    bool m_lowerDBName;
+    bool m_enableLineCounter = false;
+    std::string m_indent;
+};
+
+/// TextOutput on a C stream, which it does not own; a failed write throws std::runtime_error.
+class TextOutputInFILE : public TextOutput {
+public:
+    TextOutputInFILE(std::FILE* file, bool lowerDBName);
+
+    [[nodiscard]] int GetPosition() const override;
+
+private:
+    void write(std::string_view text) override;
+
+    std::FILE* m_file;
+};
+
+/// TextOutput in memory: the text written so far, readable as a null-terminated string.
+class TextOutputInMEM : public TextOutput {
+public:
+    TextOutputInMEM();
+    explicit TextOutputInMEM(bool lowerDBName, int size = defaultSize);
+
+    void Erase() { m_text.clear(); }
+    void operator+=(const TextOutputInMEM& other) { m_text += other.m_text; }
+    /// Removes the trailing characters found in charset.
+    void TrimRight(const char* charset);
+
+    [[nodiscard]] int GetLength() const { return static_cast<int>(m_text.size()); }
+    [[nodiscard]] const char* GetData() const { return m_text.c_str(); }
+    [[nodiscard]] int CountLines() const;
+
+    [[nodiscard]] int GetPosition() const override { return GetLength(); }
+
+private:
+    static constexpr int defaultSize = 16 * 1024;
+
+    void write(std::string_view text) override { m_text.append(text); }
+
+    std::string m_text;
+};
+
+inline void TextOutput::PutOwnerAndName(const std::string& owner, const std::string& name, bool putOwner)
 {
-    using std::string;
-    using std::vector;
-    using std::list;
-    using std::map;
-    using OpenEditor::LanguageKeywordMapPtr;
+    PutOwnerAndName(owner.c_str(), name.c_str(), putOwner);
+}
 
-    /// TextOutput base class for text streaming ////////////////////////////
+inline void TextOutput::SafeWriteDBName(const std::string& name)
+{
+    SafeWriteDBName(name.c_str());
+}
 
-    class TextOutput
-    {
-    protected:
-        int  m_nIndent, 
-             m_nLineCounter;
-        bool m_bLowerDBName,
-             m_bEnableLineCounter;
-        string m_strIndent;
-
-        static LanguageKeywordMapPtr m_LanguageKeywordMap;
-
-        void countLines (const char*, int);
-
-    public:
-        TextOutput (bool bLowerDBName);
-
-        void SetLike (const TextOutput& other);
-
-        bool IsLowerDBName ()  const                { return m_bLowerDBName; }
-        void SetLowerDBName (bool lower)            { m_bLowerDBName = lower; }
-        int  GetLineCounter () const                { return m_nLineCounter; }
-        void EnableLineCounter (bool bEnable);
-
-        virtual int  GetPosition () const = 0;
-/*
-        virtual int  SetPosition (int) = 0;
-        virtual void SetLength (int) = 0;
-*/
-        int  GetIndent () const;
-        int  SetIndent (int nIndent);
-        int  MoveIndent (int nOffset);
-
-        virtual void PutIndent () = 0;
-        virtual void NewLine () = 0;
-        virtual void Put (const string& strBuffer) = 0;
-        virtual void Put (const char* szBuffer) = 0;
-        virtual void Put (const char* szBuffer, int nLen) = 0;
-        
-        void PutLine (const string& strBuffer);
-        void PutLine (const char* szBuffer);
-        void PutLine (const char* szBuffer, int nLen);
-        void Fill (char chr, int count);
-        void PutOwnerAndName (const char* szOwner, const char* szName, bool bPutOwner);
-        void PutOwnerAndName (const string& strOwner, const string& strName, bool bPutOwner);
-        void WriteColumns (const vector<string>&, int nIndent, bool safeWriteDBName = true);
-        void WriteColumns (const list<string>&, int nIndent, bool safeWriteDBName = true);
-        void WriteColumns (const map<int,string>&, int nIndent, const map<int,bool>& = map<int,bool>());
-        void SafeWriteDBName (const char* szName);
-        void SafeWriteDBName (const string& strName);
-        void WriteSQLString  (const string& str);
-    };
-
-    
-    /// TextOutputInMFCFile is a TextOutput implementation on MFC CFile /////
-    
-#ifdef _AFX
-    class TextOutputInMFCFile : public TextOutput
-    {
-        CFile& m_File;
-    public:
-        TextOutputInMFCFile (CFile& file, bool bLowerDBName)
-        : TextOutput(bLowerDBName), 
-          m_File(file) 
-        {
-        }
-
-        virtual int  GetPosition () const;
-/*
-        virtual int  SetPosition (int);
-        virtual void SetLength (int);
-*/
-        virtual void PutIndent ();
-        virtual void NewLine ();
-        virtual void Put (const string& strBuffer);
-        virtual void Put (const char* szBuffer);
-        virtual void Put (const char* szBuffer, int nLen);
-    };
-#endif//_AFX
-
-
-    /// TextOutputInFILE is a TextOutput implementation on FILE stream //////
-    
-    class TextOutputInFILE : public TextOutput
-    {
-        FILE& m_File;
-    public:
-        TextOutputInFILE (FILE& file, bool bLowerDBName)
-        : TextOutput(bLowerDBName), 
-          m_File(file) 
-        {
-            _ASSERT(&m_File);
-        }
-
-        virtual int  GetPosition () const;
-/*
-        virtual int  SetPosition (int);
-        virtual void SetLength (int);
-*/
-        virtual void PutIndent ();
-        virtual void NewLine ();
-        virtual void Put (const string& strBuffer);
-        virtual void Put (const char* szBuffer);
-        virtual void Put (const char* szBuffer, int nLen);
-    };
-
-
-    /// TextOutputInMEM is a TextOutput implementation on memory block //////
-    
-    class TextOutputInMEM : public TextOutput
-    {
-    public:
-        TextOutputInMEM ();
-        TextOutputInMEM (bool bLowerDBName, int size = 16*1024);
-        ~TextOutputInMEM ();
-
-        void Erase ();
-        void Realloc (int size);
-        void operator += (TextOutputInMEM&);
-        void TrimRight (const char* charset);
-
-        int GetLength () const                                  { return m_nOffset; }
-        const char* GetData () const                            { return m_Base; }
-        operator const char* () const                           { return m_Base; }
-        int CountLines () const;
-
-        virtual int  GetPosition () const;
-/*
-        virtual int  SetPosition (int);
-        virtual void SetLength (int);
-*/
-        virtual void PutIndent ();
-        virtual void NewLine ();
-        virtual void Put (const string& strBuffer);
-        virtual void Put (const char* szBuffer);
-        virtual void Put (const char* szBuffer, int nLen);
-
-    private:
-        void write (const char*, int size);
-
-        char*  m_Base;
-        int    m_nOffset, m_nSize;
-    };
-
-    /////////////////////////////////////////////////////////////////////////
-
-    inline 
-    void TextOutput::EnableLineCounter (bool bEnable) 
-    { 
-        m_bEnableLineCounter = bEnable; 
-        m_nLineCounter = 0; 
-    }
-
-    inline
-    int TextOutput::GetIndent () const 
-    { 
-        return m_strIndent.size(); 
-    }
-
-    inline
-    void TextOutput::PutOwnerAndName (const string& strOwner, const string& strName, bool bPutOwner)
-    {
-        PutOwnerAndName(strOwner.c_str(), strName.c_str(), bPutOwner);
-    }
-
-    inline
-    void TextOutput::SafeWriteDBName (const string& strName)
-    {
-        SafeWriteDBName(strName.c_str());
-    }
-
-} // END namespace OraMetaDict 
-
-#pragma warning ( pop )
-#endif//__TEXTOUTPUT_H__
+} // namespace OraMetaDict

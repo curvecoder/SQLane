@@ -1,5 +1,5 @@
-/* 
-	SQLTools is a tool for Oracle database developers and DBAs.
+/*
+        SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2004 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -14,524 +14,327 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
-
-#include "stdafx.h"
-#include "MetaDictionary/TextOutput.h"
-#include <COMMON/ExceptionHandling.h>
-#include "OpenEditor/DelimitersMap.h"
-#include <climits>
-
-#ifdef _DEBUG
-#undef THIS_FILE
-static char THIS_FILE[]=__FILE__;
-#define new DEBUG_NEW
-#endif
 
 /*
     13.03.2003 bug fix, file writing error on export schema
     06.04.2003 bug fix, DDL reengendering fails if reserved words used as object/column name
 */
 
-namespace OraMetaDict 
-{
-    using OpenEditor::LanguagesCollection;
+#include "MetaDictionary/TextOutput.h"
 
-    static int count_lines (const char* str, int len = INT_MAX)
+#include "OpenEditor/OELanguage.h"
+
+#include <algorithm>
+#include <cassert>
+#include <cctype>
+#include <cstddef>
+#include <cstdio>
+#include <iterator>
+#include <list>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace OraMetaDict {
+
+namespace {
+
+// The keywords of the PL/SQL language of the editor, and the rank of its "SQL Keywords" group: a name
+// found in that group is quoted. The group is found by its name, the "Operators" group coming first.
+class SqlKeywords {
+public:
+    SqlKeywords() : m_keywords(OpenEditor::LanguagesCollection::Find("PL/SQL")->GetLanguageKeywordMap())
     {
-        int count = 0;
-        for (int i(0); str[i] && i < len; i++)
-            if (str[i] == '\n' || str[i] == '\r') {
-                if (str[i] == '\n' && str[i+1] == '\r')
-                    i++;
-                count++;
-            }
-        return count;
+        const std::vector<std::string>& groups =
+            OpenEditor::LanguagesCollection::Find("PL/SQL")->GetKeywordGroups();
+        const auto group = std::find(groups.begin(), groups.end(), "SQL Keywords");
+        m_group = group == groups.end() ? -1 : static_cast<int>(std::distance(groups.begin(), group));
     }
 
-
-/// TextOutput //////////////////////////////////////////////////////////////
-
-    LanguageKeywordMapPtr TextOutput::m_LanguageKeywordMap;
-
-TextOutput::TextOutput (bool bLowerDBName)
-: m_nIndent(0), 
-    m_bLowerDBName(bLowerDBName)
-{
-    ASSERT_EXCEPTION_FRAME;
-
-    try
+    // A name that passed isRegularName is plain ASCII: widened character by character.
+    [[nodiscard]] bool Contains(std::string_view name) const
     {
-        if (!m_LanguageKeywordMap.get())
-            m_LanguageKeywordMap = LanguagesCollection::Find("PL/SQL")->GetLanguageKeywordMap();
+        const auto keyword = m_keywords->find(std::wstring(name.begin(), name.end()));
+        return keyword != m_keywords->end() && keyword->second.groupIndex == m_group;
     }
-    catch (const std::logic_error&)
-    {
-        _RAISE(std::logic_error("Text output stream error. Cannot get PL/SQL language support."));
+
+private:
+    OpenEditor::LanguageKeywordMapPtr m_keywords;
+    int m_group = -1;
+};
+
+// Taken on the first stream, then kept: the language definitions are loaded once, at startup. A stream
+// created before them throws, and the next one tries again.
+const SqlKeywords& sqlKeywords()
+{
+    static const SqlKeywords keywords;
+    return keywords;
+}
+
+// "\n\r" ends one line, as the editor reads it (the Mac line end of OpenEditor::Storage).
+int countLines(std::string_view text)
+{
+    int count = 0;
+    std::size_t index = 0;
+    while (index < text.size()) {
+        const char character = text[index];
+        ++index;
+        if (character != '\n' && character != '\r') {
+            continue;
+        }
+        if (character == '\n' && index < text.size() && text[index] == '\r') {
+            ++index;
+        }
+        ++count;
     }
+    return count;
 }
 
-void TextOutput::countLines (const char* szStr, int nLen)
+bool isRegularCharacter(char character)
 {
-    m_nLineCounter += count_lines(szStr, nLen);
+    return (character >= 'A' && character <= 'Z') || (character >= '0' && character <= '9') ||
+           character == '_' || character == '$' || character == '#';
 }
 
-void TextOutput::SetLike (const TextOutput& other)
+// Oracle stores an unquoted name in upper case: one that starts otherwise needs its quotes.
+bool isRegularName(std::string_view name)
 {
-	m_nIndent      = other.m_nIndent;
-    m_bLowerDBName = other.m_bLowerDBName;
-	m_strIndent    = other.m_strIndent;
+    return !name.empty() && name.front() >= 'A' && name.front() <= 'Z' &&
+           std::all_of(name.begin(), name.end(), isRegularCharacter);
 }
 
-int TextOutput::SetIndent (int nIndent) 
-{ 
-    _ASSERTE(nIndent > 0);
-    int nOldIndent = m_strIndent.size(); 
-    m_strIndent.resize(nIndent, ' ');
-    return nOldIndent;
+std::string toLower(std::string_view name)
+{
+    std::string lower;
+    lower.reserve(name.size());
+    std::transform(name.begin(), name.end(), std::back_inserter(lower),
+                   [](char character) { return static_cast<char>(std::tolower(character)); });
+    return lower;
 }
 
-int TextOutput::MoveIndent (int nOffset) 
-{ 
-    int nOldIndent = m_strIndent.size();
-    _ASSERTE((nOldIndent + nOffset) >= 0);
-    int nIndent = nOldIndent + nOffset;
-    m_strIndent.resize(nIndent, ' ');
-    return nOldIndent;
+} // namespace
+
+TextOutput::TextOutput(bool lowerDBName) : m_lowerDBName(lowerDBName)
+{
+    static_cast<void>(sqlKeywords());
 }
 
-void TextOutput::PutLine (const string& strBuffer)
+void TextOutput::SetLike(const TextOutput& other)
+{
+    m_lowerDBName = other.m_lowerDBName;
+    m_indent = other.m_indent;
+}
+
+void TextOutput::EnableLineCounter(bool enable)
+{
+    m_enableLineCounter = enable;
+    m_lineCounter = 0;
+}
+
+int TextOutput::SetIndent(int indent)
+{
+    assert(indent > 0);
+    const int previous = static_cast<int>(m_indent.size());
+    m_indent.resize(static_cast<std::size_t>(indent), ' ');
+    return previous;
+}
+
+int TextOutput::MoveIndent(int offset)
+{
+    const int previous = static_cast<int>(m_indent.size());
+    const int indent = previous + offset;
+    assert(indent >= 0);
+    m_indent.resize(static_cast<std::size_t>(indent), ' ');
+    return previous;
+}
+
+void TextOutput::putCounted(std::string_view text)
+{
+    if (m_enableLineCounter) {
+        m_lineCounter += countLines(text);
+    }
+    write(text);
+}
+
+void TextOutput::PutIndent()
+{
+    write(m_indent);
+}
+
+void TextOutput::NewLine()
+{
+    putCounted("\n");
+}
+
+void TextOutput::Put(const std::string& text)
+{
+    putCounted(text);
+}
+
+void TextOutput::Put(const char* text)
+{
+    putCounted(text);
+}
+
+void TextOutput::Put(const char* text, int length)
+{
+    assert(length >= 0);
+    putCounted(std::string_view(text, static_cast<std::size_t>(length)));
+}
+
+void TextOutput::PutLine(const std::string& text)
 {
     PutIndent();
-    Put(strBuffer);
+    Put(text);
     NewLine();
 }
 
-void TextOutput::PutLine (const char* szBuffer)
+void TextOutput::PutLine(const char* text)
 {
     PutIndent();
-    Put(szBuffer);
+    Put(text);
     NewLine();
 }
 
-void TextOutput::PutLine (const char* szBuffer, int nLen)
+void TextOutput::PutLine(const char* text, int length)
 {
-    _ASSERTE(nLen >= 0);
-
     PutIndent();
-    Put(szBuffer, nLen);
+    Put(text, length);
     NewLine();
 }
 
-void TextOutput::Fill (char chr, int count)
+void TextOutput::PutOwnerAndName(const char* owner, const char* name, bool putOwner)
 {
-    char szBuff[2] = { chr, 0 };
-    for (int i(0); i < count; i++)
-        Put(szBuff);
-}
-
-void TextOutput::PutOwnerAndName (const char* szOwner, const char* szName, bool bPutOwner)
-{
-    string strBuffer;
-
-    if (bPutOwner && szOwner && strlen(szOwner) > 0) {
-        SafeWriteDBName(szOwner);
+    if (putOwner && owner != nullptr && *owner != '\0') {
+        SafeWriteDBName(owner);
         Put(".");
     }
-
-    SafeWriteDBName(szName);
+    SafeWriteDBName(name);
 }
 
-
-void TextOutput::WriteColumns (const vector<string>& columns, int nIndent, bool safeWriteDBName)
+template <class Columns>
+void TextOutput::writeColumnList(const Columns& columns, int indent, bool safeWriteDBName)
 {
-    MoveIndent(nIndent);
-    std::vector<string>::const_iterator it(columns.begin()),
-                                        end(columns.end());
-    int nSize = columns.size();
-    for (int i(0); it != end; it++, i++) {
-        PutIndent(); 
-
-        if (safeWriteDBName)
-            SafeWriteDBName(*it);
-        else
-            Put(*it);
-
-        if (i < nSize - 1) Put(",");
+    MoveIndent(indent);
+    std::size_t rank = 0;
+    for (const std::string& column : columns) {
+        PutIndent();
+        if (safeWriteDBName) {
+            SafeWriteDBName(column);
+        } else {
+            Put(column);
+        }
+        if (++rank < columns.size()) {
+            Put(",");
+        }
         NewLine();
     }
-    MoveIndent(-nIndent);
+    MoveIndent(-indent);
 }
 
-void TextOutput::WriteColumns (const list<string>& columns, int nIndent, bool safeWriteDBName)
+void TextOutput::WriteColumns(const std::vector<std::string>& columns, int indent, bool safeWriteDBName)
 {
-    MoveIndent(nIndent);
-    std::list<string>::const_iterator it(columns.begin()),
-                                      end(columns.end());
-    int nSize = columns.size();
-    for (int i(0); it != end; it++, i++) {
-        PutIndent(); 
+    writeColumnList(columns, indent, safeWriteDBName);
+}
 
-        if (safeWriteDBName)
-            SafeWriteDBName(*it);
-        else
-            Put(*it);
+void TextOutput::WriteColumns(const std::list<std::string>& columns, int indent, bool safeWriteDBName)
+{
+    writeColumnList(columns, indent, safeWriteDBName);
+}
 
-        if (i < nSize - 1) Put(",");
+void TextOutput::WriteColumns(const std::map<int, std::string>& columns, int indent,
+                              const std::map<int, bool>& safeWriteDBName)
+{
+    MoveIndent(indent);
+    int rank = 0;
+    for (const auto& column : columns) {
+        PutIndent();
+        const auto safe = safeWriteDBName.find(rank);
+        if (safe == safeWriteDBName.end() || safe->second) {
+            SafeWriteDBName(column.second);
+        } else {
+            Put(column.second);
+        }
+        if (++rank < static_cast<int>(columns.size())) {
+            Put(",");
+        }
         NewLine();
     }
-    MoveIndent(-nIndent);
+    MoveIndent(-indent);
 }
 
-void TextOutput::WriteColumns (const map<int,string>& columns, int nIndent, const map<int,bool>& safeWriteDBName)
+void TextOutput::SafeWriteDBName(const char* name)
 {
-    MoveIndent(nIndent);
-    std::map<int,string>::const_iterator it(columns.begin()),
-                                         end(columns.end());
-    int nSize = columns.size();
-    for (int i(0); it != end; it++, i++) {
-        PutIndent(); 
-
-        if (safeWriteDBName.empty() 
-        || safeWriteDBName.find(i) == safeWriteDBName.end()
-        || safeWriteDBName.find(i)->second != false)
-            SafeWriteDBName(it->second);
-        else
-            Put(it->second);
-
-        if (i < nSize - 1) Put(",");
-        NewLine();
+    assert(name != nullptr);
+    const std::string_view text(name);
+    if (!isRegularName(text)) {
+        Put("\"" + std::string(text) + "\"");
+        return;
     }
-    MoveIndent(-nIndent);
+    if (sqlKeywords().Contains(text)) {
+        // PUBLIC, the grantee of a public grant or the owner of a public synonym, is written as such.
+        Put(text == "PUBLIC" ? std::string(text) : "\"" + std::string(text) + "\"");
+        return;
+    }
+    Put(m_lowerDBName ? toLower(text) : std::string(text));
 }
 
-void TextOutput::SafeWriteDBName (const char* szName)
+void TextOutput::WriteSQLString(const std::string& text)
 {
-    _ASSERTE(szName);
-    bool regular = true;
-    bool isPublic = false;
-    
-    if (szName[0] < 'A' || szName[0] > 'Z') {
-        regular = false;
-    } else {
-        const char* pChr = szName;
-        while (*pChr) {
-            if (!((*pChr >= 'A' && *pChr <= 'Z') 
-            || (*pChr >= '0' && *pChr <= '9') 
-            || *pChr == '_' || *pChr == '$' || *pChr == '#')) {
-                regular = false;
-                break;
-            }
-            pChr++;
+    std::string quoted;
+    quoted.reserve(text.size() + 2);
+    quoted += '\'';
+    for (const char character : text) {
+        if (character == '\'') {
+            quoted += '\'';
         }
+        quoted += character;
     }
+    quoted += '\'';
+    Put(quoted);
+}
 
-    // 06.04.2003 bug fix, DDL reengendering fails if reserved words used as object/column name
-    if (regular) 
-    {
-        OpenEditor::LanguageKeywordMapConstIterator
-            it = m_LanguageKeywordMap->find(Common::wstr(szName));
+TextOutputInFILE::TextOutputInFILE(std::FILE* file, bool lowerDBName) : TextOutput(lowerDBName), m_file(file)
+{
+    assert(file != nullptr);
+}
 
-        if (it != m_LanguageKeywordMap->end() && it->second.groupIndex == 0) // only for SQL Keywords
-        {
-            isPublic = !strcmp(szName, "PUBLIC") ? true : false;
-            regular = false;
-        }
+int TextOutputInFILE::GetPosition() const
+{
+    const long position = std::ftell(m_file);
+    if (position == -1) {
+        throw std::runtime_error("File operation error");
     }
+    return static_cast<int>(position);
+}
 
-    if (regular || isPublic) 
-    {
-        if (m_bLowerDBName && !isPublic) 
-        {
-            string name = szName;
-            for (string::iterator it = name.begin(); it != name.end(); ++it)
-                *it = static_cast<char>(tolower(*it));
-            Put(name);
-        } 
-        else
-            Put(szName);
-    } 
-    else
-    {
-        Put("\""); Put(szName); Put("\"");
+void TextOutputInFILE::write(std::string_view text)
+{
+    if (std::fwrite(text.data(), 1, text.size(), m_file) < text.size()) {
+        throw std::runtime_error("File writing error");
     }
 }
 
-void TextOutput::WriteSQLString  (const string& str)
+TextOutputInMEM::TextOutputInMEM() : TextOutput(true) {}
+
+TextOutputInMEM::TextOutputInMEM(bool lowerDBName, int size) : TextOutput(lowerDBName)
 {
-    string buffer;
-    buffer.reserve(str.length() + 10);
-    buffer += '\'';
-
-    if (str.find('\'') == string::npos)
-        buffer += str;
-    else
-        for (string::const_iterator it = str.begin(); it != str.end(); ++it)
-        {
-            if (*it == '\'') buffer += *it;
-            buffer += *it;
-        }
-
-    buffer += '\'';
-    Put(buffer);
+    m_text.reserve(static_cast<std::size_t>(size));
 }
 
-#ifdef _AFX
-/// TextOutputInMFCFile /////////////////////////////////////////////////////
-
-int TextOutputInMFCFile::GetPosition () const 
-{ 
-    return static_cast<int>(m_File.GetPosition()); 
-}
-/*
-int TextOutputInMFCFile::SetPosition (int pos)
-{ 
-    return m_File.Seek(pos, CFile::begin); 
-}
-
-void TextOutputInMFCFile::SetLength (int pos)
-{ 
-    m_File.SetLength(pos); 
-}
-*/
-void TextOutputInMFCFile::PutIndent ()
+void TextOutputInMEM::TrimRight(const char* charset)
 {
-    m_File.Write(m_strIndent.c_str(), m_strIndent.size());
+    const std::size_t last = m_text.find_last_not_of(charset);
+    m_text.erase(last == std::string::npos ? 0 : last + 1);
 }
 
-void TextOutputInMFCFile::NewLine ()
+int TextOutputInMEM::CountLines() const
 {
-    if (m_bEnableLineCounter) m_nLineCounter++;
-    m_File.Write("\n", 1);
+    return countLines(m_text);
 }
 
-void TextOutputInMFCFile::Put (const string& strBuffer)
-{
-    if (m_bEnableLineCounter) {
-        countLines(strBuffer.c_str(), strBuffer.size());
-    }   
-    m_File.Write(strBuffer.c_str(), strBuffer.size());
-}
-
-void TextOutputInMFCFile::Put (const char* szBuffer)
-{
-    if (m_bEnableLineCounter) {
-        countLines(szBuffer, INT_MAX);
-    }
-    m_File.Write(szBuffer, strlen(szBuffer));
-}
-
-void TextOutputInMFCFile::Put (const char* szBuffer, int nLen)
-{
-    if (m_bEnableLineCounter) {
-        countLines(szBuffer, nLen);
-    }
-    m_File.Write(szBuffer, nLen);
-}
-#endif//_AFX
-
-/// TextOutputInFILE ////////////////////////////////////////////////////////
-
-void CHECK_OPER_ERROR (bool x)  { _CHECK_AND_THROW_(x, "File operation error"); }
-void CHECK_WRITE_ERROR (bool x) { _CHECK_AND_THROW_(x, "File writing error"); }
-
-int TextOutputInFILE::GetPosition () const 
-{ 
-    int retVal = ftell(&m_File);
-    CHECK_OPER_ERROR(retVal != -1);
-    return retVal;
-}
-/*
-int TextOutputInFILE::SetPosition (int pos)
-{ 
-    return fseek(&m_File, pos, SEEK_SET); 
-}
-
-void TextOutputInFILE::SetLength (int pos)
-{ 
-    // This procedure isn't tested! It isn't called for TextOutputInFILE inplementation.
-    //_ASSERTE(0);
-    //CHECK_OPER_ERROR(!fseek(&m_File, pos, SEEK_SET));
-	const fpos_t fpos = pos;
-    CHECK_OPER_ERROR(!fsetpos(&m_File, &fpos));
-    //CHECK_WRITE_ERROR(fputc(0, &m_File) != EOF);
-}
-*/
-void TextOutputInFILE::PutIndent ()
-{
-    CHECK_WRITE_ERROR(fputs(m_strIndent.c_str(), &m_File) != EOF);
-}
-
-void TextOutputInFILE::NewLine ()
-{
-    if (m_bEnableLineCounter) m_nLineCounter++;
-    CHECK_WRITE_ERROR(fputc('\n', &m_File) != EOF);
-}
-
-void TextOutputInFILE::Put (const string& strBuffer)
-{
-    if (m_bEnableLineCounter) {
-        countLines(strBuffer.c_str(), strBuffer.size());
-    }   
-    CHECK_WRITE_ERROR(fwrite(strBuffer.c_str(), 1, strBuffer.size(), &m_File) >= strBuffer.size());
-}
-
-void TextOutputInFILE::Put (const char* szBuffer)
-{
-    if (m_bEnableLineCounter) {
-        countLines(szBuffer, INT_MAX);
-    }
-    CHECK_WRITE_ERROR(fputs(szBuffer, &m_File) != EOF);
-}
-
-void TextOutputInFILE::Put (const char* szBuffer, int nLen)
-{
-    if (m_bEnableLineCounter) {
-        countLines(szBuffer, nLen);
-    }
-    CHECK_WRITE_ERROR(static_cast<int>(fwrite(szBuffer, 1, nLen, &m_File)) >= nLen);
-}
-
-
-/// TextOutputInMEM /////////////////////////////////////////////////////////
-
-TextOutputInMEM::TextOutputInMEM ()
-: TextOutput(true),
-  m_nSize(0),
-  m_nOffset(0),
-  m_Base(0)
-{
-}
-
-TextOutputInMEM::TextOutputInMEM (bool bLowerDBName, int size)
-: TextOutput(bLowerDBName),
-  m_nSize(size),
-  m_nOffset(0)
-{
-    m_Base = (char*)malloc(m_nSize);
-}
-
-TextOutputInMEM::~TextOutputInMEM ()
-{
-    try { EXCEPTION_FRAME;
-
-        free(m_Base);
-    }
-    _DESTRUCTOR_HANDLER_;
-}
-
-void TextOutputInMEM::Erase ()
-{
-    m_nOffset = 0;
-}
-
-void TextOutputInMEM::Realloc (int size)
-{
-    if (m_nSize < size) {
-        size += m_nSize / 2;
-        void* ptr = ::realloc(m_Base, size);
-        
-#ifdef _AFX
-        if (!ptr)
-            AfxThrowMemoryException();
-#else
-        if (!ptr)
-            throw std::bad_alloc();
-#endif//_AFX
-
-        m_Base = (char*)ptr;
-        m_nSize = size;
-    }
-}
-
-void TextOutputInMEM::operator += (TextOutputInMEM& other)
-{
-    if (m_nSize < (m_nOffset + other.m_nOffset))
-        Realloc(m_nOffset + other.m_nOffset + 1);
-    
-    write (other.m_Base, other.m_nOffset);
-}
-
-void TextOutputInMEM::TrimRight (const char* charset)
-{
-    OpenEditor::DelimitersMap map(Common::wstr(charset));
-    map.Add(0);
-
-    int orgOffset = m_nOffset;
-    while (m_nOffset > 0 && map[m_Base[m_nOffset]])
-    {
-        --m_nOffset;
-    }
-
-    if (orgOffset > m_nOffset)
-      m_Base[++m_nOffset] = 0;
-}
-
-int TextOutputInMEM::CountLines () const
-{
-    return count_lines(m_Base, m_nOffset);
-}
-
-int TextOutputInMEM::GetPosition () const 
-{ 
-    return m_nOffset; 
-}
-/*
-int TextOutputInMEM::SetPosition (int pos)
-{ 
-    if (m_nOffset > pos)
-        m_nOffset = pos;
-
-    return m_nOffset; 
-}
-
-void TextOutputInMEM::SetLength (int pos)
-{ 
-    SetPosition(pos); 
-}
-*/
-void TextOutputInMEM::PutIndent ()
-{
-    write(m_strIndent.c_str(), m_strIndent.size());
-}
-
-void TextOutputInMEM::NewLine ()
-{
-    if (m_bEnableLineCounter) m_nLineCounter++;
-    write("\n", 1);
-}
-
-void TextOutputInMEM::Put (const string& strBuffer)
-{
-    if (m_bEnableLineCounter) {
-        countLines(strBuffer.c_str(), strBuffer.size());
-    }   
-    write(strBuffer.c_str(), strBuffer.size());
-}
-
-void TextOutputInMEM::Put (const char* szBuffer)
-{
-    if (m_bEnableLineCounter) {
-        countLines(szBuffer, INT_MAX);
-    }
-    write(szBuffer, strlen(szBuffer));
-}
-
-void TextOutputInMEM::Put (const char* szBuffer, int nLen)
-{
-    if (m_bEnableLineCounter) {
-        countLines(szBuffer, nLen);
-    }
-    write(szBuffer, nLen);
-}
-
-void TextOutputInMEM::write (const char* text, int size)
-{
-    Realloc(m_nOffset + size + 1);
-    memcpy(m_Base + m_nOffset, text, size);
-    m_nOffset += size;
-    m_Base[m_nOffset] = 0;
-}
-
-} // END namespace OraMetaDict 
+} // namespace OraMetaDict

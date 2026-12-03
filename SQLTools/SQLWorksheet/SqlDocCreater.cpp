@@ -46,8 +46,6 @@ SqlDocCreater::SqlDocCreater (bool singleDocument, bool useBanner, bool supressG
   m_bPackAsWhole(false),
   m_objectCounter(0)
 {
-    for (int i(0); i < TAB_OUT_ARR_SIZE; i++)
-        m_TableOutput[i].Realloc(!i ? 256*1024 : 64*1024);
 }
 
 SqlDocCreater::~SqlDocCreater ()
@@ -338,7 +336,7 @@ void SqlDocCreater::Flush (bool bForce)
                 }
             }
 
-            pDoc->SetText(m_Output, m_Output.GetLength());
+            pDoc->SetText(m_Output.GetData(), m_Output.GetLength());
             pDoc->SetModifiedFlag(FALSE);
             pDoc->m_LoadedFromDB = true;
             pDoc->SetEncodingCodepage(CP_UTF8);

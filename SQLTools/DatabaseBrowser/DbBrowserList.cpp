@@ -337,7 +337,7 @@ void DbBrowserList::GetListSelectionAsText (CString& text)
             out.PutOwnerAndName (GetSchema(), GetObjectName(*it), b_schema_name);
         }
 
-	    text = Common::wstr(out).c_str();
+	    text = Common::wstr(out.GetData()).c_str();
     }
     else
         text.Empty();

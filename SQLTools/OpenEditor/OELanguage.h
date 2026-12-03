@@ -24,9 +24,11 @@
 #define __OELanguage_h__
 
 #include <map>
+#include <memory>
 #include <set>
 #include <vector>
 #include <string>
+#include <utility>
 
 namespace OpenEditor
 {
@@ -56,10 +58,10 @@ namespace OpenEditor
     {
     public:
         Language () 
-            : m_LanguageKeywordMap(new LanguageKeywordMap), 
-             m_caseSensiteve(false),
+            : m_caseSensiteve(false),
              m_endLineCommentCol(-1),
-             m_alternativeQuotes(false)
+             m_alternativeQuotes(false),
+             m_LanguageKeywordMap(new LanguageKeywordMap)
             {}
 
         const string& GetName () const;
@@ -68,7 +70,7 @@ namespace OpenEditor
         const string& GetPreprocessor () const;
         const pair<string, string>& GetCommentPair () const;
         const string& GetEndLineComment () const;
-        const int GetEndLineCommentCol () const;
+        int GetEndLineCommentCol () const;
         const set<string>& GetStartLineComment () const;
         const string& GetEscapeChar () const;
         const pair<string, string>& GetStringPair () const;
@@ -142,7 +144,7 @@ namespace OpenEditor
     const string& Language::GetEndLineComment () const
         { return m_endLineComment; }
     inline
-    const int Language::GetEndLineCommentCol () const
+    int Language::GetEndLineCommentCol () const
         { return m_endLineCommentCol; }
     inline
     const set<string>& Language::GetStartLineComment () const

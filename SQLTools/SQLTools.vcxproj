@@ -1478,7 +1478,9 @@
     <ClCompile Include="MetaDictionary\Loader_View.cpp" />
     <ClCompile Include="MetaDictionary\MetaDictionary.cpp" />
     <ClCompile Include="MetaDictionary\MetaObjects.cpp" />
-    <ClCompile Include="MetaDictionary\TextOutput.cpp" />
+    <ClCompile Include="MetaDictionary\TextOutput.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="PropTreeCtrl\PropTreeCtrl.cpp" />
     <ClCompile Include="PropTreeCtrl\PropTreeCtrl2.cpp" />
     <ClCompile Include="Threading\Thread.cpp" />

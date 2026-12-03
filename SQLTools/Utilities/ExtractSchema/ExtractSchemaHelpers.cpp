@@ -206,7 +206,7 @@ void write_object (DbObject& object, void* param)
     WriteContext& context = *reinterpret_cast<WriteContext*>(param);
 
     FILE* pFile = context.OpenFile(Common::wstr(object.m_strName));
-    TextOutputInFILE out(*pFile, context.GetDDLSettings().m_LowerNames ? true : false);
+    TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
     try {
         object.Write(out, context.GetDDLSettings());
     }
@@ -220,7 +220,7 @@ void write_table_definition (DbObject& object, void* param)
     WriteContext& context = *reinterpret_cast<WriteContext*>(param);
 
     FILE* pFile = context.OpenFile(Common::wstr(object.m_strName));
-    TextOutputInFILE out(*pFile, context.GetDDLSettings().m_LowerNames ? true : false);
+    TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
     try {
         table.WriteDefinition(out, context.GetDDLSettings());
         table.WriteComments(out, context.GetDDLSettings());
@@ -315,7 +315,7 @@ void write_grant (const Grant& object, void* param)
     WriteContext& context = *reinterpret_cast<WriteContext*>(param);
 
     FILE* pFile = context.OpenFile(Common::wstr(object.m_strGrantee));
-    TextOutputInFILE out(*pFile, context.GetDDLSettings().m_LowerNames ? true : false);
+    TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
     object.Write(out, context.GetDDLSettings());
 } 
 
@@ -336,7 +336,7 @@ void write_incopmlete_type (OraMetaDict::DbObject& object, void* param)
     WriteContext& context = *reinterpret_cast<WriteContext*>(param);
 
     FILE* pFile = context.OpenFile(Common::wstr(object.m_strName));
-    TextOutputInFILE out(*pFile, context.GetDDLSettings().m_LowerNames ? true : false);
+    TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
 
     try {
         static_cast<Type&>(object).WriteAsIncopmlete(out, context.GetDDLSettings());
