@@ -79,6 +79,7 @@ if(TARGET sqltools_editor)
         EditContextNavigationTests.cpp
         EditContextScanTests.cpp
         EditContextSearchTests.cpp
+        EditContextSelectionTests.cpp
         EditContextSmokeTests.cpp
         EditContextTypingTests.cpp)
     target_link_libraries(sqltools_editor_tests PRIVATE sqltools_editor doctest::doctest)

@@ -10,4 +10,5 @@ SQLTools/OpenEditor/OEContext_2.cpp
 SQLTools/OpenEditor/OEContext_4.cpp
 SQLTools/OpenEditor/OEContext_5.cpp
 SQLTools/OpenEditor/OEContextIndent.cpp
+SQLTools/OpenEditor/OEContextSelection.cpp
 SQLTools/OpenEditor/OEContextTyping.cpp
