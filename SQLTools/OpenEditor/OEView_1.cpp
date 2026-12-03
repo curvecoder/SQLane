@@ -1250,7 +1250,7 @@ void COEditorView::ApplySmartDedent ()
         // The rewrite goes through DeleteLinePart/InsertLinePart, which fire OnChangedLines; without
         // the guard its coarse reset drops the pair records before ShiftAutoPairs moves them (§3.5).
         AutoPairEditGuard guard(*this);
-        delta = setLineIndent(caret.line, wantColumn, caret);
+        delta = setLineIndent(wantColumn, caret);
     }
 
     // Every pair column recorded on the line moved by the whitespace's change in length.
@@ -1279,7 +1279,7 @@ void COEditorView::ApplyManualUndent ()
         // setLineIndent rewrites through DeleteLinePart/InsertLinePart, which fire OnChangedLines;
         // without the guard its coarse reset drops the pair records before ShiftAutoPairs (§3.5).
         AutoPairEditGuard guard(*this);
-        delta = setLineIndent(caret.line, wantColumn, caret);
+        delta = setLineIndent(wantColumn, caret);
     }
 
     // setLineIndent has already moved the caret by the same delta, with force=true so the sticky

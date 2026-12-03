@@ -62,13 +62,7 @@ LanguageSupportPtr LanguageManager::CreateLanguageSupport (const string& lang, S
 
 const SmartIndent* LanguageManager::GetSmartIndent (const string& lang)
 {
-    if (lang == "PL/SQL")
-    {
-        static PlSqlSmartIndent plsql;
-        return &plsql;
-    }
-
-    return NULL;
+    return FindSmartIndent(lang);
 }
 
 };//namespace OpenEditor

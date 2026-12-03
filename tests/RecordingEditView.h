@@ -14,6 +14,13 @@
 // (repaints, caret, status bar, bell) and records what the tests look at.
 class RecordingEditView : public OpenEditor::EditContext {
 public:
+    // What COEditorView calls while typing (dedent of a closing keyword, Shift+Tab, a pasted line break).
+    using EditContext::completesDedentToken;
+    using EditContext::insertAutoIndent;
+    using EditContext::setLineIndent;
+    using EditContext::smartDedentColumn;
+    using EditContext::undentTargetColumn;
+
     [[nodiscard]] const std::vector<std::string>& Statuses() const { return m_statuses; }
     [[nodiscard]] int BeepCount() const { return m_beepCount; }
     [[nodiscard]] int RepaintCount() const { return m_repaintCount; }

@@ -650,4 +650,15 @@ namespace OpenEditor
         return level;
     }
 
+    const SmartIndent* FindSmartIndent (const string& language)
+    {
+        if (language == "PL/SQL")
+        {
+            static PlSqlSmartIndent plsql;
+            return &plsql;
+        }
+
+        return NULL;
+    }
+
 };//namespace OpenEditor

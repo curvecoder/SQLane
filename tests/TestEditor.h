@@ -37,6 +37,9 @@ public:
     // The settings of the text, where a class setting (tab spacing) is overridden.
     OpenEditor::Settings& FileSettings() { return m_settings; }
 
+    // The class of the text, which holds its language.
+    OpenEditor::ClassSettings& TextClass() { return m_manager.GetByName("PL/SQL"); }
+
     // The settings shared by every text (cursor beyond the end of a line).
     OpenEditor::GlobalSettings& Global() { return *m_manager.GetGlobalSettings(); }
 

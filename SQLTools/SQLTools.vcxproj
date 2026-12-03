@@ -1248,6 +1248,7 @@
     <ClCompile Include="OpenEditor\OEContext_3.cpp" />
     <ClCompile Include="OpenEditor\OEContext_4.cpp" />
     <ClCompile Include="OpenEditor\OEContext_5.cpp" />
+    <ClCompile Include="OpenEditor\OEContextIndent.cpp" />
     <ClCompile Include="OpenEditor\OEContextTyping.cpp" />
     <ClCompile Include="OpenEditor\OEDocManager.cpp" />
     <ClCompile Include="OpenEditor\OEDocument.cpp" />

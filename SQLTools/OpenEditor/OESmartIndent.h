@@ -28,6 +28,8 @@
 #ifndef __OESmartIndent_h__
 #define __OESmartIndent_h__
 
+#include <string>
+
 namespace OpenEditor
 {
     class Storage;
@@ -70,9 +72,13 @@ namespace OpenEditor
     class PlSqlSmartIndent : public SmartIndent
     {
     public:
-        virtual SmartIndentInfo Compute (const Storage&, int line, int col) const;
-        virtual int DedentLevel (const Storage&, int line, int col) const;
+        SmartIndentInfo Compute (const Storage&, int line, int col) const override;
+        int DedentLevel (const Storage&, int line, int col) const override;
     };
+
+    // The rules of a language, or NULL for a language without any. Declared here rather than only on
+    // LanguageManager, so that EditContext reaches them without the highlighter headers.
+    const SmartIndent* FindSmartIndent (const std::string& language);
 
 };//namespace OpenEditor
 

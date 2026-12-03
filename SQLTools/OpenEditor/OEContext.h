@@ -40,8 +40,10 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <istream>
 #include <map>
+#include <optional>
 #include <ostream>
 #include <sstream>
 #include <string>
@@ -377,16 +379,30 @@ private:
     void deleteCharacterBeforeCursor();
     void backspaceBeyondEnd(int lineLength);
 
-    // Indentation on Enter, shared by EIndent::Auto and EIndent::Smart; the base is a POSITION
-    // column, not a character index, so tabs count as their width.
-    bool computeAutoIndentBase(Position& base) const;
-    bool applySmartIndent(Position caret, Position& base) const;
-
-    // Index just past a line's leading whitespace, or -1 when the line is not in the
-    // buffer; `length` receives its length. Shared by Enter's two whitespace rewrites.
-    int leadingWhitespaceEnd(int line, int& length) const;
+    // The indentation of the line Enter opened, under EIndent::Auto or EIndent::Smart. Columns, not character
+    // indexes: a tab counts as its width.
+    void indentNewLine();
+    // The indentation of the last line with text above the line.
+    [[nodiscard]] int autoIndentColumn(int line) const;
+    // The column the rules of the language give a line, from the column `base` the line above gives it;
+    // nothing when the language has none, or in a comment, a string, or where the rules cannot tell.
+    [[nodiscard]] std::optional<int> smartIndentColumn(Position base) const;
+    // Removes the blanks that start the line; the second only when nothing else is on it.
     void clearLeadingWhitespace(int line);
     void clearLineIfBlank(int line);
+
+    // The column where the text of a line of a block was, and the column it was moved to.
+    struct IndentShift {
+        int from = 0;
+        int to = 0;
+    };
+    enum class BlockShift : std::uint8_t { Indent, Undent };
+
+    void shiftBlock(BlockShift shift);
+    // Moves the text of a line to the next indent stop, or back to the previous one; nothing for an empty or
+    // blank line, or for a line flush left when it goes back.
+    std::optional<IndentShift> indentLine(int line);
+    std::optional<IndentShift> undentLine(int line);
 
     // Stage 3(a) dedent-while-typing. smartDedentColumn is a pure QUERY, so the caller opens an
     // undo group only once something will change; setLineIndent then performs the rewrite.
@@ -394,7 +410,9 @@ protected:
     // Protected rather than private: the View calls both, and protected inheritance does
     // not make a PRIVATE base member reachable from a derived class.
     [[nodiscard]] int smartDedentColumn(Position caret) const;
-    int setLineIndent(int line, int wantColumn, Position caret);
+    // Rewrites the indentation of the line of the cursor up to `wantColumn`, and moves the cursor with the
+    // text; returns the change in characters.
+    int setLineIndent(int wantColumn, Position caret);
     void insertAutoIndent(const Position& base);
 
     // Shift+Tab with no selection: the POSITION column `line` outdents to, or -1 to leave it.
@@ -708,12 +726,14 @@ inline void EditContext::moveCurrentLine(int line)
 
 inline int EditContext::GetTabSpacing() const
 {
-    return std::clamp(linkedStorage().GetSettings().GetTabSpacing(), MIN_TAB_SIZE, MAX_TAB_SIZE);
+    // Not std::clamp: cppcheck reads it as the upper bound and judges every comparison of the result known.
+    return std::max(MIN_TAB_SIZE, std::min(linkedStorage().GetSettings().GetTabSpacing(), MAX_TAB_SIZE));
 }
 
 inline int EditContext::GetIndentSpacing() const
 {
-    return std::clamp(linkedStorage().GetSettings().GetIndentSpacing(), MIN_TAB_SIZE, MAX_TAB_SIZE);
+    // Not std::clamp: cppcheck reads it as the upper bound and judges every comparison of the result known.
+    return std::max(MIN_TAB_SIZE, std::min(linkedStorage().GetSettings().GetIndentSpacing(), MAX_TAB_SIZE));
 }
 
 } // namespace OpenEditor

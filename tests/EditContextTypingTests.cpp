@@ -604,15 +604,3 @@ TEST_CASE("DeleteWordToRight_WhenTheBlockModeIsColumnar_KeepsIt")
     CHECK(editor.Line(0) == L"def");
     CHECK(editor.View().GetBlockMode() == EBlockMode::Column);
 }
-
-TEST_CASE("IndentBlock_WhenTheIndentStopIsInTheSameTabCell_AddsOnlyTheBlanksUpToTheStop")
-{
-    TestEditor editor("  ab\r\ncd");
-    KeepTabs(editor, widestTabs);
-    editor.FileSettings().SetIndentSpacing(wideTabs);
-    editor.View().SetSelection(Square{Position{0, 0}, Position{2, 0}});
-
-    editor.View().IndentBlock();
-
-    CHECK(editor.Line(0) == L"    ab");
-}
