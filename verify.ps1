@@ -249,19 +249,27 @@ $coverageReport = Join-Path (Join-Path $root 'coverage') 'sonarqube.xml'
 if ($Preset -eq 'linux-coverage') {
     if (-not $gcovr) { throw 'gcovr missing: coverage impossible for the linux-coverage preset.' }
     New-Item -ItemType Directory -Force (Split-Path $coverageReport) | Out-Null
-    # One filter per strict file: the legacy files compiled next to them are not instrumented and must
-    # not dilute the figure. Headers count too, or a header-only class would be tested but never measured.
-    # The branches gcov adds for exceptions and destructors are not decisions of the code.
-    $coverageFilters = @()
-    foreach ($source in $strictRelative) {
-        $coverageFilters += '--filter'
-        $coverageFilters += [regex]::Escape($source.Replace('\', '/')) + '$'
-    }
-    Invoke-Step '5/7 Coverage (gcovr)' {
-        & $gcovr --root $root $coverageFilters `
-            --exclude-throw-branches --exclude-unreachable-branches `
-            --fail-under-line $minimumLineCoverage --fail-under-branch $minimumBranchCoverage `
-            --print-summary --sonarqube $coverageReport $buildDir
+    # Only the strict files are measured: the legacy files compiled next to them are not instrumented and
+    # must not dilute the figure. Headers count too, or a header-only class would be tested but never
+    # measured. The branches gcov adds for exceptions and destructors are not decisions of the code.
+    # A single filter, not one per file: gcovr resolves the real path of every .gcov file once per filter,
+    # which cost 80 s of file system calls under WSL with one filter per strict file.
+    $strictPattern = ($strictRelative | ForEach-Object { [regex]::Escape($_.Replace('\', '/')) }) -join '|'
+    # gcov writes a .gcov file for every source and header a .gcda file touches into its working directory,
+    # which gcovr derives from --gcov-object-directory. On the Windows drive seen from WSL those writes took
+    # 125 s; in a Linux temporary directory they take 20 s. The sources are compiled with absolute paths, so
+    # gcov finds them from there. gcovr runs gcov once at a time per working directory, so -j gains nothing.
+    $gcovWorkDir = Join-Path ([System.IO.Path]::GetTempPath()) "sqlane-gcov-$([guid]::NewGuid())"
+    New-Item -ItemType Directory $gcovWorkDir | Out-Null
+    try {
+        Invoke-Step '5/7 Coverage (gcovr)' {
+            & $gcovr --root $root --filter "(?:$strictPattern)$" --gcov-object-directory $gcovWorkDir `
+                --exclude-throw-branches --exclude-unreachable-branches `
+                --fail-under-line $minimumLineCoverage --fail-under-branch $minimumBranchCoverage `
+                --print-summary --sonarqube $coverageReport $buildDir
+        }
+    } finally {
+        Remove-Item -Recurse -Force $gcovWorkDir
     }
 } else {
     Write-Host '[5/7 Coverage] checked by the linux-coverage preset' -ForegroundColor DarkGray
