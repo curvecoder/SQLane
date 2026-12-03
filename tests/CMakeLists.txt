@@ -74,6 +74,7 @@ add_test(NAME sqltools_strict_tests COMMAND sqltools_strict_tests)
 if(TARGET sqltools_editor)
     add_executable(sqltools_editor_tests
         TestMain.cpp
+        EditContextBlocksTests.cpp
         EditContextColumnsTests.cpp
         EditContextIndentTests.cpp
         EditContextNavigationTests.cpp

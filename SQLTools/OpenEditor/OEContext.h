@@ -66,6 +66,7 @@ using std::string;
 using std::vector;
 
 class GeneralMatchSearcher;
+class LineSplitter;
 class PlSqlMatchSearcher;
 struct SortCtx;
 
@@ -378,6 +379,23 @@ private:
     // The two halves of Backspace: within the line, past its start; past the end of the line or of the text.
     void deleteCharacterBeforeCursor();
     void backspaceBeyondEnd(int lineLength);
+
+    // Appends a normalized block to `text`: its lines joined by "\r\n", or the columns of each of its lines,
+    // padded with blanks past the end of a line.
+    void appendStreamBlock(const Square& block, std::wstring& text) const;
+    void appendColumnBlock(Square block, std::wstring& text) const;
+    // Pastes at the cursor, which goes after the text, and selects what it pasted.
+    void insertStream(std::wstring_view text);
+    // The lines of a pasted text after its first line break: the whole lines below the cursor line, and the
+    // part after the last line break at the start of the line that follows them.
+    void insertFollowingLines(LineSplitter& splitter);
+    // Writes a one-line text on each line of a column selection without width, then moves the cursor and
+    // that selection after the text.
+    void fillColumnSelection(std::wstring_view text, Square selection);
+    // Pastes the lines of a text as a rectangle as wide as its widest line, and selects it.
+    void pasteRectangle(std::wstring_view text, Square selection);
+    void deleteStream(const Square& block);
+    void deleteColumns(Square block);
 
     // The indentation of the line Enter opened, under EIndent::Auto or EIndent::Smart. Columns, not character
     // indexes: a tab counts as its width.
