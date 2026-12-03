@@ -1476,8 +1476,13 @@
     <ClCompile Include="MetaDictionary\Loader_Table.cpp" />
     <ClCompile Include="MetaDictionary\Loader_Trigger.cpp" />
     <ClCompile Include="MetaDictionary\Loader_View.cpp" />
-    <ClCompile Include="MetaDictionary\MetaDictionary.cpp" />
+    <ClCompile Include="MetaDictionary\MetaDictionary.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\MetaObjects.cpp" />
+    <ClCompile Include="MetaDictionary\MetaSettings.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\TextOutput.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>

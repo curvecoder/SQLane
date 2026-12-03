@@ -1,5 +1,5 @@
-/* 
-	SQLTools is a tool for Oracle database developers and DBAs.
+/*
+    SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2004 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -14,69 +14,77 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
-#ifndef __MetaSettings_h__
-#define __MetaSettings_h__
 #pragma once
-#pragma warning ( push )
-#pragma warning ( disable : 4786 )
 
 #include <string>
 #include <vector>
-#include <list>
-#include <map>
-#include <set>
-#include <Common/Properties.h>
 
-namespace OraMetaDict 
-{
-    using std::string;
-    using std::set;
-    using std::map;
-    using std::list;
-    using std::vector;
+namespace OraMetaDict {
 
-    class WriteSettings 
-    {
-    public:
-        CMN_DECL_PROPERTY_BINDER(WriteSettings);
-        // Common settings
-        CMN_DECL_PUBLIC_PROPERTY(bool,   Comments);               // table, view & column comments
-        CMN_DECL_PUBLIC_PROPERTY(bool,   Grants);                 // grants
-        CMN_DECL_PUBLIC_PROPERTY(bool,   LowerNames);             // safe lowercase object names
-        CMN_DECL_PUBLIC_PROPERTY(bool,   ShemaName);              // schema as object names prefix
-        CMN_DECL_PUBLIC_PROPERTY(bool,   SQLPlusCompatibility);   // view do not have no white space lines, truncate end-line white space 
-        CMN_DECL_PUBLIC_PROPERTY(bool,   GeneratePrompts);        // table, view & column comments
-        // Table Specific
-        CMN_DECL_PUBLIC_PROPERTY(bool,   CommentsAfterColumn);    // column comments as end line remark
-        CMN_DECL_PUBLIC_PROPERTY(int ,   CommentsPos);            // end line comments position
-        CMN_DECL_PUBLIC_PROPERTY(bool,   Constraints);            // constraints (table writing)
-        CMN_DECL_PUBLIC_PROPERTY(bool,   Indexes);                // indexes (table writing)
-        CMN_DECL_PUBLIC_PROPERTY(bool,   NoStorageForConstraint); // no storage for primary key & unique key
-        CMN_DECL_PUBLIC_PROPERTY(int ,   StorageClause);          // table & index storage clause
-        CMN_DECL_PUBLIC_PROPERTY(bool,   AlwaysPutTablespace);    // always put tablespace in storage clause (independent of previous flag)
-        CMN_DECL_PUBLIC_PROPERTY(bool,   TableDefinition);        // short table definition (table writing)
-        CMN_DECL_PUBLIC_PROPERTY(bool,   Triggers);               // table triggers (table writing)
-        // Othes
-        CMN_DECL_PUBLIC_PROPERTY(bool,   SequnceWithStart);       // sequence with START clause
-        CMN_DECL_PUBLIC_PROPERTY(bool,   ViewWithTriggers);       // view triggers (view writing)
-        CMN_DECL_PUBLIC_PROPERTY(bool,   ViewWithForce);          // use FORCE for view statement
-        // Hidden
-        CMN_DECL_PUBLIC_PROPERTY(string, EndOfShortStatement);    // what put after comments and grants 
-        CMN_DECL_PUBLIC_PROPERTY(bool,   StorageSubstitutedClause); // generate Sql*Plus substitution instead of table/index storage
-        
-        CMN_DECL_PUBLIC_PROPERTY(bool,   AlwaysWriteColumnLengthSematics);
+class WriteSettings;
 
-    public:
-        WriteSettings ();
+// One preference of WriteSettings, read and written by its name in the settings files. The method names are
+// those XmlStreamerBase::readAwareness and writeAwareness call on every element of GetAwareCollection().
+class WriteSettingAware {
+public:
+    WriteSettingAware() = default;
+    WriteSettingAware(const WriteSettingAware&) = delete;
+    WriteSettingAware& operator=(const WriteSettingAware&) = delete;
+    WriteSettingAware(WriteSettingAware&&) = delete;
+    WriteSettingAware& operator=(WriteSettingAware&&) = delete;
+    virtual ~WriteSettingAware() = default;
 
-        bool IsStorageEnabled () const { return m_StorageClause ?  true : false; }
-        bool IsStorageAlways ()  const { return m_StorageClause == 2; }
-    };
+    [[nodiscard]] virtual std::string getName() const = 0;
+    // Gives the preference its default value, when the settings file does not have it.
+    virtual void initialize(WriteSettings& settings) const = 0;
+    virtual void getAsString(const WriteSettings& settings, std::string& text) const = 0;
+    virtual void setAsString(WriteSettings& settings, const char* text) const = 0;
+};
 
-} // END namespace OraMetaDict 
+// The DDL generation preferences. The members stay public: the settings pages and the DDL writers read and
+// write them directly, and the settings files stream them by name through GetAwareCollection().
+class WriteSettings {
+public:
+    using AwareCollection = const std::vector<const WriteSettingAware*>;
+    using AwareCollectionIterator = AwareCollection::const_iterator;
 
-#pragma warning ( pop )
-#endif//__MetaSettings_h__
+    // Every preference, in the order of the members below, which is the order of the attributes written to
+    // the settings files.
+    static AwareCollection& GetAwareCollection();
+
+    [[nodiscard]] bool IsStorageEnabled() const { return m_StorageClause != 0; }
+    [[nodiscard]] bool IsStorageAlways() const { return m_StorageClause == 2; }
+
+    // Common settings
+    bool m_Comments{true};             // table, view & column comments
+    bool m_Grants{true};               // grants
+    bool m_LowerNames{true};           // safe lowercase object names
+    bool m_ShemaName{false};           // schema as object names prefix
+    bool m_SQLPlusCompatibility{true}; // no blank line in a view, trailing blanks of a line removed
+    bool m_GeneratePrompts{true};      // PROMPT before each statement
+    // Table specific
+    bool m_CommentsAfterColumn{false};    // column comments as end line remark
+    int m_CommentsPos{48};                // end line comments position
+    bool m_Constraints{true};             // constraints (table writing)
+    bool m_Indexes{true};                 // indexes (table writing)
+    bool m_NoStorageForConstraint{false}; // no storage for primary key & unique key
+    // Table & index storage clause, the index of the radio group of the settings page: 0 disabled,
+    // 1 overrides only, 2 always.
+    int m_StorageClause{1};
+    bool m_AlwaysPutTablespace{false}; // tablespace in the storage clause, whatever m_StorageClause
+    bool m_TableDefinition{true};      // short table definition (table writing)
+    bool m_Triggers{true};             // table triggers (table writing)
+    // Others
+    bool m_SequnceWithStart{false}; // sequence with START clause
+    bool m_ViewWithTriggers{true};  // view triggers (view writing)
+    bool m_ViewWithForce{false};    // use FORCE for view statement
+    // Hidden
+    std::string m_EndOfShortStatement{";"}; // what ends comments and grants
+    bool m_StorageSubstitutedClause{false}; // SQL*Plus substitution instead of table/index storage
+    bool m_AlwaysWriteColumnLengthSematics{false};
+};
+
+} // namespace OraMetaDict

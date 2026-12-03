@@ -428,13 +428,14 @@ void WriteSchema (Dictionary& dict, vector<const DbObject*>& views, HWND hStatus
                                     const char* ref_owner, const char* ref_name)
     {
         DpdNodeMapIter it;
-        char key[cnDbKeySize];
+        std::string key = make_key(owner, name);
 
-        it = m_mapNodes.find(make_key(key, owner, name));
+        it = m_mapNodes.find(key);
         if (it == m_mapNodes.end()) throw XNotFound(key);
         DpdNode& node1 = *(*it).second.get();
 
-        it = m_mapNodes.find(make_key(key, ref_owner, ref_name));
+        key = make_key(ref_owner, ref_name);
+        it = m_mapNodes.find(key);
 
         if (it != m_mapNodes.end()) // ref_obj can be not accessible
         {

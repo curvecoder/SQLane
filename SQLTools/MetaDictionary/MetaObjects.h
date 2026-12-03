@@ -20,8 +20,6 @@
 #ifndef __METAOBJECTS_H__
 #define __METAOBJECTS_H__
 #pragma once
-#pragma warning ( push )
-#pragma warning ( disable : 4786 )
 
 //
 // Purpose: Class library for storing oracle db objects in meta-dictionary
@@ -38,8 +36,8 @@
 #include <vector>
 #include <list>
 #include <map>
+#include <memory>
 #include <set>
-#include <Common/Properties.h>
 #include "MetaDictionary/MetaSettings.h"
 
 namespace OraMetaDict 
@@ -98,11 +96,11 @@ namespace OraMetaDict
         string m_strDefTablespace;
     public:
 
-        User (Dictionary& dictionary) 
+        explicit User (Dictionary& dictionary) 
         : DbObject(dictionary) {};
 
-        virtual const char* GetTypeStr () const { return "USER"; };
-        virtual int Write (TextOutput&, const WriteSettings&) const { return 0; };
+        const char* GetTypeStr () const override { return "USER"; };
+        int Write (TextOutput&, const WriteSettings&) const override { return 0; };
 
     private:
         // copy-constraction & assign-operation is not supported
@@ -114,7 +112,7 @@ namespace OraMetaDict
      template <class T>
      class Variable
      {
-        T m_value;
+        T m_value{};
         int m_status;
      public:
 
@@ -134,7 +132,7 @@ namespace OraMetaDict
         void SetDefault ()              { m_status |= 0x02; }
 
         bool IsNull () const            { return !m_status; }
-        bool IsDefault () const         { return 0x02 & m_status ? true : false; }
+        bool IsDefault () const         { return (0x02 & m_status) != 0; }
 
         bool IsPrintable (bool force, const Variable<T>* other) const
         {
@@ -148,8 +146,8 @@ namespace OraMetaDict
 
         bool operator != (const Variable& other) const
         {
-            return IsNull() && !other.IsNull()
-                || !IsNull() && other.IsNull()
+            return (IsNull() && !other.IsNull())
+                || (!IsNull() && other.IsNull())
                 || GetValue() != other.GetValue();
         }
     };
@@ -176,11 +174,11 @@ namespace OraMetaDict
     class Tablespace : public DbObject, public Storage 
     {
     public:
-        Tablespace (Dictionary& dictionary) 
+        explicit Tablespace (Dictionary& dictionary) 
             : DbObject(dictionary) {};
 
-        virtual const char* GetTypeStr () const { return "TABLESPACE"; };
-        virtual int Write (TextOutput&, const WriteSettings&) const { return 0; };
+        const char* GetTypeStr () const override { return "TABLESPACE"; };
+        int Write (TextOutput&, const WriteSettings&) const override { return 0; };
 
     private:
         // copy-constraction & assign-operation is not supported
@@ -315,11 +313,11 @@ namespace OraMetaDict
     class Index : public DbObject, public IndexStorage  
     {
     public:
-        Index (Dictionary& dictionary);
+        explicit Index (Dictionary& dictionary);
 
-        virtual const char* GetTypeStr () const { return "INDEX"; };
-        virtual bool IsGenerated ()       const { return m_bGenerated; }
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        const char* GetTypeStr () const override { return "INDEX"; };
+        bool IsGenerated ()       const override { return m_bGenerated; }
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
         void WriteIndexParams (TextOutput&, const WriteSettings&, bool skip_parallel = false) const;
         void WriteCompress (TextOutput&, const WriteSettings&) const;
@@ -378,13 +376,13 @@ namespace OraMetaDict
     class Constraint : public DbObject 
     {
     public:
-        Constraint (Dictionary& dictionary);
+        explicit Constraint (Dictionary& dictionary);
 
         bool IsNotNullCheck () const;
-        virtual bool IsGenerated () const { return m_bGenerated; }
+        bool IsGenerated () const override { return m_bGenerated; }
 
-        virtual const char* GetTypeStr () const { return "CONSTRAINT"; };
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        const char* GetTypeStr () const override { return "CONSTRAINT"; };
+        int Write (TextOutput& out, const WriteSettings&) const override;
         void WritePrimaryKeyForIOT (TextOutput& out, const WriteSettings&) const;
 
     public:
@@ -416,7 +414,7 @@ namespace OraMetaDict
     class TableBase : public DbObject, public TableStorage 
     {
     public:
-        TableBase (Dictionary& dictionary);
+        explicit TableBase (Dictionary& dictionary);
 
         void WriteIndexes (TextOutput& out, const WriteSettings&) const;
         void WriteConstraints (TextOutput& out, const WriteSettings&, char chType) const;
@@ -447,17 +445,17 @@ namespace OraMetaDict
     class Table : public TableBase
     {
     public:
-        Table (Dictionary& dictionary);
+        explicit Table (Dictionary& dictionary);
 
         void WriteDefinition (TextOutput& out, const WriteSettings&) const;
         void WriteComments (TextOutput& out, const WriteSettings&) const;
         void WritePrimaryKeyForIOT (TextOutput& out, const WriteSettings& settings) const;
         const Constraint* FindPrimaryKey () const;
 
-        virtual bool IsGrantable () const       { return true; }
-        virtual const char* GetTypeStr () const { return "TABLE"; };
-        virtual bool IsGenerated () const       { return m_TableType == ettIOT_Overflow; }
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        bool IsGrantable () const override { return true; }
+        const char* GetTypeStr () const override { return "TABLE"; };
+        bool IsGenerated () const override { return m_TableType == ettIOT_Overflow; }
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
     public:
         typedef shared_ptr<TabColumn> ColumnPtr;
@@ -502,13 +500,13 @@ namespace OraMetaDict
     class Trigger : public DbObject 
     {
     public:
-        Trigger (Dictionary& dictionary) 
+        explicit Trigger (Dictionary& dictionary) 
             : DbObject(dictionary) {};
 
-        virtual bool        IsCode ()     const { return true; };
-        virtual const char* GetDefExt ()  const { return "trg"; };
-        virtual const char* GetTypeStr () const { return "TRIGGER"; };
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        bool        IsCode ()     const override { return true; };
+        const char* GetDefExt ()  const override { return "trg"; };
+        const char* GetTypeStr () const override { return "TRIGGER"; };
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
     public:
         string m_strTableOwner,
@@ -532,17 +530,17 @@ namespace OraMetaDict
     class View : public DbObject 
     {
     public:
-        View (Dictionary& dictionary) 
+        explicit View (Dictionary& dictionary) 
         : DbObject(dictionary) {};
 
         void WriteConstraints (TextOutput& out, const WriteSettings&, char chType) const;
         void WriteTriggers (TextOutput& out, const WriteSettings&) const;
         void WriteComments (TextOutput& out, const WriteSettings&) const;
 
-        virtual bool IsCode () const            { return true; };
-        virtual bool IsGrantable () const       { return true; }
-        virtual const char* GetTypeStr () const { return "VIEW"; };
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        bool IsCode () const override { return true; };
+        bool IsGrantable () const override { return true; }
+        const char* GetTypeStr () const override { return "VIEW"; };
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
     public:
         string m_strText,
@@ -566,11 +564,11 @@ namespace OraMetaDict
     class Sequence : public DbObject 
     {
     public:
-        Sequence (Dictionary& dictionary);
+        explicit Sequence (Dictionary& dictionary);
 
-        virtual bool IsGrantable () const       { return true; }
-        virtual const char* GetTypeStr () const { return "SEQUENCE"; };
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        bool IsGrantable () const override { return true; }
+        const char* GetTypeStr () const override { return "SEQUENCE"; };
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
         string GetIdentityOptions (const WriteSettings& settings) const;
 
@@ -595,13 +593,12 @@ namespace OraMetaDict
     class PlsCode : public DbObject 
     {
     public:
-        PlsCode (Dictionary& dictionary) 
+        explicit PlsCode (Dictionary& dictionary) 
             : DbObject(dictionary) {};
 
-        virtual bool IsGrantable () const       { return true; }
-        virtual bool IsCode () const            { return true; };
-        virtual const char* GetDefExt () const  { return "sql"; };
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        bool IsGrantable () const override { return true; }
+        bool IsCode () const override { return true; };
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
     public:
         string m_strType,
@@ -618,11 +615,11 @@ namespace OraMetaDict
     class Function : public PlsCode 
     {
     public:
-        Function (Dictionary& dictionary) 
+        explicit Function (Dictionary& dictionary) 
             : PlsCode(dictionary) {};
 
-        virtual const char* GetTypeStr () const { return "FUNCTION"; };
-        virtual const char* GetDefExt ()  const { return "pls"; };
+        const char* GetTypeStr () const override { return "FUNCTION"; };
+        const char* GetDefExt ()  const override { return "pls"; };
 
     private:
         // copy-constraction & assign-operation is not supported
@@ -635,11 +632,11 @@ namespace OraMetaDict
     class Procedure : public PlsCode 
     {
     public:
-        Procedure (Dictionary& dictionary) 
+        explicit Procedure (Dictionary& dictionary) 
             : PlsCode(dictionary) {};
 
-        virtual const char* GetTypeStr () const { return "PROCEDURE"; };
-        virtual const char* GetDefExt ()  const { return "pls"; };
+        const char* GetTypeStr () const override { return "PROCEDURE"; };
+        const char* GetDefExt ()  const override { return "pls"; };
 
     private:
         // copy-constraction & assign-operation is not supported
@@ -652,11 +649,11 @@ namespace OraMetaDict
     class Package : public PlsCode 
     {
     public:
-        Package (Dictionary& dictionary) 
+        explicit Package (Dictionary& dictionary) 
             : PlsCode(dictionary) {};
 
-        virtual const char* GetTypeStr () const { return "PACKAGE"; };
-        virtual const char* GetDefExt ()  const { return "pls"; };
+        const char* GetTypeStr () const override { return "PACKAGE"; };
+        const char* GetDefExt ()  const override { return "pls"; };
 
     private:
         // copy-constraction & assign-operation is not supported
@@ -669,11 +666,11 @@ namespace OraMetaDict
     class PackageBody : public PlsCode 
     {
     public:
-        PackageBody (Dictionary& dictionary) 
+        explicit PackageBody (Dictionary& dictionary) 
             : PlsCode(dictionary) {};
 
-        virtual const char* GetTypeStr () const { return "PACKAGE BODY"; };
-        virtual const char* GetDefExt ()  const { return "plb"; };
+        const char* GetTypeStr () const override { return "PACKAGE BODY"; };
+        const char* GetDefExt ()  const override { return "plb"; };
 
     private:
         // copy-constraction & assign-operation is not supported
@@ -686,13 +683,13 @@ namespace OraMetaDict
     class Type : public PlsCode 
     {
     public:
-        Type (Dictionary& dictionary) 
+        explicit Type (Dictionary& dictionary) 
             : PlsCode(dictionary) {};
 
         void WriteAsIncopmlete (TextOutput& out, const WriteSettings&) const;
 
-        virtual const char* GetTypeStr () const { return "TYPE"; };
-        virtual const char* GetDefExt ()  const { return "pls"; };
+        const char* GetTypeStr () const override { return "TYPE"; };
+        const char* GetDefExt ()  const override { return "pls"; };
 
     private:
         // copy-constraction & assign-operation is not supported
@@ -705,11 +702,11 @@ namespace OraMetaDict
     class TypeBody : public PlsCode 
     {
     public:
-        TypeBody (Dictionary& dictionary) 
+        explicit TypeBody (Dictionary& dictionary) 
             : PlsCode(dictionary) {};
 
-        virtual const char* GetTypeStr () const { return "TYPE BODY"; };
-        virtual const char* GetDefExt ()  const { return "plb"; };
+        const char* GetTypeStr () const override { return "TYPE BODY"; };
+        const char* GetDefExt ()  const override { return "plb"; };
 
     private:
         // copy-constraction & assign-operation is not supported
@@ -722,13 +719,13 @@ namespace OraMetaDict
     class JavaSource : public PlsCode 
     {
     public:
-        JavaSource (Dictionary& dictionary) 
+        explicit JavaSource (Dictionary& dictionary) 
             : PlsCode(dictionary) {};
 
-        virtual const char* GetTypeStr () const { return "JAVA SOURCE"; };
-        virtual const char* GetDefExt ()  const { return "java"; };
+        const char* GetTypeStr () const override { return "JAVA SOURCE"; };
+        const char* GetDefExt ()  const override { return "java"; };
 
-        int Write (TextOutput& out, const WriteSettings& settings) const;
+        int Write (TextOutput& out, const WriteSettings& settings) const override;
 
     private:
         // copy-constraction & assign-operation is not supported
@@ -741,12 +738,12 @@ namespace OraMetaDict
     class Synonym : public DbObject 
     {
     public:
-        Synonym (Dictionary& dictionary) 
+        explicit Synonym (Dictionary& dictionary) 
             : DbObject(dictionary) {};
 
-        virtual bool        IsLight ()   const  { return true; };
-        virtual const char* GetTypeStr () const { return "SYNONYM"; };
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        bool        IsLight ()   const override { return true; };
+        const char* GetTypeStr () const override { return "SYNONYM"; };
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
     public:
         string m_strRefOwner, 
@@ -799,7 +796,7 @@ namespace OraMetaDict
     class GrantContainer : public DbObject
     {
     public:
-        GrantContainer (Dictionary& dictionary) 
+        explicit GrantContainer (Dictionary& dictionary) 
         : DbObject(dictionary) {};
 
         // If it's grantor then the arguments are (grantee_name, object_name)
@@ -810,7 +807,7 @@ namespace OraMetaDict
         
         void EnumGrants (void (*pfnDo)(const Grant&, void*), void* = 0, bool sort = false) const;
 
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
     public:
         GrantMap m_mapGrants;
@@ -824,8 +821,8 @@ namespace OraMetaDict
     class Grantor : public GrantContainer
     {
     public:
-        Grantor (Dictionary& dictionary) : GrantContainer(dictionary) {}
-        virtual const char* GetTypeStr () const { return "GRANTOR"; };
+        explicit Grantor (Dictionary& dictionary) : GrantContainer(dictionary) {}
+        const char* GetTypeStr () const override { return "GRANTOR"; };
 
         void WriteObjectGrants (const char* name, TextOutput&, const WriteSettings&) const;
     };
@@ -833,8 +830,8 @@ namespace OraMetaDict
     class Grantee : public GrantContainer
     {
     public:
-        Grantee (Dictionary& dictionary) : GrantContainer(dictionary) {}
-        virtual const char* GetTypeStr () const { return "GRANTEE"; };
+        explicit Grantee (Dictionary& dictionary) : GrantContainer(dictionary) {}
+        const char* GetTypeStr () const override { return "GRANTEE"; };
     };
 
 
@@ -842,11 +839,11 @@ namespace OraMetaDict
     class Cluster : public DbObject, public TableStorage 
     {
     public:
-        Cluster (Dictionary& dictionary);
+        explicit Cluster (Dictionary& dictionary);
 
-        virtual bool IsGrantable () const       { return true; }
-        virtual const char* GetTypeStr () const { return "CLUSTER"; };
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        bool IsGrantable () const override { return true; }
+        const char* GetTypeStr () const override { return "CLUSTER"; };
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
     public:
         bool   m_bIsHash;
@@ -877,12 +874,12 @@ namespace OraMetaDict
                m_strHost;
     public:
 
-        DBLink (Dictionary& dictionary) 
+        explicit DBLink (Dictionary& dictionary) 
         : DbObject(dictionary) {};
 
-        virtual bool IsLight ()     const       { return true; }
-        virtual const char* GetTypeStr () const { return "DATABASE LINK"; };
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        bool IsLight ()     const override { return true; }
+        const char* GetTypeStr () const override { return "DATABASE LINK"; };
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
     private:
         // copy-constraction & assign-operation is not supported
@@ -898,11 +895,11 @@ namespace OraMetaDict
     class SnapshotLog : public DbObject, public TableStorage 
     {
     public:
-        SnapshotLog (Dictionary& dictionary)
+        explicit SnapshotLog (Dictionary& dictionary)
         : DbObject(dictionary) {}
 
-        virtual const char* GetTypeStr () const      { return "SNAPSHOT LOG";   }
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        const char* GetTypeStr () const override { return "SNAPSHOT LOG";   }
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
     private:
         // copy-constraction & assign-operation is not supported
@@ -918,12 +915,12 @@ namespace OraMetaDict
     class Snapshot : public DbObject, public TableStorage 
     {
     public:
-        Snapshot (Dictionary& dictionary)
+        explicit Snapshot (Dictionary& dictionary)
         : DbObject(dictionary) {}
 
-        virtual bool IsGrantable () const       { return true; }
-        virtual const char* GetTypeStr () const { return "SNAPSHOT"; };
-        virtual int Write (TextOutput& out, const WriteSettings&) const;
+        bool IsGrantable () const override { return true; }
+        const char* GetTypeStr () const override { return "SNAPSHOT"; };
+        int Write (TextOutput& out, const WriteSettings&) const override;
 
     public:
         string m_strRefreshType,
@@ -949,5 +946,4 @@ namespace OraMetaDict
 
 } // END namespace OraMetaDict 
 
-#pragma warning ( pop )
 #endif//__METAOBJECTS_H__

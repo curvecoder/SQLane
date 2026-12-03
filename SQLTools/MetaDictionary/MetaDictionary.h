@@ -1,5 +1,5 @@
-/* 
-	SQLTools is a tool for Oracle database developers and DBAs.
+/*
+    SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2015 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -14,416 +14,328 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 /*
     04.10.2006 B#XXXXXXX - cannot get DDL for db link if its name is longer than 30 chars
 */
 
-#ifndef __METADICTIONARY_H__
-#define __METADICTIONARY_H__
 #pragma once
-#pragma warning ( push )
-#pragma warning ( disable : 4786 )
 
-//
-// Purpose: Class library for storing oracle db objects in meta-dictionary
-// Note: Copy-constraction & assign-operation is not supported for all classes
-//
-
-#include <string>
-#include <vector>
-#include <list>
-#include <map>
 #include "MetaDictionary/MetaObjects.h"
 
+#include <functional>
+#include <map>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <tuple>
+#include <utility>
 
-namespace OraMetaDict 
-{
-    class TextOutput;
+namespace OraMetaDict {
 
-    using std::string;
-    using std::map;
-    using std::list;
-    using std::vector;
-    using std::shared_ptr;
+class XNotFound : public std::runtime_error {
+public:
+    explicit XNotFound(std::string_view key);
+};
 
-    class XNotFound : public std::exception 
+class XAlreadyExists : public std::runtime_error {
+public:
+    explicit XAlreadyExists(std::string_view key);
+};
+
+// The objects of one type, by key: "OWNER.NAME", or the name alone for users, tablespaces, grantors and
+// grantees. std::less<> looks a key up without copying it into a std::string.
+template <class T> using ObjectMap = std::map<std::string, std::unique_ptr<T>, std::less<>>;
+
+using TableMapConstIter = ObjectMap<Table>::const_iterator;
+using ClusterMapConstIter = ObjectMap<Cluster>::const_iterator;
+using IndexMapConstIter = ObjectMap<Index>::const_iterator;
+using ViewMapConstIter = ObjectMap<View>::const_iterator;
+using ConstraintMapConstIter = ObjectMap<Constraint>::const_iterator;
+using GrantorMapConstIter = ObjectMap<Grantor>::const_iterator;
+
+// The key of an object owned by a schema: each part is cut to 128 characters, the longest Oracle name (a
+// database link name can be that long).
+std::string make_key(std::string_view owner, std::string_view name);
+
+// An object named by its schema and its name, as the object lists of the application give it.
+struct ObjectName {
+    std::string_view owner;
+    std::string_view name;
+};
+
+// The schema objects read from the database. An object never moves once created: the loaders and the DDL
+// writers keep references to it.
+class Dictionary {
+public:
+    Dictionary() = default;
+    Dictionary(const Dictionary&) = delete;
+    Dictionary& operator=(const Dictionary&) = delete;
+    Dictionary(Dictionary&&) = delete;
+    Dictionary& operator=(Dictionary&&) = delete;
+    ~Dictionary() = default;
+
+    // When true, creating an object whose key exists replaces it instead of throwing XAlreadyExists: the
+    // object list of the database browser loads the users and tablespaces again for every object.
+    [[nodiscard]] bool GetRewriteSharedDuplicate() const { return m_rewriteSharedDuplicate; }
+    void SetRewriteSharedDuplicate(bool value) { m_rewriteSharedDuplicate = value; }
+
+    User& CreateUser(std::string_view name) { return Create<User>(std::string(name)); }
+    Tablespace& CreateTablespace(std::string_view name) { return Create<Tablespace>(std::string(name)); }
+    Cluster& CreateCluster(std::string_view owner, std::string_view name)
     {
-    public:
-        XNotFound (const char* objName);
-    };
-
-    class XAlreadyExists : public std::exception 
+        return Create<Cluster>(make_key(owner, name));
+    }
+    Table& CreateTable(std::string_view owner, std::string_view name)
     {
-    public:
-        XAlreadyExists (const char* objName);
-    };
-
-    // typedefs for all using maps
-    typedef shared_ptr<User>              UserPtr;
-    typedef map<string, UserPtr>           UserMap;
-    typedef UserMap::iterator              UserMapIter;
-    typedef UserMap::const_iterator        UserMapConstIter;
-
-    typedef shared_ptr<Tablespace>        TablespacePtr;
-    typedef map<string, TablespacePtr>     TablespaceMap;
-    typedef TablespaceMap::iterator        TablespaceMapIter;
-    typedef TablespaceMap::const_iterator  TablespaceMapConstIter;
-
-    typedef shared_ptr<Cluster>           ClusterPtr;
-    typedef map<string, ClusterPtr>        ClusterMap;
-    typedef ClusterMap::iterator           ClusterMapIter;
-    typedef ClusterMap::const_iterator     ClusterMapConstIter;
-
-    typedef shared_ptr<Table>             TablePtr;
-    typedef map<string, TablePtr>          TableMap;
-    typedef TableMap::iterator             TableMapIter;
-    typedef TableMap::const_iterator       TableMapConstIter;
-
-    typedef shared_ptr<Index>             IndexPtr;
-    typedef map<string, IndexPtr>          IndexMap;
-    typedef IndexMap::iterator             IndexMapIter;
-    typedef IndexMap::const_iterator       IndexMapConstIter;
-
-    typedef shared_ptr<Constraint>        ConstraintPtr;
-    typedef map<string, ConstraintPtr>     ConstraintMap;
-    typedef ConstraintMap::iterator        ConstraintMapIter;
-    typedef ConstraintMap::const_iterator  ConstraintMapConstIter;
-
-    typedef shared_ptr<Trigger>           TriggerPtr;
-    typedef map<string, TriggerPtr>        TriggerMap;
-    typedef TriggerMap::iterator           TriggerMapIter;
-    typedef TriggerMap::const_iterator     TriggerMapConstIter;
-
-    typedef shared_ptr<View> ViewPtr;
-    typedef map<string, ViewPtr>           ViewMap;
-    typedef ViewMap::iterator              ViewMapIter;
-    typedef ViewMap::const_iterator        ViewMapConstIter;
-
-    typedef shared_ptr<Sequence>          SequencePtr;
-    typedef map<string, SequencePtr>       SequenceMap;
-    typedef SequenceMap::iterator          SequenceMapIter;
-    typedef SequenceMap::const_iterator    SequenceMapConstIter;
-
-    typedef shared_ptr<Function>          FunctionPtr;
-    typedef map<string, FunctionPtr>       FunctionMap;
-    typedef FunctionMap::iterator          FunctionMapIter;
-    typedef FunctionMap::const_iterator    FunctionMapConstIter;
-
-    typedef shared_ptr<Procedure>         ProcedurePtr;
-    typedef map<string, ProcedurePtr>      ProcedureMap;
-    typedef ProcedureMap::iterator         ProcedureMapIter;
-    typedef ProcedureMap::const_iterator   ProcedureMapConstIter;
-
-    typedef shared_ptr<Package>           PackagePtr;
-    typedef map<string, PackagePtr>        PackageMap;
-    typedef PackageMap::iterator           PackageMapIter;
-    typedef PackageMap::const_iterator     PackageMapConstIter;
-
-    typedef shared_ptr<PackageBody>       PackageBodyPtr;
-    typedef map<string, PackageBodyPtr>    PackageBodyMap;
-    typedef PackageBodyMap::iterator       PackageBodyMapIter;
-    typedef PackageBodyMap::const_iterator PackageBodyMapConstIter;
-
-    typedef shared_ptr<Type>              TypePtr;
-    typedef map<string, TypePtr>           TypeMap;
-    typedef TypeMap::iterator              TypeMapIter;
-    typedef TypeMap::const_iterator        TypeMapConstIter;
-
-    typedef shared_ptr<TypeBody>          TypeBodyPtr;
-    typedef map<string, TypeBodyPtr>       TypeBodyMap;
-    typedef TypeBodyMap::iterator          TypeBodyMapIter;
-    typedef TypeBodyMap::const_iterator    TypeBodyMapConstIter;
-
-    typedef shared_ptr<JavaSource>        JavaSourcePtr;
-    typedef map<string, JavaSourcePtr>     JavaSourceMap;
-    typedef JavaSourceMap::iterator        JavaSourceMapIter;
-    typedef JavaSourceMap::const_iterator  JavaSourceMapConstIter;
-
-    typedef shared_ptr<Synonym>           SynonymPtr;
-    typedef map<string, SynonymPtr>        SynonymMap;
-    typedef SynonymMap::iterator           SynonymMapIter;
-    typedef SynonymMap::const_iterator     SynonymMapConstIter;
-
-    typedef shared_ptr<Grantor> GrantorPtr;
-    typedef map<string, GrantorPtr>        GrantorMap;
-    typedef GrantorMap::iterator           GrantorMapIter;
-    typedef GrantorMap::const_iterator     GrantorMapConstIter;
-
-    typedef shared_ptr<Grantee> GranteePtr;
-    typedef map<string, GranteePtr>        GranteeMap;
-    typedef GranteeMap::iterator           GranteeMapIter;
-    typedef GranteeMap::const_iterator     GranteeMapConstIter;
-
-    typedef shared_ptr<DBLink>            DBLinkPtr;
-    typedef map<string, DBLinkPtr>         DBLinkMap;
-    typedef DBLinkMap::iterator            DBLinkMapIter;
-    typedef DBLinkMap::const_iterator      DBLinkMapConstIter;
-
-    typedef shared_ptr<SnapshotLog>       SnapshotLogPtr;
-    typedef map<string, SnapshotLogPtr>    SnapshotLogMap;
-    typedef SnapshotLogMap::iterator       SnapshotLogMapIter;
-    typedef SnapshotLogMap::const_iterator SnapshotLogMapConstIter;
-
-    typedef shared_ptr<Snapshot>          SnapshotPtr;
-    typedef map<string, SnapshotPtr>       SnapshotMap;
-    typedef SnapshotMap::iterator          SnapshotMapIter;
-    typedef SnapshotMap::const_iterator    SnapshotMapConstIter;
-
-
-    class Dictionary 
+        return Create<Table>(make_key(owner, name));
+    }
+    Index& CreateIndex(std::string_view owner, std::string_view name)
     {
-    public:
-        Dictionary () { m_bRewriteSharedDuplicate = false; };
-
-        // if property is true, then a second loading (USER, TABLESPACE) is valid
-        bool GetRewriteSharedDuplicate () const   { return m_bRewriteSharedDuplicate; };
-        void SetRewriteSharedDuplicate (bool val) { m_bRewriteSharedDuplicate = val; };
-
-        User&        CreateUser       (const char*) ;
-        Tablespace&  CreateTablespace (const char*);
-        Cluster&     CreateCluster    (const char*, const char*);
-        Table&       CreateTable      (const char*, const char*);
-        Index&       CreateIndex      (const char*, const char*);
-        Constraint&  CreateConstraint (const char*, const char*);
-        Trigger&     CreateTrigger    (const char*, const char*);
-        View&        CreateView       (const char*, const char*);
-        Sequence&    CreateSequence   (const char*, const char*);
-        Function&    CreateFunction   (const char*, const char*);
-        Procedure&   CreateProcedure  (const char*, const char*);
-        Package&     CreatePackage    (const char*, const char*);
-        PackageBody& CreatePackageBody(const char*, const char*);
-        Type&        CreateType       (const char*, const char*);
-        TypeBody&    CreateTypeBody   (const char*, const char*);
-        JavaSource&  CreateJavaSource (const char*, const char*);
-        Synonym&     CreateSynonym    (const char*, const char*);
-        // pseudo-objects
-        Grantor&     CreateGrantor    (const char*);
-        Grantee&     CreateGrantee    (const char*);
-        // last add-on
-        DBLink&      CreateDBLink     (const char*, const char*);
-        SnapshotLog& CreateSnapshotLog(const char*, const char*);
-        Snapshot&    CreateSnapshot   (const char*, const char*);
-
-
-        DbObject&    LookupObject     (const char*, const char*, const char* szType);
-        User&        LookupUser       (const char*);
-        Tablespace&  LookupTablespace (const char*);
-        Cluster&     LookupCluster    (const char*, const char* = 0);
-        Table&       LookupTable      (const char*, const char* = 0);
-        Index&       LookupIndex      (const char*, const char* = 0);
-        Constraint&  LookupConstraint (const char*, const char* = 0);
-        Trigger&     LookupTrigger    (const char*, const char* = 0);
-        View&        LookupView       (const char*, const char* = 0);
-        Sequence&    LookupSequence   (const char*, const char* = 0);
-        Function&    LookupFunction   (const char*, const char* = 0);
-        Procedure&   LookupProcedure  (const char*, const char* = 0);
-        Package&     LookupPackage    (const char*, const char* = 0);
-        PackageBody& LookupPackageBody(const char*, const char* = 0);
-        Type&        LookupType       (const char*, const char* = 0);
-        TypeBody&    LookupTypeBody   (const char*, const char* = 0);
-        JavaSource&  LookupJavaSource (const char*, const char* = 0);
-        Synonym&     LookupSynonym    (const char*, const char* = 0);
-        // pseudo-objects
-        Grantor&     LookupGrantor    (const char*);
-        Grantee&     LookupGrantee    (const char*);
-        // last add-on
-        DBLink&      LookupDBLink     (const char*, const char* = 0);
-        SnapshotLog& LookupSnapshotLog(const char*, const char* = 0);
-        Snapshot&    LookupSnapshot   (const char*, const char* = 0);
-
-        const DbObject&    LookupObject     (const char*, const char*, const char* szType) const;
-        const User&        LookupUser       (const char*) const;
-        const Tablespace&  LookupTablespace (const char*) const;
-        const Cluster&     LookupCluster    (const char*, const char* = 0) const;
-        const Table&       LookupTable      (const char*, const char* = 0) const;
-        const Index&       LookupIndex      (const char*, const char* = 0) const;
-        const Constraint&  LookupConstraint (const char*, const char* = 0) const;
-        const Trigger&     LookupTrigger    (const char*, const char* = 0) const;
-        const View&        LookupView       (const char*, const char* = 0) const;
-        const Sequence&    LookupSequence   (const char*, const char* = 0) const;
-        const Function&    LookupFunction   (const char*, const char* = 0) const;
-        const Procedure&   LookupProcedure  (const char*, const char* = 0) const;
-        const Package&     LookupPackage    (const char*, const char* = 0) const;
-        const PackageBody& LookupPackageBody(const char*, const char* = 0) const;
-        const Type&        LookupType       (const char*, const char* = 0) const;
-        const TypeBody&    LookupTypeBody   (const char*, const char* = 0) const;
-        const JavaSource&  LookupJavaSource (const char*, const char* = 0) const;
-        const Synonym&     LookupSynonym    (const char*, const char* = 0) const;
-        // pseudo-objects
-        const Grantor&     LookupGrantor    (const char*) const;
-        const Grantee&     LookupGrantee    (const char*) const;
-        // last add-on
-        const DBLink&      LookupDBLink     (const char*, const char* = 0) const;
-        const SnapshotLog& LookupSnapshotLog(const char*, const char* = 0) const;
-        const Snapshot&    LookupSnapshot   (const char*, const char* = 0) const;
-
-
-        void EnumUsers         (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumTablespaces   (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumClusters      (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumTables        (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumConstraints   (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumIndexes       (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumTriggers      (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumViews         (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumSequences     (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumFunctions     (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumProcedures    (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumPackages      (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumPackageBodies (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumTypes         (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumTypeBodies    (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumJavaSources   (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumSynonyms      (void (*pfnDo)(DbObject&, void*), void* = 0);
-        // pseudo-objects
-        void EnumGrantors      (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumGrantees      (void (*pfnDo)(DbObject&, void*), void* = 0);
-        // last add-on
-        void EnumDBLinks       (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumSnapshotLogs  (void (*pfnDo)(DbObject&, void*), void* = 0);
-        void EnumSnapshots     (void (*pfnDo)(DbObject&, void*), void* = 0);
-
-        //   InitIterators (map.begin(), map.end());
-        void InitIterators (UserMapConstIter&,        UserMapConstIter&) const;
-        void InitIterators (TablespaceMapConstIter&,  TablespaceMapConstIter&) const;
-        void InitIterators (ClusterMapConstIter&,     ClusterMapConstIter&) const;
-        void InitIterators (TableMapConstIter&,       TableMapConstIter&) const;
-        void InitIterators (ConstraintMapConstIter&,  ConstraintMapConstIter&) const;
-        void InitIterators (IndexMapConstIter&,       IndexMapConstIter&) const;
-        void InitIterators (TriggerMapConstIter&,     TriggerMapConstIter&) const;
-        void InitIterators (ViewMapConstIter&,        ViewMapConstIter&) const;
-        void InitIterators (SequenceMapConstIter&,    SequenceMapConstIter&) const;
-        void InitIterators (FunctionMapConstIter&,    FunctionMapConstIter&) const;
-        void InitIterators (ProcedureMapConstIter&,   ProcedureMapConstIter&) const;
-        void InitIterators (PackageMapConstIter&,     PackageMapConstIter&) const;
-        void InitIterators (PackageBodyMapConstIter&, PackageBodyMapConstIter&) const;
-        void InitIterators (TypeMapConstIter&,        TypeMapConstIter&) const;
-        void InitIterators (TypeBodyMapConstIter&,    TypeBodyMapConstIter&) const;
-        void InitIterators (JavaSourceMapConstIter&,  JavaSourceMapConstIter&) const;
-        void InitIterators (SynonymMapConstIter&,     SynonymMapConstIter&) const;
-        void InitIterators (GrantorMapConstIter&,     GrantorMapConstIter&) const;
-        void InitIterators (GranteeMapConstIter&,     GranteeMapConstIter&) const;
-        // last add-on
-        void InitIterators (DBLinkMapConstIter&,      DBLinkMapConstIter&) const;
-        void InitIterators (SnapshotLogMapConstIter&, SnapshotLogMapConstIter&) const;
-        void InitIterators (SnapshotMapConstIter&,    SnapshotMapConstIter&) const;
-
-        void DestroyAll ();
-        void DestroyUser       (const char*);
-        void DestroyTablespace (const char*);
-        void DestroyCluster    (const char*, const char* = 0);
-        void DestroyTable      (const char*, const char* = 0);
-        void DestroyIndex      (const char*, const char* = 0);
-        void DestroyConstraint (const char*, const char* = 0);
-        void DestroyTrigger    (const char*, const char* = 0);
-        void DestroyView       (const char*, const char* = 0);
-        void DestroySequence   (const char*, const char* = 0);
-        void DestroyFunction   (const char*, const char* = 0);
-        void DestroyProcedure  (const char*, const char* = 0);
-        void DestroyPackage    (const char*, const char* = 0);
-        void DestroyPackageBody(const char*, const char* = 0);
-        void DestroyType       (const char*, const char* = 0);
-        void DestroyTypeBody   (const char*, const char* = 0);
-        void DestroyJavaSource (const char*, const char* = 0);
-        void DestroySynonym    (const char*, const char* = 0);
-        // pseudo-objects
-        void DestroyGrantor    (const char*);
-        void DestroyGrantee    (const char*);
-        // last add-on
-        void DestroyDBLink     (const char*, const char*);
-        void DestroySnapshotLog(const char*, const char*);
-        void DestroySnapshot   (const char*, const char*);
-
-    private:
-        bool m_bRewriteSharedDuplicate; // if property is true, then a second loading (USER, TABLESPACE) is valid
-
-        UserMap        m_mapUsers;
-        TablespaceMap  m_mapTablespaces;
-        ClusterMap     m_mapClusters;
-        TableMap       m_mapTables;
-        IndexMap       m_mapIndexes;
-        ConstraintMap  m_mapConstraints;
-        TriggerMap     m_mapTriggers;
-        ViewMap        m_mapViews;
-        SequenceMap    m_mapSequences;
-        FunctionMap    m_mapFunctions;
-        ProcedureMap   m_mapProcedures;
-        PackageMap     m_mapPackages;
-        PackageBodyMap m_mapPackageBodies;
-        TypeMap        m_mapTypes;
-        TypeBodyMap    m_mapTypeBodies;
-        JavaSourceMap  m_mapJavaSources;
-        SynonymMap     m_mapSynonyms;
-        // pseudo-objects
-        GrantorMap     m_mapGrantors;
-        GranteeMap     m_mapGrantees;
-        // last add-on
-        DBLinkMap      m_mapDBLinks;
-        SnapshotLogMap m_mapSnapshotLogs;
-        SnapshotMap    m_mapSnapshots;
-
-    private:
-        // copy-constraction & assign-operation is not supported
-        Dictionary (const Dictionary&);
-        void operator = (const Dictionary&);
-    };
-
-
-    /// Helper functions and constants //////////////////////////////////////////
-
-    const int cnDbNameSize     = 128;                   // db object name size, changed to 128 because of db link name
-    const int cnDbNameBuffSize = cnDbNameSize + 1;      // buffer for name (+ '\0')
-    const int cnDbKeySize      = 2 * cnDbNameBuffSize;  // buffer for key (owner + '.' + name + '\0')
-
-    const char* make_key (char szKey[cnDbKeySize], const char* szOwner, const char* szName);
-    
-    /// Inline function implementation //////////////////////////////////////////
-    
-    inline
-    void Dictionary::InitIterators (ClusterMapConstIter& begin, ClusterMapConstIter& end) const
+        return Create<Index>(make_key(owner, name));
+    }
+    Constraint& CreateConstraint(std::string_view owner, std::string_view name)
     {
-        begin = m_mapClusters.begin();
-        end   = m_mapClusters.end();
+        return Create<Constraint>(make_key(owner, name));
+    }
+    Trigger& CreateTrigger(std::string_view owner, std::string_view name)
+    {
+        return Create<Trigger>(make_key(owner, name));
+    }
+    View& CreateView(std::string_view owner, std::string_view name)
+    {
+        return Create<View>(make_key(owner, name));
+    }
+    Sequence& CreateSequence(std::string_view owner, std::string_view name)
+    {
+        return Create<Sequence>(make_key(owner, name));
+    }
+    Function& CreateFunction(std::string_view owner, std::string_view name)
+    {
+        return Create<Function>(make_key(owner, name));
+    }
+    Procedure& CreateProcedure(std::string_view owner, std::string_view name)
+    {
+        return Create<Procedure>(make_key(owner, name));
+    }
+    Package& CreatePackage(std::string_view owner, std::string_view name)
+    {
+        return Create<Package>(make_key(owner, name));
+    }
+    PackageBody& CreatePackageBody(std::string_view owner, std::string_view name)
+    {
+        return Create<PackageBody>(make_key(owner, name));
+    }
+    Type& CreateType(std::string_view owner, std::string_view name)
+    {
+        return Create<Type>(make_key(owner, name));
+    }
+    TypeBody& CreateTypeBody(std::string_view owner, std::string_view name)
+    {
+        return Create<TypeBody>(make_key(owner, name));
+    }
+    JavaSource& CreateJavaSource(std::string_view owner, std::string_view name)
+    {
+        return Create<JavaSource>(make_key(owner, name));
+    }
+    Synonym& CreateSynonym(std::string_view owner, std::string_view name)
+    {
+        return Create<Synonym>(make_key(owner, name));
+    }
+    Grantor& CreateGrantor(std::string_view name) { return Create<Grantor>(std::string(name)); }
+    Grantee& CreateGrantee(std::string_view name) { return Create<Grantee>(std::string(name)); }
+    DBLink& CreateDBLink(std::string_view owner, std::string_view name)
+    {
+        return Create<DBLink>(make_key(owner, name));
+    }
+    SnapshotLog& CreateSnapshotLog(std::string_view owner, std::string_view name)
+    {
+        return Create<SnapshotLog>(make_key(owner, name));
+    }
+    // No snapshot is created: Loader_Snapshot.cpp, which loaded them, is not built. LookupObject still
+    // answers "SNAPSHOT" with XNotFound, as it did.
+
+    // The object of an Oracle type ("TABLE", "PACKAGE BODY", "JAVA SOURCE"...), whatever its case. The owner
+    // is ignored for users, tablespaces, grantors and grantees. Throws std::runtime_error for an unknown
+    // type.
+    DbObject& LookupObject(const ObjectName& object, std::string_view type);
+
+    User& LookupUser(std::string_view name) { return Find<User>(name); }
+    [[nodiscard]] const User& LookupUser(std::string_view name) const { return Find<User>(name); }
+    Tablespace& LookupTablespace(std::string_view name) { return Find<Tablespace>(name); }
+    [[nodiscard]] const Tablespace& LookupTablespace(std::string_view name) const
+    {
+        return Find<Tablespace>(name);
+    }
+    Cluster& LookupCluster(std::string_view owner, std::string_view name)
+    {
+        return Find<Cluster>(make_key(owner, name));
+    }
+    Table& LookupTable(std::string_view owner, std::string_view name)
+    {
+        return Find<Table>(make_key(owner, name));
+    }
+    // The index, constraint and trigger lists of a table hold whole keys.
+    Index& LookupIndex(std::string_view key) { return Find<Index>(key); }
+    Index& LookupIndex(std::string_view owner, std::string_view name)
+    {
+        return Find<Index>(make_key(owner, name));
+    }
+    Constraint& LookupConstraint(std::string_view key) { return Find<Constraint>(key); }
+    Constraint& LookupConstraint(std::string_view owner, std::string_view name)
+    {
+        return Find<Constraint>(make_key(owner, name));
+    }
+    Trigger& LookupTrigger(std::string_view key) { return Find<Trigger>(key); }
+    Trigger& LookupTrigger(std::string_view owner, std::string_view name)
+    {
+        return Find<Trigger>(make_key(owner, name));
+    }
+    View& LookupView(std::string_view owner, std::string_view name)
+    {
+        return Find<View>(make_key(owner, name));
+    }
+    Sequence& LookupSequence(std::string_view owner, std::string_view name)
+    {
+        return Find<Sequence>(make_key(owner, name));
+    }
+    Function& LookupFunction(std::string_view owner, std::string_view name)
+    {
+        return Find<Function>(make_key(owner, name));
+    }
+    Procedure& LookupProcedure(std::string_view owner, std::string_view name)
+    {
+        return Find<Procedure>(make_key(owner, name));
+    }
+    Package& LookupPackage(std::string_view owner, std::string_view name)
+    {
+        return Find<Package>(make_key(owner, name));
+    }
+    PackageBody& LookupPackageBody(std::string_view owner, std::string_view name)
+    {
+        return Find<PackageBody>(make_key(owner, name));
+    }
+    Type& LookupType(std::string_view owner, std::string_view name)
+    {
+        return Find<Type>(make_key(owner, name));
+    }
+    TypeBody& LookupTypeBody(std::string_view owner, std::string_view name)
+    {
+        return Find<TypeBody>(make_key(owner, name));
+    }
+    JavaSource& LookupJavaSource(std::string_view owner, std::string_view name)
+    {
+        return Find<JavaSource>(make_key(owner, name));
+    }
+    Synonym& LookupSynonym(std::string_view owner, std::string_view name)
+    {
+        return Find<Synonym>(make_key(owner, name));
+    }
+    Grantor& LookupGrantor(std::string_view name) { return Find<Grantor>(name); }
+    Grantee& LookupGrantee(std::string_view name) { return Find<Grantee>(name); }
+    DBLink& LookupDBLink(std::string_view owner, std::string_view name)
+    {
+        return Find<DBLink>(make_key(owner, name));
+    }
+    SnapshotLog& LookupSnapshotLog(std::string_view owner, std::string_view name)
+    {
+        return Find<SnapshotLog>(make_key(owner, name));
+    }
+    Snapshot& LookupSnapshot(std::string_view owner, std::string_view name)
+    {
+        return Find<Snapshot>(make_key(owner, name));
     }
 
-    inline
-    void Dictionary::InitIterators (TableMapConstIter& begin, TableMapConstIter& end) const
+    // Calls pfnDo on every object of the type, in key order, with param as its second argument.
+    using ObjectCallback = void (*)(DbObject&, void*);
+    void EnumTables(ObjectCallback pfnDo, void* param) { Enum<Table>(pfnDo, param); }
+    void EnumTriggers(ObjectCallback pfnDo, void* param) { Enum<Trigger>(pfnDo, param); }
+    void EnumViews(ObjectCallback pfnDo, void* param) { Enum<View>(pfnDo, param); }
+    void EnumSequences(ObjectCallback pfnDo, void* param) { Enum<Sequence>(pfnDo, param); }
+    void EnumFunctions(ObjectCallback pfnDo, void* param) { Enum<Function>(pfnDo, param); }
+    void EnumProcedures(ObjectCallback pfnDo, void* param) { Enum<Procedure>(pfnDo, param); }
+    void EnumPackages(ObjectCallback pfnDo, void* param) { Enum<Package>(pfnDo, param); }
+    void EnumPackageBodies(ObjectCallback pfnDo, void* param) { Enum<PackageBody>(pfnDo, param); }
+    void EnumTypes(ObjectCallback pfnDo, void* param) { Enum<Type>(pfnDo, param); }
+    void EnumTypeBodies(ObjectCallback pfnDo, void* param) { Enum<TypeBody>(pfnDo, param); }
+    void EnumSynonyms(ObjectCallback pfnDo, void* param) { Enum<Synonym>(pfnDo, param); }
+    void EnumGrantors(ObjectCallback pfnDo, void* param) { Enum<Grantor>(pfnDo, param); }
+
+    // [begin, end) of the objects of the type, in key order.
+    void InitIterators(TableMapConstIter& begin, TableMapConstIter& end) const { Span<Table>(begin, end); }
+    void InitIterators(ClusterMapConstIter& begin, ClusterMapConstIter& end) const
     {
-        begin = m_mapTables.begin();
-        end   = m_mapTables.end();
+        Span<Cluster>(begin, end);
     }
-    
-    inline
-    void Dictionary::InitIterators (ConstraintMapConstIter& begin,  ConstraintMapConstIter& end) const
+    void InitIterators(IndexMapConstIter& begin, IndexMapConstIter& end) const { Span<Index>(begin, end); }
+    void InitIterators(ViewMapConstIter& begin, ViewMapConstIter& end) const { Span<View>(begin, end); }
+    void InitIterators(ConstraintMapConstIter& begin, ConstraintMapConstIter& end) const
     {
-        begin = m_mapConstraints.begin();
-        end   = m_mapConstraints.end();
+        Span<Constraint>(begin, end);
     }
-    
-    inline
-    void Dictionary::InitIterators (IndexMapConstIter& begin, IndexMapConstIter& end) const
+    void InitIterators(GrantorMapConstIter& begin, GrantorMapConstIter& end) const
     {
-        begin = m_mapIndexes.begin();
-        end   = m_mapIndexes.end();
+        Span<Grantor>(begin, end);
     }
 
-    inline
-    void Dictionary::InitIterators (ViewMapConstIter& begin, ViewMapConstIter& end) const
+private:
+    template <class T> ObjectMap<T>& Objects() { return std::get<ObjectMap<T>>(m_objects); }
+    template <class T> [[nodiscard]] const ObjectMap<T>& Objects() const
     {
-        begin = m_mapViews.begin();
-        end   = m_mapViews.end();
+        return std::get<ObjectMap<T>>(m_objects);
     }
 
-    inline
-    void Dictionary::InitIterators (GrantorMapConstIter& begin, GrantorMapConstIter& end) const
+    template <class T> T& Create(std::string key)
     {
-        begin = m_mapGrantors.begin();
-        end   = m_mapGrantors.end();
+        ObjectMap<T>& objects = Objects<T>();
+        const auto found = objects.find(key);
+        if (found == objects.end()) {
+            return *objects.emplace(std::move(key), std::make_unique<T>(*this)).first->second;
+        }
+        if (!m_rewriteSharedDuplicate) {
+            throw XAlreadyExists(key);
+        }
+        found->second = std::make_unique<T>(*this);
+        return *found->second;
     }
-}  // END namespace OraMetaDict 
 
-#pragma warning ( pop )
-#endif//__METADICTIONARY_H__
+    // One lookup for both overloads of LookupUser and LookupTablespace: the maps hold pointers, so a const
+    // dictionary still reaches its objects, and the const overloads give them back as const.
+    template <class T> [[nodiscard]] T& Find(std::string_view key) const
+    {
+        const ObjectMap<T>& objects = Objects<T>();
+        const auto found = objects.find(key);
+        if (found == objects.end()) {
+            throw XNotFound(key);
+        }
+        return *found->second;
+    }
+
+    template <class T> void Enum(ObjectCallback pfnDo, void* param)
+    {
+        for (const auto& entry : Objects<T>()) {
+            pfnDo(*entry.second, param);
+        }
+    }
+
+    template <class T>
+    void Span(typename ObjectMap<T>::const_iterator& begin, typename ObjectMap<T>::const_iterator& end) const
+    {
+        begin = Objects<T>().begin();
+        end = Objects<T>().end();
+    }
+
+    bool m_rewriteSharedDuplicate{false};
+    std::tuple<ObjectMap<User>, ObjectMap<Tablespace>, ObjectMap<Cluster>, ObjectMap<Table>, ObjectMap<Index>,
+               ObjectMap<Constraint>, ObjectMap<Trigger>, ObjectMap<View>, ObjectMap<Sequence>,
+               ObjectMap<Function>, ObjectMap<Procedure>, ObjectMap<Package>, ObjectMap<PackageBody>,
+               ObjectMap<Type>, ObjectMap<TypeBody>, ObjectMap<JavaSource>, ObjectMap<Synonym>,
+               ObjectMap<Grantor>, ObjectMap<Grantee>, ObjectMap<DBLink>, ObjectMap<SnapshotLog>,
+               ObjectMap<Snapshot>>
+        m_objects;
+};
+
+} // namespace OraMetaDict

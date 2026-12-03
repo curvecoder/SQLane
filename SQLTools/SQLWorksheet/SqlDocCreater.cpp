@@ -210,9 +210,9 @@ void SqlDocCreater::Put (const DbObject& object, const SQLToolsSettings& setting
             try
             {
                 if (!strcmp(m_strType,"PACKAGE"))
-                    pPackageBody = &object.GetDictionary().LookupPackageBody(m_strOwner, m_strName);
+                    pPackageBody = &object.GetDictionary().LookupPackageBody(m_strOwner.GetString(), m_strName.GetString());
                 else
-                    pPackageBody = &object.GetDictionary().LookupTypeBody(m_strOwner, m_strName);
+                    pPackageBody = &object.GetDictionary().LookupTypeBody(m_strOwner.GetString(), m_strName.GetString());
             }
             catch (const XNotFound&)
             {
@@ -226,9 +226,9 @@ void SqlDocCreater::Put (const DbObject& object, const SQLToolsSettings& setting
             try
             {
                 if (!strcmp(m_strType,"PACKAGE BODY"))
-                    pPackage = &object.GetDictionary().LookupPackage(m_strOwner, m_strName);
+                    pPackage = &object.GetDictionary().LookupPackage(m_strOwner.GetString(), m_strName.GetString());
                 else
-                    pPackage = &object.GetDictionary().LookupType(m_strOwner, m_strName);
+                    pPackage = &object.GetDictionary().LookupType(m_strOwner.GetString(), m_strName.GetString());
             }
             catch (const XNotFound&)
             {

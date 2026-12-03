@@ -22,6 +22,7 @@
 #define __ExtractDDLSettings_H__
 
 #include <string>
+#include "Common/Properties.h"
 #include "MetaDictionary/MetaSettings.h"
 
     using std::string;

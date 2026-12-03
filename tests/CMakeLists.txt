@@ -85,6 +85,8 @@ if(TARGET sqltools_editor)
         EditContextSelectionTests.cpp
         EditContextSmokeTests.cpp
         EditContextTypingTests.cpp
+        MetaDictionaryTests.cpp
+        MetaSettingsTests.cpp
         TextOutputTests.cpp)
     target_link_libraries(sqltools_editor_tests PRIVATE sqltools_editor doctest::doctest)
     # The legacy headers are not self-contained: like the sources, they expect the precompiled header first.

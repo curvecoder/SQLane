@@ -1063,7 +1063,7 @@ void CPLSWorksheetDoc::OnSqlDescribe()
                 false/*bUseLike*/
                 );
 
-            m_objects[0] = &m_dictionary.LookupObject(m_owner.c_str(), m_name.c_str(), m_type.c_str());
+            m_objects[0] = &m_dictionary.LookupObject({m_owner.c_str(), m_name.c_str()}, m_type.c_str());
 
             if (const Synonym* pSynonym = dynamic_cast<const Synonym*>(m_objects[0]))
             {
@@ -1090,8 +1090,8 @@ void CPLSWorksheetDoc::OnSqlDescribe()
                             );
 
                         m_objects[1] = &m_dictionary.LookupObject(
-                            result.begin()->owner.c_str(), 
-                            result.begin()->name.c_str(), 
+                            {result.begin()->owner.c_str(), 
+                             result.begin()->name.c_str()}, 
                             result.begin()->type.c_str()
                             );
                     }

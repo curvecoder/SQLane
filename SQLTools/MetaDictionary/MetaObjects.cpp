@@ -75,6 +75,7 @@
 
 #include "stdafx.h"
 #include <algorithm>
+#include <climits>
 #include <sstream>
 #include "COMMON/ExceptionHandling.h"
 #include "COMMON/StringTransforms.h"
@@ -210,7 +211,8 @@ namespace OraMetaDict
             out.PutLine(text, len);
         else 
         {
-            istringstream i(text, len);
+            // MSVC took len for an openmode, which an input string stream ignores: the whole text is read.
+            istringstream i(text);
             string buffer;
 
             while (getline(i, buffer, '\n')) 
@@ -275,40 +277,6 @@ namespace OraMetaDict
             pGrantor->WriteObjectGrants(m_strName.c_str(), out, settings);
     }
 
-    /// WriteSettings //////////////////////////////////////////////////////////
-
-    CMN_IMPL_PROPERTY_BINDER(WriteSettings);
-    // Common settings
-    CMN_IMPL_PROPERTY(WriteSettings, Comments              , true);               
-    CMN_IMPL_PROPERTY(WriteSettings, Grants                , true);                 
-    CMN_IMPL_PROPERTY(WriteSettings, LowerNames            , true);             
-    CMN_IMPL_PROPERTY(WriteSettings, ShemaName             , false);              
-    CMN_IMPL_PROPERTY(WriteSettings, SQLPlusCompatibility  , true); 
-    CMN_IMPL_PROPERTY(WriteSettings, GeneratePrompts       , true); 
-    // Table Specific
-    CMN_IMPL_PROPERTY(WriteSettings, CommentsAfterColumn   , false);    
-    CMN_IMPL_PROPERTY(WriteSettings, CommentsPos           , 48);            
-    CMN_IMPL_PROPERTY(WriteSettings, Constraints           , true);            
-    CMN_IMPL_PROPERTY(WriteSettings, Indexes               , true);                
-    CMN_IMPL_PROPERTY(WriteSettings, NoStorageForConstraint, false); 
-    CMN_IMPL_PROPERTY(WriteSettings, StorageClause         , 1);          
-    CMN_IMPL_PROPERTY(WriteSettings, AlwaysPutTablespace   , false);    
-    CMN_IMPL_PROPERTY(WriteSettings, TableDefinition       , true);        
-    CMN_IMPL_PROPERTY(WriteSettings, Triggers              , true);               
-    // Othes
-    CMN_IMPL_PROPERTY(WriteSettings, SequnceWithStart      , false);       
-    CMN_IMPL_PROPERTY(WriteSettings, ViewWithTriggers      , true);       
-    CMN_IMPL_PROPERTY(WriteSettings, ViewWithForce         , false);          
-    // Hidden
-    CMN_IMPL_PROPERTY(WriteSettings, EndOfShortStatement   , ";");    
-    CMN_IMPL_PROPERTY(WriteSettings, StorageSubstitutedClause, false);
-    CMN_IMPL_PROPERTY(WriteSettings, AlwaysWriteColumnLengthSematics, false);
-
-    WriteSettings::WriteSettings ()
-    {
-        CMN_GET_THIS_PROPERTY_BINDER.initialize(*this);
-    }
-
     /// Storage ////////////////////////////////////////////////////////////////
 
     Storage::Storage (/**Dictionary& dictionary*/) 
@@ -332,13 +300,13 @@ namespace OraMetaDict
     static void PRINT_LINE_INT(TextOutput& out, int par, const char* fmt)           
     { 
         char buff[128]; buff[sizeof(buff)-1] = 0; 
-        _snprintf(buff, sizeof(buff)-1, fmt, par); 
+        snprintf(buff, sizeof(buff), fmt, par); 
         out.PutLine(buff); 
     }
     static void PRINT_INT(TextOutput& out, int par, const char* fmt)                
     { 
         char buff[128]; buff[sizeof(buff)-1] = 0; 
-        _snprintf(buff, sizeof(buff)-1, fmt, par); 
+        snprintf(buff, sizeof(buff), fmt, par); 
         out.Put(buff);   
     }
 
@@ -735,7 +703,7 @@ namespace OraMetaDict
             )
             {
                 char buff[128]; buff[sizeof(buff)-1] = 0;
-                _snprintf(buff, sizeof(buff)-1, " %d", m_nCompressionPrefixLength); 
+                snprintf(buff, sizeof(buff), " %d", m_nCompressionPrefixLength); 
                 out.Put(buff);
             }
 
@@ -945,7 +913,7 @@ namespace OraMetaDict
                 || m_IOTOverflow_PCTThreshold != 50)
                 {
                     char buff[128]; buff[sizeof(buff)-1] = 0;
-                    _snprintf(buff, sizeof(buff)-1, "PCTTHRESHOLD %3d", m_IOTOverflow_PCTThreshold); 
+                    snprintf(buff, sizeof(buff), "PCTTHRESHOLD %3d", m_IOTOverflow_PCTThreshold); 
                     out.PutLine(buff); 
                 }
 
@@ -976,7 +944,7 @@ namespace OraMetaDict
                 || m_IOTOverflow_PCTThreshold != 50)
                 {
                     char buff[128]; buff[sizeof(buff)-1] = 0;
-                    _snprintf(buff, sizeof(buff)-1, "PCTTHRESHOLD %3d", m_IOTOverflow_PCTThreshold); 
+                    snprintf(buff, sizeof(buff), "PCTTHRESHOLD %3d", m_IOTOverflow_PCTThreshold); 
                     out.PutLine(buff); 
                 }
 
@@ -2805,11 +2773,11 @@ namespace OraMetaDict
 
     Grant& GrantContainer::CreateGrant (const char* grantxx, const char* object)
     {   
-        char key[cnDbKeySize];
+        const string key = make_key(grantxx, object);
     
         GrantPtr ptr(new Grant);
     
-        if (m_mapGrants.find(make_key(key, grantxx, object)) == m_mapGrants.end())
+        if (m_mapGrants.find(key) == m_mapGrants.end())
             m_mapGrants.insert(GrantMap::value_type(key, ptr));
         else
             throw XAlreadyExists(key);
@@ -2820,9 +2788,9 @@ namespace OraMetaDict
     
     Grant& GrantContainer::LookupGrant (const char* grantxx, const char* object)
     {   
-        char key[cnDbKeySize];
+        const string key = make_key(grantxx, object);
     
-        GrantMapConstIter it = m_mapGrants.find(make_key(key, grantxx, object));
+        GrantMapConstIter it = m_mapGrants.find(key);
     
         if (it == m_mapGrants.end())
             throw XNotFound(key);
@@ -2833,9 +2801,9 @@ namespace OraMetaDict
 
     void GrantContainer::DestroyGrant (const char* grantxx, const char* object)
     {   
-        char key[cnDbKeySize];
+        const string key = make_key(grantxx, object);
 
-        if (m_mapGrants.erase(make_key(key, grantxx, object)))
+        if (m_mapGrants.erase(key))
             throw XNotFound(key);
     }
 

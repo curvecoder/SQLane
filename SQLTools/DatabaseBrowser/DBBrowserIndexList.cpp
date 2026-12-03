@@ -148,7 +148,7 @@ END_MESSAGE_MAP()
 	struct BackgroundTask_RefreshIndexColumnList : Task
     {
         DBBrowserIndexList& m_list;
-        map<string, string> m_indColLists;
+        std::map<string, string> m_indColLists;
         string m_schema;
 
         BackgroundTask_RefreshIndexColumnList(DBBrowserIndexList& list)
@@ -174,7 +174,7 @@ END_MESSAGE_MAP()
                     string index_name = cur.ToString(cn_col_index_name);
                     string column_name = SQLUtilities::GetSafeDatabaseObjectName(cur.ToString(cn_col_column_name));
 
-                    map<string, string>::iterator it = m_indColLists.find(index_name);
+                    std::map<string, string>::iterator it = m_indColLists.find(index_name);
                     if (it == m_indColLists.end())
                         m_indColLists.insert(make_pair(index_name, column_name));
                     else
@@ -194,7 +194,7 @@ END_MESSAGE_MAP()
             IndexCollection::iterator it = m_list.m_data.begin();
             for (; it != m_list.m_data.end(); ++it)
             {
-                map<string, string>::iterator it2 = m_indColLists.find(it->index_name);
+                std::map<string, string>::iterator it2 = m_indColLists.find(it->index_name);
                 if (it2 != m_indColLists.end())
                     it->column_list = it2->second;
             }

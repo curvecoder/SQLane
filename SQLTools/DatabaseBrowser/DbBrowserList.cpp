@@ -205,7 +205,7 @@ void DbBrowserList::DoSqlForSel (const char* taskName, const char* sttm, bool re
                 for (; it != m_objects.end(); ++it)
                 {
                     try {
-                        m_dictionary.LookupObject(it->owner.c_str(), it->name.c_str(), it->type.c_str());
+                        m_dictionary.LookupObject({it->owner.c_str(), it->name.c_str()}, it->type.c_str());
                     } 
                     catch (const XNotFound&) 
                     {
@@ -228,7 +228,7 @@ void DbBrowserList::DoSqlForSel (const char* taskName, const char* sttm, bool re
 
             vector<ObjectDescriptor>::const_iterator it = m_objects.begin();
             for (; it != m_objects.end(); ++it)
-              docCreater.Put(m_dictionary.LookupObject(it->owner.c_str(), it->name.c_str(), it->type.c_str()), m_settings);
+              docCreater.Put(m_dictionary.LookupObject({it->owner.c_str(), it->name.c_str()}, it->type.c_str()), m_settings);
         }
     };
 

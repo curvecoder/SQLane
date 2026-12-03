@@ -1973,6 +1973,9 @@
     <ClCompile Include="MetaDictionary\MetaObjects.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaSettings.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\TextOutput.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>

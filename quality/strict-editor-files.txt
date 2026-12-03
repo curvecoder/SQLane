@@ -15,5 +15,9 @@ SQLTools/OpenEditor/OEContextColumns.cpp
 SQLTools/OpenEditor/OEContextIndent.cpp
 SQLTools/OpenEditor/OEContextSelection.cpp
 SQLTools/OpenEditor/OEContextTyping.cpp
+SQLTools/MetaDictionary/MetaDictionary.cpp
+SQLTools/MetaDictionary/MetaDictionary.h
+SQLTools/MetaDictionary/MetaSettings.cpp
+SQLTools/MetaDictionary/MetaSettings.h
 SQLTools/MetaDictionary/TextOutput.cpp
 SQLTools/MetaDictionary/TextOutput.h
