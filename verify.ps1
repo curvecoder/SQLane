@@ -20,13 +20,19 @@
     Skips clang-tidy and cppcheck.
 .PARAMETER SkipSonar
     Skips the SonarQube analysis.
+.PARAMETER Changed
+    Fast mode for iterations, given a Git revision (e.g. HEAD or main): formatting and clang-tidy judge only
+    the strict files and tests changed since that revision (committed, modified or untracked), or all of
+    them when a strict or test header, .clang-format, .clang-tidy or a strict list changed. SonarQube is
+    not run. Such a pass does not validate a batch: only a pass without -Changed does.
 #>
 [CmdletBinding()]
 param(
     [string]$Preset,
     [switch]$SkipApplication,
     [switch]$SkipStaticAnalysis,
-    [switch]$SkipSonar
+    [switch]$SkipSonar,
+    [string]$Changed
 )
 
 # 'Continue': Windows PowerShell 5.1 turns the stderr of a native executable into a terminating error;
@@ -39,11 +45,34 @@ if (-not $Preset) {
 }
 $buildDir = Join-Path (Join-Path $root 'build') $Preset
 $skipped = New-Object System.Collections.Generic.List[string]
+# Duration of each step, printed after the step and summed up at the end of the pass (or before the
+# failure), so that a slow step shows where to speed up the pass.
+$timings = New-Object System.Collections.Generic.List[object]
+$passClock = [System.Diagnostics.Stopwatch]::StartNew()
+
+function Add-Timing([string]$label, [System.Diagnostics.Stopwatch]$clock) {
+    $clock.Stop()
+    $timings.Add([pscustomobject]@{ Step = $label; Seconds = $clock.Elapsed.TotalSeconds })
+    Write-Host ('  ({0:F1} s)' -f $clock.Elapsed.TotalSeconds) -ForegroundColor DarkGray
+}
+
+function Write-Timings {
+    Write-Host ''
+    Write-Host "Durations ($Preset):"
+    foreach ($timing in $timings) { Write-Host ('  {0,7:F1} s  {1}' -f $timing.Seconds, $timing.Step) }
+    Write-Host ('  {0,7:F1} s  total' -f $passClock.Elapsed.TotalSeconds)
+}
 
 function Invoke-Step([string]$label, [scriptblock]$action) {
     Write-Host "[$label]" -ForegroundColor Cyan
+    $clock = [System.Diagnostics.Stopwatch]::StartNew()
     & $action
-    if ($LASTEXITCODE -ne 0) { throw "Step '$label' failed (exit code $LASTEXITCODE)." }
+    $exitCode = $LASTEXITCODE
+    Add-Timing $label $clock
+    if ($exitCode -ne 0) {
+        Write-Timings
+        throw "Step '$label' failed (exit code $exitCode)."
+    }
 }
 
 function Skip-Step([string]$label, [string]$reason) {
@@ -62,6 +91,7 @@ function Find-Tool([string]$name, [string[]]$candidates) {
 
 # --- 1/7 Tools --------------------------------------------------------------------------------
 Write-Host '[1/7 Tools]' -ForegroundColor Cyan
+$toolsClock = [System.Diagnostics.Stopwatch]::StartNew()
 $llvmBin = $null
 $msbuild = $null
 $hasMfc = $false
@@ -139,11 +169,43 @@ $testFiles = @(Get-ChildItem (Join-Path $root 'tests') -Recurse -Include '*.cpp'
 $testSources = @($testFiles | Where-Object { $_ -like '*.cpp' })
 Write-Host "  strict files: $($strictFiles.Count), test files: $($testFiles.Count)"
 
+# Files that formatting and clang-tidy judge: all of them, or in fast mode those changed since -Changed.
+$judgedFiles = @($strictFiles + $testFiles)
+if ($Changed) {
+    # A worktree created from Windows records a Windows path to its repository, which the git of WSL cannot
+    # follow: the git of Windows, reached through WSL interop, reads it, given the Windows form of the path.
+    $git = 'git'
+    $gitRoot = $root
+    & $git -C $gitRoot rev-parse --git-dir *> $null
+    if ($LASTEXITCODE -ne 0 -and -not $onWindows -and (Get-Command 'git.exe' -ErrorAction SilentlyContinue)) {
+        $git = 'git.exe'
+        $gitRoot = & wslpath -w $root
+    }
+    $changedRelative = @(& $git -C $gitRoot diff --name-only $Changed '--')
+    if ($LASTEXITCODE -ne 0) { throw "-Changed: git cannot list the files changed since '$Changed'." }
+    $changedRelative += @(& $git -C $gitRoot ls-files --others --exclude-standard)
+    if ($LASTEXITCODE -ne 0) { throw '-Changed: git cannot list the untracked files.' }
+    $changedFiles = @($changedRelative | Where-Object { $_ } | ForEach-Object { [IO.Path]::GetFullPath((Join-Path $root $_)) })
+    # A header is judged through the sources that include it, and a configuration file changes the verdict
+    # on every file: either one widens the selection to all files.
+    $widening = @($changedRelative | Where-Object { $_ -in @('.clang-format', '.clang-tidy') -or $_ -like 'quality/strict-*.txt' }) +
+        @($judgedFiles | Where-Object { $_ -like '*.h' -and $changedFiles -contains [IO.Path]::GetFullPath($_) })
+    if ($widening.Count -gt 0) {
+        Write-Host "  fast mode: all files judged, changed since ${Changed}: $($widening[0])" -ForegroundColor Yellow
+    } else {
+        $judgedFiles = @($judgedFiles | Where-Object { $changedFiles -contains [IO.Path]::GetFullPath($_) })
+        Write-Host "  fast mode: $($judgedFiles.Count) strict or test files changed since $Changed" -ForegroundColor Yellow
+    }
+}
+Add-Timing '1/7 Tools' $toolsClock
+
 # --- 2/7 Formatting ---------------------------------------------------------------------------
 if (-not $clangFormat) {
     Skip-Step '2/7 Formatting' 'clang-format missing'
+} elseif ($judgedFiles.Count -eq 0) {
+    Write-Host '[2/7 Formatting] no changed file to judge' -ForegroundColor DarkGray
 } else {
-    Invoke-Step '2/7 Formatting (clang-format)' { & $clangFormat --dry-run --Werror ($strictFiles + $testFiles) }
+    Invoke-Step '2/7 Formatting (clang-format)' { & $clangFormat --dry-run --Werror $judgedFiles }
 }
 # Charter rule 2 on the whole code base, where clang-tidy (bugprone-empty-catch) only judges the strict files.
 Invoke-Step '2/7 Empty catch blocks' { & (Join-Path (Join-Path $root 'tools') 'Test-EmptyCatch.ps1') -Root $root }
@@ -223,6 +285,59 @@ if ($onWindows) {
 }
 
 # --- 6/7 Static analysis ----------------------------------------------------------------------
+# One clang-tidy process per file, as many at a time as there are processors: a single process analyzes its
+# files one after the other. Windows PowerShell 5.1 has no ForEach-Object -Parallel, hence processes whose
+# output goes to files, printed once the file is analyzed. The step fails if any file fails.
+function Invoke-ClangTidy([string[]]$sources) {
+    $logDir = Join-Path $buildDir 'clang-tidy'
+    New-Item -ItemType Directory -Force $logDir | Out-Null
+    $maxRunning = [Math]::Max(1, [Environment]::ProcessorCount)
+    $running = New-Object System.Collections.Generic.List[object]
+    $failed = New-Object System.Collections.Generic.List[string]
+    $next = 0
+    while ($next -lt $sources.Count -or $running.Count -gt 0) {
+        while ($next -lt $sources.Count -and $running.Count -lt $maxRunning) {
+            $source = $sources[$next]
+            $log = Join-Path $logDir ('{0:D3}' -f $next)
+            # The MSVC compilation database contains options the clang-cl driver does not know
+            # (/external:anglebrackets): this diagnostic concerns the command line, not the analyzed code.
+            # Start-Process joins its arguments with spaces, so a path with spaces is quoted here.
+            $arguments = @('-p', $buildDir, '--quiet', '--extra-arg=-Wno-unused-command-line-argument', $source) |
+                ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }
+            $process = Start-Process -FilePath $clangTidy -ArgumentList $arguments -NoNewWindow -PassThru `
+                -RedirectStandardOutput "$log.out" -RedirectStandardError "$log.err"
+            # Without a handle taken while the process runs, Windows PowerShell 5.1 reports no exit code.
+            if ($onWindows) { $null = $process.Handle }
+            $running.Add([pscustomobject]@{ Source = $source; Process = $process; Log = $log })
+            $next++
+        }
+        $finished = @($running | Where-Object { $_.Process.HasExited })
+        if ($finished.Count -eq 0) {
+            Start-Sleep -Milliseconds 100
+            continue
+        }
+        foreach ($run in $finished) {
+            $run.Process.WaitForExit()
+            [void]$running.Remove($run)
+            $diagnostics = Get-Content "$($run.Log).out" -Raw
+            if ($run.Process.ExitCode -ne 0) {
+                $failed.Add($run.Source)
+                Write-Host "  clang-tidy failed (exit code $($run.Process.ExitCode)): $($run.Source)" -ForegroundColor Red
+                $errors = Get-Content "$($run.Log).err" -Raw
+                if ($errors) { Write-Host $errors.TrimEnd() }
+            }
+            if ($diagnostics) { Write-Host $diagnostics.TrimEnd() }
+        }
+    }
+    if ($failed.Count -gt 0) {
+        Write-Host "  clang-tidy failed on $($failed.Count) of $($sources.Count) files:" -ForegroundColor Red
+        $failed | ForEach-Object { Write-Host "    $_" -ForegroundColor Red }
+        $global:LASTEXITCODE = 1
+    } else {
+        $global:LASTEXITCODE = 0
+    }
+}
+
 if ($SkipStaticAnalysis) {
     Skip-Step '6/7 Static analysis' '-SkipStaticAnalysis'
 } else {
@@ -234,29 +349,37 @@ if ($SkipStaticAnalysis) {
             $file = if ([IO.Path]::IsPathRooted($entry.file)) { $entry.file } else { Join-Path $entry.directory $entry.file }
             $builtFiles[[IO.Path]::GetFullPath($file)] = $true
         }
-        $candidates = $strictSources + $testSources
+        $candidates = @($judgedFiles | Where-Object { $_ -like '*.cpp' })
         $analyzed = @($candidates | Where-Object { $builtFiles.ContainsKey([IO.Path]::GetFullPath($_)) })
         foreach ($source in @($candidates | Where-Object { $analyzed -notcontains $_ })) {
             Write-Host "  not built by $Preset, analyzed by the presets that build it: $source" -ForegroundColor DarkGray
         }
-        # The MSVC compilation database contains options the clang-cl driver does not know
-        # (/external:anglebrackets): this diagnostic concerns the command line, not the analyzed code.
-        Invoke-Step '6/7 clang-tidy' {
-            & $clangTidy -p $buildDir --quiet --extra-arg=-Wno-unused-command-line-argument $analyzed
+        if ($analyzed.Count -eq 0) {
+            Write-Host '[6/7 clang-tidy] no changed source to analyze' -ForegroundColor DarkGray
+        } else {
+            Invoke-Step "6/7 clang-tidy ($($analyzed.Count) files, $([Environment]::ProcessorCount) at a time)" {
+                Invoke-ClangTidy $analyzed
+            }
         }
     } else {
         Skip-Step '6/7 clang-tidy' 'missing'
     }
     if ($cppcheck) {
-        $cppcheckOptions = @('--enable=warning,performance,portability,style', '--std=c++17', '--error-exitcode=1', '--quiet')
+        # Parallel jobs, and a build folder per file set (build/, ignored by Git) where cppcheck keeps the
+        # results of the files whose content and options have not changed since the previous pass.
+        $cppcheckOptions = @('--enable=warning,performance,portability,style', '--std=c++17', '--error-exitcode=1', '--quiet',
+            '-j', [Environment]::ProcessorCount)
+        $cppcheckCore = Join-Path $buildDir 'cppcheck-core'
+        $cppcheckEditor = Join-Path $buildDir 'cppcheck-editor'
+        New-Item -ItemType Directory -Force $cppcheckCore, $cppcheckEditor | Out-Null
         Invoke-Step '6/7 cppcheck' {
-            & $cppcheck $cppcheckOptions -I (Join-Path $root 'SQLTools') $coreSources
+            & $cppcheck $cppcheckOptions "--cppcheck-build-dir=$cppcheckCore" -I (Join-Path $root 'SQLTools') $coreSources
         }
         # The editor files read their headers as the build does: compat/winapi first, for "stdafx.h".
         if ($editorSources.Count -gt 0) {
             Invoke-Step '6/7 cppcheck (editor)' {
-                & $cppcheck $cppcheckOptions -I (Join-Path (Join-Path $root 'compat') 'winapi') `
-                    -I (Join-Path $root 'SQLTools') $editorSources
+                & $cppcheck $cppcheckOptions "--cppcheck-build-dir=$cppcheckEditor" `
+                    -I (Join-Path (Join-Path $root 'compat') 'winapi') -I (Join-Path $root 'SQLTools') $editorSources
             }
         }
     } else {
@@ -271,7 +394,9 @@ if (-not $token -and (Test-Path $tokenFile)) { $token = (Get-Content $tokenFile 
 $sonarHost = $env:SONAR_HOST_URL
 if (-not $sonarHost) { $sonarHost = 'http://localhost:9000' }
 
-if ($SkipSonar) {
+if ($Changed) {
+    Skip-Step '7/7 SonarQube' "fast mode, -Changed $Changed"
+} elseif ($SkipSonar) {
     Skip-Step '7/7 SonarQube' '-SkipSonar'
 } elseif (-not $sonarScanner) {
     Skip-Step '7/7 SonarQube' 'sonar-scanner missing'
@@ -282,13 +407,20 @@ if ($SkipSonar) {
         "-Dsonar.host.url=$sonarHost",
         "-Dsonar.token=$token",
         '-Dsonar.qualitygate.wait=true')
-    if (Test-Path $coverageReport) { $sonarArgs += "-Dsonar.coverageReportPaths=$coverageReport" }
+    # The report comes from the last linux-coverage pass run in this folder, which may predate the code.
+    if (Test-Path $coverageReport) {
+        $sonarArgs += "-Dsonar.coverageReportPaths=$coverageReport"
+        Write-Host "  coverage report sent: written $((Get-Item $coverageReport).LastWriteTime) by a linux-coverage pass"
+    } else {
+        Write-Host '  no coverage report sent: no linux-coverage pass has run in this folder' -ForegroundColor Yellow
+    }
     Push-Location $root
     Invoke-Step '7/7 SonarQube' { & $sonarScanner $sonarArgs }
     Pop-Location
     Write-Host 'QUALITY GATE STATUS: PASSED' -ForegroundColor Green
 }
 
+Write-Timings
 Write-Host ''
 if ($skipped.Count -eq 0) {
     Write-Host "verify.ps1 ($Preset): all steps succeeded." -ForegroundColor Green
@@ -296,4 +428,8 @@ if ($skipped.Count -eq 0) {
     Write-Host "verify.ps1 ($Preset): executed steps succeeded. Steps not run:" -ForegroundColor Yellow
     $skipped | ForEach-Object { Write-Host "  - $_" -ForegroundColor Yellow }
     Write-Host 'Do not conclude without reporting this to the user.' -ForegroundColor Yellow
+}
+if ($Changed) {
+    Write-Host "Fast mode (-Changed $Changed): formatting and clang-tidy judged $($judgedFiles.Count) of $($strictFiles.Count + $testFiles.Count) files and SonarQube did not run." -ForegroundColor Yellow
+    Write-Host 'This pass does not validate a batch: run verify.ps1 without -Changed before concluding.' -ForegroundColor Yellow
 }
