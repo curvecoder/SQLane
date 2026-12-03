@@ -70,6 +70,12 @@ class LineSplitter;
 class PlSqlMatchSearcher;
 struct SortCtx;
 
+// The two characters a column selection is surrounded with, on each side of each of its lines.
+struct SurroundPair {
+    wchar_t opener = 0;
+    wchar_t closer = 0;
+};
+
 // Where the scan stands: its line, and the character indexes of the part of that line it reads.
 struct ScanPosition {
     int line = 0;
@@ -168,7 +174,7 @@ public:
     void UntabifyForColumnarOperation(Square blk);
     void ColumnarInsert(wchar_t ch);
     // wrap every line of a non-zero-width column selection in an opener/closer pair
-    void ColumnarSurround(wchar_t opener, wchar_t closer);
+    void ColumnarSurround(SurroundPair pair);
     void ColumnarIndent();
     void ColumnarUndent();
     void ColumnarBackspace();
@@ -396,6 +402,12 @@ private:
     void pasteRectangle(std::wstring_view text, Square selection);
     void deleteStream(const Square& block);
     void deleteColumns(Square block);
+    // The column where the blanks before columns.end start on a line, no further back than columns.start;
+    // columns.start when the line ends before it.
+    [[nodiscard]] int blanksStartBefore(int line, ColumnSpan columns) const;
+    // Deletes the column at `column` on each line of a column selection without width, which then stays
+    // there.
+    void deleteColumn(Square block, int column);
 
     // The indentation of the line Enter opened, under EIndent::Auto or EIndent::Smart. Columns, not character
     // indexes: a tab counts as its width.

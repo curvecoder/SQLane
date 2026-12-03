@@ -76,6 +76,7 @@ if(TARGET sqltools_editor)
         TestMain.cpp
         EditContextBlocksTests.cpp
         EditContextColumnsTests.cpp
+        EditContextColumnarTests.cpp
         EditContextIndentTests.cpp
         EditContextNavigationTests.cpp
         EditContextScanTests.cpp

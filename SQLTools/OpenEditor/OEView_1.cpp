@@ -1670,7 +1670,7 @@ bool COEditorView::AutoSurroundColumnSelection (wchar_t ch)
     // the early returns so a suppressed surround does not expand a fold.
     RevealColumnarEditRows();
 
-    ColumnarSurround(entry->opener, entry->closer);
+    ColumnarSurround(OpenEditor::SurroundPair{entry->opener, entry->closer});
 
     // A columnar surround records nothing and clears what was there. Both halves follow from the
     // data structure, not from preference: recording is IMPOSSIBLE - AutoPairRec keys on the

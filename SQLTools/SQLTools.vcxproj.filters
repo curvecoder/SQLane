@@ -1648,6 +1648,9 @@
     <ClCompile Include="OpenEditor\OEContextBlocks.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
+    <ClCompile Include="OpenEditor\OEContextColumns.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
     <ClCompile Include="OpenEditor\OEContextIndent.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>

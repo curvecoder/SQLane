@@ -1249,6 +1249,7 @@
     <ClCompile Include="OpenEditor\OEContext_4.cpp" />
     <ClCompile Include="OpenEditor\OEContext_5.cpp" />
     <ClCompile Include="OpenEditor\OEContextBlocks.cpp" />
+    <ClCompile Include="OpenEditor\OEContextColumns.cpp" />
     <ClCompile Include="OpenEditor\OEContextIndent.cpp" />
     <ClCompile Include="OpenEditor\OEContextSelection.cpp" />
     <ClCompile Include="OpenEditor\OEContextTyping.cpp" />
