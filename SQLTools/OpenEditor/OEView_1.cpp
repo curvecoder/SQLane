@@ -1737,9 +1737,11 @@ void COEditorView::OnChar (UINT nChar, UINT nRepCnt, UINT /*nFlags*/)
                 {
                     // Stage 6 B8/B9: ColumnarInsert now reveals its own rows through
                     // the EditContext::RevealLine hook, gated on ColInsertRevealLine
-                    // (OEContext_3.cpp:962+), so there is no view-level pre-flight
+                    // (OEContextColumns.cpp), so there is no view-level pre-flight
                     // here - putting one here would make that setting unobservable.
-                    ColumnarInsert(static_cast<char>(nChar));
+                    // The character stays a wchar_t: narrowing it to char turned every
+                    // non-ASCII key into a wrong character on each line of the block.
+                    ColumnarInsert(static_cast<wchar_t>(nChar));
                     break;
                 }
                 else
