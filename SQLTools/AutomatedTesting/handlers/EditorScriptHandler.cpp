@@ -1181,7 +1181,7 @@ namespace
           &OpenEditor::GlobalSettings::GetColBlockEditMode,
           &OpenEditor::GlobalSettings::SetColBlockEditMode },
         // Gates the model-side reveal ColumnarInsert does through the virtual
-        // EditContext::RevealLine hook (OEContext_3.cpp). Default true; pinned here
+        // EditContext::RevealLine hook (OEContextColumns.cpp). Default true; pinned here
         // so a folding case can prove BOTH halves - that a columnar insert across a
         // collapsed region expands it, and that turning this off leaves it collapsed.
         { L"ColInsertRevealLine",

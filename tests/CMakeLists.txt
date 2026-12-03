@@ -75,6 +75,7 @@ if(TARGET sqltools_editor)
     add_executable(sqltools_editor_tests
         TestMain.cpp
         EditContextBlocksTests.cpp
+        EditContextBulkTests.cpp
         EditContextColumnsTests.cpp
         EditContextColumnarTests.cpp
         EditContextIndentTests.cpp

@@ -193,9 +193,9 @@ public:
     void DeleteBookmarkedLines();
     void RemoveBlankLines(bool excessiveOnly);
 
-    int AlignCodeFragment(const wchar_t* text, std::wstring& buff);
+    int AlignCodeFragment(const wchar_t* text, std::wstring& buff) const;
 
-    virtual bool ExpandTemplate(OpenEditor::TemplatePtr tmpl, int index = -1);
+    virtual bool ExpandTemplate(const OpenEditor::TemplatePtr& tmpl, int index = -1);
 
     bool GetMatchInfo(Position pos, LanguageSupport::Match& match);
     void FindMatch(bool select = false);

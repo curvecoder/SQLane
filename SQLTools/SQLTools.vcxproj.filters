@@ -1636,9 +1636,6 @@
     <ClCompile Include="OpenEditor\OEContext_2.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
-    <ClCompile Include="OpenEditor\OEContext_3.cpp">
-      <Filter>OpenEditor</Filter>
-    </ClCompile>
     <ClCompile Include="OpenEditor\OEContext_4.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
@@ -1646,6 +1643,9 @@
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\OEContextBlocks.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenEditor\OEContextBulk.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\OEContextColumns.cpp">

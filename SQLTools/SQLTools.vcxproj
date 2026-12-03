@@ -1245,10 +1245,10 @@
     <ClCompile Include="OpenEditor\OECommonLanguageSupport.cpp" />
     <ClCompile Include="OpenEditor\OEContext_1.cpp" />
     <ClCompile Include="OpenEditor\OEContext_2.cpp" />
-    <ClCompile Include="OpenEditor\OEContext_3.cpp" />
     <ClCompile Include="OpenEditor\OEContext_4.cpp" />
     <ClCompile Include="OpenEditor\OEContext_5.cpp" />
     <ClCompile Include="OpenEditor\OEContextBlocks.cpp" />
+    <ClCompile Include="OpenEditor\OEContextBulk.cpp" />
     <ClCompile Include="OpenEditor\OEContextColumns.cpp" />
     <ClCompile Include="OpenEditor\OEContextIndent.cpp" />
     <ClCompile Include="OpenEditor\OEContextSelection.cpp" />

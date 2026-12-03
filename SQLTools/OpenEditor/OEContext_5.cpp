@@ -158,7 +158,7 @@ void EditContext::StopScan()
 // end line, so a selection whose two corners are both visible still spans
 // every line a collapsed fold hides between them, and PutLine rewrites those
 // hidden rows without the user ever seeing it. That is the same gap
-// ColumnarInsert had (OEContext_3.cpp), on the non-columnar side, and fixing
+// ColumnarInsert had (OEContextColumns.cpp), on the non-columnar side, and fixing
 // it in ScanAndReplaceText covers every caller at once - the case tools,
 // tabify/untabify, comment/uncomment, normalize, the three trims and the
 // three justifies.

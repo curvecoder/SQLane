@@ -68,11 +68,11 @@
 //   * Both radio groups map onto a bool, so the combo index is that bool - see the
 //     two s_* arrays in the .cpp for which end is which. "Move" is the direct one:
 //     index 0 "Delete space" is ColBlockDeleteSpaceAfterMove == true, exactly what
-//     OEContext_3.cpp does with it (`if (!deleteSpace) space.resize(...)` refills
+//     OEContextBlocks.cpp does with it (`if (!deleteSpace) space.resize(...)` refills
 //     the rectangle only when the setting is off).
 //
 //   * "Leave cursor at" is the INVERTED one, and deliberately so. The setting is
-//     named ColBlockCursorToStartAfterPaste, but OEContext_3.cpp:822 reads
+//     named ColBlockCursorToStartAfterPaste, but OEContextBlocks.cpp reads
 //
 //         if (GetColBlockCursorToStartAfterPaste())
 //             MoveTo(pos);           // pos is the END of the pasted text

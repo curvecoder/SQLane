@@ -1181,7 +1181,7 @@ void COEditorView::InsertTypedChar (wchar_t ch, bool bAutoClose)
         return;
     }
 
-    // EditContext::Insert (OEContext_3.cpp:236-238) writes the character at
+    // EditContext::Insert (OEContextTyping.cpp) writes the character at
     // pos2inx(pre-insert caret) and only then calls GoToRight(true), so `after` already sits
     // one column past the character that was inserted: the opener's own index is caret - 1.
     // Deriving it from `before` instead would be wrong whenever the caret was in virtual
@@ -1340,7 +1340,7 @@ bool COEditorView::AutoSurroundSelection (wchar_t ch)
 
     Square sel;
     GetSelection(sel);
-    sel.normalize();   // house style: OEContext_3.cpp:490, OEView_1.cpp:2453
+    sel.normalize();   // house style: the EditContext files, OEView_1.cpp:2453
 
     if (sel.is_empty())
         return false;
@@ -1414,7 +1414,7 @@ bool COEditorView::AutoSurroundSelection (wchar_t ch)
 
     {
         // D1: one undo group for the whole action. EditContext::Insert opens an UndoGroup of
-        // its own (OEContext_3.cpp:234), but the ctor no-ops while a group is already active
+        // its own (OEContextTyping.cpp), but the ctor no-ops while a group is already active
         // and its dtor then does not call NextUndoGroup(), so both inserts - and the two
         // records pushed here - all land in this one group and a single Ctrl+Z reverts the
         // surround. Unlike auto-close (§3.6) no UndoCursorPosition separator is needed to
@@ -1436,9 +1436,9 @@ bool COEditorView::AutoSurroundSelection (wchar_t ch)
     }
 
     // Re-select the wrapped text: the original selection, shifted past the opener. The caret
-    // goes to its end, the convention used by ConvertSelectionToLines (OEContext_3.cpp:509-510)
+    // goes to its end, the convention used by ConvertSelectionToLines (OEContextSelection.cpp)
     // and OnDrop (OEView_4.cpp:455-456) - SetSelection assigns m_blkPos verbatim and never
-    // touches m_curPos (OEContext_3.cpp:515-528). Leaving the caret on the closer is also what
+    // touches m_curPos (OEContextSelection.cpp). Leaving the caret on the closer is also what
     // makes §2.2's "session-inserted for overtype-skip purposes" reachable.
     Square keep = sel;
     keep.start.column += 1;
@@ -1649,7 +1649,7 @@ bool COEditorView::AutoSurroundColumnSelection (wchar_t ch)
 
     // §2.2: a zero-width column block is a column *caret* spanning lines, and typing into it
     // means "put this character on every line" - ColumnarInsert's !width branch
-    // (OEContext_3.cpp:988-994), reached via rule 4.4 below. There is no text to surround, so
+    // (OEContextColumns.cpp), reached via rule 4.4 below. There is no text to surround, so
     // that behavior is left exactly as it is. A *single-line* zero-width block never arrives
     // here at all: start == end makes Square::is_empty() true (Square.h), so OnChar took
     // the rules 5.x branch instead. This test is why rule 4.2's zero-width case still works.
@@ -4314,11 +4314,11 @@ void COEditorView::DeleteBlock (bool putSelInUndo)
     CWaitCursor wait;
 
     // Stage 6 B8/B9: this is the single funnel for every columnar delete -
-    // EditContext::ColumnarDelete (:1221, :1227) and ColumnarBackspace (:1195,
-    // :1202) both reach it by virtual dispatch, as does ColumnarInsert's
-    // delete-the-block-first half (:984) and the `else DeleteBlock()` fallback the
+    // EditContext::ColumnarDelete and ColumnarBackspace (OEContextColumns.cpp)
+    // both reach it by virtual dispatch, as does ColumnarInsert's
+    // delete-the-block-first half and the `else DeleteBlock()` fallback the
     // key handlers take when ColBlockEditMode is off. The column branch
-    // (OEContext_3.cpp:890-910) writes the Square's whole row range, so any hidden
+    // (OEContextBlocks.cpp) writes the Square's whole row range, so any hidden
     // row inside it has to be visible first. Gated on EBlockMode::Column inside, so a stream
     // delete never expands anything and B6's resolution stands.
     RevealColumnarEditRows();

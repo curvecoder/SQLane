@@ -77,7 +77,7 @@ TEST_CASE("FindMatch_WhenTheBracketIsClosedByAnotherKind_BeepsAndReportsABrokenM
     editor.View().FindMatch();
 
     CHECK(editor.View().BeepCount() == 1);
-    CHECK(editor.View().Statuses() == std::vector<std::string>{"Match brocken."});
+    CHECK(editor.View().Statuses() == std::vector<std::string>{"Match broken."});
 }
 
 TEST_CASE("FindMatch_WhenTheBackgroundParseHasFinished_GoesFromBeginToItsEnd")

@@ -37,11 +37,11 @@ static BOOL s_bColumnExpanded  = TRUE;
 // lists must therefore never be sorted (InsertComboIndex() passes no CBS_SORT).
 //
 // Index 0 of s_colMove is ColBlockDeleteSpaceAfterMove == true, which is what
-// OEContext_3.cpp does with it: it refills the vacated rectangle with blanks only
+// OEContextBlocks.cpp does with it: it refills the vacated rectangle with blanks only
 // `if (!deleteSpace)`.
 //
 // Index 1 of s_colCursorAt is ColBlockCursorToStartAfterPaste == true - the name
-// says "start" but OEContext_3.cpp:822 does `if (Get...()) MoveTo(pos)` with pos
+// says "start" but OEContextBlocks.cpp does `if (Get...()) MoveTo(pos)` with pos
 // the END of the pasted text, and the classic page mapped true to its "&End of a
 // pasted text" radio too. See the header for why that is reproduced rather than
 // corrected.
@@ -99,7 +99,7 @@ void COEBlockPageTree::BuildTree ()
 		s_bGeneralExpanded);
 
 	// InsertBlock(str, !GetBlockKeepMarking()) - the flag is the hideSelection
-	// argument, negated, at OEContext_3.cpp:668.
+	// argument, negated, in OEContextBlocks.cpp.
 	m_pKeepMarking = InsertCheckedStatic(m_tree, m_pGeneralGroup,
 		_T("Keep selection after edit operations"),
 		_T("Leave the selection highlighted after text is pasted or inserted into it, instead of collapsing it to a caret."),
@@ -157,7 +157,7 @@ void COEBlockPageTree::BuildTree ()
 
 	// Stood BELOW both nested group boxes in the classic template (y=142, they end
 	// at y=137) but still inside the outer "  Column selection  " box, so it is the
-	// last row of this group. OEView_1.cpp and OEContext_3.cpp consult it on every
+	// last row of this group. OEView_1.cpp and OEContextColumns.cpp consult it on every
 	// column operation: on, the rectangle stays selected and Tab, Delete, Backspace
 	// and typing all act on it (ColumnarIndent, ColumnarDelete, ...).
 	m_pColEditMode = InsertCheckedStatic(m_tree, m_pColumnGroup,
