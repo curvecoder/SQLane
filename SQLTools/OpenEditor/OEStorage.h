@@ -63,6 +63,10 @@ namespace OpenEditor
     using std::istream;
     using std::ostream;
     using std::shared_ptr;
+    using std::pair;
+    using Common::OEString;
+    using Common::OEStringA;
+    using Common::OEStringW;
 
     const int CP_UTF16 = 1200;
 
@@ -306,7 +310,7 @@ namespace OpenEditor
         void partialClear ();
         void setQuotesValidLimit (int) const;
 public:
-        void pushInUndoStack (UndoBase*);
+        void pushInUndoStack (std::unique_ptr<UndoBase>);
 private:
         // language support
         LanguageSupportPtr m_languageSupport;
@@ -414,13 +418,13 @@ private:
     inline
     bool Storage::Undo (UndoContext& cxt)
     {
-        return m_UndoStack.Undo(cxt);
+        return m_UndoStack.Undo(*this, cxt);
     }
 
     inline
     bool Storage::Redo (UndoContext& cxt)
     {
-        return m_UndoStack.Redo(cxt);
+        return m_UndoStack.Redo(*this, cxt);
     }
 
     inline
@@ -438,13 +442,13 @@ private:
     inline
     void Storage::PushInUndoStack (const Position& pos)
     {
-        pushInUndoStack(new UndoCursorPosition(pos.line, pos.column));
+        pushInUndoStack(std::make_unique<UndoCursorPosition>(pos));
     }
 
     inline
     void Storage::PushInUndoStack (EBlockMode mode, bool altColumnarMode, const Square& sel)
     {
-        pushInUndoStack(new UndoSelection(mode, altColumnarMode, sel));
+        pushInUndoStack(std::make_unique<UndoSelection>(mode, altColumnarMode, sel));
     }
 
 
@@ -596,14 +600,13 @@ private:
     }
 
     inline
-    void Storage::pushInUndoStack (UndoBase* undo)
+    void Storage::pushInUndoStack (std::unique_ptr<UndoBase> undo)
     {
         if (m_bUndoEnabled && !m_bUndoRedoProcess)
-            m_UndoStack.Push(undo);
+            m_UndoStack.Push(std::move(undo));
         else
         {
             _ASSERTE(0);
-            delete undo;
         }
     }
 

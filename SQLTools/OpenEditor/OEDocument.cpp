@@ -2258,13 +2258,13 @@ COEDocument::UndoFileEncoding::UndoFileEncoding (COEDocument& document, Encoding
 {
 }
 
-void COEDocument::UndoFileEncoding::Undo (UndoContext& cxt) const
+void COEDocument::UndoFileEncoding::Undo (OpenEditor::Storage&, UndoContext& cxt) const
 {
     cxt.m_onlyStorageAffected = true;
     m_document.m_saveEncoding = m_oldEncoding;
 }
 
-void COEDocument::UndoFileEncoding::Redo (UndoContext& cxt) const
+void COEDocument::UndoFileEncoding::Redo (OpenEditor::Storage&, UndoContext& cxt) const
 {
     cxt.m_onlyStorageAffected = true;
     m_document.m_saveEncoding = m_newEncoding;
@@ -2285,7 +2285,7 @@ void COEDocument::SetFileEncodingCodepage (int codepage, int bom)
         m_saveEncoding.codepage = codepage;
         m_saveEncoding.bom = bom;
 
-        m_storage.pushInUndoStack(new UndoFileEncoding(*this, oldOne, m_saveEncoding));
+        m_storage.pushInUndoStack(std::make_unique<UndoFileEncoding>(*this, oldOne, m_saveEncoding));
 
         m_storage.ConvertToCodepage(m_saveEncoding.codepage != CP_UTF16 ? m_saveEncoding.codepage : CP_UTF8);
     }

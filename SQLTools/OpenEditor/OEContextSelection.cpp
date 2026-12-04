@@ -84,7 +84,7 @@ void SelectStreamToItsEnd(EditContext& context, const Square& stream)
 
 void EditContext::Undo()
 {
-    UndoContext undone(linkedStorage());
+    UndoContext undone;
     if (!linkedStorage().Undo(undone) || undone.m_onlyStorageAffected) {
         return;
     }
@@ -95,7 +95,7 @@ void EditContext::Undo()
 
 void EditContext::Redo()
 {
-    UndoContext redone(linkedStorage());
+    UndoContext redone;
     if (!linkedStorage().Redo(redone) || redone.m_onlyStorageAffected) {
         return;
     }

@@ -40,6 +40,9 @@
 #include "OpenEditor/OESettings.h"
 #include "OpenEditor/OEStorage.h"
 #include "OpenEditor/OELanguageManager.h"
+#include <cstddef>
+#include <memory>
+#include <string_view>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -87,7 +90,7 @@ namespace OpenEditor
             m_Storage.m_pUndoGroup = this;
 
             if (pos)
-                m_Storage.pushInUndoStack(new UndoCursorPosition(pos->line, pos->column));
+                m_Storage.pushInUndoStack(std::make_unique<UndoCursorPosition>(*pos));
         }
     }
 
@@ -111,7 +114,7 @@ namespace OpenEditor
         _ASSERTE(!m_pOwner->m_bDisableNotifications); // recursion is not supported
         m_pOwner->m_bDisableNotifications = true;
         if (!m_noNotificationUndo)
-            m_pOwner->pushInUndoStack(new UndoNotification(true));
+            m_pOwner->pushInUndoStack(std::make_unique<UndoNotification>(true));
 
     }
 
@@ -120,7 +123,7 @@ namespace OpenEditor
         m_pOwner->m_bDisableNotifications = false;
         m_pOwner->Notify_ChangedLines(0, m_pOwner->GetLineCount());
         if (!m_noNotificationUndo)
-            m_pOwner->pushInUndoStack(new UndoNotification(false));
+            m_pOwner->pushInUndoStack(std::make_unique<UndoNotification>(false));
     }
 
     /// private helper class //////////////////////////////////////////////////
@@ -678,8 +681,8 @@ void Storage::TruncateSpaces (bool force)
             {
                 ELineStatus orgStatus = m_Lines[line].get_status();
 
-                PUSH_IN_UNDO_STACK(new UndoDelete(line, newStr.size(), 
-                    orgStr.data() + newStr.size(), orgStr.size() - newStr.size(), orgStatus));
+                PUSH_IN_UNDO_STACK(std::make_unique<UndoDelete>(Position{static_cast<int>(newStr.size()), line},
+                    std::wstring_view(orgStr.data() + newStr.size(), orgStr.size() - newStr.size()), orgStatus));
                 toMultibyte(newStr, m_Lines[line]);
                 m_Lines[line].set_status(ELineStatus::Updated);
             }
@@ -774,7 +777,8 @@ void Storage::Overwrite (wchar_t ch, int line, int pos)
         ELineStatus orgStatus = m_Lines[line].get_status();
         m_Lines[line].set_status(ELineStatus::Updated);
 
-        PUSH_IN_UNDO_STACK(new UndoOverwrite(line, pos, &orgStr, 1, &newStr, 1, orgStatus));
+        PUSH_IN_UNDO_STACK(std::make_unique<UndoOverwrite>(Position{pos, line},
+            TextReplacement{std::wstring_view(&orgStr, 1), std::wstring_view(&newStr, 1)}, orgStatus));
 
         chk.NotifyAboutChanged(this, line, lineBuff);
     }
@@ -817,7 +821,6 @@ void Storage::InsertLine (int line, const wchar_t* str, int len, ELineStatus sta
         toMultibyte(str, len, buff);
 
     m_Lines.insert(buff, line);
-    PUSH_IN_UNDO_STACK(new UndoInsertLine(line, str, len, ELineStatus::Nothing));
 
     Notify_ChangedLinesQuantity(line, 1);
     Notify_ChangedLines(line, m_Lines.size());
@@ -853,7 +856,7 @@ void Storage::InsertLines (int line, const StringArrayW& lines, ELineStatus line
             m_Lines[i].set_status(ELineStatus::Updated);
     }
 
-    PUSH_IN_UNDO_STACK(new UndoInsertLines(line, lines, orgStatus));
+    PUSH_IN_UNDO_STACK(std::make_unique<UndoInsertLines>(line, lines, orgStatus));
 
     Notify_ChangedLinesQuantity(line, lines.size());
     Notify_ChangedLines(line, m_Lines.size());
@@ -883,8 +886,9 @@ void Storage::InsertLinePart (int line, int pos, const wchar_t* str, int len, EL
 
     if (m_bUndoEnabled && !m_bUndoRedoProcess)
     {
-        if (!m_UndoStack.AppendOnInsert(line, pos, str, len, m_delimitersMap))
-            PUSH_IN_UNDO_STACK(new UndoInsert(line, pos, str, len, orgStatus));
+        const std::wstring_view inserted(str, static_cast<std::size_t>(len));
+        if (!m_UndoStack.AppendOnInsert(Position{pos, line}, inserted, m_delimitersMap))
+            PUSH_IN_UNDO_STACK(std::make_unique<UndoInsert>(Position{pos, line}, inserted, orgStatus));
     }
 
     chk.NotifyAboutChanged(this, line, lineBuff);
@@ -924,7 +928,9 @@ void Storage::ReplaceLinePart (int line, int from_pos, int to_pos, const wchar_t
         m_Lines[line].set_status(status);
         toMultibyte(newStr, m_Lines[line]);
 
-        PUSH_IN_UNDO_STACK(new UndoOverwrite(line, from_pos, orgStr.data() + from_pos, to_pos - from_pos, str, len, orgStatus));
+        PUSH_IN_UNDO_STACK(std::make_unique<UndoOverwrite>(Position{from_pos, line},
+            TextReplacement{std::wstring_view(orgStr.data() + from_pos, static_cast<std::size_t>(to_pos - from_pos)),
+                            std::wstring_view(str, static_cast<std::size_t>(len))}, orgStatus));
 
         chk.NotifyAboutChanged(this, line, newStr);
     }
@@ -960,7 +966,8 @@ void Storage::DeleteLine (int line, ELineStatus nextLineStatus)
         GetLineW(line, orgStr);
         m_Lines.erase(line);
         
-        PUSH_IN_UNDO_STACK(new UndoDeleteLine(line, orgStr.data(), orgStr.length(), orgStatus));
+        PUSH_IN_UNDO_STACK(std::make_unique<UndoDeleteLine>(line, std::wstring_view(orgStr.data(), orgStr.length()),
+            LineStatusPair{orgStatus[0], orgStatus[1]}));
 
         Notify_ChangedLinesQuantity(max(0, line - 1), -1);
         Notify_ChangedLines(line, m_Lines.size());
@@ -1003,7 +1010,7 @@ void Storage::DeleteLines (int line, int count, ELineStatus status)
 
         m_Lines.erase(line, count);
 
-        PUSH_IN_UNDO_STACK(new UndoDeleteLines(line, lines, orgStatus));
+        PUSH_IN_UNDO_STACK(std::make_unique<UndoDeleteLines>(line, lines, orgStatus));
         
         Notify_ChangedLinesQuantity(max(0, line - 1), -count);
         Notify_ChangedLines(line, m_Lines.size());
@@ -1045,7 +1052,7 @@ void Storage::Reorder (int top, const vector<int>& order, const vector<ELineStat
             for (unsigned int i = 0; i < lines.size(); i++)
                 m_Lines[i + top].set_status(ELineStatus::Updated);
 
-        PUSH_IN_UNDO_STACK(new UndoReorder(top, order, orgStatuses));
+        PUSH_IN_UNDO_STACK(std::make_unique<UndoReorder>(top, order, orgStatuses));
 
         Notify_ChangedLines(top, top + order.size() - 1);
     }
@@ -1080,7 +1087,8 @@ void Storage::DeleteLinePart (int line, int from_pos, int to_pos, ELineStatus st
         toMultibyte(newStr, m_Lines[line]);
         m_Lines[line].set_status(status);
 
-        PUSH_IN_UNDO_STACK(new UndoDelete(line, from_pos, orgStr.data() + from_pos, to_pos - from_pos, orgStatus));
+        PUSH_IN_UNDO_STACK(std::make_unique<UndoDelete>(Position{from_pos, line},
+            std::wstring_view(orgStr.data() + from_pos, static_cast<std::size_t>(to_pos - from_pos)), orgStatus));
 
         chk.NotifyAboutChanged(this, line, newStr);
     }
@@ -1130,7 +1138,7 @@ void Storage::SplitLine (int line, int pos, ELineStatus status1, ELineStatus sta
             m_Lines[line].set_status(status1);
         }
 
-        PUSH_IN_UNDO_STACK(new UndoSplitLine(line, pos, orgStatus));
+        PUSH_IN_UNDO_STACK(std::make_unique<UndoSplitLine>(Position{pos, line}, orgStatus));
 
         Notify_ChangedLinesQuantity(line, 1);
         Notify_ChangedLines(line, m_Lines.size());
@@ -1157,7 +1165,7 @@ void Storage::MergeLines (int line, ELineStatus status)
         m_Lines[line].set_status(status);
         Tag tag2 = m_Lines[line + 1].tag;
         m_Lines.erase(line + 1);
-        PUSH_IN_UNDO_STACK(new UndoMergeLine(line, size, orgStatus));
+        PUSH_IN_UNDO_STACK(std::make_unique<UndoMergeLine>(Position{size, line}, LineStatusPair{orgStatus[0], orgStatus[1]}));
 
         if (tag2.bmkmask)
         {
@@ -1197,7 +1205,7 @@ void Storage::ExpandLinesTo (int line)
             lines.at(i).set_status(ELineStatus::Updated);
         }
 
-        PUSH_IN_UNDO_STACK(new UndoInsertLines(nlines, lines, ELineStatus::Nothing));
+        PUSH_IN_UNDO_STACK(std::make_unique<UndoInsertLines>(nlines, lines, ELineStatus::Nothing));
 
         Notify_ChangedLines(nlines, GetLineCount());
     }
@@ -1234,7 +1242,7 @@ void Storage::SetCodepage (int codepage, bool undo)
         {
             ++m_actionSeq;
 
-            PUSH_IN_UNDO_STACK(new UndoSetCodepage(m_codepage, codepage));
+            PUSH_IN_UNDO_STACK(std::make_unique<UndoSetCodepage>(SettingChange<int>{m_codepage, codepage}));
         }
 
         m_codepage = codepage;
@@ -1263,7 +1271,7 @@ void Storage::ConvertToCodepage (int codepage)
     UndoGroup undoGroup(*this);
 
     int orgCodepage = m_codepage;
-    PUSH_IN_UNDO_STACK(new UndoSetCodepage(m_codepage, codepage));
+    PUSH_IN_UNDO_STACK(std::make_unique<UndoSetCodepage>(SettingChange<int>{m_codepage, codepage}));
 
     if (get_actual_codepage(orgCodepage) != get_actual_codepage(codepage))
     {
@@ -1283,7 +1291,7 @@ void Storage::ConvertToCodepage (int codepage)
             {
                 ELineStatus orgStatus = m_Lines[line].get_status();
 
-                PUSH_IN_UNDO_STACK(new UndoConvertLine(line, buffStr, orgStatus));
+                PUSH_IN_UNDO_STACK(std::make_unique<UndoConvertLine>(line, buffStr, orgStatus));
 
                 m_Lines[line].assign(newStr);
                 m_Lines[line].set_status(ELineStatus::Updated);
@@ -1300,7 +1308,7 @@ void Storage::SetFileFormat (EFileFormat format, bool undo /*= true*/)
     {
         if (undo)
         {
-            PUSH_IN_UNDO_STACK(new UndoSetFileFormat(m_fileFotmat, format));
+            PUSH_IN_UNDO_STACK(std::make_unique<UndoSetFileFormat>(SettingChange<EFileFormat>{m_fileFotmat, format}));
         }
 
         m_fileFotmat = format;

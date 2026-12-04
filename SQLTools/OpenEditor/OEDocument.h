@@ -51,9 +51,9 @@ private:
     {
     public:
         UndoFileEncoding (COEDocument& document, Encoding oldEncoding, Encoding newEncoding);
-        virtual void Undo (OpenEditor::UndoContext&) const;
-        virtual void Redo (OpenEditor::UndoContext&) const;
-        virtual unsigned GetMemUsage() const;
+        void Undo (OpenEditor::Storage&, OpenEditor::UndoContext&) const override;
+        void Redo (OpenEditor::Storage&, OpenEditor::UndoContext&) const override;
+        unsigned GetMemUsage() const override;
     private:
         COEDocument& m_document;
         Encoding m_oldEncoding, m_newEncoding;

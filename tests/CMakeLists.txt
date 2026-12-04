@@ -102,6 +102,7 @@ if(TARGET sqltools_editor)
         MetaTableTests.cpp
         MetaTriggerTests.cpp
         MetaViewTests.cpp
+        OEUndoTests.cpp
         ShippedLanguages.cpp
         TextOutputTests.cpp)
     target_link_libraries(sqltools_editor_tests PRIVATE sqltools_editor doctest::doctest)

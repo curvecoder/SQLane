@@ -19,463 +19,345 @@
 // 23.09.2002 improvement/performance tuning, undo has been reimplemented
 // 06.12.2002 bug fix, in find dialog count and mark change "modified" status
 
-#if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
 
-#ifndef __OEUndo_h__
-#define __OEUndo_h__
-
-#include <string>
-#include <vector>
-#include <map>
-#include "OpenEditor/DelimitersMap.h"
-#include "OpenEditor/SequenceId.h"
-#include "OpenEditor/Position.h"
-#include "OpenEditor/Square.h"
-#include "OpenEditor/BlockMode.h"
-#include "OpenEditor/StorageString.h"
 #include "Common/OEString.h"
+#include "OpenEditor/BlockMode.h"
+#include "OpenEditor/DelimitersMap.h"
+#include "OpenEditor/OESettings.h"
+#include "OpenEditor/Position.h"
+#include "OpenEditor/SequenceId.h"
+#include "OpenEditor/Square.h"
+#include "OpenEditor/StorageString.h"
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <deque>
 #include <memory>
+#include <optional>
+#include <string_view>
+#include <vector>
 
-namespace OpenEditor
-{
-    using Common::OEString;
-    using Common::OEStringA;
-    using Common::OEStringW;
-    using std::vector;
-    using std::pair;
-    using std::map;
-    using std::shared_ptr;
+namespace OpenEditor {
 
-    class Storage;
+class Storage;
 
-    enum EFileFormat : int;
+// What an undone or redone group leaves to the view: the cursor, the selection with its modes, and whether
+// only the storage changed (file format, code page), in which case the view keeps its cursor.
+struct UndoContext {
+    EBlockMode m_selMode = EBlockMode::Undefined;
+    bool m_altColumnarMode = false;
+    Position m_position;
+    Square m_selection;
+    bool m_onlyStorageAffected = false;
+    // Set by UndoStack before each item it replays: the item was recorded after the saved position. An undo
+    // then gives a line back the status it had, and a redo marks it changed since the save.
+    bool m_aboveSaved = true;
+};
 
-    //enum EEditOperation
-    //{
-    //    eeoInsert,
-    //    eeoOverwrite,
-    //    eeoDelete,
-    //    eeoInsertLine,
-    //    eeoDeleteLine,
-    //    eeoSplitLine,
-    //    eeoMergeLine,
-    //    eeoInsertLines,
-    //    eeoDeleteLines,
-    //    eeoCursorPosition,
-    //    eeoSelection,
-    //    eeoNotification,
-    //    eeoGroup,
-    //};
+// The statuses of two lines: the one an item changes and the next one.
+using LineStatusPair = std::array<ELineStatus, 2>;
 
-    struct UndoContext
+// A setting of the storage before and after a change.
+template <class Value> struct SettingChange {
+    Value before;
+    Value after;
+};
+
+// The text an overwrite removed, and the text it put in its place.
+struct TextReplacement {
+    std::wstring_view removed;
+    std::wstring_view inserted;
+};
+
+// One change recorded by the storage, owned and replayed by UndoStack.
+class UndoBase {
+public:
+    UndoBase() = default;
+    virtual ~UndoBase() = default;
+    UndoBase(const UndoBase&) = delete;
+    UndoBase& operator=(const UndoBase&) = delete;
+    UndoBase(UndoBase&&) = delete;
+    UndoBase& operator=(UndoBase&&) = delete;
+
+    virtual void Undo(Storage& storage, UndoContext& context) const = 0;
+    virtual void Redo(Storage& storage, UndoContext& context) const = 0;
+    // False for what changes only the view (cursor, selection, notifications): the text stays the saved one.
+    [[nodiscard]] virtual bool Modifying() const { return true; }
+    [[nodiscard]] virtual unsigned GetMemUsage() const = 0;
+    // Typing: takes a character typed at `at` into the item, and says whether it did.
+    virtual bool Append(Position /*at*/, wchar_t /*character*/, const DelimitersMap& /*delimiters*/)
     {
-        explicit UndoContext (Storage&);
-        Storage&   m_storage;
-        EBlockMode m_selMode;
-        bool       m_altColumnarMode;
-        Position   m_position;
-        Square     m_selection;
-        void*      m_lastSaved;
-        bool       m_onlyStorageAffected;
-    };
-
-        class UndoBase;
-
-    class UndoStack
-    {
-    public:
-        UndoStack ();
-        ~UndoStack ();
-
-        unsigned GetCountLimit () const;
-        void SetCountLimit (unsigned);
-        unsigned GetMemLimit () const;
-        void SetMemLimit (unsigned);
-
-        void SetSavedPos ();
-        void SetUnconditionallyModified ();
-        bool IsSavedPos () const;
-        bool IsDataModified () const;
-
-        unsigned Size () const;
-        bool IsEmpty () const;
-        void Clear ();
-
-        void NextUndoGroup ();
-        void Push (UndoBase*);
-        void RemoveExceed ();
-
-        bool CanUndo () const;
-        bool CanRedo () const;
-        bool Undo (UndoContext&);
-        bool Redo (UndoContext&);
-
-        unsigned GetMemUsage() const;
-
-        bool AppendOnInsert (int, int, const wchar_t*, int, const DelimitersMap&);
-
-    private:
-        void removeAllAbove (UndoBase*);
-        void debug_checking () const;
-
-        UndoBase* m_top, *m_bottom, *m_current;
-        void* m_saved;
-
-        unsigned m_countLimit;
-        unsigned m_memUsage, m_memLimit;
-
-        Sequence m_actionSeq, m_groupSeq;
-
-        mutable SequenceId m_cachedActionId;
-        mutable bool m_cachedDataModified;
-
-        bool m_savedIsGone, // saved action has been removed, but it might be cursor movement or selection
-             m_completeUndoImpossible; // modifing operation has been removed and complete undo is impossible
-    };
-
-#pragma pack(push, 1)
-    class UndoBase
-    {
-    public:
-        UndoBase ();
-        virtual ~UndoBase ();
-        virtual void Undo (UndoContext&) const = 0;
-        virtual void Redo (UndoContext&) const = 0;
-        //virtual EEditOperation Type () const = 0;
-        virtual bool Modifying () const { return true; };
-        const SequenceId& GetGroupId () const { return m_groupId; }
-        void SetGroupId (const SequenceId& groupId) { m_groupId = groupId; }
-        virtual unsigned GetMemUsage() const = 0;
-
-        virtual bool IsAppendable () const { return false; }
-        virtual bool Append (int, int, const wchar_t*, int, const DelimitersMap&) { return false; }
-        bool AboveSaved (void* saved) const;
-    protected:
-        // Set by UndoStack::Push, which every item goes through before its group is read.
-        SequenceId m_groupId;
-        friend class UndoStack;
-        UndoBase* m_below = nullptr;
-        UndoBase* m_above = nullptr;
-    };
-
-    class UndoInsert : public UndoBase
-    {
-    public:
-        UndoInsert (int, int, const wchar_t*, int, ELineStatus);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoInsert; };
-        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_str.length()); };
-
-        bool IsAppendable () const override { return true; }
-        bool Append (int, int, const wchar_t*, int, const DelimitersMap&) override;
-    private:
-        Position m_position;
-        OEStringW m_str;
-        ELineStatus m_status;
-    };
-
-    class UndoOverwrite : public UndoBase
-    {
-    public:
-        UndoOverwrite (int, int, const OEStringW&, const OEStringW&, ELineStatus);
-        UndoOverwrite (int, int, const wchar_t*, int, const wchar_t*, int, ELineStatus);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoOverwrite; };
-        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_orgStr.length() + m_newStr.length()); };
-
-    private:
-        Position m_position;
-        OEStringW m_orgStr, m_newStr;
-        ELineStatus m_status;
-    };
-
-    class UndoConvertLine : public UndoBase
-    {
-    public:
-        UndoConvertLine (int, const OEStringW&, ELineStatus);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_str.length()); };
-
-    private:
-        int m_line;
-        OEStringW m_str;
-        ELineStatus m_status;
-    };
-
-    class UndoDelete : public UndoBase
-    {
-    public:
-        UndoDelete (int, int, const wchar_t*, int, ELineStatus);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoDelete; };
-        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_str.length()); };
-    private:
-        Position m_position;
-        OEStringW m_str;
-        ELineStatus m_status;
-    };
-
-    class UndoInsertLine : public UndoBase
-    {
-    public:
-        UndoInsertLine (int, const wchar_t*, int, ELineStatus);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoInsertLine; };
-        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_str.length()); };
-    private:
-        int m_line;
-        OEStringW m_str;
-        ELineStatus m_status;
-    };
-
-    class UndoDeleteLine : public UndoBase
-    {
-    public:
-        UndoDeleteLine (int, const wchar_t*, int, const ELineStatus[2]);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoDeleteLine; };
-        unsigned GetMemUsage() const override { return static_cast<unsigned>(sizeof(*this) + m_str.length()); };
-    private:
-        int m_line;
-        OEStringW m_str;
-        ELineStatus m_status[2];
-    };
-
-    class UndoSplitLine : public UndoBase
-    {
-    public:
-        UndoSplitLine (int, int, ELineStatus);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoSplitLine; };
-        unsigned GetMemUsage() const override { return sizeof(*this); };
-    private:
-        Position m_position;
-        ELineStatus m_status;
-    };
-
-    class UndoMergeLine : public UndoBase
-    {
-    public:
-        UndoMergeLine (int, int, const ELineStatus[2]);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoMergeLine; };
-        unsigned GetMemUsage() const override { return sizeof(*this); };
-    private:
-        Position m_position;
-        ELineStatus m_status[2];
-    };
-
-    class UndoInsertLines : public UndoBase
-    {
-    public:
-        UndoInsertLines (unsigned line, const StringArrayW& lines, ELineStatus status);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoInsertLines; };
-        unsigned GetMemUsage() const override;
-    private:
-        unsigned m_line;
-        StringArrayW m_lines;
-        ELineStatus m_status; // insert line status
-    };
-
-    class UndoDeleteLines : public UndoBase
-    {
-    public:
-        UndoDeleteLines (unsigned line, const StringArrayW& lines, ELineStatus status);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoDeleteLines; };
-        unsigned GetMemUsage() const override;
-    private:
-        unsigned m_line;
-        StringArrayW m_lines;
-        ELineStatus m_status; // next line status
-    };
-
-    class UndoReorder : public UndoBase
-    {
-    public:
-        UndoReorder (int top, const vector<int>& order, const vector<ELineStatus>&);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoReorder; };
-        unsigned GetMemUsage() const override;
-    private:
-        int m_top;
-        const vector<int> m_order;
-        const vector<ELineStatus> m_statuses;
-    };
-
-    class UndoSetFileFormat : public UndoBase
-    {
-    public:
-        UndoSetFileFormat (EFileFormat oldFormat, EFileFormat newFormat);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        unsigned GetMemUsage() const override;
-    private:
-        EFileFormat m_oldFormat, m_newFormat;
-    };
-
-    class UndoSetCodepage : public UndoBase
-    {
-    public:
-        UndoSetCodepage (int oldCodepage, int newCodepage);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        unsigned GetMemUsage() const override;
-    private:
-        int m_oldCodepage, m_newCodepage;
-    };
-
-    class UndoCursorPosition : public UndoBase
-    {
-    public:
-        UndoCursorPosition (int, int);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoCursorPosition; };
-        bool Modifying () const override { return false; };
-        unsigned GetMemUsage() const override { return sizeof(*this); };
-    private:
-        Position m_position;
-    };
-
-    class UndoSelection : public UndoBase
-    {
-    public:
-        UndoSelection (EBlockMode selMode, bool altColumnarMode, const Square& selection);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoSelection; };
-        bool Modifying () const override { return false; };
-        unsigned GetMemUsage() const override { return sizeof(*this); };
-    private:
-        Square m_selection;
-        EBlockMode m_selMode;
-        bool m_AltColumnarMode;
-    };
-
-    class UndoNotification : public UndoBase
-    {
-    public:
-        explicit UndoNotification (bool);
-        void Undo (UndoContext&) const override;
-        void Redo (UndoContext&) const override;
-        //virtual EEditOperation Type () const { return eeoNotification; }
-        bool Modifying () const override { return false; };
-        unsigned GetMemUsage() const override { return sizeof(*this); };
-    private:
-        bool m_disabled;
-    };
-
-#pragma pack(pop)
-
-    // inline methods //
-    inline
-    unsigned UndoStack::GetCountLimit () const
-        { return m_countLimit; }
-    inline
-    void UndoStack::SetCountLimit (unsigned limit)
-        { m_countLimit = limit; }
-    inline
-    unsigned UndoStack::GetMemLimit () const
-        { return m_memLimit; }
-    inline
-    void UndoStack::SetMemLimit (unsigned limit)
-        { m_memLimit = limit; }
-    inline
-    void UndoStack::NextUndoGroup ()
-        { ++m_groupSeq; }
-    inline
-    void UndoStack::SetSavedPos ()
-        {
-            m_saved = m_current;
-            m_savedIsGone =
-            m_completeUndoImpossible = false;
-        }
-    inline
-    void UndoStack::SetUnconditionallyModified ()
-    {
-        m_saved = 0;
-        m_savedIsGone =
-        m_completeUndoImpossible = true;
+        return false;
     }
-    inline
-    bool UndoStack::IsSavedPos () const
-        { return m_saved == m_current ? true : false; }
-    inline
-    bool UndoStack::IsEmpty () const
-        { return m_top ? false : true; }
-    inline
-    bool UndoStack::CanUndo () const
-        { return m_current ? true : false; }
-    inline
-    bool UndoStack::CanRedo () const
-        { return m_current != m_top ? true : false; }
-    inline
-    unsigned UndoStack::GetMemUsage() const
-        { return m_memUsage + sizeof(*this); }
+};
 
-    inline
-    UndoBase::UndoBase () = default;
-    inline
-    UndoBase::~UndoBase ()
-        { _ASSERTE(!m_above && !m_below); }
-    inline
-    UndoInsert::UndoInsert (int line, int col, const wchar_t* str, int len, ELineStatus status)
-        : m_str(str, static_cast<OEStringW::size_type>(len)) { m_position.line = line; m_position.column = col; m_status = status; }
-    inline
-    UndoOverwrite::UndoOverwrite (int line, int col, const OEStringW& orgStr, const OEStringW& newStr, ELineStatus status)
-        : m_orgStr(orgStr), m_newStr(newStr) { m_position.line = line; m_position.column = col; m_status = status; }
-    inline
-    UndoOverwrite::UndoOverwrite (int line, int col, const wchar_t* orgStr, int orgLen, const wchar_t* newStr, int newLen, ELineStatus status)
-        : m_orgStr(orgStr, static_cast<OEStringW::size_type>(orgLen)), m_newStr(newStr, static_cast<OEStringW::size_type>(newLen)) { m_position.line = line; m_position.column = col; m_status = status; }
-    inline
-    UndoConvertLine::UndoConvertLine (int line, const OEStringW& str, ELineStatus status)
-        : m_str(str) { m_line = line; m_status = status; }
-    inline
-    UndoDelete::UndoDelete (int line, int col, const wchar_t* str, int len, ELineStatus status)
-        : m_str(str, static_cast<OEStringW::size_type>(len)){ m_position.line = line; m_position.column = col; m_status = status; }
-    inline
-    UndoInsertLine::UndoInsertLine (int line, const wchar_t* str, int len, ELineStatus status)
-        : m_str(str, static_cast<OEStringW::size_type>(len)){ m_line = line; m_status = status; }
-    inline
-    UndoDeleteLine::UndoDeleteLine (int line, const wchar_t* str, int len, const ELineStatus status[2])
-        : m_str(str, static_cast<OEStringW::size_type>(len)){ m_line = line; ; m_status[0] = status[0]; m_status[1] = status[1]; }
-    inline
-    UndoSplitLine::UndoSplitLine (int line, int col, ELineStatus status)
-        { m_position.line = line; m_position.column = col; m_status = status; }
-    inline
-    UndoMergeLine::UndoMergeLine (int line, int col, const ELineStatus status[2])
-        { m_position.line = line; m_position.column = col; m_status[0] = status[0]; m_status[1] = status[1]; }
-    inline
-    UndoInsertLines::UndoInsertLines (unsigned line, const StringArrayW& lines, ELineStatus status)
-        : m_lines(lines) { m_line = line; m_status = status; }
-    inline
-    UndoDeleteLines::UndoDeleteLines (unsigned line, const StringArrayW& lines, ELineStatus status)
-        : m_lines(lines) { m_line = line; m_status = status; }
-    inline
-    UndoCursorPosition::UndoCursorPosition (int line, int col)
-        { m_position.line = line; m_position.column = col; }
-    inline
-    UndoSelection::UndoSelection (EBlockMode selMode, bool altColumnarMode, const Square& selection)
-        : m_selection(selection) { m_selMode = selMode; m_AltColumnarMode = altColumnarMode; }
-    inline
-    UndoNotification::UndoNotification (bool disabled) : m_disabled(disabled) {}
+// The changes recorded by a storage, in groups: an undo or a redo replays a whole group. The oldest groups
+// are dropped beyond a count of groups or a size in memory.
+class UndoStack {
+public:
+    [[nodiscard]] unsigned GetCountLimit() const { return m_countLimit; }
+    void SetCountLimit(unsigned limit) { m_countLimit = limit; }
+    [[nodiscard]] unsigned GetMemLimit() const { return m_memLimit; }
+    void SetMemLimit(unsigned limit) { m_memLimit = limit; }
 
-}
+    void SetSavedPos();
+    void SetUnconditionallyModified();
+    [[nodiscard]] bool IsDataModified() const;
 
+    [[nodiscard]] bool IsEmpty() const { return m_entries.empty(); }
+    void Clear();
 
-#endif//__OEUndo_h__
+    void NextUndoGroup() { ++m_groupSeq; }
+    void Push(std::unique_ptr<UndoBase> item);
+
+    [[nodiscard]] bool CanUndo() const { return m_applied > 0; }
+    [[nodiscard]] bool CanRedo() const { return m_applied < m_entries.size(); }
+    bool Undo(Storage& storage, UndoContext& context);
+    bool Redo(Storage& storage, UndoContext& context);
+
+    [[nodiscard]] unsigned GetMemUsage() const { return m_memUsage + static_cast<unsigned>(sizeof(*this)); }
+
+    // Typing: a single character joins the newest item when it is done, is not the saved one, and takes it.
+    bool AppendOnInsert(Position at, std::wstring_view text, const DelimitersMap& delimiters);
+
+private:
+    class ReplayScope;
+
+    struct Entry {
+        std::unique_ptr<UndoBase> item;
+        SequenceId group;
+        // Numbers the items in the order they are pushed, from 1; never given twice.
+        std::uint64_t serial = 0;
+    };
+
+    void dropUndone();
+    void dropOldestGroups();
+    [[nodiscard]] bool exceedsLimits() const;
+    [[nodiscard]] std::uint64_t currentSerial() const;
+    [[nodiscard]] std::optional<std::size_t> savedIndex() const;
+    [[nodiscard]] bool isAboveSaved(std::size_t index, std::optional<std::size_t> saved) const;
+    [[nodiscard]] bool hasModifyingBetweenSavedAndCurrent() const;
+
+    // From the oldest item to the newest.
+    std::deque<Entry> m_entries;
+    // The items done, from the oldest: an undo replays m_entries[m_applied - 1] first.
+    std::size_t m_applied = 0;
+    std::uint64_t m_lastSerial = 0;
+    // The item that was the last one done when the text was saved, 0 when none was. Once dropped, its serial
+    // is found no more, and no later item can be taken for it.
+    std::uint64_t m_savedSerial = 0;
+
+    unsigned m_countLimit = 1000;
+    unsigned m_memUsage = 0;
+    unsigned m_memLimit = 1024U * 1024U;
+
+    Sequence m_actionSeq;
+    Sequence m_groupSeq;
+
+    mutable SequenceId m_cachedActionId;
+    mutable bool m_cachedDataModified = false;
+
+    // The saved item was dropped, but it might be a cursor position or a selection.
+    bool m_savedIsGone = false;
+    // A modifying item was dropped with the saved one or below it: undo can no longer bring back the saved
+    // text.
+    bool m_completeUndoImpossible = false;
+};
+
+class UndoInsert : public UndoBase {
+public:
+    UndoInsert(Position at, std::wstring_view text, ELineStatus status);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+    bool Append(Position at, wchar_t character, const DelimitersMap& delimiters) override;
+
+private:
+    Position m_position;
+    Common::OEStringW m_str;
+    ELineStatus m_status;
+};
+
+class UndoOverwrite : public UndoBase {
+public:
+    UndoOverwrite(Position at, TextReplacement replacement, ELineStatus status);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    Position m_position;
+    Common::OEStringW m_orgStr;
+    Common::OEStringW m_newStr;
+    ELineStatus m_status;
+};
+
+class UndoConvertLine : public UndoBase {
+public:
+    UndoConvertLine(int line, Common::OEStringW text, ELineStatus status);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    int m_line;
+    Common::OEStringW m_str;
+    ELineStatus m_status;
+};
+
+class UndoDelete : public UndoBase {
+public:
+    UndoDelete(Position at, std::wstring_view text, ELineStatus status);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    Position m_position;
+    Common::OEStringW m_str;
+    ELineStatus m_status;
+};
+
+class UndoDeleteLine : public UndoBase {
+public:
+    UndoDeleteLine(int line, std::wstring_view text, LineStatusPair statuses);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    int m_line;
+    Common::OEStringW m_str;
+    LineStatusPair m_statuses;
+};
+
+class UndoSplitLine : public UndoBase {
+public:
+    UndoSplitLine(Position at, ELineStatus status);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    Position m_position;
+    ELineStatus m_status;
+};
+
+class UndoMergeLine : public UndoBase {
+public:
+    UndoMergeLine(Position at, LineStatusPair statuses);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    Position m_position;
+    LineStatusPair m_statuses;
+};
+
+class UndoInsertLines : public UndoBase {
+public:
+    UndoInsertLines(int line, StringArrayW lines, ELineStatus status);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    int m_line;
+    StringArrayW m_lines;
+    // The status of the line the lines were inserted before.
+    ELineStatus m_status;
+};
+
+class UndoDeleteLines : public UndoBase {
+public:
+    UndoDeleteLines(int line, StringArrayW lines, ELineStatus status);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    int m_line;
+    StringArrayW m_lines;
+    // The status of the line after the deleted ones.
+    ELineStatus m_status;
+};
+
+class UndoReorder : public UndoBase {
+public:
+    UndoReorder(int top, std::vector<int> order, std::vector<ELineStatus> statuses);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    int m_top;
+    std::vector<int> m_order;
+    std::vector<ELineStatus> m_statuses;
+};
+
+class UndoSetFileFormat : public UndoBase {
+public:
+    explicit UndoSetFileFormat(SettingChange<EFileFormat> change);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    SettingChange<EFileFormat> m_change;
+};
+
+class UndoSetCodepage : public UndoBase {
+public:
+    explicit UndoSetCodepage(SettingChange<int> change);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    SettingChange<int> m_change;
+};
+
+class UndoCursorPosition : public UndoBase {
+public:
+    explicit UndoCursorPosition(Position position);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] bool Modifying() const override { return false; }
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    Position m_position;
+};
+
+class UndoSelection : public UndoBase {
+public:
+    UndoSelection(EBlockMode selMode, bool altColumnarMode, const Square& selection);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] bool Modifying() const override { return false; }
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    Square m_selection;
+    EBlockMode m_selMode;
+    bool m_altColumnarMode;
+};
+
+class UndoNotification : public UndoBase {
+public:
+    explicit UndoNotification(bool disabled);
+    void Undo(Storage& storage, UndoContext& context) const override;
+    void Redo(Storage& storage, UndoContext& context) const override;
+    [[nodiscard]] bool Modifying() const override { return false; }
+    [[nodiscard]] unsigned GetMemUsage() const override;
+
+private:
+    static void notifyWholeText(Storage& storage);
+
+    bool m_disabled;
+};
+
+} // namespace OpenEditor
