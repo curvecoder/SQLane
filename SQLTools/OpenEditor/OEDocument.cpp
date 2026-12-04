@@ -759,6 +759,17 @@ BOOL COEDocument::DoSave (LPCWSTR lpszPathName, BOOL bReplace)
 #include "TextEncodingDetect/text_encoding_detect.h"
 using namespace AutoIt::Common;
 
+// The text stays in a buffer the document owns (the mapped file or m_vmdata) for as long as the storage
+// reads its lines from it.
+static TextLoad buffer_load (bool reload, bool external)
+{
+    TextLoad load;
+    load.useBuffer = true;
+    load.refresh = reload;
+    load.external = external;
+    return load;
+}
+
 static COEDocument::Encoding detect_encoding (void* data, unsigned long length, bool ascii_as_utf8)
 {
     COEDocument::Encoding encoding;
@@ -834,7 +845,7 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
             {
                 to_utf8(m_mmfile, m_openEncoding, vmdata, vmsize);
                 irrecoverable = true;
-                m_storage.SetText((const char*)vmdata, vmsize, true, reload, external);
+                m_storage.SetText(std::string_view((const char*)vmdata, vmsize), buffer_load(reload, external));
                 swap(m_vmdata, vmdata);
                 swap(m_vmsize, vmsize);
                 if (vmdata) VirtualFree(vmdata, 0, MEM_RELEASE);
@@ -844,7 +855,7 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
             else
             {
                 unsigned long length = m_mmfile.GetDataLength();
-                m_storage.SetText((const char*)m_mmfile.GetData() + m_openEncoding.bom, length - m_openEncoding.bom, true, reload, external);
+                m_storage.SetText(std::string_view((const char*)m_mmfile.GetData() + m_openEncoding.bom, length - m_openEncoding.bom), buffer_load(reload, external));
             }
 
             if (!modified)
@@ -918,7 +929,7 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
                     m_saveEncoding.codepage = m_openEncoding.codepage;
                 }
 
-                m_storage.SetText(((const char*)m_mmfile.GetData()) + m_openEncoding.bom, length - m_openEncoding.bom, true, reload, external);
+                m_storage.SetText(std::string_view(((const char*)m_mmfile.GetData()) + m_openEncoding.bom, length - m_openEncoding.bom), buffer_load(reload, external));
             }
             else
             {
@@ -928,7 +939,7 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
                     m_storage.SetCodepage(CP_UTF8, false);
                     m_saveEncoding.codepage = m_openEncoding.codepage;
                 }
-                m_storage.SetText((const char*)vmdata, vmsize, true, reload, external);
+                m_storage.SetText(std::string_view((const char*)vmdata, vmsize), buffer_load(reload, external));
                 swap(m_vmdata, vmdata);
                 swap(m_vmsize, vmsize);
             }
@@ -950,7 +961,7 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
                         m_storage.SetCodepage(m_openEncoding.codepage, false);
                         m_saveEncoding.codepage = m_openEncoding.codepage;
                     }
-                    m_storage.SetText((const char*)vmdata + m_openEncoding.bom, length - m_openEncoding.bom, true, reload, external);
+                    m_storage.SetText(std::string_view((const char*)vmdata + m_openEncoding.bom, length - m_openEncoding.bom), buffer_load(reload, external));
                     swap(vmdata, m_vmdata);
                     m_vmsize = length;
                 }
@@ -963,14 +974,17 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
                         m_storage.SetCodepage(CP_UTF8, false);
                         m_saveEncoding.codepage = m_openEncoding.codepage;
                     }
-                    m_storage.SetText((const char*)vmdata, vmsize, true, reload, external);
+                    m_storage.SetText(std::string_view((const char*)vmdata, vmsize), buffer_load(reload, external));
                     swap(m_vmdata, vmdata);
                     swap(m_vmsize, vmsize);
                 }
             }
             else
             {
-                m_storage.SetText("", 0, false, reload, external);
+                TextLoad empty;
+                empty.refresh = reload;
+                empty.external = external;
+                m_storage.SetText({}, empty);
             }
             if (!modified)
                 SetModifiedFlag(FALSE);
@@ -990,7 +1004,7 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
 
         if (irrecoverable)
         {
-            try { m_storage.SetText("", 0, false, false, false, true); } catch (...) { /* dropped: see above */ }
+            try { TextLoad onError; onError.onError = true; m_storage.SetText({}, onError); } catch (...) { /* dropped: see above */ }
             try { if (m_vmdata) VirtualFree(m_vmdata, 0, MEM_RELEASE); m_vmdata = 0; m_vmsize = 0; } catch (...) { /* dropped: see above */ }
             try { m_mmfile.Close(); } catch (...) { /* dropped: see above */ }
         }
@@ -1114,10 +1128,15 @@ BOOL COEDocument::OnSaveDocument (LPCWSTR lpszPathName)
             m_storage.TruncateSpaces();     // truncate spaces before size allocation
         
         wstring filepath;
-        unsigned long length = 
-            m_saveEncoding.codepage != CP_UTF16
-            ? m_storage.GetTextLengthA() + m_saveEncoding.bom
-            : m_storage.GetTextLengthW() * sizeof(wchar_t) + m_saveEncoding.bom;
+        // The text is encoded once, before the file is sized for it.
+        std::string bytes;
+        std::wstring wide;
+        if (m_saveEncoding.codepage != CP_UTF16)
+            bytes = m_storage.GetTextA();
+        else
+            wide = m_storage.GetTextW();
+        const size_t textLength = !wide.empty() ? wide.size() * sizeof(wchar_t) : bytes.size();
+        unsigned long length = static_cast<unsigned long>(textLength + m_saveEncoding.bom);
         
         // create mm file and copy data
         MemoryMappedFile outfile;
@@ -1159,10 +1178,8 @@ BOOL COEDocument::OnSaveDocument (LPCWSTR lpszPathName)
         }
 
         // copy text to output mm file
-        if (m_saveEncoding.codepage != CP_UTF16)
-            m_storage.GetTextA(ptr + m_saveEncoding.bom, length - m_saveEncoding.bom);
-        else
-            m_storage.GetTextW((wchar_t*)(ptr + m_saveEncoding.bom), (length - m_saveEncoding.bom) / sizeof(wchar_t));
+        if (textLength > 0)
+            memcpy(ptr + m_saveEncoding.bom, !wide.empty() ? static_cast<const void*>(wide.data()) : bytes.data(), textLength);
 
         outfile.Close();
 
@@ -1465,7 +1482,7 @@ void COEDocument::SetText (LPVOID vmdata, unsigned long length)
 
     m_vmdata = vmdata;
     m_vmsize = length;
-    m_storage.SetText((const char*)m_vmdata, length, true/*use_buffer*/, false/*reload*/, false/*external*/);
+    m_storage.SetText(std::string_view((const char*)m_vmdata, length), buffer_load(false/*reload*/, false/*external*/));
 }
 
 // FRM called from OEWorkspaceManager, probably encoding should be passed too
@@ -1739,13 +1756,12 @@ void COEDocument::OnEditFileSettings()
 {
     COEFileInfoDlg infoPage;
 
-    unsigned usage, allocated, undo;
-    m_storage.GetMemoryUsage(usage, allocated, undo);
+    const Storage::MemoryUsage memory = m_storage.GetMemoryUsage();
 
     format_number(infoPage.m_Lines,           m_storage.GetLineCount(), L" lines", true);
-    format_number(infoPage.m_MemoryUsage,     usage                   , L" bytes", true);
-    format_number(infoPage.m_MemoryAllocated, allocated               , L" bytes", true);
-    format_number(infoPage.m_UndoMemoryUsage, undo                    , L" bytes", true);
+    format_number(infoPage.m_MemoryUsage,     memory.used             , L" bytes", true);
+    format_number(infoPage.m_MemoryAllocated, memory.allocated        , L" bytes", true);
+    format_number(infoPage.m_UndoMemoryUsage, memory.undo             , L" bytes", true);
 
     infoPage.m_Path = GetPathName();
 

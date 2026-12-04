@@ -3,7 +3,6 @@
 // goes strict, file by file.
 #include "ExceptionHandlingStandIn.h"
 #include "OpenEditor/OEContext.h"
-#include "OpenEditor/OEStorage.h"
 #include "OpenEditor/Position.h"
 #include "TestEditor.h"
 

@@ -1279,12 +1279,9 @@ void COEditorView::OnPaint ()
 
         if (phighlighter)
         {
-            int status(0), quoteId(0);
-            bool parsing(false);
-            // qClose carries the delimiter of a q-literal opened above the visible range.
-            wchar_t qClose(0);
-            ScanMultilineQuotes(RowToLine(topRow + scr.start.line), status, quoteId, parsing, qClose);
-            phighlighter->SetMultilineQuotesState(status, quoteId, parsing, qClose);
+            // The closer carries the delimiter of a q-literal opened above the visible range.
+            const auto quotes = QuoteStateBefore(RowToLine(topRow + scr.start.line));
+            phighlighter->SetMultilineQuotesState(static_cast<int>(quotes.kind), quotes.quoteId, quotes.parsing, quotes.closer);
         }
 
         CRect rcLine, rcBar;
@@ -1517,11 +1514,8 @@ void COEditorView::OnPaint ()
                     // clamped line would fake a boundary on the next paint.
                     if (prevPaintedLine >= 0 && line != prevPaintedLine + 1)
                     {
-                        int status(0), quoteId(0);
-                        bool parsing(false);
-                        wchar_t qClose(0); // q-literal delimiter, see COEditorView::Paint
-                        ScanMultilineQuotes(line, status, quoteId, parsing, qClose);
-                        phighlighter->SetMultilineQuotesState(status, quoteId, parsing, qClose);
+                        const auto quotes = QuoteStateBefore(line);
+                        phighlighter->SetMultilineQuotesState(static_cast<int>(quotes.kind), quotes.quoteId, quotes.parsing, quotes.closer);
                     }
                     prevPaintedLine = line;
 

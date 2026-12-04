@@ -79,7 +79,7 @@ private:
         m_storage.SetSearcher(shared != nullptr ? shared : &m_searcher);
         m_view.SetStorage(&m_storage);
         m_view.OnSettingsChanged(); // as COEditorView::OnInitialUpdate does
-        m_storage.SetText(text, static_cast<unsigned long>(std::strlen(text)));
+        m_storage.SetText(text);
     }
 
     // The languages the application ships, and its PL/SQL class of files as

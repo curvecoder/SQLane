@@ -28,6 +28,7 @@
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 #include "OpenEditor/TabColumns.h"
+#include "OpenEditor/WordBounds.h"
 
 #include <string>
 #include <string_view>
@@ -82,29 +83,28 @@ void EditContext::expandVirtualSpace(Position at)
     const int length = GetLineLength(at.line);
     if (at.column > length) {
         const std::wstring blanks = blanksBetween(ColumnSpan{length, at.column});
-        storage.InsertLinePart(at.line, storage.GetLineLengthW(at.line), blanks.c_str(),
-                               static_cast<int>(blanks.size()));
+        storage.InsertLinePart(Position{storage.GetLineLengthW(at.line), at.line}, blanks);
     }
 }
 
 void EditContext::InsertLinePart(Position at, std::wstring_view text)
 {
     expandVirtualSpace(at);
-    linkedStorage().InsertLinePart(at.line, pos2inx(at), text.data(), static_cast<int>(text.size()));
+    linkedStorage().InsertLinePart(Position{pos2inx(at), at.line}, text);
 }
 
 void EditContext::DeleteLinePart(int line, ColumnSpan columns)
 {
     if (line < GetLineCount()) {
-        linkedStorage().DeleteLinePart(line, pos2inx(Position{columns.start, line}),
-                                       pos2inx(Position{columns.end, line}));
+        linkedStorage().DeleteLinePart(
+            line, IndexSpan{pos2inx(Position{columns.start, line}), pos2inx(Position{columns.end, line})});
     }
 }
 
 void EditContext::SplitLine(Position at)
 {
     if (at.line < GetLineCount()) {
-        linkedStorage().SplitLine(at.line, pos2inx(at, true));
+        linkedStorage().SplitLine(Position{pos2inx(at, true), at.line});
     }
 }
 

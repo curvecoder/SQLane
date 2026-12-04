@@ -989,14 +989,13 @@ void OEWorkspaceManager::DoSave (CFile& file, bool use_relative, const std::wstr
             if (path.IsEmpty() || modified)
             {
                 // let's skip files bigger than workspaceAutosaveFileLimit Mb
-                unsigned long length = pOEDoc->GetStorage().GetTextLengthA();
-                if (length <= (unsigned)workspaceAutosaveFileLimit * 1024 * 1024)
+                if (pOEDoc->GetStorage().GetTextLengthA() <= (unsigned)workspaceAutosaveFileLimit * 1024 * 1024)
                 {
-                    std::unique_ptr<char[]> buffer(new char[length]);
-                    length = pOEDoc->GetStorage().GetTextA(buffer.get(), length);
+                    const std::string text = pOEDoc->GetStorage().GetTextA();
+                    const unsigned long length = static_cast<unsigned long>(text.size());
 
                     file.Write(&record(length, rt_data), sizeof(record));
-                    file.Write(buffer.get(), length);
+                    file.Write(text.data(), length);
                 }
             }
         }

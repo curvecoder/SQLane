@@ -204,7 +204,7 @@ public:
     [[nodiscard]] EBlockMode GetBlockMode() const;
     [[nodiscard]] bool IsAltColumnarMode() const;
 
-    void ScanMultilineQuotes(int to_line, int& state, int& quoteId, bool& parsing, wchar_t& qClose) const;
+    [[nodiscard]] QuoteState QuoteStateBefore(int line) const;
     MultilineQuotesScanner& GetMultilineQuotesScanner();
     [[nodiscard]] SequenceId GetActionId() const;
 
@@ -355,9 +355,6 @@ public:
 
     void PushInUndoStack(Position pos);
     void PushInUndoStack(EBlockMode mode, bool altColumnarMode, Square sel);
-
-    // Memory usage reporting
-    void GetMemoryUsage(unsigned& usage, unsigned& allocated, unsigned& undo) const;
 
 private:
     friend UndoGroup;
@@ -571,7 +568,8 @@ inline LineId EditContext::GetLineId(int line) const
 
 inline void EditContext::GetLineA(int line, const char*& ptr, int& len) const
 {
-    linkedStorage().GetLineA(line, ptr, len);
+    ptr = linkedStorage().GetLineA(line).data();
+    len = static_cast<int>(linkedStorage().GetLineA(line).size());
 }
 
 inline void EditContext::GetLineW(int line, OEStringW& str) const
@@ -620,10 +618,9 @@ inline bool EditContext::IsAltColumnarMode() const
     return m_BlockMode == EBlockMode::Column && m_AltColumnarMode;
 }
 
-inline void EditContext::ScanMultilineQuotes(int to_line, int& state, int& quoteId, bool& parsing,
-                                             wchar_t& qClose) const
+inline QuoteState EditContext::QuoteStateBefore(int line) const
 {
-    linkedStorage().ScanMultilineQuotes(to_line, state, quoteId, parsing, qClose);
+    return linkedStorage().QuoteStateBefore(line);
 }
 
 inline SequenceId EditContext::GetActionId() const
@@ -654,7 +651,7 @@ inline void EditContext::SetSearchText(const wchar_t* str)
 
 inline void EditContext::SetSearchOption(bool wholeWords, bool matchCase, bool regExpr, bool searchAll)
 {
-    linkedStorage().SetSearchOption(wholeWords, matchCase, regExpr, searchAll);
+    linkedStorage().SetSearchOption(SearchOptions{wholeWords, matchCase, regExpr, searchAll});
 }
 
 // Bookmark supporting
@@ -720,12 +717,6 @@ inline ELineStatus EditContext::GetLineStatus(int line) const
 
 inline EditContext::UndoGroup::UndoGroup(EditContext& context) : Storage::UndoGroup(context.linkedStorage())
 {
-}
-
-// Memory usage reporting
-inline void EditContext::GetMemoryUsage(unsigned& usage, unsigned& allocated, unsigned& undo) const
-{
-    linkedStorage().GetMemoryUsage(usage, allocated, undo);
 }
 
 inline const Settings& EditContext::GetSettings() const

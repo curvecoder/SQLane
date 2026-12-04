@@ -403,11 +403,8 @@ void COEditorView::OnPrint (CDC* pDC, CPrintInfo* pInfo)
 
         if (phighlighter)
         {
-            int status(0), quoteId(0);
-            bool parsing(false);
-            wchar_t qClose(0); // q-literal delimiter, see COEditorView::Paint
-            ScanMultilineQuotes(pc.m_cacheLine, status, quoteId, parsing, qClose);
-            phighlighter->SetMultilineQuotesState(status, quoteId, parsing, qClose);
+            const auto quotes = QuoteStateBefore(pc.m_cacheLine);
+            phighlighter->SetMultilineQuotesState(static_cast<int>(quotes.kind), quotes.quoteId, quotes.parsing, quotes.closer);
         }
 
         CFont* pOldFont = pDC->SelectObject(&pc.m_Fonts[m_paintAccessories->m_TextFont]);

@@ -34,6 +34,7 @@
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 #include "OpenEditor/TabColumns.h"
+#include "OpenEditor/WordBounds.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -142,7 +143,7 @@ void EditContext::GetScanLine(std::wstring& str) const
 void EditContext::PutLine(const std::wstring& str)
 {
     const ScanPosition at = GetScanPosition();
-    linkedStorage().ReplaceLinePart(at.line, at.start, at.end, str.c_str(), static_cast<int>(str.length()));
+    linkedStorage().ReplaceLinePart(at.line, IndexSpan{at.start, at.end}, str);
 }
 
 void EditContext::StopScan()
@@ -234,7 +235,7 @@ void EditContext::ScanAndReplaceText(LineRewrite rewrite, bool curentWord)
     GetSelection(sel);
     PushInUndoStack(GetBlockMode(), IsAltColumnarMode(), sel);
 
-    Storage::NotificationDisabler disabler(&linkedStorage());
+    Storage::NotificationDisabler disabler(linkedStorage());
 
     StartScan(GetBlockMode(), &blkPos);
     const std::vector<int> changedLines = rewriteScannedLines(rewrite);

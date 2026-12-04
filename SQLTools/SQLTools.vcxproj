@@ -1379,6 +1379,9 @@
     <ClCompile Include="OpenEditor\OESplitLinesDlg.cpp" />
     <ClCompile Include="OpenEditor\OESqlFormatPageTree.cpp" />
     <ClCompile Include="OpenEditor\OEStorage.cpp" />
+    <ClCompile Include="OpenEditor\OEStorageBookmarks.cpp" />
+    <ClCompile Include="OpenEditor\OEStorageEdit.cpp" />
+    <ClCompile Include="OpenEditor\OEStorageText.cpp" />
     <ClCompile Include="OpenEditor\OETemplates.cpp" />
     <ClCompile Include="OpenEditor\OETemplatesDlg.cpp" />
     <ClCompile Include="OpenEditor\OETemplatesPage.cpp" />

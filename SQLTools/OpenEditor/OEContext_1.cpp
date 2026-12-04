@@ -107,7 +107,7 @@ bool EditContext::Find(const EditContext*& pEditContext, FindCtx& ctx) const
         // With "search all", the match can be in another text: its columns are those of its own view.
         const auto* other = dynamic_cast<const Storage*>(ctx.m_storage);
         pEditContext =
-            other != nullptr ? dynamic_cast<const EditContext*>(other->GetFistEditContext()) : nullptr;
+            other != nullptr ? dynamic_cast<const EditContext*>(other->GetFirstEditContext()) : nullptr;
         if (pEditContext == nullptr) {
             throw std::logic_error("The text where the match was found has no view.");
         }
@@ -150,7 +150,7 @@ int EditContext::SearchBatch(const wchar_t* text, ESearchBatch mode)
     //
     // Revealing here rather than inside DoBatch is forced by layering - RevealLine
     // is an EditContext virtual (OEContext.h) while Searcher only holds a
-    // SearchTarget, and Storage::GetFistEditContext() returns the base class that
+    // SearchTarget, and Storage::GetFirstEditContext() returns the base class that
     // has no such member. It is also the correct moment: DoBatch keeps a NotificationDisabler
     // and an UndoGroup open across the whole batch, and RevealLine must run
     // outside that window or ApplyFoldChange is deferred and the reveal lands

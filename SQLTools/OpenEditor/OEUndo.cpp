@@ -38,6 +38,7 @@
 #include "OpenEditor/SequenceId.h"
 #include "OpenEditor/Square.h"
 #include "OpenEditor/StorageString.h"
+#include "OpenEditor/WordBounds.h"
 
 #include <algorithm>
 #include <climits>
@@ -72,6 +73,17 @@ int LengthOf(const Common::OEStringW& text)
     return static_cast<int>(text.length());
 }
 
+std::wstring_view ViewOf(const Common::OEStringW& text)
+{
+    return {text.data(), text.length()};
+}
+
+// The characters of `text` from `at` on its line.
+IndexSpan SpanOf(Position at, const Common::OEStringW& text)
+{
+    return IndexSpan{at.column, at.column + LengthOf(text)};
+}
+
 int CountOf(const StringArrayW& lines)
 {
     return static_cast<int>(lines.size());
@@ -90,12 +102,12 @@ unsigned MemoryOf(const StringArrayW& lines)
 
 ///////////////////////////////////////////////////////////////////////////////
 
-// Storage::m_bUndoRedoProcess for the time of a replay, reset when an item throws: the storage records
+// Storage::m_undoRedoProcess for the time of a replay, reset when an item throws: the storage records
 // nothing it does on behalf of the stack.
 class UndoStack::ReplayScope {
 public:
-    explicit ReplayScope(Storage& storage) : m_storage(&storage) { m_storage->m_bUndoRedoProcess = true; }
-    ~ReplayScope() { m_storage->m_bUndoRedoProcess = false; }
+    explicit ReplayScope(Storage& storage) : m_storage(&storage) { m_storage->m_undoRedoProcess = true; }
+    ~ReplayScope() { m_storage->m_undoRedoProcess = false; }
     ReplayScope(const ReplayScope&) = delete;
     ReplayScope& operator=(const ReplayScope&) = delete;
     ReplayScope(ReplayScope&&) = delete;
@@ -339,14 +351,12 @@ bool UndoInsert::Append(Position at, wchar_t character, const DelimitersMap& del
 void UndoInsert::Undo(Storage& storage, UndoContext& context) const
 {
     context.m_position = m_position;
-    storage.DeleteLinePart(m_position.line, m_position.column, m_position.column + LengthOf(m_str),
-                           StatusOnUndo(context, m_status));
+    storage.DeleteLinePart(m_position.line, SpanOf(m_position, m_str), StatusOnUndo(context, m_status));
 }
 
 void UndoInsert::Redo(Storage& storage, UndoContext& context) const
 {
-    storage.InsertLinePart(m_position.line, m_position.column, m_str.data(), LengthOf(m_str),
-                           StatusOnRedo(context));
+    storage.InsertLinePart(m_position, ViewOf(m_str), StatusOnRedo(context));
     context.m_position = Position{m_position.column + LengthOf(m_str), m_position.line};
 }
 
@@ -364,14 +374,14 @@ unsigned UndoOverwrite::GetMemUsage() const
 void UndoOverwrite::Undo(Storage& storage, UndoContext& context) const
 {
     context.m_position = m_position;
-    storage.ReplaceLinePart(m_position.line, m_position.column, m_position.column + LengthOf(m_newStr),
-                            m_orgStr.data(), LengthOf(m_orgStr), StatusOnUndo(context, m_status));
+    storage.ReplaceLinePart(m_position.line, SpanOf(m_position, m_newStr), ViewOf(m_orgStr),
+                            StatusOnUndo(context, m_status));
 }
 
 void UndoOverwrite::Redo(Storage& storage, UndoContext& context) const
 {
-    storage.ReplaceLinePart(m_position.line, m_position.column, m_position.column + LengthOf(m_orgStr),
-                            m_newStr.data(), LengthOf(m_newStr), StatusOnRedo(context));
+    storage.ReplaceLinePart(m_position.line, SpanOf(m_position, m_orgStr), ViewOf(m_newStr),
+                            StatusOnRedo(context));
     context.m_position = Position{m_position.column + LengthOf(m_newStr), m_position.line};
 }
 
@@ -388,14 +398,13 @@ unsigned UndoConvertLine::GetMemUsage() const
 void UndoConvertLine::Undo(Storage& storage, UndoContext& context) const
 {
     context.m_onlyStorageAffected = true;
-    storage.ReplaceLinePart(m_line, 0, INT_MAX, m_str.data(), LengthOf(m_str),
-                            StatusOnUndo(context, m_status));
+    storage.ReplaceLinePart(m_line, IndexSpan{0, INT_MAX}, ViewOf(m_str), StatusOnUndo(context, m_status));
 }
 
 void UndoConvertLine::Redo(Storage& storage, UndoContext& context) const
 {
     context.m_onlyStorageAffected = true;
-    storage.ReplaceLinePart(m_line, 0, INT_MAX, m_str.data(), LengthOf(m_str), StatusOnRedo(context));
+    storage.ReplaceLinePart(m_line, IndexSpan{0, INT_MAX}, ViewOf(m_str), StatusOnRedo(context));
 }
 
 UndoDelete::UndoDelete(Position at, std::wstring_view text, ELineStatus status)
@@ -410,16 +419,14 @@ unsigned UndoDelete::GetMemUsage() const
 
 void UndoDelete::Undo(Storage& storage, UndoContext& context) const
 {
-    storage.InsertLinePart(m_position.line, m_position.column, m_str.data(), LengthOf(m_str),
-                           StatusOnUndo(context, m_status));
+    storage.InsertLinePart(m_position, ViewOf(m_str), StatusOnUndo(context, m_status));
     context.m_position = Position{m_position.column + LengthOf(m_str), m_position.line};
 }
 
 void UndoDelete::Redo(Storage& storage, UndoContext& context) const
 {
     context.m_position = m_position;
-    storage.DeleteLinePart(m_position.line, m_position.column, m_position.column + LengthOf(m_str),
-                           StatusOnRedo(context));
+    storage.DeleteLinePart(m_position.line, SpanOf(m_position, m_str), StatusOnRedo(context));
 }
 
 UndoDeleteLine::UndoDeleteLine(int line, std::wstring_view text, LineStatusPair statuses)
@@ -434,9 +441,9 @@ unsigned UndoDeleteLine::GetMemUsage() const
 
 void UndoDeleteLine::Undo(Storage& storage, UndoContext& context) const
 {
-    LineStatusPair statuses{StatusOnUndo(context, m_statuses[0]), StatusOnUndo(context, m_statuses[1])};
+    const LineStatusPair statuses{StatusOnUndo(context, m_statuses[0]), StatusOnUndo(context, m_statuses[1])};
     context.m_position = Position{0, m_line};
-    storage.InsertLine(m_line, m_str.data(), LengthOf(m_str), statuses.data());
+    storage.InsertLine(m_line, ViewOf(m_str), statuses);
 }
 
 void UndoDeleteLine::Redo(Storage& storage, UndoContext& context) const
@@ -462,7 +469,7 @@ void UndoSplitLine::Redo(Storage& storage, UndoContext& context) const
 {
     const ELineStatus status = StatusOnRedo(context);
     context.m_position = m_position;
-    storage.SplitLine(m_position.line, m_position.column, status, status);
+    storage.SplitLine(m_position, LineStatusPair{status, status});
 }
 
 UndoMergeLine::UndoMergeLine(Position at, LineStatusPair statuses) : m_position(at), m_statuses(statuses) {}
@@ -475,8 +482,8 @@ unsigned UndoMergeLine::GetMemUsage() const
 void UndoMergeLine::Undo(Storage& storage, UndoContext& context) const
 {
     context.m_position = m_position;
-    storage.SplitLine(m_position.line, m_position.column, StatusOnUndo(context, m_statuses[0]),
-                      StatusOnUndo(context, m_statuses[1]));
+    storage.SplitLine(m_position, LineStatusPair{StatusOnUndo(context, m_statuses[0]),
+                                                 StatusOnUndo(context, m_statuses[1])});
 }
 
 void UndoMergeLine::Redo(Storage& storage, UndoContext& context) const
@@ -659,7 +666,7 @@ unsigned UndoNotification::GetMemUsage() const
 // were not.
 void UndoNotification::notifyWholeText(Storage& storage)
 {
-    if (!storage.m_bDisableNotifications) {
+    if (!storage.m_notificationsDisabled) {
         storage.Notify_ChangedLines(0, storage.GetLineCount() + 1);
         storage.Notify_ChangedLinesQuantity(0, 0);
     }
@@ -668,14 +675,14 @@ void UndoNotification::notifyWholeText(Storage& storage)
 void UndoNotification::Undo(Storage& storage, UndoContext& /*context*/) const
 {
     notifyWholeText(storage);
-    storage.m_bDisableNotifications = !m_disabled;
+    storage.m_notificationsDisabled = !m_disabled;
     notifyWholeText(storage);
 }
 
 void UndoNotification::Redo(Storage& storage, UndoContext& /*context*/) const
 {
     notifyWholeText(storage);
-    storage.m_bDisableNotifications = m_disabled;
+    storage.m_notificationsDisabled = m_disabled;
     notifyWholeText(storage);
 }
 

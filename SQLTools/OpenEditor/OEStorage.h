@@ -21,615 +21,364 @@
 // 06.12.2002 bug fix, in find dialog count and mark change "modified" status
 // 30.06.2004 improvement/bug fix, text search/replace interface has been changed
 
-#if _MSC_VER > 1000
 #pragma once
-#endif // _MSC_VER > 1000
 
-#ifndef __OEStorage_h__
-#define __OEStorage_h__
-
-#include <map>
-#include <deque>
-#include <vector>
-#include <string>
-#include <istream>
-#include <ostream>
-#include <stdexcept>
-#include <COMMON/ExceptionHandling.h>
-#include "OpenEditor/DelimitersMap.h"
-#include "OpenEditor/MultilineQuotesScanner.h"
-#include "OpenEditor/Searcher.h"
-#include "OpenEditor/LineId.h"
-#include "OpenEditor/SequenceId.h"
-#include "OpenEditor/RandomBookmark.h"
-#include "OpenEditor/Position.h"
-#include "OpenEditor/Square.h"
-#include "OpenEditor/EditContextBase.h"
-#include "OpenEditor/BlockMode.h"
-#include "OpenEditor/StorageString.h"
 #include "Common/OEString.h"
-#include <memory>
+#include "OpenEditor/BlockMode.h"
+#include "OpenEditor/DelimitersMap.h"
+#include "OpenEditor/EditContextBase.h"
+#include "OpenEditor/LineId.h"
+#include "OpenEditor/MultilineQuotesScanner.h"
+#include "OpenEditor/OELanguageSupport.h"
 #include "OpenEditor/OESettings.h"
 #include "OpenEditor/OEUndo.h"
-#include "OpenEditor/OELanguageSupport.h"
-
-
-namespace OpenEditor
-{
-    using std::map;
-    using std::deque;
-    using std::vector;
-    using std::string;
-    using std::istream;
-    using std::ostream;
-    using std::shared_ptr;
-    using std::pair;
-    using Common::OEString;
-    using Common::OEStringA;
-    using Common::OEStringW;
-
-    const int CP_UTF16 = 1200;
-
-    class Storage : SettingsSubscriber, public SearchTarget
-    {
-    public:
-        Storage ();
-        ~Storage () override;
-
-        bool IsLocked  () const;
-        void Lock (bool);
-
-        void Clear (bool destroy);
-
-        void LinkContext   (EditContextBase*);
-        void UnlinkContext (EditContextBase*);
-        void Notify_ChangedLines (int, int);
-        void Notify_ChangedLinesQuantity (int, int);
-        void Notify_ChangedLinesStatus (int, int);
-        void OnSettingsChanged () override;
-
-        // Load & Save
-        void SetText (
-            const char* text, unsigned long length, // text pointer end length
-            bool use_buffer = false,                // use external persistent buffer
-            bool refresh    = false,                // rescan for reallocated buffer
-            bool external   = false,                // external changes, it requires additional synchronization
-            bool on_error   = false                 // called in case of unrecoverable error
-            );
-        unsigned long GetTextLengthA () const;
-        unsigned long GetTextLengthW () const;
-        unsigned long GetTextA (char*, unsigned long) const;
-        unsigned long GetTextW (wchar_t*, unsigned long) const;
-        void TruncateSpaces (bool force = false);
-        void SetSavedUndoPos ();
-        void SetUnconditionallyModified ();
-
-        const wchar_t* GetFileFormatName () const;
-        const wchar_t* GetCodepageName () const;
-
-        // Line
-        int  GetLineCount  () const;
-        int  GetLineLengthW (int line) const;
-        LineId GetLineId   (int line) const;
-
-        std::string GetChar (int line, int pos) const; // returns utf-8 character
-        wchar_t GetCharW (int line, int pos) const;
-        void GetLineA (int line, const char*& ptr, int& len) const; // should be removed?
-        void GetLineW (int line, OEStringW&) const;
-        void GetLineW (int line, OEStringW&, int codepage) const;
-        void ScanMultilineQuotes (int to_line, int& state, int& quoteId, bool& parsing, wchar_t& qClose) const;
-
-        // Edit
-        // get id of the last data-updating operation
-        SequenceId GetActionId () const;
-
-        void Insert     (wchar_t, int, int);
-        void Overwrite  (wchar_t, int, int);
-        void Delete     (int, int);
-
-        // string mustn't have '\r' or '\n'
-        void InsertLine     (int, const wchar_t*, int, ELineStatus[2]);
-        void InsertLinePart (int, int, const wchar_t*, int, ELineStatus = ELineStatus::Updated);
-
-        void ReplaceLinePart(int, int, int, const wchar_t*, int, ELineStatus = ELineStatus::Updated);
-        void DeleteLine     (int, ELineStatus = ELineStatus::Updated);
-        void DeleteLinePart (int, int, int, ELineStatus = ELineStatus::Updated);
-        void SplitLine      (int, int, ELineStatus = ELineStatus::Updated, ELineStatus = ELineStatus::Updated);
-        void MergeLines     (int, ELineStatus = ELineStatus::Updated);
-        void ExpandLinesTo  (int);
-
-        void InsertLines (int, const StringArrayW&, ELineStatus = ELineStatus::Updated, const vector<ELineStatus>* = 0);
-        void DeleteLines (int, int, ELineStatus = ELineStatus::Updated);
-
-        void Reorder (int, const vector<int>&, const vector<ELineStatus>* = 0);
-
-        // Undo
-        bool CanUndo () const;
-        bool CanRedo () const;
-        bool Undo (UndoContext& cxt);
-        bool Redo (UndoContext& cxt);
-        void ClearUndo ();
-        bool IsModified () const;
-
-        void PushInUndoStack (const Position&);
-        void PushInUndoStack (EBlockMode, bool, const Square&);
-
-        // Settings
-        const Settings& GetSettings () const;
-        void SetSettings (const Settings*);
-        const DelimitersMap& GetDelimiters () const;
-
-        int GetCodepage () const;
-        void SetCodepage (int, bool);
-        void ConvertToCodepage (int);
-
-        void SetFileFormat (EFileFormat, bool undo = true);
-
-        bool IsMsDosFormat () const;
-        bool IsUnixFormat () const;
-        bool IsMacFormat () const;
-
-        // Searcher
-        void SetSearcher (Searcher*);
-        Searcher& GetSearcher ();
-        const Searcher& GetSearcher () const;
-
-        bool IsSearchTextEmpty () const;
-        const wchar_t* GetSearchText () const;
-        void SetSearchText (const wchar_t* str);
-        void SetSearchOption (bool wholeWords, bool matchCase, bool regExpr, bool searchAll);
-
-        bool Find (FindCtx&) const;
-        bool Replace (FindCtx&);
-        // changedLines: see BatchResult (Searcher.h). Only ESearchBatch::Replace
-        // fills it; Count and Mark leave it untouched, and `last` too.
-        int  SearchBatch (const wchar_t* text, ESearchBatch mode, Square& last,
-                          vector<int>* changedLines = 0);
-
-        MultilineQuotesScanner& GetMultilineQuotesScanner ();
-
-        EditContextBase* GetFistEditContext();
-        const EditContextBase* GetFistEditContext() const;
-
-        // Bookmark supporting
-        bool IsBookmarked      (int line, EBookmarkGroup group) const;
-        void SetBookmark       (int line, EBookmarkGroup group, bool on);
-        void RemoveAllBookmark (EBookmarkGroup group);
-        int  GetBookmarkNumber (EBookmarkGroup group);
-        bool NextBookmark      (int& line, EBookmarkGroup group) const;
-        bool PreviousBookmark  (int& line, EBookmarkGroup group) const;
-        void GetBookmarkedLines (std::vector<int>&, EBookmarkGroup group) const;
-
-        bool IsRandomBookmarked(int line, RandomBookmark& bookmarkId) const;
-        void SetRandomBookmark (RandomBookmark bookmark, int line, bool on);
-        bool GetRandomBookmark (RandomBookmark bookmark, int& line) const;
-        // the bookmarks will be valid untill storage content is not changed
-        const RandomBookmarkArray& GetRandomBookmarks () const;
-
-        bool FindById (LineId id, int& line) const;
-
-        ELineStatus GetLineStatus (int line) const;
-        void ResetLineStatusOnSave ();
-
-        // Memory usage reporting
-        void GetMemoryUsage (unsigned& usage, unsigned& allocated, unsigned& undo) const;
-
-        // Helpers
-        class NotificationDisabler
-        {
-        public:
-            explicit NotificationDisabler (Storage*, bool noNotificationUndo = false);
-            ~NotificationDisabler ();
-
-            void Enable ();
-
-            Storage* GetStorage ();
-            const Storage* GetStorage () const;
-        private:
-            Storage* m_pOwner;
-            bool m_noNotificationUndo;
-        };
-
-        class UndoGroup
-        {
-        public:
-            explicit UndoGroup (Storage&, const Position* = 0);
-            ~UndoGroup ();
-        private:
-            Storage& m_Storage;
-        };
-
-        // language support
-        //
-        // Storage OWNS the LanguageSupportPtr and hands it out, and that is the whole of
-        // its involvement. It is a text buffer; the parse lifecycle that hangs off the
-        // support object is not a text-buffer concern, so the idle pump and the
-        // forced-parse wait live on COEDocument and reach the support object through
-        // this accessor instead of through forwarding shims declared here.
-        //
-        // Ownership itself sits here only because Storage was the one part common to the
-        // whole EditContext family - a reason for the member to live here, not for the
-        // protocol to.
-        //
-        // Const because handing out a copy of the shared_ptr changes nothing, and both
-        // COEDocument::IsParseDone and its wait helper are const.
-        LanguageSupportPtr GetLanguageSupport () const { return m_languageSupport; }
-
-    private:
-        friend class NotificationDisabler;
-        friend class QuoteBalanceChecker;
-        friend class UndoStack;
-        friend class UndoGroup;
-        friend class UndoNotification;
-
-        bool m_locked;
-        StringArrayA m_Lines;
-
-        int m_codepage;
-
-        EFileFormat m_fileFotmat;
-        char m_szLineDelim[3]; // not 0 for loaded files
-        static const char m_cszDosLineDelim  [3]; //= "\r\n";
-        static const char m_cszMacLineDelim  [3]; //= "\n\r";
-        static const char m_cszUnixLineDelim [3]; //= "\n";
-        const char* getLineDelim () const; // it returns poiter to char[3]
-
-        // LineSource, read by m_Scanner and the searcher
-        int LineCount () const override;
-        std::wstring LineText (int line) const override;
-
-        // SearchTarget, used by the searcher
-        const DelimitersMap& Delimiters () const override;
-        void ReplaceInLine (int line, int from, int to, std::wstring_view text) override;
-        void BookmarkLine (int line) override;
-        std::unique_ptr<Scope> GroupEdits () override;
-        std::unique_ptr<Scope> SuspendNotifications (bool undoable) override;
-
-        bool m_bDisableNotifications;
-        mutable MultilineQuotesScanner m_Scanner;
-
-        Sequence m_actionSeq, m_lineSeq;
-        bool m_bUndoEnabled, m_bUndoRedoProcess;
-        UndoStack m_UndoStack;
-        UndoGroup* m_pUndoGroup;
-
-        vector<EditContextBase*> m_refContextList;
-
-        const Settings* m_pSettings; // shared settings
-
-        Searcher* m_pSearcher;
-        static Searcher m_defSearcher;
-
-        // Bookmark supporting
-        int m_BookmarkCountersByGroup[BOOKMARK_GROUPS_SIZE]; // 1st group is reserved for random bookmark
-
-        // a copy from settings
-        DelimitersMap m_delimitersMap;
-
-        // private methods
-        void partialClear ();
-        void setQuotesValidLimit (int) const;
-public:
-        void pushInUndoStack (std::unique_ptr<UndoBase>);
-private:
-        // language support
-        LanguageSupportPtr m_languageSupport;
-
-        // bookmark cache
-        mutable RandomBookmarkArray m_RandomBookmarks;
-
-        void toMultibyte (const OEStringW& src, OEStringA& dst, int codepage);
-        void toMultibyte (const OEStringW& src, OEStringA& dst);
-        void toMultibyte (const wchar_t* src, int length, OEStringA& dst);
-        void toMultibyte (const StringArrayW& src, StringArrayA& dst);
-    };
-
-    inline
-    bool Storage::IsLocked () const
-    {
-        return m_locked;
-    }
-
-    inline
-    void Storage::SetSavedUndoPos ()
-    {
-        if (m_actionSeq.ToUInt() != Sequence::START_VAL 
-        || m_Lines.size() != 1 
-        || !m_UndoStack.IsEmpty())
-        {
-            ++m_actionSeq;
-            m_UndoStack.SetSavedPos();
-            ResetLineStatusOnSave();
-        }
-    }
-    
-    inline
-    void Storage::SetUnconditionallyModified ()
-    {
-        m_UndoStack.SetUnconditionallyModified();
-    }
-
-    inline
-    int Storage::GetLineCount () const
-    {
-        return static_cast<int>(m_Lines.size());
-    }
-
-    inline
-    LineId Storage::GetLineId (int line) const
-    {
-        return LineId(m_Lines.at(static_cast<std::size_t>(line)).tag.id);
-    }
-
-    inline
-    SequenceId Storage::GetActionId () const
-    {
-        return m_actionSeq;
-    }
-
-    inline
-    void Storage::setQuotesValidLimit (int line) const
-    {
-        m_Scanner.Invalidate(line);
-    }
-
-    inline
-    void Storage::ScanMultilineQuotes (int to_line, int& state, int& quoteId, bool& parsing, wchar_t& qClose) const
-    {
-        const QuoteState found = m_Scanner.StateBefore(to_line);
-        state   = static_cast<int>(found.kind);
-        quoteId = found.quoteId;
-        parsing = found.parsing;
-        qClose  = found.closer;
-    }
-
-    inline
-    int Storage::LineCount () const
-    {
-        return GetLineCount();
-    }
-
-    inline
-    std::wstring Storage::LineText (int line) const
-    {
-        OEStringW str;
-        GetLineW(line, str);
-        return std::wstring(str.data(), str.length());
-    }
-
-    inline
-    MultilineQuotesScanner& Storage::GetMultilineQuotesScanner ()
-    {
-        return m_Scanner;
-    }
-
-    inline
-    bool Storage::CanUndo () const
-    {
-        return m_bUndoEnabled && m_UndoStack.CanUndo();
-    }
-
-    inline
-    bool Storage::CanRedo () const
-    {
-        return m_bUndoEnabled && m_UndoStack.CanRedo();
-    }
-
-    inline
-    bool Storage::Undo (UndoContext& cxt)
-    {
-        return m_UndoStack.Undo(*this, cxt);
-    }
-
-    inline
-    bool Storage::Redo (UndoContext& cxt)
-    {
-        return m_UndoStack.Redo(*this, cxt);
-    }
-
-    inline
-    void Storage::ClearUndo ()
-    {
-        m_UndoStack.Clear();
-    }
-
-    inline
-    bool Storage::IsModified () const
-    {
-        return m_UndoStack.IsDataModified();
-    }
-
-    inline
-    void Storage::PushInUndoStack (const Position& pos)
-    {
-        pushInUndoStack(std::make_unique<UndoCursorPosition>(pos));
-    }
-
-    inline
-    void Storage::PushInUndoStack (EBlockMode mode, bool altColumnarMode, const Square& sel)
-    {
-        pushInUndoStack(std::make_unique<UndoSelection>(mode, altColumnarMode, sel));
-    }
-
-
-    inline
-    const Settings& Storage::GetSettings () const
-    {
-        _ASSERTE(m_pSettings);
-        return *m_pSettings;
-    }
-
-    inline
-    const DelimitersMap& Storage::GetDelimiters () const
-    {
-        return m_delimitersMap;
-    }
-
-    inline
-    bool Storage::IsMsDosFormat () const
-    {
-        return !stricmp(getLineDelim(), m_cszDosLineDelim); 
-    }
-
-    inline
-    bool Storage::IsUnixFormat () const
-    {
-        return !stricmp(getLineDelim(), m_cszUnixLineDelim); 
-    }
-
-    inline
-    bool Storage::IsMacFormat () const
-    {
-        return !stricmp(getLineDelim(), m_cszMacLineDelim); 
-    }
-
-    inline
-    Searcher& Storage::GetSearcher ()
-    {
-        _ASSERTE(m_pSearcher);
-        return *m_pSearcher;
-    }
-
-    inline
-    const Searcher& Storage::GetSearcher () const
-    {
-        _ASSERTE(m_pSearcher);
-        return *m_pSearcher;
-    }
-
-    inline
-    const wchar_t* Storage::GetSearchText () const
-    {
-        _ASSERTE(m_pSearcher);
-        return m_pSearcher->GetText().c_str();
-    }
-
-    inline
-    bool Storage::IsSearchTextEmpty () const
-    {
-        _ASSERTE(m_pSearcher);
-        return m_pSearcher->IsTextEmpty();
-    }
-
-    inline
-    void Storage::SetSearchText (const wchar_t* str)
-    {
-        _ASSERTE(m_pSearcher);
-        m_pSearcher->SetText(str);
-    }
-
-    inline
-    void Storage::SetSearchOption (bool wholeWords, bool matchCase, bool regExpr, bool searchAll)
-    {
-        _ASSERTE(m_pSearcher);
-        m_pSearcher->SetOptions(SearchOptions{wholeWords, matchCase, regExpr, searchAll});
-    }
-
-    inline
-    bool Storage::Find (FindCtx& ctx) const
-    {
-        _ASSERTE(m_pSearcher);
-
-        ctx.m_storage = const_cast<Storage*>(this);
-
-        return m_pSearcher->Find(ctx);
-    }
-
-    inline
-    bool Storage::Replace (FindCtx& ctx)
-    {
-        _ASSERTE(m_pSearcher);
-
-        ctx.m_storage = const_cast<Storage*>(this);
-
-        return m_pSearcher->Replace(ctx);
-    }
-
-    inline
-    int Storage::SearchBatch (const wchar_t* text, ESearchBatch mode, Square& last,
-                              vector<int>* changedLines)
-    {
-        _ASSERTE(m_pSearcher);
-        const BatchResult result = m_pSearcher->DoBatch(*this, text, mode);
-
-        if (result.replaced)
-        {
-            last.start.line   = last.end.line = result.line;
-            last.start.column = result.start;
-            last.end.column   = result.end;
-        }
-        if (changedLines)
-            changedLines->insert(changedLines->end(), result.changedLines.begin(), result.changedLines.end());
-
-        return result.count;
-    }
-
-    inline
-    EditContextBase* Storage::GetFistEditContext()
-    {
-        return m_refContextList.size() ? m_refContextList.front() : 0;
-    }
-
-    inline
-    const EditContextBase* Storage::GetFistEditContext() const
-    {
-        return m_refContextList.size() ? m_refContextList.front() : 0;
-    }
-
-    inline
-    bool Storage::IsBookmarked (int line, EBookmarkGroup group) const
-    {
-        return (m_Lines.at(static_cast<std::size_t>(line)).tag.bmkmask & BookmarkGroupBit(group)) != 0;
-    }
-
-    inline
-    bool Storage::IsRandomBookmarked (int line, RandomBookmark& bookmarkId) const
-    {
-        if (Storage::IsBookmarked(line, EBookmarkGroup::Random))
-        {
-            bookmarkId = RandomBookmark(m_Lines[static_cast<std::size_t>(line)].tag.bookmark);
-            return true;
-        }
-        return false;
-    }
-
-    inline
-    ELineStatus Storage::GetLineStatus (int line) const
-    {
-        return (ELineStatus)m_Lines.at(static_cast<std::size_t>(line)).tag.status;
-    }
-
-    inline
-    void Storage::pushInUndoStack (std::unique_ptr<UndoBase> undo)
-    {
-        if (m_bUndoEnabled && !m_bUndoRedoProcess)
-            m_UndoStack.Push(std::move(undo));
-        else
-        {
-            _ASSERTE(0);
-        }
-    }
-
-    inline
-    Storage::NotificationDisabler::~NotificationDisabler ()
-    {
-        try {
-            Enable();
-        }
-        _DESTRUCTOR_HANDLER_
-    }
-
-    inline
-    Storage* Storage::NotificationDisabler::GetStorage ()
-    {
-        return m_pOwner;
-    }
-
-    inline
-    const Storage* Storage::NotificationDisabler::GetStorage () const
-    {
-        return m_pOwner;
-    }
+#include "OpenEditor/Position.h"
+#include "OpenEditor/RandomBookmark.h"
+#include "OpenEditor/Searcher.h"
+#include "OpenEditor/SequenceId.h"
+#include "OpenEditor/Square.h"
+#include "OpenEditor/StorageString.h"
+#include "OpenEditor/WordBounds.h"
+
+#include <array>
+#include <cstddef>
+#include <deque>
+#include <istream>
+#include <map>
+#include <memory>
+#include <optional>
+#include <ostream>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace OpenEditor {
+// The legacy sources of the editor name these without their namespace.
+using Common::OEString;
+using Common::OEStringA;
+using Common::OEStringW;
+using std::deque;
+using std::istream;
+using std::map;
+using std::ostream;
+using std::pair;
+using std::shared_ptr;
+using std::string;
+using std::vector;
+
+// The code page number of UTF-16 little endian: the document saves in it, the storage never holds it.
+constexpr int CP_UTF16 = 1200;
+
+// How the text was given to SetText.
+struct TextLoad {
+    // The text stays alive and unchanged while the storage reads its lines from it (a mapped file).
+    bool useBuffer = false;
+    // The text replaces the lines in place: the lines keep their ids, undo and bookmarks stay.
+    bool refresh = false;
+    // The text was changed outside the editor: every view is redrawn and undo is cleared.
+    bool external = false;
+    // The text replaces a content that could not be read, even when the storage is locked.
+    bool onError = false;
 };
 
-#endif//__OEStorage_h__
+// The text of a document: lines of bytes in a code page, with their ids, statuses and bookmarks, the undo of
+// their changes, and the views (EditContextBase) that each change is told to.
+class Storage : SettingsSubscriber, public SearchTarget {
+public:
+    Storage();
+    ~Storage() override;
+    Storage(const Storage&) = delete;
+    Storage& operator=(const Storage&) = delete;
+    Storage(Storage&&) = delete;
+    Storage& operator=(Storage&&) = delete;
+
+    [[nodiscard]] bool IsLocked() const { return m_locked; }
+    void Lock(bool locked);
+
+    // Removes every line; `destroy` clears a locked storage too.
+    void Clear(bool destroy);
+
+    void LinkContext(EditContextBase* context);
+    void UnlinkContext(EditContextBase* context);
+    void Notify_ChangedLines(int startLine, int endLine);
+    // A negative quantity is a number of lines removed from `line`.
+    void Notify_ChangedLinesQuantity(int line, int quantity);
+    void Notify_ChangedLinesStatus(int startLine, int endLine);
+    void OnSettingsChanged() override;
+
+    // Load & Save
+    void SetText(std::string_view text, TextLoad load = {});
+    // The length in bytes of GetTextA.
+    [[nodiscard]] std::size_t GetTextLengthA() const;
+    // The text in the code page, with the line ends of the file format.
+    [[nodiscard]] std::string GetTextA() const;
+    [[nodiscard]] std::wstring GetTextW() const;
+    void TruncateSpaces(bool force = false);
+    void SetSavedUndoPos();
+    void SetUnconditionallyModified() { m_undoStack.SetUnconditionallyModified(); }
+
+    [[nodiscard]] const wchar_t* GetFileFormatName() const;
+
+    // Line
+    [[nodiscard]] int GetLineCount() const { return static_cast<int>(m_lines.size()); }
+    [[nodiscard]] int GetLineLengthW(int line) const;
+    [[nodiscard]] LineId GetLineId(int line) const { return LineId(lineAt(line).tag.id); }
+
+    [[nodiscard]] wchar_t GetCharW(int line, int pos) const;
+    // The bytes of the line, valid until the line changes.
+    [[nodiscard]] std::string_view GetLineA(int line) const;
+    void GetLineW(int line, OEStringW& str) const;
+    void GetLineW(int line, OEStringW& str, int codepage) const;
+    [[nodiscard]] QuoteState QuoteStateBefore(int line) const { return m_scanner.StateBefore(line); }
+
+    // Edit
+    // get id of the last data-updating operation
+    [[nodiscard]] SequenceId GetActionId() const { return m_actionSeq; }
+
+    void Insert(wchar_t ch, int line, int pos);
+    void Overwrite(wchar_t ch, int line, int pos);
+    void Delete(int line, int pos);
+
+    // The texts mustn't have '\r' or '\n'.
+    void InsertLine(int line, std::wstring_view text, LineStatusPair statuses);
+    void InsertLinePart(Position at, std::wstring_view text, ELineStatus status = ELineStatus::Updated);
+
+    void ReplaceLinePart(int line, IndexSpan span, std::wstring_view text,
+                         ELineStatus status = ELineStatus::Updated);
+    void DeleteLine(int line, ELineStatus nextLineStatus = ELineStatus::Updated);
+    void DeleteLinePart(int line, IndexSpan span, ELineStatus status = ELineStatus::Updated);
+    void SplitLine(Position at, LineStatusPair statuses = {ELineStatus::Updated, ELineStatus::Updated});
+    void MergeLines(int line, ELineStatus status = ELineStatus::Updated);
+    void ExpandLinesTo(int line);
+
+    void InsertLines(int line, const StringArrayW& lines, ELineStatus lineStatus = ELineStatus::Updated,
+                     const std::vector<ELineStatus>* statuses = nullptr);
+    void DeleteLines(int line, int count, ELineStatus status = ELineStatus::Updated);
+
+    void Reorder(int top, const std::vector<int>& order, const std::vector<ELineStatus>* statuses = nullptr);
+
+    // Undo
+    [[nodiscard]] bool CanUndo() const { return m_undoEnabled && m_undoStack.CanUndo(); }
+    [[nodiscard]] bool CanRedo() const { return m_undoEnabled && m_undoStack.CanRedo(); }
+    bool Undo(UndoContext& cxt) { return m_undoStack.Undo(*this, cxt); }
+    bool Redo(UndoContext& cxt) { return m_undoStack.Redo(*this, cxt); }
+    void ClearUndo() { m_undoStack.Clear(); }
+    [[nodiscard]] bool IsModified() const { return m_undoStack.IsDataModified(); }
+
+    void PushInUndoStack(Position pos);
+    void PushInUndoStack(EBlockMode mode, bool altColumnarMode, Square sel);
+
+    // Settings
+    [[nodiscard]] const Settings& GetSettings() const;
+    void SetSettings(const Settings* settings);
+    [[nodiscard]] const DelimitersMap& GetDelimiters() const { return m_delimitersMap; }
+
+    [[nodiscard]] int GetCodepage() const { return m_codepage; }
+    void SetCodepage(int codepage, bool undo);
+    void ConvertToCodepage(int codepage);
+
+    void SetFileFormat(EFileFormat format, bool undo = true);
+
+    [[nodiscard]] bool IsMsDosFormat() const { return effectiveFormat() == effDos; }
+    [[nodiscard]] bool IsUnixFormat() const { return effectiveFormat() == effUnix; }
+    [[nodiscard]] bool IsMacFormat() const { return effectiveFormat() == effMac; }
+
+    // Searcher
+    void SetSearcher(Searcher* searcher);
+    [[nodiscard]] Searcher& GetSearcher() { return *m_searcher; }
+    [[nodiscard]] const Searcher& GetSearcher() const { return *m_searcher; }
+
+    [[nodiscard]] bool IsSearchTextEmpty() const { return m_searcher->IsTextEmpty(); }
+    [[nodiscard]] const wchar_t* GetSearchText() const { return m_searcher->GetText().c_str(); }
+    void SetSearchText(const wchar_t* str) { m_searcher->SetText(str); }
+    void SetSearchOption(SearchOptions options) { m_searcher->SetOptions(options); }
+
+    bool Find(FindCtx& ctx);
+    bool Replace(FindCtx& ctx);
+    // changedLines: see BatchResult (Searcher.h). Only ESearchBatch::Replace fills it; Count and Mark leave
+    // it untouched, and `last` too.
+    int SearchBatch(const wchar_t* text, ESearchBatch mode, Square& last,
+                    std::vector<int>* changedLines = nullptr);
+
+    [[nodiscard]] MultilineQuotesScanner& GetMultilineQuotesScanner() { return m_scanner; }
+
+    [[nodiscard]] const EditContextBase* GetFirstEditContext() const;
+
+    // Bookmark supporting
+    [[nodiscard]] bool IsBookmarked(int line, EBookmarkGroup group) const;
+    void SetBookmark(int line, EBookmarkGroup group, bool on);
+    void RemoveAllBookmark(EBookmarkGroup group);
+    [[nodiscard]] int GetBookmarkNumber(EBookmarkGroup group) const;
+    bool NextBookmark(int& line, EBookmarkGroup group) const;
+    bool PreviousBookmark(int& line, EBookmarkGroup group) const;
+    void GetBookmarkedLines(std::vector<int>& lines, EBookmarkGroup group) const;
+
+    bool IsRandomBookmarked(int line, RandomBookmark& bookmarkId) const;
+    void SetRandomBookmark(RandomBookmark bookmark, int line, bool on);
+    bool GetRandomBookmark(RandomBookmark bookmark, int& line) const;
+    // the bookmarks will be valid untill storage content is not changed
+    [[nodiscard]] const RandomBookmarkArray& GetRandomBookmarks() const;
+
+    bool FindById(LineId id, int& line) const;
+
+    [[nodiscard]] ELineStatus GetLineStatus(int line) const { return lineAt(line).get_status(); }
+
+    // The bytes of the lines, those reserved for them, and those of the undo stack.
+    struct MemoryUsage {
+        unsigned used = 0;
+        unsigned allocated = 0;
+        unsigned undo = 0;
+    };
+    [[nodiscard]] MemoryUsage GetMemoryUsage() const;
+
+    // The views are told nothing while it is alive, and are redrawn whole when it ends (Enable, or the
+    // destructor). Unless `noNotificationUndo`, undoing the edits made meanwhile redraws them whole again.
+    class NotificationDisabler {
+    public:
+        explicit NotificationDisabler(Storage& owner, bool noNotificationUndo = false);
+        ~NotificationDisabler();
+        NotificationDisabler(const NotificationDisabler&) = delete;
+        NotificationDisabler& operator=(const NotificationDisabler&) = delete;
+        NotificationDisabler(NotificationDisabler&&) = delete;
+        NotificationDisabler& operator=(NotificationDisabler&&) = delete;
+
+        void Enable();
+
+    private:
+        Storage& m_owner;
+        bool m_noNotificationUndo;
+    };
+
+    // The changes made while the first group of a storage is alive are undone together.
+    class UndoGroup {
+    public:
+        explicit UndoGroup(Storage& storage);
+        ~UndoGroup();
+        UndoGroup(const UndoGroup&) = delete;
+        UndoGroup& operator=(const UndoGroup&) = delete;
+        UndoGroup(UndoGroup&&) = delete;
+        UndoGroup& operator=(UndoGroup&&) = delete;
+
+    private:
+        Storage& m_storage;
+    };
+
+    // language support
+    //
+    // Storage OWNS the LanguageSupportPtr and hands it out, and that is the whole of
+    // its involvement. It is a text buffer; the parse lifecycle that hangs off the
+    // support object is not a text-buffer concern, so the idle pump and the
+    // forced-parse wait live on COEDocument and reach the support object through
+    // this accessor instead of through forwarding shims declared here.
+    //
+    // Ownership itself sits here only because Storage was the one part common to the
+    // whole EditContext family - a reason for the member to live here, not for the
+    // protocol to.
+    //
+    // Const because handing out a copy of the shared_ptr changes nothing, and both
+    // COEDocument::IsParseDone and its wait helper are const.
+    [[nodiscard]] LanguageSupportPtr GetLanguageSupport() const { return m_languageSupport; }
+
+    // Records a change for undo, unless undo is off or a change is being undone or redone.
+    void pushInUndoStack(std::unique_ptr<UndoBase> undo);
+
+private:
+    friend class UndoStack;
+    friend class UndoNotification;
+
+    // The quote state around a line before an edit: how the line read, from the state before it.
+    struct QuoteBalance {
+        QuoteState before;
+        QuoteState after;
+    };
+
+    // A line read by SetText, and its index in the text.
+    struct LoadedLine {
+        std::string_view text;
+        std::size_t index = 0;
+    };
+
+    // Records a change for undo; the item is not even built while undo is off or replaying.
+    template <class Item, class... Args> void record(Args&&... args)
+    {
+        if (recordsUndo()) {
+            m_undoStack.Push(std::make_unique<Item>(std::forward<Args>(args)...));
+        }
+    }
+
+    void giveNewId(Tag& tag);
+    [[nodiscard]] StorageStringA& lineAt(int line);
+    [[nodiscard]] const StorageStringA& lineAt(int line) const;
+    [[nodiscard]] std::wstring wideLine(int line) const;
+    [[nodiscard]] std::string encode(std::wstring_view text) const;
+    [[nodiscard]] static std::string encode(std::wstring_view text, int codepage);
+    void storeLine(int line, std::wstring_view text);
+    void throwIfLocked() const;
+    void partialClear();
+
+    // The line ends: those of the file format, or those of the loaded text when the format is the default.
+    [[nodiscard]] EFileFormat effectiveFormat() const;
+    [[nodiscard]] std::string_view lineEnd() const;
+    void detectFormat(std::string_view text);
+    // Stores the lines of the text from the first line, over the `reusable` first lines when refreshed;
+    // returns how many lines the text has.
+    std::size_t readLines(std::string_view text, TextLoad load, std::size_t reusable);
+    void storeLoadedLine(const LoadedLine& loaded, TextLoad load, std::size_t reusable, bool truncate);
+
+    [[nodiscard]] std::optional<QuoteBalance> quoteBalanceBefore(int line, std::wstring_view text) const;
+    void notifyLineEdited(int line, std::wstring_view text, const std::optional<QuoteBalance>& balance);
+    void dropBookmarksOf(const Tag& tag);
+    [[nodiscard]] bool recordsUndo() const { return m_undoEnabled && !m_undoRedoProcess; }
+
+    // LineSource, read by m_scanner and the searcher
+    [[nodiscard]] int LineCount() const override { return GetLineCount(); }
+    [[nodiscard]] std::wstring LineText(int line) const override { return wideLine(line); }
+
+    // SearchTarget, used by the searcher
+    [[nodiscard]] const DelimitersMap& Delimiters() const override { return GetDelimiters(); }
+    void ReplaceInLine(int line, int from, int to, std::wstring_view text) override;
+    void BookmarkLine(int line) override;
+    std::unique_ptr<Scope> GroupEdits() override;
+    std::unique_ptr<Scope> SuspendNotifications(bool undoable) override;
+
+    bool m_locked = false;
+    StringArrayA m_lines;
+
+    int m_codepage = static_cast<int>(CP_UTF8);
+
+    EFileFormat m_fileFormat = effDefault;
+    // The line ends found by the last SetText; none before it.
+    EFileFormat m_loadedFormat = effDefault;
+
+    bool m_notificationsDisabled = false;
+    mutable MultilineQuotesScanner m_scanner;
+
+    Sequence m_actionSeq;
+    Sequence m_lineSeq;
+    bool m_undoEnabled = true;
+    bool m_undoRedoProcess = false;
+    UndoStack m_undoStack;
+    const UndoGroup* m_undoGroup = nullptr;
+
+    std::vector<EditContextBase*> m_contexts;
+
+    const Settings* m_settings = nullptr; // shared settings
+
+    // Never null: the shared searcher of every storage until SetSearcher gives another.
+    Searcher* m_searcher;
+
+    // The number of bookmarked lines of each group; the group Random holds the random bookmarks.
+    std::array<int, BOOKMARK_GROUPS_SIZE> m_bookmarkCounts{};
+
+    // a copy from settings
+    DelimitersMap m_delimitersMap;
+
+    // language support
+    LanguageSupportPtr m_languageSupport;
+
+    // bookmark cache
+    mutable RandomBookmarkArray m_randomBookmarks;
+};
+
+} // namespace OpenEditor

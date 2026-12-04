@@ -10,11 +10,11 @@
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 #include "OpenEditor/StorageString.h"
+#include "OpenEditor/WordBounds.h"
 #include "TestEditor.h"
 
 #include <doctest/doctest.h>
 
-#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
@@ -700,7 +700,7 @@ TEST_CASE("ReplaceLinePart_ThenUndoAndRedo_RestoresAndReplacesThePart")
 {
     TestEditor editor("abcd");
     Storage& storage = editor.TextStorage();
-    storage.ReplaceLinePart(0, 1, 3, L"XYZ", 3);
+    storage.ReplaceLinePart(0, OpenEditor::IndexSpan{1, 3}, L"XYZ");
     REQUIRE(editor.Line(0) == L"aXYZd");
 
     UndoIn(storage);
@@ -715,7 +715,7 @@ TEST_CASE("DeleteLinePart_ThenUndoAndRedo_RestoresAndDeletesThePart")
 {
     TestEditor editor("abcd");
     Storage& storage = editor.TextStorage();
-    storage.DeleteLinePart(0, 1, 3);
+    storage.DeleteLinePart(0, OpenEditor::IndexSpan{1, 3});
     REQUIRE(editor.Line(0) == L"ad");
 
     const UndoContext undone = UndoIn(storage);
@@ -768,7 +768,7 @@ TEST_CASE("SplitLine_ThenUndoAndRedo_MergesAndSplitsTheLineAgain")
 {
     TestEditor editor("abcd");
     Storage& storage = editor.TextStorage();
-    storage.SplitLine(0, 2);
+    storage.SplitLine(Position{2, 0});
     REQUIRE(storage.GetLineCount() == 2);
 
     const UndoContext undone = UndoIn(storage);
@@ -938,23 +938,18 @@ TEST_CASE("ConvertToCodepage_ThenUndoAndRedo_RestoresAndConvertsTheBytesOfTheLin
     TestEditor editor("caf\xc3\xa9");
     Storage& storage = editor.TextStorage();
     storage.ConvertToCodepage(windows1252);
-    const char* bytes = nullptr;
-    int length = 0;
-    storage.GetLineA(0, bytes, length);
-    REQUIRE(std::string(bytes, static_cast<std::size_t>(length)) == "caf\xe9");
+    REQUIRE(storage.GetLineA(0) == "caf\xe9");
 
     const UndoContext undone = UndoIn(storage);
 
-    storage.GetLineA(0, bytes, length);
-    CHECK(std::string(bytes, static_cast<std::size_t>(length)) == "caf\xc3\xa9");
+    CHECK(storage.GetLineA(0) == "caf\xc3\xa9");
     CHECK(editor.Line(0) == L"caf\u00e9");
     CHECK(storage.GetLineStatus(0) == ELineStatus::Nothing);
     CHECK(undone.m_onlyStorageAffected);
 
     RedoIn(storage);
 
-    storage.GetLineA(0, bytes, length);
-    CHECK(std::string(bytes, static_cast<std::size_t>(length)) == "caf\xe9");
+    CHECK(storage.GetLineA(0) == "caf\xe9");
     CHECK(storage.GetCodepage() == windows1252);
     CHECK(storage.GetLineStatus(0) == ELineStatus::Updated);
 }
@@ -1010,7 +1005,7 @@ TEST_CASE("NotificationDisabler_WhenItsChangesAreUndoneAndRedone_LeavesTheNotifi
     Storage& storage = editor.TextStorage();
     {
         const Storage::UndoGroup group(storage);
-        const Storage::NotificationDisabler disabler(&storage);
+        const Storage::NotificationDisabler disabler(storage);
         storage.Insert(L'x', 0, 1);
     }
 

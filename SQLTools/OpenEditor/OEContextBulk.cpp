@@ -220,7 +220,7 @@ void EditContext::Sort(const SortCtx& sortCtx)
     int removed = 0;
     if (sortCtx.mRemoveDuplicates) {
         ShowStatus("Removing duplicates (it may take more time than sorting)...");
-        Storage::NotificationDisabler disabler(&storage);
+        Storage::NotificationDisabler disabler(storage);
         removed = DeleteRepeatedLines(storage, lines);
         if (removed != 0) {
             sel.end.line -= removed;
@@ -266,7 +266,7 @@ void EditContext::DeleteBookmarkedLines()
     storage.GetBookmarkedLines(lines, EBookmarkGroup::Group1);
 
     const UndoGroup undoGroup(*this);
-    Storage::NotificationDisabler disabler(&storage);
+    Storage::NotificationDisabler disabler(storage);
     DeleteLines(storage, lines);
 
     if (lines.empty()) {
@@ -302,7 +302,7 @@ void EditContext::RemoveBlankLines(bool excessiveOnly)
     PushInUndoStack(m_curPos);
     PushInUndoStack(GetBlockMode(), IsAltColumnarMode(), blk);
 
-    Storage::NotificationDisabler disabler(&storage);
+    Storage::NotificationDisabler disabler(storage);
     DeleteLines(storage, lines);
     disabler.Enable();
     const int removed = static_cast<int>(lines.size());

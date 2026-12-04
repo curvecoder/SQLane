@@ -34,286 +34,215 @@
     2016.06.28 improvement, added SetFileFormat and Undo for this operation
 */
 
+// The storage, its guards, its views and its settings. The text is read and written in OEStorageText.cpp,
+// edited in OEStorageEdit.cpp, its bookmarks are kept in OEStorageBookmarks.cpp.
 
+// The legacy headers included by OEStorage.h expect the precompiled header first.
 #include "stdafx.h"
-#include <COMMON/ExceptionHandling.h>
-#include "OpenEditor/OESettings.h"
+
 #include "OpenEditor/OEStorage.h"
+
+#include "COMMON/ExceptionHandling.h"
+#include "Common/MyUtf.h"
+#include "Common/QuickArray.h"
+#include "OpenEditor/BlockMode.h"
+#include "OpenEditor/EditContextBase.h"
 #include "OpenEditor/OELanguageManager.h"
+#include "OpenEditor/OESettings.h"
+#include "OpenEditor/OEUndo.h"
+#include "OpenEditor/Position.h"
+#include "OpenEditor/Searcher.h"
+#include "OpenEditor/Square.h"
+#include "OpenEditor/StorageString.h"
+#include "OpenEditor/WordBounds.h"
+
+#include <algorithm>
+#include <cassert>
 #include <cstddef>
 #include <memory>
+#include <stdexcept>
+#include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#endif
+namespace OpenEditor {
 
+namespace {
 
-namespace OpenEditor
+// The lines are reserved by 2K and grow by 16K: reading a file preallocates them (fix of 06.01.2002).
+constexpr std::size_t INITIAL_LINES = std::size_t{2} * 1024U;
+constexpr std::size_t LINES_GROWTH = std::size_t{16} * 1024U;
+
+// A storage guard (UndoGroup, NotificationDisabler) handed to the searcher.
+template <class Guard> class GuardScope : public SearchTarget::Scope {
+public:
+    template <class... Args> explicit GuardScope(Args&&... args) : m_guard(std::forward<Args>(args)...) {}
+
+private:
+    Guard m_guard;
+};
+
+// The searcher of every storage that was given none: the default of the original, shared by all of them.
+Searcher& SharedSearcher()
 {
-#define PUSH_IN_UNDO_STACK(undo) \
-    if (m_bUndoEnabled && !m_bUndoRedoProcess) pushInUndoStack(undo);
-
-#define THROW_X_IS_LOCKED THROW_APP_EXCEPTION("The content is locked and cannot be modified!");
-
-    using namespace std;
-    using namespace Common;
-
-    const char Storage::m_cszDosLineDelim  [3] = "\r\n";
-    const char Storage::m_cszMacLineDelim  [3] = "\n\r";
-    const char Storage::m_cszUnixLineDelim [3] = "\n";
-
-    Searcher Storage::m_defSearcher;
-
-    namespace
-    {
-        // A storage guard (UndoGroup, NotificationDisabler) handed to the searcher.
-        template <class Guard>
-        class GuardScope : public SearchTarget::Scope
-        {
-        public:
-            template <class... Args>
-            explicit GuardScope (Args&&... args) : m_guard(std::forward<Args>(args)...) {}
-        private:
-            Guard m_guard;
-        };
-    }
-
-    Storage::
-    UndoGroup::UndoGroup (Storage& storage, const Position* pos)
-    : m_Storage(storage)
-    {
-        if (!m_Storage.m_pUndoGroup)
-        {
-            m_Storage.m_pUndoGroup = this;
-
-            if (pos)
-                m_Storage.pushInUndoStack(std::make_unique<UndoCursorPosition>(*pos));
-        }
-    }
-
-    Storage::
-    UndoGroup::~UndoGroup ()
-    {
-        try {
-            if (m_Storage.m_pUndoGroup == this)
-            {
-                m_Storage.m_pUndoGroup = 0;
-                m_Storage.m_UndoStack.NextUndoGroup();
-            }
-        }
-        _DESTRUCTOR_HANDLER_;
-    }
-
-    Storage::NotificationDisabler::NotificationDisabler (Storage* owner, bool noNotificationUndo)
-    : m_pOwner(owner),
-    m_noNotificationUndo(noNotificationUndo)
-    {
-        _ASSERTE(!m_pOwner->m_bDisableNotifications); // recursion is not supported
-        m_pOwner->m_bDisableNotifications = true;
-        if (!m_noNotificationUndo)
-            m_pOwner->pushInUndoStack(std::make_unique<UndoNotification>(true));
-
-    }
-
-    void Storage::NotificationDisabler::Enable ()
-    {
-        m_pOwner->m_bDisableNotifications = false;
-        m_pOwner->Notify_ChangedLines(0, m_pOwner->GetLineCount());
-        if (!m_noNotificationUndo)
-            m_pOwner->pushInUndoStack(std::make_unique<UndoNotification>(false));
-    }
-
-    /// private helper class //////////////////////////////////////////////////
-    class QuoteBalanceChecker
-    {
-        // The whole state is compared, the q-literal delimiter included: an edit that
-        // changes the delimiter - typing q'[ on a line that was code, or deleting the ]'
-        // that closed one - changes how every following line is scanned. See
-        // md/Oracle alternative quoting (q-quote).md, section 7.2.
-        QuoteState m_before;
-        QuoteState m_afterOld;
-    public:
-        void ScanBeforeUpdate (const Storage* pStorage, int line, const OEStringW& lineBuff);
-        void NotifyAboutChanged (Storage* pStorage, int line, const OEStringW& lineBuff);
-    };
-
-    void QuoteBalanceChecker::ScanBeforeUpdate (const Storage* pStorage, int line, const OEStringW& lineBuff)
-    {
-        if (!pStorage->m_bDisableNotifications)
-        {
-            m_before   = pStorage->m_Scanner.StateBefore(line);
-            m_afterOld = pStorage->m_Scanner.StateAfter(std::wstring_view(lineBuff.data(), lineBuff.length()), m_before);
-        }
-    }
-
-    void QuoteBalanceChecker::NotifyAboutChanged (Storage* pStorage, int line, const OEStringW& lineBuff)
-    {
-        if (!pStorage->m_bDisableNotifications)
-        {
-            const QuoteState afterNew = pStorage->m_Scanner.StateAfter(std::wstring_view(lineBuff.data(), lineBuff.length()), m_before);
-
-            if (afterNew != m_afterOld)
-            {
-                pStorage->Notify_ChangedLines(line, pStorage->m_Lines.size());
-            }
-            else
-            {
-                pStorage->Notify_ChangedLines(line, line);
-            }
-        }
-    }
-    /// private helper class //////////////////////////////////////////////////
-
-#pragma warning ( disable : 4355 )
-Storage::Storage ()
-    : m_Scanner(*this),
-    m_Lines(2 * 1024, Common::GrowthStep{16 * 1024}),
-    m_locked(false),
-    m_fileFotmat(effDefault),
-    m_codepage(CP_UTF8)
-{
-    //int sz1 = sizeof(String);
-    //int sz2 = sizeof(Common::FixedString);
-
-    m_bDisableNotifications = false;
-    setQuotesValidLimit(0);
-    m_Lines.append();
-
-    m_bUndoEnabled = true;
-    m_bUndoRedoProcess = false;
-    m_pUndoGroup = 0;
-
-    m_pSettings = 0;
-    m_pSearcher = 0;
-    SetSearcher(&m_defSearcher);
-
-    memset(m_BookmarkCountersByGroup, 0, sizeof m_BookmarkCountersByGroup);
-    memset(m_szLineDelim, 0, sizeof m_szLineDelim);
-}
-#pragma warning ( default : 4355 )
-
-Storage::~Storage ()
-{
-    try
-    {
-        if (m_pSettings)
-            m_pSettings->RemoveSubscriber(this);
-
-        if (m_pSearcher)
-            m_pSearcher->Detach(this);
-    }
-    _DESTRUCTOR_HANDLER_;
+    static Searcher searcher;
+    return searcher;
 }
 
-void Storage::Lock (bool locked)
-{
-    if (m_locked != locked)
-    {
-        m_locked = locked;
-    
-        vector<EditContextBase*>::iterator
-            it(m_refContextList.begin()), end(m_refContextList.end());
+} // namespace
 
-        for (; it != end; ++it)
-            (*it)->OnSettingsChanged();
+Storage::UndoGroup::UndoGroup(Storage& storage) : m_storage(storage)
+{
+    if (m_storage.m_undoGroup == nullptr) {
+        m_storage.m_undoGroup = this;
     }
 }
 
-void Storage::Clear (bool destroy)
+Storage::UndoGroup::~UndoGroup()
 {
-    if (!destroy && IsLocked())
-        THROW_X_IS_LOCKED;
+    if (m_storage.m_undoGroup == this) {
+        m_storage.m_undoGroup = nullptr;
+        m_storage.m_undoStack.NextUndoGroup();
+    }
+}
 
-    memset(m_BookmarkCountersByGroup, 0, sizeof m_BookmarkCountersByGroup);
+Storage::NotificationDisabler::NotificationDisabler(Storage& owner, bool noNotificationUndo)
+    : m_owner(owner), m_noNotificationUndo(noNotificationUndo)
+{
+    assert(!m_owner.m_notificationsDisabled && "a NotificationDisabler inside another is not supported");
+    m_owner.m_notificationsDisabled = true;
+    if (!m_noNotificationUndo) {
+        m_owner.pushInUndoStack(std::make_unique<UndoNotification>(true));
+    }
+}
+
+// Enable is called again here after an explicit call, as the original did: the views are redrawn twice and,
+// when undoable, a second UndoNotification is recorded, which undoes to the same state as the first.
+Storage::NotificationDisabler::~NotificationDisabler()
+{
+    Enable();
+}
+
+void Storage::NotificationDisabler::Enable()
+{
+    m_owner.m_notificationsDisabled = false;
+    m_owner.Notify_ChangedLines(0, m_owner.GetLineCount());
+    if (!m_noNotificationUndo) {
+        m_owner.pushInUndoStack(std::make_unique<UndoNotification>(false));
+    }
+}
+
+Storage::Storage()
+    : m_lines(INITIAL_LINES, Common::GrowthStep{LINES_GROWTH}), m_scanner(*this),
+      m_searcher(&SharedSearcher())
+{
+    m_scanner.Invalidate(0);
+    m_lines.append();
+    m_searcher->Attach(this);
+}
+
+Storage::~Storage()
+{
+    if (m_settings != nullptr) {
+        m_settings->RemoveSubscriber(this);
+    }
+    m_searcher->Detach(this);
+}
+
+void Storage::Lock(bool locked)
+{
+    if (m_locked == locked) {
+        return;
+    }
+    m_locked = locked;
+    for (EditContextBase* context : m_contexts) {
+        context->OnSettingsChanged();
+    }
+}
+
+void Storage::Clear(bool destroy)
+{
+    if (!destroy) {
+        throwIfLocked();
+    }
+    m_bookmarkCounts.fill(0);
     partialClear();
 
-    int orgLines = m_Lines.size();
-    m_Lines.clear();
-    Notify_ChangedLinesQuantity(0, -orgLines);
+    const int removed = GetLineCount();
+    m_lines.clear();
+    Notify_ChangedLinesQuantity(0, -removed);
 }
 
-void Storage::partialClear ()
+void Storage::partialClear()
 {
     ++m_actionSeq;
-
-    setQuotesValidLimit(0);
-
-    m_UndoStack.Clear();
+    m_scanner.Invalidate(0);
+    m_undoStack.Clear();
 }
 
-void Storage::LinkContext (EditContextBase* context)
+void Storage::throwIfLocked() const
 {
-    if (context)
-    {
-        vector<EditContextBase*>::iterator
-            it(m_refContextList.begin()), end(m_refContextList.end());
-
-        for (; it != end && *it != context; ++it);
-
-        if (it == end)
-           m_refContextList.push_back(context);
+    if (m_locked) {
+        throw Common::AppException("The content is locked and cannot be modified!");
     }
 }
 
-void Storage::UnlinkContext (EditContextBase* context)
+void Storage::LinkContext(EditContextBase* context)
 {
-    if (context)
-    {
-        vector<EditContextBase*>::iterator
-            it(m_refContextList.begin()), end(m_refContextList.end());
-
-        for (; it != end && *it != context; ++it);
-
-        if (*it == context)
-           m_refContextList.erase(it, it + 1);
+    if (context != nullptr && std::find(m_contexts.begin(), m_contexts.end(), context) == m_contexts.end()) {
+        m_contexts.push_back(context);
     }
 }
 
-void Storage::Notify_ChangedLines (int startLine, int endLine)
+void Storage::UnlinkContext(EditContextBase* context)
 {
-    if (!m_bDisableNotifications)
-    {
-        vector<EditContextBase*>::iterator
-            it(m_refContextList.begin()), end(m_refContextList.end());
-
-        for (; it != end; ++it)
-            (*it)->OnChangedLines(startLine, endLine);
-
-        if (startLine != endLine)
-            setQuotesValidLimit(startLine);
+    const auto linked = std::find(m_contexts.begin(), m_contexts.end(), context);
+    if (context != nullptr && linked != m_contexts.end()) {
+        m_contexts.erase(linked);
     }
 }
 
-void Storage::Notify_ChangedLinesQuantity (int line, int quantity)
+const EditContextBase* Storage::GetFirstEditContext() const
 {
-    if (!m_bDisableNotifications)
-    {
-        vector<EditContextBase*>::iterator
-            it(m_refContextList.begin()), end(m_refContextList.end());
+    return m_contexts.empty() ? nullptr : m_contexts.front();
+}
 
-        for (; it != end; ++it)
-            (*it)->OnChangedLinesQuantity(line, quantity);
-
-        setQuotesValidLimit(line);
+void Storage::Notify_ChangedLines(int startLine, int endLine)
+{
+    if (m_notificationsDisabled) {
+        return;
+    }
+    for (EditContextBase* context : m_contexts) {
+        context->OnChangedLines(startLine, endLine);
+    }
+    if (startLine != endLine) {
+        m_scanner.Invalidate(startLine);
     }
 }
 
-void Storage::Notify_ChangedLinesStatus (int startLine, int endLine)
+void Storage::Notify_ChangedLinesQuantity(int line, int quantity)
 {
-    if (!m_bDisableNotifications)
-    {
-        vector<EditContextBase*>::iterator
-            it(m_refContextList.begin()), end(m_refContextList.end());
+    if (m_notificationsDisabled) {
+        return;
+    }
+    for (EditContextBase* context : m_contexts) {
+        context->OnChangedLinesQuantity(line, quantity);
+    }
+    m_scanner.Invalidate(line);
+}
 
-        for (; it != end; ++it)
-            (*it)->OnChangedLinesStatus(startLine, endLine);
+void Storage::Notify_ChangedLinesStatus(int startLine, int endLine)
+{
+    if (m_notificationsDisabled) {
+        return;
+    }
+    for (EditContextBase* context : m_contexts) {
+        context->OnChangedLinesStatus(startLine, endLine);
     }
 }
 
-void Storage::OnSettingsChanged ()
+void Storage::OnSettingsChanged()
 {
     // Rebuild the language support ONLY when the kind of support these settings now ask
     // for differs from the kind installed. This line used to run unconditionally, and
@@ -330,1282 +259,201 @@ void Storage::OnSettingsChanged ()
     // ordering rule (EditorScriptHandler.cpp, the `.settings` integer-key branch).
     const Settings& settings = GetSettings();
 
-    if (!m_languageSupport
-        || m_languageSupport->GetKind()
-               != LanguageManager::GetLanguageSupportKind(settings.GetLanguage(), settings))
-    {
-        m_languageSupport
-            = LanguageManager::CreateLanguageSupport(settings.GetLanguage(), this);
-    }
-    else
-    {
+    if (!m_languageSupport || m_languageSupport->GetKind() !=
+                                  LanguageManager::GetLanguageSupportKind(settings.GetLanguage(), settings)) {
+        m_languageSupport = LanguageManager::CreateLanguageSupport(settings.GetLanguage(), this);
+    } else {
         m_languageSupport->OnSettingsChanged();
     }
 
-    m_UndoStack.SetCountLimit(GetSettings().GetUndoLimit());
-    m_UndoStack.SetMemLimit(GetSettings().GetUndoMemLimit());
+    m_undoStack.SetCountLimit(static_cast<unsigned>(settings.GetUndoLimit()));
+    m_undoStack.SetMemLimit(static_cast<unsigned>(settings.GetUndoMemLimit()));
 
-    m_delimitersMap.Set(Common::wstr(GetSettings().GetDelimiters()));
+    m_delimitersMap.Set(Common::wstr(settings.GetDelimiters()));
 
-    vector<EditContextBase*>::iterator
-        it(m_refContextList.begin()), end(m_refContextList.end());
-
-    for (; it != end; ++it)
-        (*it)->OnSettingsChanged();
-
-    if (m_fileFotmat == effDefault)
-        m_fileFotmat = (EFileFormat)GetSettings().GetFileCreateAs();
-}
-
-void Storage::SetText (
-    const char* text, unsigned long length, // text pointer end length
-    bool use_buffer,                        // use external persistent buffer
-    bool refresh,                           // rescan for reallocated buffer
-    bool external,                          // external changes, it requires additional synchronization
-    bool on_error                           // called in case of unrecoverable error
-)
-{
-    if (!on_error && !(refresh && !external) && IsLocked())
-        THROW_X_IS_LOCKED;
-
-    ++m_actionSeq;
-
-    size_t orgLines = m_Lines.size();
-    size_t orgIncrement = m_Lines.increment();
-
-    if (!refresh)
-    {
-        Clear(on_error);
-        m_Lines.reserve(length / 80);
-        m_Lines.increment() = length / 160;
+    for (EditContextBase* context : m_contexts) {
+        context->OnSettingsChanged();
     }
 
-    // default
-    memcpy(m_szLineDelim, m_cszDosLineDelim, sizeof(m_szLineDelim));
-
-    {
-        // check text type (Unix (\n), Dos (\r\n), Mac (\n\r))
-        const char* ptr = text;
-        for (; ptr && *ptr != '\n' && *ptr != '\r' && ptr < text + length; ptr++)
-            ;
-        if (ptr < text + length)
-        {
-            if (ptr[0] == '\n')
-            {
-                if (ptr + 1 < text + length && ptr[1] == '\r')
-                {
-                    memcpy(m_szLineDelim, m_cszMacLineDelim, sizeof(m_szLineDelim));
-                    m_fileFotmat = effMac;
-                }
-                else
-                {
-                    memcpy(m_szLineDelim, m_cszUnixLineDelim, sizeof(m_szLineDelim));
-                    m_fileFotmat = effUnix;
-                }
-            }
-            else if (ptr[0] == '\r')
-            {
-                if (ptr + 1 < text + length && ptr[1] == '\n')
-                {
-                    memcpy(m_szLineDelim, m_cszDosLineDelim, sizeof(m_szLineDelim));
-                    m_fileFotmat = effDos;
-                }
-                else
-                    ; // show warning and use default
-            }
-        }
-    }
-
-    StorageStringA buff;
-    int pos = 0;
-    const char* ptr = text;
-    bool trunc = GetSettings().GetTruncateSpaces();
-
-    unsigned line(0), size(m_Lines.size());
-    while (ptr + pos < text + length)
-    {
-        if (ptr[pos] == m_szLineDelim[0]
-        // 20.11.2003 bug fix, handling unregular eol, e.c. single '\n' for MSDOS files
-        || (m_szLineDelim[1] // 10.05.2021 bug fix, trailing zeros generate empty lines
-                && ptr[pos] == m_szLineDelim[1]))
-        {
-            if (use_buffer)
-                buff.assign_static(ptr, pos);
-            else
-                buff.assign(ptr, pos);
-
-            if (trunc) buff.truncate();
-
-            if (!refresh || line >= size)
-            {
-                buff.tag.id = m_lineSeq.GetNextVal();
-                m_Lines.push_back(buff);
-                line++;
-            }
-            else
-            {
-                m_Lines[line++].assign(buff);
-            }
-
-            if (m_szLineDelim[1] && ((ptr + pos + 1) < text + length))
-            {
-                if (ptr[pos + 1] == m_szLineDelim[1])
-                    pos++;
-                else
-                    ; // do nothing, ignore unregular eol
-            }
-
-            ptr += pos + 1;
-            pos = 0;
-        }
-        else
-            pos++;
-    }
-
-    if (pos) // ptr is not empty
-    {
-        if (use_buffer)
-            buff.assign_static(ptr, pos);
-        else
-            buff.assign(ptr, pos);
-
-        if (trunc) buff.truncate();
-
-        if (!refresh || line >= size)
-        {
-            buff.tag.id = m_lineSeq.GetNextVal();
-            m_Lines.push_back(buff);
-            line++;
-        }
-        else
-        {
-            m_Lines[line++].assign(buff);
-        }
-    }
-    // the previos line exists and has <CR>
-    else if (m_Lines.size() > 1)
-    {
-        buff.cleanup();
-
-        if (!refresh || line >= size)
-        {
-            buff.tag.id = m_lineSeq.GetNextVal();
-            m_Lines.push_back(buff);
-            line++;
-        }
-        else
-        {
-            m_Lines[line++].assign(buff);
-        }
-    }
-    // it's a reload and a new file has less lines than previous one
-    if (!refresh || line < size)
-    {
-        // skip if the new file is empty
-        // and the original file had only one empty line
-        if (!(refresh && !line && size == 1 && !length && !m_Lines[0].size()))
-            m_Lines.reduce(line);
-    }
-
-
-    if (m_Lines.size() != orgLines)
-        Notify_ChangedLinesQuantity(
-                max(0, static_cast<int>(min(m_Lines.size(), orgLines)) - 1),
-                m_Lines.size() - orgLines
-            );
-
-    // invalidate all views
-    if (external)
-        Notify_ChangedLines(0, m_Lines.size() - 1);
-
-    // reset undo and scaner
-    if (external || m_Lines.size() != orgLines)
-        partialClear();
-
-    m_Lines.increment() = orgIncrement;
-}
-
-
-const char* Storage::getLineDelim () const
-{
-    if (m_fileFotmat == effDefault 
-    && m_szLineDelim[0]) 
-        return m_szLineDelim;
-
-    switch (m_fileFotmat)
-    {
-    case effMac:    return m_cszMacLineDelim;
-    case effUnix:   return m_cszUnixLineDelim;
-    case effDos:    return m_cszDosLineDelim;
-    default:        _ASSERTE(0);
-    }
-
-    return m_cszDosLineDelim;
-}
-
-const wchar_t* Storage::GetFileFormatName () const
-{
-    const char* delim = getLineDelim();
-    if (delim[0] == '\r')       return L" Dos ";
-    else if (delim[1] == '\r')  return L" Mac ";
-    else                        return L" Unix ";
-}
-
-const wchar_t* Storage::GetCodepageName () const
-{
-    switch (m_codepage)
-    {
-    case CP_ACP:  return L" ANSI ";
-    case CP_UTF8: return L" UTF8 ";
-    }
-    return L"Unknown";
-}
-
-unsigned long Storage::GetTextLengthA () const
-{
-    // initialize a line delimiter
-    int delim_length = getLineDelim()[1] ? 2 : 1;
-
-    // calculate text size
-    unsigned long usage = 0;
-    bool the_first = true;
-
-    for (int line(0), nlines = m_Lines.size(); line < nlines; line++)
-    {
-        usage += m_Lines[line].length() + (!the_first ? delim_length : 0);
-        the_first = false;
-    }
-
-    return usage;
-}
-
-unsigned long Storage::GetTextLengthW () const
-{
-    // initialize a line delimiter
-    int delim_length = getLineDelim()[1] ? 2 : 1;
-
-    // calculate text size
-    unsigned long usage = 0;
-    bool the_first = true;
-
-    for (int line(0), nlines = m_Lines.size(); line < nlines; line++)
-    {
-        usage += GetLineLengthW(line) + (!the_first ? delim_length : 0);
-        the_first = false;
-    }
-
-    return usage;
-}
-
-unsigned long Storage::GetTextA (char* buffer, unsigned long size) const
-{
-    // initialize a line delimiter
-    const char* ln_delim = getLineDelim();
-    int ln_delim_len = ln_delim[1] ? 2 : 1;
-
-    // copy text
-    char* ptr = buffer;
-    bool the_first = true;
-
-    for (int line(0), nlines = m_Lines.size(); line < nlines; line++)
-    {
-        if (the_first)
-            the_first = false;
-        else
-        {
-            _CHECK_AND_THROW_((ptr + ln_delim_len) <= (buffer + size), "Text buffer size is not enough.");
-            memcpy(ptr, ln_delim, ln_delim_len);
-            ptr += ln_delim_len;
-        }
-
-        const OEStringA& str = m_Lines[line];
-        _CHECK_AND_THROW_((ptr + str.length()) <= (buffer + size), "Text buffer size is not enough.");
-        memcpy(ptr, str.data(), str.length());
-        ptr += str.length();
-    }
-
-    return (ptr - buffer);
-}
-
-unsigned long Storage::GetTextW (wchar_t* buffer, unsigned long size) const
-{
-    // initialize a line delimiter
-    std::wstring _ln_delim = Common::wstr(getLineDelim());
-    const void* ln_delim = _ln_delim.c_str();
-    int ln_delim_len = _ln_delim.size();
-
-    // copy text
-    wchar_t* ptr = buffer;
-    bool the_first = true;
-
-    for (int line(0), nlines = m_Lines.size(); line < nlines; line++)
-    {
-        if (the_first)
-            the_first = false;
-        else
-        {
-            _CHECK_AND_THROW_((ptr + ln_delim_len) <= (buffer + size), "Text buffer size is not enough.");
-            memcpy(ptr, ln_delim, ln_delim_len * sizeof(wchar_t));
-            ptr += ln_delim_len;
-        }
-
-        OEStringW str;
-        GetLineW(line, str);
-        _CHECK_AND_THROW_((ptr + str.length()) <= (buffer + size), "Text buffer size is not enough.");
-        memcpy(ptr, str.data(), str.length() * sizeof(wchar_t));
-        ptr += str.length();
-    }
-
-    return (ptr - buffer);
-}
-
-void Storage::TruncateSpaces (bool force)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    if (force || GetSettings().GetTruncateSpaces())
-    {
-        ++m_actionSeq;
-
-        UndoGroup undoGroup(*this);
-
-        for (int line(0), nlines = m_Lines.size(); line < nlines; line++)
-        {
-            OEStringW  orgStr;
-            GetLineW(line, orgStr);
-            OEStringW  newStr = orgStr;
-            newStr.truncate();
-
-            if (newStr.size() != orgStr.size())
-            {
-                ELineStatus orgStatus = m_Lines[line].get_status();
-
-                PUSH_IN_UNDO_STACK(std::make_unique<UndoDelete>(Position{static_cast<int>(newStr.size()), line},
-                    std::wstring_view(orgStr.data() + newStr.size(), orgStr.size() - newStr.size()), orgStatus));
-                toMultibyte(newStr, m_Lines[line]);
-                m_Lines[line].set_status(ELineStatus::Updated);
-            }
-        }
+    if (m_fileFormat == effDefault) {
+        m_fileFormat = static_cast<EFileFormat>(settings.GetFileCreateAs());
     }
 }
 
-int Storage::GetLineLengthW (int line) const
+const Settings& Storage::GetSettings() const
 {
-    if (int length = m_Lines.at(line).length())
-        return ::MultiByteToWideChar(m_codepage, 0, m_Lines[line].data(), m_Lines[line].length(), 0, 0);
-    return 0;
-}
-
-std::string Storage::GetChar (int line, int pos) const
-{
-    wchar_t ch = GetCharW(line, pos);
-    return Common::str(&ch, 1);
-}
-
-wchar_t Storage::GetCharW (int line, int pos) const
-{
-    OEStringW str;
-    GetLineW(line, str);
-    return str.at(pos);
-}
-
-void Storage::GetLineA (int line, const char*& ptr, int& len) const
-{
-    ptr = m_Lines.at(line).data();
-    len = m_Lines[line].length();
-}
-
-void Storage::GetLineW (int line, OEStringW& str) const
-{
-    int length = m_Lines.at(line).length();
-    LPWSTR buff = str.reserve(length + 1);
-    length = ::MultiByteToWideChar(m_codepage, 0, m_Lines[line].data(), length, buff, length);
-    str.set_length((length > 0) ? length : 0);
-}
-
-void Storage::GetLineW (int line, OEStringW& str, int codepage) const
-{
-    int length = m_Lines.at(line).length();
-    LPWSTR buff = str.reserve(length + 1);
-    length = ::MultiByteToWideChar(codepage, 0, m_Lines[line].data(), length, buff, length);
-    str.set_length((length > 0) ? length : 0);
-}
-
-void Storage::Insert (wchar_t ch, int line, int pos)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    ++m_actionSeq;
-
-    if (ch != '\r')
-    {
-        InsertLinePart(line, pos, &ch, 1);
+    if (m_settings == nullptr) {
+        throw std::logic_error("The storage has no settings: SetSettings was not called.");
     }
-    else
-    {
-        if (!m_Lines.size()) m_Lines.append();
-        SplitLine(line, pos);
+    return *m_settings;
+}
+
+void Storage::SetSettings(const Settings* settings)
+{
+    if (settings == nullptr) {
+        throw std::invalid_argument("Storage::SetSettings: the settings are null.");
     }
-}
-
-void Storage::Overwrite (wchar_t ch, int line, int pos)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    _ASSERTE(ch != '\r');
-
-    if (ch != '\r')
-    {
-        ++m_actionSeq;
-
-        QuoteBalanceChecker chk;
-
-        OEStringW lineBuff;
-        GetLineW(line, lineBuff);
-        chk.ScanBeforeUpdate(this, line, lineBuff);
-
-        wchar_t orgStr = lineBuff.at(pos);
-
-        lineBuff.replace(pos, ch);
-        toMultibyte(lineBuff, m_Lines[line]);
-
-        wchar_t newStr =  ch;
-
-        ELineStatus orgStatus = m_Lines[line].get_status();
-        m_Lines[line].set_status(ELineStatus::Updated);
-
-        PUSH_IN_UNDO_STACK(std::make_unique<UndoOverwrite>(Position{pos, line},
-            TextReplacement{std::wstring_view(&orgStr, 1), std::wstring_view(&newStr, 1)}, orgStatus));
-
-        chk.NotifyAboutChanged(this, line, lineBuff);
+    if (m_settings != nullptr) {
+        m_settings->RemoveSubscriber(this);
     }
-}
-
-void Storage::Delete (int line, int pos)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    _ASSERTE(line < static_cast<int>(m_Lines.size()));
-
-    if (line < static_cast<int>(m_Lines.size()))
-    {
-        ++m_actionSeq;
-
-        if (pos == static_cast<int>(m_Lines.at(line).length()))
-            MergeLines(line);
-        else
-            DeleteLinePart(line, pos, pos + 1);
-    }
-}
-
-// string mustn't have '\r' or '\n'
-void Storage::InsertLine (int line, const wchar_t* str, int len, ELineStatus status[2])
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    ++m_actionSeq;
-
-    StorageStringA buff;
-    buff.tag.id = m_lineSeq.GetNextVal();
-    buff.set_status(status[0]);
-
-    if (line < (int)m_Lines.size()) // 2018-12-15 bug fix
-        m_Lines.at(line).set_status(status[1]);
-
-    if (str) 
-        toMultibyte(str, len, buff);
-
-    m_Lines.insert(buff, line);
-
-    Notify_ChangedLinesQuantity(line, 1);
-    Notify_ChangedLines(line, m_Lines.size());
-}
-
-void Storage::InsertLines (int line, const StringArrayW& lines, ELineStatus lineStatus, const vector<ELineStatus>* statuses)
-{
-    _ASSERTE(!statuses || statuses->size() == lines.size());
-
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    ++m_actionSeq;
-
-    ELineStatus orgStatus = ELineStatus::Nothing;
-    if (line < static_cast<int>(m_Lines.size()))
-    {
-        orgStatus = m_Lines[line].get_status();
-        m_Lines[line].set_status(lineStatus);
-    }
-
-    StringArrayA linesA(lines.size());
-    toMultibyte(lines, linesA);
-    m_Lines.insert(linesA, line);
-
-    for (unsigned i = line; i < line + lines.size(); i++)
-    {
-        m_Lines[i].tag.id = m_lineSeq.GetNextVal();
-        
-        if (statuses && (i-line) < statuses->size())
-            m_Lines[i].set_status((*statuses)[(i-line)]);
-        else
-            m_Lines[i].set_status(ELineStatus::Updated);
-    }
-
-    PUSH_IN_UNDO_STACK(std::make_unique<UndoInsertLines>(line, lines, orgStatus));
-
-    Notify_ChangedLinesQuantity(line, lines.size());
-    Notify_ChangedLines(line, m_Lines.size());
-}
-
-
-// string mustn't have '\r' or '\n'
-void Storage::InsertLinePart (int line, int pos, const wchar_t* str, int len, ELineStatus status)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    ++m_actionSeq;
-
-    QuoteBalanceChecker chk;
-
-    OEStringW lineBuff;
-    GetLineW(line, lineBuff);
-    chk.ScanBeforeUpdate(this, line, lineBuff);
-
-    //m_Lines.at(line).insert(pos, str, len);
-    lineBuff.insert(pos, str, len);
-    toMultibyte(lineBuff, m_Lines.at(line));
-
-    ELineStatus orgStatus = m_Lines[line].get_status();
-    m_Lines[line].set_status(status);
-
-    if (m_bUndoEnabled && !m_bUndoRedoProcess)
-    {
-        const std::wstring_view inserted(str, static_cast<std::size_t>(len));
-        if (!m_UndoStack.AppendOnInsert(Position{pos, line}, inserted, m_delimitersMap))
-            PUSH_IN_UNDO_STACK(std::make_unique<UndoInsert>(Position{pos, line}, inserted, orgStatus));
-    }
-
-    chk.NotifyAboutChanged(this, line, lineBuff);
-}
-
-void Storage::ReplaceLinePart (int line, int from_pos, int to_pos, const wchar_t* str, int len, ELineStatus status)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    _ASSERTE((to_pos - from_pos) >= 0);
-
-    if (line < static_cast<int>(m_Lines.size())
-    && (from_pos < static_cast<int>(m_Lines[line].length()) || (!from_pos && !m_Lines[line].length())))
-    // 01.06.2004 bug fix, ReplaceLinePart can replace 0-length line part now
-    //&& (to_pos - from_pos) >= 0)
-    {
-        _ASSERTE(to_pos >= from_pos || !to_pos && !from_pos);
-
-        ++m_actionSeq;
-
-        QuoteBalanceChecker chk;
-
-        OEStringW orgStr;
-        GetLineW(line, orgStr);
-        chk.ScanBeforeUpdate(this, line, orgStr);
-
-        OEStringW newStr = orgStr;
-
-        if (to_pos > static_cast<int>(orgStr.length()))
-            to_pos = orgStr.length();
-
-        newStr.erase(from_pos, to_pos - from_pos);
-        newStr.insert(from_pos, str, len);
-
-        ELineStatus orgStatus = m_Lines[line].get_status();
-        m_Lines[line].set_status(status);
-        toMultibyte(newStr, m_Lines[line]);
-
-        PUSH_IN_UNDO_STACK(std::make_unique<UndoOverwrite>(Position{from_pos, line},
-            TextReplacement{std::wstring_view(orgStr.data() + from_pos, static_cast<std::size_t>(to_pos - from_pos)),
-                            std::wstring_view(str, static_cast<std::size_t>(len))}, orgStatus));
-
-        chk.NotifyAboutChanged(this, line, newStr);
-    }
-}
-
-void Storage::DeleteLine (int line, ELineStatus nextLineStatus)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    if (line < static_cast<int>(m_Lines.size()))
-    {
-        ++m_actionSeq;
-
-        const StorageStringA& str = m_Lines.at(line);
-        if (str.tag.bmkmask)
-            for (int i(0); i < BOOKMARK_GROUPS_SIZE; i++)
-                if (str.tag.bmkmask & (1 << i))
-                    m_BookmarkCountersByGroup[i]--;
-
-        ELineStatus orgStatus[2];
-        orgStatus[0] = str.get_status();
-
-        if ((line+1 < static_cast<int>(m_Lines.size())))
-        {
-            orgStatus[1] = m_Lines[line+1].get_status();
-            m_Lines[line+1].set_status(nextLineStatus);
-        }
-        else
-            orgStatus[1] = ELineStatus::Nothing;
-        
-        OEStringW orgStr;
-        GetLineW(line, orgStr);
-        m_Lines.erase(line);
-        
-        PUSH_IN_UNDO_STACK(std::make_unique<UndoDeleteLine>(line, std::wstring_view(orgStr.data(), orgStr.length()),
-            LineStatusPair{orgStatus[0], orgStatus[1]}));
-
-        Notify_ChangedLinesQuantity(max(0, line - 1), -1);
-        Notify_ChangedLines(line, m_Lines.size());
-    }
-}
-
-// 2011.09.22 bug fix, deleting selection extended beyond EOF causes EXCEPTION_ACCESS_VIOLATION
-void Storage::DeleteLines (int line, int count, ELineStatus status)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    if (line < static_cast<int>(m_Lines.size()))
-    {
-        ++m_actionSeq;
-
-        count = min<int>(count, m_Lines.size() - line);
-
-        StringArrayW lines(count);
-        for (int i = 0; i < count; i++)
-        {
-            const StorageStringA& str = m_Lines.at(line + i);
-            
-            StorageStringW& undoStr = lines.append();
-            GetLineW(line + i, undoStr);
-            undoStr.set_status(str.get_status());
-
-            if (str.tag.bmkmask)
-                for (int j(0); j < BOOKMARK_GROUPS_SIZE; j++)
-                    if (str.tag.bmkmask & (1 << j))
-                        m_BookmarkCountersByGroup[j]--;
-        }
-
-        ELineStatus orgStatus = ELineStatus::Nothing;
-        if ((line + count) < static_cast<int>(m_Lines.size()))
-        {
-            orgStatus = m_Lines[line + count].get_status();
-            m_Lines[line + count].set_status(status);
-        }
-
-        m_Lines.erase(line, count);
-
-        PUSH_IN_UNDO_STACK(std::make_unique<UndoDeleteLines>(line, lines, orgStatus));
-        
-        Notify_ChangedLinesQuantity(max(0, line - 1), -count);
-        Notify_ChangedLines(line, m_Lines.size());
-    }
-}
-
-void Storage::Reorder (int top, const vector<int>& order, const vector<ELineStatus>* statuses)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    int nlines = static_cast<int>(m_Lines.size());
-
-    ASSERT(top < nlines && top + static_cast<int>(order.size()) <= nlines);
-
-    if (top < nlines && top + static_cast<int>(order.size()) <= nlines)
-    {
-        ++m_actionSeq;
-
-        StringArrayA lines(order.size()/*capacity*/);
-        vector<ELineStatus> orgStatuses;
-
-        vector<int>::const_iterator it = order.begin();
-        for (int line = top; it != order.end(); ++it, line++)
-        {
-            lines.append(m_Lines.at(*it));
-            orgStatuses.push_back(m_Lines[line].get_status());
-        }
-
-        for (unsigned int i = 0; i < lines.size(); i++)
-        {
-            m_Lines.at(i + top) = lines[i];
-        }
-
-        if (statuses)
-            for (unsigned int i = 0; i < lines.size() && i < statuses->size(); i++)
-                m_Lines[i + top].set_status((*statuses)[i]);
-        else
-            for (unsigned int i = 0; i < lines.size(); i++)
-                m_Lines[i + top].set_status(ELineStatus::Updated);
-
-        PUSH_IN_UNDO_STACK(std::make_unique<UndoReorder>(top, order, orgStatuses));
-
-        Notify_ChangedLines(top, top + order.size() - 1);
-    }
-}
-
-void Storage::DeleteLinePart (int line, int from_pos, int to_pos, ELineStatus status)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    _ASSERTE((to_pos - from_pos) >= 0);
-
-    if (line < static_cast<int>(m_Lines.size())
-    && from_pos < static_cast<int>(m_Lines[line].length())
-    && (to_pos - from_pos) >= 0)
-    {
-        ++m_actionSeq;
-
-        QuoteBalanceChecker chk;
-
-        OEStringW orgStr;
-        GetLineW(line, orgStr);
-        chk.ScanBeforeUpdate(this, line, orgStr);
-
-        OEStringW newStr = orgStr;
-
-        if (to_pos > static_cast<int>(orgStr.length()))
-            to_pos = orgStr.length();
-
-        ELineStatus orgStatus = m_Lines[line].get_status();
-        newStr.erase(from_pos, to_pos - from_pos);
-        toMultibyte(newStr, m_Lines[line]);
-        m_Lines[line].set_status(status);
-
-        PUSH_IN_UNDO_STACK(std::make_unique<UndoDelete>(Position{from_pos, line},
-            std::wstring_view(orgStr.data() + from_pos, static_cast<std::size_t>(to_pos - from_pos)), orgStatus));
-
-        chk.NotifyAboutChanged(this, line, newStr);
-    }
-}
-
-void Storage::SplitLine (int line, int pos, ELineStatus status1, ELineStatus status2)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    _ASSERTE(line < static_cast<int>(m_Lines.size()));
-
-    if (line < static_cast<int>(m_Lines.size()))
-    {
-        ++m_actionSeq;
-
-        OEStringW orgStr;
-        GetLineW(line, orgStr);
-        ELineStatus orgStatus = m_Lines[line].get_status();
-
-        if (static_cast<int>(orgStr.length()) < pos)
-            pos = orgStr.length();
-
-        StorageStringA newStr;
-        newStr.tag.id = m_lineSeq.GetNextVal();
-
-        // 13.10.2003 small improvement, if pos == 0 then the second line inherits bookmarks
-        if (!pos)
-        {
-            m_Lines[line].set_status(status2);
-            newStr.set_status(status1);
-            m_Lines.insert(newStr, line);
-        }
-        else
-        {
-            if (pos < static_cast<int>(orgStr.length()))
-                toMultibyte(orgStr.data() + pos, orgStr.length() - pos, newStr);
-
-            newStr.set_status(status2);
-            m_Lines.insert(newStr, line + 1);
-
-            if (pos < static_cast<int>(orgStr.length()))  
-            {
-                orgStr.erase(pos);
-                toMultibyte(orgStr, m_Lines.at(line));
-            }
-            m_Lines[line].set_status(status1);
-        }
-
-        PUSH_IN_UNDO_STACK(std::make_unique<UndoSplitLine>(Position{pos, line}, orgStatus));
-
-        Notify_ChangedLinesQuantity(line, 1);
-        Notify_ChangedLines(line, m_Lines.size());
-    }
-}
-
-// ALTERNATIVE BOOKMARKS HANDLING:
-// the result line has to have bookmark if at least one of lines has it
-// the first line has higher priority if both lines have random bookmarks
-// the result line should get the second line id if the first line empty and
-// its id less then second line id - OR - the second line has ERROR MARK!
-void Storage::MergeLines (int line, ELineStatus status)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    if (line + 1 < static_cast<int>(m_Lines.size()))
-    {
-        ++m_actionSeq;
-
-        ELineStatus orgStatus[2] = { m_Lines[line].get_status(), m_Lines[line+1].get_status() };
-        int size = m_Lines[line].length();
-        m_Lines[line].append(m_Lines[line + 1]); // can be done in utf8
-        m_Lines[line].set_status(status);
-        Tag tag2 = m_Lines[line + 1].tag;
-        m_Lines.erase(line + 1);
-        PUSH_IN_UNDO_STACK(std::make_unique<UndoMergeLine>(Position{size, line}, LineStatusPair{orgStatus[0], orgStatus[1]}));
-
-        if (tag2.bmkmask)
-        {
-            if (!size && !m_Lines[line].tag.bmkmask)
-                m_Lines[line].tag = tag2;
-            else
-                for (int i(0); i < BOOKMARK_GROUPS_SIZE; i++)
-                    if (tag2.bmkmask & (1 << i))
-                        m_BookmarkCountersByGroup[i]--;
-        }
-
-        Notify_ChangedLinesQuantity(line, -1);
-        Notify_ChangedLines(line, m_Lines.size());
-   }
-}
-
-void Storage::ExpandLinesTo (int line)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    if (line >= static_cast<int>(m_Lines.size()))
-    {
-        ++m_actionSeq;
-
-        int nlines = GetLineCount();
-        Notify_ChangedLines(nlines, nlines);
-        m_Lines.expand(line + 1);
-
-        StringArrayW lines(line + 1 - nlines);
-        lines.expand(line + 1 - nlines);
-
-        for (int i = 0; i + nlines < line + 1; ++i)
-        {
-            lines.at(i).tag.id = m_Lines.at(i + nlines).tag.id = m_lineSeq.GetNextVal();
-            m_Lines.at(i + nlines).set_status(ELineStatus::Updated);
-            lines.at(i).set_status(ELineStatus::Updated);
-        }
-
-        PUSH_IN_UNDO_STACK(std::make_unique<UndoInsertLines>(nlines, lines, ELineStatus::Nothing));
-
-        Notify_ChangedLines(nlines, GetLineCount());
-    }
-}
-
-void Storage::SetSettings (const Settings* settings)
-{
-    _CHECK_AND_THROW_(settings, "Invalid initialization!");
-
-    if (m_pSettings)
-        m_pSettings->RemoveSubscriber(this);
-
-    if (settings)
-        settings->AddSubscriber(this);
-
-    m_pSettings = settings;
+    settings->AddSubscriber(this);
+    m_settings = settings;
 
     OnSettingsChanged();
 }
 
-int Storage::GetCodepage () const
+void Storage::SetSearcher(Searcher* searcher)
 {
-    return m_codepage;
-}
-
-void Storage::SetCodepage (int codepage, bool undo)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    if (m_codepage != codepage)
-    {
-        if (undo)
-        {
-            ++m_actionSeq;
-
-            PUSH_IN_UNDO_STACK(std::make_unique<UndoSetCodepage>(SettingChange<int>{m_codepage, codepage}));
-        }
-
-        m_codepage = codepage;
-
-        Notify_ChangedLines(0, m_Lines.size() - 1);
+    if (searcher == nullptr) {
+        throw std::invalid_argument("Storage::SetSearcher: the searcher is null.");
     }
+    m_searcher->Detach(this);
+    searcher->Attach(this);
+    m_searcher = searcher;
 }
 
-    int get_actual_codepage (int codepage)
-    {
-        switch (codepage)
-        {
-        case CP_ACP:
-            return GetACP();
-        case CP_OEMCP:
-            return GetOEMCP();
-        }
-        return codepage;
+bool Storage::Find(FindCtx& ctx)
+{
+    ctx.m_storage = this;
+    return m_searcher->Find(ctx);
+}
+
+bool Storage::Replace(FindCtx& ctx)
+{
+    ctx.m_storage = this;
+    return m_searcher->Replace(ctx);
+}
+
+int Storage::SearchBatch(const wchar_t* text, ESearchBatch mode, Square& last, std::vector<int>* changedLines)
+{
+    const BatchResult result = m_searcher->DoBatch(*this, text, mode);
+
+    if (result.replaced) {
+        last.start.line = result.line;
+        last.end.line = result.line;
+        last.start.column = result.start;
+        last.end.column = result.end;
     }
-
-void Storage::ConvertToCodepage (int codepage)
-{
-    if (IsLocked())
-        THROW_X_IS_LOCKED;
-
-    UndoGroup undoGroup(*this);
-
-    int orgCodepage = m_codepage;
-    PUSH_IN_UNDO_STACK(std::make_unique<UndoSetCodepage>(SettingChange<int>{m_codepage, codepage}));
-
-    if (get_actual_codepage(orgCodepage) != get_actual_codepage(codepage))
-    {
-        ++m_actionSeq;
-
-        for (int line(0), nlines = m_Lines.size(); line < nlines; line++)
-        {
-            const OEStringA&  orgStr = m_Lines[line];
-
-            OEStringW buffStr;
-            GetLineW(line, buffStr, orgCodepage);  // using old codepage
-
-            OEStringA newStr;
-            toMultibyte(buffStr, newStr, codepage);          
-
-            if (newStr.size() != orgStr.size() || memcmp(newStr.data(), orgStr.data(), orgStr.size()))
-            {
-                ELineStatus orgStatus = m_Lines[line].get_status();
-
-                PUSH_IN_UNDO_STACK(std::make_unique<UndoConvertLine>(line, buffStr, orgStatus));
-
-                m_Lines[line].assign(newStr);
-                m_Lines[line].set_status(ELineStatus::Updated);
-            }
-        }
+    if (changedLines != nullptr) {
+        changedLines->insert(changedLines->end(), result.changedLines.begin(), result.changedLines.end());
     }
-
-    SetCodepage(codepage, true);
+    return result.count;
 }
 
-void Storage::SetFileFormat (EFileFormat format, bool undo /*= true*/)
+void Storage::ReplaceInLine(int line, int from, int to, std::wstring_view text)
 {
-    if (m_fileFotmat != format)
-    {
-        if (undo)
-        {
-            PUSH_IN_UNDO_STACK(std::make_unique<UndoSetFileFormat>(SettingChange<EFileFormat>{m_fileFotmat, format}));
-        }
-
-        m_fileFotmat = format;
-    }
+    const UndoGroup undoGroup(*this);
+    ReplaceLinePart(line, IndexSpan{from, to}, text);
 }
 
-void Storage::SetSearcher (Searcher* searcher)
-{
-    _CHECK_AND_THROW_(searcher, "Invalid initialization!");
-
-    if (m_pSearcher)
-        m_pSearcher->Detach(this);
-
-    if (searcher)
-        searcher->Attach(this);
-
-    m_pSearcher = searcher;
-}
-
-const DelimitersMap& Storage::Delimiters () const
-{
-    return GetDelimiters();
-}
-
-void Storage::ReplaceInLine (int line, int from, int to, std::wstring_view text)
-{
-    UndoGroup undoGroup(*this);
-    ReplaceLinePart(line, from, to, text.data(), static_cast<int>(text.size()));
-}
-
-void Storage::BookmarkLine (int line)
+void Storage::BookmarkLine(int line)
 {
     SetBookmark(line, EBookmarkGroup::Group1, true);
 }
 
-std::unique_ptr<SearchTarget::Scope> Storage::GroupEdits ()
+std::unique_ptr<SearchTarget::Scope> Storage::GroupEdits()
 {
     return std::make_unique<GuardScope<UndoGroup>>(*this);
 }
 
-std::unique_ptr<SearchTarget::Scope> Storage::SuspendNotifications (bool undoable)
+std::unique_ptr<SearchTarget::Scope> Storage::SuspendNotifications(bool undoable)
 {
-    return std::make_unique<GuardScope<NotificationDisabler>>(this, !undoable);
+    return std::make_unique<GuardScope<NotificationDisabler>>(*this, !undoable);
 }
 
-void Storage::SetBookmark (int line, EBookmarkGroup group, bool on)
+void Storage::pushInUndoStack(std::unique_ptr<UndoBase> undo)
 {
-    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
+    // The original asserted here: an item pushed while undo is off or replaying is a caller's mistake. It is
+    // dropped, as the release build of the original did.
+    if (recordsUndo()) {
+        m_undoStack.Push(std::move(undo));
+    }
+}
 
+void Storage::PushInUndoStack(Position pos)
+{
+    pushInUndoStack(std::make_unique<UndoCursorPosition>(pos));
+}
+
+void Storage::PushInUndoStack(EBlockMode mode, bool altColumnarMode, Square sel)
+{
+    pushInUndoStack(std::make_unique<UndoSelection>(mode, altColumnarMode, sel));
+}
+
+void Storage::SetSavedUndoPos()
+{
+    // A storage never edited (one empty line, nothing to undo) keeps its line statuses.
+    if (m_actionSeq.ToUInt() == Sequence::START_VAL && m_lines.size() == 1 && m_undoStack.IsEmpty()) {
+        return;
+    }
     ++m_actionSeq;
+    m_undoStack.SetSavedPos();
 
-    unsigned int oldState = m_Lines.at(line).tag.bmkmask;
-
-    if (on)
-      m_Lines[line].tag.bmkmask |= BookmarkGroupBit(group);
-    else
-      m_Lines[line].tag.bmkmask &= ~BookmarkGroupBit(group);
-
-    if (oldState != m_Lines[line].tag.bmkmask)
-    {
-        m_BookmarkCountersByGroup[BookmarkGroupIndex(group)] += on ? 1 : -1;
-        _ASSERTE(m_BookmarkCountersByGroup[BookmarkGroupIndex(group)] >= 0);
-        Notify_ChangedLines(line, line);
-    }
-}
-
-void Storage::RemoveAllBookmark (EBookmarkGroup group)
-{
-    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
-
-    ++m_actionSeq;
-
-    unsigned mask = BookmarkGroupBit(group);
-
-    NotificationDisabler disabler(this, true);
-
-    int first(-1), last(-1);
-    for (int line(0), nlines(m_Lines.size()); line < nlines; line++)
-        if (m_Lines[line].tag.bmkmask & mask)
-        {
-            m_Lines[line].tag.bmkmask &= ~mask;
-            if (first == -1) first = line;
-            last = line;
-        }
-
-   m_BookmarkCountersByGroup[BookmarkGroupIndex(group)] = 0;
-
-   disabler.Enable();
-   Notify_ChangedLines(first, last); // actually we need invalidate only line state :(
-}
-
-int Storage::GetBookmarkNumber (EBookmarkGroup group)
-{
-    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
-
-    return m_BookmarkCountersByGroup[BookmarkGroupIndex(group)];
-}
-
-bool Storage::NextBookmark (int& _line, EBookmarkGroup group) const
-{
-    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
-
-    unsigned mask = BookmarkGroupBit(group);
-
-    if (_line + 1 < static_cast<int>(m_Lines.size()))
-    {
-        for (int line = _line + 1, nlines = m_Lines.size(); line < nlines; line++)
-            if (m_Lines[line].tag.bmkmask & mask)
-            {
-                _line = line;
-                return true;
-            }
-    }
-
-    for (int line = 0, nlines = _line; line < nlines; line++)
-        if (m_Lines[line].tag.bmkmask & mask)
-        {
-            _line = line;
-            return true;
-        }
-
-    return false;
-}
-
-bool Storage::PreviousBookmark (int& _line, EBookmarkGroup group) const
-{
-    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
-
-    unsigned mask = BookmarkGroupBit(group);
-
-    int line = min<unsigned int>((unsigned)_line, m_Lines.size())-1;
-
-    for (; line > 0; line--)
-        if (m_Lines[line].tag.bmkmask & mask)
-        {
-            _line = line;
-            return true;
-        }
-
-    line = m_Lines.size() - 1;
-    int end = _line;
-
-    for (; line > end; line--)
-        if (m_Lines[line].tag.bmkmask & mask)
-        {
-            _line = line;
-            return true;
-        }
-
-    return false;
-}
-
-void Storage::GetBookmarkedLines (std::vector<int>& lines, EBookmarkGroup group) const
-{
-    _CHECK_AND_THROW_(BookmarkGroupIndex(group) < BOOKMARK_GROUPS_SIZE, "Invalid value for bookmark group!");
-
-    lines.clear();
-
-    unsigned mask = BookmarkGroupBit(group);
-
-    for (int line = 0, nlines = m_Lines.size(); line < nlines; line++)
-        if (m_Lines[line].tag.bmkmask & mask)
-            lines.push_back(line);
-}
-
-void Storage::SetRandomBookmark (RandomBookmark bookmark, int line, bool on)
-{
-    _CHECK_AND_THROW_(bookmark.Valid(), "Invalid id for random bookmark!");
-    SetBookmark(line, EBookmarkGroup::Random, on);
-    m_Lines[line].tag.bookmark = bookmark.GetId();
-}
-
-bool Storage::GetRandomBookmark (RandomBookmark bookmark, int& _line) const
-{
-    _CHECK_AND_THROW_(bookmark.Valid(), "Invalid id for random bookmark!");
-
-    // update cache if it's necessary
-    GetRandomBookmarks();
-
-    int line = m_RandomBookmarks.GetLine(bookmark);
-
-    if (line != -1)
-    {
-        _line = line;
-        return true;
-    }
-
-    return false;
-}
-
-// the vector will be valid untill actionNumber is the same
-const RandomBookmarkArray& Storage::GetRandomBookmarks () const
-{
-    if (m_RandomBookmarks.GetActionId() != m_actionSeq)
-    {
-        m_RandomBookmarks.Reset();
-
-        for (int line = 0, nlines = m_Lines.size(); line < nlines; line++)
-            if (m_Lines[line].tag.bmkmask & BookmarkGroupBit(EBookmarkGroup::Random))
-                m_RandomBookmarks.SetLine(RandomBookmark(m_Lines[line].tag.bookmark), line);
-
-        m_RandomBookmarks.SetActionNumber(m_actionSeq);
-    }
-    return m_RandomBookmarks;
-}
-
-bool Storage::FindById (LineId id, int& _line) const
-{
-    for (int line = 0, nlines = m_Lines.size(); line < nlines; line++)
-        if (m_Lines[line].tag.id == id.GetId())
-        {
-            _line = line;
-            return true;
-        }
-
-    return false;
-}
-
-void Storage::ResetLineStatusOnSave ()
-{
-    int nlines = m_Lines.size();
-    for (int line = 0; line < nlines; line++)
-        if (m_Lines[line].get_status() == ELineStatus::Updated)
-            m_Lines[line].set_status(ELineStatus::UpdatedSaved);
-        else if (m_Lines[line].get_status() == ELineStatus::RevertedBeforeSaved)
-            m_Lines[line].set_status(ELineStatus::Nothing);
-
-    Notify_ChangedLinesStatus(0, nlines);
-}
-
-// Memory usage reporting
-void Storage::GetMemoryUsage (unsigned& usage, unsigned& allocated, unsigned& undo) const
-{
-    usage     = 0;
-    allocated = 0;
-    undo      = 0;
-
-    // calculate text buffer memory usage
-    {
-        for (int line = 0, nlines = m_Lines.size(); line < nlines; line++)
-        {
-            usage     += m_Lines[line].length();
-            allocated += (m_Lines[line].capacity() ? m_Lines[line].capacity() : m_Lines[line].length()) + sizeof(StorageStringA);
+    for (std::size_t line = 0; line < m_lines.size(); ++line) {
+        StorageStringA& text = m_lines[line];
+        if (text.get_status() == ELineStatus::Updated) {
+            text.set_status(ELineStatus::UpdatedSaved);
+        } else if (text.get_status() == ELineStatus::RevertedBeforeSaved) {
+            text.set_status(ELineStatus::Nothing);
         }
     }
-    // calculate undo memory usage
-    undo = m_UndoStack.GetMemUsage();
+    Notify_ChangedLinesStatus(0, GetLineCount());
 }
 
-void Storage::toMultibyte (const OEStringW& src, OEStringA& dst, int codepage)
+void Storage::SetCodepage(int codepage, bool undo)
 {
-    if (src.length() > 0)
-    {
-        int size = src.length() * 4;
-        char* buffer = new char[size];
+    throwIfLocked();
 
-        int len = ::WideCharToMultiByte(codepage, 0, src.data(), src.length(), buffer, size, 0, 0);
-        if (len > 0)
-            dst.assign(buffer, len);
-    
-        delete[] buffer;
+    if (m_codepage == codepage) {
+        return;
     }
-    else
-        dst.cleanup();
-}
-
-void Storage::toMultibyte (const OEStringW& src, OEStringA& dst)
-{
-    toMultibyte(src, dst, m_codepage);
-}
-
-void Storage::toMultibyte (const wchar_t* src, int length, OEStringA& dst)
-{
-    if (length > 0)
-    {
-        int size = length * 4;
-        char* buffer = new char[size];
-
-        int len = ::WideCharToMultiByte(m_codepage, 0, src, length, buffer, size, 0, 0);
-        if (len > 0)
-            dst.assign(buffer, len);
-    
-        delete[] buffer;
+    if (undo) {
+        ++m_actionSeq;
+        pushInUndoStack(std::make_unique<UndoSetCodepage>(SettingChange<int>{m_codepage, codepage}));
     }
-    else
-        dst.cleanup();
+    m_codepage = codepage;
+    Notify_ChangedLines(0, GetLineCount() - 1);
 }
 
-void Storage::toMultibyte (const StringArrayW& src, StringArrayA& dst)
+void Storage::SetFileFormat(EFileFormat format, bool undo)
 {
-    dst.clear();
-    for (size_t i = 0; i < src.size(); ++i)
-    {
-        dst.append();
-        dst.last().tag = src[i].tag;
-        toMultibyte(src[i], dst.last());
+    if (m_fileFormat == format) {
+        return;
     }
+    if (undo) {
+        pushInUndoStack(
+            std::make_unique<UndoSetFileFormat>(SettingChange<EFileFormat>{m_fileFormat, format}));
+    }
+    m_fileFormat = format;
 }
 
-};
+Storage::MemoryUsage Storage::GetMemoryUsage() const
+{
+    std::size_t used = 0;
+    std::size_t reserved = 0;
+    for (std::size_t line = 0; line < m_lines.size(); ++line) {
+        const StorageStringA& text = m_lines[line];
+        used += text.length();
+        reserved += (text.capacity() != 0 ? text.capacity() : text.length()) + sizeof(StorageStringA);
+    }
+    return MemoryUsage{static_cast<unsigned>(used), static_cast<unsigned>(reserved),
+                       m_undoStack.GetMemUsage()};
+}
+
+// The id keeps the 24 bits of the tag: the sequence wraps there, as the original's bit-field did.
+void Storage::giveNewId(Tag& tag)
+{
+    tag.id = m_lineSeq.GetNextVal() & ((1U << STRING_ID_SIZE) - 1U);
+}
+
+StorageStringA& Storage::lineAt(int line)
+{
+    return m_lines.at(static_cast<std::size_t>(line));
+}
+
+const StorageStringA& Storage::lineAt(int line) const
+{
+    return m_lines.at(static_cast<std::size_t>(line));
+}
+
+} // namespace OpenEditor

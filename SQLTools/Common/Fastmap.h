@@ -25,8 +25,6 @@
 
 namespace Common
 {
-#pragma warning (push)
-#pragma warning (disable : 4309)
     template<class T> // T should be char, bool, int...
     class Fastmap
     {
@@ -69,7 +67,6 @@ namespace Common
         std::map<unsigned int, T> _map; 
         T _default;
     };
-#pragma warning (pop)
 
     template<class T>
     Fastmap<T>::Fastmap ()

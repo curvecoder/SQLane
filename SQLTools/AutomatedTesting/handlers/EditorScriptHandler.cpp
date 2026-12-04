@@ -3395,7 +3395,7 @@ namespace
 
         // ---- .expect lexstate <line> <state>:<quoteId> -----------------------
         // The cross-line lexical state Paint seeds the highlighter with before it tokenizes a line:
-        // the raw pair ScanMultilineQuotes reports for that buffer line, uninterpreted, so the
+        // the raw pair QuoteStateBefore reports for that buffer line, uninterpreted, so the
         // assertion cannot drift from what COEditorView::Paint hands to SetMultilineQuotesState.
         //
         // `state` is OpenEditor::QuoteKind - 0 Plain, 1 Multiline, 2 Alternative - and
@@ -3425,18 +3425,15 @@ namespace
             if (line < 1)
                 return Error(lineNo, L".expect lexstate", L"line is 1-based, got " + head);
 
-            int state(0), quoteId(0);
-            bool parsing(false);
-            wchar_t qClose(0); // q-literal delimiter, see COEditorView::Paint
             // Through the document's Storage, which is the very instance the
             // view's EditContext holds as m_pStorage - so this reads the same
             // configured scanner COEditorView::Paint seeds from. COEditorView
-            // inherits EditContext protected, so EditContext::ScanMultilineQuotes
+            // inherits EditContext protected, so EditContext::QuoteStateBefore
             // is not reachable from here; Storage's own is public and identical.
-            m_doc->GetStorage().ScanMultilineQuotes(line - 1, state, quoteId, parsing, qClose);
+            const auto quotes = m_doc->GetStorage().QuoteStateBefore(line - 1);
 
             Check(lineNo, L"lexstate " + Num(line), Trim(tail),
-                  Num(state) + L":" + Num(quoteId));
+                  Num(static_cast<int>(quotes.kind)) + L":" + Num(quotes.quoteId));
             return true;
         }
 

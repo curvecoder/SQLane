@@ -18,6 +18,7 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OELanguageManager.h"
+#include "OpenEditor/OEHighlighter.h"
 #include "OpenEditor/OECommonLanguageSupport.h"
 #include "OpenEditor/OEPlsSqlSupport.h"
 #include "OpenEditor/OESmartIndent.h"

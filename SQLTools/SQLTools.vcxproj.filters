@@ -1841,6 +1841,15 @@
     <ClCompile Include="OpenEditor\OEStorage.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
+    <ClCompile Include="OpenEditor\OEStorageBookmarks.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenEditor\OEStorageEdit.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
+    <ClCompile Include="OpenEditor\OEStorageText.cpp">
+      <Filter>OpenEditor</Filter>
+    </ClCompile>
     <ClCompile Include="OpenEditor\OETemplates.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>

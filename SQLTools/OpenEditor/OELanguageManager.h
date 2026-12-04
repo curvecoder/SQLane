@@ -23,9 +23,9 @@
 #ifndef __OELanguageManager_h__
 #define __OELanguageManager_h__
 
+#include <memory>
 #include <string>
 #include <set>
-#include "OpenEditor/OEHighlighter.h"
 #include "OpenEditor/OELanguageSupport.h"
 
 namespace OpenEditor
@@ -35,6 +35,10 @@ namespace OpenEditor
 
     class Settings;
     class SmartIndent;
+    // Declared rather than included: Storage needs this header, and OEHighlighter.h would
+    // pull the highlighters into every strict file that includes OEStorage.h.
+    class HighlighterBase;
+    typedef std::shared_ptr<HighlighterBase> HighlighterBasePtr;
 
     class LanguageManager
     {

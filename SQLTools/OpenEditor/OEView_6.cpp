@@ -112,11 +112,8 @@ bool COEditorView::IsNormalizeablePos (Position pos) const
 
     if (phighlighter)
     {
-        bool parsing(false);
-        int status(0), quoteId(0);
-        wchar_t qClose(0); // q-literal delimiter, see COEditorView::Paint
-        ScanMultilineQuotes(pos.line, status, quoteId, parsing, qClose);
-        phighlighter->SetMultilineQuotesState(status, quoteId, parsing, qClose);
+        const auto quotes = QuoteStateBefore(pos.line);
+        phighlighter->SetMultilineQuotesState(static_cast<int>(quotes.kind), quotes.quoteId, quotes.parsing, quotes.closer);
 
         OEStringW lineBuff;
         GetLineW(pos.line, lineBuff);
@@ -172,15 +169,12 @@ bool COEditorView::IsInStringAt (Position pos) const
 
     if (phighlighter && pos.line < GetLineCount())
     {
-        bool parsing(false);
-        int status(0), quoteId(0);
-        // Restoring qClose is what makes this work for a *multiline* q-literal: the
+        // Restoring the closer is what makes this work for a *multiline* q-literal: the
         // caret line is retokenized from its entering state, and without the delimiter
         // a caret inside q'[...  would look like ordinary code, re-enabling the quote
         // auto-close that section 2.3 requires to stay suppressed.
-        wchar_t qClose(0);
-        ScanMultilineQuotes(pos.line, status, quoteId, parsing, qClose);
-        phighlighter->SetMultilineQuotesState(status, quoteId, parsing, qClose);
+        const auto quotes = QuoteStateBefore(pos.line);
+        phighlighter->SetMultilineQuotesState(static_cast<int>(quotes.kind), quotes.quoteId, quotes.parsing, quotes.closer);
 
         OEStringW lineBuff;
         GetLineW(pos.line, lineBuff);
@@ -388,11 +382,8 @@ bool COEditorView::NormalizeText (const EditContext& cxt, std::wstring& _str)
 
     if (phighlighter)
     {
-        bool parsing(false);
-        int status(0), quoteId(0);
-        wchar_t qClose(0); // q-literal delimiter, see COEditorView::Paint
-        cxt.ScanMultilineQuotes(line, status, quoteId, parsing, qClose);
-        phighlighter->SetMultilineQuotesState(status, quoteId, parsing, qClose);
+        const auto quotes = cxt.QuoteStateBefore(line);
+        phighlighter->SetMultilineQuotesState(static_cast<int>(quotes.kind), quotes.quoteId, quotes.parsing, quotes.closer);
 
         OEStringW lineBuff;
         cxt.GetLineW(line, lineBuff);

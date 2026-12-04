@@ -256,7 +256,7 @@ void EditContext::fillColumnSelection(std::wstring_view text, Square selection)
 
     Square lines = selection;
     lines.normalize();
-    Storage::NotificationDisabler disabler(&linkedStorage());
+    Storage::NotificationDisabler disabler(linkedStorage());
     for (int line = lines.start.line; line <= lines.end.line; ++line) {
         InsertLinePart(Position{lines.start.column, line}, text);
     }
@@ -281,7 +281,7 @@ void EditContext::pasteRectangle(std::wstring_view text, Square selection)
     UntabifyForColumnarOperation(
         Square{m_curPos, Position{m_curPos.column, m_curPos.line + LineBreaksIn(text)}});
 
-    Storage::NotificationDisabler disabler(&linkedStorage());
+    Storage::NotificationDisabler disabler(linkedStorage());
     const std::vector<std::wstring> rows = RectangleOf(text, TabColumns(GetTabSpacing()));
     int line = m_curPos.line;
     for (const std::wstring& row : rows) {
@@ -373,7 +373,7 @@ void EditContext::deleteColumns(Square block)
     const std::wstring blanks(static_cast<std::size_t>(block.end.column - block.start.column), L' ');
 
     const int lastLine = std::min(block.end.line, GetLineCount() - 1);
-    Storage::NotificationDisabler disabler(&linkedStorage());
+    Storage::NotificationDisabler disabler(linkedStorage());
     for (int line = block.start.line; line <= lastLine; ++line) {
         DeleteLinePart(line, ColumnSpan{block.start.column, block.end.column});
         if (keepsBlanks) {

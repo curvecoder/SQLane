@@ -9,7 +9,6 @@
 
 #include <doctest/doctest.h>
 
-#include <cstring>
 #include <string>
 
 using OpenEditor::EIndent;
@@ -43,7 +42,7 @@ void UseLanguageWithoutRules(TestEditor& editor)
 void LoadKeepingTrailingBlanks(TestEditor& editor, const char* text)
 {
     editor.Global().SetTruncateSpaces(false);
-    editor.TextStorage().SetText(text, static_cast<unsigned long>(std::strlen(text)));
+    editor.TextStorage().SetText(text);
 }
 
 } // namespace

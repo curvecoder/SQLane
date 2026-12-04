@@ -15,6 +15,11 @@ SQLTools/OpenEditor/OEContextColumns.cpp
 SQLTools/OpenEditor/OEContextIndent.cpp
 SQLTools/OpenEditor/OEContextSelection.cpp
 SQLTools/OpenEditor/OEContextTyping.cpp
+SQLTools/OpenEditor/OEStorage.cpp
+SQLTools/OpenEditor/OEStorage.h
+SQLTools/OpenEditor/OEStorageBookmarks.cpp
+SQLTools/OpenEditor/OEStorageEdit.cpp
+SQLTools/OpenEditor/OEStorageText.cpp
 SQLTools/OpenEditor/OEUndo.cpp
 SQLTools/OpenEditor/OEUndo.h
 SQLTools/MetaDictionary/DdlText.cpp

@@ -34,6 +34,7 @@
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 #include "OpenEditor/TabColumns.h"
+#include "OpenEditor/WordBounds.h"
 
 #include <algorithm>
 #include <array>
@@ -383,7 +384,7 @@ void EditContext::shiftBlock(BlockShift shift)
     const int lineLimit = std::min(GetLineCount(), sel.end.column == 0 ? sel.end.line : sel.end.line + 1);
     bool selectionChanged = false;
 
-    Storage::NotificationDisabler disabler(&storage);
+    Storage::NotificationDisabler disabler(storage);
     for (int line = sel.start.line; line < lineLimit; ++line) {
         const std::optional<IndentShift> moved =
             shift == BlockShift::Indent ? indentLine(line) : undentLine(line);
@@ -437,9 +438,8 @@ std::optional<EditContext::IndentShift> EditContext::undentLine(int line)
         // The tab that holds the new column gives way to spaces up to it.
         const int tabStop = moved.to / tabSize * tabSize;
         const std::wstring padding(static_cast<std::size_t>(moved.to - tabStop), L' ');
-        linkedStorage().ReplaceLinePart(line, pos2inx(Position{tabStop, line}),
-                                        pos2inx(Position{column, line}), padding.c_str(),
-                                        static_cast<int>(padding.size()));
+        linkedStorage().ReplaceLinePart(
+            line, IndexSpan{pos2inx(Position{tabStop, line}), pos2inx(Position{column, line})}, padding);
     }
     return moved;
 }

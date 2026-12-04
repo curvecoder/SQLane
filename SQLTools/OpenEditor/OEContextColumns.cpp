@@ -149,7 +149,7 @@ void EditContext::ColumnarSurround(SurroundPair pair)
     // The tabs across the edges become spaces, so that both columns are one character position on each line.
     UntabifyForColumnarOperation(blk);
 
-    Storage::NotificationDisabler disabler(&linkedStorage());
+    Storage::NotificationDisabler disabler(linkedStorage());
     for (int line = blk.start.line; line <= lastLine; ++line) {
         // The closer first: the column of the opener stays right. And the two inserts are never side by side,
         // so the undo cannot merge them into one insert of two characters.
