@@ -19,14 +19,18 @@
 
 #include "MetaDictionary/MetaDictionary.h"
 
+#include "MetaDictionary/MetaCluster.h"
 #include "MetaDictionary/MetaConstraint.h"
 #include "MetaDictionary/MetaGrant.h"
 #include "MetaDictionary/MetaIndex.h"
-#include "MetaDictionary/MetaObjects.h"
+#include "MetaDictionary/MetaPlsCode.h"
 #include "MetaDictionary/MetaSequence.h"
+#include "MetaDictionary/MetaSnapshotLog.h"
 #include "MetaDictionary/MetaStorage.h"
 #include "MetaDictionary/MetaSynonym.h"
 #include "MetaDictionary/MetaTable.h"
+#include "MetaDictionary/MetaTrigger.h"
+#include "MetaDictionary/MetaView.h"
 
 #include <algorithm>
 #include <array>
@@ -81,7 +85,7 @@ struct TypeLookup {
     ObjectLookup lookup;
 };
 
-constexpr std::array<TypeLookup, 22> TypeLookups{{
+constexpr std::array<TypeLookup, 21> TypeLookups{{
     {"TABLE", &LookupOwned<Table, &Dictionary::LookupTable>},
     {"VIEW", &LookupOwned<View, &Dictionary::LookupView>},
     {"TRIGGER", &LookupOwned<Trigger, &Dictionary::LookupTrigger>},
@@ -96,7 +100,6 @@ constexpr std::array<TypeLookup, 22> TypeLookups{{
     {"CLUSTER", &LookupOwned<Cluster, &Dictionary::LookupCluster>},
     {"TABLESPACE", &LookupShared<Tablespace, &Dictionary::LookupTablespace>},
     {"USER", &LookupShared<User, &Dictionary::LookupUser>},
-    {"SNAPSHOT", &LookupOwned<Snapshot, &Dictionary::LookupSnapshot>},
     {"SNAPSHOT LOG", &LookupOwned<SnapshotLog, &Dictionary::LookupSnapshotLog>},
     {"DATABASE LINK", &LookupOwned<DBLink, &Dictionary::LookupDBLink>},
     {"TYPE", &LookupOwned<Type, &Dictionary::LookupType>},

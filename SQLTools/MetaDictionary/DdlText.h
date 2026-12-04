@@ -49,9 +49,23 @@ class TextOutput;
 
 [[nodiscard]] int count_lines(std::string_view text);
 
+/// Whether the text starts with the prefix, whatever the case of its letters.
+[[nodiscard]] bool starts_with_ignoring_case(std::string_view text, std::string_view prefix);
+
+/// Writes what separates CREATE [OR REPLACE] from the kind of object: a blank when the header stays on one
+/// line (SQL*Plus compatibility), otherwise a line break and the indentation. Returns the lines added.
+int write_header_break(TextOutput& out, bool oneLine);
+
+/// Writes "-- " and the comment on one line: a remark after "--" ends with its line, so each line break of
+/// the comment becomes a space, or the next line of the comment would be read as code.
+void write_remark(TextOutput& out, std::string_view comment);
+
 /// Writes the text without its trailing blanks, either as it is or line by line without the trailing blanks
 /// of each line (truncate); strip, with truncate only, also leaves out the empty lines.
 void write_text_block(TextOutput& out, std::string_view text, bool truncate, bool strip);
+
+/// Writes the text as write_text_block does but leaves its last line open, for a clause to follow on it.
+void write_open_text_block(TextOutput& out, std::string_view text, bool truncate, bool strip);
 
 /// Writes "&<name>_st" on a line in place of a storage clause: an SQL*Plus substitution variable named after
 /// the object, in lower case, with '_' for anything but letters and digits.

@@ -87,16 +87,21 @@ if(TARGET sqltools_editor)
         EditContextSmokeTests.cpp
         EditContextTypingTests.cpp
         DdlTextTests.cpp
+        MetaClusterTests.cpp
         MetaColumnTests.cpp
         MetaConstraintTests.cpp
         MetaDictionaryTests.cpp
         MetaGrantTests.cpp
         MetaIndexTests.cpp
+        MetaPlsCodeTests.cpp
         MetaSequenceTests.cpp
         MetaSettingsTests.cpp
+        MetaSnapshotLogTests.cpp
         MetaStorageTests.cpp
         MetaSynonymTests.cpp
         MetaTableTests.cpp
+        MetaTriggerTests.cpp
+        MetaViewTests.cpp
         ShippedLanguages.cpp
         TextOutputTests.cpp)
     target_link_libraries(sqltools_editor_tests PRIVATE sqltools_editor doctest::doctest)

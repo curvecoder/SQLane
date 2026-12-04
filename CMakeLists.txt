@@ -88,7 +88,6 @@ if(NOT MSVC)
         SQLTools/Common/Substitutor.cpp
         SQLTools/Common/TiXmlUtils.cpp
         SQLTools/Common/VisualAttributes.cpp
-        SQLTools/MetaDictionary/MetaObjects.cpp
         SQLTools/OpenEditor/OECommonLanguageSupport.cpp
         SQLTools/OpenEditor/OEHighlighter.cpp
         SQLTools/OpenEditor/OEHighlighter_1.cpp

@@ -73,7 +73,6 @@ namespace OraMetaDict
 
         void LoadDBLinks          (const char* owner, const char* name, bool useLike);
         void LoadSnapshotLogs     (const char* owner, const char* name, bool useLike);
-        void LoadSnapshots        (const char* owner, const char* name, bool useLike);
 
         void LoadIndexes          (const char* owner, const char* name, bool useLike);
         void LoadConstraints      (const char* owner, const char* name, bool useLike);

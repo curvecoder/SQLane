@@ -4,11 +4,11 @@
 #include "MetaDictionary/MetaConstraint.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "MetaDictionary/MetaIndex.h"
-#include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaSequence.h"
 #include "MetaDictionary/MetaSettings.h"
 #include "MetaDictionary/MetaStorage.h"
 #include "MetaDictionary/MetaTable.h"
+#include "MetaDictionary/MetaTrigger.h"
 #include "MetaDictionary/TextOutput.h"
 #include "ShippedLanguages.h"
 

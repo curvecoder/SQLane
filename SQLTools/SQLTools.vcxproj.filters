@@ -803,6 +803,21 @@
     <ClInclude Include="MetaDictionary\MetaObjects.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaCluster.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaPlsCode.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaSnapshotLog.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaTrigger.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaView.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
     <ClInclude Include="MetaDictionary\MetaSettings.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
@@ -2024,7 +2039,19 @@
     <ClCompile Include="MetaDictionary\MetaTable.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>
-    <ClCompile Include="MetaDictionary\MetaObjects.cpp">
+    <ClCompile Include="MetaDictionary\MetaCluster.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaPlsCode.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaSnapshotLog.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaTrigger.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaView.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaSettings.cpp">

@@ -1,11 +1,15 @@
 // Dictionary: the in-memory store of the schema objects read from the database, keyed by "OWNER.NAME" (or by
 // the name alone for users, tablespaces, grantors and grantees), and looked up by the Oracle object type.
+#include "MetaDictionary/MetaCluster.h"
 #include "MetaDictionary/MetaConstraint.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "MetaDictionary/MetaIndex.h"
-#include "MetaDictionary/MetaObjects.h"
+#include "MetaDictionary/MetaPlsCode.h"
+#include "MetaDictionary/MetaSnapshotLog.h"
 #include "MetaDictionary/MetaStorage.h"
 #include "MetaDictionary/MetaTable.h"
+#include "MetaDictionary/MetaTrigger.h"
+#include "MetaDictionary/MetaView.h"
 
 #include <doctest/doctest.h>
 
@@ -264,9 +268,10 @@ TEST_CASE_FIXTURE(DictionaryFixture, "LookupObject_WhenObjectIsMissing_ThrowsXNo
     CHECK(NotFoundMessageOf({"S", "SCOTT"}, "USER") == NotFoundMessage("SCOTT"));
 }
 
-TEST_CASE_FIXTURE(DictionaryFixture, "LookupObject_WhenTypeIsSnapshot_ThrowsXNotFoundAsNoneIsLoaded")
+TEST_CASE_FIXTURE(DictionaryFixture, "LookupObject_WhenTypeIsSnapshot_ThrowsRuntimeErrorAsTheTypeIsGone")
 {
-    CHECK(NotFoundMessageOf({"S", "SNP"}, "SNAPSHOT") == NotFoundMessage("S.SNP"));
+    CHECK_THROWS_WITH_AS(Dict().LookupObject({"S", "SNP"}, "SNAPSHOT"), "Invalid object type",
+                         std::runtime_error);
 }
 
 TEST_CASE_FIXTURE(DictionaryFixture, "LookupObject_WhenTypeIsUnknown_ThrowsRuntimeError")

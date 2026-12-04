@@ -58,6 +58,13 @@ public:
         return Text();
     }
 
+    std::string OpenBlock(std::string_view text, bool trunc, bool strip)
+    {
+        m_out.Erase();
+        OraMetaDict::write_open_text_block(m_out, text, trunc, strip);
+        return Text();
+    }
+
     std::string Clause(const std::string& text)
     {
         m_out.Erase();
@@ -210,6 +217,21 @@ TEST_CASE("write_text_block_WhenLengthIsShorterThanText_WritesOnlyThatPart")
 
     CHECK(output.Block(text.substr(0, 3), true, false) == "a\nb\n");
     CHECK(output.Block(text.substr(0, 3), false, false) == "a\nb\n");
+}
+
+TEST_CASE("write_open_text_block_WhenNotTruncated_LeavesTheTextWithoutTrailingBlanksOpen")
+{
+    BlockOutput output;
+
+    CHECK(output.OpenBlock("a  \n\n  b\n\n\n", false, false) == "a  \n\n  b");
+}
+
+TEST_CASE("write_open_text_block_WhenTruncated_EndsEveryLineButTheLast")
+{
+    BlockOutput output;
+
+    CHECK(output.OpenBlock("a  \n\n  b  \n\n\n", true, false) == "a\n\n  b");
+    CHECK(output.OpenBlock("a  \n\n  b  \n\n\n", true, true) == "a\n  b");
 }
 
 TEST_CASE("write_substituted_clause_WhenNameHasSymbols_WritesLowerCaseSubstitutionVariable")

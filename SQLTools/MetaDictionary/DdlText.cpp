@@ -28,6 +28,7 @@
 #include <cassert>
 #include <cctype>
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -161,14 +162,27 @@ int count_lines(std::string_view text)
     return static_cast<int>(std::count(text.begin(), text.end(), '\n'));
 }
 
-void write_text_block(TextOutput& out, std::string_view text, bool truncate, bool strip)
+namespace {
+
+enum class LastLine : std::uint8_t { Ended, Open };
+
+void WriteBlockLine(TextOutput& out, std::string_view line, LastLine end)
+{
+    if (end == LastLine::Ended) {
+        out.PutLine(std::string(line));
+    } else {
+        out.Put(std::string(line));
+    }
+}
+
+void WriteTextBlock(TextOutput& out, std::string_view text, bool truncate, bool strip, LastLine lastLine)
 {
     assert(truncate || !strip);
 
     // The trailing blanks go before the split into lines: no empty line is written at the end of the block.
     const std::string_view block = text.substr(0, skip_back_space(text));
     if (!truncate) {
-        out.PutLine(std::string(block));
+        WriteBlockLine(out, block, lastLine);
         return;
     }
     std::size_t start = 0;
@@ -178,10 +192,22 @@ void write_text_block(TextOutput& out, std::string_view text, bool truncate, boo
         const std::string_view line = block.substr(start, end - start);
         const std::size_t length = skip_back_space(line);
         if (!strip || length > 0) {
-            out.PutLine(std::string(line.substr(0, length)));
+            WriteBlockLine(out, line.substr(0, length), end < block.size() ? LastLine::Ended : lastLine);
         }
         start = end + 1;
     }
+}
+
+} // namespace
+
+void write_text_block(TextOutput& out, std::string_view text, bool truncate, bool strip)
+{
+    WriteTextBlock(out, text, truncate, strip, LastLine::Ended);
+}
+
+void write_open_text_block(TextOutput& out, std::string_view text, bool truncate, bool strip)
+{
+    WriteTextBlock(out, text, truncate, strip, LastLine::Open);
 }
 
 void write_substituted_clause(TextOutput& out, std::string_view name)
@@ -201,6 +227,41 @@ void write_substituted_clause(TextOutput& out, std::string_view name)
     out.Put(variable);
     out.Put(std::string(suffix));
     out.NewLine();
+}
+
+bool starts_with_ignoring_case(std::string_view text, std::string_view prefix)
+{
+    return text.size() >= prefix.size() &&
+           std::equal(prefix.begin(), prefix.end(), text.begin(), [](char left, char right) {
+               return std::toupper(static_cast<unsigned char>(left)) ==
+                      std::toupper(static_cast<unsigned char>(right));
+           });
+}
+
+int write_header_break(TextOutput& out, bool oneLine)
+{
+    if (oneLine) {
+        out.Put(" ");
+        return 0;
+    }
+    out.NewLine();
+    out.PutIndent();
+    return 1;
+}
+
+void write_remark(TextOutput& out, std::string_view comment)
+{
+    std::string line;
+    line.reserve(comment.size());
+    for (std::size_t position = 0; position < comment.size(); ++position) {
+        const char character = comment[position];
+        if (character == '\r' && position + 1 < comment.size() && comment[position + 1] == '\n') {
+            continue;
+        }
+        line += character == '\r' || character == '\n' ? ' ' : character;
+    }
+    out.Put("-- ");
+    out.Put(line);
 }
 
 } // namespace OraMetaDict

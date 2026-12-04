@@ -339,7 +339,7 @@ void write_incopmlete_type (OraMetaDict::DbObject& object, void* param)
     TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
 
     try {
-        static_cast<Type&>(object).WriteAsIncopmlete(out, context.GetDDLSettings());
+        static_cast<Type&>(object).WriteAsIncomplete(out, context.GetDDLSettings());
     }
     ESH_CATCH_AND_LOG(context.ErrorLog())
 }

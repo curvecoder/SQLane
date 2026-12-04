@@ -23,7 +23,18 @@
 
 #pragma once
 
-#include "MetaDictionary/MetaObjects.h"
+#include "MetaDictionary/MetaCluster.h"
+#include "MetaDictionary/MetaConstraint.h"
+#include "MetaDictionary/MetaGrant.h"
+#include "MetaDictionary/MetaIndex.h"
+#include "MetaDictionary/MetaPlsCode.h"
+#include "MetaDictionary/MetaSequence.h"
+#include "MetaDictionary/MetaSnapshotLog.h"
+#include "MetaDictionary/MetaStorage.h"
+#include "MetaDictionary/MetaSynonym.h"
+#include "MetaDictionary/MetaTable.h"
+#include "MetaDictionary/MetaTrigger.h"
+#include "MetaDictionary/MetaView.h"
 
 #include <functional>
 #include <map>
@@ -155,8 +166,6 @@ public:
     {
         return Create<SnapshotLog>(make_key(owner, name));
     }
-    // No snapshot is created: Loader_Snapshot.cpp, which loaded them, is not built. LookupObject still
-    // answers "SNAPSHOT" with XNotFound, as it did.
 
     // The object of an Oracle type ("TABLE", "PACKAGE BODY", "JAVA SOURCE"...), whatever its case. The owner
     // is ignored for users, tablespaces, grantors and grantees. Throws std::runtime_error for an unknown
@@ -244,10 +253,6 @@ public:
     {
         return Find<SnapshotLog>(make_key(owner, name));
     }
-    Snapshot& LookupSnapshot(std::string_view owner, std::string_view name)
-    {
-        return Find<Snapshot>(make_key(owner, name));
-    }
 
     // Calls pfnDo on every object of the type, in key order, with param as its second argument.
     using ObjectCallback = void (*)(DbObject&, void*);
@@ -333,8 +338,7 @@ private:
                ObjectMap<Constraint>, ObjectMap<Trigger>, ObjectMap<View>, ObjectMap<Sequence>,
                ObjectMap<Function>, ObjectMap<Procedure>, ObjectMap<Package>, ObjectMap<PackageBody>,
                ObjectMap<Type>, ObjectMap<TypeBody>, ObjectMap<JavaSource>, ObjectMap<Synonym>,
-               ObjectMap<Grantor>, ObjectMap<Grantee>, ObjectMap<DBLink>, ObjectMap<SnapshotLog>,
-               ObjectMap<Snapshot>>
+               ObjectMap<Grantor>, ObjectMap<Grantee>, ObjectMap<DBLink>, ObjectMap<SnapshotLog>>
         m_objects;
 };
 

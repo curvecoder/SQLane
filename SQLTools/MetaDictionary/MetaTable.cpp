@@ -32,10 +32,10 @@
 #include "MetaDictionary/MetaConstraint.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "MetaDictionary/MetaIndex.h"
-#include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaSequence.h"
 #include "MetaDictionary/MetaSettings.h"
 #include "MetaDictionary/MetaStorage.h"
+#include "MetaDictionary/MetaTrigger.h"
 #include "MetaDictionary/TextOutput.h"
 
 #include <algorithm>
@@ -52,28 +52,6 @@ namespace OraMetaDict {
 namespace {
 
 constexpr int columnIndent = 2;
-
-// A remark after "--" ends with its line: each line break of the comment becomes a space, or the next line
-// of the comment would be read as code.
-std::string OnOneLine(std::string_view text)
-{
-    std::string line;
-    line.reserve(text.size());
-    for (std::size_t position = 0; position < text.size(); ++position) {
-        const char character = text[position];
-        if (character == '\r' && position + 1 < text.size() && text[position + 1] == '\n') {
-            continue;
-        }
-        line += character == '\r' || character == '\n' ? ' ' : character;
-    }
-    return line;
-}
-
-void WriteRemark(TextOutput& out, const std::string& comment)
-{
-    out.Put("-- ");
-    out.Put(OnOneLine(comment));
-}
 
 void PutSpaces(TextOutput& out, std::size_t count)
 {
@@ -168,7 +146,7 @@ void WriteColumns(const Table& table, TextOutput& out, const WriteSettings& sett
         if (settings.m_CommentsAfterColumn && !line.column->m_strComments.empty()) {
             const auto written = static_cast<std::size_t>(out.GetPosition() - start);
             PutSpaces(out, remarkColumn > written ? remarkColumn - written : 0);
-            WriteRemark(out, line.column->m_strComments);
+            write_remark(out, line.column->m_strComments);
         }
         out.NewLine();
     }
@@ -545,7 +523,7 @@ void Table::WriteDefinition(TextOutput& out, const WriteSettings& settings) cons
     out.Put(" (");
     if (!settings.m_SQLPlusCompatibility && settings.m_CommentsAfterColumn && !m_strComments.empty()) {
         out.Put(" ");
-        WriteRemark(out, m_strComments);
+        write_remark(out, m_strComments);
     }
     out.NewLine();
 

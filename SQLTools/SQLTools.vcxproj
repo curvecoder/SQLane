@@ -811,6 +811,11 @@
     <ClInclude Include="MetaDictionary\MetaSynonym.h" />
     <ClInclude Include="MetaDictionary\MetaTable.h" />
     <ClInclude Include="MetaDictionary\MetaObjects.h" />
+    <ClInclude Include="MetaDictionary\MetaCluster.h" />
+    <ClInclude Include="MetaDictionary\MetaPlsCode.h" />
+    <ClInclude Include="MetaDictionary\MetaSnapshotLog.h" />
+    <ClInclude Include="MetaDictionary\MetaTrigger.h" />
+    <ClInclude Include="MetaDictionary\MetaView.h" />
     <ClInclude Include="MetaDictionary\MetaSettings.h" />
     <ClInclude Include="MetaDictionary\MetaStorage.h" />
     <ClInclude Include="MetaDictionary\TextOutput.h" />
@@ -1519,7 +1524,21 @@
     <ClCompile Include="MetaDictionary\MetaTable.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="MetaDictionary\MetaObjects.cpp" />
+    <ClCompile Include="MetaDictionary\MetaCluster.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaPlsCode.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaSnapshotLog.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaTrigger.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaView.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\MetaSettings.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
