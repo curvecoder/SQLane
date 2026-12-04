@@ -1976,16 +1976,58 @@ Common::SqlArena::CellOffset TimestampVar::GetValue (Common::SqlArena& arena) co
     // asking the DATE and TIME descriptors this class is also instantiated for - is an OCI error.
     if (OCI_DTYPE_TIMESTAMP_TZ == m_oci_handle_type || OCI_DTYPE_TIMESTAMP_LTZ == m_oci_handle_type)
     {
-        sb1 tzHour = 0, tzMinute = 0;
-        m_connect.DateTimeGetTimeZoneOffset(dt, &tzHour, &tzMinute);
-        ts.tzHour   = tzHour;
-        ts.tzMinute = tzMinute;
+        const Common::TimeZoneOffset offset = readTimeZoneOffset(dt);
+        ts.tzHour   = offset.hours;
+        ts.tzMinute = offset.minutes;
     }
 
     // The region id and the DST flag are deliberately left unset: capturing them needs
     // OCIDateTimeGetTimeZoneName, which is outside the five procs Stage 2 adds. A TZ value is
     // therefore stored as its numeric offset, which is correct but not the region spelling.
     return Common::SqlValue::StorePod(arena, GetKind(), ts);
+}
+
+// A client whose time zone file is older than the server's (Instant Client 19 against an Autonomous
+// Database, for instance) refuses with ORA-01805 to give the offset of a value stored with a named
+// region, and the first such cell stopped the whole fetch. OCIDateTimeToText still renders that offset
+// with the client's own rules - it is what the grid shows - so the offset is read back from its
+// TZH:TZM text. Every region value of the column would fail the same way, so after the first refusal
+// the column goes straight to the text.
+Common::TimeZoneOffset TimestampVar::readTimeZoneOffset (const OCIDateTime* dt) const
+{
+    const int ORA_01805_DATE_TIME_OPERATION = 1805;
+
+    if (!m_offsetFromText)
+    {
+        try
+        {
+            sb1 tzHour = 0, tzMinute = 0;
+            m_connect.DateTimeGetTimeZoneOffset(dt, &tzHour, &tzMinute);
+            return Common::TimeZoneOffset{ tzHour, tzMinute };
+        }
+        catch (const Exception& x)
+        {
+            if (static_cast<int>(x) != ORA_01805_DATE_TIME_OPERATION)
+                throw;
+            // Tolerated: the offset is read from the rendered text below, so the caller still gets
+            // it; any other OCI error keeps stopping the fetch.
+            m_offsetFromText = true;
+        }
+    }
+
+    const std::wstring format = L"TZH:TZM";
+    wchar_t buffer[16];
+    ub4 buffer_size = sizeof(buffer);
+    m_connect.DateTimeToText(dt, format.c_str(), format.length() * sizeof(wchar_t), 0/*fsprec*/,
+        0/*lang_name*/, 0/*lang_length*/, buffer, &buffer_size);
+
+    const std::string text = Common::str(buffer, static_cast<int>(buffer_size / sizeof(wchar_t)));
+    const std::optional<Common::TimeZoneOffset> offset = Common::ParseTimeZoneOffset(text);
+    if (!offset)
+        _RAISE(Exception(0, ("TimestampVar::GetValue: OCIDateTimeToText returned \"" + text
+                             + "\" for TZH:TZM, which is not a time zone offset.").c_str()));
+
+    return *offset;
 }
 
 Common::SqlValueKind IntervalVar::GetKind () const

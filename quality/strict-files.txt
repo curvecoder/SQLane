@@ -27,6 +27,8 @@ SQLTools/OpenGrid/StringTable.h
 SQLTools/OpenGrid/CalcLines.h
 SQLTools/Common/AlternativeQuote.cpp
 SQLTools/Common/AlternativeQuote.h
+SQLTools/Common/TimeZoneOffsetParser.cpp
+SQLTools/Common/TimeZoneOffsetParser.h
 SQLTools/SQLWorksheet/PlsSqlParser.cpp
 SQLTools/SQLWorksheet/PlsSqlParser.h
 SQLTools/SQLWorksheet/ScriptAnalyser.cpp

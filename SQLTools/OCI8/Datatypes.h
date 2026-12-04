@@ -24,6 +24,7 @@
 #include "OCI8/Connect.h"
 #include "Common/SqlArena.h"
 #include "Common/SqlValue.h"
+#include "Common/TimeZoneOffsetParser.h"
 
 namespace OCI8
 {
@@ -441,6 +442,12 @@ public:
 protected:
     std::wstring m_dateFormat;
     static ub2 sqlt_dtype_map (ub2);
+
+private:
+    Common::TimeZoneOffset readTimeZoneOffset (const OCIDateTime*) const;
+
+    // Set once OCIDateTimeGetTimeZoneOffset has refused a value of this column with ORA-01805.
+    mutable bool m_offsetFromText = false;
 };
 
 ///////////////////////////////////////////////////////////////////////////////

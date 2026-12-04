@@ -50,6 +50,7 @@ add_executable(sqltools_strict_tests
     SqlPlusLaunchTests.cpp
     SquareTests.cpp
     SqlValueTests.cpp
+    TimeZoneOffsetParserTests.cpp
     ToCharCorpusTests.cpp
     ValueDictTests.cpp
     ValueTableInternTests.cpp

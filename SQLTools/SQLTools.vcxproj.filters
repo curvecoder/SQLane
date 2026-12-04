@@ -1244,6 +1244,9 @@
     <ClInclude Include="Common\AlternativeQuote.h">
       <Filter>Common</Filter>
     </ClInclude>
+    <ClInclude Include="Common\TimeZoneOffsetParser.h">
+      <Filter>Common</Filter>
+    </ClInclude>
     <ClInclude Include="Common\Substitutor.h">
       <Filter>Common</Filter>
     </ClInclude>
@@ -2457,6 +2460,9 @@
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\AlternativeQuote.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="Common\TimeZoneOffsetParser.cpp">
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\Substitutor.cpp">
