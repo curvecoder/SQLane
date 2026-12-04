@@ -29,6 +29,8 @@ SQLTools/MetaDictionary/MetaSequence.cpp
 SQLTools/MetaDictionary/MetaSequence.h
 SQLTools/MetaDictionary/MetaSynonym.cpp
 SQLTools/MetaDictionary/MetaSynonym.h
+SQLTools/MetaDictionary/MetaTable.cpp
+SQLTools/MetaDictionary/MetaTable.h
 SQLTools/MetaDictionary/MetaGrant.cpp
 SQLTools/MetaDictionary/MetaGrant.h
 SQLTools/MetaDictionary/MetaSettings.cpp

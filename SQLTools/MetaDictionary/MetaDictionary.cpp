@@ -26,6 +26,7 @@
 #include "MetaDictionary/MetaSequence.h"
 #include "MetaDictionary/MetaStorage.h"
 #include "MetaDictionary/MetaSynonym.h"
+#include "MetaDictionary/MetaTable.h"
 
 #include <algorithm>
 #include <array>

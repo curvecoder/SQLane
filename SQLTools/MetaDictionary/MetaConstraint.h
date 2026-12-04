@@ -66,4 +66,8 @@ public:
     bool m_bNoValidate{false};
 };
 
+/// The order in which the constraints of a table or a view are written: by type, the generated ones first,
+/// then by name; two generated checks by their condition, two other generated constraints by their columns.
+[[nodiscard]] bool isWrittenBefore(const Constraint& left, const Constraint& right);
+
 } // namespace OraMetaDict

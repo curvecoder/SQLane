@@ -275,7 +275,7 @@ void write_table_unq_constraint (DbObject& object, void* param)
     TextOutputInMEM out(context.GetDDLSettings().m_LowerNames ? true : false, 2*1024);
 
     try {
-        if (table.m_TableType != ettIOT)
+        if (table.m_TableType != TableType::Iot)
             table.WriteConstraints(out, context.GetDDLSettings(), 'P');
 
         table.WriteConstraints(out, context.GetDDLSettings(), 'U');

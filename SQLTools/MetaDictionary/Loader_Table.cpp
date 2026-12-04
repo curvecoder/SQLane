@@ -389,18 +389,18 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
 
             if (Loader::IsYes(cur.ToString(cn_tbl_temporary)))
             {
-                table.m_TableType = ettTemporary;
+                table.m_TableType = TableType::Temporary;
 
                 if (cur.ToString(cn_tbl_duration) == "SYS$TRANSACTION")
-                    table.m_TemporaryTableDuration = ettdTransaction;
+                    table.m_TemporaryTableDuration = TemporaryTableDuration::Transaction;
                 else if (cur.ToString(cn_tbl_duration) == "SYS$SESSION")
-                    table.m_TemporaryTableDuration = ettdSession;
+                    table.m_TemporaryTableDuration = TemporaryTableDuration::Session;
                 else
                     _CHECK_AND_THROW_(0, "Table loading error:\nunknown temporary table duration!");
             }
             else if (cur.IsNull(cn_tbl_iot_type))
             {
-                table.m_TableType = ettNormal;
+                table.m_TableType = TableType::Normal;
 
                 Loader::Read(cur, cn_tbl_tablespace     , table.m_strTablespaceName);
                 Loader::Read(cur, cn_tbl_initial_extent , table.m_nInitialExtent   );
@@ -440,7 +440,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
             }
             else if (cur.ToString(cn_tbl_iot_type) == "IOT")
             {
-                table.m_TableType = ettIOT;
+                table.m_TableType = TableType::Iot;
             }
             else
                 _CHECK_AND_THROW_(0, "Table loading error:\nunknown table type!");

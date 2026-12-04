@@ -797,6 +797,9 @@
     <ClInclude Include="MetaDictionary\MetaSynonym.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaTable.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
     <ClInclude Include="MetaDictionary\MetaObjects.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
@@ -2016,6 +2019,9 @@
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaSynonym.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaTable.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaObjects.cpp">

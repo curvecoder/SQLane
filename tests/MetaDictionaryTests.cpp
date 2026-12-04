@@ -5,6 +5,7 @@
 #include "MetaDictionary/MetaIndex.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaStorage.h"
+#include "MetaDictionary/MetaTable.h"
 
 #include <doctest/doctest.h>
 

@@ -46,6 +46,7 @@
 #include "MetaDictionary/MetaSettings.h"
 #include "MetaDictionary/MetaStorage.h"
 #include "MetaDictionary/MetaSynonym.h"
+#include "MetaDictionary/MetaTable.h"
 
 namespace OraMetaDict 
 {
@@ -58,92 +59,6 @@ namespace OraMetaDict
     using std::list;
     using std::vector;
     using std::shared_ptr;
-
-    /// TableBase is ancestor of TABLE, SNAPSHOT & SNAPSHOT LOG /////////////
-    class TableBase : public DbObject, public TableStorage 
-    {
-    public:
-        explicit TableBase (Dictionary& dictionary);
-
-        void WriteIndexes (TextOutput& out, const WriteSettings&) const;
-        void WriteConstraints (TextOutput& out, const WriteSettings&, char chType) const;
-        void WriteTriggers (TextOutput& out, const WriteSettings&) const;
-
-    public:
-        string m_strClusterName,
-               m_strComments;
-        Variable<bool> m_bCache;
-
-        set<string> m_setConstraints, 
-                    m_setIndexes,
-                    m_setTriggers;
-        
-        map<int,string> m_clusterColumns; // map table to cluster columns
-
-    private:
-        // copy-constraction & assign-operation is not supported
-        TableBase (const TableBase&);
-        void operator = (const TableBase&);
-    };
-
-
-    /// TABLE object ////////////////////////////////////////////////////////
-    enum TableType              { ettNormal, ettTemporary, ettIOT, ettIOT_Overflow };
-    enum TemporaryTableDuration { etttdUnknown, ettdTransaction, ettdSession };
-
-    class Table : public TableBase
-    {
-    public:
-        explicit Table (Dictionary& dictionary);
-
-        void WriteDefinition (TextOutput& out, const WriteSettings&) const;
-        void WriteComments (TextOutput& out, const WriteSettings&) const;
-        void WritePrimaryKeyForIOT (TextOutput& out, const WriteSettings& settings) const;
-        const Constraint* FindPrimaryKey () const;
-
-        bool IsGrantable () const override { return true; }
-        const char* GetTypeStr () const override { return "TABLE"; };
-        bool IsGenerated () const override { return m_TableType == ettIOT_Overflow; }
-        int Write (TextOutput& out, const WriteSettings&) const override;
-
-    public:
-        typedef shared_ptr<TabColumn> ColumnPtr;
-        typedef map<int,ColumnPtr>  ColumnContainer;
-        typedef vector<string>  PartKeyColumnContainer;
-        typedef shared_ptr<Partition> PartitionPtr;
-        typedef vector<PartitionPtr> PartitionContainer;
-
-        void writeColumns (TextOutput&, const WriteSettings&) const;
-        void writeTempClause (TextOutput&, const WriteSettings&) const;
-        void writeIOTClause (TextOutput&, const WriteSettings&) const;
-        void writeClusterClause (TextOutput&, const WriteSettings&) const;
-        void writePartitions (TextOutput&, const WriteSettings&) const;
-        void writeSubpartitions (TextOutput&, const WriteSettings&, const PartitionContainer&) const;
-
-        TableType m_TableType;
-        TemporaryTableDuration m_TemporaryTableDuration;
-
-        ColumnContainer m_Columns;
-        
-        // should the following attributes be moved to TableBase?
-        int m_IOTOverflow_includeColumn;
-        
-        PartitioningType         m_PartitioningType;
-        PartKeyColumnContainer   m_PartKeyColumns;
-        PartitionContainer       m_Partitions;
-        PartitioningType         m_subpartitioningType;
-        PartKeyColumnContainer   m_subpartKeyColumns;
-        PartitionContainer       m_subpartTemplates;
-
-        Variable<bool> m_bRowMovement;
-        string m_interval; // for range partitioning
- 
-    private:
-        // copy-constraction & assign-operation is not supported
-        Table (const Table&);
-        void operator = (const Table&);
-    };
-
 
     /// TRIGGER object //////////////////////////////////////////////////////
     class Trigger : public DbObject 

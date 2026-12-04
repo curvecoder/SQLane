@@ -90,8 +90,9 @@ public:
     void WriteIndexParams(TextOutput& out, const WriteSettings& settings, bool skipParallel = false) const;
     /// Writes COMPRESS, with the prefix length only if it is not the one Oracle takes by default.
     void WriteCompress(TextOutput& out, const WriteSettings& settings) const;
-    /// Writes the storage, COMPRESS, PCTTHRESHOLD and OVERFLOW (if the table has an overflow segment) and the
-    /// partitions of an index-organized table.
+    /// Writes the storage (the substitution variable of the table if the settings ask for it), COMPRESS,
+    /// PCTTHRESHOLD and OVERFLOW (if the table has an overflow segment) and the partitions of an
+    /// index-organized table.
     void WriteIOTClause(TextOutput& out, const WriteSettings& settings, bool overflow) const;
 
     std::string m_strTableOwner;

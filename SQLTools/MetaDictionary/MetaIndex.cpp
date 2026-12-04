@@ -380,7 +380,12 @@ void Index::WriteIOTClause(TextOutput& out, const WriteSettings& settings, bool 
     const bool partitioned = m_PartitioningType != PartitioningType::None;
 
     out.MoveIndent(2);
-    WriteStorage(out, IndexDefaultStorage(*this), settings);
+    if (settings.m_StorageSubstitutedClause) {
+        // The segment of this index holds the rows of the table: the variable is named after the table.
+        write_substituted_clause(out, m_strTableName);
+    } else {
+        WriteStorage(out, IndexDefaultStorage(*this), settings);
+    }
     WriteCompress(out, settings);
     out.MoveIndent(-2);
 

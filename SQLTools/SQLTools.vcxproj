@@ -809,6 +809,7 @@
     <ClInclude Include="MetaDictionary\MetaIndex.h" />
     <ClInclude Include="MetaDictionary\MetaSequence.h" />
     <ClInclude Include="MetaDictionary\MetaSynonym.h" />
+    <ClInclude Include="MetaDictionary\MetaTable.h" />
     <ClInclude Include="MetaDictionary\MetaObjects.h" />
     <ClInclude Include="MetaDictionary\MetaSettings.h" />
     <ClInclude Include="MetaDictionary\MetaStorage.h" />
@@ -1513,6 +1514,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaSynonym.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaTable.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaObjects.cpp" />

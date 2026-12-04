@@ -240,4 +240,20 @@ void Constraint::WritePrimaryKeyForIOT(TextOutput& out, const WriteSettings& /*s
     out.PutLine(")");
 }
 
+bool isWrittenBefore(const Constraint& left, const Constraint& right)
+{
+    if (TypeOf(left) != TypeOf(right)) {
+        return TypeOf(left) < TypeOf(right);
+    }
+    if (!left.IsGenerated() || !right.IsGenerated()) {
+        // A generated name compares as empty: the generated constraints come first.
+        return (left.IsGenerated() ? std::string() : left.Name()) <
+               (right.IsGenerated() ? std::string() : right.Name());
+    }
+    if (TypeOf(left) == 'C') {
+        return left.m_strSearchCondition < right.m_strSearchCondition;
+    }
+    return left.m_Columns < right.m_Columns;
+}
+
 } // namespace OraMetaDict
