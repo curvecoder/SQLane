@@ -440,6 +440,62 @@ TEST_CASE("Index_Write_WhenGlobalList_WritesValues")
                                  "\n");
 }
 
+TEST_CASE("Index_Write_WhenPartitionNameIsQuoted_AlignsValuesOnTheWrittenLength")
+{
+    IndexFixture fixture;
+    Index& index = fixture.AddIndex("EMP_GX", {"SAL"});
+    index.m_PartitioningType = OraMetaDict::PartitioningType::Range;
+    index.m_PartKeyColumns.emplace_back("SAL");
+    index.m_Partitions.push_back(MakePartition("p_Low", "1000"));
+    index.m_Partitions.push_back(MakePartition("PMAX", "MAXVALUE"));
+    fixture.Settings().m_GeneratePrompts = false;
+
+    CHECK(fixture.Text(index) == "CREATE INDEX EMP_GX\n"
+                                 "  ON EMP (\n"
+                                 "    SAL\n"
+                                 "  )\n"
+                                 "  GLOBAL PARTITION BY RANGE (\n"
+                                 "    SAL\n"
+                                 "  )\n"
+                                 "  (\n"
+                                 "    PARTITION \"p_Low\" VALUES LESS THAN (1000),\n"
+                                 "    PARTITION PMAX    VALUES LESS THAN (MAXVALUE)\n"
+                                 "  )\n"
+                                 "/\n"
+                                 "\n");
+}
+
+TEST_CASE("Index_Write_WhenSubpartitionNameIsQuoted_AlignsValuesOnTheWrittenLength")
+{
+    IndexFixture fixture;
+    Index& index = fixture.AddIndex("EMP_GX", {"SAL"});
+    index.m_PartitioningType = OraMetaDict::PartitioningType::Range;
+    index.m_subpartitioningType = OraMetaDict::PartitioningType::List;
+    index.m_PartKeyColumns.emplace_back("SAL");
+    auto partition = MakePartition("P1", "1000");
+    partition->m_subpartitions.push_back(MakePartition("s_East", "'E'"));
+    partition->m_subpartitions.push_back(MakePartition("SP2", "'W'"));
+    index.m_Partitions.push_back(partition);
+    fixture.Settings().m_GeneratePrompts = false;
+
+    CHECK(fixture.Text(index) == "CREATE INDEX EMP_GX\n"
+                                 "  ON EMP (\n"
+                                 "    SAL\n"
+                                 "  )\n"
+                                 "  GLOBAL PARTITION BY RANGE (\n"
+                                 "    SAL\n"
+                                 "  )\n"
+                                 "  (\n"
+                                 "    PARTITION P1 VALUES LESS THAN (1000)\n"
+                                 "      (\n"
+                                 "        SUBPARTITION \"s_East\" VALUES ('E'),\n"
+                                 "        SUBPARTITION SP2      VALUES ('W')\n"
+                                 "      )\n"
+                                 "  )\n"
+                                 "/\n"
+                                 "\n");
+}
+
 TEST_CASE("Index_Write_WhenLocalSubpartitions_WritesSubpartitionsWithTablespace")
 {
     IndexFixture fixture;

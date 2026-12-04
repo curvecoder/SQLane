@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdio>
 #include <list>
 #include <map>
@@ -123,6 +124,10 @@ private:
 
     std::string m_text;
 };
+
+/// The length of name as SafeWriteDBName writes it, quotes included: the alignment of what follows a name
+/// counts them.
+[[nodiscard]] std::size_t WrittenDBNameLength(const std::string& name);
 
 inline void TextOutput::PutOwnerAndName(const std::string& owner, const std::string& name, bool putOwner)
 {

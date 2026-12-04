@@ -34,6 +34,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <map>
+#include <numeric>
 #include <string>
 
 namespace OraMetaDict {
@@ -111,20 +112,20 @@ bool HasDefaultPrefixLength(const Index& index)
     return index.m_nCompressionPrefixLength == (index.m_bUniqueness ? columns - 1 : columns);
 }
 
-// Length of the longest partition name, to align the VALUES clauses after the names.
+// Length of the longest partition name as written, quotes included, to align the VALUES clauses after the
+// names.
 std::size_t LongestName(const IndexPartition::PartitionContainer& partitions)
 {
-    const auto longest =
-        std::max_element(partitions.begin(), partitions.end(), [](const auto& left, const auto& right) {
-            return left->m_strName.size() < right->m_strName.size();
-        });
-    return longest == partitions.end() ? 0 : (*longest)->m_strName.size();
+    return std::accumulate(partitions.begin(), partitions.end(), std::size_t{0},
+                           [](std::size_t longest, const IndexPartition::PartitionPtr& partition) {
+                               return std::max(longest, WrittenDBNameLength(partition->m_strName));
+                           });
 }
 
 void WriteValues(TextOutput& out, const IndexPartition& partition, std::size_t longestName,
                  PartitioningType type)
 {
-    out.Put(std::string(longestName + 1 - partition.m_strName.size(), ' '));
+    out.Put(std::string(longestName + 1 - WrittenDBNameLength(partition.m_strName), ' '));
     out.Put(type == PartitioningType::Range ? "VALUES LESS THAN (" : "VALUES (");
     out.Put(partition.m_strHighValue);
     out.Put(")");

@@ -194,6 +194,16 @@ TEST_CASE("SafeWriteDBName_WhenTheNameIsPublic_WritesItUnquotedInUpperCase")
     CHECK(lower.SafeName("PUBLIC") == "PUBLIC");
 }
 
+TEST_CASE("WrittenDBNameLength_WhenTheNameIsQuotedOrNot_CountsTheQuotesWritten")
+{
+    LoadLanguages();
+
+    CHECK(OraMetaDict::WrittenDBNameLength("EMP") == 3);
+    CHECK(OraMetaDict::WrittenDBNameLength("Mixed") == 7);
+    CHECK(OraMetaDict::WrittenDBNameLength("DATE") == 6);
+    CHECK(OraMetaDict::WrittenDBNameLength("PUBLIC") == 6);
+}
+
 TEST_CASE("PutOwnerAndName_WhenTheOwnerIsWanted_WritesOwnerDotName")
 {
     MemoryOutput memory;

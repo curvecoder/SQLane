@@ -337,4 +337,11 @@ int TextOutputInMEM::CountLines() const
     return countLines(m_text);
 }
 
+std::size_t WrittenDBNameLength(const std::string& name)
+{
+    TextOutputInMEM probe(false, static_cast<int>(name.size()) + 2);
+    probe.SafeWriteDBName(name);
+    return static_cast<std::size_t>(probe.GetLength());
+}
+
 } // namespace OraMetaDict

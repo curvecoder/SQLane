@@ -75,15 +75,6 @@ void WriteRemark(TextOutput& out, const std::string& comment)
     out.Put(OnOneLine(comment));
 }
 
-// The length of the name as the DDL writes it, quotes included: the alignment of what follows the names
-// counts them.
-std::size_t WrittenNameLength(const std::string& name)
-{
-    TextOutputInMEM probe(false, static_cast<int>(name.size()) + 2);
-    probe.SafeWriteDBName(name);
-    return static_cast<std::size_t>(probe.GetLength());
-}
-
 void PutSpaces(TextOutput& out, std::size_t count)
 {
     out.Put(std::string(count, ' '));
@@ -145,7 +136,7 @@ ColumnWidths Measure(const std::vector<ColumnLine>& lines)
     for (std::size_t position = 0; position < lines.size(); ++position) {
         const ColumnLine& line = lines[position];
         const std::size_t comma = position + 1 < lines.size() ? 1 : 0;
-        widths.name = std::max(widths.name, WrittenNameLength(line.column->m_strColumnName));
+        widths.name = std::max(widths.name, WrittenDBNameLength(line.column->m_strColumnName));
         widths.type = std::max(widths.type, line.type.size());
         widths.clauses = std::max(widths.clauses, line.clauses.size() + comma);
     }
@@ -165,7 +156,7 @@ void WriteColumns(const Table& table, TextOutput& out, const WriteSettings& sett
         out.PutIndent();
         const int start = out.GetPosition();
         out.SafeWriteDBName(line.column->m_strColumnName);
-        PutSpaces(out, widths.name + 1 - WrittenNameLength(line.column->m_strColumnName));
+        PutSpaces(out, widths.name + 1 - WrittenDBNameLength(line.column->m_strColumnName));
         out.Put(line.type);
         PutSpaces(out, widths.type - line.type.size());
         out.Put(line.clauses);
@@ -260,7 +251,7 @@ std::size_t LongestWrittenName(const Table::PartitionContainer& partitions)
 {
     return std::accumulate(partitions.begin(), partitions.end(), std::size_t{0},
                            [](std::size_t longest, const Table::PartitionPtr& partition) {
-                               return std::max(longest, WrittenNameLength(partition->m_strName));
+                               return std::max(longest, WrittenDBNameLength(partition->m_strName));
                            });
 }
 
@@ -274,7 +265,7 @@ void WritePartitionName(TextOutput& out, std::string_view keyword, const Partiti
     if (type == PartitioningType::Hash) {
         return;
     }
-    PutSpaces(out, longestName + 1 - WrittenNameLength(partition.m_strName));
+    PutSpaces(out, longestName + 1 - WrittenDBNameLength(partition.m_strName));
     out.Put(type == PartitioningType::Range ? "VALUES LESS THAN (" : "VALUES (");
     out.Put(partition.m_strHighValue);
     out.Put(")");
