@@ -205,7 +205,7 @@ void write_object (DbObject& object, void* param)
     _ASSERTE(param);
     WriteContext& context = *reinterpret_cast<WriteContext*>(param);
 
-    FILE* pFile = context.OpenFile(Common::wstr(object.m_strName));
+    FILE* pFile = context.OpenFile(Common::wstr(object.Name()));
     TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
     try {
         object.Write(out, context.GetDDLSettings());
@@ -219,7 +219,7 @@ void write_table_definition (DbObject& object, void* param)
     Table& table = static_cast<Table&>(object);
     WriteContext& context = *reinterpret_cast<WriteContext*>(param);
 
-    FILE* pFile = context.OpenFile(Common::wstr(object.m_strName));
+    FILE* pFile = context.OpenFile(Common::wstr(object.Name()));
     TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
     try {
         table.WriteDefinition(out, context.GetDDLSettings());
@@ -242,7 +242,7 @@ void write_table_indexes (DbObject& object, void* param)
 
     if (out.GetLength() > 0) 
     {
-        FILE* pFile = context.OpenFile(Common::wstr(object.m_strName) + L"~INX");
+        FILE* pFile = context.OpenFile(Common::wstr(object.Name()) + L"~INX");
         CHECK_WRITE_ERROR(static_cast<int>(fwrite(out.GetData(), 1, out.GetLength(), pFile)) >= out.GetLength());
     }
 } 
@@ -261,7 +261,7 @@ void write_table_chk_constraint (DbObject& object, void* param)
 
     if (out.GetLength() > 0) 
     {
-        FILE* pFile = context.OpenFile(Common::wstr(object.m_strName) + L"~CHK");
+        FILE* pFile = context.OpenFile(Common::wstr(object.Name()) + L"~CHK");
         CHECK_WRITE_ERROR(static_cast<int>(fwrite(out.GetData(), 1, out.GetLength(), pFile)) >= out.GetLength());
     }
 } 
@@ -284,7 +284,7 @@ void write_table_unq_constraint (DbObject& object, void* param)
 
     if (out.GetLength() > 0) 
     {
-        FILE* pFile = context.OpenFile(Common::wstr(object.m_strName) + L"~UNQ");
+        FILE* pFile = context.OpenFile(Common::wstr(object.Name()) + L"~UNQ");
         CHECK_WRITE_ERROR(static_cast<int>(fwrite(out.GetData(), 1, out.GetLength(), pFile)) >= out.GetLength());
     }
 } 
@@ -304,7 +304,7 @@ void write_table_fk_constraint (DbObject& object, void* param)
 
     if (out.GetLength() > 0) 
     {
-        FILE* pFile = context.OpenFile(Common::wstr(object.m_strName) + L"~FK");
+        FILE* pFile = context.OpenFile(Common::wstr(object.Name()) + L"~FK");
         CHECK_WRITE_ERROR(static_cast<int>(fwrite(out.GetData(), 1, out.GetLength(), pFile)) >= out.GetLength());
     }
 } 
@@ -335,7 +335,7 @@ void write_incopmlete_type (OraMetaDict::DbObject& object, void* param)
     _ASSERTE(param);
     WriteContext& context = *reinterpret_cast<WriteContext*>(param);
 
-    FILE* pFile = context.OpenFile(Common::wstr(object.m_strName));
+    FILE* pFile = context.OpenFile(Common::wstr(object.Name()));
     TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
 
     try {

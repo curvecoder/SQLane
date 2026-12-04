@@ -384,8 +384,8 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
         {
             Table& table = dict.CreateTable(cur.ToString(cn_tbl_owner).c_str(), cur.ToString(cn_tbl_table_name).c_str());
             
-            cur.GetString(cn_tbl_owner, table.m_strOwner);
-            cur.GetString(cn_tbl_table_name, table.m_strName);
+            table.SetOwner(cur.ToString(cn_tbl_owner));
+            table.SetName(cur.ToString(cn_tbl_table_name));
 
             if (Loader::IsYes(cur.ToString(cn_tbl_temporary)))
             {
@@ -462,8 +462,8 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
             {
                 OciCursor ovrfCur(cur.GetConnect(), "SELECT comments FROM sys.all_tab_comments WHERE owner = :owner AND table_name = :name", 1, 4 * 1024);
                 
-                ovrfCur.Bind(":owner", table.m_strOwner.c_str());
-                ovrfCur.Bind(":name",  table.m_strName.c_str());
+                ovrfCur.Bind(":owner", table.Owner().c_str());
+                ovrfCur.Bind(":name",  table.Name().c_str());
 
                 ovrfCur.Execute();
                 ovrfCur.Fetch();
@@ -478,7 +478,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
     static
     void load_table_column (OciCursor& cur, Dictionary& dict, bool& indentityEncountered)
     {
-        CharLengthSemantics defCharLengthSemantics = cur.GetConnect().GetNlsLengthSemantics() == "CHAR" ? USE_CHAR : USE_BYTE;
+        CharLengthSemantics defCharLengthSemantics = cur.GetConnect().GetNlsLengthSemantics() == "CHAR" ? OraMetaDict::CharLengthSemantics::Char : OraMetaDict::CharLengthSemantics::Byte;
 
         shared_ptr<TabColumn> p_column(new TabColumn());
 
@@ -497,7 +497,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
 
         p_column->m_defCharLengthSemantics = defCharLengthSemantics;
         if (cur.ToString(cn_col_char_used) == "C")
-            p_column->m_charLengthSemantics = USE_CHAR;
+            p_column->m_charLengthSemantics = OraMetaDict::CharLengthSemantics::Char;
 
         p_column->m_bNullable = Loader::IsYes(cur.ToString(cn_col_nullable));
         p_column->m_bVirtual  = (p_column->m_strDataType != "XMLTYPE") ? Loader::IsYes(cur.ToString(cn_col_virtual_column)) : false;
@@ -562,9 +562,9 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
 
             OciCursor cur(con, subst.GetResult(), 20);
 
-            if (useDba) cur.Bind(":owner", table.m_strOwner.c_str());
+            if (useDba) cur.Bind(":owner", table.Owner().c_str());
             cur.Bind(":clu_name", table.m_strClusterName.c_str());
-            cur.Bind(":tab_name", table.m_strName.c_str());
+            cur.Bind(":tab_name", table.Name().c_str());
 
             cur.Execute();
             while (cur.Fetch())
@@ -793,7 +793,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
         {
             OciCursor cur(con);
             
-            prepare_cursor(cur, csz_part_info_sttm, table.m_strOwner.c_str(), table.m_strName.c_str(), false);
+            prepare_cursor(cur, csz_part_info_sttm, table.Owner().c_str(), table.Name().c_str(), false);
             
             cur.Execute();
             if (cur.Fetch())
@@ -813,8 +813,6 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
                 else table.m_subpartitioningType = NONE;
 
                 Loader::Read(cur, cn_part_info_def_tablespace_name, table.m_strTablespaceName);
-                if (table.m_strTablespaceName.GetValue() == "DEFAULT")
-                    table.m_strTablespaceName.IsDefault();
 
                 Loader::Read(cur, cn_part_info_def_pct_free,  table.m_nPctFree);
                 Loader::Read(cur, cn_part_info_def_pct_used,  table.m_nPctUsed);
@@ -919,7 +917,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
 
             string sttm(csz_part_col_sttm);
             sttm += (table.m_subpartitioningType == NONE) ? csz_part_col_order_by_sttm : csz_subpart_col_sttm;
-            prepare_cursor(cur, sttm.c_str(), table.m_strOwner.c_str(), table.m_strName.c_str(), false);
+            prepare_cursor(cur, sttm.c_str(), table.Owner().c_str(), table.Name().c_str(), false);
             cur.Execute();
 
             while (cur.Fetch())
@@ -945,7 +943,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
             else
                 sttm += csz_part_order_by_sttm;
 
-            prepare_cursor(cur, sttm.c_str(), table.m_strOwner.c_str(), table.m_strName.c_str(), false);
+            prepare_cursor(cur, sttm.c_str(), table.Owner().c_str(), table.Name().c_str(), false);
             
             Table::PartitionPtr lastPartitionPtr;
             cur.Execute();

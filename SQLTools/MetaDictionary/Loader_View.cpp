@@ -126,8 +126,8 @@ void Loader::LoadViews (const char* owner, const char* name, bool useLike, bool 
                 View& view = dict.CreateView(cur.ToString(cn_vw_owner).c_str(), 
                                              cur.ToString(cn_vw_name).c_str());
 
-                cur.GetString(cn_vw_owner,  view.m_strOwner);
-                cur.GetString(cn_vw_name,   view.m_strName);
+                view.SetOwner(cur.ToString(cn_vw_owner));
+                view.SetName(cur.ToString(cn_vw_name));
                 cur.GetString(cn_vw_text,   view.m_strText);
                 cur.GetString(cn_vw_comment,view.m_strComments);
             } 

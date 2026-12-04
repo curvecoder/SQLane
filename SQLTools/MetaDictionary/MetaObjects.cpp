@@ -79,6 +79,7 @@
 #include <sstream>
 #include "COMMON/ExceptionHandling.h"
 #include "COMMON/StringTransforms.h"
+#include "MetaDictionary/DdlText.h"
 #include "MetaDictionary/TextOutput.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
@@ -97,484 +98,6 @@ namespace OraMetaDict
 {
     using namespace std;
     using namespace Common;
-    const int cnUnlimitedVal = 2147483645;
-
-    int skip_space (const char* str)
-    {
-        int i = 0;
-        for (; str && str[i] && isspace(str[i]); i++);
-        return i;
-    }
-    int skip_back_space (const char* str, int len)
-    {
-        if (len) 
-        {
-            int i = len - 1;
-            for (; str && i >= 0; i--)
-                if (!isspace(str[i])) 
-                {
-                    i++;
-                    break;
-                }
-             return (i < 0) ? 0 : i;
-        }
-        return 0;
-    }
-    void get_word_SP (const char* str, const char*& wordPtr, int& wordLen)
-    {
-        _ASSERTE(str);
-        wordPtr = 0;
-        wordLen = 0;
-        int i = 0;
-        for (; str && str[i] && (isspace(str[i]) || ispunct(str[i])); i++);
-        wordPtr = str + i;
-        for (; str && str[i] && !isspace(str[i]) && !ispunct(str[i]); i++, wordLen++);
-    }
-    int skip_space_and_comments (const char* str)
-    {
-        int i(0);
-        for (; str && str[i]; i++) 
-        {
-            if (isspace(str[i])) 
-            {
-                continue;
-            } 
-            else if (str[i] == '-' && str[i+1] == '-') 
-            {
-                for (i += 2; str[i] && str[i] != '\n'; i++);
-                continue;
-            } 
-            else if (str[i] == '/' && str[i+1] == '*') 
-            {
-                for (i += 2; str[i] && !(str[i] == '*' && str[i+1] == '/'); i++);
-                i++;
-                continue;
-            } 
-            else 
-                break;
-        }
-        return i;
-    }
-    void get_word_ID (const char* str, const char*& wordPtr, int& wordLen)
-    {
-        _ASSERTE(str);
-        wordPtr = 0;
-        wordLen = 0;
-        int i = skip_space_and_comments(str);
-        wordPtr = str + i;
-        if (str && str[i] != '\"') 
-        {
-            for (; str && str[i] && (isalnum(str[i]) || strchr("_$#",str[i])); i++, wordLen++);
-        } 
-        else 
-        {
-            for (i++, wordLen++; str && str[i] && str[i] != '\"'; i++, wordLen++); 
-            if (str && str[i] == '\"')
-                wordLen++;
-        }
-    }
-    int skip_db_name (const char* str)
-    {
-        int len;
-        const char* ptr;
-        get_word_ID(str, ptr, len);
-        ptr += len;
-        int offset = skip_space_and_comments(ptr);
-
-        if (ptr[offset] == '.') 
-        {
-            ptr += offset;
-            ptr++;
-            get_word_ID(ptr, ptr, len);
-            ptr += len;
-        }
-//        ptr += skip_space_and_comments(ptr);
-
-        return (ptr - str);
-    }
-    int count_lines (const char* str, int len = INT_MAX)
-    {
-        int count = 0;
-        for (int i(0); str[i] && i < len; i++)
-            if (str[i] == '\n') 
-                count++;
-
-        return count;
-    }
-    void write_text_block (TextOutput& out, const char* text, int len, bool trunc, bool strip)
-    {
-        _ASSERTE(!(!trunc && strip));
-        
-        len = skip_back_space(text, len);
-
-        if (!trunc)
-            out.PutLine(text, len);
-        else 
-        {
-            // MSVC took len for an openmode, which an input string stream ignores: the whole text is read.
-            istringstream i(text);
-            string buffer;
-
-            while (getline(i, buffer, '\n')) 
-            {
-                int size = skip_back_space(buffer.c_str(), buffer.size());
-                if (!strip || size) 
-                    out.PutLine(buffer.c_str(), size);
-            }
-        }
-    }
-
-    void write_substituted_clause (TextOutput& out, const string& text, const string& suffix)
-    {
-        string clause;
-        Common::to_lower_str(text.c_str(), clause);
-        if ((clause.size() + suffix.size()) > 30)
-            clause.resize(30 - suffix.size());
-
-        for (string::iterator it = clause.begin(); it != clause.end(); it++)
-            if (!isalnum(*it)) *it = '_';
-
-        out.PutIndent();
-        out.Put("&");
-        out.Put(clause);
-        out.Put(suffix);
-        out.NewLine();
-    }
-
-    static 
-    bool isDefaultTablespace (const Dictionary& dictionary, const string& tablespace, const string& owner)
-    {
-        try 
-        {
-            if (tablespace == dictionary.LookupUser(owner.c_str()).m_strDefTablespace)
-                return true;
-        } 
-        catch (const XNotFound&)
-        {
-            // The owner is not among the loaded users: the tablespace is not known to be the default one, so
-            // it is written out.
-        }
-
-        return false;
-    }
-
-    /// DbObject ///////////////////////////////////////////////////////////////
-
-    void DbObject::WriteGrants (TextOutput& out, const WriteSettings& settings) const
-    {
-        Grantor* pGrantor = 0;
-        
-        try 
-        {
-            pGrantor = &(m_Dictionary.LookupGrantor(m_strOwner.c_str()));
-        } 
-        catch (const XNotFound&)
-        {
-            // No grants were loaded for this owner: pGrantor stays null and no GRANT is written.
-        }
-
-        if (pGrantor)
-            pGrantor->WriteObjectGrants(m_strName.c_str(), out, settings);
-    }
-
-    /// Storage ////////////////////////////////////////////////////////////////
-
-    Storage::Storage (/**Dictionary& dictionary*/) 
-    /**: DbObject(dictionary)*/ 
-    {
-    }
-
-    void Storage::WriteTablespace (TextOutput& out) const
-    {
-        if (!m_strTablespaceName.IsNull())
-        {
-            out.PutIndent();
-            out.Put("TABLESPACE ");
-            out.SafeWriteDBName(m_strTablespaceName.GetValue().c_str());
-            out.NewLine();
-        }
-    }
-
-#define IS_PRINTABLE(par, storage, settings) ((par).IsPrintable((settings).IsStorageAlways(), &((storage).par) ) )
-
-    static void PRINT_LINE_INT(TextOutput& out, int par, const char* fmt)           
-    { 
-        char buff[128]; buff[sizeof(buff)-1] = 0; 
-        snprintf(buff, sizeof(buff), fmt, par); 
-        out.PutLine(buff); 
-    }
-    static void PRINT_INT(TextOutput& out, int par, const char* fmt)                
-    { 
-        char buff[128]; buff[sizeof(buff)-1] = 0; 
-        snprintf(buff, sizeof(buff), fmt, par); 
-        out.Put(buff);   
-    }
-
-    void Storage::WriteStorage (TextOutput& out, const Storage& defStorage, const WriteSettings& settings) const
-    {
-        if (settings.IsStorageEnabled()) 
-        {
-            if (IS_PRINTABLE(m_nInitialExtent, defStorage, settings)) PRINT_LINE_INT(out, m_nInitialExtent.GetValue()/1024,  "INITIAL %7d K");
-            if (IS_PRINTABLE(m_nNextExtent,    defStorage, settings)) PRINT_LINE_INT(out, m_nNextExtent.GetValue()/1024,     "NEXT    %7d K");
-            if (IS_PRINTABLE(m_nMinExtents,    defStorage, settings)) PRINT_LINE_INT(out, m_nMinExtents.GetValue(),          "MINEXTENTS  %3d");
-            if (IS_PRINTABLE(m_nMaxExtents,    defStorage, settings)) 
-            {
-                if (m_nMaxExtents.GetValue() < cnUnlimitedVal) PRINT_LINE_INT(out, m_nMaxExtents.GetValue(), "MAXEXTENTS  %3d");
-                else                                           out.PutLine("MAXEXTENTS    UNLIMITED"); 
-            }
-            if (IS_PRINTABLE(m_nPctIncrease,   defStorage, settings)) PRINT_LINE_INT(out, m_nPctIncrease.GetValue(),         "PCTINCREASE %3d");
-        }
-    }
-
-    void Storage::CopyNotNulls (const Storage& other)
-    {
-        m_strTablespaceName.SetIfNotNull(other.m_strTablespaceName);
-        m_nInitialExtent   .SetIfNotNull(other.m_nInitialExtent   );
-        m_nNextExtent      .SetIfNotNull(other.m_nNextExtent      );
-        m_nMinExtents      .SetIfNotNull(other.m_nMinExtents      );
-        m_nMaxExtents      .SetIfNotNull(other.m_nMaxExtents      );
-        m_nPctIncrease     .SetIfNotNull(other.m_nPctIncrease     );
-        m_bLogging         .SetIfNotNull(other.m_bLogging         );
-        m_bCompression     .SetIfNotNull(other.m_bCompression     );
-        m_strCompressFor   .SetIfNotNull(other.m_strCompressFor   );
-    }
-
-    /// TableStorage ////////////////////////////////////////////////////////////////
-
-    TableStorage::TableStorage ()
-    {
-    }
-
-    void TableStorage::WriteParallel (TextOutput& out, const TableStorage& defStorage, const WriteSettings& settings) const
-    {
-        bool degree = IS_PRINTABLE(m_nDegree, defStorage, settings);
-        bool instances = IS_PRINTABLE(m_nInstances, defStorage, settings);
-        if (degree || instances)
-        {
-            
-            out.PutIndent();
-            out.Put("PARALLEL (");
-            if (degree) 
-                PRINT_INT(out, m_nDegree.GetValue(), "DEGREE %d");
-                
-            if (degree && instances) 
-                out.Put(" "); 
-
-            if (instances) 
-                PRINT_INT(out, m_nInstances.GetValue(), "INSTANCES %d");
-
-            out.Put(")");
-            out.NewLine();
-        }
-    }
-
-    // pass pDefStorage insted of dictionary & owner
-    void TableStorage::WriteStorage (TextOutput& out, const TableStorage& defStorage, const WriteSettings& settings) const
-    {
-        if (settings.IsStorageEnabled()) 
-        {
-            char buff[128]; buff[sizeof(buff)-1] = 0;
-
-            if (settings.m_AlwaysPutTablespace
-            || IS_PRINTABLE(m_strTablespaceName, defStorage, settings))
-                WriteTablespace(out);
-
-            if (IS_PRINTABLE(m_nPctFree, defStorage, settings))
-                PRINT_LINE_INT(out, m_nPctFree.GetValue(), "PCTFREE  %3d");
-            if (IS_PRINTABLE(m_nPctUsed, defStorage, settings))
-                PRINT_LINE_INT(out, m_nPctUsed.GetValue(), "PCTUSED  %3d");
-            if (IS_PRINTABLE(m_nIniTrans, defStorage, settings))
-                PRINT_LINE_INT(out, m_nIniTrans.GetValue(), "INITRANS %3d");
-            if (IS_PRINTABLE(m_nMaxTrans, defStorage, settings))
-                PRINT_LINE_INT(out, m_nMaxTrans.GetValue(), "MAXTRANS %3d");
-
-            {
-                TextOutputInMEM out2(true, 2*1024);
-                out2.SetLike(out);
-                out2.MoveIndent(2);
-
-                Storage::WriteStorage(out2, defStorage, settings);
-
-                if (IS_PRINTABLE(m_nFreeLists, defStorage, settings))
-                    PRINT_LINE_INT(out2, m_nFreeLists.GetValue(), "FREELISTS   %3d");
-
-                if (IS_PRINTABLE(m_nFreeListGroups, defStorage, settings))
-                    PRINT_LINE_INT(out2, m_nFreeListGroups.GetValue(), "FREELIST GROUPS %d");
-
-                if (IS_PRINTABLE(m_strBufferPool, defStorage, settings))
-                {
-                    out2.PutIndent();
-                    out2.Put("BUFFER_POOL   ");
-                    out2.Put(m_strBufferPool.GetValue());
-                    out2.NewLine();
-                }
-
-                out2.MoveIndent(-2);
-
-                if (out2.GetLength())
-                {
-                    out.PutLine("STORAGE (");
-                    out.Put(out2.GetData(), out2.GetLength());
-                    out.PutLine(")");
-                }
-            }
-
-            if (IS_PRINTABLE(m_bLogging, defStorage, settings))
-                out.PutLine(m_bLogging.GetValue() ? "LOGGING" : "NOLOGGING"); 
-
-            if (IS_PRINTABLE(m_bCompression, defStorage, settings)
-            || IS_PRINTABLE(m_strCompressFor, defStorage, settings)
-            )
-            {
-                out.PutIndent();
-                out.Put(m_bCompression.GetValue() ? "COMPRESS" : "NOCOMPRESS");
-                if (!m_strCompressFor.IsNull())
-                {
-                    out.Put(" ");
-                    out.Put(m_strCompressFor.GetValue());
-                }
-                out.NewLine();
-            }
-
-            WriteParallel(out, defStorage, settings);
-
-        }
-        else 
-            if (settings.m_AlwaysPutTablespace)
-                WriteTablespace(out);
-    }
-
-    void TableStorage::CopyNotNulls (const TableStorage& other)
-    {
-        Storage::CopyNotNulls(other);
-
-        m_nFreeLists     .SetIfNotNull(other.m_nFreeLists     );
-        m_nFreeListGroups.SetIfNotNull(other.m_nFreeListGroups);
-        m_nPctFree       .SetIfNotNull(other.m_nPctFree       );
-        m_nPctUsed       .SetIfNotNull(other.m_nPctUsed       );
-        m_nIniTrans      .SetIfNotNull(other.m_nIniTrans      );
-        m_nMaxTrans      .SetIfNotNull(other.m_nMaxTrans      );
-        m_nDegree        .SetIfNotNull(other.m_nDegree        );
-        m_nInstances     .SetIfNotNull(other.m_nInstances     );
-        m_strBufferPool  .SetIfNotNull(other.m_strBufferPool  );
-    }
-
-    void TableStorage::BuildDefault (TableStorage& storage, const Dictionary& dictionary, const string& schema, const string& tablespace)
-    {
-        storage = TableStorage();
-        storage.m_nFreeLists     .SetDefault(1);
-        storage.m_nFreeListGroups.SetDefault(1);
-        storage.m_nPctFree       .SetDefault(10);
-        storage.m_nPctUsed       .SetDefault(40);
-        storage.m_nIniTrans      .SetDefault(1);
-        storage.m_nMaxTrans      .SetDefault(255);
-        storage.m_nDegree        .SetDefault(1);
-        storage.m_nInstances     .SetDefault(1);
-        storage.m_strBufferPool  .SetDefault("DEFAULT");
-
-        const Tablespace* tbs = 0;
-        const User* user = 0;
-
-        try 
-        {
-            tbs  = &dictionary.LookupTablespace(tablespace.c_str());
-        } 
-        catch (const XNotFound&)
-        {
-            // The tablespace was not loaded: tbs stays null and its storage defaults are not applied below.
-        }
-        try 
-        {
-            user = &dictionary.LookupUser(schema.c_str());
-        } 
-        catch (const XNotFound&)
-        {
-            // The schema's user was not loaded: user stays null and its default tablespace is not applied
-            // below.
-        }
-
-        if (tbs)
-            (Storage&)storage = *((Storage*)tbs);
-
-        if (user /*&& user->m_strDefTablespace != tablespace*/)
-            storage.m_strTablespaceName.Set(user->m_strDefTablespace);
-    }
-
-    /// Column //////////////////////////////////////////////////////////////
-
-    /// helper class ///
-    Column::SubtypeMap::SubtypeMap ()
-    {
-        insert(value_type("CHAR",      1));
-        insert(value_type("NCHAR",     1));
-        insert(value_type("RAW",       1));
-        insert(value_type("VARCHAR2",  1));
-        insert(value_type("NVARCHAR2", 1));
-        insert(value_type("NUMBER",    2));
-        insert(value_type("FLOAT",     2));
-        insert(value_type("LONG",      0));
-        insert(value_type("DATE",      0));
-        insert(value_type("LONG RAW",  0));
-        insert(value_type("ROWID",     0));
-        insert(value_type("MLSLABEL",  0));
-        insert(value_type("CLOB",      0));
-        insert(value_type("NCLOB",     0));
-        insert(value_type("BLOB",      0));
-        insert(value_type("BFILE",     0));
-    }
-
-    Column::SubtypeMap Column::m_mapSubtypes;
-
-    Column::Column ()
-    {
-        m_nDataPrecision =
-        m_nDataScale     =
-        m_nDataLength    = 0;
-        m_bNullable      = false;
-        m_charLengthSemantics = USE_BYTE;
-        m_defCharLengthSemantics = USE_BYTE;
-    }
-
-    void Column::GetSpecString (string& strBuff, const WriteSettings& settings) const
-    {
-      char szBuff[20];
-      strBuff = m_strDataType;
-      switch (m_mapSubtypes[m_strDataType]) 
-      {
-      case 0: 
-        break;
-      case 1: 
-        strBuff += '('; 
-        strBuff += itoa(m_nDataLength, szBuff, 10); 
-        if ((m_strDataType == "VARCHAR2" || m_strDataType == "CHAR")
-            && (m_charLengthSemantics != m_defCharLengthSemantics || settings.m_AlwaysWriteColumnLengthSematics))
-            strBuff += (m_charLengthSemantics == USE_CHAR) ? " CHAR" : " BYTE"; 
-        strBuff += ')';
-        break;
-      case 2:
-        // bug fix: using number intead of integer 
-        if (m_nDataPrecision != -1 && m_nDataScale != -1) 
-        {
-          strBuff += '('; 
-          strBuff += itoa(m_nDataPrecision, szBuff, 10); 
-          strBuff += ',';
-          strBuff += itoa(m_nDataScale, szBuff, 10); 
-          strBuff += ')';
-        } 
-        else if (m_nDataPrecision != -1) 
-        {
-          strBuff += '('; 
-          strBuff += itoa(m_nDataPrecision, szBuff, 10); 
-          strBuff += ')';
-        }
-        else if (m_nDataScale != -1) 
-        {
-          strBuff = "INTEGER"; 
-        }
-        break;
-      }
-    }
-
     /// Index ////////////////////////////////////////////////////////////////
     Index::Index (Dictionary& dictionary)
     : DbObject(dictionary) 
@@ -597,8 +120,8 @@ namespace OraMetaDict
         {
             out.PutIndent();
             out.Put("PROMPT CREATE INDEX ");
-            out.PutOwnerAndName(m_strOwner, m_strName, 
-                                settings.m_ShemaName || m_strOwner != m_strTableOwner);
+            out.PutOwnerAndName(Owner(), Name(), 
+                                settings.m_ShemaName || Owner() != m_strTableOwner);
             out.NewLine();
         }
 
@@ -612,8 +135,8 @@ namespace OraMetaDict
                 out.Put("UNIQUE ");
 
         out.Put("INDEX ");
-        out.PutOwnerAndName(m_strOwner, m_strName, 
-                            settings.m_ShemaName || m_strOwner != m_strTableOwner);
+        out.PutOwnerAndName(Owner(), Name(), 
+                            settings.m_ShemaName || Owner() != m_strTableOwner);
         out.NewLine();
 
         out.MoveIndent(2);
@@ -664,7 +187,7 @@ namespace OraMetaDict
         if (!m_bTemporary)
         {
             TableStorage defStorage;
-            BuildDefault(defStorage, m_Dictionary, m_strOwner, m_strTablespaceName.GetValue());
+            defStorage = BuildDefault(*this, m_strTablespaceName.GetValue());
             defStorage.m_nIniTrans.SetDefault(2);
             
             if (skip_parallel) // parallel cannot be part create constraint
@@ -684,7 +207,7 @@ namespace OraMetaDict
         }
 
         if (settings.m_StorageSubstitutedClause)
-            write_substituted_clause(out, m_strName, "_st");
+            write_substituted_clause(out, Name());
     }
 
     void Index::WriteCompress (TextOutput& out, const WriteSettings& settings) const
@@ -715,7 +238,7 @@ namespace OraMetaDict
     {
         out.PutIndent();
         out.Put("INDEXTYPE IS ");
-        out.PutOwnerAndName(m_strDomainOwner, m_strDomain, settings.m_ShemaName || m_strOwner != m_strDomainOwner);
+        out.PutOwnerAndName(m_strDomainOwner, m_strDomain, settings.m_ShemaName || Owner() != m_strDomainOwner);
         out.NewLine();
 
         if (!m_strDomainParams.empty())
@@ -797,7 +320,7 @@ namespace OraMetaDict
                     out2.SetLike(out);
 
                     TableStorage defStorage;
-                    BuildDefault(defStorage, m_Dictionary, m_strOwner, (*it)->m_strTablespaceName.GetValue());
+                    defStorage = BuildDefault(*this, (*it)->m_strTablespaceName.GetValue());
                     defStorage.CopyNotNulls(*this); // copy defaults defined on index level
 
                     out2.MoveIndent(2);
@@ -810,7 +333,7 @@ namespace OraMetaDict
                         out3.SetLike(out);
 
                         TableStorage defStorage;
-                        BuildDefault(defStorage, m_Dictionary, m_strOwner, m_IOTOverflowPartitions.at(i)->m_strTablespaceName.GetValue());
+                        defStorage = BuildDefault(*this, m_IOTOverflowPartitions.at(i)->m_strTablespaceName.GetValue());
                         defStorage.CopyNotNulls(m_IOTOverflowPartitionDefaultStrorage);
 
                         out3.MoveIndent(2);
@@ -878,7 +401,7 @@ namespace OraMetaDict
                 (
                     settings.IsStorageAlways() 
                     || settings.m_AlwaysPutTablespace
-                    || !isDefaultTablespace(m_Dictionary, (*it)->m_strTablespaceName.GetValue(), m_strOwner)
+                    || !isDefaultTablespace(*this, (*it)->m_strTablespaceName.GetValue())
                 )
             )
             {
@@ -900,7 +423,7 @@ namespace OraMetaDict
         if (m_PartitioningType == NONE)
         {
             TableStorage defStorage;
-            BuildDefault(defStorage, m_Dictionary, m_strOwner, m_strTablespaceName.GetValue());
+            defStorage = BuildDefault(*this, m_strTablespaceName.GetValue());
             defStorage.m_nIniTrans.SetDefault(2);
 
             out.MoveIndent(2);
@@ -920,7 +443,7 @@ namespace OraMetaDict
                 out.PutLine("OVERFLOW ");
 
                 TableStorage defStorage;
-                BuildDefault(defStorage, m_Dictionary, m_strOwner, m_IOTOverflow_Storage.m_strTablespaceName.GetValue());
+                defStorage = BuildDefault(*this, m_IOTOverflow_Storage.m_strTablespaceName.GetValue());
 
                 out.MoveIndent(2);
                 m_IOTOverflow_Storage.WriteStorage(out, defStorage, settings);
@@ -930,7 +453,7 @@ namespace OraMetaDict
         else // partitioned
         {
             TableStorage defStorage;
-            BuildDefault(defStorage, m_Dictionary, m_strOwner, m_strTablespaceName.GetValue());
+            defStorage = BuildDefault(*this, m_strTablespaceName.GetValue());
             defStorage.m_nIniTrans.SetDefault(2);
 
             out.MoveIndent(2);
@@ -952,7 +475,7 @@ namespace OraMetaDict
 
                 {
                     TableStorage defStorage;
-                    BuildDefault(defStorage, m_Dictionary, m_strOwner, m_IOTOverflowPartitionDefaultStrorage.m_strTablespaceName.GetValue());
+                    defStorage = BuildDefault(*this, m_IOTOverflowPartitionDefaultStrorage.m_strTablespaceName.GetValue());
                     out.MoveIndent(2);
                     m_IOTOverflowPartitionDefaultStrorage.WriteStorage(out, defStorage, settings);
                     out.MoveIndent(-2);
@@ -1005,13 +528,13 @@ namespace OraMetaDict
         {
             out.PutIndent();
             out.Put(!m_bOnView ? "PROMPT ALTER TABLE " : "PROMPT ALTER VIEW ");
-            out.PutOwnerAndName(m_strOwner, m_strTableName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), m_strTableName, settings.m_ShemaName);
             out.Put(" ADD ");
             
             if (!IsGenerated()) 
             {
                 out.Put("CONSTRAINT ");
-                out.SafeWriteDBName(m_strName);
+                out.SafeWriteDBName(Name());
                 out.Put(" ");
             }
             
@@ -1027,7 +550,7 @@ namespace OraMetaDict
 
         out.PutIndent();
         out.Put(!m_bOnView ? "ALTER TABLE " : "ALTER VIEW ");
-        out.PutOwnerAndName(m_strOwner, m_strTableName, settings.m_ShemaName);
+        out.PutOwnerAndName(Owner(), m_strTableName, settings.m_ShemaName);
         out.NewLine();
 
         out.MoveIndent(2);
@@ -1036,7 +559,7 @@ namespace OraMetaDict
         if (!IsGenerated()) 
         {
             out.Put("CONSTRAINT ");
-            out.SafeWriteDBName(m_strName);
+            out.SafeWriteDBName(Name());
             out.Put(" ");
         }
         switch (m_strType[0]) 
@@ -1060,12 +583,12 @@ namespace OraMetaDict
         if (m_strType[0] == 'R') 
         {
             Constraint& refKey = 
-                m_Dictionary.LookupConstraint(m_strROwner.c_str(), 
+                GetDictionary().LookupConstraint(m_strROwner.c_str(), 
                                               m_strRConstraintName.c_str());
             out.PutIndent(); 
             out.Put(") REFERENCES ");
-            out.PutOwnerAndName(refKey.m_strOwner, refKey.m_strTableName, 
-                                settings.m_ShemaName || m_strOwner != refKey.m_strOwner);
+            out.PutOwnerAndName(refKey.Owner(), refKey.m_strTableName, 
+                                settings.m_ShemaName || Owner() != refKey.Owner());
             out.Put(" (");
             out.NewLine();
             out.WriteColumns(refKey.m_Columns, 2);
@@ -1107,7 +630,7 @@ namespace OraMetaDict
         {
             try 
             {
-                Index& index = m_Dictionary.LookupIndex(m_strOwner.c_str(), m_strName.c_str());
+                Index& index = GetDictionary().LookupIndex(Owner().c_str(), Name().c_str());
 
                 if (!index.m_bTemporary)
                 {
@@ -1147,7 +670,7 @@ namespace OraMetaDict
         if (!IsGenerated()) 
         {
             out.Put("CONSTRAINT ");
-            out.SafeWriteDBName(m_strName);
+            out.SafeWriteDBName(Name());
             out.Put(" ");
         }
         
@@ -1170,12 +693,12 @@ namespace OraMetaDict
                                     end(m_setIndexes.end());
         for (it; it != end; it++) 
         {
-            Index& index = m_Dictionary.LookupIndex(it->c_str());
+            Index& index = GetDictionary().LookupIndex(it->c_str());
             
             if (index.m_Type != eitIOT_TOP)
                 try 
                 {
-                    m_Dictionary.LookupConstraint(it->c_str());
+                    GetDictionary().LookupConstraint(it->c_str());
                         
                     if (settings.m_NoStorageForConstraint)    // all indexes for constraints
                         index.Write(out, settings);
@@ -1196,8 +719,8 @@ namespace OraMetaDict
             bool second_is_null = c2->IsGenerated();
 
             if (!first_is_null || !second_is_null)
-                return (first_is_null ? string() : c1->m_strName) 
-                     < (second_is_null ? string() : c2->m_strName);
+                return (first_is_null ? string() : c1->Name()) 
+                     < (second_is_null ? string() : c2->Name());
 
             if (c1->m_strType[0] == 'C')
                 return c1->m_strSearchCondition < c2->m_strSearchCondition;
@@ -1216,7 +739,7 @@ namespace OraMetaDict
 
         for (it; it != end; it++) 
         {
-            Constraint& constraint = m_Dictionary.LookupConstraint(m_strOwner.c_str(), 
+            Constraint& constraint = GetDictionary().LookupConstraint(Owner().c_str(), 
                                                                    it->c_str());
             if (chType == constraint.m_strType[0]
             && !constraint.IsNotNullCheck())
@@ -1236,7 +759,7 @@ namespace OraMetaDict
         set<string>::const_iterator it(m_setTriggers.begin()),
                                     end(m_setTriggers.end());
         for (it; it != end; it++)
-            m_Dictionary.LookupTrigger(it->c_str()).Write(out, settings);
+            GetDictionary().LookupTrigger(it->c_str()).Write(out, settings);
     }
 
     /// Table ////////////////////////////////////////////////////////////////
@@ -1257,7 +780,7 @@ namespace OraMetaDict
         {
             out.PutIndent();
             out.Put("PROMPT CREATE TABLE ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.NewLine();
         }
 
@@ -1277,7 +800,7 @@ namespace OraMetaDict
             out.Put("GLOBAL TEMPORARY ");
 
         out.Put("TABLE ");
-        out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+        out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
         out.Put(" (");
         if (!settings.m_SQLPlusCompatibility
         && settings.m_CommentsAfterColumn
@@ -1305,7 +828,7 @@ namespace OraMetaDict
             if (m_TableType == ettTemporary)
                 writeTempClause(out, settings);
             else
-                write_substituted_clause(out, m_strName, "_st");
+                write_substituted_clause(out, Name());
         }
         else
         {
@@ -1318,7 +841,7 @@ namespace OraMetaDict
             else 
             {
                 TableStorage defStorage;
-                BuildDefault(defStorage, m_Dictionary, m_strOwner, m_strTablespaceName.GetValue());
+                defStorage = BuildDefault(*this, m_strTablespaceName.GetValue());
                 WriteStorage(out, defStorage, settings);
 
                 if (m_PartitioningType != NONE)
@@ -1362,7 +885,7 @@ namespace OraMetaDict
             size_t nLength = 0;
             if (column.m_bIdentity)
             {
-                Sequence& seq = m_Dictionary.LookupSequence(m_strOwner.c_str(), column.m_strSequenceName.c_str());
+                Sequence& seq = GetDictionary().LookupSequence(Owner().c_str(), column.m_strSequenceName.c_str());
                 string identityClause =  " GENERATED "  + column.m_strIndentityGenerationType + " AS IDENTITY";
                 string identityOptions = seq.GetIdentityOptions(settings);
                 if (!identityOptions.empty())
@@ -1408,7 +931,7 @@ namespace OraMetaDict
             {
                 while (j++ < nMaxTypeLen) out.Put(" "); 
 
-                Sequence& seq = m_Dictionary.LookupSequence(m_strOwner.c_str(), column.m_strSequenceName.c_str());
+                Sequence& seq = GetDictionary().LookupSequence(Owner().c_str(), column.m_strSequenceName.c_str());
                 string identityClause =  " GENERATED "  + column.m_strIndentityGenerationType + " AS IDENTITY";
                 string identityOptions = seq.GetIdentityOptions(settings);
                 if (!identityOptions.empty())
@@ -1468,7 +991,7 @@ namespace OraMetaDict
     {
         const Constraint* pk = FindPrimaryKey();
         _CHECK_AND_THROW_(pk, "IOT error:\nPK not found!");
-        const Index& index = m_Dictionary.LookupIndex(pk->m_strOwner.c_str(), pk->m_strName.c_str());
+        const Index& index = GetDictionary().LookupIndex(pk->GetOwner(), pk->GetName());
 
         out.PutIndent();
         out.Put("ORGANIZATION INDEX");
@@ -1636,7 +1159,7 @@ namespace OraMetaDict
                             out2.MoveIndent(2);
                             
                             TableStorage defStorage;
-                            BuildDefault(defStorage, m_Dictionary, m_strOwner, (*it)->m_strTablespaceName.GetValue());
+                            defStorage = BuildDefault(*this, (*it)->m_strTablespaceName.GetValue());
                             defStorage.CopyNotNulls(*this); // copy defaults defined on table level
 
                             (*it)->WriteStorage(out2, defStorage, settings);
@@ -1656,7 +1179,7 @@ namespace OraMetaDict
                                 (
                                     settings.IsStorageAlways() 
                                     || settings.m_AlwaysPutTablespace
-                                    || !isDefaultTablespace(m_Dictionary, (*it)->m_strTablespaceName.GetValue(), m_strOwner)
+                                    || !isDefaultTablespace(*this, (*it)->m_strTablespaceName.GetValue())
                                 )
                             )
                             {
@@ -1749,7 +1272,7 @@ namespace OraMetaDict
                 (
                     settings.IsStorageAlways() 
                     || settings.m_AlwaysPutTablespace
-                    || !isDefaultTablespace(m_Dictionary, (*it)->m_strTablespaceName.GetValue(), m_strOwner)
+                    || !isDefaultTablespace(*this, (*it)->m_strTablespaceName.GetValue())
                 )
             )
             {
@@ -1772,7 +1295,7 @@ namespace OraMetaDict
         {
             out.PutIndent();
             out.Put("COMMENT ON TABLE ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.Put(" IS ");
             out.WriteSQLString(m_strComments);
             out.Put(settings.m_EndOfShortStatement);
@@ -1790,7 +1313,7 @@ namespace OraMetaDict
             {
                 out.PutIndent();
                 out.Put("COMMENT ON COLUMN ");
-                out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+                out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
                 out.Put(".");
                 out.SafeWriteDBName(column.m_strColumnName);
                 out.Put(" IS ");
@@ -1841,7 +1364,7 @@ namespace OraMetaDict
         for (it; it != end; it++) 
         {
             Constraint& constraint 
-                = m_Dictionary.LookupConstraint(m_strOwner.c_str(), it->c_str());
+                = GetDictionary().LookupConstraint(Owner().c_str(), it->c_str());
             
             if (constraint.m_strType[0] == 'P')
             {
@@ -1971,14 +1494,14 @@ namespace OraMetaDict
 			{
 				out.PutIndent();
 				out.Put("PROMPT CREATE OR REPLACE TRIGGER ");
-				out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName || m_strOwner != m_strTableOwner);
+				out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName || Owner() != m_strTableOwner);
 				out.NewLine();
 				nHeaderLines++;
 			}
 
 			out.PutIndent();
 			out.Put("CREATE OR REPLACE TRIGGER ");
-			out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName || m_strOwner != m_strTableOwner);
+			out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName || Owner() != m_strTableOwner);
 			{
 				string buffer;
 				istringstream in(
@@ -2024,7 +1547,7 @@ namespace OraMetaDict
 				out.Put("CALL ");
 			}
 
-			write_text_block(out, m_strTriggerBody.c_str(), m_strTriggerBody.size(),
+			write_text_block(out, m_strTriggerBody,
 							settings.m_SQLPlusCompatibility, false);
 
 			out.PutLine("/");
@@ -2037,7 +1560,7 @@ namespace OraMetaDict
 			{
 				out.PutIndent();
 				out.Put("PROMPT CREATE OR REPLACE TRIGGER ");
-				out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName || m_strOwner != m_strTableOwner);
+				out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName || Owner() != m_strTableOwner);
 				out.NewLine();
 				nHeaderLines++;
 			}
@@ -2067,7 +1590,7 @@ namespace OraMetaDict
 				out.Put("CALL ");
 			}
 
-			write_text_block(out, m_strTriggerBody.c_str(), m_strTriggerBody.size(),
+			write_text_block(out, m_strTriggerBody,
 							settings.m_SQLPlusCompatibility, false);
 
 			out.PutLine("/");
@@ -2087,7 +1610,7 @@ namespace OraMetaDict
 
         for (it; it != end; it++) 
         {
-            Constraint& constraint = m_Dictionary.LookupConstraint(m_strOwner.c_str(), 
+            Constraint& constraint = GetDictionary().LookupConstraint(Owner().c_str(), 
                                                                    it->c_str());
             if (chType == constraint.m_strType[0]
             && !constraint.IsNotNullCheck())
@@ -2108,7 +1631,7 @@ namespace OraMetaDict
                                     end(m_setTriggers.end());
 
         for (it; it != end; it++)
-            m_Dictionary.LookupTrigger(it->c_str()).Write(out, settings);
+            GetDictionary().LookupTrigger(it->c_str()).Write(out, settings);
     }
 
     void View::WriteComments (TextOutput& out, const WriteSettings& settings) const
@@ -2117,7 +1640,7 @@ namespace OraMetaDict
         {
             out.PutIndent();
             out.Put("COMMENT ON TABLE ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.Put(" IS ");
             out.WriteSQLString(m_strComments);
             out.Put(settings.m_EndOfShortStatement);
@@ -2136,7 +1659,7 @@ namespace OraMetaDict
             {
                 out.PutIndent();
                 out.Put("COMMENT ON COLUMN ");
-                out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+                out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
                 out.Put(".");
                 out.SafeWriteDBName(it->second);
                 out.Put(" IS ");
@@ -2157,7 +1680,7 @@ namespace OraMetaDict
         {
             out.PutIndent();
             out.Put("PROMPT CREATE OR REPLACE VIEW ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.NewLine();
             nHeaderLines++;
         }
@@ -2185,7 +1708,7 @@ namespace OraMetaDict
         }
         
         out.Put("VIEW ");
-        out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+        out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
         out.Put(" (");
 
         if (settings.m_CommentsAfterColumn
@@ -2239,18 +1762,18 @@ namespace OraMetaDict
         out.PutLine(") AS");
         nHeaderLines++;
 
-        write_text_block(out, m_strText.c_str(), m_strText.size(),
+        write_text_block(out, m_strText,
                          settings.m_SQLPlusCompatibility, settings.m_SQLPlusCompatibility);
 /*        
         if (!settings.m_SQLPlusCompatibility)
-            out.PutLine(m_strText.c_str(), skip_back_space(m_strText.c_str(), m_strText.size()));
+            out.PutLine(m_strText.c_str(), static_cast<int>(skip_back_space(m_strText)));
         else {
             istrstream i(m_strText.c_str(), m_strText.size());
             string buffer;
 
             while (getline(i, buffer, '\n')) 
             {
-                int len = skip_back_space(buffer.c_str(), buffer.size());
+                int len = static_cast<int>(skip_back_space(buffer));
                 if (len) out.PutLine(buffer.c_str(), len);
             }
         }
@@ -2260,7 +1783,7 @@ namespace OraMetaDict
             out.MoveIndent(1);
             out.PutIndent();
             out.Put("CONSTRAINT ");
-            out.SafeWriteDBName(m_strName);
+            out.SafeWriteDBName(Name());
             out.NewLine();
             out.MoveIndent(-1);
         }
@@ -2303,7 +1826,7 @@ namespace OraMetaDict
         {
             out.PutIndent();
             out.Put("PROMPT CREATE SEQUENCE ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.NewLine();
         }
 
@@ -2321,7 +1844,7 @@ namespace OraMetaDict
         }
 
         out.Put("SEQUENCE ");
-        out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+        out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
         out.NewLine();
 
         out.MoveIndent(2);
@@ -2443,7 +1966,7 @@ namespace OraMetaDict
             out.Put("PROMPT CREATE OR REPLACE ");
             out.Put(m_strType);
             out.Put(" ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.NewLine();
             nHeaderLines++;
         }
@@ -2465,7 +1988,11 @@ namespace OraMetaDict
         int nLen;
         const char* pszText = m_strText.c_str();
         pszText += skip_space_and_comments(pszText);
-        get_word_SP(pszText, pszText, nLen);
+        {
+            const std::string_view word = get_word_SP(pszText);
+            pszText = word.data();
+            nLen = static_cast<int>(word.size());
+        }
 
         if (strnicmp(m_strType.c_str(), pszText, m_strType.size()))
         {
@@ -2473,9 +2000,9 @@ namespace OraMetaDict
             const char* pszFirst = pszText;
             pszText += skip_space_and_comments(pszText + nLen) + nLen;
 
-            int nSecond;
-            const char* pszSecond;
-            get_word_SP(pszText, pszSecond, nSecond);
+            const std::string_view second = get_word_SP(pszText);
+            const char* pszSecond = second.data();
+            const int nSecond = static_cast<int>(second.size());
 
             if (!(m_strType == "PACKAGE BODY" || m_strType == "TYPE BODY")
             || !(!strnicmp("PACKAGE", pszFirst, sizeof("PACKAGE") - 1) 
@@ -2496,7 +2023,7 @@ namespace OraMetaDict
         }
 
         out.Put(" ");
-        out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+        out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
 /*
         out.Put(" ");
 */
@@ -2504,7 +2031,7 @@ namespace OraMetaDict
 /*
         out.PutLine(pszText, skip_back_space(pszText, strlen(pszText)));
 */
-        write_text_block(out, pszText, strlen(pszText),
+        write_text_block(out, pszText,
                          settings.m_SQLPlusCompatibility, false);
 
         out.PutLine("/");
@@ -2543,7 +2070,7 @@ namespace OraMetaDict
         {
             out.PutIndent();
             out.Put("CREATE OR REPLACE TYPE ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.Put(";");
             out.NewLine();
             out.PutLine("/");
@@ -2561,7 +2088,7 @@ namespace OraMetaDict
             out.Put("PROMPT CREATE OR REPLACE JAVA SOURCE ");
             out.Put(m_strType);
             out.Put(" ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.NewLine();
             nHeaderLines++;
         }
@@ -2581,11 +2108,11 @@ namespace OraMetaDict
         }
 
         out.Put("JAVA SOURCE NAMED ");
-        out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+        out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
         out.Put(" AS ");
         out.NewLine();
 
-        write_text_block(out, m_strText.c_str(), m_strText.length(),
+        write_text_block(out, m_strText,
                          settings.m_SQLPlusCompatibility, false);
 
         out.PutLine("/");
@@ -2599,19 +2126,19 @@ namespace OraMetaDict
     int Synonym::Write (TextOutput& out, const WriteSettings& settings) const
     {
         // 16.11.2003 bug fix, missing public keyword for public synonyms
-        if (m_strOwner == "PUBLIC")
+        if (Owner() == "PUBLIC")
         {
             if (settings.m_GeneratePrompts)
             {
                 out.PutIndent();
                 out.Put("PROMPT CREATE PUBLIC SYNONYM ");
-                out.SafeWriteDBName(m_strName);
+                out.SafeWriteDBName(Name());
                 out.NewLine();
             }
 
             out.PutIndent();
             out.Put("CREATE PUBLIC SYNONYM ");
-            out.SafeWriteDBName(m_strName);
+            out.SafeWriteDBName(Name());
         }
         else
         {
@@ -2619,17 +2146,17 @@ namespace OraMetaDict
             {
                 out.PutIndent();
                 out.Put("PROMPT CREATE SYNONYM ");
-                out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+                out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
                 out.NewLine();
             }
 
             out.PutIndent();
             out.Put("CREATE SYNONYM ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
         }
 
         out.Put(" FOR ");
-        out.PutOwnerAndName(m_strRefOwner, m_strRefName, settings.m_ShemaName || m_strOwner != m_strRefOwner);
+        out.PutOwnerAndName(m_strRefOwner, m_strRefName, settings.m_ShemaName || Owner() != m_strRefOwner);
         if (!m_strRefDBLink.empty()) 
         {
             out.Put("@");
@@ -2639,257 +2166,6 @@ namespace OraMetaDict
         out.NewLine();
 
         return 0;
-    }
-
-    /// Grant ///////////////////////////////////////////////////////////////
-
-    // 06.04.2003 bug fix, some oracle 9i privilege are not supported
-    int Grant::Write (TextOutput& out, const WriteSettings& settings) const
-    {
-        // Write GRANTs with global privileges. Example:
-        // GRANT UPDATE ON table TO user;
-        for (int i(0); i < 2; i++) 
-        {
-            const set<string>& privileges = !i ? m_privileges : m_privilegesWithAdminOption;
-            set<string>::const_iterator it(privileges.begin()), end(privileges.end());
-
-            if (it != end) 
-            {
-                TextOutputInMEM out2(true, 512);
-                out2.SetLike(out);
-
-                bool commaInList = false;
-
-                for (; it != end; ++it)
-                {
-                    if (commaInList) out2.Put(",");
-                    commaInList = true;
-                    out2.Put(*it);
-                }
-
-                if (out2.GetLength() > 0)
-                {
-                    out.Put("GRANT ");
-
-                    out.Put(out2.GetData(), out2.GetLength());
-
-                    out.Put(" ON ");
-                    out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
-                    out.Put(" TO ");
-                    out.SafeWriteDBName(m_strGrantee);
-
-                    if(i) out.Put(" WITH GRANT OPTION");
-
-                    out.Put(settings.m_EndOfShortStatement);
-                    out.NewLine();
-                }
-            }
-            
-            if (privileges.find("ENQUEUE") != end)
-            {
-                out.Put("exec Dbms_Aqadm.Grant_Queue_Privilege(\'enqueue', \'");
-                out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
-                
-                out.Put("\',\'");
-                out.SafeWriteDBName(m_strGrantee);
-                out.Put("\',\'");
-
-                if(!i) out.Put("\', FALSE);");
-                else   out.Put("\', TRUE);");
-            }
-
-            if (privileges.find("DEQUEUE") != end)
-            {
-                out.Put("exec Dbms_Aqadm.Grant_Queue_Privilege(\'dequeue', \'");
-                out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
-                out.Put("\',\'");
-                out.SafeWriteDBName(m_strGrantee);
-
-                if(!i) out.Put("\', FALSE);");
-                else   out.Put("\', TRUE);");
-                
-                out.NewLine();
-            }
-        }
-
-        // Write GRANTs with column privileges. Example:
-        // GRANT UPDATE(colx) ON table TO user;
-        for (int i = 0; i < 2; i++) 
-        {
-            const std::map<string,set<string> >& colPrivileges = (!i) ? m_colPrivileges : m_colPrivilegesWithAdminOption;
-            std::map<string,set<string> >::const_iterator it(colPrivileges.begin()), end(colPrivileges.end());
-
-            if (it != end) 
-            {
-                TextOutputInMEM out2(true, 512);
-                out2.SetLike(out);
-
-                bool commaInList = false;
-
-                for (; it != end; ++it)
-                {
-                    if (commaInList) out2.Put(", ");
-                    commaInList = true;
-                    out2.Put(it->first);
-                    out2.Put("("); 
-
-                    bool commaInColList = false;
-                    std::set<string>::const_iterator colIt(it->second.begin()); 
-                    for (; colIt != it->second.end(); ++colIt)
-                    {
-                        if (commaInColList) out2.Put(", ");
-                        commaInColList = true;
-                        out2.SafeWriteDBName(*colIt); 
-                    }
-
-                    out2.Put(")");
-                }
-
-                if (out2.GetLength() > 0)
-                {
-                    out.Put("GRANT ");
-
-                    out.Put(out2.GetData(), out2.GetLength());
-
-                    out.Put(" ON ");
-                    out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
-                    out.Put(" TO ");
-                    out.SafeWriteDBName(m_strGrantee);
-
-                    if(i) out.Put(" WITH GRANT OPTION");
-
-                    out.Put(settings.m_EndOfShortStatement);
-                    out.NewLine();
-                }
-            }
-        }
-
-        return 0;
-    }
-
-    /// GrantContainer //////////////////////////////////////////////////////
-    // If it's grantor then the arguments are (grantee_name, object_name)
-    // If it's grantee then the arguments are (grantor_name, object_name)
-
-    Grant& GrantContainer::CreateGrant (const char* grantxx, const char* object)
-    {   
-        const string key = make_key(grantxx, object);
-    
-        GrantPtr ptr(new Grant);
-    
-        if (m_mapGrants.find(key) == m_mapGrants.end())
-            m_mapGrants.insert(GrantMap::value_type(key, ptr));
-        else
-            throw XAlreadyExists(key);
-
-        return *(ptr.get());
-    }
-    
-    
-    Grant& GrantContainer::LookupGrant (const char* grantxx, const char* object)
-    {   
-        const string key = make_key(grantxx, object);
-    
-        GrantMapConstIter it = m_mapGrants.find(key);
-    
-        if (it == m_mapGrants.end())
-            throw XNotFound(key);
-
-        return *(it->second.get());
-    }
-
-
-    void GrantContainer::DestroyGrant (const char* grantxx, const char* object)
-    {   
-        const string key = make_key(grantxx, object);
-
-        if (m_mapGrants.erase(key))
-            throw XNotFound(key);
-    }
-
-
-        inline int least (const Grant* g1, const Grant* g2)
-        {
-            return (g1->m_strGrantee < g2->m_strGrantee)
-                   && (g1->m_strOwner < g2->m_strOwner) 
-                   && (g1->m_strName < g2->m_strName);
-        }
-
-        typedef vector<const Grant*>  GrantVector;
-        typedef GrantVector::iterator GrantVectorIter;
-
-    int GrantContainer::Write (TextOutput& out, const WriteSettings& settings) const
-    {
-        GrantVector vecObjGrants;
-
-        GrantMapConstIter mapIt(m_mapGrants.begin()), 
-                          mapEndIt(m_mapGrants.end());
-
-        for (; mapIt != mapEndIt; mapIt++) 
-            vecObjGrants.push_back(((*mapIt).second.get()));
-
-        stable_sort(vecObjGrants.begin(), vecObjGrants.end(), least);
-
-        GrantVectorIter vecIt(vecObjGrants.begin()),
-                        vecEndIt(vecObjGrants.end());
-
-        for (; vecIt != vecEndIt; vecIt++) 
-            if (*vecIt)
-                (*vecIt)->Write(out, settings);
-
-        return 0;
-    }
-    
-    void GrantContainer::EnumGrants (void (*pfnDo)(const Grant&, void*), void* param, bool sort) const
-    {
-        GrantMapConstIter mapIt(m_mapGrants.begin()), 
-                          mapEndIt(m_mapGrants.end());
-
-        if (!sort)
-            for (; mapIt != mapEndIt; mapIt++) 
-                pfnDo(*(*mapIt).second.get(), param);
-        else {
-            GrantVector vecObjGrants;
-
-            for (; mapIt != mapEndIt; mapIt++) 
-                vecObjGrants.push_back(((*mapIt).second.get()));
-
-            stable_sort(vecObjGrants.begin(), vecObjGrants.end(), least);
-
-            GrantVectorIter vecIt(vecObjGrants.begin()),
-                            vecEndIt(vecObjGrants.end());
-
-            for (; vecIt != vecEndIt; vecIt++) 
-                if (*vecIt)
-                    pfnDo(**vecIt, param);
-        }
-    }
-    
-        struct _WriteGrantContext
-        {
-            const char*          m_name;
-            TextOutput&          m_out;
-            const WriteSettings& m_settings;
-
-            _WriteGrantContext (const char* name, TextOutput& out, const WriteSettings& settings)
-            : m_name(name), m_out(out), m_settings(settings)
-            {
-            }
-        };
-
-        void write_object_grant (const Grant& grant, void* param)
-        {
-            _WriteGrantContext& context = *reinterpret_cast<_WriteGrantContext*>(param);
-            if (grant.m_strName == context.m_name)
-                grant.Write(context.m_out, context.m_settings);
-        }
-
-    void Grantor::WriteObjectGrants (const char* name, TextOutput& out, const WriteSettings& settings) const
-    {
-        // use EnumGrants for sorting
-        _WriteGrantContext cxt(name, out, settings);
-        EnumGrants(write_object_grant, &cxt, true);
-        // ! out.NewLine();
     }
 
     /// Cluster /////////////////////////////////////////////////////////////
@@ -2907,7 +2183,7 @@ namespace OraMetaDict
         {
             out.PutIndent();
             out.Put("PROMPT CREATE CLUSTER ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.NewLine();
         }
 
@@ -2925,7 +2201,7 @@ namespace OraMetaDict
         }
 
         out.Put("CLUSTER ");
-        out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+        out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
         out.Put(" (");
         out.NewLine();
 
@@ -2979,7 +2255,7 @@ namespace OraMetaDict
         }
 
         TableStorage defStorage;
-        BuildDefault(defStorage, m_Dictionary, m_strOwner, m_strTablespaceName.GetValue());
+        defStorage = BuildDefault(*this, m_strTablespaceName.GetValue());
         defStorage.m_nIniTrans.SetDefault(2);
 
         WriteStorage(out, defStorage, settings);
@@ -2995,7 +2271,7 @@ namespace OraMetaDict
             set<string>::const_iterator it(m_setIndexes.begin()),
                                         end(m_setIndexes.end());
             for (it; it != end; it++)
-                m_Dictionary.LookupIndex(it->c_str()).Write(out, settings);
+                GetDictionary().LookupIndex(it->c_str()).Write(out, settings);
         }
 
         return 0;
@@ -3009,23 +2285,23 @@ namespace OraMetaDict
         if (settings.m_GeneratePrompts)
         {
             out.PutIndent();
-            if (m_strOwner == "PUBLIC")
+            if (Owner() == "PUBLIC")
                 out.Put("PROMPT CREATE PUBLIC DATABASE LINK ");
             else
                 out.Put("PROMPT CREATE DATABASE LINK ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.NewLine();
         }
 
         out.PutIndent();
 
         // 10.11.2003 bug fix, missing public keyword for public database links
-        if (m_strOwner == "PUBLIC")
+        if (Owner() == "PUBLIC")
             out.Put("CREATE PUBLIC DATABASE LINK ");
         else
             out.Put("CREATE DATABASE LINK ");
 
-        out.SafeWriteDBName(m_strName); // don't have owner
+        out.SafeWriteDBName(Name()); // don't have owner
 
         if (!m_strUser.empty() || !m_strHost.empty()) 
         {
@@ -3065,7 +2341,7 @@ namespace OraMetaDict
         {
             out.PutIndent();
             out.Put("PROMPT CREATE SNAPSHOT LOG ON ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.NewLine();
         }
 
@@ -3083,17 +2359,17 @@ namespace OraMetaDict
         }
 
         out.Put("SNAPSHOT LOG ON ");
-        out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+        out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
         out.NewLine();
 
         out.MoveIndent(2);
 
         TableStorage defStorage;
-        BuildDefault(defStorage, m_Dictionary, m_strOwner, m_strTablespaceName.GetValue());
+        defStorage = BuildDefault(*this, m_strTablespaceName.GetValue());
         WriteStorage(out, defStorage, settings);
 
         if (settings.m_StorageSubstitutedClause)
-            write_substituted_clause(out, m_strName, "_st");
+            write_substituted_clause(out, Name());
 
         out.MoveIndent(-2);
 
@@ -3111,7 +2387,7 @@ namespace OraMetaDict
         {
             out.PutIndent();
             out.Put("PROMPT CREATE SNAPSHOT ");
-            out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+            out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
             out.NewLine();
         }
 
@@ -3129,7 +2405,7 @@ namespace OraMetaDict
         }
 
         out.Put("SNAPSHOT ");
-        out.PutOwnerAndName(m_strOwner, m_strName, settings.m_ShemaName);
+        out.PutOwnerAndName(Owner(), Name(), settings.m_ShemaName);
 
         if (settings.m_CommentsAfterColumn
         && !m_strComments.empty()) 
@@ -3145,11 +2421,11 @@ namespace OraMetaDict
         if (m_strClusterName.empty())
         {
             TableStorage defStorage;
-            BuildDefault(defStorage, m_Dictionary, m_strOwner, m_strTablespaceName.GetValue());
+            defStorage = BuildDefault(*this, m_strTablespaceName.GetValue());
             WriteStorage(out, defStorage, settings);
 
             if (settings.m_StorageSubstitutedClause)
-                write_substituted_clause(out, m_strName, "_st");
+                write_substituted_clause(out, Name());
         }
         else 
         {
@@ -3190,7 +2466,7 @@ namespace OraMetaDict
 
 
         out.PutLine("AS");
-        write_text_block(out, m_strQuery.c_str(), m_strQuery.size(),
+        write_text_block(out, m_strQuery,
                          settings.m_SQLPlusCompatibility, settings.m_SQLPlusCompatibility);
 
         out.PutLine("/");

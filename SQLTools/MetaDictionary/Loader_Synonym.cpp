@@ -68,8 +68,8 @@ void Loader::LoadSynonyms (const char* owner, const char* name, bool useLike)
     while (cur.Fetch())
     {
         Synonym& synonym = m_dictionary.CreateSynonym(cur.ToString(cn_owner).c_str(), cur.ToString(cn_name).c_str());
-        cur.GetString(cn_owner      , synonym.m_strOwner);
-        cur.GetString(cn_name       , synonym.m_strName);
+        synonym.SetOwner(cur.ToString(cn_owner));
+        synonym.SetName(cur.ToString(cn_name));
         cur.GetString(cn_ref_owner  , synonym.m_strRefOwner);
         cur.GetString(cn_ref_name   , synonym.m_strRefName);
         cur.GetString(cn_ref_db_link, synonym.m_strRefDBLink);

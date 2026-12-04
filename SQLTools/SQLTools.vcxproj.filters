@@ -773,13 +773,25 @@
     <ClInclude Include="MetaDictionary\Loader.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
+    <ClInclude Include="MetaDictionary\DdlText.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
     <ClInclude Include="MetaDictionary\MetaDictionary.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaColumn.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaGrant.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
     <ClInclude Include="MetaDictionary\MetaObjects.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
     <ClInclude Include="MetaDictionary\MetaSettings.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaStorage.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
     <ClInclude Include="MetaDictionary\TextOutput.h">
@@ -1967,13 +1979,25 @@
     <ClCompile Include="MetaDictionary\Loader_View.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>
+    <ClCompile Include="MetaDictionary\DdlText.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\MetaDictionary.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaColumn.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaGrant.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaObjects.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaSettings.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaStorage.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\TextOutput.cpp">

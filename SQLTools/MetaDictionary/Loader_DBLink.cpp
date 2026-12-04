@@ -79,8 +79,8 @@ void Loader::LoadDBLinks (const char* owner, const char* name, bool useLike)
     while (cur.Fetch())
     {
         DBLink& link = m_dictionary.CreateDBLink(cur.ToString(cn_owner).c_str(), cur.ToString(cn_name).c_str());
-        cur.GetString(cn_owner,    link.m_strOwner);
-        cur.GetString(cn_name,     link.m_strName);
+        link.SetOwner(cur.ToString(cn_owner));
+        link.SetName(cur.ToString(cn_name));
         cur.GetString(cn_username, link.m_strUser);
         cur.GetString(cn_host,     link.m_strHost);
         cur.GetString(cn_password, link.m_strPassword);

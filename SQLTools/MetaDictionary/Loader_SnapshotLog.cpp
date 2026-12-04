@@ -100,8 +100,8 @@ void Loader::LoadSnapshotLogs (const char* owner, const char* name, bool useLike
             = m_dictionary.CreateSnapshotLog(cur.ToString(cn_tbl_owner).c_str(), 
                                              cur.ToString(cn_tbl_table_name).c_str());
 
-        cur.GetString(cn_tbl_owner,      log.m_strOwner);
-        cur.GetString(cn_tbl_table_name, log.m_strName);
+        log.SetOwner(cur.ToString(cn_tbl_owner));
+        log.SetName(cur.ToString(cn_tbl_table_name));
         
         Loader::Read(cur, cn_tbl_tablespace     , log.m_strTablespaceName);          
         Loader::Read(cur, cn_tbl_initial_extent , log.m_nInitialExtent   );

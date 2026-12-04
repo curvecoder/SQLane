@@ -146,7 +146,7 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
         {
             Cluster& clu = load_cluster(cur, m_dictionary);
             if (!clu.m_bIsHash)
-                loadIndexes(owner, clu.m_strName.c_str(), true/*byTable*/, true/*isCluster*/, false/*useLike*/);
+                loadIndexes(owner, clu.Name().c_str(), true/*byTable*/, true/*isCluster*/, false/*useLike*/);
             clu_count++;
         }
     }
@@ -183,7 +183,7 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
     void load_hash_expression (OciConnect& con, Cluster& cluster)
     {
         OciCursor cur(con, 1, 64 * 1024);
-        prepare_cursor(cur, csz_hash_exp_sttm, cluster.m_strOwner.c_str(), cluster.m_strName.c_str(), false);
+        prepare_cursor(cur, csz_hash_exp_sttm, cluster.Owner().c_str(), cluster.Name().c_str(), false);
         
         cur.Execute();
         if (cur.Fetch())
@@ -206,8 +206,8 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
         Cluster& cluster = dict.CreateCluster(cur.ToString(cn_owner).c_str(),
                                               cur.ToString(cn_cluster_name).c_str());
 
-        cur.GetString(cn_owner, cluster.m_strOwner);
-        cur.GetString(cn_cluster_name, cluster.m_strName);
+        cluster.SetOwner(cur.ToString(cn_owner));
+        cluster.SetName(cur.ToString(cn_cluster_name));
 
         // ! Need check { cluster_type IN ('HASH','INDEX') }
         cluster.m_bIsHash = cur.ToString(cn_cluster_type) == "HASH";

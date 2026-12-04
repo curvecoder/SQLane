@@ -2,6 +2,7 @@
 // the name alone for users, tablespaces, grantors and grantees), and looked up by the Oracle object type.
 #include "MetaDictionary/MetaDictionary.h"
 #include "MetaDictionary/MetaObjects.h"
+#include "MetaDictionary/MetaStorage.h"
 
 #include <doctest/doctest.h>
 

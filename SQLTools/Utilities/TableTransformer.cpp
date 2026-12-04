@@ -279,20 +279,20 @@ void generate_unique_name (OciConnect& connect,
                     out.PutLine("PROMPT   and NOWAIT helps to do it w/o waiting. Hello TOAD developers!");
                     out.PutLine("PROMPT If ERROR then STOP and REPEAT before SUCCESS!");
                     out.Put("LOCK TABLE ");
-                    out.PutOwnerAndName(table.m_strOwner, table.m_strName, settings.m_ShemaName);
+                    out.PutOwnerAndName(table.Owner(), table.Name(), settings.m_ShemaName);
                     out.PutLine(" IN EXCLUSIVE MODE NOWAIT");
                     out.PutLine("/");
                     out.NewLine();
                 }
 
                 string bakName;
-                generate_unique_name(connect, table.m_strOwner, table.m_strName, bakName);
+                generate_unique_name(connect, table.Owner(), table.Name(), bakName);
 
                 {   out.PutLine("PROMPT RENAME table");
                     out.Put("RENAME ");
-                    out.PutOwnerAndName(table.m_strOwner, table.m_strName, settings.m_ShemaName);
+                    out.PutOwnerAndName(table.Owner(), table.Name(), settings.m_ShemaName);
                     out.Put(" TO ");
-                    out.PutOwnerAndName(table.m_strOwner, bakName, settings.m_ShemaName);
+                    out.PutOwnerAndName(table.Owner(), bakName, settings.m_ShemaName);
                     out.NewLine();
                     out.PutLine("/");
                     out.NewLine();
@@ -307,9 +307,9 @@ void generate_unique_name (OciConnect& connect,
                         Trigger& trigger = dict.LookupTrigger((*it).c_str());
 
                         out.Put("DROP TRIGGER ");
-                        out.PutOwnerAndName(trigger.m_strOwner, trigger.m_strName,
+                        out.PutOwnerAndName(trigger.Owner(), trigger.Name(),
                                             settings.m_ShemaName
-                                            || trigger.m_strOwner != trigger.m_strTableOwner);
+                                            || trigger.Owner() != trigger.m_strTableOwner);
                         out.NewLine();
                         out.PutLine("/");
                         out.NewLine();
@@ -326,17 +326,17 @@ void generate_unique_name (OciConnect& connect,
                     for (it; it != end; it++)
                     {
                         Constraint& constraint =
-                            dict.LookupConstraint(table.m_strOwner.c_str(), (*it).c_str());
+                            dict.LookupConstraint(table.Owner().c_str(), (*it).c_str());
 
                         if (constraint.m_strType[0] == 'P' || constraint.m_strType[0] == 'U'
                           || !constraint.IsGenerated())
                         {
 
                             out.Put("ALTER TABLE ");
-                            out.PutOwnerAndName(table.m_strOwner, bakName, settings.m_ShemaName);
+                            out.PutOwnerAndName(table.Owner(), bakName, settings.m_ShemaName);
                             out.NewLine();
                             out.Put("  DROP CONSTRAINT ");
-                            out.SafeWriteDBName(constraint.m_strName);
+                            out.SafeWriteDBName(constraint.Name());
                             if (constraint.m_strType[0] == 'P' || constraint.m_strType[0] == 'U')
                                 out.Put(" CASCADE");
                             out.NewLine();
@@ -355,7 +355,7 @@ void generate_unique_name (OciConnect& connect,
                     for (it; it != end; it++) {
                         Index& index = dict.LookupIndex((*it).c_str());
 
-                        if (index.m_strOwner == index.m_strTableOwner) {
+                        if (index.Owner() == index.m_strTableOwner) {
                             try {
                                 Constraint& constraint = dict.LookupConstraint((*it).c_str());
                                 if (constraint.m_strType[0] == 'P' || constraint.m_strType[0] == 'U')
@@ -367,9 +367,9 @@ void generate_unique_name (OciConnect& connect,
                         }
 
                         out.Put("DROP INDEX ");
-                        out.PutOwnerAndName(index.m_strOwner, index.m_strName,
+                        out.PutOwnerAndName(index.Owner(), index.Name(),
                                             settings.m_ShemaName
-                                            || index.m_strOwner != index.m_strTableOwner);
+                                            || index.Owner() != index.m_strTableOwner);
                         out.NewLine();
                         out.PutLine("/");
                         out.NewLine();
@@ -378,7 +378,7 @@ void generate_unique_name (OciConnect& connect,
                 }
 
                 {   out.Put("PROMPT CREATE ");
-                    out.PutOwnerAndName(table.m_strOwner, table.m_strName, settings.m_ShemaName);
+                    out.PutOwnerAndName(table.Owner(), table.Name(), settings.m_ShemaName);
                     out.NewLine();
 
                     table.WriteDefinition(out, settings);
@@ -397,7 +397,7 @@ void generate_unique_name (OciConnect& connect,
                     }
 
                     out.Put("INSERT /*+append*/ INTO ");
-                    out.PutOwnerAndName(table.m_strOwner, table.m_strName, settings.m_ShemaName);
+                    out.PutOwnerAndName(table.Owner(), table.Name(), settings.m_ShemaName);
                     out.Put(" (");
                     out.NewLine();
                     out.WriteColumns(columns, 2);
@@ -409,7 +409,7 @@ void generate_unique_name (OciConnect& connect,
                     out.WriteColumns(columns, 2);
                     out.PutIndent();
                     out.Put("FROM ");
-                    out.PutOwnerAndName(table.m_strOwner, bakName, settings.m_ShemaName);
+                    out.PutOwnerAndName(table.Owner(), bakName, settings.m_ShemaName);
                     out.NewLine();
                     out.MoveIndent(-2);
                     out.PutLine(")");
@@ -437,14 +437,14 @@ void generate_unique_name (OciConnect& connect,
                     for (; it != end; it++) {
                         const Constraint& constraint = *it->second;
                         if (constraint.m_strType[0] == 'R'
-                        && (constraint.m_strTableName != table.m_strName
-                           || constraint.m_strOwner != table.m_strOwner)) {
+                        && (constraint.m_strTableName != table.Name()
+                           || constraint.Owner() != table.Owner())) {
                             try {
                                 Constraint& r_constraint = dict.LookupConstraint(constraint.m_strROwner.c_str(),
                                                                                  constraint.m_strRConstraintName.c_str());
 
-                                if (r_constraint.m_strOwner == table.m_strOwner
-                                && r_constraint.m_strTableName == table.m_strName)
+                                if (r_constraint.Owner() == table.Owner()
+                                && r_constraint.m_strTableName == table.Name())
                                     constraint.Write(out, settings);
 
                             } catch (const XNotFound&)

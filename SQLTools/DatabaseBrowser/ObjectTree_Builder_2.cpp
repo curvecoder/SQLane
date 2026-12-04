@@ -414,8 +414,8 @@ void TableBase::Load (OciConnect& connect)
             metaColumn.m_nDataScale     = cur.IsNull(cn_col_data_scale)     ? -1 : cur.ToInt(cn_col_data_scale);
             metaColumn.m_nDataLength = (!cur.IsNull(cn_char_length) && cur.ToInt(cn_char_length) != 0)
                 ? cur.ToInt(cn_char_length) : cur.ToInt(cn_col_data_length);
-            metaColumn.m_defCharLengthSemantics = (defCharLengthSemantics == 'C') ? OraMetaDict::USE_CHAR : OraMetaDict::USE_BYTE;
-            metaColumn.m_charLengthSemantics = (cur.ToString(cn_col_char_used) == "C") ? OraMetaDict::USE_CHAR : OraMetaDict::USE_BYTE;
+            metaColumn.m_defCharLengthSemantics = (defCharLengthSemantics == 'C') ? OraMetaDict::CharLengthSemantics::Char : OraMetaDict::CharLengthSemantics::Byte;
+            metaColumn.m_charLengthSemantics = (cur.ToString(cn_col_char_used) == "C") ? OraMetaDict::CharLengthSemantics::Char : OraMetaDict::CharLengthSemantics::Byte;
             metaColumn.m_bNullable = OraMetaDict::Loader::IsYes(cur.ToString(cn_col_nullable));
             metaColumn.m_bVirtual  = (metaColumn.m_strDataType != "XMLTYPE") ? OraMetaDict::Loader::IsYes(cur.ToString(cn_col_virtual_column)) : false;
             // the following two columns might be truncated but that is not really important for our purpose here
@@ -1471,8 +1471,8 @@ void Type::Load (OciConnect& connect)
             metaColumn.m_nDataPrecision = cur.IsNull(cn_type_attr_precision) ? -1 : cur.ToInt(cn_type_attr_precision);
             metaColumn.m_nDataScale = cur.IsNull(cn_type_attr_scale) ? -1 : cur.ToInt(cn_type_attr_scale);
             metaColumn.m_nDataLength = !cur.IsNull(cn_type_attr_length) ? cur.ToInt(cn_type_attr_length) : -1;
-            metaColumn.m_defCharLengthSemantics = OraMetaDict::USE_BYTE; //???
-            metaColumn.m_charLengthSemantics = OraMetaDict::USE_BYTE;    //???
+            metaColumn.m_defCharLengthSemantics = OraMetaDict::CharLengthSemantics::Byte; //???
+            metaColumn.m_charLengthSemantics = OraMetaDict::CharLengthSemantics::Byte;    //???
             metaColumn.m_bNullable = true;
 
             Column* column = m_treeNodePool.Create<Column, Type>(this);
@@ -1516,8 +1516,8 @@ void Type::Load (OciConnect& connect)
             metaColumn.m_nDataPrecision = cur.IsNull(cn_coll_type_precision) ? -1 : cur.ToInt(cn_coll_type_precision);
             metaColumn.m_nDataScale = cur.IsNull(cn_coll_type_scale) ? -1 : cur.ToInt(cn_coll_type_scale);
             metaColumn.m_nDataLength = !cur.IsNull(cn_coll_type_length) ? cur.ToInt(cn_coll_type_length) : -1;
-            metaColumn.m_defCharLengthSemantics = OraMetaDict::USE_BYTE; //???
-            metaColumn.m_charLengthSemantics = OraMetaDict::USE_BYTE;    //???
+            metaColumn.m_defCharLengthSemantics = OraMetaDict::CharLengthSemantics::Byte; //???
+            metaColumn.m_charLengthSemantics = OraMetaDict::CharLengthSemantics::Byte;    //???
             metaColumn.m_bNullable = true;
 
             // TODO: move this logic in GetLabel

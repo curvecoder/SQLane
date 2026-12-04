@@ -233,8 +233,8 @@ namespace OraMetaDict
             else
                 _CHECK_AND_THROW_(0, "Code loading error:\nUnknown Error!");
 
-            p_code->m_strOwner = owner;
-            p_code->m_strName  = name;
+            p_code->SetOwner(owner);
+            p_code->SetName(name);
             p_code->m_strType  = type;
             p_code->m_strText  = out.str();
         }

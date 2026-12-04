@@ -143,8 +143,8 @@ void Loader::loadSequences (const char* owner, const char* name, bool byTable, b
         Sequence& seq = m_dictionary.CreateSequence(cur.ToString(cn_sequence_owner).c_str(), 
                                                     cur.ToString(cn_sequence_name).c_str());
 
-        cur.GetString(cn_sequence_owner, seq.m_strOwner);
-        cur.GetString(cn_sequence_name,  seq.m_strName);
+        seq.SetOwner(cur.ToString(cn_sequence_owner));
+        seq.SetName(cur.ToString(cn_sequence_name));
         cur.GetString(cn_min_value,      seq.m_strMinValue);
         cur.GetString(cn_max_value,      seq.m_strMaxValue);
         cur.GetString(cn_increment_by,   seq.m_strIncrementBy);
@@ -167,7 +167,7 @@ void Loader::loadSequences (const char* owner, const char* name, bool byTable, b
             for (; it != table.m_Columns.end(); ++it)
                 if (it->second->m_strColumnName == column_name)
                 {
-                    it->second->m_strSequenceName = seq.m_strName;
+                    it->second->m_strSequenceName = seq.Name();
                     cur.GetString(cn_generation_type, it->second->m_strIndentityGenerationType);
                 }
         }

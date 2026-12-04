@@ -155,11 +155,11 @@ void Loader::Init ()
             if (cur.ToInt(cn_init_record_type) == 1)
             {
                 User& user = m_dictionary.CreateUser(cur.ToString(1).c_str());
-                cur.GetString(cn_init_username, user.m_strName);
+                user.SetName(cur.ToString(cn_init_username));
                 cur.GetString(cn_init_def_tablespace, user.m_strDefTablespace);
 //TODO: verify                
                 if (cur.ToInt(cn_init_is_curr_schema) == 1)
-                    m_strCurSchema = user.m_strName;
+                    m_strCurSchema = user.Name();
             }
             else
             {

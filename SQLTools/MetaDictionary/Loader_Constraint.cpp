@@ -287,10 +287,10 @@ void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool use
             Constraint& constraint = dict.CreateConstraint(cur.ToString(cn_cons_owner).c_str(),
                                                            cur.ToString(cn_cons_constraint_name).c_str());
 
-            cur.GetString(cn_cons_owner            , constraint.m_strOwner);
+            constraint.SetOwner(cur.ToString(cn_cons_owner));
             cur.GetString(cn_cons_table_name       , constraint.m_strTableName);
             cur.GetString(cn_cons_constraint_type  , constraint.m_strType);
-            cur.GetString(cn_cons_constraint_name  , constraint.m_strName);
+            constraint.SetName(cur.ToString(cn_cons_constraint_name));
             cur.GetString(cn_cons_r_owner          , constraint.m_strROwner);
             cur.GetString(cn_cons_r_constraint_name, constraint.m_strRConstraintName);
             cur.GetString(cn_cons_delete_rule      , constraint.m_strDeleteRule);
@@ -313,8 +313,8 @@ void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool use
                     4 * 1024
                     );
                 
-                ovrfCur.Bind(":owner", constraint.m_strOwner.c_str());
-                ovrfCur.Bind(":name",  constraint.m_strName.c_str());
+                ovrfCur.Bind(":owner", constraint.Owner().c_str());
+                ovrfCur.Bind(":name",  constraint.Name().c_str());
 
                 ovrfCur.Execute();
                 ovrfCur.Fetch();
@@ -327,18 +327,18 @@ void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool use
             trim_symmetric(constraint.m_strSearchCondition);
 
             try {
-                Table& table = dict.LookupTable(constraint.m_strOwner.c_str(), constraint.m_strTableName.c_str());
+                Table& table = dict.LookupTable(constraint.Owner().c_str(), constraint.m_strTableName.c_str());
 
-                table.m_setConstraints.insert(constraint.m_strName);
+                table.m_setConstraints.insert(constraint.Name());
             }
             catch (const XNotFound&) {
                 try {
-                    View& view = dict.LookupView(constraint.m_strOwner.c_str(), constraint.m_strTableName.c_str());
+                    View& view = dict.LookupView(constraint.Owner().c_str(), constraint.m_strTableName.c_str());
 
                     if (constraint.m_strType == "O" || constraint.m_strType == "V") 
-                        view.m_strViewConstraint = constraint.m_strName;
+                        view.m_strViewConstraint = constraint.Name();
                     else
-                        view.m_setConstraints.insert(constraint.m_strName);
+                        view.m_setConstraints.insert(constraint.Name());
                 }
                 catch (const XNotFound&)
                 {

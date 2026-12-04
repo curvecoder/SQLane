@@ -117,7 +117,7 @@ void Loader::LoadGrantByGranteies (const char* owner, const char* grantee, bool 
                     p_container = &dict.CreateGrantee(cur.ToString(cn_grantee).c_str());
             }
 
-            cur.GetString(byGrantor ? cn_table_schema : cn_grantee, p_container->m_strName);
+            p_container->SetName(cur.ToString(byGrantor ? cn_table_schema : cn_grantee));
 
             //p_container->m_strName = p_container->m_strOwner;
 

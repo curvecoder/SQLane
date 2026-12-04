@@ -800,9 +800,13 @@
     <ClInclude Include="OpenEditor\VisualAttributesPageTree.h" />
     <ClInclude Include="MetaDictionary\Config.h" />
     <ClInclude Include="MetaDictionary\Loader.h" />
+    <ClInclude Include="MetaDictionary\DdlText.h" />
     <ClInclude Include="MetaDictionary\MetaDictionary.h" />
+    <ClInclude Include="MetaDictionary\MetaColumn.h" />
+    <ClInclude Include="MetaDictionary\MetaGrant.h" />
     <ClInclude Include="MetaDictionary\MetaObjects.h" />
     <ClInclude Include="MetaDictionary\MetaSettings.h" />
+    <ClInclude Include="MetaDictionary\MetaStorage.h" />
     <ClInclude Include="MetaDictionary\TextOutput.h" />
     <ClInclude Include="PropTreeCtrl\PropTreeCtrl.h" />
     <ClInclude Include="PropTreeCtrl\PropTreeCtrl2.h" />
@@ -1476,11 +1480,23 @@
     <ClCompile Include="MetaDictionary\Loader_Table.cpp" />
     <ClCompile Include="MetaDictionary\Loader_Trigger.cpp" />
     <ClCompile Include="MetaDictionary\Loader_View.cpp" />
+    <ClCompile Include="MetaDictionary\DdlText.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\MetaDictionary.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaColumn.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaGrant.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaObjects.cpp" />
     <ClCompile Include="MetaDictionary\MetaSettings.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaStorage.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="MetaDictionary\TextOutput.cpp">

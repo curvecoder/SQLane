@@ -19,7 +19,9 @@
 
 #include "MetaDictionary/MetaDictionary.h"
 
+#include "MetaDictionary/MetaGrant.h"
 #include "MetaDictionary/MetaObjects.h"
+#include "MetaDictionary/MetaStorage.h"
 
 #include <algorithm>
 #include <array>

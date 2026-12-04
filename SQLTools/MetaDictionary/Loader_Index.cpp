@@ -278,8 +278,8 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                 Index& index = m_dictionary.CreateIndex(cur.ToString(cn_inx_owner).c_str(),
                                                         cur.ToString(cn_inx_index_name).c_str());
 
-                cur.GetString(cn_inx_owner,      index.m_strOwner);
-                cur.GetString(cn_inx_index_name, index.m_strName);
+                index.SetOwner(cur.ToString(cn_inx_owner));
+                index.SetName(cur.ToString(cn_inx_index_name));
                               
                 cur.GetString(cn_inx_table_owner,index.m_strTableOwner);
                 cur.GetString(cn_inx_table_name, index.m_strTableName);
@@ -322,8 +322,8 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                 {
                     OciCursor cur_exp(m_connect, csz_ind_exp_sttm, 1, 4 * 1024);
                     
-                    cur_exp.Bind(":owner", index.m_strOwner.c_str());
-                    cur_exp.Bind(":name",  index.m_strName.c_str());
+                    cur_exp.Bind(":owner", index.Owner().c_str());
+                    cur_exp.Bind(":name",  index.Name().c_str());
 
                     cur_exp.Execute();
                     while (cur_exp.Fetch())
@@ -363,7 +363,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                 //if (index.m_nInstances <= 0) index.m_nInstances = 1;
 
                 string strKey;
-                strKey = index.m_strOwner + '.' + index.m_strName;
+                strKey = index.Owner() + '.' + index.Name();
 
                 if (index.m_Type == eitDomain) // 03.08.2003 improvement, domain index support
                 {
@@ -516,7 +516,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
     void load_iot_overflow (OciConnect& con, Index& index, Table& table)
     {
         OciCursor cur(con, 1);
-        prepare_cursor(cur, csz_iot_owrflw_sttm, index.m_strOwner.c_str(), index.m_strTableName.c_str(), false, false);
+        prepare_cursor(cur, csz_iot_owrflw_sttm, index.Owner().c_str(), index.m_strTableName.c_str(), false, false);
         
         cur.Execute();
         if (cur.Fetch())
@@ -540,8 +540,8 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
             table.m_IOTOverflow_includeColumn = cur.ToInt(cn_iot_owrflw_include_column);
 
             Table overflowDummy(table.GetDictionary());
-            overflowDummy.m_strName = cur.ToString(cn_iot_owrflw_table_name);
-            overflowDummy.m_strOwner = table.m_strOwner;
+            overflowDummy.SetName(cur.ToString(cn_iot_owrflw_table_name));
+            overflowDummy.SetOwner(table.Owner());
             
             load_part_info(con, overflowDummy);
             index.m_IOTOverflowPartitionDefaultStrorage = overflowDummy; // TODO: verify
@@ -749,7 +749,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
         {
             OciCursor cur(con);
             
-            prepare_cursor(cur, csz_part_info_sttm, index.m_strOwner.c_str(), index.m_strName.c_str(), false, false);
+            prepare_cursor(cur, csz_part_info_sttm, index.Owner().c_str(), index.Name().c_str(), false, false);
             
             cur.Execute();
             if (cur.Fetch())
@@ -771,8 +771,6 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                 index.m_bLocal = cur.ToString(cn_part_info_locality) == "LOCAL";
             
                 Loader::Read(cur, cn_part_info_def_tablespace_name, index.m_strTablespaceName);
-                if (index.m_strTablespaceName.GetValue() == "DEFAULT")
-                    index.m_strTablespaceName.IsDefault();
 
                 Loader::Read(cur, cn_part_info_def_pct_free,  index.m_nPctFree);
                 Loader::Read(cur, cn_part_info_def_ini_trans, index.m_nIniTrans);
@@ -852,7 +850,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
         {
             OciCursor cur(con);
             
-            prepare_cursor(cur, csz_part_col_sttm, index.m_strOwner.c_str(), index.m_strName.c_str(), false, false);
+            prepare_cursor(cur, csz_part_col_sttm, index.Owner().c_str(), index.Name().c_str(), false, false);
             
             cur.Execute();
             while (cur.Fetch())
@@ -865,7 +863,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
             OciCursor cur(con);
             string sttm = csz_part_sttm;
             sttm += (index.m_subpartitioningType != NONE) ? csz_subpart_sttm : csz_part_order_by_sttm;
-            prepare_cursor(cur, sttm.c_str(), index.m_strOwner.c_str(), index.m_strName.c_str(), false, false);
+            prepare_cursor(cur, sttm.c_str(), index.Owner().c_str(), index.Name().c_str(), false, false);
             
             Index::PartitionPtr lastPartitionPtr;
             cur.Execute();
@@ -937,7 +935,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
         {
             OciCursor cur(con);
             
-            prepare_cursor(cur, csz_overflow_part_sttm, index.m_strOwner.c_str(), index.m_strName.c_str(), false, false);
+            prepare_cursor(cur, csz_overflow_part_sttm, index.Owner().c_str(), index.Name().c_str(), false, false);
             
             cur.Execute();
             while (cur.Fetch())

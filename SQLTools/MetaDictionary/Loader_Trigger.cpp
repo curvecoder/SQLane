@@ -123,8 +123,8 @@ void Loader::LoadTriggers (const char* owner, const char* name, bool byTable, bo
                 Trigger& trigger = dict.CreateTrigger(cur.ToString(cn_owner).c_str(), 
                                                       cur.ToString(cn_trigger_name).c_str());
 
-                cur.GetString(cn_owner,       trigger.m_strOwner);
-                cur.GetString(cn_trigger_name,trigger.m_strName);
+                trigger.SetOwner(cur.ToString(cn_owner));
+                trigger.SetName(cur.ToString(cn_trigger_name));
                 cur.GetString(cn_table_owner, trigger.m_strTableOwner);
                 cur.GetString(cn_table_name,  trigger.m_strTableName);
                 cur.GetString(cn_description, trigger.m_strDescription);
@@ -147,7 +147,7 @@ void Loader::LoadTriggers (const char* owner, const char* name, bool byTable, bo
 				}
 
                 string strKey;
-                strKey = trigger.m_strOwner + '.' + trigger.m_strName;
+                strKey = trigger.Owner() + '.' + trigger.Name();
 
                 try 
                 {
