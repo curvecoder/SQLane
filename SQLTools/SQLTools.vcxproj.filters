@@ -785,6 +785,18 @@
     <ClInclude Include="MetaDictionary\MetaGrant.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaConstraint.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaIndex.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaSequence.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\MetaSynonym.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
     <ClInclude Include="MetaDictionary\MetaObjects.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
@@ -1989,6 +2001,18 @@
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaGrant.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaConstraint.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaIndex.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaSequence.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaSynonym.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaObjects.cpp">

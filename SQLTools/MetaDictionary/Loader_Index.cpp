@@ -288,37 +288,37 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                 cur.GetString(cn_inx_index_type, type);
 
                 if (type == "NORMAL")
-                    index.m_Type = eitNormal;
+                    index.m_Type = IndexType::Normal;
                 else if (type == "NORMAL/REV")
                 {
-                    index.m_Type = eitNormal;
+                    index.m_Type = IndexType::Normal;
                     index.m_bReverse = true;
                 }
                 else if (type == "BITMAP")
-                    index.m_Type = eitBitmap;
+                    index.m_Type = IndexType::Bitmap;
                 else if (type == "CLUSTER")
-                    index.m_Type = eitCluster;
+                    index.m_Type = IndexType::Cluster;
                 else if (type == "FUNCTION-BASED NORMAL")
-                    index.m_Type = eitFunctionBased;
+                    index.m_Type = IndexType::FunctionBased;
                 else if (type == "FUNCTION-BASED NORMAL/REV")
                 {
-                    index.m_Type = eitFunctionBased;
+                    index.m_Type = IndexType::FunctionBased;
                     index.m_bReverse = true;
                 }
                 else if (type == "FUNCTION-BASED BITMAP")
-                    index.m_Type = eitFunctionBasedBitmap;
+                    index.m_Type = IndexType::FunctionBasedBitmap;
                 else if (type == "IOT - TOP")
-                    index.m_Type = eitIOT_TOP;
+                    index.m_Type = IndexType::IotTop;
                 else if (type == "DOMAIN") // 03.08.2003 improvement, domain index support
-                    index.m_Type = eitDomain;
+                    index.m_Type = IndexType::Domain;
                 else
                     _CHECK_AND_THROW_(0 ,("Index loading error:\n\"" + type + "\" unsupporded index type!").c_str());
 
                 index.m_bUniqueness = (cur.ToString(cn_inx_uniqueness) == "UNIQUE") ? true : false;
                 index.m_bTemporary  = IsYes(cur.ToString(cn_inx_temporary));
 
-                if (index.m_Type == eitFunctionBased 
-                || index.m_Type == eitFunctionBasedBitmap)
+                if (index.m_Type == IndexType::FunctionBased 
+                || index.m_Type == IndexType::FunctionBasedBitmap)
                 {
                     OciCursor cur_exp(m_connect, csz_ind_exp_sttm, 1, 4 * 1024);
                     
@@ -365,7 +365,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                 string strKey;
                 strKey = index.Owner() + '.' + index.Name();
 
-                if (index.m_Type == eitDomain) // 03.08.2003 improvement, domain index support
+                if (index.m_Type == IndexType::Domain) // 03.08.2003 improvement, domain index support
                 {
                     index.m_strDomainOwner  = cur.ToString(cn_inx_domain_owner);
                     index.m_strDomain       = cur.ToString(cn_inx_domain);
@@ -379,7 +379,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
 
                 try
                 {
-                    if (index.m_Type == eitCluster)
+                    if (index.m_Type == IndexType::Cluster)
                     {
                         Cluster& cluster = m_dictionary.LookupCluster(index.m_strTableOwner.c_str(), 
                                                                       index.m_strTableName.c_str());
@@ -391,7 +391,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                                                                 index.m_strTableName.c_str());
                         table.m_setIndexes.insert(strKey);
 
-                        if (index.m_Type == eitIOT_TOP)
+                        if (index.m_Type == IndexType::IotTop)
                             load_iot_overflow(cur.GetConnect(), index, table);
                     }
                 }
@@ -409,8 +409,8 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
             
                 if (index.m_Columns.find(pos - 1) == index.m_Columns.end())
                     index.m_Columns[pos - 1] = cur.ToString(cn_inx_column_name);
-                else if (index.m_Type != eitFunctionBased 
-                && index.m_Type != eitFunctionBasedBitmap)
+                else if (index.m_Type != IndexType::FunctionBased 
+                && index.m_Type != IndexType::FunctionBasedBitmap)
                     _CHECK_AND_THROW_(0, "Index reengineering algorithm failure!");
             }
         }
@@ -743,8 +743,8 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
     static 
     void load_part_info  (OciConnect& con, Index& index)
     {
-        index.m_PartitioningType = NONE;
-        index.m_subpartitioningType = NONE;
+        index.m_PartitioningType = PartitioningType::None;
+        index.m_subpartitioningType = PartitioningType::None;
 
         {
             OciCursor cur(con);
@@ -757,16 +757,16 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                 string buff;
                 
                 cur.GetString(cn_part_info_type, buff);
-                if (buff == "RANGE")     index.m_PartitioningType = RANGE;
-                else if (buff == "HASH") index.m_PartitioningType = HASH;
-                else if (buff == "LIST") index.m_PartitioningType = LIST;
-                else index.m_PartitioningType = NONE;
+                if (buff == "RANGE")     index.m_PartitioningType = PartitioningType::Range;
+                else if (buff == "HASH") index.m_PartitioningType = PartitioningType::Hash;
+                else if (buff == "LIST") index.m_PartitioningType = PartitioningType::List;
+                else index.m_PartitioningType = PartitioningType::None;
 
                 cur.GetString(cn_part_info_subpart_type, buff);
-                if (buff == "RANGE")     index.m_subpartitioningType = RANGE;
-                else if (buff == "HASH") index.m_subpartitioningType = HASH;
-                else if (buff == "LIST") index.m_subpartitioningType = LIST;
-                else index.m_subpartitioningType = NONE;
+                if (buff == "RANGE")     index.m_subpartitioningType = PartitioningType::Range;
+                else if (buff == "HASH") index.m_subpartitioningType = PartitioningType::Hash;
+                else if (buff == "LIST") index.m_subpartitioningType = PartitioningType::List;
+                else index.m_subpartitioningType = PartitioningType::None;
 
                 index.m_bLocal = cur.ToString(cn_part_info_locality) == "LOCAL";
             
@@ -862,7 +862,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
         {
             OciCursor cur(con);
             string sttm = csz_part_sttm;
-            sttm += (index.m_subpartitioningType != NONE) ? csz_subpart_sttm : csz_part_order_by_sttm;
+            sttm += (index.m_subpartitioningType != PartitioningType::None) ? csz_subpart_sttm : csz_part_order_by_sttm;
             prepare_cursor(cur, sttm.c_str(), index.Owner().c_str(), index.Name().c_str(), false, false);
             
             Index::PartitionPtr lastPartitionPtr;
@@ -931,7 +931,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
             }
         }
 
-        if (index.m_Type == eitIOT_TOP)
+        if (index.m_Type == IndexType::IotTop)
         {
             OciCursor cur(con);
             

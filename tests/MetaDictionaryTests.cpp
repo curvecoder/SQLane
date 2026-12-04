@@ -1,6 +1,8 @@
 // Dictionary: the in-memory store of the schema objects read from the database, keyed by "OWNER.NAME" (or by
 // the name alone for users, tablespaces, grantors and grantees), and looked up by the Oracle object type.
+#include "MetaDictionary/MetaConstraint.h"
 #include "MetaDictionary/MetaDictionary.h"
+#include "MetaDictionary/MetaIndex.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaStorage.h"
 

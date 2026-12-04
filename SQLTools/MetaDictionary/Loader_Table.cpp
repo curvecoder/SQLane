@@ -787,8 +787,8 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
     // the procedure is used also for partitioned iot overflow  
     void load_part_info  (OciConnect& con, Table& table)
     {
-        table.m_PartitioningType = NONE;
-        table.m_subpartitioningType = NONE;
+        table.m_PartitioningType = PartitioningType::None;
+        table.m_subpartitioningType = PartitioningType::None;
 
         {
             OciCursor cur(con);
@@ -801,16 +801,16 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
                 string buff;
 
                 cur.GetString(cn_part_info_type, buff);
-                if (buff == "RANGE")     table.m_PartitioningType = RANGE;
-                else if (buff == "HASH") table.m_PartitioningType = HASH;
-                else if (buff == "LIST") table.m_PartitioningType = LIST;
-                else table.m_PartitioningType = NONE;
+                if (buff == "RANGE")     table.m_PartitioningType = PartitioningType::Range;
+                else if (buff == "HASH") table.m_PartitioningType = PartitioningType::Hash;
+                else if (buff == "LIST") table.m_PartitioningType = PartitioningType::List;
+                else table.m_PartitioningType = PartitioningType::None;
 
                 cur.GetString(cn_part_info_subpart_type, buff);
-                if (buff == "RANGE")     table.m_subpartitioningType = RANGE;
-                else if (buff == "HASH") table.m_subpartitioningType = HASH;
-                else if (buff == "LIST") table.m_subpartitioningType = LIST;
-                else table.m_subpartitioningType = NONE;
+                if (buff == "RANGE")     table.m_subpartitioningType = PartitioningType::Range;
+                else if (buff == "HASH") table.m_subpartitioningType = PartitioningType::Hash;
+                else if (buff == "LIST") table.m_subpartitioningType = PartitioningType::List;
+                else table.m_subpartitioningType = PartitioningType::None;
 
                 Loader::Read(cur, cn_part_info_def_tablespace_name, table.m_strTablespaceName);
 
@@ -916,7 +916,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
             OciCursor cur(con);
 
             string sttm(csz_part_col_sttm);
-            sttm += (table.m_subpartitioningType == NONE) ? csz_part_col_order_by_sttm : csz_subpart_col_sttm;
+            sttm += (table.m_subpartitioningType == PartitioningType::None) ? csz_part_col_order_by_sttm : csz_subpart_col_sttm;
             prepare_cursor(cur, sttm.c_str(), table.Owner().c_str(), table.Name().c_str(), false);
             cur.Execute();
 
@@ -933,7 +933,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
             OciCursor cur(con);
             string sttm = csz_part_sttm;
       
-            if (table.m_subpartitioningType != NONE)
+            if (table.m_subpartitioningType != PartitioningType::None)
             {
                 sttm += csz_subpart_sttm;
                 if (con.GetVersion() > OCI8::esvServer81X) 
@@ -995,7 +995,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
                 {
                     partitionPtr->m_strName = partition_name;
 
-                    if (table.m_subpartitioningType != NONE)
+                    if (table.m_subpartitioningType != PartitioningType::None)
                     {
                         if (!cur.IsNull(cn_part_block_size))
                         {

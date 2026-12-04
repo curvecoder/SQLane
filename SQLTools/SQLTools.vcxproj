@@ -804,6 +804,10 @@
     <ClInclude Include="MetaDictionary\MetaDictionary.h" />
     <ClInclude Include="MetaDictionary\MetaColumn.h" />
     <ClInclude Include="MetaDictionary\MetaGrant.h" />
+    <ClInclude Include="MetaDictionary\MetaConstraint.h" />
+    <ClInclude Include="MetaDictionary\MetaIndex.h" />
+    <ClInclude Include="MetaDictionary\MetaSequence.h" />
+    <ClInclude Include="MetaDictionary\MetaSynonym.h" />
     <ClInclude Include="MetaDictionary\MetaObjects.h" />
     <ClInclude Include="MetaDictionary\MetaSettings.h" />
     <ClInclude Include="MetaDictionary\MetaStorage.h" />
@@ -1490,6 +1494,18 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaGrant.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaConstraint.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaIndex.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaSequence.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\MetaSynonym.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="MetaDictionary\MetaObjects.cpp" />

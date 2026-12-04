@@ -39,9 +39,13 @@
 #include <memory>
 #include <set>
 #include "MetaDictionary/MetaColumn.h"
+#include "MetaDictionary/MetaConstraint.h"
 #include "MetaDictionary/MetaGrant.h"
+#include "MetaDictionary/MetaIndex.h"
+#include "MetaDictionary/MetaSequence.h"
 #include "MetaDictionary/MetaSettings.h"
 #include "MetaDictionary/MetaStorage.h"
+#include "MetaDictionary/MetaSynonym.h"
 
 namespace OraMetaDict 
 {
@@ -54,132 +58,6 @@ namespace OraMetaDict
     using std::list;
     using std::vector;
     using std::shared_ptr;
-
-    /// Table partitions subobject //////////////////////////////////////////
-    enum PartitioningType { NONE, RANGE, LIST, HASH };
-
-    /// Index partitions subobject //////////////////////////////////////////
-    class IndexPartition : public IndexStorage
-    {
-    public:
-        typedef shared_ptr<IndexPartition> PartitionPtr;
-        typedef vector<PartitionPtr> PartitionContainer;
-
-        PartitionContainer m_subpartitions;
-
-        string m_strName;
-        string m_strHighValue;
-
-        IndexPartition () {}
-
-    private:
-        // copy-constraction & assign-operation is not supported
-        IndexPartition (const IndexPartition&);
-        void operator = (const IndexPartition&);
-    };
-
-    /// INDEX object ////////////////////////////////////////////////////////
-    enum IndexType { eitNormal, eitBitmap, eitCluster, eitFunctionBased, eitFunctionBasedBitmap, eitIOT_TOP, eitDomain };
-
-    class Index : public DbObject, public IndexStorage  
-    {
-    public:
-        explicit Index (Dictionary& dictionary);
-
-        const char* GetTypeStr () const override { return "INDEX"; };
-        bool IsGenerated ()       const override { return m_bGenerated; }
-        int Write (TextOutput& out, const WriteSettings&) const override;
-
-        void WriteIndexParams (TextOutput&, const WriteSettings&, bool skip_parallel = false) const;
-        void WriteCompress (TextOutput&, const WriteSettings&) const;
-        void WriteIOTClause (TextOutput&, const WriteSettings&, bool overflow) const;
-
-    public:
-        string m_strTableOwner, 
-               m_strTableName; // may be cluster
-
-        string m_strDomainOwner, // 03.08.2003 improvement, domain index support
-               m_strDomain,
-               m_strDomainParams;
-
-        IndexType m_Type;
-        bool      m_bUniqueness;
-        bool      m_bTemporary;
-        bool      m_bGenerated;
-        bool      m_bReverse;
-        bool      m_bIndexCompression;
-
-        map<int,string> m_Columns; // or expression for eitFunctionBased
-        map<int,bool>   m_isExpression;
-
-        TableStorage m_IOTOverflow_Storage; 
-        int m_IOTOverflow_PCTThreshold;
-
-        typedef vector<string>  PartKeyColumnContainer;
-        typedef shared_ptr<IndexPartition> PartitionPtr;
-        typedef vector<PartitionPtr> PartitionContainer;
-        typedef shared_ptr<TableStorage> IOTOverflowStoragePtr;
-        typedef vector<IOTOverflowStoragePtr> IOTOverflowStorageContainer;
-
-        PartitioningType        m_PartitioningType;
-        PartKeyColumnContainer  m_PartKeyColumns;
-        PartitionContainer      m_Partitions;
-        PartitioningType        m_subpartitioningType;
-        string                  m_interval; // for range partitioning
-
-        IOTOverflowStorageContainer m_IOTOverflowPartitions; 
-        TableStorage m_IOTOverflowPartitionDefaultStrorage;
-
-        bool m_bLocal;
-
-    private:
-        void writeDomainClause (TextOutput&, const WriteSettings&) const;
-        void writeIndexPartitions (TextOutput&, const WriteSettings&) const;
-        void writeSubpartitions (TextOutput& out, const WriteSettings& settings, const PartitionContainer& subpartitions) const;
-
-        // copy-constraction & assign-operation is not supported
-        Index (const Index&);
-        void operator = (const Index&);
-    };
-
-
-    /// CONSTRAINT object ///////////////////////////////////////////////////
-    class Constraint : public DbObject 
-    {
-    public:
-        explicit Constraint (Dictionary& dictionary);
-
-        bool IsNotNullCheck () const;
-        bool IsGenerated () const override { return m_bGenerated; }
-
-        const char* GetTypeStr () const override { return "CONSTRAINT"; };
-        int Write (TextOutput& out, const WriteSettings&) const override;
-        void WritePrimaryKeyForIOT (TextOutput& out, const WriteSettings&) const;
-
-    public:
-        string m_strTableName,
-               m_strType,
-               m_strROwner,
-               m_strRConstraintName,
-               m_strDeleteRule,
-               m_strStatus,
-               m_strSearchCondition;
-
-        map<int,string> m_Columns;
-
-        bool m_bDeferrable;
-        bool m_bDeferred;
-        bool m_bGenerated;
-        bool m_bOnView;
-        bool m_bRely;
-        bool m_bNoValidate;
-
-    private:
-        // copy-constraction & assign-operation is not supported
-        Constraint (const Constraint&);
-        void operator = (const Constraint&);
-    };
-
 
     /// TableBase is ancestor of TABLE, SNAPSHOT & SNAPSHOT LOG /////////////
     class TableBase : public DbObject, public TableStorage 
@@ -331,35 +209,6 @@ namespace OraMetaDict
     };
 
 
-    /// SEQUENCE object /////////////////////////////////////////////////////
-    class Sequence : public DbObject 
-    {
-    public:
-        explicit Sequence (Dictionary& dictionary);
-
-        bool IsGrantable () const override { return true; }
-        const char* GetTypeStr () const override { return "SEQUENCE"; };
-        int Write (TextOutput& out, const WriteSettings&) const override;
-
-        string GetIdentityOptions (const WriteSettings& settings) const;
-
-    public:
-        string m_strMinValue,
-               m_strMaxValue,
-               m_strIncrementBy,
-               m_strCacheSize,
-               m_strLastNumber;
-        bool   m_bCycleFlag,
-               m_bOrderFlag,
-               m_bGenerated;
-
-    private:
-        // copy-constraction & assign-operation is not supported
-        Sequence (const Sequence&);
-        void operator = (const Sequence&);
-    };
-
-
     /// Abstract base class for procedural db object classes ////////////////
     class PlsCode : public DbObject 
     {
@@ -505,29 +354,6 @@ namespace OraMetaDict
     };
 
 
-    /// SYNONYM object //////////////////////////////////////////////////////
-    class Synonym : public DbObject 
-    {
-    public:
-        explicit Synonym (Dictionary& dictionary) 
-            : DbObject(dictionary) {};
-
-        bool        IsLight ()   const override { return true; };
-        const char* GetTypeStr () const override { return "SYNONYM"; };
-        int Write (TextOutput& out, const WriteSettings&) const override;
-
-    public:
-        string m_strRefOwner, 
-               m_strRefName, 
-               m_strRefDBLink;
-
-    private:
-        // copy-constraction & assign-operation is not supported
-        Synonym (const Synonym&);
-        void operator = (const Synonym&);
-    };
-
-
     /// CLUSTER object //////////////////////////////////////////////////////
     class Cluster : public DbObject, public TableStorage 
     {
@@ -555,29 +381,6 @@ namespace OraMetaDict
         // copy-constraction & assign-operation is not supported
         Cluster (const Cluster&);
         void operator = (const Cluster&);
-    };
-
-
-    /// DATABASE LINK object ////////////////////////////////////////////////
-    class DBLink : public DbObject 
-    {
-    public:
-        string m_strUser,
-               m_strPassword,
-               m_strHost;
-    public:
-
-        explicit DBLink (Dictionary& dictionary) 
-        : DbObject(dictionary) {};
-
-        bool IsLight ()     const override { return true; }
-        const char* GetTypeStr () const override { return "DATABASE LINK"; };
-        int Write (TextOutput& out, const WriteSettings&) const override;
-
-    private:
-        // copy-constraction & assign-operation is not supported
-        DBLink (const DBLink&);
-        void operator = (const DBLink&);
     };
 
 

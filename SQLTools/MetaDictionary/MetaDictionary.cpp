@@ -19,9 +19,13 @@
 
 #include "MetaDictionary/MetaDictionary.h"
 
+#include "MetaDictionary/MetaConstraint.h"
 #include "MetaDictionary/MetaGrant.h"
+#include "MetaDictionary/MetaIndex.h"
 #include "MetaDictionary/MetaObjects.h"
+#include "MetaDictionary/MetaSequence.h"
 #include "MetaDictionary/MetaStorage.h"
+#include "MetaDictionary/MetaSynonym.h"
 
 #include <algorithm>
 #include <array>
