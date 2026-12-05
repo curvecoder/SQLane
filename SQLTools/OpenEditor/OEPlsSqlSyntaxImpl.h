@@ -16,12 +16,12 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
 */
 
-#include "Common/FixedArray.h"
+#include "Containers/FixedArray.h"
 #include "OpenEditor/OEPlsSqlSyntax.h"
 
 namespace OpenEditor
 { 
-    using Common::FixedArray;
+    using Containers::FixedArray;
 
     // Index into a node's own m_tokens, or -1 when nothing was recorded. Every node
     // type below holds a FixedArray<Token, N> with N <= 14, and FixedArray's
@@ -35,7 +35,7 @@ namespace OpenEditor
     static_assert((token_inx)-1 < 0, "token_inx must stay signed: -1 is the 'absent' sentinel");
 
     // Capacity of a node's own token array, or -1 when it can grow. A partial
-    // specialisation on FixedArray, so Common/FixedArray.h needs no change.
+    // specialisation on FixedArray, so Containers/FixedArray.h needs no change.
     template <class TokenArray> struct NodeTokenCapacity { enum { value = -1 }; };
     template <class T, int N> struct NodeTokenCapacity<FixedArray<T, N> > { enum { value = N }; };
 

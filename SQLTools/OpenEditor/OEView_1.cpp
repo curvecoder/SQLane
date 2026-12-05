@@ -4578,12 +4578,12 @@ struct SplitLineContext
 {
     DelimitersMap m_newLineAfterDelim;
     DelimitersMap m_spaceChar;
-    Common::FastmapW<bool> m_controlChar;
+    Containers::FastmapW<bool> m_controlChar;
     int m_dontChangeBetween_Index;
-    Common::FastmapW<int> m_dontChangeBetween_OpenBraces;  // contains brace index for initialized and -1 for empty entries
-    Common::FastmapW<int> m_dontChangeBetween_ClosingBraces; // contains brace index for initialized and -1 for empty entries
-    Common::FastmapW<int> m_ignoreNewLineAfterBetween_OpenBraces;  // contains brace index for initialized and -1 for empty entries
-    Common::FastmapW<int> m_ignoreNewLineAfterBetween_ClosingBraces;  // contains brace index for initialized and -1 for empty entries
+    Containers::FastmapW<int> m_dontChangeBetween_OpenBraces;  // contains brace index for initialized and -1 for empty entries
+    Containers::FastmapW<int> m_dontChangeBetween_ClosingBraces; // contains brace index for initialized and -1 for empty entries
+    Containers::FastmapW<int> m_ignoreNewLineAfterBetween_OpenBraces;  // contains brace index for initialized and -1 for empty entries
+    Containers::FastmapW<int> m_ignoreNewLineAfterBetween_ClosingBraces;  // contains brace index for initialized and -1 for empty entries
     std::map<int, int> m_ignoreNewLineAfterBetween_IndexMap;
     bool m_firstLine, m_skippingNewLineAfter;
 

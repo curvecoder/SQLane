@@ -20,7 +20,7 @@
 #pragma once
 
 #include <string>
-#include <COMMON/NVector.h>
+#include <Containers/NVector.h>
 #include "OpenGrid/GridSourceBase.h"
 
 using std::string;
@@ -95,7 +95,7 @@ struct plan_table_record
 class ExplainPlanSource : public OG2::GridSourceBase
 {
     static CImageList m_imageList;
-    Common::nvector<plan_table_record> m_table;
+    Containers::nvector<plan_table_record> m_table;
     mutable int m_lastRow, m_lastIndex;
 
 public:

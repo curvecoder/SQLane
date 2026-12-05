@@ -28,7 +28,7 @@
 #define _THROW2(x, y) do { throw (x(y)); } while (false)
 #endif
 
-namespace Common
+namespace Containers
 {
 
 template<class T>
@@ -122,4 +122,4 @@ private:
 		}
 };
 
-}; // Common
+}; // namespace Containers

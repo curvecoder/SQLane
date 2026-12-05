@@ -1,4 +1,4 @@
-#include "Common/QuickArray.h"
+#include "Containers/QuickArray.h"
 
 #include <doctest/doctest.h>
 
@@ -8,8 +8,8 @@
 #include <stdexcept>
 #include <vector>
 
-using Common::GrowthStep;
-using Common::QuickArray;
+using Containers::GrowthStep;
+using Containers::QuickArray;
 
 namespace {
 

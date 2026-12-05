@@ -25,7 +25,7 @@
 #include <utility>
 #include <vector>
 
-namespace Common {
+namespace Containers {
 
 // The number of elements by which a QuickArray grows when it is full, 0 for the default growth.
 struct GrowthStep {
@@ -168,4 +168,4 @@ private:
     size_type m_growBy;
 };
 
-} // namespace Common
+} // namespace Containers

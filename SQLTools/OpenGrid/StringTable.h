@@ -20,7 +20,7 @@
 #pragma once
 
 #include "CalcLines.h"
-#include "Common/NVector.h"
+#include "Containers/NVector.h"
 
 #include <cstddef>
 #include <string>
@@ -45,7 +45,7 @@ public:
     void SetImageIndex(int image) { m_imageIndex = image; }
 
 private:
-    Common::nvector<std::string> m_row{"StringRow::m_row"};
+    Containers::nvector<std::string> m_row{"StringRow::m_row"};
     int m_imageIndex = -1;
 };
 
@@ -83,8 +83,8 @@ public:
     void SetImageIndex(int row, int image) { Row(row).SetImageIndex(image); }
 
     // Layout metrics, the same four questions ValueTable answers and with the same numbers.
-    void GetMaxColumnWidthByFirstLine(Common::nvector<std::size_t>& result, OG2::IndexSpan rows) const;
-    void GetMaxRowWidthByFirstLine(Common::nvector<std::size_t>& result, OG2::IndexSpan columns) const;
+    void GetMaxColumnWidthByFirstLine(Containers::nvector<std::size_t>& result, OG2::IndexSpan rows) const;
+    void GetMaxRowWidthByFirstLine(Containers::nvector<std::size_t>& result, OG2::IndexSpan columns) const;
 
     // Unlike ValueTable's, these throw std::out_of_range for a column or row outside the table.
     [[nodiscard]] int GetMaxLinesInColumn(int col, OG2::LineLimit limit) const;
@@ -94,6 +94,6 @@ private:
     [[nodiscard]] const StringRow& Row(int row) const { return m_table.at(static_cast<std::size_t>(row)); }
     StringRow& Row(int row) { return m_table.at(static_cast<std::size_t>(row)); }
 
-    Common::ndeque<StringRow> m_table{"StringTable::m_table"};
+    Containers::ndeque<StringRow> m_table{"StringTable::m_table"};
     int m_columnCount = 0;
 };

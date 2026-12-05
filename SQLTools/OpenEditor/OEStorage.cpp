@@ -44,7 +44,7 @@
 
 #include "COMMON/ExceptionHandling.h"
 #include "Common/MyUtf.h"
-#include "Common/QuickArray.h"
+#include "Containers/QuickArray.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/EditContextBase.h"
 #include "OpenEditor/OELanguageSupportFactory.h"
@@ -134,7 +134,7 @@ void Storage::NotificationDisabler::Enable()
 }
 
 Storage::Storage()
-    : m_lines(INITIAL_LINES, Common::GrowthStep{LINES_GROWTH}), m_scanner(*this),
+    : m_lines(INITIAL_LINES, Containers::GrowthStep{LINES_GROWTH}), m_scanner(*this),
       m_searcher(&SharedSearcher())
 {
     m_scanner.Invalidate(0);

@@ -1,5 +1,5 @@
 #include "Common/OEString.h"
-#include "Common/QuickArray.h"
+#include "Containers/QuickArray.h"
 #include "OpenEditor/StorageString.h"
 
 #include <doctest/doctest.h>
@@ -78,8 +78,8 @@ static_assert(OpenEditor::BookmarkGroupBit(OpenEditor::EBookmarkGroup::Random) =
 
 static_assert(std::is_base_of_v<Common::OEString<char>, StorageStringA>);
 static_assert(std::is_base_of_v<Common::OEString<wchar_t>, StorageStringW>);
-static_assert(std::is_same_v<OpenEditor::StringArrayA, Common::QuickArray<StorageStringA>>);
-static_assert(std::is_same_v<StringArrayW, Common::QuickArray<StorageStringW>>);
+static_assert(std::is_same_v<OpenEditor::StringArrayA, Containers::QuickArray<StorageStringA>>);
+static_assert(std::is_same_v<StringArrayW, Containers::QuickArray<StorageStringW>>);
 
 TEST_CASE("StorageString_WhenCreated_IsEmptyWithABlankTag")
 {

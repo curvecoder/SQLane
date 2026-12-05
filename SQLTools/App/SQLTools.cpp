@@ -38,7 +38,7 @@ using namespace Gdiplus;
 #include "VersionInfo.rh"
 #include <COMMON/OsInfo.h>
 #include <COMMON/ExceptionHandling.h>
-#include "COMMON/NVector.h"
+#include "Containers/NVector.h"
 #include <COMMON/ConfigFilesLocator.h>
 #include "DatabaseBrowser/ObjectTree_Builder.h"
 #include "Threading/Thread.h"

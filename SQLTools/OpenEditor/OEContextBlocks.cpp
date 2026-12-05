@@ -30,7 +30,7 @@
 #include "stdafx.h"
 
 #include "Common/OEString.h"
-#include "Common/QuickArray.h"
+#include "Containers/QuickArray.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/LineSplitter.h"
 #include "OpenEditor/OEContext.h"
@@ -231,7 +231,7 @@ void EditContext::insertFollowingLines(LineSplitter& splitter)
     // Inserted together: one storage operation for the whole lines of a large paste (17.09.2002).
     constexpr std::size_t initialLines = 1024;
     constexpr std::size_t growthLines = std::size_t{16} * 1024;
-    StringArrayW lines(initialLines, Common::GrowthStep{growthLines});
+    StringArrayW lines(initialLines, Containers::GrowthStep{growthLines});
 
     m_curPos.column = 0;
     while (const auto next = splitter.Next()) {

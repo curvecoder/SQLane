@@ -53,6 +53,9 @@
     <Filter Include="App">
       <UniqueIdentifier>{30F2AF8D-D1C3-460B-BADA-1BBBECDC4BE7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Containers">
+      <UniqueIdentifier>{4f43e987-5260-42ed-9a25-12f8a1687394}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Common">
       <UniqueIdentifier>{b59f6292-a0cf-4483-994e-7d057604294c}</UniqueIdentifier>
       <Extensions>*.*</Extensions>
@@ -1157,8 +1160,8 @@
     <ClInclude Include="Common\FakeRClick.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\Fastmap.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Containers\Fastmap.h">
+      <Filter>Containers</Filter>
     </ClInclude>
     <ClInclude Include="Common\FileExplorerWnd.h">
       <Filter>Common</Filter>
@@ -1166,8 +1169,8 @@
     <ClInclude Include="Common\FilenameTemplate.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\FixedArray.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Containers\FixedArray.h">
+      <Filter>Containers</Filter>
     </ClInclude>
     <ClInclude Include="Common\GlobalMutex.h">
       <Filter>Common</Filter>
@@ -1193,8 +1196,8 @@
     <ClInclude Include="Common\MyUtf.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\NVector.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Containers\NVector.h">
+      <Filter>Containers</Filter>
     </ClInclude>
     <ClInclude Include="Common\OEString.h">
       <Filter>Common</Filter>
@@ -1238,8 +1241,8 @@
     <ClInclude Include="Common\ScreenScale.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\QuickArray.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Containers\QuickArray.h">
+      <Filter>Containers</Filter>
     </ClInclude>
     <ClInclude Include="Common\RecentFilesListCtrl.h">
       <Filter>Common</Filter>

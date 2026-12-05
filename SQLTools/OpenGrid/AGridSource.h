@@ -28,7 +28,7 @@
 /***************************************************************************/
 
 #include <ostream>
-#include <COMMON/NVector.h>
+#include <Containers/NVector.h>
 #include "AGridController.h"
 
 namespace OG2 /* OpenGrid v2 */
@@ -190,7 +190,7 @@ protected:
 protected:
     bool m_empty;
     bool m_disableNotifications;
-    Common::nvector<AGridController*> m_GridControllers;
+    Containers::nvector<AGridController*> m_GridControllers;
 };
 
 }//namespace OG2

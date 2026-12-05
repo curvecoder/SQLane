@@ -22,7 +22,7 @@
 #pragma once
 
 #include <OpenGrid/GridView.h>
-#include <COMMON/QuickArray.h>
+#include <Containers/QuickArray.h>
 #include "OpenEditor/LineId.h"
 
     class CSQLToolsApp;
@@ -61,7 +61,7 @@ protected:
 private:
     const string& COutputView::getString (int col);
 
-    Common::QuickArray<OpenEditor::LineId> m_lineIDs;
+    Containers::QuickArray<OpenEditor::LineId> m_lineIDs;
     std::set<int> m_skippedErrors;
     bool m_NoMoreError;
     static CImageList m_imageList;

@@ -16,12 +16,12 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
 */
 
-#include "Common/FixedArray.h"
+#include "Containers/FixedArray.h"
 #include "OpenEditor/OEPlsSqlSyntax.h"
 
 namespace OpenEditor
 { 
-    using Common::FixedArray;
+    using Containers::FixedArray;
     typedef FixedArray<Token, 7> RecognitionPattern;
 
     struct ScriptFactory

@@ -84,7 +84,7 @@ int ExplainPlanSource::RowToInx (int row) const
     if (row == m_lastRow)
         return m_lastIndex;
 
-    Common::nvector<plan_table_record>::const_iterator it = m_table.begin();
+    Containers::nvector<plan_table_record>::const_iterator it = m_table.begin();
 
     for (int i = 0, inx = 0; it != m_table.end(); ++it, ++inx)
     {
@@ -107,7 +107,7 @@ void ExplainPlanSource::CalcRowNumbering ()
 {
     m_lastRow = m_lastIndex = -1;
 
-    Common::nvector<plan_table_record>::iterator it = m_table.begin();
+    Containers::nvector<plan_table_record>::iterator it = m_table.begin();
 
     for (; it != m_table.end(); ++it)
         if (!it->display_visible) 
@@ -269,7 +269,7 @@ int ExplainPlanSource::GetCount (OG2::eDirection dir) const
     if (dir == edVert) 
     {
         int ncount = 0;
-        Common::nvector<plan_table_record>::const_iterator it = m_table.begin();
+        Containers::nvector<plan_table_record>::const_iterator it = m_table.begin();
 
         for (; it != m_table.end(); ++it)
             if (it->display_visible) 

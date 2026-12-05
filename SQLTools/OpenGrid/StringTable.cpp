@@ -25,7 +25,7 @@
 #include "StringTable.h"
 
 #include "CalcLines.h"
-#include "Common/NVector.h"
+#include "Containers/NVector.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -61,7 +61,7 @@ void StringTable::Delete(int row)
     }
 }
 
-void StringTable::GetMaxColumnWidthByFirstLine(Common::nvector<std::size_t>& result,
+void StringTable::GetMaxColumnWidthByFirstLine(Containers::nvector<std::size_t>& result,
                                                OG2::IndexSpan rows) const
 {
     result.assign(static_cast<std::size_t>(m_columnCount), 0);
@@ -80,7 +80,7 @@ void StringTable::GetMaxColumnWidthByFirstLine(Common::nvector<std::size_t>& res
 
 // Despite the shared ByFirstLine name this measures the whole cell and never truncates at a newline,
 // as ValueTable's does: unifying the two would re-width form exports.
-void StringTable::GetMaxRowWidthByFirstLine(Common::nvector<std::size_t>& result,
+void StringTable::GetMaxRowWidthByFirstLine(Containers::nvector<std::size_t>& result,
                                             OG2::IndexSpan columns) const
 {
     result.assign(m_table.size(), 0);

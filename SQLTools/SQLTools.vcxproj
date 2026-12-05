@@ -577,10 +577,10 @@
     <ClInclude Include="Common\ErrorDlg.h" />
     <ClInclude Include="Common\ExceptionHandling.h" />
     <ClInclude Include="Common\FakeRClick.h" />
-    <ClInclude Include="Common\Fastmap.h" />
+    <ClInclude Include="Containers\Fastmap.h" />
     <ClInclude Include="Common\FileExplorerWnd.h" />
     <ClInclude Include="Common\FilenameTemplate.h" />
-    <ClInclude Include="Common\FixedArray.h" />
+    <ClInclude Include="Containers\FixedArray.h" />
     <ClInclude Include="Common\GlobalMutex.h" />
     <ClInclude Include="Common\GUICommandDictionary.h" />
     <ClInclude Include="Common\InputDlg.h" />
@@ -592,7 +592,7 @@
     <ClInclude Include="Common\ManagedListCtrlFilterDlg.h" />
     <ClInclude Include="Common\MemoryMappedFile.h" />
     <ClInclude Include="Common\MyUtf.h" />
-    <ClInclude Include="Common\NVector.h" />
+    <ClInclude Include="Containers\NVector.h" />
     <ClInclude Include="Common\OEString.h" />
     <ClInclude Include="Common\OETabCtrl.h" />
     <ClInclude Include="Common\OsException.h" />
@@ -608,7 +608,7 @@
     <ClInclude Include="Common\PropTreeSearchBar.h" />
     <ClInclude Include="Common\ScaledImageList.h" />
     <ClInclude Include="Common\ScreenScale.h" />
-    <ClInclude Include="Common\QuickArray.h" />
+    <ClInclude Include="Containers\QuickArray.h" />
     <ClInclude Include="Common\RecentFilesListCtrl.h" />
     <ClInclude Include="Common\RecentFileWnd.h" />
     <ClInclude Include="Common\SEException.h" />

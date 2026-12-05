@@ -22,11 +22,11 @@
 #include "ValueTable.h"
 
 #include "CalcLines.h" // calc_lines: the one definition, shared verbatim with StringTable.cpp
-#include "Common/NVector.h"
 #include "Common/SqlArena.h"
 #include "Common/SqlFormat.h"
 #include "Common/SqlValue.h"
 #include "Common/ValueDict.h"
+#include "Containers/NVector.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -577,7 +577,7 @@ std::size_t ValueTable::BytesAllocated() const
 
 // The four layout metrics, written to produce the same numbers StringTable produces: drawn row
 // height and exported column width both derive from them, so a one-character drift is a regression.
-void ValueTable::GetMaxColumnWidthByFirstLine(Common::nvector<std::size_t>& result, IndexSpan rows) const
+void ValueTable::GetMaxColumnWidthByFirstLine(Containers::nvector<std::size_t>& result, IndexSpan rows) const
 {
     result.assign(Columns(), 0);
 
@@ -596,7 +596,7 @@ void ValueTable::GetMaxColumnWidthByFirstLine(Common::nvector<std::size_t>& resu
 
 // Asymmetry kept exactly as StringTable had it: despite the shared ByFirstLine name this measures
 // the whole cell and never truncates at a newline. Unifying the two would re-width form exports.
-void ValueTable::GetMaxRowWidthByFirstLine(Common::nvector<std::size_t>& result, IndexSpan columns) const
+void ValueTable::GetMaxRowWidthByFirstLine(Containers::nvector<std::size_t>& result, IndexSpan columns) const
 {
     const int rows = GetRowCount();
     result.assign(static_cast<std::size_t>(rows), 0);

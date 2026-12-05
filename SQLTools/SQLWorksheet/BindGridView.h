@@ -25,7 +25,7 @@
 #define __BINDSTRGRIDVIEW_H__
 
 #include <OpenGrid/GridView.h>
-#include <COMMON/QuickArray.h>
+#include <Containers/QuickArray.h>
 #include "BindSource.h"
 
     class CSQLToolsApp;

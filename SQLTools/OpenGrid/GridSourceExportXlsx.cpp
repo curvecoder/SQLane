@@ -201,7 +201,7 @@ namespace
     {
         const bool table = source.IsTableOrientation();
 
-        Common::nvector<size_t> measured("ExportXlsx::measured");
+        Containers::nvector<size_t> measured("ExportXlsx::measured");
 
         // The exported rows. An empty selection makes this (0, -1), which both storages read as "no
         // rows" and answer with a zeroed vector, so every width below falls back to the default.

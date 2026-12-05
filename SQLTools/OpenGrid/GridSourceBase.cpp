@@ -43,7 +43,7 @@ static char THIS_FILE[] = __FILE__;
 
 namespace OG2
 {
-    using Common::nvector;
+    using Containers::nvector;
 
     ETextFormat IGridTextSource::m_OutputFormat = etfPlainText;
     char IGridTextSource::m_FieldDelimiterChar = ',';

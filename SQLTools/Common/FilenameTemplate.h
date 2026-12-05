@@ -17,7 +17,7 @@
 */
 
 #pragma once
-#include <Common/FixedArray.h>
+#include <Containers/FixedArray.h>
 
 namespace Common
 {
@@ -31,7 +31,7 @@ namespace Common
             : timeFormat(tf), displayFormat(df), menuLabel(ml) {}
     };
     
-    typedef FixedArray<FilenameTemplateField, 12> FilenameTemplateFields;
+    typedef Containers::FixedArray<FilenameTemplateField, 12> FilenameTemplateFields;
 
 class FilenameTemplate
 {

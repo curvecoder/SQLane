@@ -19,7 +19,7 @@
 #pragma once
 
 #include "Common/OEString.h"
-#include "Common/QuickArray.h"
+#include "Containers/QuickArray.h"
 
 #include <cstdint>
 
@@ -74,8 +74,8 @@ public:
 };
 
 using StorageStringA = StorageString<char>;
-using StringArrayA = Common::QuickArray<StorageStringA>;
+using StringArrayA = Containers::QuickArray<StorageStringA>;
 using StorageStringW = StorageString<wchar_t>;
-using StringArrayW = Common::QuickArray<StorageStringW>;
+using StringArrayW = Containers::QuickArray<StorageStringW>;
 
 } // namespace OpenEditor

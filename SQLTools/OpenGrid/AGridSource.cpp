@@ -34,7 +34,7 @@ static char THIS_FILE[] = __FILE__;
 
 namespace OG2 {
 
-    using Common::nvector;
+    using Containers::nvector;
 
 AGridSource::AGridSource () 
     : m_empty(true), 

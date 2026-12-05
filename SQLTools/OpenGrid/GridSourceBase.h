@@ -32,7 +32,7 @@
 /***************************************************************************/
 
 #include <set>
-#include <Common/NVector.h>
+#include <Containers/NVector.h>
 #include "AGridSource.h"
 #include "GridTextFormat.h"
 #include "StringTable.h"
@@ -197,7 +197,7 @@ protected:
                         m_Kind(Common::SqlValueKind::Text) {}
     };
 
-    Common::nvector<ColumnInfo> m_ColumnInfo;
+    Containers::nvector<ColumnInfo> m_ColumnInfo;
 
     CEdit* m_Editor;
     int m_editRow, m_editCol;   // the cell m_Editor was opened on, in the grid space BeginEdit takes
@@ -233,7 +233,7 @@ public:
 
     // Storage-specific, hence pure: StringTable scans its std::strings, ValueTable scans arena
     // payloads, and neither can do the other's job.
-    virtual void GetMaxColumnWidthByFirstLine (Common::nvector<size_t>&, int from, int to) const = 0;
+    virtual void GetMaxColumnWidthByFirstLine (Containers::nvector<size_t>&, int from, int to) const = 0;
 
     // Pure for the same reason: StringTable::ReserveMore is a no-op on the ndeque it defaults to,
     // while ValueTable::ReserveMore really reserves.
@@ -294,7 +294,7 @@ public:
     virtual void SetCols (int cols);
     virtual void GetCellStr (std::string& str, int row, int col) const  { if (IsTableOrientation()) str = GetString(row, col); else str = GetString(col, row); }
 
-    virtual void GetMaxColumnWidthByFirstLine (Common::nvector<size_t>&, int from, int to) const;
+    virtual void GetMaxColumnWidthByFirstLine (Containers::nvector<size_t>&, int from, int to) const;
 
 private:
     StringTable m_table;
@@ -352,7 +352,7 @@ public:
     // the same orientation swap GetCellStr() performs, because the table is always rows-as-records.
     virtual bool GetCellSqlValue (Common::SqlValue& out, int row, int col) const;
 
-    virtual void GetMaxColumnWidthByFirstLine (Common::nvector<size_t>&, int from, int to) const;
+    virtual void GetMaxColumnWidthByFirstLine (Containers::nvector<size_t>&, int from, int to) const;
 
     // Exposed because the OCI subclass needs the value-level API - SetCell by arena offset, and
     // GetValue for exact type and NULL tests - which the text-level surface above does not cover.

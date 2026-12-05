@@ -23,7 +23,7 @@
 
 #include <list>
 #include <OCI8/Connect.h>
-#include <COMMON/FixedArray.h>
+#include <Containers/FixedArray.h>
 #include "DatabaseBrowser/DbBrowserList.h"
 #include "Common/LabelWithWaitBar.h"
 
@@ -57,7 +57,7 @@ public:
     CImageList m_Images;
     HACCEL m_accelTable;
 
-    Common::FixedArray<DbBrowserList*, 22> m_wndTabLists;
+    Containers::FixedArray<DbBrowserList*, 22> m_wndTabLists;
     int m_nItems, m_nSelItems;
 
     DbBrowserList* GetCurSel () const;

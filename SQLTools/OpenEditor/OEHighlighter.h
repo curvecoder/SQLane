@@ -30,7 +30,7 @@
 #include <vector>
 #include <memory>
 #include <OpenEditor/OELanguage.h>
-#include <Common/Fastmap.h>
+#include <Containers/Fastmap.h>
 
 
 namespace Common
@@ -48,7 +48,7 @@ namespace OpenEditor
     using std::vector;
 
     using std::shared_ptr;
-    using Common::Fastmap;
+    using Containers::Fastmap;
     using Common::VisualAttribute;
     using Common::VisualAttributesSet;
 
@@ -146,8 +146,8 @@ namespace OpenEditor
         bool                              m_alternativeQuotes;
         LanguageKeywordMapPtr             m_LanguageKeywordMap;
         
-        Common::FastmapW<bool> m_symbolFastMap;
-        Common::FastmapW<bool> m_lineCommentFastMap;
+        Containers::FastmapW<bool> m_symbolFastMap;
+        Containers::FastmapW<bool> m_lineCommentFastMap;
 
         // whole line required for for some checks !!!
         const wchar_t* m_currentLine;

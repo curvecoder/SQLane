@@ -25,7 +25,7 @@
 #include "stdafx.h"
 #include <stack>
 #include <algorithm>
-#include <COMMON/Fastmap.h>
+#include <Containers/Fastmap.h>
 #include "COMMON/StringTransforms.h"
 #include <COMMON/ExceptionHandling.h>
 #include "OpenEditor/OEPairMatchLanguageSupport.h"
@@ -91,7 +91,7 @@ namespace OpenEditor
     {
         bool backward;
         bool casesensitive;
-        FastmapW<bool> fastmap;
+        Containers::FastmapW<bool> fastmap;
         map<std::wstring, MatchToken> fullmap;
 
         Context () : fastmap(false) {}

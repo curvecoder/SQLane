@@ -20,7 +20,7 @@
 #include <string>
 #include <vector>
 #include "Substitutor.h"
-#include "Fastmap.h"
+#include "Containers/Fastmap.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -53,7 +53,7 @@ namespace Common
 
     Substitutor& Substitutor::operator << (const char* input)
     {
-        Fastmap<bool> fast_map;
+        Containers::Fastmap<bool> fast_map;
 
         vector<string>::const_iterator 
             it(m_whatFind.begin()), end(m_whatFind.end());

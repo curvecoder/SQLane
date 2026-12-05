@@ -20,11 +20,11 @@
 #pragma once
 
 #include "CalcLines.h"
-#include "Common/NVector.h"
 #include "Common/SqlArena.h"
 #include "Common/SqlFormat.h"
 #include "Common/SqlValue.h"
 #include "Common/ValueDict.h"
+#include "Containers/NVector.h"
 
 #include <cstddef>
 #include <string>
@@ -153,8 +153,8 @@ public:
 
     // Layout metrics, answering the same four questions StringTable answers and with the same
     // numbers, or row heights and exported column widths shift. Out-of-range is inert, not thrown.
-    void GetMaxColumnWidthByFirstLine(Common::nvector<std::size_t>& result, IndexSpan rows) const;
-    void GetMaxRowWidthByFirstLine(Common::nvector<std::size_t>& result, IndexSpan columns) const;
+    void GetMaxColumnWidthByFirstLine(Containers::nvector<std::size_t>& result, IndexSpan rows) const;
+    void GetMaxRowWidthByFirstLine(Containers::nvector<std::size_t>& result, IndexSpan columns) const;
 
     [[nodiscard]] int GetMaxLinesInColumn(int col, LineLimit limit) const;
     [[nodiscard]] int GetMaxLinesInRow(int row, LineLimit limit) const;
@@ -244,10 +244,11 @@ private:
     // keeps its own payload. Passed in, as the two doors cannot derive it the same way.
     void CountSample(unsigned col, bool keptOwnPayload);
 
-    Common::SqlArena m_arena;                                   // owns every payload (D7)
-    Common::nvector<CellOffset> m_cells{"ValueTable::m_cells"}; // row-major, contiguous, reserve()-able (D4)
-    Common::nvector<int> m_images{"ValueTable::m_images"};      // one per row
-    Common::nvector<int> m_rowMap{"ValueTable::m_rowMap"};      // empty == identity; Sort() fills it
+    Common::SqlArena m_arena; // owns every payload (D7)
+    Containers::nvector<CellOffset> m_cells{
+        "ValueTable::m_cells"};                                // row-major, contiguous, reserve()-able (D4)
+    Containers::nvector<int> m_images{"ValueTable::m_images"}; // one per row
+    Containers::nvector<int> m_rowMap{"ValueTable::m_rowMap"}; // empty == identity; Sort() fills it
     CellOffset m_nullPayload = Common::SqlArena::NullOffset; // shared by every NULL cell; NullOffset == none
     int m_columns = 0;
 

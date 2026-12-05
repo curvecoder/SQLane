@@ -28,7 +28,7 @@
 /***************************************************************************/
 
 #include <map>
-#include <COMMON/NVector.h>
+#include <Containers/NVector.h>
 #include "AGridController.h"
 #include "AGridSource.h"
 
@@ -52,7 +52,7 @@ namespace OG2 /* OpenGrid v2 */
     public: virtual bool On##name##Changing () = 0; \
     public: virtual void On##name##Changed (type) = 0;
 
-    typedef Common::nvector<int> IntVector;
+    typedef Containers::nvector<int> IntVector;
 
     class GridRulerBase
     {

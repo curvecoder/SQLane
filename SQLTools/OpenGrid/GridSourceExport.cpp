@@ -171,7 +171,7 @@ void Streamer::writeCell (std::ostream& of, int row, int col) const
         virtual void writeCell   (std::ostream& of, int row, int col) const;
     private:
         void writeText (std::ostream& of, const string& str, int width, EColumnAlignment align) const;
-        Common::nvector<size_t> m_maxColLen;
+        Containers::nvector<size_t> m_maxColLen;
         size_t m_maxHeadersLen;
         bool m_OutputWithHeader, m_endingCR;
         char m_FieldDelimiterChar;

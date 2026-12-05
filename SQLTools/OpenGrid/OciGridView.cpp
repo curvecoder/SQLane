@@ -47,7 +47,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
     using namespace OG2;
-    using Common::nvector;
+    using Containers::nvector;
 
     // created for calling grid.MoveToEnd after source.Fetch is done
     struct BackgroundTask_MoveToEnd : Task

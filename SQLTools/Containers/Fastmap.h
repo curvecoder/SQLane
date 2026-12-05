@@ -23,7 +23,7 @@
 #include <map>
 #include <vector>
 
-namespace Common
+namespace Containers
 {
     template<class T> // T should be char, bool, int...
     class Fastmap
@@ -184,6 +184,6 @@ namespace Common
         _fastmap.erase();
         _map.clear();
     }
-} // END namespace Common
+} // END namespace Containers
 
 #endif//__FASTMAP_H__

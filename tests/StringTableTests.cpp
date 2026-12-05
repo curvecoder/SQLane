@@ -1,4 +1,4 @@
-#include "Common/NVector.h"
+#include "Containers/NVector.h"
 #include "OpenGrid/CalcLines.h"
 #include "OpenGrid/StringTable.h"
 
@@ -43,20 +43,20 @@ public:
 
     [[nodiscard]] std::string ColumnWidths(OG2::IndexSpan rows) const
     {
-        Common::nvector<std::size_t> widths("widths");
+        Containers::nvector<std::size_t> widths("widths");
         m_table.GetMaxColumnWidthByFirstLine(widths, rows);
         return Joined(widths);
     }
 
     [[nodiscard]] std::string RowWidths(OG2::IndexSpan columns) const
     {
-        Common::nvector<std::size_t> widths("widths");
+        Containers::nvector<std::size_t> widths("widths");
         m_table.GetMaxRowWidthByFirstLine(widths, columns);
         return Joined(widths);
     }
 
 private:
-    static std::string Joined(const Common::nvector<std::size_t>& widths)
+    static std::string Joined(const Containers::nvector<std::size_t>& widths)
     {
         std::string joined;
         for (const std::size_t width : widths) {
@@ -277,7 +277,7 @@ TEST_CASE("GetMaxRowWidthByFirstLine_WhenTableHasNoColumn_ReturnsAZeroPerRow")
     StringTable table;
     table.Format(0);
     table.Append();
-    Common::nvector<std::size_t> widths("widths");
+    Containers::nvector<std::size_t> widths("widths");
 
     table.GetMaxRowWidthByFirstLine(widths, {0, INT_MAX});
 

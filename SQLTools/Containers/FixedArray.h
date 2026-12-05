@@ -18,7 +18,7 @@
 
 #pragma once
 
-namespace Common
+namespace Containers
 {
     template <class T, int N>
     class FixedArray : private noncopyable
