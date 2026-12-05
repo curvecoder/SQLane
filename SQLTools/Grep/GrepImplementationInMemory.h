@@ -19,8 +19,8 @@
 
 #include "stdafx.h"
 #include "App/SQLTools.h"
-#include "../../SQLWorksheet/DocumentProxy.h"
-#include "../../SQLWorksheet/SQLWorksheetDoc.h"
+#include "SQLWorksheet/DocumentProxy.h"
+#include "SQLWorksheet/SQLWorksheetDoc.h"
 #include "Threading/MessageOnlyWindow.h"
 #include <filesystem>
 

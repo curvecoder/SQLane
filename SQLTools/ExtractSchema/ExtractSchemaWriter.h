@@ -17,15 +17,15 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
 */
 
-#ifndef _EXTRACTSCHEMAHELPER_H_
-#define _EXTRACTSCHEMAHELPER_H_
+#ifndef _EXTRACTSCHEMAWRITER_H_
+#define _EXTRACTSCHEMAWRITER_H_
 #pragma once
 
 #include "MetaDictionary/TextOutput.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "ExtractDDLSettings.h"
 
-namespace ExtractSchemaHelpers
+namespace ExtractSchema
 {
 
 /// FileList is a produced files list ///////////////////////////////////////
@@ -176,6 +176,6 @@ private:
 
 /////////////////////////////////////////////////////////////////////////////
 
-}; // namespace ExtractSchemaHelpers
+}; // namespace ExtractSchema
 
-#endif//_EXTRACTSCHEMAHELPER_H_
+#endif//_EXTRACTSCHEMAWRITER_H_

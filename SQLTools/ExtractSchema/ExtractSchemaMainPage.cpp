@@ -25,7 +25,7 @@
 #include <COMMON/DlgDataExt.h>
 #include "ExtractSchemaDlg.h"
 #include "ExtractDDLSettings.h"
-#include "ExtractSchemaHelpers.h"
+#include "ExtractSchemaWriter.h"
 #include "ExtractSchemaMainPage.h"
 #include "OCI8/BCursor.h"
 #include "Threading/TaskQueue.h"
@@ -40,7 +40,7 @@ static char THIS_FILE[] = __FILE__;
 using namespace std;
 using namespace Common;
 using namespace OraMetaDict;
-using namespace ExtractSchemaHelpers;
+using namespace ExtractSchema;
 using namespace Threading;
 
 

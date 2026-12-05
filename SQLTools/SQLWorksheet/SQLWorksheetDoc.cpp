@@ -92,7 +92,7 @@
 #include "DatabaseBrowser/FindObjectsTask.h"
 
 #include "ErrorLoader.h"
-#include "Utilities/Grep/GrepDlg.h"
+#include "Grep/GrepDlg.h"
 
 //using namespace ObjectTree;
 using namespace Threading;

@@ -34,7 +34,7 @@
 #include "SQLWorksheet/2PaneSplitter.h"
 #include "App/DbObjectNameFormatter.h"
 #include "Threading/TaskQueue.h"
-#include "Utilities/TableTransformer.h"
+#include "TableTransformer/TableTransformer.h"
 #include "App/ConnectionTasks.h"
 #include <App/ActivePrimeExecutionNote.h>
 

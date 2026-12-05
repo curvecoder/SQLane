@@ -27,7 +27,7 @@
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "ExtractSchemaDlg.h"
-#include "ExtractSchemaHelpers.h"
+#include "ExtractSchemaWriter.h"
 #include "ExtractDDLSettingsXmlStreamer.h"
 #include <COMMON/ErrorDlg.h>
 #include <OCI8/BCursor.h>
@@ -43,7 +43,7 @@ using namespace OraMetaDict;
 static char THIS_FILE[] = __FILE__;
 #endif
 
-namespace ExtractSchemaHelpers
+namespace ExtractSchema
 {
 
 std::wstring GetFullPath (ExtractDDLSettings& settings)
@@ -516,4 +516,4 @@ void OptimizeViewCreationOrder (
     }
 }
 
-}; //namespace ExtractSchemaHelpers
+}; //namespace ExtractSchema

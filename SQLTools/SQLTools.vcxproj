@@ -850,19 +850,19 @@
     <ClInclude Include="SQLWorksheet\SqlDocCreater.h" />
     <ClInclude Include="SQLWorksheet\SQLWorksheetDoc.h" />
     <ClInclude Include="SQLWorksheet\StatView.h" />
-    <ClInclude Include="Utilities\ExtractSchema\ExtractSchemaMainPage.h" />
-    <ClInclude Include="Utilities\ExtractSchema\ExtractDDLSettings.h" />
-    <ClInclude Include="Utilities\ExtractSchema\ExtractDDLSettingsXmlStreamer.h" />
-    <ClInclude Include="Utilities\ExtractSchema\ExtractSchemaDlg.h" />
-    <ClInclude Include="Utilities\ExtractSchema\ExtractSchemaFilterPage.h" />
-    <ClInclude Include="Utilities\ExtractSchema\ExtractSchemaHelpers.h" />
-    <ClInclude Include="Utilities\ExtractSchema\ExtractSchemaOptionPage.h" />
-    <ClInclude Include="Utilities\Grep\GrepImplementation.h" />
-    <ClInclude Include="Utilities\Grep\GrepImplementationInMemory.h" />
-    <ClInclude Include="Utilities\TableTransformer.h" />
-    <ClInclude Include="Utilities\Grep\GrepDlg.h" />
-    <ClInclude Include="Utilities\Grep\GrepThread.h" />
-    <ClInclude Include="Utilities\Grep\GrepView.h" />
+    <ClInclude Include="ExtractSchema\ExtractSchemaMainPage.h" />
+    <ClInclude Include="ExtractSchema\ExtractDDLSettings.h" />
+    <ClInclude Include="ExtractSchema\ExtractDDLSettingsXmlStreamer.h" />
+    <ClInclude Include="ExtractSchema\ExtractSchemaDlg.h" />
+    <ClInclude Include="ExtractSchema\ExtractSchemaFilterPage.h" />
+    <ClInclude Include="ExtractSchema\ExtractSchemaWriter.h" />
+    <ClInclude Include="ExtractSchema\ExtractSchemaOptionPage.h" />
+    <ClInclude Include="Grep\GrepImplementation.h" />
+    <ClInclude Include="Grep\GrepImplementationInMemory.h" />
+    <ClInclude Include="TableTransformer\TableTransformer.h" />
+    <ClInclude Include="Grep\GrepDlg.h" />
+    <ClInclude Include="Grep\GrepThread.h" />
+    <ClInclude Include="Grep\GrepView.h" />
     <ClInclude Include="App\ChildFrm.h" />
     <ClInclude Include="App\CommandLineParser.h" />
     <ClInclude Include="App\ConnectionBar.h" />
@@ -1615,23 +1615,23 @@
     <ClCompile Include="SQLWorksheet\SQLWorksheetDoc3.cpp" />
     <ClCompile Include="SQLWorksheet\SQLWorksheetDoc4.cpp" />
     <ClCompile Include="SQLWorksheet\StatView.cpp" />
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaMainPage.cpp" />
-    <ClCompile Include="Utilities\ExtractSchema\ExtractDDLSettings.cpp" />
-    <ClCompile Include="Utilities\ExtractSchema\ExtractDDLSettingsXmlStreamer.cpp">
+    <ClCompile Include="ExtractSchema\ExtractSchemaMainPage.cpp" />
+    <ClCompile Include="ExtractSchema\ExtractDDLSettings.cpp" />
+    <ClCompile Include="ExtractSchema\ExtractDDLSettingsXmlStreamer.cpp">
       <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)%(Filename)1.obj</ObjectFileName>
       <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)%(Filename)1.obj</ObjectFileName>
       <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)%(Filename)1.obj</ObjectFileName>
       <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)%(Filename)1.obj</ObjectFileName>
     </ClCompile>
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaDlg.cpp" />
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaFilterPage.cpp" />
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaHelpers.cpp" />
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaHelpers2.cpp" />
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaOptionPage.cpp" />
-    <ClCompile Include="Utilities\TableTransformer.cpp" />
-    <ClCompile Include="Utilities\Grep\GrepDlg.cpp" />
-    <ClCompile Include="Utilities\Grep\GrepThread.cpp" />
-    <ClCompile Include="Utilities\Grep\GrepView.cpp" />
+    <ClCompile Include="ExtractSchema\ExtractSchemaDlg.cpp" />
+    <ClCompile Include="ExtractSchema\ExtractSchemaFilterPage.cpp" />
+    <ClCompile Include="ExtractSchema\ExtractSchemaWriter.cpp" />
+    <ClCompile Include="ExtractSchema\ExtractSchemaPipeline.cpp" />
+    <ClCompile Include="ExtractSchema\ExtractSchemaOptionPage.cpp" />
+    <ClCompile Include="TableTransformer\TableTransformer.cpp" />
+    <ClCompile Include="Grep\GrepDlg.cpp" />
+    <ClCompile Include="Grep\GrepThread.cpp" />
+    <ClCompile Include="Grep\GrepView.cpp" />
     <ClCompile Include="App\ChildFrm.cpp" />
     <ClCompile Include="App\CommandLineParser.cpp" />
     <ClCompile Include="App\ConnectionBar.cpp" />

@@ -22,7 +22,7 @@
 #include "stdafx.h"
 #include "Common/StringTransforms.h"
 #include "Common/ExceptionHandling.h"
-#include "ExtractSchemaHelpers.h"
+#include "ExtractSchemaWriter.h"
 
 
 #ifdef _DEBUG
@@ -37,7 +37,7 @@ void CHECK_WRITE_ERROR (bool x) { _CHECK_AND_THROW_(x, "File writing error"); }
 
 using namespace OraMetaDict;
 
-namespace ExtractSchemaHelpers
+namespace ExtractSchema
 {
 
 /// FileList is a produced files list ///
@@ -346,4 +346,4 @@ void write_incopmlete_type (OraMetaDict::DbObject& object, void* param)
 
 /////////////////////////////////////////////////////////////////////////////
 
-}; //namespace ExtractSchemaHelpers
+}; //namespace ExtractSchema

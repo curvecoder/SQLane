@@ -25,7 +25,7 @@
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "ExtractSchemaDlg.h"
-#include "ExtractSchemaHelpers.h"
+#include "ExtractSchemaWriter.h"
 #include "ExtractDDLSettingsXmlStreamer.h"
 #include <COMMON/ErrorDlg.h>
 #include "Threading/TaskQueue.h"
@@ -33,7 +33,7 @@
 
 using namespace OraMetaDict;
 using namespace Threading;
-using namespace ExtractSchemaHelpers;
+using namespace ExtractSchema;
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

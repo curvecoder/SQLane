@@ -22,7 +22,7 @@
 
 #include <afxmt.h>
 #include <vector>
-#include "Utilities/ExtractSchema/ExtractDDLSettings.h"
+#include "ExtractSchema/ExtractDDLSettings.h"
 #include "Common/XmlStreamerBase.h"
 
 

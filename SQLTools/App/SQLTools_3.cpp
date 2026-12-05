@@ -31,8 +31,8 @@
 #include "Dialogs/ConnectDlg.h"
 #include "SQLWorksheet/StatView.h"
 #include "DatabaseBrowser/DbSourceWnd.h"
-#include "Utilities/ExtractSchema/ExtractSchemaDlg.h"
-#include "Utilities/TableTransformer.h"
+#include "ExtractSchema/ExtractSchemaDlg.h"
+#include "TableTransformer/TableTransformer.h"
 #include <OCI8/Statement.h>
 #include <OCI8/ACursor.h>
 #include <OCI8/BCursor.h>

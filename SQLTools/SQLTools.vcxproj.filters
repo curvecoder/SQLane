@@ -80,10 +80,10 @@
     <Filter Include="SQLWorksheet">
       <UniqueIdentifier>{cb0072b6-619d-4655-83a7-bb5624084357}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Utilities">
+    <Filter Include="TableTransformer">
       <UniqueIdentifier>{aaf718b6-ceb3-46a5-99ee-ac4000cfa42a}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Utilities\Grep">
+    <Filter Include="Grep">
       <UniqueIdentifier>{76119e87-38b5-4f7a-8ce8-1de1391ae36d}</UniqueIdentifier>
       <Extensions>*.cpp;*.h</Extensions>
     </Filter>
@@ -128,7 +128,7 @@
     <Filter Include="OpenEditor\CodeOutline">
       <UniqueIdentifier>{80db0506-c04d-4db8-8e10-830c1b082b16}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Utilities\ExtractSchema">
+    <Filter Include="ExtractSchema">
       <UniqueIdentifier>{493ba0b0-be21-4eed-adeb-8cb0fb7e987d}</UniqueIdentifier>
     </Filter>
     <Filter Include="ThirdParty\libxlsxwriter">
@@ -881,14 +881,14 @@
     <ClInclude Include="SQLWorksheet\StatView.h">
       <Filter>SQLWorksheet</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\Grep\GrepDlg.h">
-      <Filter>Utilities\Grep</Filter>
+    <ClInclude Include="Grep\GrepDlg.h">
+      <Filter>Grep</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\Grep\GrepThread.h">
-      <Filter>Utilities\Grep</Filter>
+    <ClInclude Include="Grep\GrepThread.h">
+      <Filter>Grep</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\Grep\GrepView.h">
-      <Filter>Utilities\Grep</Filter>
+    <ClInclude Include="Grep\GrepView.h">
+      <Filter>Grep</Filter>
     </ClInclude>
     <ClInclude Include="App\ChildFrm.h">
       <Filter>App</Filter>
@@ -1301,11 +1301,11 @@
     <ClInclude Include="App\ConnectionButton.h">
       <Filter>App</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\Grep\GrepImplementation.h">
-      <Filter>Utilities\Grep</Filter>
+    <ClInclude Include="Grep\GrepImplementation.h">
+      <Filter>Grep</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\Grep\GrepImplementationInMemory.h">
-      <Filter>Utilities\Grep</Filter>
+    <ClInclude Include="Grep\GrepImplementationInMemory.h">
+      <Filter>Grep</Filter>
     </ClInclude>
     <ClInclude Include="Common\DockableContainer.h">
       <Filter>Common</Filter>
@@ -1376,29 +1376,29 @@
     <ClInclude Include="OpenEditor\OEPlsSqlFormatterExpr.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\ExtractSchema\ExtractDDLSettings.h">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClInclude Include="ExtractSchema\ExtractDDLSettings.h">
+      <Filter>ExtractSchema</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\ExtractSchema\ExtractDDLSettingsXmlStreamer.h">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClInclude Include="ExtractSchema\ExtractDDLSettingsXmlStreamer.h">
+      <Filter>ExtractSchema</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\ExtractSchema\ExtractSchemaDlg.h">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClInclude Include="ExtractSchema\ExtractSchemaDlg.h">
+      <Filter>ExtractSchema</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\ExtractSchema\ExtractSchemaFilterPage.h">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClInclude Include="ExtractSchema\ExtractSchemaFilterPage.h">
+      <Filter>ExtractSchema</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\ExtractSchema\ExtractSchemaHelpers.h">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClInclude Include="ExtractSchema\ExtractSchemaWriter.h">
+      <Filter>ExtractSchema</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\ExtractSchema\ExtractSchemaMainPage.h">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClInclude Include="ExtractSchema\ExtractSchemaMainPage.h">
+      <Filter>ExtractSchema</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\ExtractSchema\ExtractSchemaOptionPage.h">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClInclude Include="ExtractSchema\ExtractSchemaOptionPage.h">
+      <Filter>ExtractSchema</Filter>
     </ClInclude>
-    <ClInclude Include="Utilities\TableTransformer.h">
-      <Filter>Utilities</Filter>
+    <ClInclude Include="TableTransformer\TableTransformer.h">
+      <Filter>TableTransformer</Filter>
     </ClInclude>
     <ClInclude Include="AutomatedTesting\handlers\ScriptSplitterHandler.h">
       <Filter>Header Files</Filter>
@@ -2132,14 +2132,14 @@
     <ClCompile Include="SQLWorksheet\StatView.cpp">
       <Filter>SQLWorksheet</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\Grep\GrepDlg.cpp">
-      <Filter>Utilities\Grep</Filter>
+    <ClCompile Include="Grep\GrepDlg.cpp">
+      <Filter>Grep</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\Grep\GrepThread.cpp">
-      <Filter>Utilities\Grep</Filter>
+    <ClCompile Include="Grep\GrepThread.cpp">
+      <Filter>Grep</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\Grep\GrepView.cpp">
-      <Filter>Utilities\Grep</Filter>
+    <ClCompile Include="Grep\GrepView.cpp">
+      <Filter>Grep</Filter>
     </ClCompile>
     <ClCompile Include="App\ChildFrm.cpp">
       <Filter>App</Filter>
@@ -2618,32 +2618,32 @@
     <ClCompile Include="OpenEditor\OEPlsSqlFormatterUnits.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\ExtractSchema\ExtractDDLSettings.cpp">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClCompile Include="ExtractSchema\ExtractDDLSettings.cpp">
+      <Filter>ExtractSchema</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\ExtractSchema\ExtractDDLSettingsXmlStreamer.cpp">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClCompile Include="ExtractSchema\ExtractDDLSettingsXmlStreamer.cpp">
+      <Filter>ExtractSchema</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaDlg.cpp">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClCompile Include="ExtractSchema\ExtractSchemaDlg.cpp">
+      <Filter>ExtractSchema</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaFilterPage.cpp">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClCompile Include="ExtractSchema\ExtractSchemaFilterPage.cpp">
+      <Filter>ExtractSchema</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaHelpers.cpp">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClCompile Include="ExtractSchema\ExtractSchemaWriter.cpp">
+      <Filter>ExtractSchema</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaHelpers2.cpp">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClCompile Include="ExtractSchema\ExtractSchemaPipeline.cpp">
+      <Filter>ExtractSchema</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaMainPage.cpp">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClCompile Include="ExtractSchema\ExtractSchemaMainPage.cpp">
+      <Filter>ExtractSchema</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\ExtractSchema\ExtractSchemaOptionPage.cpp">
-      <Filter>Utilities\ExtractSchema</Filter>
+    <ClCompile Include="ExtractSchema\ExtractSchemaOptionPage.cpp">
+      <Filter>ExtractSchema</Filter>
     </ClCompile>
-    <ClCompile Include="Utilities\TableTransformer.cpp">
-      <Filter>Utilities</Filter>
+    <ClCompile Include="TableTransformer\TableTransformer.cpp">
+      <Filter>TableTransformer</Filter>
     </ClCompile>
     <ClCompile Include="AutomatedTesting\handlers\ScriptSplitterHandler.cpp">
       <Filter>DatabaseBrowser</Filter>

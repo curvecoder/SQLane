@@ -25,7 +25,7 @@
 #include "DatabaseBrowser/TreeViewer.h"
 #include "DatabaseBrowser/DbSourceWnd.h"
 #include "DatabaseBrowser/ObjectViewerWnd.h"
-#include "Utilities/Grep/GrepView.h"
+#include "Grep/GrepView.h"
 #include "App/ConnectionBar.h"
 #include "PropTreeCtrl/PropTreeCtrl2.h"
 #include "App/OpenFilesWnd.h"

@@ -23,10 +23,10 @@
 
 #include "MetaDictionary/MetaSettings.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "Utilities/ExtractSchema/ExtractDDLSettings.h"
-#include "Utilities/ExtractSchema/ExtractSchemaMainPage.h"
-#include "Utilities/ExtractSchema/ExtractSchemaFilterPage.h"
-#include "Utilities/ExtractSchema/ExtractSchemaOptionPage.h"
+#include "ExtractSchema/ExtractDDLSettings.h"
+#include "ExtractSchema/ExtractSchemaMainPage.h"
+#include "ExtractSchema/ExtractSchemaFilterPage.h"
+#include "ExtractSchema/ExtractSchemaOptionPage.h"
 
 class CExtractSchemaDlg : public CPropertySheet
 {
