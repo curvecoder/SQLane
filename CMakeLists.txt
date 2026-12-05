@@ -88,7 +88,7 @@ if(NOT MSVC)
         SQLTools/Common/Substitutor.cpp
         SQLTools/Common/XmlDocumentFile.cpp
         SQLTools/Common/VisualAttributes.cpp
-        SQLTools/OpenEditor/OECommonLanguageSupport.cpp
+        SQLTools/OpenEditor/OEPairMatchLanguageSupport.cpp
         SQLTools/OpenEditor/OEHighlighter.cpp
         SQLTools/OpenEditor/OEHighlighter_1.cpp
         SQLTools/OpenEditor/OEHighlighter_2.cpp

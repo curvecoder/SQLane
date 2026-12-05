@@ -18,7 +18,7 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEPlsSqlFormatterBlocks.h"
-#include "OpenEditor/OEPlsSqlFormatterCommon.h"
+#include "OpenEditor/OEPlsSqlFormatWriter.h"
 #include "OpenEditor/OEPlsSqlFormatterStmts.h"
 #include "OpenEditor/OEPlsSqlFormatterUnits.h"
 #include "OpenEditor/OESettings.h"

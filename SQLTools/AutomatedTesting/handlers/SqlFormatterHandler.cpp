@@ -3,7 +3,7 @@
 #include "SQLWorksheet/SQLWorksheetDoc.h"
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/OEPlsSqlFormatter.h"
-#include "OpenEditor/OEPlsSqlFormatterCommon.h"
+#include "OpenEditor/OEPlsSqlFormatWriter.h"
 #include "App/SQLTools.h"
 #include "Common/StackTracer.h"
 #include <memory>

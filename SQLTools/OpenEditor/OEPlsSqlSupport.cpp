@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/OEPlsSqlSupport.h"
-#include "OpenEditor/OECommonLanguageSupport.h"
+#include "OpenEditor/OEPairMatchLanguageSupport.h"
 
 #include <utility>
 
@@ -106,7 +106,7 @@ void SnapshotTextSource::GetLineW (int line, Common::OEStringW& s) const
 int PlSqlSupport::s_instanceCounter = 0;
 
 PlSqlSupport::PlSqlSupport (Storage* pstorage)
-    : CommonLanguageSupport(pstorage)
+    : PairMatchLanguageSupport(pstorage)
 {
     m_instanceId = ++s_instanceCounter;
     m_batchLimit = 1500;
@@ -171,7 +171,7 @@ bool PlSqlSupport::FindMatch (int line, int offset, Match& match, bool quickExac
 	    }
     }
 
-    return CommonLanguageSupport(m_pStorage).FindMatch(line, offset, match, true/*quickExactMatch*/);
+    return PairMatchLanguageSupport(m_pStorage).FindMatch(line, offset, match, true/*quickExactMatch*/);
 }
 
 bool PlSqlSupport::GetFormatSeed (int line, int offset, SectionHit& hit) const

@@ -17,10 +17,10 @@
 */
 
 #include "stdafx.h"
-#include "OpenEditor/OEPlsSqlFormatterCommon.h"
+#include "OpenEditor/OEPlsSqlFormatWriter.h"
 #include "Common/StackTracer.h"
 
-// FormatWriter is currently fully inline (see OEPlsSqlFormatterCommon.h).
+// FormatWriter is currently fully inline (see OEPlsSqlFormatWriter.h).
 // This translation unit exists so the header has a home .cpp to grow into
 // as generic token-stream helpers (skipEol, indentText, noSpaceBeforeToken,
 // etc. — see md/plsql_formatter_decoupling_plan.md, group (a)) migrate here
@@ -78,7 +78,7 @@ namespace OpenEditor {
 			&& tk.value.at(0) == L'-' && tk.value.at(1) == L'-';
 	}
 
-	// See the declaration comment in OEPlsSqlFormatterCommon.h. The two
+	// See the declaration comment in OEPlsSqlFormatWriter.h. The two
 	// equivalent formulations, and why this one is used:
 	//
 	//   tokens.at(i - 1).token != etEOL     — cheapest, and exactly right given
@@ -429,7 +429,7 @@ namespace OpenEditor {
 		else s.clear();
 	}
 
-	// ---- E2b: token-run views (see the declarations in OEPlsSqlFormatterCommon.h) ----
+	// ---- E2b: token-run views (see the declarations in OEPlsSqlFormatWriter.h) ----
 
 	std::wstring concatTokenValues(const std::vector<OpenEditor::Token>& run)
 	{
@@ -547,7 +547,7 @@ namespace OpenEditor {
 #ifdef _DEBUG
 	// ------------------------------------------------------------------------
 	// Layout-invariant checks. See the declaration block in
-	// OEPlsSqlFormatterCommon.h for why these exist *alongside* EmitRangeGuard
+	// OEPlsSqlFormatWriter.h for why these exist *alongside* EmitRangeGuard
 	// rather than inside it: the guard strips whitespace before comparing, so
 	// it cannot observe "right tokens, wrong line".
 	// ------------------------------------------------------------------------

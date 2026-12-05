@@ -24,7 +24,7 @@
 #include <afxtaskdialog.h>
 #include "OpenEditor/OEPlsSqlParser.h"
 #include "OpenEditor/OEPlsSqlFormatter.h"
-#include "OpenEditor/OEPlsSqlFormatterCommon.h"
+#include "OpenEditor/OEPlsSqlFormatWriter.h"
 #include "OpenEditor/OEPlsSqlFormatterBlocks.h"
 #include "OpenEditor/OEPlsSqlSyntax.h"
 #include "OpenEditor/OEDocument.h"
@@ -891,7 +891,7 @@ void COEditorView::DoEditFormatSql (const OpenEditor::FormatterPolicy& policy)
         // line and be followed by a blank line). Catches the "right tokens,
         // wrong line" bug class that the token-fidelity guards structurally
         // cannot see, because those strip whitespace before comparing.
-        // See OEPlsSqlFormatterCommon.h.
+        // See OEPlsSqlFormatWriter.h.
         std::wstring layoutErrors = checkScriptSlashLayout(buffer);
         if (!layoutErrors.empty())
         {

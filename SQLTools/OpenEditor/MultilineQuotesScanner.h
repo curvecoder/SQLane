@@ -116,7 +116,7 @@ public:
     // (q-quote).md, section 4.
     //
     // `quote` is the character that both opens an ordinary string and follows the q of a q-literal, the
-    // language's StringPairFirst, exactly what CommonHighlighter::qQuoteChar() derives; 0 disables the
+    // language's StringPairFirst, exactly what KeywordHighlighter::qQuoteChar() derives; 0 disables the
     // construct. A single value rather than a bool and a character, so that the switch and the quote
     // cannot drift apart. A language that does not opt in keeps q as an ordinary letter.
     void SetAlternativeQuotes(wchar_t quote);

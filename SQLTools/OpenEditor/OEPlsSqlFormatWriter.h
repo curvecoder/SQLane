@@ -18,7 +18,7 @@
 #pragma once
 
 // ============================================================================
-// OEPlsSqlFormatterCommon — shared low-level utilities for the PL/SQL
+// OEPlsSqlFormatWriter — shared low-level utilities for the PL/SQL
 // formatter emitter (OEPlsSqlFormatterBlocks.cpp and future split-out
 // emitter files — see md/plsql_formatter_decoupling_plan.md).
 //
@@ -886,7 +886,7 @@ private:
 // md/plsql_formatter_decoupling_plan.md). These are pure, file-independent
 // utilities used throughout the PL/SQL emitter (spacing rules, token
 // classification, EOL/comment skipping, flat-emission measuring, etc.).
-// Implementations live in OEPlsSqlFormatterCommon.cpp.
+// Implementations live in OEPlsSqlFormatWriter.cpp.
 // ----------------------------------------------------------------------------
 
 // Returns true when no space should be emitted BEFORE this token.

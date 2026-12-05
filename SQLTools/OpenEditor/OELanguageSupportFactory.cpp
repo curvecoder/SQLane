@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "OpenEditor/OELanguageSupportFactory.h"
 #include "OpenEditor/OEHighlighter.h"
-#include "OpenEditor/OECommonLanguageSupport.h"
+#include "OpenEditor/OEPairMatchLanguageSupport.h"
 #include "OpenEditor/OEPlsSqlSupport.h"
 #include "OpenEditor/OESmartIndent.h"
 
@@ -53,12 +53,12 @@ LanguageSupportPtr LanguageSupportFactory::CreateLanguageSupport (const string& 
 {
     // pstorage is tested first rather than folded into GetLanguageSupportKind because
     // the settings live ON the storage: with no storage there is nothing to ask. The
-    // caller still gets a usable CommonLanguageSupport, which is the pre-existing null
+    // caller still gets a usable PairMatchLanguageSupport, which is the pre-existing null
     // tolerance of this function, preserved deliberately.
     if (pstorage && GetLanguageSupportKind(lang, pstorage->GetSettings()) == lskPlSql)
         return LanguageSupportPtr(new PlSqlSupport(pstorage));
 
-    return LanguageSupportPtr(new CommonLanguageSupport(pstorage));
+    return LanguageSupportPtr(new PairMatchLanguageSupport(pstorage));
 }
 
 const SmartIndent* LanguageSupportFactory::GetSmartIndent (const string& lang)

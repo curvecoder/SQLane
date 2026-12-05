@@ -630,7 +630,7 @@
     <ClInclude Include="Common\WorkbookMDIFrame.h" />
     <ClInclude Include="OpenEditor\FavoritesList.h" />
     <ClInclude Include="OpenEditor\OEPlsSqlFormatterBlocks.h" />
-    <ClInclude Include="OpenEditor\OEPlsSqlFormatterCommon.h" />
+    <ClInclude Include="OpenEditor\OEPlsSqlFormatWriter.h" />
     <ClInclude Include="OpenEditor\OEPlsSqlFormatterDecls.h" />
     <ClInclude Include="OpenEditor\OEPlsSqlFormatterExpr.h" />
     <ClInclude Include="OpenEditor\OEPlsSqlFormatterStmts.h" />
@@ -691,7 +691,7 @@
     <ClInclude Include="OpenEditor\OEBackupPageTree.h" />
     <ClInclude Include="OpenEditor\OEBlockPageTree.h" />
     <ClInclude Include="OpenEditor\OEClassPageTree.h" />
-    <ClInclude Include="OpenEditor\OECommonLanguageSupport.h" />
+    <ClInclude Include="OpenEditor\OEPairMatchLanguageSupport.h" />
     <ClInclude Include="OpenEditor\OEContext.h" />
     <ClInclude Include="OpenEditor\OEDocManager.h" />
     <ClInclude Include="OpenEditor\OEDocument.h" />
@@ -1263,7 +1263,7 @@
     <ClCompile Include="OpenEditor\OEBackupPageTree.cpp" />
     <ClCompile Include="OpenEditor\OEBlockPageTree.cpp" />
     <ClCompile Include="OpenEditor\OEClassPageTree.cpp" />
-    <ClCompile Include="OpenEditor\OECommonLanguageSupport.cpp" />
+    <ClCompile Include="OpenEditor\OEPairMatchLanguageSupport.cpp" />
     <ClCompile Include="OpenEditor\OEContext_1.cpp" />
     <ClCompile Include="OpenEditor\OEContext_2.cpp" />
     <ClCompile Include="OpenEditor\OEContext_4.cpp" />
@@ -1356,7 +1356,7 @@
     <ClCompile Include="OpenEditor\OEOverwriteFileDlg.cpp" />
     <ClCompile Include="OpenEditor\OEParseQueue.cpp" />
     <ClCompile Include="OpenEditor\OEPlsSqlFormatterBlocks.cpp" />
-    <ClCompile Include="OpenEditor\OEPlsSqlFormatterCommon.cpp" />
+    <ClCompile Include="OpenEditor\OEPlsSqlFormatWriter.cpp" />
     <ClCompile Include="OpenEditor\OEPlsSqlFormatterDecls.cpp" />
     <ClCompile Include="OpenEditor\OEPlsSqlFormatterSqlSide.cpp" />
     <ClCompile Include="OpenEditor\OEPlsSqlFormatterStmts.cpp" />

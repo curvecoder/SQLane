@@ -23,7 +23,7 @@
 // itself includes OEPlsSqlFormatter.h, so this replaces nothing). Sharing the
 // one definition with the emitter sites is what stops the tree and the emitter
 // from disagreeing about whether a comment was trailing.
-#include "OpenEditor/OEPlsSqlFormatterCommon.h"
+#include "OpenEditor/OEPlsSqlFormatWriter.h"
 #include <algorithm>
 #include <climits>
 #ifdef _DEBUG

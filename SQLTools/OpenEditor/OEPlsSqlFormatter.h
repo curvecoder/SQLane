@@ -365,8 +365,8 @@ FormatContext* findInTree(FormatContext& node, int targetIdx);
 // Single source of truth shared by buildTree() (backward span extension when
 // it creates a SubprogramForwardDecl node), findForwardDeclChild() and
 // tryParseNestedSubprogramHeader(). Declared here — rather than in
-// OEPlsSqlFormatterCommon.h — because buildTree() lives in this translation
-// unit and OEPlsSqlFormatterCommon.h already includes this header, so putting
+// OEPlsSqlFormatWriter.h — because buildTree() lives in this translation
+// unit and OEPlsSqlFormatWriter.h already includes this header, so putting
 // it here avoids a layering inversion without adding any new include.
 bool isSubprogramModifierWord(const OpenEditor::Token& tk);
 
@@ -391,9 +391,9 @@ bool isSubprogramModifierWord(const OpenEditor::Token& tk);
 // lexer treats both as whitespace-equivalent, and so does Oracle).
 // An out-of-range idx returns false.
 //
-// Declared here — rather than in OEPlsSqlFormatterCommon.h — for the same
+// Declared here — rather than in OEPlsSqlFormatWriter.h — for the same
 // layering reason as isSubprogramModifierWord(): buildTree() lives in
-// OEPlsSqlFormatterTree.cpp and OEPlsSqlFormatterCommon.h already includes
+// OEPlsSqlFormatterTree.cpp and OEPlsSqlFormatWriter.h already includes
 // this header, so putting it here avoids a layering inversion without adding
 // any new include.
 bool isTypeKeyword(const std::vector<OpenEditor::Token>& tokens, int idx);
@@ -418,9 +418,9 @@ bool isTypeKeyword(const std::vector<OpenEditor::Token>& tokens, int idx);
 // node for). The fallback keeps the result identical to the pre-Step-2.2
 // inline checks, so no layout can silently change.
 //
-// Declared here — rather than in OEPlsSqlFormatterCommon.h — for the same
+// Declared here — rather than in OEPlsSqlFormatWriter.h — for the same
 // layering reason as isSubprogramModifierWord(): buildTree() lives in this
-// translation unit and OEPlsSqlFormatterCommon.h already includes this header.
+// translation unit and OEPlsSqlFormatWriter.h already includes this header.
 // ============================================================================
 FormatContext::Terminator classifyTerminator(const OpenEditor::Token& tk);
 
@@ -491,12 +491,12 @@ void calcWidths(FormatContext& root,
 // Verifies layout invariant L2: every line consisting solely of the script
 // terminator '/' must be followed by a blank line (or be the last content in
 // the buffer). Returns a report naming the offending output line numbers;
-// empty when the invariant holds. Defined in OEPlsSqlFormatterCommon.cpp.
+// empty when the invariant holds. Defined in OEPlsSqlFormatWriter.cpp.
 //
 // This covers a class the token-fidelity guards structurally cannot see:
 // EmitRangeGuard strips whitespace before comparing (expectedRangeText also
 // skips etEOL), so "right tokens, wrong line" passes it silently. See the
-// layout-invariant block in OEPlsSqlFormatterCommon.h, which documents both
+// layout-invariant block in OEPlsSqlFormatWriter.h, which documents both
 // invariants and why line-break count is *not* one of them (the formatter
 // reflows lines freely, so line structure is not something it preserves).
 // ============================================================================
@@ -510,13 +510,13 @@ std::wstring checkScriptSlashLayout(const std::wstring& formatted);
 // The PL/SQL formatter has self-checks that report a failure through a MODAL
 // dialog:
 //
-//   • EmitRangeGuard (OEPlsSqlFormatterCommon.h) — _ASSERTE() on a token
+//   • EmitRangeGuard (OEPlsSqlFormatWriter.h) — _ASSERTE() on a token
 //     fidelity violation. In a Debug build with no debugger attached the CRT
 //     pops its own modal "Debug Assertion Failed" dialog.
 //   • verifyFormatterLosslessness() and verifyOperatorTokenization()
 //     (OEView_7.cpp) — CErrorDlg::DoModal().
 //   • checkScriptSlashLayout() (OEView_7.cpp) — CErrorDlg::DoModal().
-//   • reportLayoutViolation() (OEPlsSqlFormatterCommon.cpp) — _ASSERTE() on a
+//   • reportLayoutViolation() (OEPlsSqlFormatWriter.cpp) — _ASSERTE() on a
 //     script-'/' line-isolation violation.
 //
 // Either one deadlocks COM-driven automation (SQLTools.Proxy.TestSqlFormatter

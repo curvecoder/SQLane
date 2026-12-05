@@ -24,7 +24,7 @@
 #define __OEPlsSqlSupport_h__
 
 #include "OpenEditor/OELanguageSupport.h"
-#include "OpenEditor/OECommonLanguageSupport.h"
+#include "OpenEditor/OEPairMatchLanguageSupport.h"
 #include "OpenEditor/OEPlsSqlParser.h"
 #include "OpenEditor/OEPlsSqlSyntax.h"
 #include "OpenEditor/OEStorage.h"
@@ -56,7 +56,7 @@ namespace OpenEditor
         int m_firstLine;                     // absolute line m_offsets[0] belongs to
         int m_totalLineCount;                // document line count at capture time
     };
-    class PlSqlSupport : public CommonLanguageSupport
+    class PlSqlSupport : public PairMatchLanguageSupport
     {
     public:
         PlSqlSupport (Storage*);

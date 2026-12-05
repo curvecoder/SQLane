@@ -18,7 +18,7 @@
 
 #pragma once
 
-#include "OpenEditor/OEPlsSqlFormatterCommon.h"
+#include "OpenEditor/OEPlsSqlFormatWriter.h"
 
 namespace OpenEditor {
 

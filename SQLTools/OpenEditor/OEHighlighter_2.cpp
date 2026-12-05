@@ -42,7 +42,7 @@ void XmlHighlighter::Init (const VisualAttributesSet& set_)
     m_characterLabel   = "Values";
     m_stringLabel      = "Values";
 
-    CommonHighlighter::Init(set_);
+    KeywordHighlighter::Init(set_);
 
     // required hardcoded categories
     m_elementsAttr = set_.FindByName("Elements");
@@ -52,7 +52,7 @@ void XmlHighlighter::Init (const VisualAttributesSet& set_)
 void XmlHighlighter::NextLine (const wchar_t* currentLine, int currentLineLength)
 {
     m_xmlAmpSeq = eXmlAmpNone;
-    CommonHighlighter::NextLine(currentLine, currentLineLength);
+    KeywordHighlighter::NextLine(currentLine, currentLineLength);
 }
 
 void XmlHighlighter::NextWord (const wchar_t* str, int len, int pos)
@@ -117,7 +117,7 @@ void XmlHighlighter::NextWord (const wchar_t* str, int len, int pos)
 
     // it's not a plain text 
     if (m_xmlSeqOf != eXmlPlain)
-        CommonHighlighter::NextWord(str, len, pos);
+        KeywordHighlighter::NextWord(str, len, pos);
 
     switch (m_xmlSeqOf)
     {
@@ -150,7 +150,7 @@ void XmlHighlighter::NextWord (const wchar_t* str, int len, int pos)
 
 void XmlHighlighter::InitStorageScanner (MultilineQuotesScanner& scanner) const
 {
-    CommonHighlighter::InitStorageScanner(scanner);
+    KeywordHighlighter::InitStorageScanner(scanner);
     scanner.SetParsingQuotes({L"<", L">"});
 }
 
@@ -158,7 +158,7 @@ void XmlHighlighter::SetMultilineQuotesState (int state, int quoteId, bool parsi
 {
     if (!parsing) state = quoteId = 0;
 
-    CommonHighlighter::SetMultilineQuotesState(state, quoteId, parsing, qClose);
+    KeywordHighlighter::SetMultilineQuotesState(state, quoteId, parsing, qClose);
 
     switch (m_seqOf) 
     {

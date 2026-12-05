@@ -18,7 +18,7 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEPlsSqlFormatter.h"
-#include "OpenEditor/OEPlsSqlFormatterCommon.h"
+#include "OpenEditor/OEPlsSqlFormatWriter.h"
 // Phase F1: declarations of the PL/SQL expression emitters this file calls.
 // Added in F1, when nothing called them yet, to prove the header is
 // self-contained and introduces no dependency cycle from the SQL side — it must

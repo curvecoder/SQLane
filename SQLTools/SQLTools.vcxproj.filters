@@ -520,7 +520,7 @@
     <ClInclude Include="OpenEditor\OEClassPageTree.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
-    <ClInclude Include="OpenEditor\OECommonLanguageSupport.h">
+    <ClInclude Include="OpenEditor\OEPairMatchLanguageSupport.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
     <ClInclude Include="OpenEditor\OEContext.h">
@@ -1361,7 +1361,7 @@
     <ClInclude Include="OpenEditor\OEPlsSqlFormatterBlocks.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
-    <ClInclude Include="OpenEditor\OEPlsSqlFormatterCommon.h">
+    <ClInclude Include="OpenEditor\OEPlsSqlFormatWriter.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
     <ClInclude Include="OpenEditor\OEPlsSqlFormatterDecls.h">
@@ -1672,7 +1672,7 @@
     <ClCompile Include="OpenEditor\OEClassPageTree.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
-    <ClCompile Include="OpenEditor\OECommonLanguageSupport.cpp">
+    <ClCompile Include="OpenEditor\OEPairMatchLanguageSupport.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\OEContext_1.cpp">
@@ -2606,7 +2606,7 @@
     <ClCompile Include="OpenEditor\OEPlsSqlFormatterBlocks.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
-    <ClCompile Include="OpenEditor\OEPlsSqlFormatterCommon.cpp">
+    <ClCompile Include="OpenEditor\OEPlsSqlFormatWriter.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\OEPlsSqlFormatterDecls.cpp">

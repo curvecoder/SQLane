@@ -541,7 +541,7 @@ bool MultilineQuotesScanner::AnyMatchesAt(std::wstring_view line, std::size_t of
                        [&](const std::wstring& shape) { return MatchesAt(line, offset, shape); });
 }
 
-// Unlike CommonHighlighter::openingOfQSeq, which is handed whole words, this runs over a raw line and finds
+// Unlike KeywordHighlighter::openingOfQSeq, which is handed whole words, this runs over a raw line and finds
 // the word boundary from the delimiters, as MatchesAt does: "myq'[x]'" stays an identifier followed by a
 // string. The letters are matched in either case even in a case-sensitive language, as Oracle does. The
 // prefix and its delimiter cannot be split across lines.

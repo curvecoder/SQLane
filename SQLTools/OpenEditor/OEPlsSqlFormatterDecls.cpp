@@ -881,7 +881,7 @@ namespace OpenEditor {
 	}
 
 	// ------------------------------------------------------------------
-	// Comment-aware flat emission lives in OEPlsSqlFormatterCommon.cpp as the
+	// Comment-aware flat emission lives in OEPlsSqlFormatWriter.cpp as the
 	// shared emitJoinedKeepingComments(); emitSubprogramHeader() below and
 	// emitParamListStatement() in OEPlsSqlFormatterStmts.cpp both use it. It
 	// was local to this file until a call's argument list turned out to need

@@ -28,7 +28,7 @@
 #include <COMMON/Fastmap.h>
 #include "COMMON/StringTransforms.h"
 #include <COMMON/ExceptionHandling.h>
-#include "OpenEditor/OECommonLanguageSupport.h"
+#include "OpenEditor/OEPairMatchLanguageSupport.h"
 #include "OpenEditor/OELanguage.h"
 #include "OpenEditor/OEStorage.h"
 #include "OpenEditor/LineTokenizer.h"
@@ -87,7 +87,7 @@ namespace OpenEditor
         bool IsOrientationSame (const MatchToken tkn) const { return (balance > 0 && tkn.orientation > 0) || (balance < 0 && tkn.orientation < 0); }
     };
 
-    struct CommonLanguageSupport::Context
+    struct PairMatchLanguageSupport::Context
     {
         bool backward;
         bool casesensitive;
@@ -102,7 +102,7 @@ namespace OpenEditor
         void init (const LanguagePtr&);
     };
 
-    void CommonLanguageSupport::Context::init (const LanguagePtr& lang)
+    void PairMatchLanguageSupport::Context::init (const LanguagePtr& lang)
     {
         backward = false;
         casesensitive = lang->IsCaseSensitive();
@@ -141,7 +141,7 @@ namespace OpenEditor
         }
     }
 
-CommonLanguageSupport::CommonLanguageSupport (Storage* pstorage)
+PairMatchLanguageSupport::PairMatchLanguageSupport (Storage* pstorage)
     : LanguageSupport(pstorage),
     m_cxt(new Context)
 {
@@ -155,14 +155,14 @@ CommonLanguageSupport::CommonLanguageSupport (Storage* pstorage)
     m_cxt->init(langPtr);
 }
 
-CommonLanguageSupport::~CommonLanguageSupport ()
+PairMatchLanguageSupport::~PairMatchLanguageSupport ()
 {
     delete m_cxt;
 }
 
-bool CommonLanguageSupport::FindMatch (int _line, int _offset, Match& match, bool quickExactMatch /*= false*/)
+bool PairMatchLanguageSupport::FindMatch (int _line, int _offset, Match& match, bool quickExactMatch /*= false*/)
 {
-    _CHECK_AND_THROW_(m_pStorage, "CommonLanguageSupport has not been initialized!");
+    _CHECK_AND_THROW_(m_pStorage, "PairMatchLanguageSupport has not been initialized!");
 
     Context& cxt = *m_cxt;
     cxt.backward = false;
@@ -271,7 +271,7 @@ bool CommonLanguageSupport::FindMatch (int _line, int _offset, Match& match, boo
     return match.found;
 }
 
-void CommonLanguageSupport::readTokens (int line)
+void PairMatchLanguageSupport::readTokens (int line)
 {
     Context& cxt = *m_cxt;
     MultilineQuotesScanner& scanner = m_pStorage->GetMultilineQuotesScanner();

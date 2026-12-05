@@ -55,7 +55,7 @@ HighlighterBasePtr HighlighterFactory::CreateHighlighter (const char* name)
     if (!strcmp(name, "PERL"))
         return HighlighterBasePtr(new PerlHighlighter);
 
-    return HighlighterBasePtr(new CommonHighlighter(name));
+    return HighlighterBasePtr(new KeywordHighlighter(name));
 }
 
 
@@ -68,7 +68,7 @@ HighlighterBase::HighlighterBase ()
 
 
 ///////////////////////////////////////////////////////////////////////////////
-// CommonHighlighter
+// KeywordHighlighter
 //  TODO:
 //      PL/SQL  - '.' as separator, sys package hook, a new list of sys pakages
 //      Shell   - one string
@@ -89,7 +89,7 @@ HighlighterBase::HighlighterBase ()
         return wset;
     }
 
-CommonHighlighter::CommonHighlighter (const char* langName)
+KeywordHighlighter::KeywordHighlighter (const char* langName)
     :m_symbolFastMap(false), m_lineCommentFastMap(false)
 {
     m_currentLine = 0;
@@ -201,7 +201,7 @@ CommonHighlighter::CommonHighlighter (const char* langName)
             | (attr.m_FontUnderline ? efmUnderline : efmNormal);
     }
 
-void CommonHighlighter::Init (const VisualAttributesSet& set_)
+void KeywordHighlighter::Init (const VisualAttributesSet& set_)
 {
     // required hardcoded categories
     m_textAttr   = set_.FindByName(m_textLabel);
@@ -219,7 +219,7 @@ void CommonHighlighter::Init (const VisualAttributesSet& set_)
         m_keyAttrs.at(i) = set_.FindByName(it->c_str());
 }
 
-void CommonHighlighter::NextLine (const wchar_t* currentLine, int currentLineLength)
+void KeywordHighlighter::NextLine (const wchar_t* currentLine, int currentLineLength)
 {
     m_currentLine = currentLine;
     m_currentLineLength = currentLineLength;
@@ -237,7 +237,7 @@ void CommonHighlighter::NextLine (const wchar_t* currentLine, int currentLineLen
     // delimiter it was opened with
 }
 
-bool CommonHighlighter::closingOfSeq (const wchar_t* str, int /*len*/, int /*pos*/)
+bool KeywordHighlighter::closingOfSeq (const wchar_t* str, int /*len*/, int /*pos*/)
 {
     switch (m_seqOf)
     {
@@ -335,7 +335,7 @@ bool CommonHighlighter::closingOfSeq (const wchar_t* str, int /*len*/, int /*pos
     return false;
 }
 
-wchar_t CommonHighlighter::qQuoteChar () const
+wchar_t KeywordHighlighter::qQuoteChar () const
 {
     return m_stringPair.first.empty()? wchar_t(0) : *m_stringPair.first.begin();
 }
@@ -346,7 +346,7 @@ wchar_t CommonHighlighter::qQuoteChar () const
 // Returns false and leaves the state untouched when the construct is not well
 // formed, so that "q" stays an identifier and the quote after it opens an ordinary
 // string.
-bool CommonHighlighter::openingOfQSeq (const wchar_t* str, int len)
+bool KeywordHighlighter::openingOfQSeq (const wchar_t* str, int len)
 {
     const wchar_t quote = qQuoteChar();
     if (quote == 0)
@@ -386,7 +386,7 @@ bool CommonHighlighter::openingOfQSeq (const wchar_t* str, int len)
     return true;
 }
 
-bool CommonHighlighter::openingOfSeq (const wchar_t* str, int len, int pos)
+bool KeywordHighlighter::openingOfSeq (const wchar_t* str, int len, int pos)
 {
     bool comment = false;
 
@@ -459,7 +459,7 @@ bool CommonHighlighter::openingOfSeq (const wchar_t* str, int len, int pos)
 }
 
 // export some additional functionality
-bool CommonHighlighter::IsKeyword (const wchar_t* str, int len, std::wstring& keyword)
+bool KeywordHighlighter::IsKeyword (const wchar_t* str, int len, std::wstring& keyword)
 {
     std::wstring key(str, len);
 
@@ -479,7 +479,7 @@ bool CommonHighlighter::IsKeyword (const wchar_t* str, int len, std::wstring& ke
     return false;
 }
 
-bool CommonHighlighter::isKeyword (const wchar_t* str, int len)
+bool KeywordHighlighter::isKeyword (const wchar_t* str, int len)
 {
     std::wstring key(str, len);
 
@@ -506,7 +506,7 @@ bool CommonHighlighter::isKeyword (const wchar_t* str, int len)
 
 // it's the simplest implementeation of isDigit
 // we check only the first character
-bool CommonHighlighter::isDigit (const wchar_t* str, int /*len*/)
+bool KeywordHighlighter::isDigit (const wchar_t* str, int /*len*/)
 {
     if (iswdigit(*str))
     {
@@ -517,7 +517,7 @@ bool CommonHighlighter::isDigit (const wchar_t* str, int /*len*/)
     return false;
 }
 
-void CommonHighlighter::NextWord (const wchar_t* str, int len, int pos)
+void KeywordHighlighter::NextWord (const wchar_t* str, int len, int pos)
 {
     _ASSERTE(str && len > 0);
 
@@ -531,7 +531,7 @@ void CommonHighlighter::NextWord (const wchar_t* str, int len, int pos)
     m_isStartLine = false;
 }
 
-void CommonHighlighter::InitStorageScanner (MultilineQuotesScanner& scanner) const
+void KeywordHighlighter::InitStorageScanner (MultilineQuotesScanner& scanner) const
 {
     scanner.ClearSettings ();
     scanner.SetCaseSensitive(m_caseSensiteve);
@@ -556,7 +556,7 @@ void CommonHighlighter::InitStorageScanner (MultilineQuotesScanner& scanner) con
     scanner.SetAlternativeQuotes(m_alternativeQuotes ? qQuoteChar() : wchar_t(0));
 }
 
-void CommonHighlighter::SetMultilineQuotesState (int state, int quoteId, bool, wchar_t qClose)
+void KeywordHighlighter::SetMultilineQuotesState (int state, int quoteId, bool, wchar_t qClose)
 {
     m_current = m_textAttr;
     m_seqOf = ePlainText;

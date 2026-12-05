@@ -20,8 +20,8 @@
 #pragma once
 #endif // _MSC_VER > 1000
 
-#ifndef __OECommonLanguageSupport_h__
-#define __OECommonLanguageSupport_h__
+#ifndef __OEPairMatchLanguageSupport_h__
+#define __OEPairMatchLanguageSupport_h__
 
 #include <string>
 #include <map>
@@ -34,11 +34,11 @@ namespace OpenEditor
     using std::string;
     using std::vector;
 
-    class CommonLanguageSupport : public LanguageSupport
+    class PairMatchLanguageSupport : public LanguageSupport
     {
     public:
-        CommonLanguageSupport (Storage*);
-        ~CommonLanguageSupport ();
+        PairMatchLanguageSupport (Storage*);
+        ~PairMatchLanguageSupport ();
 
         virtual bool FindMatch (int line, int offset, Match&, bool quickExactMatch = false);
         virtual void GetLineStatus (LineStatusMap&, int, int) const {};
@@ -52,4 +52,4 @@ namespace OpenEditor
 
 };
 
-#endif//__OECommonLanguageSupport_h__
+#endif//__OEPairMatchLanguageSupport_h__

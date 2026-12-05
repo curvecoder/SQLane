@@ -1478,7 +1478,7 @@ bool COEditorView::AutoSurroundSelection (wchar_t ch)
 // AlternativeQuotes - else 0, meaning "run the legacy path". Deliberately a language *attribute*,
 // not the name "PL/SQL": any language opting into AlternativeQuotes gets the behavior, the same
 // data-driven choice the q-quote highlighter and storage scanner make. The returned character is
-// GetStringPair().first[0] - what CommonHighlighter::qQuoteChar() recognizes - so the generator and
+// GetStringPair().first[0] - what KeywordHighlighter::qQuoteChar() recognizes - so the generator and
 // the recognizer cannot disagree. Read per keystroke with no caching; Find throws on an unknown
 // language name, and the guard turns that into a silent legacy fallback.
 wchar_t COEditorView::PlsqlQuotingChar ()

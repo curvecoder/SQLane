@@ -82,7 +82,7 @@ namespace OpenEditor
         // A settings change that did NOT change the kind of support arrives here, on the
         // installed object, instead of rebuilding it.
         //
-        // The base is a no-op because CommonLanguageSupport caches nothing out of
+        // The base is a no-op because PairMatchLanguageSupport caches nothing out of
         // Settings - every value it uses is read live, so there is nothing to refresh.
         // PlSqlSupport overrides it, because it caches the two parse limits and the
         // outline flag in its constructor and a rebuild was the only way those could

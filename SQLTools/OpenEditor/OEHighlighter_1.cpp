@@ -41,7 +41,7 @@ namespace OpenEditor
 
 void CPlusPlusHighlighter::Init (const VisualAttributesSet& set_)
 {
-    CommonHighlighter::Init(set_);
+    KeywordHighlighter::Init(set_);
     // required hardcoded categories
     m_preprocessorAttrs = set_.FindByName("Preprocessor");
 }
@@ -50,7 +50,7 @@ void CPlusPlusHighlighter::NextLine (const wchar_t* currentLine, int currentLine
 {
     m_includeDirective = false;
     m_openBrace = 0;
-    CommonHighlighter::NextLine(currentLine, currentLineLength);
+    KeywordHighlighter::NextLine(currentLine, currentLineLength);
 }
 
 void CPlusPlusHighlighter::NextWord (const wchar_t* str, int len, int pos)
@@ -78,14 +78,14 @@ void CPlusPlusHighlighter::NextWord (const wchar_t* str, int len, int pos)
         return;
     }
 
-    CommonHighlighter::NextWord(str, len, pos);
+    KeywordHighlighter::NextWord(str, len, pos);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 
 void PlSqlHighlighter::Init (const VisualAttributesSet& set_)
 {
-    CommonHighlighter::Init(set_);
+    KeywordHighlighter::Init(set_);
     // required hardcoded categories
     m_bindVarAttrs = set_.FindByName("Bind Variable");
     m_substitutionAttrs = set_.FindByName("Substitution");
@@ -109,7 +109,7 @@ void PlSqlHighlighter::NextLine (const wchar_t* currentLine, int currentLineLeng
             m_current = m_stringAttr;
     }
 
-    CommonHighlighter::NextLine(currentLine, currentLineLength);
+    KeywordHighlighter::NextLine(currentLine, currentLineLength);
 
     if (m_isStartLine && !(m_seqOf & eStringGroup))
     {
@@ -130,7 +130,7 @@ bool PlSqlHighlighter::IsPlainText()
     if (m_openBrace) 
         return false; 
     
-    return CommonHighlighter::IsPlainText(); 
+    return KeywordHighlighter::IsPlainText(); 
 }
 
 void PlSqlHighlighter::NextWord (const wchar_t* str, int len, int pos)
@@ -200,7 +200,7 @@ void PlSqlHighlighter::NextWord (const wchar_t* str, int len, int pos)
         }
     }
 
-    CommonHighlighter::NextWord(str, len, pos);
+    KeywordHighlighter::NextWord(str, len, pos);
 }
 
 
@@ -229,7 +229,7 @@ bool PlSqlHighlighter::IsKeyword (const wchar_t* str, int len, std::wstring& key
 
 void SqrHighlighter::Init (const VisualAttributesSet& set_)
 {
-    CommonHighlighter::Init(set_);
+    KeywordHighlighter::Init(set_);
     // required hardcoded categories
     m_variablesAttrs = set_.FindByName("Variables");
     m_preprocessorAttrs = set_.FindByName("Preprocessor");
@@ -237,7 +237,7 @@ void SqrHighlighter::Init (const VisualAttributesSet& set_)
 
 void SqrHighlighter::NextWord (const wchar_t* str, int len, int pos)
 {
-    CommonHighlighter::NextWord(str, len, pos);
+    KeywordHighlighter::NextWord(str, len, pos);
 
     if (m_seqOf == ePlainText)
     {
@@ -266,7 +266,7 @@ void ShellHighlighter::Init (const VisualAttributesSet& set_)
     // owerride required hardcoded categories
     m_characterLabel = m_stringLabel;
 
-    CommonHighlighter::Init(set_);
+    KeywordHighlighter::Init(set_);
 
     // required hardcoded categories
     m_substAttrs = set_.FindByName("Substitution");
@@ -275,7 +275,7 @@ void ShellHighlighter::Init (const VisualAttributesSet& set_)
 void ShellHighlighter::NextLine (const wchar_t* currentLine, int currentLineLength)
 {
     m_isBraceToken = m_isSubstitution = false;
-    CommonHighlighter::NextLine(currentLine, currentLineLength);
+    KeywordHighlighter::NextLine(currentLine, currentLineLength);
 }
 
 void ShellHighlighter::NextWord (const wchar_t* str, int len, int pos)
@@ -304,7 +304,7 @@ void ShellHighlighter::NextWord (const wchar_t* str, int len, int pos)
         }
     }
 
-    CommonHighlighter::NextWord(str, len, pos);
+    KeywordHighlighter::NextWord(str, len, pos);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -314,7 +314,7 @@ void PerlHighlighter::Init (const VisualAttributesSet& set_)
     // owerride required hardcoded categories
     m_characterLabel = m_stringLabel;
 
-    CommonHighlighter::Init(set_);
+    KeywordHighlighter::Init(set_);
 
     // required hardcoded categories
     m_vartAttrs = set_.FindByName("Variables");
@@ -328,7 +328,7 @@ void PerlHighlighter::NextWord (const wchar_t* str, int len, int pos)
         m_variable = false;
     }
 
-    CommonHighlighter::NextWord(str, len, pos);
+    KeywordHighlighter::NextWord(str, len, pos);
 
     if (len > 0 
     && (m_seqOf == ePlainText || m_seqOf == eCharacter) )

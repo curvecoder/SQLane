@@ -90,7 +90,7 @@ std::string CodeMap(const MultilineQuotesScanner& scanner, std::wstring_view lin
     return map;
 }
 
-// What CommonHighlighter::InitStorageScanner sets up for PL/SQL: comment pair first, then string pair, then
+// What KeywordHighlighter::InitStorageScanner sets up for PL/SQL: comment pair first, then string pair, then
 // quoted names, q-literals opening with the string quote.
 void ConfigurePlSql(MultilineQuotesScanner& scanner)
 {

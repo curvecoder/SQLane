@@ -18,7 +18,7 @@
 
 #pragma once
 
-#include "OpenEditor/OEPlsSqlFormatterCommon.h"
+#include "OpenEditor/OEPlsSqlFormatWriter.h"
 
 namespace OpenEditor {
 
@@ -38,7 +38,7 @@ class Settings;
 // (OEPlsSqlFormatterSqlSide.cpp) does not include it. Pulling it in there would make
 // the SQL side depend on the whole PL/SQL statement layer for two functions,
 // which is the dependency-cycle risk F1 exists to avoid. This header depends
-// only on OEPlsSqlFormatterCommon.h, which OEPlsSqlFormatterSqlSide.cpp already
+// only on OEPlsSqlFormatWriter.h, which OEPlsSqlFormatterSqlSide.cpp already
 // includes.
 //
 // NOTE ON DEFAULT ARGUMENTS: this header is the single owner of them. The
@@ -83,7 +83,7 @@ class Settings;
 // Settings and merely forwards the expression policy to its inner calls.
 // ---------------------------------------------------------------------------
 // ExprWrapPolicy was folded into FormatterPolicy (see
-// md/FormatterPolicy_proposal.md and OEPlsSqlFormatterCommon.h) — its four
+// md/FormatterPolicy_proposal.md and OEPlsSqlFormatWriter.h) — its four
 // fields (expressionMaxLen, concatMaxLen, concatKeepMixedPairTogether,
 // concatBreakBetweenLiterals) now live there under the same names, and
 // FormatterPolicy::FromSettings(s) supersedes both FromPlsql(s)/FromSql(s),

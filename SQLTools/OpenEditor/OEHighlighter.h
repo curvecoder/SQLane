@@ -105,10 +105,10 @@ namespace OpenEditor
 
     ///////////////////////////////////////////////////////////////////////
 
-    class CommonHighlighter : public HighlighterBase
+    class KeywordHighlighter : public HighlighterBase
     {
     public:
-        CommonHighlighter (const char* language);
+        KeywordHighlighter (const char* language);
 
         virtual void Init (const VisualAttributesSet&);
         virtual void NextLine (const wchar_t*, int);
@@ -190,7 +190,7 @@ namespace OpenEditor
 
     ///////////////////////////////////////////////////////////////////////
 
-    class CPlusPlusHighlighter : public CommonHighlighter
+    class CPlusPlusHighlighter : public KeywordHighlighter
     {
     public:
         CPlusPlusHighlighter ();
@@ -207,7 +207,7 @@ namespace OpenEditor
 
     ///////////////////////////////////////////////////////////////////////
 
-    class PlSqlHighlighter : public CommonHighlighter
+    class PlSqlHighlighter : public KeywordHighlighter
     {
     public:
         PlSqlHighlighter ();
@@ -227,7 +227,7 @@ namespace OpenEditor
 
     ///////////////////////////////////////////////////////////////////////
 
-    class SqrHighlighter : public CommonHighlighter
+    class SqrHighlighter : public KeywordHighlighter
     {
     public:
         SqrHighlighter ();
@@ -242,7 +242,7 @@ namespace OpenEditor
 
     ///////////////////////////////////////////////////////////////////////
 
-    class ShellHighlighter : public CommonHighlighter
+    class ShellHighlighter : public KeywordHighlighter
     {
     public:
         ShellHighlighter ();
@@ -259,7 +259,7 @@ namespace OpenEditor
 
     ///////////////////////////////////////////////////////////////////////
 
-    class XmlHighlighter : public CommonHighlighter
+    class XmlHighlighter : public KeywordHighlighter
     {
     public:
         XmlHighlighter ();
@@ -285,7 +285,7 @@ namespace OpenEditor
 
     ///////////////////////////////////////////////////////////////////////
 
-    class PerlHighlighter : public CommonHighlighter
+    class PerlHighlighter : public KeywordHighlighter
     {
     public:
         PerlHighlighter ();
@@ -318,27 +318,27 @@ namespace OpenEditor
 
     inline
     CPlusPlusHighlighter::CPlusPlusHighlighter () 
-        : CommonHighlighter("C++") {} 
+        : KeywordHighlighter("C++") {} 
 
     inline
     PlSqlHighlighter::PlSqlHighlighter () 
-        : CommonHighlighter("PL/SQL"), m_userObjectsGroup(-1) {} 
+        : KeywordHighlighter("PL/SQL"), m_userObjectsGroup(-1) {} 
 
     inline
     SqrHighlighter::SqrHighlighter () 
-        : CommonHighlighter("SQR") {} 
+        : KeywordHighlighter("SQR") {} 
 
     inline
     ShellHighlighter::ShellHighlighter () 
-        : CommonHighlighter("Shell") {} 
+        : KeywordHighlighter("Shell") {} 
 
     inline
     XmlHighlighter::XmlHighlighter () 
-        : CommonHighlighter("XML") {} 
+        : KeywordHighlighter("XML") {} 
 
     inline
     PerlHighlighter::PerlHighlighter ()
-        : CommonHighlighter("PERL"), m_variable(false) {} 
+        : KeywordHighlighter("PERL"), m_variable(false) {} 
 };
 
 #endif//__OEHighlighter_h__

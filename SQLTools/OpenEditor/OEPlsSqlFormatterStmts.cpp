@@ -40,7 +40,7 @@ namespace OpenEditor {
 		FormatWriter& fw,
 		bool continuationSameLevel = false);
 
-	// FormatterPolicy::FromSettings — declared in OEPlsSqlFormatterCommon.h
+	// FormatterPolicy::FromSettings — declared in OEPlsSqlFormatWriter.h
 	// (see md/FormatterPolicy_proposal.md). This supersedes the former
 	// ExprWrapPolicy::FromPlsql(s)/FromSql(s), which both read the same four
 	// FmtPlsql* settings (the "late decision" was reusing PL/SQL settings for
@@ -2257,7 +2257,7 @@ namespace OpenEditor {
 	// FOR <var> IN [REVERSE] <lo>..<hi> LOOP, or a WHILE <cond> LOOP —
 	// reproduced verbatim (wrapping is a later refinement).
 	//
-	// Routed through a single FormatWriter instance (see OEPlsSqlFormatterCommon.h /
+	// Routed through a single FormatWriter instance (see OEPlsSqlFormatWriter.h /
 	// md/plsql_formatter_trace_writer_proposal.md) so every token and structural
 	// whitespace flows through named methods. The FormatWriter& fw signature is
 	// kept unchanged for now (compatibility-shim step).
@@ -2855,7 +2855,7 @@ namespace OpenEditor {
 	//   - Total-short: entire CASE…END CASE on one line when formattedLen fits.
 	//   - Per-WHEN-short: each WHEN…THEN stmts on one line when that clause fits.
 	//
-	// Routed through a single FormatWriter instance (see OEPlsSqlFormatterCommon.h /
+	// Routed through a single FormatWriter instance (see OEPlsSqlFormatWriter.h /
 	// md/plsql_formatter_trace_writer_proposal.md) so every token and structural
 	// whitespace flows through named methods. The FormatWriter& fw signature is
 	// kept unchanged for now (compatibility-shim step).
@@ -3031,7 +3031,7 @@ namespace OpenEditor {
 		// a double blank line.
 		//
 		// All blank-line decisions below route through a local FormatWriter
-		// (OEPlsSqlFormatterCommon.h) wrapping the same `out` buffer, so the
+		// (OEPlsSqlFormatWriter.h) wrapping the same `out` buffer, so the
 		// blank-line collapsing rule lives in one place (EmptyLine()) instead
 		// of being hand-rolled at each of these three call sites — see
 		// md/plsql_formatter_trace_writer_proposal.md for the motivating bug
