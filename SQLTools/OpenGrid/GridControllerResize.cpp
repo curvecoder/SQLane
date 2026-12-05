@@ -18,13 +18,13 @@
 */
 
 /***************************************************************************/
-/*      Purpose: Grid manager implementation for grid component            */
+/*      Purpose: Grid controller implementation for grid component            */
 /*      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            */
 /*      (c) 1996-1999,2003 Aleksey Kochetov                                */
 /***************************************************************************/
 
 #include "stdafx.h"
-#include "GridManager.h"
+#include "GridController.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -38,8 +38,8 @@ namespace OG2
     static HCURSOR g_hSizeCurs[2]  = { NULL, NULL };
     static LPCWSTR g_pszCursName[2] = { L"IDC_COL_SIZE", L"IDC_ROW_SIZE" };
 
-ResizeGridManager::ResizeGridManager (CWnd* client , AGridSource* source, bool shouldDeleteSource)
-: EditGridManager(client, source, shouldDeleteSource),
+ResizeGridController::ResizeGridController (CWnd* client , AGridSource* source, bool shouldDeleteSource)
+: EditGridController(client, source, shouldDeleteSource),
   m_Capture(false), m_oldPos(-1,-1),
   m_ResizingItem(-1)
 {
@@ -50,7 +50,7 @@ ResizeGridManager::ResizeGridManager (CWnd* client , AGridSource* source, bool s
     }
 }
 
-void ResizeGridManager::EvLButtonDown (unsigned modKeys, const CPoint& point)
+void ResizeGridController::EvLButtonDown (unsigned modKeys, const CPoint& point)
 {
     if (checkMousePos(edVert, point, m_ResizingItem))
     {
@@ -64,7 +64,7 @@ void ResizeGridManager::EvLButtonDown (unsigned modKeys, const CPoint& point)
     }
 
     if (!m_Capture)
-        EditGridManager::EvLButtonDown(modKeys, point);
+        EditGridController::EvLButtonDown(modKeys, point);
     else
     {
         int lim[6];
@@ -92,7 +92,7 @@ void ResizeGridManager::EvLButtonDown (unsigned modKeys, const CPoint& point)
     }
 }
 
-void ResizeGridManager::LightRefresh (eDirection dir)
+void ResizeGridController::LightRefresh (eDirection dir)
 {
     if (m_Rulers[dir].GetClientSize() > 0)
         RecalcRuler(dir, /*adjust*/false, false/*invalidate*/);
@@ -104,7 +104,7 @@ void ResizeGridManager::LightRefresh (eDirection dir)
     InvalidateEdit();
 }
 
-void ResizeGridManager::EvLButtonUp (unsigned /*modKeys*/, const CPoint& point)
+void ResizeGridController::EvLButtonUp (unsigned /*modKeys*/, const CPoint& point)
 {
     if (m_Capture)
     {
@@ -133,7 +133,7 @@ void ResizeGridManager::EvLButtonUp (unsigned /*modKeys*/, const CPoint& point)
     }
 }
 
-void ResizeGridManager::EvMouseMove (unsigned /*modKeys*/, const CPoint& point)
+void ResizeGridController::EvMouseMove (unsigned /*modKeys*/, const CPoint& point)
 {
     if (!m_Capture)
     {
@@ -144,7 +144,7 @@ void ResizeGridManager::EvMouseMove (unsigned /*modKeys*/, const CPoint& point)
         drawResizeLine(point);
 }
 
-bool ResizeGridManager::checkMousePos (eDirection dir, const CPoint& point, int& item) const
+bool ResizeGridController::checkMousePos (eDirection dir, const CPoint& point, int& item) const
 {
     int lim[4];
     if (dir == edHorz)
@@ -179,7 +179,7 @@ bool ResizeGridManager::checkMousePos (eDirection dir, const CPoint& point, int&
     return false;
 }
 
-void ResizeGridManager::drawResizeLine (const CPoint& point)
+void ResizeGridController::drawResizeLine (const CPoint& point)
 {
     CRect clRc;
     m_pClientWnd->GetClientRect(clRc);

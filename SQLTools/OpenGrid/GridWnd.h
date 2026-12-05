@@ -30,7 +30,7 @@
 #include "stdafx.h"
 #include <list>
 #include <COMMON/VisualAttributes.h>
-#include "GridManager.h"
+#include "GridController.h"
 #include "GridViewPaintAccessories.h"
 
 // TODO: it should be replaced with grid own settings
@@ -56,8 +56,8 @@ protected:
     void getSelectionForExport (int& row, int& nrows, int& col, int& ncols) const;
 
 public:
-    const AGridManager* GetGridManager () const;
-    AGridManager* GetGridManager ();
+    const AGridController* GetGridController () const;
+    AGridController* GetGridController ();
     const AGridSource* GetGridSource () const;
     AGridSource* GetGridSource ();
     int GetGridSourceCount (eDirection dir) const;
@@ -77,7 +77,7 @@ public:
     virtual BOOL OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo);
     LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     // Claims the keys the grid needs before the frame's accelerator table can turn them into
-    // commands - see EditGridManager::ClaimKey. Kept in step with GridView::PreTranslateMessage.
+    // commands - see EditGridController::ClaimKey. Kept in step with GridView::PreTranslateMessage.
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     protected:
     virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
@@ -128,8 +128,8 @@ protected:
     static UINT m_uWheelScrollLines;   // cached value for MS Weel support
 
     CGridViewPaintAccessoriesPtr m_paintAccessories;
-    GridManager* m_pManager;
-    BOOL m_ShouldDeleteManager;
+    GridController* m_pController;
+    BOOL m_ShouldDeleteController;
     eDirection m_toolbarNavigationDir;
     std::string m_visualAttributeSetName;
     UINT m_uPopupMenuId;
@@ -213,20 +213,20 @@ public:
 /////////////////////////////////////////////////////////////////////////////
 
 inline
-const AGridManager* GridWnd::GetGridManager () const
-    { return m_pManager; }
+const AGridController* GridWnd::GetGridController () const
+    { return m_pController; }
 
 inline
-AGridManager* GridWnd::GetGridManager ()
-    { return m_pManager; }
+AGridController* GridWnd::GetGridController ()
+    { return m_pController; }
 
 inline
 const AGridSource* GridWnd::GetGridSource () const
-    { return m_pManager->m_pSource; }
+    { return m_pController->m_pSource; }
 
 inline
 AGridSource* GridWnd::GetGridSource ()
-    { return m_pManager->m_pSource; }
+    { return m_pController->m_pSource; }
 
 inline
 int GridWnd::GetGridSourceCount (eDirection dir) const
@@ -242,27 +242,27 @@ const std::string& GridWnd::GetVisualAttributeSetName () const
 
 inline
 void GridWnd::SetVScroller (HWND hBarWnd)
-    { _ASSERTE(m_pManager); m_pManager->m_Rulers[edVert].SetScroller(hBarWnd); }
+    { _ASSERTE(m_pController); m_pController->m_Rulers[edVert].SetScroller(hBarWnd); }
 
 inline
 void GridWnd::SetHScroller (HWND hBarWnd)
-    { _ASSERTE(m_pManager); m_pManager->m_Rulers[edHorz].SetScroller(hBarWnd); }
+    { _ASSERTE(m_pController); m_pController->m_Rulers[edHorz].SetScroller(hBarWnd); }
 
 inline
 void GridWnd::RecalcVScroller ()
-    { _ASSERTE(m_pManager); m_pManager->CalcScroller(edVert); }
+    { _ASSERTE(m_pController); m_pController->CalcScroller(edVert); }
 
 inline
 void GridWnd::RecalcHScroller ()
-    { _ASSERTE(m_pManager); m_pManager->CalcScroller(edHorz); }
+    { _ASSERTE(m_pController); m_pController->CalcScroller(edHorz); }
 
 inline
 bool GridWnd::CanMoveUp () const     
-    { return !IsEmpty() && m_pManager->m_Rulers[m_toolbarNavigationDir].GetCurrent() > 0; }
+    { return !IsEmpty() && m_pController->m_Rulers[m_toolbarNavigationDir].GetCurrent() > 0; }
 
 inline
 bool GridWnd::CanMoveDown () const   
-    { return !IsEmpty() && m_pManager->m_Rulers[m_toolbarNavigationDir].GetCurrent() < GetGridSource()->GetCount(m_toolbarNavigationDir)-1; }
+    { return !IsEmpty() && m_pController->m_Rulers[m_toolbarNavigationDir].GetCurrent() < GetGridSource()->GetCount(m_toolbarNavigationDir)-1; }
 
 //{{AFX_INSERT_LOCATION}}
 

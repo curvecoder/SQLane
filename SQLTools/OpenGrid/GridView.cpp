@@ -35,7 +35,7 @@
 #include <fstream>
 #include <sstream>
 #include <regex> // used in GridView::DoFileSave
-#include "GridManager.h"
+#include "GridController.h"
 #include "GridView.h"
 #include "GridSourceBase.h"
 #include "XlsxCellMap.h" // OG2::FileBaseName, for the worksheet name an XLSX export gives its sheet
@@ -73,21 +73,21 @@ namespace OG2 /* OG = OpenGrid V2 */
 StrGridView::StrGridView ()
 {
     m_pStrSource = new GridStringSource;
-    m_pManager = new GridManager(this, m_pStrSource, TRUE);
-    m_pManager->m_Options.m_Editing = true;
-    m_ShouldDeleteManager = true;
+    m_pController = new GridController(this, m_pStrSource, TRUE);
+    m_pController->m_Options.m_Editing = true;
+    m_ShouldDeleteController = true;
 }
 
 void StrGridView::Clear ()
 {
     m_pStrSource->DeleteAll();
-    m_pManager->Clear();
+    m_pController->Clear();
 }
 
 GridView::GridView()
 : m_Erase(FALSE),
-  m_pManager(0),
-  m_ShouldDeleteManager(FALSE),
+  m_pController(0),
+  m_ShouldDeleteController(FALSE),
   m_toolbarNavigationDir(edVert),
   m_uPopupMenuId(IDR_GRID_POPUP),
   m_uHeaderPopupMenuId(0),
@@ -106,8 +106,8 @@ GridView::~GridView()
 
         GetSQLToolsSettings().RemoveSubscriber(this);
 
-        if (m_ShouldDeleteManager)
-            delete m_pManager;
+        if (m_ShouldDeleteController)
+            delete m_pController;
 
         PopupFrameWnd::DestroyPopup(this);
     }
@@ -116,13 +116,13 @@ GridView::~GridView()
 
 bool GridView::IsEmpty () const
 {
-    _ASSERTE(m_pManager && GetGridSource());
+    _ASSERTE(m_pController && GetGridSource());
     return GetGridSource()->IsEmpty();
 }
 
 void GridView::setExportSettings (const SQLToolsSettings& setting)
 {
-    _ASSERTE(m_pManager && GetGridSource());
+    _ASSERTE(m_pController && GetGridSource());
 
     IGridTextSource* source = dynamic_cast<IGridTextSource*>(GetGridSource());
     if (!source)
@@ -164,15 +164,15 @@ void GridView::getSelectionForExport (int& row, int& nrows, int& col, int& ncols
 {
     row = nrows = col = ncols = -1;
 
-    if (!m_pManager->IsRangeSelectionEmpty())
+    if (!m_pController->IsRangeSelectionEmpty())
     {
         int first, last;
-        if (m_pManager->m_Rulers[edVert].GetNormalizedSelection(first, last))
+        if (m_pController->m_Rulers[edVert].GetNormalizedSelection(first, last))
         {
             row = first;
             nrows = last - first + 1;
         }
-        if (m_pManager->m_Rulers[edHorz].GetNormalizedSelection(first, last))
+        if (m_pController->m_Rulers[edHorz].GetNormalizedSelection(first, last))
         {
             col = first;
             ncols = last - first + 1;
@@ -180,15 +180,15 @@ void GridView::getSelectionForExport (int& row, int& nrows, int& col, int& ncols
     }
     else
     {
-        row = m_pManager->m_Rulers[edVert].GetCurrent();
-        col = m_pManager->m_Rulers[edHorz].GetCurrent();
+        row = m_pController->m_Rulers[edVert].GetCurrent();
+        col = m_pController->m_Rulers[edHorz].GetCurrent();
         nrows = ncols = 1;
     }
 }
 
 bool GridView::GetSelectedCellRange (GridCellRange& range) const
 {
-    if (!m_pManager || !GetGridSource())
+    if (!m_pController || !GetGridSource())
         return false;
 
     getSelectionForExport(range.row, range.nrows, range.col, range.ncols);
@@ -392,7 +392,7 @@ void GridView::OnPrepareDC(CDC* pDC, CPrintInfo* pInfo)
 
 int GridView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
-    if (m_pManager == 0 || CView::OnCreate(lpCreateStruct) == -1)
+    if (m_pController == 0 || CView::OnCreate(lpCreateStruct) == -1)
         return -1;
 
     m_paintAccessories = CGridViewPaintAccessories::GetPaintAccessories(GetVisualAttributeSetName());
@@ -407,7 +407,7 @@ int GridView::OnCreate(LPCREATESTRUCT lpCreateStruct)
     dc.GetTextMetrics(&tm);
 
     CSize size((2 * tm.tmAveCharWidth + tm.tmMaxCharWidth) / 3, tm.tmHeight);
-    m_pManager->EvOpen(rect, size);
+    m_pController->EvOpen(rect, size);
 
     SetTimer(1, 100, NULL);
 
@@ -416,7 +416,7 @@ int GridView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 void GridView::OnDestroy()
 {
-    m_pManager->EvClose();
+    m_pController->EvClose();
 
     KillTimer(1);
 
@@ -430,7 +430,7 @@ void GridView::OnSize(UINT nType, int cx, int cy)
     if (cx > 0 && cy > 0
     && (nType == SIZE_MAXIMIZED || nType == SIZE_RESTORED))
     {
-        m_pManager->EvSize(CSize(cx, cy));
+        m_pController->EvSize(CSize(cx, cy));
         Invalidate(TRUE);
         m_Erase = TRUE;
     }
@@ -444,7 +444,7 @@ void GridView::OnHScroll(UINT nSBCode, UINT /*nPos*/, CScrollBar*)
     scrollInfo.fMask = SIF_TRACKPOS;
     GetScrollInfo(SB_HORZ, &scrollInfo);
 
-    m_pManager->EvScroll(edHorz, nSBCode, scrollInfo.nTrackPos);
+    m_pController->EvScroll(edHorz, nSBCode, scrollInfo.nTrackPos);
 }
 
 void GridView::OnVScroll(UINT nSBCode, UINT /*nPos*/, CScrollBar*)
@@ -455,12 +455,12 @@ void GridView::OnVScroll(UINT nSBCode, UINT /*nPos*/, CScrollBar*)
     scrollInfo.fMask = SIF_TRACKPOS;
     GetScrollInfo(SB_VERT, &scrollInfo);
 
-    m_pManager->EvScroll(edVert, nSBCode, scrollInfo.nTrackPos);
+    m_pController->EvScroll(edVert, nSBCode, scrollInfo.nTrackPos);
 }
 
 UINT GridView::OnGetDlgCode()
 {
-    return ((!m_pManager->m_Options.m_Tabs) ? 0 : DLGC_WANTTAB)
+    return ((!m_pController->m_Options.m_Tabs) ? 0 : DLGC_WANTTAB)
              | DLGC_WANTARROWS | DLGC_WANTCHARS
              | CView::OnGetDlgCode();
 }
@@ -482,14 +482,14 @@ void GridView::OnPaint()
     CPaintDC dc(this);
     OnPrepareDC(&dc, 0);
 
-    m_pManager->Paint(dc, (m_Erase && dc.m_ps.fErase), dc.m_ps.rcPaint);
+    m_pController->Paint(dc, (m_Erase && dc.m_ps.fErase), dc.m_ps.rcPaint);
 
     m_Erase = FALSE;
 }
 
 void GridView::OnSetFocus(CWnd* pOldWnd)
 {
-    m_pManager->EvSetFocus(TRUE);
+    m_pController->EvSetFocus(TRUE);
 
     CView::OnSetFocus(pOldWnd);
 
@@ -502,7 +502,7 @@ void GridView::OnSetFocus(CWnd* pOldWnd)
 
 void GridView::OnKillFocus(CWnd* pNewWnd)
 {
-    m_pManager->EvSetFocus(FALSE);
+    m_pController->EvSetFocus(FALSE);
 
     CView::OnKillFocus(pNewWnd);
 
@@ -515,7 +515,7 @@ void GridView::OnKillFocus(CWnd* pNewWnd)
 
 void GridView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
-    if (!m_pManager->EvKeyDown(nChar, nRepCnt, nFlags))
+    if (!m_pController->EvKeyDown(nChar, nRepCnt, nFlags))
         CView::OnKeyDown(nChar, nRepCnt, nFlags);
 }
 
@@ -527,10 +527,10 @@ BOOL GridView::PreTranslateMessage(MSG* pMsg)
 
         // The frame translates its accelerator table only once the walk up from the focused window
         // reaches it, so claiming a key here is what lets the grid see it. Covers the editor too.
-        if (pMsg->message == WM_KEYDOWN && m_pManager
-            && m_pManager->ClaimKey(static_cast<UINT>(pMsg->wParam)))
+        if (pMsg->message == WM_KEYDOWN && m_pController
+            && m_pController->ClaimKey(static_cast<UINT>(pMsg->wParam)))
         {
-            m_pManager->EvKeyDown(static_cast<UINT>(pMsg->wParam), 1, 0);
+            m_pController->EvKeyDown(static_cast<UINT>(pMsg->wParam), 1, 0);
             return TRUE;
         }
 
@@ -543,7 +543,7 @@ BOOL GridView::PreTranslateMessage(MSG* pMsg)
 
 void GridView::OnLButtonDblClk(UINT nFlags, CPoint point)
 {
-    m_pManager->EvLButtonDblClk(nFlags, point);
+    m_pController->EvLButtonDblClk(nFlags, point);
 }
 
     const int DRAGGING_THRESHOLD = 3;
@@ -555,8 +555,8 @@ void GridView::OnLButtonDown (UINT nFlags, CPoint point)
     m_lastClickRect.BottomRight() = point;
     m_lastClickRect.BottomRight().Offset(DRAGGING_THRESHOLD, DRAGGING_THRESHOLD);
 
-    if (!m_pManager->IsPointOverRangeSelection(point))
-        m_pManager->EvLButtonDown(nFlags, point);
+    if (!m_pController->IsPointOverRangeSelection(point))
+        m_pController->EvLButtonDown(nFlags, point);
 
     // Alt+click raises the Popup Viewer. Cached from the click and moved outside the range guard so
     // it also fires inside a range selection and names the clicked cell, not a stale one.
@@ -566,7 +566,7 @@ void GridView::OnLButtonDown (UINT nFlags, CPoint point)
         OnGridPopup();
     }
 
-    if ((nFlags & MK_CONTROL) && !(nFlags & MK_SHIFT) && m_pManager->IsDataCell(point))
+    if ((nFlags & MK_CONTROL) && !(nFlags & MK_SHIFT) && m_pController->IsDataCell(point))
         notifyCtrlLeftClick();
 }
 
@@ -582,21 +582,21 @@ void GridView::OnLButtonUp(UINT nFlags, CPoint point)
 {
     CView::OnLButtonUp(nFlags, point);
 
-    if (m_pManager->IsPointOverRangeSelection(point)
+    if (m_pController->IsPointOverRangeSelection(point)
     && m_lastClickRect.PtInRect(point))
-        m_pManager->NavGridManager::EvLButtonDown(nFlags, point);
+        m_pController->NavGridController::EvLButtonDown(nFlags, point);
 
-    m_pManager->EvLButtonUp(nFlags, point);
+    m_pController->EvLButtonUp(nFlags, point);
 }
 
 // check the history for tooltips support 
 void GridView::OnMouseMove (UINT nFlags, CPoint point)
 {
-    m_pManager->EvMouseMove(nFlags, point);
+    m_pController->EvMouseMove(nFlags, point);
 
-    if ((nFlags & MK_LBUTTON) && !m_pManager->ResizingProcess()) // Drag & Drop
+    if ((nFlags & MK_LBUTTON) && !m_pController->ResizingProcess()) // Drag & Drop
     {
-        if (/*m_pManager->IsPointOverRangeSelection(point)
+        if (/*m_pController->IsPointOverRangeSelection(point)
         && */!m_lastClickRect.PtInRect(point))
         {
             setExportSettings(exportSettingsFor(eslotClipboard)); // to beginning of drag
@@ -606,19 +606,19 @@ void GridView::OnMouseMove (UINT nFlags, CPoint point)
 
             if (GetGridSource())
             {
-                if (m_pManager->IsFixedCorner(point))
+                if (m_pController->IsFixedCorner(point))
                     GetGridSource()->DoDragDrop(row, 1, col, 1, ecDragTopLeftCorner);
-                else if (m_pManager->IsFixedCol(point.x))
+                else if (m_pController->IsFixedCol(point.x))
                 {
                     if (row < GetGridSource()->GetCount(edVert))
                         GetGridSource()->DoDragDrop(row, nrows, -1, -1, ecDragRowHeader);
                 }
-                else if (m_pManager->IsFixedRow(point.y))
+                else if (m_pController->IsFixedRow(point.y))
                 {
                     if (col < GetGridSource()->GetCount(edHorz))
                         GetGridSource()->DoDragDrop(-1, -1, col, ncols, ecDragColumnHeader);
                 }
-                else if (m_pManager->IsDataCell(point))
+                else if (m_pController->IsDataCell(point))
                     GetGridSource()->DoDragDrop(row, nrows, col, ncols, ecDataCell);
             }
         }
@@ -629,7 +629,7 @@ void GridView::OnMouseMove (UINT nFlags, CPoint point)
 
 void GridView::OnTimer (UINT_PTR)
 {
-    m_pManager->IdleAction();
+    m_pController->IdleAction();
 }
 
 void GridView::OnSettingsChanged ()
@@ -643,7 +643,7 @@ void GridView::OnSettingsChanged ()
     dc.GetTextMetrics(&tm);
 
     CSize size((2 * tm.tmAveCharWidth + tm.tmMaxCharWidth) / 3, tm.tmHeight);
-    m_pManager->EvFontChanged(size);
+    m_pController->EvFontChanged(size);
 }
 
 LRESULT GridView::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
@@ -660,7 +660,7 @@ BOOL GridView::OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* p
 {
     try { EXCEPTION_FRAME;
 
-        CWnd* pInplaceEditor = m_pManager->GetEditor();
+        CWnd* pInplaceEditor = m_pController->GetEditor();
 
         if (pInplaceEditor != NULL && pInplaceEditor->OnCmdMsg(nID, nCode, pExtra, pHandlerInfo))
             return TRUE;
@@ -689,10 +689,10 @@ void GridView::OnContextMenu (CWnd*, CPoint pos)
             m_menuCellRow    = -1;
             m_menuCellCol    = -1;
 
-            if (m_pManager->IsCurrentVisible()) 
+            if (m_pController->IsCurrentVisible()) 
             {
                 CRect rc;
-                m_pManager->GetCurRect(rc);
+                m_pController->GetCurRect(rc);
                 ClientToScreen(rc);
                 pos.x = rc.left + 3;
                 pos.y = rc.bottom;
@@ -700,9 +700,9 @@ void GridView::OnContextMenu (CWnd*, CPoint pos)
             else
             {
                 int loc[2];
-                m_pManager->m_Rulers[edHorz].GetDataArea(loc);
+                m_pController->m_Rulers[edHorz].GetDataArea(loc);
                 pos.x = loc[0];
-                m_pManager->m_Rulers[edVert].GetDataArea(loc);
+                m_pController->m_Rulers[edVert].GetDataArea(loc);
                 pos.y = loc[0];
                 ClientToScreen(&pos);
             }
@@ -896,17 +896,17 @@ void GridView::OnUpdate_GridHeaderItem(CCmdUI* pCmdUI)
 // Ruler state only, so unlike Select All this never reaches the source and cannot start a fetch.
 void GridView::OnGridClearSelection ()
 {
-    if (m_pManager)
+    if (m_pController)
     {
-        m_pManager->m_Rulers[edHorz].ResetSelection();
-        m_pManager->m_Rulers[edVert].ResetSelection();
-        m_pManager->RepaintAll();
+        m_pController->m_Rulers[edHorz].ResetSelection();
+        m_pController->m_Rulers[edVert].ResetSelection();
+        m_pController->RepaintAll();
     }
 }
 
 void GridView::OnUpdate_GridClearSelection (CCmdUI* pCmdUI)
 {
-    pCmdUI->Enable(m_pManager != nullptr && !IsEmpty() && !m_pManager->IsRangeSelectionEmpty());
+    pCmdUI->Enable(m_pController != nullptr && !IsEmpty() && !m_pController->IsRangeSelectionEmpty());
 }
 
 // One classification of a click, shared by the right-click menu and the Alt/middle-click Popup Viewer.
@@ -918,20 +918,20 @@ void GridView::CacheMenuTarget (const CPoint& point)
     m_menuCellRow    = -1;
     m_menuCellCol    = -1;
 
-    if (m_pManager->IsFixedCorner(point))
+    if (m_pController->IsFixedCorner(point))
         m_menuTarget = mtCorner;
-    else if (m_pManager->IsFixedRow(point.y))
+    else if (m_pController->IsFixedRow(point.y))
     {
         m_menuTarget     = mtColumnHeader;
-        m_menuSortColumn = m_pManager->PointToPosition(edHorz, point);
+        m_menuSortColumn = m_pController->PointToPosition(edHorz, point);
     }
-    else if (m_pManager->IsFixedCol(point.x))
+    else if (m_pController->IsFixedCol(point.x))
         m_menuTarget = mtRowHeader;
 
     // -1 wherever the click was not on data: a header, the corner, or the empty region past the last
     // row or column. That is what makes OnGridPopup refuse a header instead of showing GetCurrent().
-    m_menuCellRow = m_pManager->PointToPosition(edVert, point);
-    m_menuCellCol = m_pManager->PointToPosition(edHorz, point);
+    m_menuCellRow = m_pController->PointToPosition(edVert, point);
+    m_menuCellCol = m_pController->PointToPosition(edHorz, point);
 }
 
 void GridView::OnRButtonDown(UINT nFlags, CPoint point)
@@ -942,13 +942,13 @@ void GridView::OnRButtonDown(UINT nFlags, CPoint point)
 
     // A header that already is the selection is left alone. Rebuilding it here is what used to
     // collapse a multi-column pick to the single column under the cursor before the menu opened.
-    bool hit = m_pManager->IsPointOverRangeSelection(point)
-            || m_pManager->IsPointOverSelectedHeader(point);
+    bool hit = m_pController->IsPointOverRangeSelection(point)
+            || m_pController->IsPointOverSelectedHeader(point);
 
     if (!hit)
         // Right-click is a targeting gesture, not a selection gesture, so the modifier keys are
         // ignored and Shift+RClick no longer extends the selection before the menu opens.
-        m_pManager->EvLButtonDown(nFlags & ~(MK_SHIFT | MK_CONTROL), point);
+        m_pController->EvLButtonDown(nFlags & ~(MK_SHIFT | MK_CONTROL), point);
 
     CView::OnRButtonDown(nFlags, point);
 }
@@ -1217,7 +1217,7 @@ void GridView::OnGridCopyRow()
         if (GetGridSource() && cg.OpenClipboard())
         {
             setExportSettings(settings);
-            int row = m_pManager->m_Rulers[edVert].GetCurrent();
+            int row = m_pController->m_Rulers[edVert].GetCurrent();
             GetGridSource()->DoEditCopy(row, 1, -1, -1, ecRow, etfDefault);
             cg.CloseClipboard();
         }
@@ -1236,8 +1236,8 @@ void GridView::OnGridCopyCol ()
         if (GetGridSource() && cg.OpenClipboard())
         {
             setExportSettings(settings);
-            int row = m_pManager->m_Rulers[edVert].GetCurrent();
-            int col = m_pManager->m_Rulers[edHorz].GetCurrent();
+            int row = m_pController->m_Rulers[edVert].GetCurrent();
+            int col = m_pController->m_Rulers[edHorz].GetCurrent();
             GetGridSource()->DoEditCopy(-1, -1, col, 1, ecColumn, etfDefault);
             cg.CloseClipboard();
         }
@@ -1341,44 +1341,44 @@ void GridView::OnSysColorChange()
 {
     CView::OnSysColorChange();
 
-    m_pManager->InitColors();
+    m_pController->InitColors();
 }
 
 
 void GridView::OnMoveUp ()
 {
     if (!IsEmpty())
-        m_pManager->MoveToLeft(m_toolbarNavigationDir);
+        m_pController->MoveToLeft(m_toolbarNavigationDir);
 }
 
 void GridView::OnMoveDown ()
 {
     if (!IsEmpty())
-        m_pManager->MoveToRight(m_toolbarNavigationDir);
+        m_pController->MoveToRight(m_toolbarNavigationDir);
 }
 
 void GridView::OnMovePgUp ()
 {
     if (!IsEmpty())
-        m_pManager->MoveToPageUp(m_toolbarNavigationDir);
+        m_pController->MoveToPageUp(m_toolbarNavigationDir);
 }
 
 void GridView::OnMovePgDown ()
 {
     if (!IsEmpty())
-        m_pManager->MoveToPageDown(m_toolbarNavigationDir);
+        m_pController->MoveToPageDown(m_toolbarNavigationDir);
 }
 
 void GridView::OnMoveEnd ()
 {
     if (!IsEmpty())
-        m_pManager->MoveToEnd(m_toolbarNavigationDir);
+        m_pController->MoveToEnd(m_toolbarNavigationDir);
 }
 
 void GridView::OnMoveHome ()
 {
     if (!IsEmpty())
-        m_pManager->MoveToHome(m_toolbarNavigationDir);
+        m_pController->MoveToHome(m_toolbarNavigationDir);
 }
 
 void GridView::OnUpdate_MoveUp (CCmdUI* pCmdUI)
@@ -1422,21 +1422,21 @@ void GridView::OnRotate ()
     if (gridSource == nullptr || gridSource->HasPendingRow())
         return;
 
-    if (m_pManager->m_Options.m_Rotation && !IsEmpty())
+    if (m_pController->m_Options.m_Rotation && !IsEmpty())
     {
         if (GridSourceBase* source = dynamic_cast<GridSourceBase*>(gridSource))
         {
             source->SetOrientation(source->GetOrientation() == eoVert ? eoHorz : eoVert);
-            m_pManager->m_Options.m_ColSizingAsOne = source->GetOrientation() == eoHorz;
-            m_pManager->Rotate();
+            m_pController->m_Options.m_ColSizingAsOne = source->GetOrientation() == eoHorz;
+            m_pController->Rotate();
 
             m_toolbarNavigationDir = source->GetOrientation() == eoVert ? edVert : edHorz;
 
-            if (m_pManager->m_Options.m_ColSizingAsOne)
+            if (m_pController->m_Options.m_ColSizingAsOne)
             {
-                int sizeAsOne = m_pManager->m_Rulers[edHorz].GetScrollSize() / 2 - 1;
-                m_pManager->m_Rulers[edHorz].SetSizeAsOne(sizeAsOne);
-                m_pManager->RecalcRuler(edHorz, true/*adjust*/, true/*invalidate*/);
+                int sizeAsOne = m_pController->m_Rulers[edHorz].GetScrollSize() / 2 - 1;
+                m_pController->m_Rulers[edHorz].SetSizeAsOne(sizeAsOne);
+                m_pController->RecalcRuler(edHorz, true/*adjust*/, true/*invalidate*/);
             }
         }
     }
@@ -1448,7 +1448,7 @@ void GridView::OnUpdate_Rotate (CCmdUI* pCmdUI)
 
     // Greyed rather than left to refuse silently. This cannot gate the accelerators, which is what
     // OnRotate's own check is for.
-    pCmdUI->Enable(m_pManager->m_Options.m_Rotation && !IsEmpty()
+    pCmdUI->Enable(m_pController->m_Options.m_Rotation && !IsEmpty()
                 && (source == nullptr || !source->HasPendingRow()));
 }
 
@@ -1459,11 +1459,11 @@ void GridView::OnGridSort (UINT nID)
         return;
 
     // Saved before the permute: the editor binds a logical row the sort is about to move.
-    m_pManager->EndEditMode();
+    m_pController->EndEditMode();
 
     // The column the menu was raised over, taken from the click itself. GetCurrentPos is only the
     // fallback for the keyboard menu: preserving a selection means the current cell never moved.
-    const int col = (m_menuSortColumn >= 0) ? m_menuSortColumn : m_pManager->GetCurrentPos(edHorz);
+    const int col = (m_menuSortColumn >= 0) ? m_menuSortColumn : m_pController->GetCurrentPos(edHorz);
 
     // Rows the sort has to cover may not all be in yet, so they are fetched here rather than the
     // command being refused. A false return changed nothing and is the right response to a cancel.
@@ -1495,7 +1495,7 @@ void GridView::OnUpdate_GridSort (CCmdUI* pCmdUI)
 
     // Check the direction already in force on the column the menu was raised over - the feedback a
     // header sort glyph would give, available here for free because a menu is built on demand.
-    const int col = (m_menuSortColumn >= 0) ? m_menuSortColumn : m_pManager->GetCurrentPos(edHorz);
+    const int col = (m_menuSortColumn >= 0) ? m_menuSortColumn : m_pController->GetCurrentPos(edHorz);
 
     bool checked = canSort
                 && source->IsSorted()
@@ -1508,8 +1508,8 @@ void GridView::OnUpdate_GridSort (CCmdUI* pCmdUI)
 void GridView::OnGridClearSort ()
 {
     // Restoring fetch order permutes rows as much as sorting does, so the editor goes first.
-    if (m_pManager)
-        m_pManager->EndEditMode();
+    if (m_pController)
+        m_pController->EndEditMode();
 
     if (ValueGridSource* source = dynamic_cast<ValueGridSource*>(GetGridSource()))
         source->ClearSort();
@@ -1528,42 +1528,42 @@ void GridView::OnUpdate_GridClearSort (CCmdUI* pCmdUI)
                 && source->IsSorted());
 }
 
-// The popup's route into the edit gestures. Each goes through the manager, which is where the ruler
+// The popup's route into the edit gestures. Each goes through the controller, which is where the ruler
 // and the editor live, so a menu item and its accelerator cannot drift into doing different things.
 void GridView::OnGridCellEdit ()
 {
-    if (m_pManager)
-        m_pManager->EditCurrentCell();
+    if (m_pController)
+        m_pController->EditCurrentCell();
 }
 
 void GridView::OnGridRowInsert ()
 {
-    if (m_pManager)
-        m_pManager->BeginPendingRow();
+    if (m_pController)
+        m_pController->BeginPendingRow();
 }
 
 void GridView::OnGridRowDuplicate ()
 {
-    if (m_pManager)
-        m_pManager->DuplicateCurrentRow();
+    if (m_pController)
+        m_pController->DuplicateCurrentRow();
 }
 
 void GridView::OnGridRowPost ()
 {
-    if (m_pManager)
-        m_pManager->PostPendingRow();
+    if (m_pController)
+        m_pController->PostPendingRow();
 }
 
 void GridView::OnGridRowDiscard ()
 {
-    if (m_pManager)
-        m_pManager->DiscardPendingRow();
+    if (m_pController)
+        m_pController->DiscardPendingRow();
 }
 
 void GridView::OnGridRowDelete ()
 {
-    if (m_pManager)
-        m_pManager->DeleteCurrentRow();
+    if (m_pController)
+        m_pController->DeleteCurrentRow();
 }
 
 // ClaimKey's bare-F2 answer, so the item is live exactly where the key works: an editing grid with a
@@ -1572,9 +1572,9 @@ void GridView::OnUpdate_GridCellEdit (CCmdUI* pCmdUI)
 {
     AGridSource* source = GetGridSource();
 
-    const bool canEdit = (m_pManager != nullptr)
-                      && m_pManager->m_Options.m_Editing
-                      && !m_pManager->IsEditMode();
+    const bool canEdit = (m_pController != nullptr)
+                      && m_pController->m_Options.m_Editing
+                      && !m_pController->IsEditMode();
 
     pCmdUI->Enable(canEdit && source != nullptr && source->CanModify());
 }
@@ -1621,13 +1621,13 @@ void GridView::OnUpdate_GridRowDelete (CCmdUI* pCmdUI)
 
 void GridView::OnGridClearRecords()
 {
-    if (m_pManager->m_Options.m_ClearRecords)
+    if (m_pController->m_Options.m_ClearRecords)
         GetGridSource()->DeleteAll();
 }
 
 void GridView::OnUpdate_GridClearRecords(CCmdUI* pCmdUI)
 {
-    if (m_pManager->m_Options.m_ClearRecords
+    if (m_pController->m_Options.m_ClearRecords
     && !IsEmpty()
     && GetGridSource()
     && GetGridSourceCount(edHorz) > 0
@@ -1752,8 +1752,8 @@ void GridView::OnGridPopup ()
 
         if (row < 0 && col < 0)
         {
-            row = m_pManager->m_Rulers[edVert].GetCurrent();
-            col = m_pManager->m_Rulers[edHorz].GetCurrent();
+            row = m_pController->m_Rulers[edVert].GetCurrent();
+            col = m_pController->m_Rulers[edHorz].GetCurrent();
         }
 
         // One axis alone is a header, and a header is not a cell. Showing GetCurrent() on the other

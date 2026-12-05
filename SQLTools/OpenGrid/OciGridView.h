@@ -73,7 +73,7 @@ public:
     bool IsFormFitted () const                                        { return m_formFitted; }
     void ResetRowHeight (int row);
     void SetExpandLastCol (bool expand) 
-        { m_pManager->m_Options.m_ExpandLastCol = expand; }
+        { m_pController->m_Options.m_ExpandLastCol = expand; }
 
     int  GetCurrentRecord () const;
     int  GetRecordCount () const;

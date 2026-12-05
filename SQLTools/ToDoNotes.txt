@@ -26,7 +26,7 @@ CodeFoldingRemaining.md, and the full text stays in git history.
 		unify GridView / GridWnd (1376 vs 1375 lines, only 241 differ, already drifted - B9)
 		truncation flag: text cut by StringLimit still exports as though complete, and
 			"color for truncated cells" needs the same flag
-		no new writers to the static PaintGridManager::m_Dcc (reentrancy debt)
+		no new writers to the static PaintGridController::m_Dcc (reentrancy debt)
 
 	CodeFolding:
 	 	4) handle "-" for sql*plus commands,

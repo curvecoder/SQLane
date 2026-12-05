@@ -92,7 +92,7 @@ public:
     void LoadStatNames (const vector<string>&);
     void LoadStatistics (const vector<int>&);
 
-    bool IsEmpty () const { return m_pManager->m_pSource->GetCount(edVert) ? false : true; }
+    bool IsEmpty () const { return m_pController->m_pSource->GetCount(edVert) ? false : true; }
 
     static void OpenAll  ();
     static void CloseAll ();

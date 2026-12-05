@@ -35,11 +35,11 @@ IMPLEMENT_DYNCREATE(CHistoryView, GridView)
 CHistoryView::CHistoryView()
 : m_pHistorySource(HistoryFileStore::GetInstance().CreateSource())
 {
-    m_pManager = new GridManager(this, m_pHistorySource.get(), false);
-    m_pManager->m_Options.m_RowSelect     = true;
-    m_pManager->m_Options.m_ExpandLastCol = true;
-    m_pManager->m_Options.m_HorzScroller  = true;
-    m_pManager->m_Options.m_VertScroller  = true;
+    m_pController = new GridController(this, m_pHistorySource.get(), false);
+    m_pController->m_Options.m_RowSelect     = true;
+    m_pController->m_Options.m_ExpandLastCol = true;
+    m_pController->m_Options.m_HorzScroller  = true;
+    m_pController->m_Options.m_VertScroller  = true;
 
     SetVisualAttributeSetName("History Window");
 }
@@ -48,7 +48,7 @@ CHistoryView::~CHistoryView()
 {
     try { EXCEPTION_FRAME;
 
-        delete m_pManager;
+        delete m_pController;
     }
     _DESTRUCTOR_HANDLER_;
 }
@@ -66,7 +66,7 @@ void CHistoryView::Save (const wchar_t* fileNmame)
 void CHistoryView::AddStatement (time_t startTime, const std::string& duration, const std::string& connectDesc, const std::string& sqlSttm)
 {
     m_pHistorySource->AddStatement(startTime, duration, connectDesc, sqlSttm);
-    m_pManager->MoveToHome(edVert);
+    m_pController->MoveToHome(edVert);
 }
 
 
@@ -77,7 +77,7 @@ void CHistoryView::OnSettingsChanged ()
     m_pHistorySource->OnSettingsChanged();
 
     if (!GetSQLToolsSettings().GetHistoryEnabled())
-        m_pManager->Clear();
+        m_pController->Clear();
 }
 
 // CHistoryView message handlers
@@ -101,7 +101,7 @@ bool CHistoryView::GetHistoryEntry (std::string& text)
 
     if (m_pHistorySource->GetRowCount())
     {
-        text = m_pHistorySource->GetSqlStatement(m_pManager->GetCurrentPos(edVert));
+        text = m_pHistorySource->GetSqlStatement(m_pController->GetCurrentPos(edVert));
         if (!text.empty() && *text.rbegin() != '\n')
             text += '\n';
         retVal = true;

@@ -31,7 +31,7 @@
 #include <functional>
 #include <list>
 #include <COMMON/VisualAttributes.h>
-#include "GridManager.h"
+#include "GridController.h"
 #include "GridExportSlots.h"
 #include "GridViewPaintAccessories.h"
 
@@ -71,8 +71,8 @@ protected:
     void getSelectionForExport (int& row, int& nrows, int& col, int& ncols) const;
 
 public:
-    const AGridManager* GetGridManager () const;
-    AGridManager* GetGridManager ();
+    const AGridController* GetGridController () const;
+    AGridController* GetGridController ();
     const AGridSource* GetGridSource () const;
     AGridSource* GetGridSource ();
     int GetGridSourceCount (eDirection dir) const;
@@ -92,7 +92,7 @@ public:
     virtual BOOL OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo);
     LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
     // Claims the keys the grid needs before the frame's accelerator table can turn them into
-    // commands - see EditGridManager::ClaimKey.
+    // commands - see EditGridController::ClaimKey.
     virtual BOOL PreTranslateMessage(MSG* pMsg);
     protected:
     virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
@@ -143,8 +143,8 @@ protected:
     static UINT m_uWheelScrollLines;   // cached value for MS Weel support
 
     CGridViewPaintAccessoriesPtr m_paintAccessories;
-    GridManager* m_pManager;
-    BOOL m_ShouldDeleteManager;
+    GridController* m_pController;
+    BOOL m_ShouldDeleteController;
     eDirection m_toolbarNavigationDir;
     std::string m_visualAttributeSetName;
     UINT m_uPopupMenuId;
@@ -230,7 +230,7 @@ public:
     afx_msg void OnUpdate_GridClearSort (CCmdUI* pCmdUI);
 
     // Row surgery from the data grid's popup menu, each the gesture its own accelerator takes and
-    // routed through the manager so the two cannot drift. The source answers enablement.
+    // routed through the controller so the two cannot drift. The source answers enablement.
     afx_msg void OnGridCellEdit ();
     afx_msg void OnGridRowInsert ();
     afx_msg void OnGridRowDuplicate ();
@@ -281,20 +281,20 @@ public:
 /////////////////////////////////////////////////////////////////////////////
 
 inline
-const AGridManager* GridView::GetGridManager () const
-    { return m_pManager; }
+const AGridController* GridView::GetGridController () const
+    { return m_pController; }
 
 inline
-AGridManager* GridView::GetGridManager ()
-    { return m_pManager; }
+AGridController* GridView::GetGridController ()
+    { return m_pController; }
 
 inline
 const AGridSource* GridView::GetGridSource () const
-    { return m_pManager->m_pSource; }
+    { return m_pController->m_pSource; }
 
 inline
 AGridSource* GridView::GetGridSource ()
-    { return m_pManager->m_pSource; }
+    { return m_pController->m_pSource; }
 
 inline
 int GridView::GetGridSourceCount (eDirection dir) const
@@ -310,27 +310,27 @@ const std::string& GridView::GetVisualAttributeSetName () const
 
 inline
 void GridView::SetVScroller (HWND hBarWnd)
-    { _ASSERTE(m_pManager); m_pManager->m_Rulers[edVert].SetScroller(hBarWnd); }
+    { _ASSERTE(m_pController); m_pController->m_Rulers[edVert].SetScroller(hBarWnd); }
 
 inline
 void GridView::SetHScroller (HWND hBarWnd)
-    { _ASSERTE(m_pManager); m_pManager->m_Rulers[edHorz].SetScroller(hBarWnd); }
+    { _ASSERTE(m_pController); m_pController->m_Rulers[edHorz].SetScroller(hBarWnd); }
 
 inline
 void GridView::RecalcVScroller ()
-    { _ASSERTE(m_pManager); m_pManager->CalcScroller(edVert); }
+    { _ASSERTE(m_pController); m_pController->CalcScroller(edVert); }
 
 inline
 void GridView::RecalcHScroller ()
-    { _ASSERTE(m_pManager); m_pManager->CalcScroller(edHorz); }
+    { _ASSERTE(m_pController); m_pController->CalcScroller(edHorz); }
 
 inline
 bool GridView::CanMoveUp () const     
-    { return !IsEmpty() && m_pManager->m_Rulers[m_toolbarNavigationDir].GetCurrent() > 0; }
+    { return !IsEmpty() && m_pController->m_Rulers[m_toolbarNavigationDir].GetCurrent() > 0; }
 
 inline
 bool GridView::CanMoveDown () const   
-    { return !IsEmpty() && m_pManager->m_Rulers[m_toolbarNavigationDir].GetCurrent() < GetGridSource()->GetCount(m_toolbarNavigationDir)-1; }
+    { return !IsEmpty() && m_pController->m_Rulers[m_toolbarNavigationDir].GetCurrent() < GetGridSource()->GetCount(m_toolbarNavigationDir)-1; }
 
 //{{AFX_INSERT_LOCATION}}
 

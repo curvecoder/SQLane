@@ -683,7 +683,7 @@
     <ClInclude Include="OpenEditor\resource1.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
-    <ClInclude Include="OpenGrid\AGridManager.h">
+    <ClInclude Include="OpenGrid\AGridController.h">
       <Filter>OpenGrid</Filter>
     </ClInclude>
     <ClInclude Include="OpenGrid\AGridSource.h">
@@ -695,7 +695,7 @@
     <ClInclude Include="OpenGrid\CellEditor.h">
       <Filter>OpenGrid</Filter>
     </ClInclude>
-    <ClInclude Include="OpenGrid\GridManager.h">
+    <ClInclude Include="OpenGrid\GridController.h">
       <Filter>OpenGrid</Filter>
     </ClInclude>
     <ClInclude Include="OpenGrid\GridExportSlots.h">
@@ -1892,22 +1892,22 @@
     <ClCompile Include="OpenGrid\CellEditor.cpp">
       <Filter>OpenGrid</Filter>
     </ClCompile>
-    <ClCompile Include="OpenGrid\GridManagerRuler.cpp">
+    <ClCompile Include="OpenGrid\GridControllerRuler.cpp">
       <Filter>OpenGrid</Filter>
     </ClCompile>
-    <ClCompile Include="OpenGrid\GridManagerNav.cpp">
+    <ClCompile Include="OpenGrid\GridControllerNav.cpp">
       <Filter>OpenGrid</Filter>
     </ClCompile>
-    <ClCompile Include="OpenGrid\GridManagerPaint.cpp">
+    <ClCompile Include="OpenGrid\GridControllerPaint.cpp">
       <Filter>OpenGrid</Filter>
     </ClCompile>
-    <ClCompile Include="OpenGrid\GridManagerEdit.cpp">
+    <ClCompile Include="OpenGrid\GridControllerEdit.cpp">
       <Filter>OpenGrid</Filter>
     </ClCompile>
-    <ClCompile Include="OpenGrid\GridManagerResize.cpp">
+    <ClCompile Include="OpenGrid\GridControllerResize.cpp">
       <Filter>OpenGrid</Filter>
     </ClCompile>
-    <ClCompile Include="OpenGrid\GridManagerHitTest.cpp">
+    <ClCompile Include="OpenGrid\GridControllerHitTest.cpp">
       <Filter>OpenGrid</Filter>
     </ClCompile>
     <ClCompile Include="OpenGrid\GridExportSlots.cpp">

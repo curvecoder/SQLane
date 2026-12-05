@@ -1207,8 +1207,8 @@ void OciGridSource::FetchAll () // will wait until it is done
     if (!m_allRowsFetched)
     {
         OciGridSource* This = const_cast<OciGridSource*>(this);
-        if (GridManager* manager = dynamic_cast<GridManager*>(*m_GridManagers.begin()))
-            if (OciGridView* view = dynamic_cast<OciGridView*>(manager->m_pClientWnd))
+        if (GridController* controller = dynamic_cast<GridController*>(*m_GridControllers.begin()))
+            if (OciGridView* view = dynamic_cast<OciGridView*>(controller->m_pClientWnd))
             {
                 This->Fetch(*view, INT_MAX);
 
@@ -1512,10 +1512,10 @@ void OciGridSource::CommitCellEdit (int row, int col, const std::string& utf8)
     }
 
     HWND hWnd = 0;
-    if (!m_GridManagers.empty())
-        if (GridManager* manager = dynamic_cast<GridManager*>(*m_GridManagers.begin()))
-            if (manager->m_pClientWnd)
-                hWnd = manager->m_pClientWnd->GetSafeHwnd();
+    if (!m_GridControllers.empty())
+        if (GridController* controller = dynamic_cast<GridController*>(*m_GridControllers.begin()))
+            if (controller->m_pClientWnd)
+                hWnd = controller->m_pClientWnd->GetSafeHwnd();
 
     // Physical, because it stays put across the write; publish translates it back to a logical row.
     const int physicalRow = Table().ToPhysical(tr);
@@ -1570,10 +1570,10 @@ void OciGridSource::CommitRowDelete (int row)
     }
 
     HWND hWnd = 0;
-    if (!m_GridManagers.empty())
-        if (GridManager* manager = dynamic_cast<GridManager*>(*m_GridManagers.begin()))
-            if (manager->m_pClientWnd)
-                hWnd = manager->m_pClientWnd->GetSafeHwnd();
+    if (!m_GridControllers.empty())
+        if (GridController* controller = dynamic_cast<GridController*>(*m_GridControllers.begin()))
+            if (controller->m_pClientWnd)
+                hWnd = controller->m_pClientWnd->GetSafeHwnd();
 
     // Translated here, on the UI thread and before the sort can change again. A row removed between
     // queueing and publishing is caught by the ROWID comparison below, not by this index.
@@ -1718,10 +1718,10 @@ void OciGridSource::CommitRowInsert ()
     }
 
     HWND hWnd = 0;
-    if (!m_GridManagers.empty())
-        if (GridManager* manager = dynamic_cast<GridManager*>(*m_GridManagers.begin()))
-            if (manager->m_pClientWnd)
-                hWnd = manager->m_pClientWnd->GetSafeHwnd();
+    if (!m_GridControllers.empty())
+        if (GridController* controller = dynamic_cast<GridController*>(*m_GridControllers.begin()))
+            if (controller->m_pClientWnd)
+                hWnd = controller->m_pClientWnd->GetSafeHwnd();
 
     const int physicalRow = m_pendingRow;
 

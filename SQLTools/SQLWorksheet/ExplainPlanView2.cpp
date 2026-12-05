@@ -30,16 +30,16 @@ ExplainPlanView2::ExplainPlanView2 ()
 {
     m_source.reset(new ExplainPlanSource);
 
-    m_pManager = new GridManager(this, m_source.get(), false);
-    m_pManager->m_Options.m_RowSelect     = true;
-    m_pManager->m_Options.m_ExpandLastCol = true;
-    m_pManager->m_Options.m_HorzScroller  = true;
-    m_pManager->m_Options.m_VertScroller  = true;
-    m_pManager->m_Options.m_HorzLine      = false;
-    m_pManager->m_Options.m_VertLine      = false;
-    m_pManager->m_Options.m_RowSizing     = false;
-    m_pManager->m_Options.m_Wraparound    = false;
-    m_pManager->m_Options.m_CellFocusRect = true;
+    m_pController = new GridController(this, m_source.get(), false);
+    m_pController->m_Options.m_RowSelect     = true;
+    m_pController->m_Options.m_ExpandLastCol = true;
+    m_pController->m_Options.m_HorzScroller  = true;
+    m_pController->m_Options.m_VertScroller  = true;
+    m_pController->m_Options.m_HorzLine      = false;
+    m_pController->m_Options.m_VertLine      = false;
+    m_pController->m_Options.m_RowSizing     = false;
+    m_pController->m_Options.m_Wraparound    = false;
+    m_pController->m_Options.m_CellFocusRect = true;
 
     SetVisualAttributeSetName("History Window");
 }
@@ -49,8 +49,8 @@ ExplainPlanView2::~ExplainPlanView2 ()
 {
     try { EXCEPTION_FRAME;
 
-        delete m_pManager;
-        m_pManager = 0;
+        delete m_pController;
+        m_pController = 0;
 
     }
     _DESTRUCTOR_HANDLER_
@@ -58,7 +58,7 @@ ExplainPlanView2::~ExplainPlanView2 ()
 
 void ExplainPlanView2::SetSource (shared_ptr<ExplainPlanSource> source)
 {
-    m_pManager->SetSource(source.get(), false);
+    m_pController->SetSource(source.get(), false);
     source.swap(m_source);
     ApplyColumnFit();
 }
@@ -71,7 +71,7 @@ void ExplainPlanView2::ApplyColumnFit (int nItem /*= -1*/)
 		{
 			CClientDC dc(this);
 			OnPrepareDC(&dc, 0);
-			PaintGridManager::m_Dcc.m_Dc = &dc;
+			PaintGridController::m_Dcc.m_Dc = &dc;
 
 			bool byData     = true/*GetSQLToolsSettings().GetGridColumnFitType() == 0*/;
 			bool byHeader   = true/*!byData || !GetSQLToolsSettings().GetGridAllowLessThanHeader()*/;
@@ -86,33 +86,33 @@ void ExplainPlanView2::ApplyColumnFit (int nItem /*= -1*/)
                 columnCount = nItem + 1;
             }
 
-			PaintGridManager::m_Dcc.m_Type[edHorz] = efNone;
+			PaintGridController::m_Dcc.m_Type[edHorz] = efNone;
 
 			for (int col = colStart; col < columnCount; col++)
 			{
 				int width = 0, h_width = 0;
 
-				PaintGridManager::m_Dcc.m_Col = col;
+				PaintGridController::m_Dcc.m_Col = col;
 
 				if (byHeader)
 				{
-					PaintGridManager::m_Dcc.m_Row = 0;
-					PaintGridManager::m_Dcc.m_Type[edVert] = efFirst;
-					m_source->CalculateCell(PaintGridManager::m_Dcc, maxColLen);
-					h_width = PaintGridManager::m_Dcc.m_Rect.Width();
+					PaintGridController::m_Dcc.m_Row = 0;
+					PaintGridController::m_Dcc.m_Type[edVert] = efFirst;
+					m_source->CalculateCell(PaintGridController::m_Dcc, maxColLen);
+					h_width = PaintGridController::m_Dcc.m_Rect.Width();
 				}
 				if (byData)
 				{
-					PaintGridManager::m_Dcc.m_Type[edVert] = efNone;
+					PaintGridController::m_Dcc.m_Type[edVert] = efNone;
 					for (int row = 0; row < rowCount; row++)
 					{
                         string text;
                         m_source->GetCellStr(text, row, col);
                         if (!text.empty())
                         {
-						    PaintGridManager::m_Dcc.m_Row = row;
-						    m_source->CalculateCell(PaintGridManager::m_Dcc, maxColLen);
-						    width = max(width, PaintGridManager::m_Dcc.m_Rect.Width());
+						    PaintGridController::m_Dcc.m_Row = row;
+						    m_source->CalculateCell(PaintGridController::m_Dcc, maxColLen);
+						    width = max(width, PaintGridController::m_Dcc.m_Rect.Width());
                         }
 					}
 				}
@@ -122,10 +122,10 @@ void ExplainPlanView2::ApplyColumnFit (int nItem /*= -1*/)
                 else
                     width = max(width, h_width);
 
-				m_pManager->m_Rulers[edHorz].SetPixelSize(col, width);
+				m_pController->m_Rulers[edHorz].SetPixelSize(col, width);
 			}
 		}
-        m_pManager->LightRefresh(edHorz);
+        m_pController->LightRefresh(edHorz);
 	}
 }
 
@@ -135,7 +135,7 @@ string ExplainPlanView2::GetObjectName () const
 
     if (m_source.get() && m_source->GetCount(edVert) > 0)
     {
-        int row = m_pManager->GetCurrentPos(edVert);
+        int row = m_pController->GetCurrentPos(edVert);
 
         const plan_table_record& record = m_source->GetRow(row);
 
@@ -172,11 +172,11 @@ void ExplainPlanView2::OnLButtonDblClk (UINT /*nFlags*/, CPoint point)
 {
     //GridView::OnLButtonDblClk(nFlags, point);
 
-    int row = m_pManager->m_Rulers[edVert].GetCurrent();
+    int row = m_pController->m_Rulers[edVert].GetCurrent();
 
-    if (m_pManager->IsDataCell(point))
+    if (m_pController->IsDataCell(point))
         OnExplainPlanIemProperties();
-    else if (m_pManager->IsFixedCol(point.x))
+    else if (m_pController->IsFixedCol(point.x))
         m_source->Toggle(row);
 }
 
@@ -189,16 +189,16 @@ void ExplainPlanView2::OnContextMenu (CWnd* /*pWnd*/, CPoint pos)
 
     CPoint pt = pos;
     ScreenToClient(&pt);
-    if (!m_pManager->IsDataCell(pt))
+    if (!m_pController->IsDataCell(pt))
         for (int i = 0; i < 4; ++i)
             pPopup->RemoveMenu(0, MF_BYPOSITION);
 
     if (pos.x == -1 && pos.y == -1) // invoked by keyboard
     {
-        if (m_pManager->IsCurrentVisible())
+        if (m_pController->IsCurrentVisible())
         {
             CRect rc;
-            m_pManager->GetCurRect(rc);
+            m_pController->GetCurRect(rc);
             ClientToScreen(rc);
             pos.x = rc.left + 3;
             pos.y = rc.bottom;
@@ -206,9 +206,9 @@ void ExplainPlanView2::OnContextMenu (CWnd* /*pWnd*/, CPoint pos)
         else
         {
             int loc[2];
-            m_pManager->m_Rulers[edHorz].GetDataArea(loc);
+            m_pController->m_Rulers[edHorz].GetDataArea(loc);
             pos.x = loc[0];
-            m_pManager->m_Rulers[edVert].GetDataArea(loc);
+            m_pController->m_Rulers[edVert].GetDataArea(loc);
             pos.x = loc[0];
             ClientToScreen(&pos);
         }
@@ -238,15 +238,15 @@ void ExplainPlanView2::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSys
     GridView::OnInitMenuPopup(pPopupMenu, nIndex, bSysMenu);
 
     pPopupMenu->EnableMenuItem(ID_SQL_DESCRIBE, !GetObjectName().empty() ? MF_BYCOMMAND|MF_ENABLED : MF_BYCOMMAND|MF_GRAYED);
-    pPopupMenu->EnableMenuItem(ID_EXPLAIN_PLAN_ITEM_PROPERTIES, m_pManager->GetSource()->GetCount(edVert) > 0 ? MF_BYCOMMAND|MF_ENABLED : MF_BYCOMMAND|MF_GRAYED);
+    pPopupMenu->EnableMenuItem(ID_EXPLAIN_PLAN_ITEM_PROPERTIES, m_pController->GetSource()->GetCount(edVert) > 0 ? MF_BYCOMMAND|MF_ENABLED : MF_BYCOMMAND|MF_GRAYED);
 }
 
 void ExplainPlanView2::OnExplainPlanIemProperties ()
 {
     if (m_source.get())
     {
-        int row = m_pManager->GetCurrentPos(edVert);
-        if (row < m_pManager->GetSource()->GetCount(edVert))
+        int row = m_pController->GetCurrentPos(edVert);
+        if (row < m_pController->GetSource()->GetCount(edVert))
         {
             std::vector<std::pair<string, string> > properties;
             m_source->GetProperties(row, properties);

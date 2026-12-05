@@ -30,7 +30,7 @@
 
 #include <COMMON/ExceptionHandling.h>
 #include <OCI8/ACursor.h>
-#include "GridManager.h"
+#include "GridController.h"
 #include "OciSource.h"
 #include "OciGridView.h"
 #include "Threading/TaskQueue.h"
@@ -53,10 +53,10 @@ static char THIS_FILE[] = __FILE__;
     struct BackgroundTask_MoveToEnd : Task
     {
         HWND m_hWnd;
-        GridManager& m_grid;
+        GridController& m_grid;
         eDirection m_dir;
 
-        BackgroundTask_MoveToEnd (HWND hWnd, OG2::GridManager& grid, eDirection dir)
+        BackgroundTask_MoveToEnd (HWND hWnd, OG2::GridController& grid, eDirection dir)
             : Task("MoveToEnd", 0),
             m_hWnd(hWnd),
             m_grid(grid),
@@ -77,11 +77,11 @@ static char THIS_FILE[] = __FILE__;
 
     };
 
-    class OciGridManager : public GridManager
+    class OciGridController : public GridController
     {
     public:
-        OciGridManager (CWnd* client , OciGridSource* source)
-        : GridManager(client, source, FALSE) {}
+        OciGridController (CWnd* client , OciGridSource* source)
+        : GridController(client, source, FALSE) {}
 
         OciGridSource* GetSource () { return static_cast<OciGridSource*>(m_pSource); }
         const OciGridSource* GetSource () const { return static_cast<const OciGridSource*>(m_pSource); }
@@ -116,7 +116,7 @@ static char THIS_FILE[] = __FILE__;
                 || m_Rulers[edVert].GetLastVisiblePos() == m_pSource->GetCount(edVert)))
                 fetch(dir, GetPrefetch());
 
-            GridManager::AfterMove(dir, oldVal);
+            GridController::AfterMove(dir, oldVal);
         }
 
         virtual void AfterScroll (eDirection dir)
@@ -126,7 +126,7 @@ static char THIS_FILE[] = __FILE__;
                 || m_Rulers[edVert].GetLastVisiblePos() == m_pSource->GetCount(edVert)))
                 fetch(dir, GetPrefetch());
 
-            GridManager::AfterScroll(dir);
+            GridController::AfterScroll(dir);
         }
 
         virtual bool MoveToEnd (eDirection dir)
@@ -136,13 +136,13 @@ static char THIS_FILE[] = __FILE__;
             {
                 FrgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_MoveToEnd(*m_pClientWnd, *this, dir)));
             }
-            return GridManager::MoveToEnd(dir);
+            return GridController::MoveToEnd(dir);
         }
 
         virtual bool ScrollToEnd (eDirection dir)
         {
             fetch(dir, INT_MAX);
-            return GridManager::ScrollToEnd(dir);
+            return GridController::ScrollToEnd(dir);
         }
 
         static int GetPrefetch ()
@@ -161,13 +161,13 @@ OciGridView::OciGridView()
 {
     SetVisualAttributeSetName("Data Grid Window");
     m_pOciSource = new OciGridSource;
-    m_pManager = new OciGridManager(this, m_pOciSource);
-    m_pManager->m_Options.m_Editing = true;
-    m_pManager->m_Options.m_ExpandLastCol = true;
-    m_pManager->m_Options.m_Rotation = true;
-    m_pManager->m_Options.m_ClearRecords = true;
-    m_pManager->m_Options.m_Wraparound = GetSQLToolsSettings().GetGridWraparound();
-    m_pManager->m_Options.m_RangeSelect = true;
+    m_pController = new OciGridController(this, m_pOciSource);
+    m_pController->m_Options.m_Editing = true;
+    m_pController->m_Options.m_ExpandLastCol = true;
+    m_pController->m_Options.m_Rotation = true;
+    m_pController->m_Options.m_ClearRecords = true;
+    m_pController->m_Options.m_Wraparound = GetSQLToolsSettings().GetGridWraparound();
+    m_pController->m_Options.m_RangeSelect = true;
     m_uPopupMenuId = IDR_DATA_GRID_POPUP;
     m_uHeaderPopupMenuId = IDR_DATA_GRID_HEADER_POPUP;
     m_nIDHelp = IDR_DATAGRID;
@@ -178,7 +178,7 @@ OciGridView::~OciGridView()
 {
     try { EXCEPTION_FRAME;
 
-        delete m_pManager;
+        delete m_pController;
         delete m_pOciSource;
     }
     _DESTRUCTOR_HANDLER_;
@@ -207,12 +207,12 @@ void OciGridView::Clear ()
     try { EXCEPTION_FRAME;
 
         // Before Clear(): CancelEdit() asserts on an empty source. Discarded, the result set is going.
-        m_pManager->EndEditMode(false/*save*/, false/*focusToClient*/);
+        m_pController->EndEditMode(false/*save*/, false/*focusToClient*/);
 
         // A full Clear() resets the arena safely (only this thread writes it) but does NOT stop a
         // running fetch - a caller reaching this mid-fetch must stop it first, as SetCursor() does.
         m_pOciSource->Clear();
-        m_pManager->Clear();
+        m_pController->Clear();
         m_formFitted = false;
     }
     _DEFAULT_HANDLER_
@@ -222,14 +222,14 @@ void OciGridView::Refresh ()
 {
     try { EXCEPTION_FRAME;
 
-        m_pManager->Refresh();
+        m_pController->Refresh();
     }
     _DEFAULT_HANDLER_
 }
 
 int OciGridView::GetCurrentRecord () const
 {
-    return m_pManager->GetCurrentPos(edVert);
+    return m_pController->GetCurrentPos(edVert);
 }
 
 int OciGridView::GetRecordCount () const
@@ -241,20 +241,20 @@ int OciGridView::GetRecordCount () const
     struct BackgroundTask_ResizeHeaders : Task
     {
         HWND m_hWnd;
-        GridManager* m_pManager;
+        GridController* m_pController;
         OciGridSource* m_pOciSource;
         vector<string> m_headers;
         std::map<int, int> m_resizedItems;
 
-        BackgroundTask_ResizeHeaders (HWND hWnd, OG2::GridManager* manager, OciGridSource* source)
+        BackgroundTask_ResizeHeaders (HWND hWnd, OG2::GridController* controller, OciGridSource* source)
             : Task("ResizeHeaders", 0),
             m_hWnd(hWnd),
-            m_pManager(manager),
+            m_pController(controller),
             m_pOciSource(source)
         {
             SetSilent(true);
 
-            m_resizedItems = m_pManager->GetResizedItems(edHorz);
+            m_resizedItems = m_pController->GetResizedItems(edHorz);
 
             for (int i = 0; i < m_pOciSource->GetCount(edHorz); i++)
                 m_headers.push_back(m_pOciSource->GetColHeader(i));
@@ -287,7 +287,7 @@ int OciGridView::GetRecordCount () const
                         if (HIWORD(it->second)) // set by user
                             userResizedItems.insert(*it);
 
-                    m_pManager->SetResizedItems(edHorz, userResizedItems);
+                    m_pController->SetResizedItems(edHorz, userResizedItems);
                 }
 
             }
@@ -304,15 +304,15 @@ void OciGridView::SetCursor (std::unique_ptr<OCI8::AutoCursor>& cursor)
     if (m_pOciSource->IsTableOrientation())
     if (!m_pOciSource->IsEmpty() && settings.GetGridAllowRememColWidth())
         // create task before Clear and SetCursor
-        resizeHeaders = TaskPtr(new BackgroundTask_ResizeHeaders(*this, m_pManager, m_pOciSource));
+        resizeHeaders = TaskPtr(new BackgroundTask_ResizeHeaders(*this, m_pController, m_pOciSource));
 
     // As Clear(): CancelEdit() asserts on an empty source, so the editor goes first and is discarded.
-    m_pManager->EndEditMode(false/*save*/, false/*focusToClient*/);
+    m_pController->EndEditMode(false/*save*/, false/*focusToClient*/);
 
-    // A full Clear(), still ahead of m_pManager->Clear() because the manager reads the source while
+    // A full Clear(), still ahead of m_pController->Clear() because the controller reads the source while
     // tearing down. Safe here; SetCursor() below stops any running fetch before clearing again.
-    m_pOciSource->Clear(); // it has to be called before m_pManager->Clear()
-    m_pManager->Clear();
+    m_pOciSource->Clear(); // it has to be called before m_pController->Clear()
+    m_pController->Clear();
     m_formFitted = false;
 
     m_pOciSource->SetCursor(*this, cursor);
@@ -320,7 +320,7 @@ void OciGridView::SetCursor (std::unique_ptr<OCI8::AutoCursor>& cursor)
     if (resizeHeaders.get()) // schedule to execute after SetCursor and before Fetch
         FrgdRequestQueue::Get().Push(resizeHeaders);
 
-    m_pOciSource->Fetch(*this, OciGridManager::GetPrefetch());
+    m_pOciSource->Fetch(*this, OciGridController::GetPrefetch());
 }
 
 void OciGridView::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu)
@@ -383,21 +383,21 @@ void OciGridView::OnLButtonDblClk(UINT nFlags, CPoint point)
     int nItem;
 
     // Divider double-click autofits that column (pre-existing behaviour).
-    if (m_pManager->IsMouseInColResizingPos(edHorz, point, nItem))
+    if (m_pController->IsMouseInColResizingPos(edHorz, point, nItem))
     {
-        nItem += m_pManager->m_Rulers[edHorz].GetTopmost();
+        nItem += m_pController->m_Rulers[edHorz].GetTopmost();
         AutofitColumns(nItem - 1, -1, true);
         return;
     }
 
     // The fixed strips are the headers. PointToItem returns a screen index and GetFirstFixCount()
     // splits them from the data region, so a negative result means the pointer is on a header.
-    int colInx = m_pManager->m_Rulers[edHorz].PointToItem(point.x) - m_pManager->m_Rulers[edHorz].GetFirstFixCount();
-    int rowInx = m_pManager->m_Rulers[edVert].PointToItem(point.y) - m_pManager->m_Rulers[edVert].GetFirstFixCount();
+    int colInx = m_pController->m_Rulers[edHorz].PointToItem(point.x) - m_pController->m_Rulers[edHorz].GetFirstFixCount();
+    int rowInx = m_pController->m_Rulers[edVert].PointToItem(point.y) - m_pController->m_Rulers[edVert].GetFirstFixCount();
 
     if (colInx >= 0 && rowInx < 0)           // column header: autofit that column
     {
-        int col = colInx + m_pManager->m_Rulers[edHorz].GetTopmost();
+        int col = colInx + m_pController->m_Rulers[edHorz].GetTopmost();
         if (col >= 0 && col < m_pOciSource->GetCount(edHorz))
             AutofitColumns(col, -1, true);
         return;
@@ -405,7 +405,7 @@ void OciGridView::OnLButtonDblClk(UINT nFlags, CPoint point)
 
     if (rowInx >= 0 && colInx < 0)           // row header: reset that row to its default height
     {
-        int row = rowInx + m_pManager->m_Rulers[edVert].GetTopmost();
+        int row = rowInx + m_pController->m_Rulers[edVert].GetTopmost();
         if (row >= 0 && row < m_pOciSource->GetCount(edVert))
             ResetRowHeight(row);
         return;
@@ -421,8 +421,8 @@ void OciGridView::ResetRowHeight (int row)
     && m_pOciSource->GetCount(edVert) > 0)
     {
         // Erasing the resized entry makes GetPixelSize fall back to its source-derived default.
-        m_pManager->m_Rulers[edVert].ResetPixelSize(row);
-        m_pManager->LightRefresh(edVert);
+        m_pController->m_Rulers[edVert].ResetPixelSize(row);
+        m_pController->LightRefresh(edVert);
     }
 }
 
@@ -436,7 +436,7 @@ void OciGridView::AutofitColumns (int column /*= -1*/, int fromRow /*= -1*/, boo
         {
             CClientDC dc(this);
             OnPrepareDC(&dc, 0);
-            PaintGridManager::m_Dcc.m_Dc = &dc;
+            PaintGridController::m_Dcc.m_Dc = &dc;
 
             bool byData     = GetSQLToolsSettings().GetGridColumnFitType() == 0;
             bool byHeader   = !byData || !GetSQLToolsSettings().GetGridAllowLessThanHeader();
@@ -451,35 +451,35 @@ void OciGridView::AutofitColumns (int column /*= -1*/, int fromRow /*= -1*/, boo
                 columnCount = column + 1;
             }
 
-            PaintGridManager::m_Dcc.m_Type[edHorz] = efNone;
+            PaintGridController::m_Dcc.m_Type[edHorz] = efNone;
 
             for (int col = colStart; col < columnCount; col++)
             {
-                int width = (fromRow > 0) ? m_pManager->m_Rulers[edHorz].GetPixelSize(col) : 0;
+                int width = (fromRow > 0) ? m_pController->m_Rulers[edHorz].GetPixelSize(col) : 0;
 
-                PaintGridManager::m_Dcc.m_Col = col;
+                PaintGridController::m_Dcc.m_Col = col;
 
                 if (byHeader)
                 {
-                    PaintGridManager::m_Dcc.m_Row = 0;
-                    PaintGridManager::m_Dcc.m_Type[edVert] = efFirst;
-                    m_pOciSource->CalculateCell(PaintGridManager::m_Dcc, maxColLen);
-                    width = max(width, PaintGridManager::m_Dcc.m_Rect.Width());
+                    PaintGridController::m_Dcc.m_Row = 0;
+                    PaintGridController::m_Dcc.m_Type[edVert] = efFirst;
+                    m_pOciSource->CalculateCell(PaintGridController::m_Dcc, maxColLen);
+                    width = max(width, PaintGridController::m_Dcc.m_Rect.Width());
                 }
                 if (byData)
                 {
-                    PaintGridManager::m_Dcc.m_Type[edVert] = efNone;
+                    PaintGridController::m_Dcc.m_Type[edVert] = efNone;
                     for (int row = (fromRow >= 0) ? fromRow : 0; row < rowCount; row++)
                     {
-                        PaintGridManager::m_Dcc.m_Row = row;
-                        m_pOciSource->CalculateCell(PaintGridManager::m_Dcc, maxColLen);
-                        width = max(width, PaintGridManager::m_Dcc.m_Rect.Width());
+                        PaintGridController::m_Dcc.m_Row = row;
+                        m_pOciSource->CalculateCell(PaintGridController::m_Dcc, maxColLen);
+                        width = max(width, PaintGridController::m_Dcc.m_Rect.Width());
                     }
                 }
-                m_pManager->m_Rulers[edHorz].SetPixelSize(col, width, false, force);
+                m_pController->m_Rulers[edHorz].SetPixelSize(col, width, false, force);
             }
         }
-        m_pManager->LightRefresh(edHorz);
+        m_pController->LightRefresh(edHorz);
     }
     else if (!IsEmpty() && m_pOciSource->IsFormOrientation())
     {
@@ -494,40 +494,40 @@ void OciGridView::AutofitColumns (int column /*= -1*/, int fromRow /*= -1*/, boo
             {
                 CClientDC dc(this);
                 OnPrepareDC(&dc, 0);
-                PaintGridManager::m_Dcc.m_Dc = &dc;
+                PaintGridController::m_Dcc.m_Dc = &dc;
 
                 const int maxColLen = GetSQLToolsSettings().GetGridMaxColLength();
 
-                PaintGridManager::m_Dcc.m_Type[edHorz] = efNone;
-                PaintGridManager::m_Dcc.m_Type[edVert] = efNone;
+                PaintGridController::m_Dcc.m_Type[edHorz] = efNone;
+                PaintGridController::m_Dcc.m_Type[edVert] = efNone;
 
                 for (int rec = 0; rec < recCount; rec++)
                 {
-                    PaintGridManager::m_Dcc.m_Col = rec;
+                    PaintGridController::m_Dcc.m_Col = rec;
 
                     for (int field = 0; field < fieldCount; field++)
                     {
-                        PaintGridManager::m_Dcc.m_Row = field;
-                        m_pOciSource->CalculateCell(PaintGridManager::m_Dcc, maxColLen);
-                        width = max(width, PaintGridManager::m_Dcc.m_Rect.Width());
+                        PaintGridController::m_Dcc.m_Row = field;
+                        m_pOciSource->CalculateCell(PaintGridController::m_Dcc, maxColLen);
+                        width = max(width, PaintGridController::m_Dcc.m_Rect.Width());
                     }
                 }
             }
 
             // Floor mirrors GetPixelSize's formula; ceiling is the rotate path's half-viewport.
             const int kMinChars = 8;
-            const int floorPx   = kMinChars * m_pManager->m_Rulers[edHorz].GetCharSize()
-                                + 2 * m_pManager->m_Rulers[edHorz].GetCellMargin();
-            const int ceilingPx = m_pManager->m_Rulers[edHorz].GetScrollSize() / 2 - 1;
+            const int floorPx   = kMinChars * m_pController->m_Rulers[edHorz].GetCharSize()
+                                + 2 * m_pController->m_Rulers[edHorz].GetCellMargin();
+            const int ceilingPx = m_pController->m_Rulers[edHorz].GetScrollSize() / 2 - 1;
 
             width = max(width, floorPx);
             if (ceilingPx > floorPx)
                 width = min(width, ceilingPx);
 
-            m_pManager->m_Rulers[edHorz].SetSizeAsOne(width);
+            m_pController->m_Rulers[edHorz].SetSizeAsOne(width);
             m_formFitted = true;
 
-            m_pManager->RecalcRuler(edHorz, true/*adjust*/, true/*invalidate*/);
+            m_pController->RecalcRuler(edHorz, true/*adjust*/, true/*invalidate*/);
         }
     }
 }
@@ -543,7 +543,7 @@ void OciGridView::OnRotate ()
 
     GridView::OnRotate();
 
-    // CalcGridManager::Rotate already cleared m_SizeAsOne, so only the guard is stale here.
+    // CalcGridController::Rotate already cleared m_SizeAsOne, so only the guard is stale here.
     m_formFitted = false;
     AutofitColumns(-1, -1, true);
 }
@@ -555,19 +555,19 @@ void OciGridView::OnUpdate_OciGridIndicator (CCmdUI* pCmdUI)
     // Per cell rather than per grid: CanModify can be true while the cursor sits on the ROWID column
     // or on a header `SET` could not name, and claiming "Editable" there would promise a write the
     // same cell refuses the moment Enter is pressed.
-    const bool editable = m_pOciSource->IsCellEditable(m_pManager->GetCurrentPos(edVert),
-                                                       m_pManager->GetCurrentPos(edHorz));
+    const bool editable = m_pOciSource->IsCellEditable(m_pController->GetCurrentPos(edVert),
+                                                       m_pController->GetCurrentPos(edHorz));
 
     // Insert outranks Update: an editor open on the staged row is still filling in an INSERT, and
     // UPDATE would promise a write the row cannot receive until it exists. The row holds the cursor.
     StatusCxt::EState state = StatusCxt::eisNone;
     if (m_pOciSource->HasPendingRow())
         state = StatusCxt::eisInsert;
-    else if (editable && m_pManager->IsEditMode())
+    else if (editable && m_pController->IsEditMode())
         state = StatusCxt::eisUpdate;
 
     StatusCxt statusCxt(
-        m_pManager->GetCurrentPos(edVert) + 1,
+        m_pController->GetCurrentPos(edVert) + 1,
         m_pOciSource->GetCount(edVert),
         m_pOciSource->AllRowsFetched(),
         state,
@@ -607,7 +607,7 @@ void OciGridView::OnSettingsChanged ()
 {
     GridView::OnSettingsChanged();
 
-    m_pManager->m_Options.m_Wraparound = GetSQLToolsSettings().GetGridWraparound();
+    m_pController->m_Options.m_Wraparound = GetSQLToolsSettings().GetGridWraparound();
 
     // Grid NLS/format settings live on the source now, so a change re-renders the
     // already-fetched cells without a re-execute.
@@ -623,9 +623,9 @@ void OciGridView::OnSettingsChanged ()
 
 void OciGridView::SetPaleColors (bool pale)
 {
-    if (m_pManager->m_Options.m_PaleColors != pale)
+    if (m_pController->m_Options.m_PaleColors != pale)
     {
-        m_pManager->m_Options.m_PaleColors = pale;
+        m_pController->m_Options.m_PaleColors = pale;
         Invalidate(FALSE);
     }
 }
@@ -633,7 +633,7 @@ void OciGridView::SetPaleColors (bool pale)
 void OciGridView::OnEditSelectAll ()
 {
     m_pOciSource->FetchAll();
-    m_pManager->SelectAll();
+    m_pController->SelectAll();
 }
 
 void OciGridView::OnHelp ()

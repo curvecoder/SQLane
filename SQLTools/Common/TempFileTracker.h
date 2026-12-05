@@ -34,5 +34,5 @@ private:
 
     std::list<std::wstring> m_files;
 
-    static TempFileTracker gManager;
+    static TempFileTracker gTracker;
 };

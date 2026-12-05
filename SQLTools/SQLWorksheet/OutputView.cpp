@@ -68,11 +68,11 @@ COutputView::COutputView()
     m_pStrSource->SetImageList(&m_imageList, FALSE);
 
     m_pStrSource->SetMaxShowLines(6);
-    m_pManager->m_Options.m_HorzLine = false;
-    m_pManager->m_Options.m_VertLine = false;
-    m_pManager->m_Options.m_RowSelect = true;
-    m_pManager->m_Options.m_ExpandLastCol = true;
-    m_pManager->m_Options.m_ClearRecords = true;
+    m_pController->m_Options.m_HorzLine = false;
+    m_pController->m_Options.m_VertLine = false;
+    m_pController->m_Options.m_RowSelect = true;
+    m_pController->m_Options.m_ExpandLastCol = true;
+    m_pController->m_Options.m_ClearRecords = true;
 
     m_enableBuffer = true;
 }
@@ -104,7 +104,7 @@ int COutputView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	if (StrGridView::OnCreate(lpCreateStruct) == -1)
 		return -1;
 
-    m_pManager->Refresh();
+    m_pController->Refresh();
 
 	return 0;
 }
@@ -138,7 +138,7 @@ void COutputView::PutLine (int type, const char* str, int line, int pos, OpenEdi
     {
         int row = putLine(type, str, line, pos, lineId, skip);
         // 22.03.2004 bug fix, Output: only the first line of multiline error/message is visible
-        m_pManager->OnChangedRows(row, row);
+        m_pController->OnChangedRows(row, row);
     }
     else
     {
@@ -159,8 +159,8 @@ void COutputView::PutLine (int type, const char* str, int line, int pos, OpenEdi
 
 void COutputView::Refresh ()
 {
-    m_pManager->MoveToHome(edVert);
-    m_pManager->Refresh();
+    m_pController->MoveToHome(edVert);
+    m_pController->Refresh();
 }
 
 void COutputView::FirstError (bool onlyError)
@@ -177,20 +177,20 @@ bool COutputView::NextError (bool onlyError)
     if (m_NoMoreError)
     {
         m_NoMoreError = false;
-        m_pManager->MoveToHome(edVert);
+        m_pController->MoveToHome(edVert);
     }
     else
     {
-        m_NoMoreError = !m_pManager->MoveToRight(edVert);
+        m_NoMoreError = !m_pController->MoveToRight(edVert);
     }
 
     while (onlyError && !m_NoMoreError
     && (
-        m_pStrSource->GetImageIndex(m_pManager->GetCurrentPos(edVert)) != 4
-        || m_skippedErrors.find(m_pManager->GetCurrentPos(edVert)) != m_skippedErrors.end()
+        m_pStrSource->GetImageIndex(m_pController->GetCurrentPos(edVert)) != 4
+        || m_skippedErrors.find(m_pController->GetCurrentPos(edVert)) != m_skippedErrors.end()
         )
     )
-        m_NoMoreError = !m_pManager->MoveToRight(edVert);
+        m_NoMoreError = !m_pController->MoveToRight(edVert);
 
     if (m_NoMoreError)
     {
@@ -214,16 +214,16 @@ bool COutputView::PrevError (bool onlyError)
     if (m_NoMoreError)
     {
         m_NoMoreError = false;
-        m_pManager->MoveToEnd(edVert);
+        m_pController->MoveToEnd(edVert);
     }
     else
     {
-        m_NoMoreError = !m_pManager->MoveToLeft(edVert);
+        m_NoMoreError = !m_pController->MoveToLeft(edVert);
     }
 
     while (onlyError && !m_NoMoreError
-    && m_pStrSource->GetImageIndex(m_pManager->GetCurrentPos(edVert)) != 4)
-        m_NoMoreError = !m_pManager->MoveToLeft(edVert);
+    && m_pStrSource->GetImageIndex(m_pController->GetCurrentPos(edVert)) != 4)
+        m_NoMoreError = !m_pController->MoveToLeft(edVert);
 
     if (m_NoMoreError)
     {
@@ -252,7 +252,7 @@ bool COutputView::GetCurrError (int& line, int& pos, OpenEditor::LineId& lineId)
         {
             line = atoi(strLine.c_str()) - 1;
             pos  = atoi(getString(1).c_str()) - 1;
-            lineId = m_lineIDs.at(m_pManager->GetCurrentPos(edVert));
+            lineId = m_lineIDs.at(m_pController->GetCurrentPos(edVert));
             retVal = true;
         }
     }
@@ -298,14 +298,14 @@ void COutputView::OnGridOutputOpen()
 
 void COutputView::OnOutputTextOpen()
 {
-    m_pManager->m_Rulers[0].SetFirstSelected(2);
-    m_pManager->m_Rulers[0].SetLastSelected(2);
+    m_pController->m_Rulers[0].SetFirstSelected(2);
+    m_pController->m_Rulers[0].SetLastSelected(2);
 
     CPLSWorksheetDoc* pDoc = DoOpenInEditor(GetSQLToolsSettings(), etfPlainText);
     if (pDoc)
         pDoc->SetClassSetting("Text");
 
-    m_pManager->m_Rulers[0].ResetSelection();
+    m_pController->m_Rulers[0].ResetSelection();
 }
 
 
@@ -340,7 +340,7 @@ void COutputView::Clear ()
 inline
 const string& COutputView::getString (int col)
 {
-	return m_pStrSource->GetString(m_pManager->GetCurrentPos(edVert), col);
+	return m_pStrSource->GetString(m_pController->GetCurrentPos(edVert), col);
 }
 
 
@@ -367,7 +367,7 @@ void COutputView::flushBuffer()
 
         m_buffer.clear();
 
-        m_pManager->OnChangedRows(first, last);
+        m_pController->OnChangedRows(first, last);
     }
 }
 

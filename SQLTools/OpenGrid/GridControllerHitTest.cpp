@@ -18,13 +18,13 @@
 */
 
 /***************************************************************************/
-/*      Purpose: Grid manager implementation for grid component            */
+/*      Purpose: Grid controller implementation for grid component            */
 /*      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            */
 /*      (c) 1996-1999,2003 Aleksey Kochetov                                */
 /***************************************************************************/
 
 #include "stdafx.h"
-#include "GridManager.h"
+#include "GridController.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -35,7 +35,7 @@ static char THIS_FILE[] = __FILE__;
 namespace OG2
 {
 
-bool CalcGridManager::IsFixedCorner (const CPoint& point) const
+bool CalcGridController::IsFixedCorner (const CPoint& point) const
 {
     for (int k(0); k < 2; k++) 
     {
@@ -46,17 +46,17 @@ bool CalcGridManager::IsFixedCorner (const CPoint& point) const
     return true;
 }
 
-bool CalcGridManager::IsFixedCol (int x) const
+bool CalcGridController::IsFixedCol (int x) const
 {
     return (m_Rulers[0].PointToItem(x) < m_Rulers[0].GetFirstFixCount()) ? true : false;
 }
 
-bool CalcGridManager::IsFixedRow (int y) const
+bool CalcGridController::IsFixedRow (int y) const
 {
     return (m_Rulers[1].PointToItem(y) < m_Rulers[1].GetFirstFixCount()) ? true : false;
 }
 
-bool CalcGridManager::IsDataCell (const CPoint& point) const
+bool CalcGridController::IsDataCell (const CPoint& point) const
 {
     for (int k(0); k < 2; k++) 
     {
@@ -67,7 +67,7 @@ bool CalcGridManager::IsDataCell (const CPoint& point) const
     return true;
 }
 
-int CalcGridManager::PointToPosition (eDirection dir, const CPoint& point) const
+int CalcGridController::PointToPosition (eDirection dir, const CPoint& point) const
 {
     const int inx = m_Rulers[dir].PointToItem(dir == edHorz ? point.x : point.y)
                   - m_Rulers[dir].GetFirstFixCount();
@@ -78,7 +78,7 @@ int CalcGridManager::PointToPosition (eDirection dir, const CPoint& point) const
     return pos < m_pSource->GetCount(dir) ? pos : -1;
 }
 
-bool CalcGridManager::IsPointOverSelectedHeader (const CPoint& point) const
+bool CalcGridController::IsPointOverSelectedHeader (const CPoint& point) const
 {
     const bool overFixedCol = IsFixedCol(point.x); // left strip: displays the row headers
     const bool overFixedRow = IsFixedRow(point.y); // top strip: displays the column headers

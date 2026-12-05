@@ -18,23 +18,23 @@
 */
 
 #pragma once
-#ifndef __GridManager_h__
-#define __GridManager_h__
+#ifndef __GridController_h__
+#define __GridController_h__
 
 /***************************************************************************/
-/*      Purpose: Grid manager implementation for grid component            */
+/*      Purpose: Grid controller implementation for grid component            */
 /*      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            */
 /*      (c) 1996-1999,2003 Aleksey Kochetov                                */
 /***************************************************************************/
 
 #include <map>
 #include <COMMON/NVector.h>
-#include "AGridManager.h"
+#include "AGridController.h"
 #include "AGridSource.h"
 
 namespace OG2 /* OpenGrid v2 */
 {
-    struct CalcGridManager;
+    struct CalcGridController;
 
 #define DECLARE_GRID_RULER_PROPERTY(type, name) \
     protected: type m_##name; \
@@ -78,7 +78,7 @@ namespace OG2 /* OpenGrid v2 */
 
         DECLARE_GRID_RULER_PROPERTY(eDirection, Dir);
         DECLARE_GRID_RULER_PROPERTY(HWND, Scroller);
-        DECLARE_GRID_RULER_PROPERTY(CalcGridManager*, Manager);
+        DECLARE_GRID_RULER_PROPERTY(CalcGridController*, Controller);
 
     public:
         GridRulerBase ()            { memset(this, 0, sizeof(*this)); m_SizeAsOne = -1; ResetSelection(); }
@@ -260,15 +260,15 @@ void GridRuler::ResetPixelSize (int pos)
 
 /////////////////////////////////////////////////////////////////////////////
 
-struct CalcGridManager : public AGridManager
+struct CalcGridController : public AGridController
 {
     CWnd* m_pClientWnd;
     GridRuler m_Rulers[2];
     AGridSource* m_pSource;
     bool m_ShouldDeleteSource;
 
-    CalcGridManager (CWnd*, AGridSource*, bool shouldDeleteSource);
-    ~CalcGridManager ()                 { if (m_ShouldDeleteSource) delete m_pSource; }
+    CalcGridController (CWnd*, AGridSource*, bool shouldDeleteSource);
+    ~CalcGridController ()                 { if (m_ShouldDeleteSource) delete m_pSource; }
 
     AGridSource* SetSource (AGridSource*, bool shouldDeleteSource);
     AGridSource* GetSource() const      { return m_pSource; }
@@ -320,7 +320,7 @@ struct CalcGridManager : public AGridManager
     // past the last item. The same arithmetic EvLButtonDown and the hit tests all need.
     int PointToPosition (eDirection, const CPoint&) const;
 
-    // Hit tests live here rather than on GridManager because EvLButtonDown needs IsFixedCorner to
+    // Hit tests live here rather than on GridController because EvLButtonDown needs IsFixedCorner to
     // tell the corner from the empty region past the data - both report selPos -1/-1.
     bool IsFixedCorner (const CPoint& point) const;
     bool IsFixedCol (int x) const;
@@ -330,9 +330,9 @@ struct CalcGridManager : public AGridManager
 
 /////////////////////////////////////////////////////////////////////////////
 
-struct NavGridManager : public CalcGridManager
+struct NavGridController : public CalcGridController
 {
-    NavGridManager (CWnd*, AGridSource*, bool shouldDeleteSource);
+    NavGridController (CWnd*, AGridSource*, bool shouldDeleteSource);
 
     virtual void EvClose ();
 
@@ -378,32 +378,32 @@ protected:
     class ScrollController
     {
         eDirection m_Dir;
-        NavGridManager& m_Manager;
+        NavGridController& m_Controller;
 
     public:
-        ScrollController (NavGridManager& manager, eDirection dir)
-            : m_Dir(dir), m_Manager(manager)
+        ScrollController (NavGridController& controller, eDirection dir)
+            : m_Dir(dir), m_Controller(controller)
             {
-                if (!m_Manager.m_ScrollMode)
-                    m_Manager.setScrollMode(true);
+                if (!m_Controller.m_ScrollMode)
+                    m_Controller.setScrollMode(true);
             }
 
         ~ScrollController ()
             {
-                if (m_Manager.m_ScrollMode
-                && m_Manager.IsCurrentFullVisible())
-                    m_Manager.setScrollMode(false);
+                if (m_Controller.m_ScrollMode
+                && m_Controller.IsCurrentFullVisible())
+                    m_Controller.setScrollMode(false);
             }
     };
 };
 
 /////////////////////////////////////////////////////////////////////////////
 
-struct PaintGridManager : public NavGridManager
+struct PaintGridController : public NavGridController
 {
     static DrawCellContexts m_Dcc;
 
-    PaintGridManager (CWnd*, AGridSource*, bool shouldDeleteSource);
+    PaintGridController (CWnd*, AGridSource*, bool shouldDeleteSource);
     void InitColors ();
 
     void Paint (CDC& dc, bool erase, const CRect& rect);
@@ -414,7 +414,7 @@ private:
 public:
     void DrawFocus (CDC&) const;
 
-    // overrided AGridManager abstract method's
+    // overrided AGridController abstract method's
     virtual void EvSetFocus    (bool);
     virtual void RepaintAll    () const;
     virtual void RepaintCurCol () const;
@@ -433,7 +433,7 @@ public:
 
 /////////////////////////////////////////////////////////////////////////////
 
-struct EditGridManager : public PaintGridManager
+struct EditGridController : public PaintGridController
 {
     CWnd* m_pEditor;
     enum eState {
@@ -454,7 +454,7 @@ struct EditGridManager : public PaintGridManager
     void ClearFlag (eState flag)            { m_State &= ~flag; }
     bool CheckFlag (eState flag) const      { return (m_State & flag) ? true : false; }
 
-    EditGridManager (CWnd*, AGridSource*, bool shouldDeleteSource);
+    EditGridController (CWnd*, AGridSource*, bool shouldDeleteSource);
 
     virtual void EvClose ();
     virtual void Clear ();
@@ -474,7 +474,7 @@ struct EditGridManager : public PaintGridManager
     virtual void EditCurrentCell ();
 
     // Ctrl+F2 stages a row to INSERT and leaves the user on it. The source owns the row but the
-    // ruler is owned here, which is why the gesture is a manager method and not a source one.
+    // ruler is owned here, which is why the gesture is a controller method and not a source one.
     virtual void BeginPendingRow ();
 
     // Ctrl+Shift+F2. The same staged row, seeded from the one under the cursor, so a near-copy needs
@@ -513,7 +513,7 @@ struct EditGridManager : public PaintGridManager
 
 /////////////////////////////////////////////////////////////////////////////
 
-class ResizeGridManager : public EditGridManager
+class ResizeGridController : public EditGridController
 {
 protected:
     bool       m_Capture;
@@ -522,7 +522,7 @@ protected:
     int        m_ResizingItem;
 
 public:
-    ResizeGridManager (CWnd*, AGridSource*, bool shouldDeleteSource);
+    ResizeGridController (CWnd*, AGridSource*, bool shouldDeleteSource);
 
     bool ResizingProcess () const { return m_Capture; }
 
@@ -540,7 +540,7 @@ private:
 };
 
 inline
-bool ResizeGridManager::IsMouseInColResizingPos (eDirection dir, const CPoint& point, int& item) const
+bool ResizeGridController::IsMouseInColResizingPos (eDirection dir, const CPoint& point, int& item) const
 {
 	return checkMousePos(dir, point, item);
 }
@@ -548,35 +548,35 @@ bool ResizeGridManager::IsMouseInColResizingPos (eDirection dir, const CPoint& p
 
 /////////////////////////////////////////////////////////////////////////////
 
-class GridManager : public ResizeGridManager
+class GridController : public ResizeGridController
 {
 public:
-    GridManager (CWnd* client , AGridSource* source, bool shouldDeleteSource = false)
-        : ResizeGridManager(client, source, shouldDeleteSource) {}
+    GridController (CWnd* client , AGridSource* source, bool shouldDeleteSource = false)
+        : ResizeGridController(client, source, shouldDeleteSource) {}
 };
 
 
 /////////////////////////////////////////////////////////////////////////////
 
     inline
-    void CalcGridManager::RecalcRuler (eDirection dir, bool adjust, bool invalidate)
+    void CalcGridController::RecalcRuler (eDirection dir, bool adjust, bool invalidate)
         { CalcRuler(dir, m_Rulers[dir].GetClientSize(), adjust, invalidate); }
     inline
-    void CalcGridManager::CalcScroller (eDirection dir)
+    void CalcGridController::CalcScroller (eDirection dir)
         { m_Rulers[dir].calcScroller(); }
     inline
-    bool CalcGridManager::IsCurrentVisible () const
+    bool CalcGridController::IsCurrentVisible () const
         { return m_Rulers[edHorz].IsCurrentVisible() && m_Rulers[edVert].IsCurrentVisible(); }
     inline
-    bool CalcGridManager::IsCurrentFullVisible () const
+    bool CalcGridController::IsCurrentFullVisible () const
         { return m_Rulers[edHorz].IsCurrentFullVisible() && m_Rulers[edVert].IsCurrentFullVisible(); }
 
     inline
     AGridSource* GridRuler::GetSource ()
-        { return GetManager()->m_pSource; }
+        { return GetController()->m_pSource; }
     inline
     const AGridSource* GridRuler::GetSource () const
-        { return GetManager()->m_pSource; }
+        { return GetController()->m_pSource; }
     inline
     int GridRuler::GetSourceCount () const
         { return GetSource()->GetCount(m_Dir); }
@@ -715,7 +715,7 @@ public:
         }
     inline
     CWnd* GridRuler::GetClientWnd ()
-        { return m_Manager->m_pClientWnd; }
+        { return m_Controller->m_pClientWnd; }
 
     inline
     void rotate (GridRulerBase& left, GridRulerBase& right)
@@ -728,4 +728,4 @@ public:
 
 }//namespace OG2
 
-#endif//__GridManager_h__
+#endif//__GridController_h__

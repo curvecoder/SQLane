@@ -126,7 +126,7 @@ public:
     // old value until the task publishes. Every OCI call in this app runs off the UI thread.
     virtual void CommitCellEdit (int row, int col, const std::string& utf8);
 
-    // Table orientation only: rotated, the record axis is horizontal, so the manager's current
+    // Table orientation only: rotated, the record axis is horizontal, so the controller's current
     // vertical position would name a field rather than a record.
     virtual bool CanDeleteRow () const;
 

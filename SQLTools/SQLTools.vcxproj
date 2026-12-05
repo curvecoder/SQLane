@@ -748,12 +748,12 @@
     <ClInclude Include="OpenEditor\resource1.h" />
     <ClInclude Include="Common\LabelWithWaitBar.h" />
     <ClInclude Include="App\OpenFilesWnd.h" />
-    <ClInclude Include="OpenGrid\AGridManager.h" />
+    <ClInclude Include="OpenGrid\AGridController.h" />
     <ClInclude Include="OpenGrid\AGridSource.h" />
     <ClInclude Include="OpenGrid\CalcLines.h" />
     <ClInclude Include="OpenGrid\CellEditor.h" />
     <ClInclude Include="OpenGrid\GridExportSlots.h" />
-    <ClInclude Include="OpenGrid\GridManager.h" />
+    <ClInclude Include="OpenGrid\GridController.h" />
     <ClInclude Include="OpenGrid\GridRowIdEdit.h" />
     <ClInclude Include="OpenGrid\GridSourceBase.h" />
     <ClInclude Include="OpenGrid\GridTextFormat.h" />
@@ -1420,12 +1420,12 @@
     <ClCompile Include="App\OpenFilesWnd.cpp" />
     <ClCompile Include="OpenGrid\AGridSource.cpp" />
     <ClCompile Include="OpenGrid\CellEditor.cpp" />
-    <ClCompile Include="OpenGrid\GridManagerRuler.cpp" />
-    <ClCompile Include="OpenGrid\GridManagerNav.cpp" />
-    <ClCompile Include="OpenGrid\GridManagerPaint.cpp" />
-    <ClCompile Include="OpenGrid\GridManagerEdit.cpp" />
-    <ClCompile Include="OpenGrid\GridManagerResize.cpp" />
-    <ClCompile Include="OpenGrid\GridManagerHitTest.cpp" />
+    <ClCompile Include="OpenGrid\GridControllerRuler.cpp" />
+    <ClCompile Include="OpenGrid\GridControllerNav.cpp" />
+    <ClCompile Include="OpenGrid\GridControllerPaint.cpp" />
+    <ClCompile Include="OpenGrid\GridControllerEdit.cpp" />
+    <ClCompile Include="OpenGrid\GridControllerResize.cpp" />
+    <ClCompile Include="OpenGrid\GridControllerHitTest.cpp" />
     <ClCompile Include="OpenGrid\GridExportSlots.cpp" />
     <ClCompile Include="OpenGrid\GridRowIdEdit.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>

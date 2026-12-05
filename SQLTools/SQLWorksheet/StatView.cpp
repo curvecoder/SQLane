@@ -330,7 +330,7 @@ void CStatView::LoadStatNames (const vector<string>& names)
     }
 
     if (m_hWnd)
-        m_pManager->Refresh();
+        m_pController->Refresh();
 }
 
 void CStatView::LoadStatistics (const vector<int>& data)
@@ -347,7 +347,7 @@ void CStatView::LoadStatistics (const vector<int>& data)
         m_pStrSource->SetImageIndex(row, (*it != INT_MAX) ? 6 : 3);
     }
 
-    m_pManager->Refresh();
+    m_pController->Refresh();
 }
 
     CImageList CStatView::m_imageList;
@@ -397,10 +397,10 @@ CStatView::CStatView ()
 
     m_pStrSource->SetFixSize(eoVert, edHorz, 3);
 
-    m_pManager->m_Options.m_HorzLine  = false;
-    m_pManager->m_Options.m_VertLine  = false;
-    m_pManager->m_Options.m_RowSelect = true;
-    m_pManager->m_Options.m_ExpandLastCol = false;
+    m_pController->m_Options.m_HorzLine  = false;
+    m_pController->m_Options.m_VertLine  = false;
+    m_pController->m_Options.m_RowSelect = true;
+    m_pController->m_Options.m_ExpandLastCol = false;
 
     if (!m_imageList.m_hImageList)
         LoadScaledImageList(m_imageList, IDB_PANE_ICONS, 16, RGB(0,255,0));

@@ -30,7 +30,7 @@
 #include <COMMON/ExceptionHandling.h>
 #include <OCI8/ACursor.h>
 */
-#include "OpenGrid/GridManager.h"
+#include "OpenGrid/GridController.h"
 #include "BindSource.h"
 #include "BindGridView.h"
 
@@ -55,7 +55,7 @@ BindGridView::BindGridView()
     SetVisualAttributeSetName("Bind Window");
 
 	m_pBindSource = new BindGridSource;
-	m_pManager = new GridManager(this, m_pBindSource, FALSE);
+	m_pController = new GridController(this, m_pBindSource, FALSE);
 
     m_pBindSource->SetCols(3);
     m_pBindSource->SetColCharWidth(0, 15);
@@ -71,11 +71,11 @@ BindGridView::BindGridView()
 
     m_pBindSource->SetMaxShowLines(6);
 
-	m_pManager->m_Options.m_Editing = true;
-    m_pManager->m_Options.m_HorzLine = true;
-    m_pManager->m_Options.m_VertLine = true;
-    m_pManager->m_Options.m_RowSelect = true;
-    m_pManager->m_Options.m_ExpandLastCol = true;
+	m_pController->m_Options.m_Editing = true;
+    m_pController->m_Options.m_HorzLine = true;
+    m_pController->m_Options.m_VertLine = true;
+    m_pController->m_Options.m_RowSelect = true;
+    m_pController->m_Options.m_ExpandLastCol = true;
 }
 
 /** @brief Default destructor for BindGridSource.
@@ -84,7 +84,7 @@ BindGridView::~BindGridView()
 {
     try { EXCEPTION_FRAME;
 
-        delete m_pManager;
+        delete m_pController;
         delete m_pBindSource;
     }
     _DESTRUCTOR_HANDLER_;
@@ -95,5 +95,5 @@ BindGridView::~BindGridView()
 void BindGridView::Refresh(const vector<string>& data)
 {
 	m_pBindSource->Refresh(data);
-    m_pManager->Refresh();
+    m_pController->Refresh();
 }

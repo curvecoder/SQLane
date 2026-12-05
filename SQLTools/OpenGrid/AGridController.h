@@ -18,11 +18,11 @@
 */
 
 #pragma once
-#ifndef __AGridManager_h__
-#define __AGridManager_h__
+#ifndef __AGridController_h__
+#define __AGridController_h__
 
 /***************************************************************************/
-/*      Purpose: Superbase grid manager class for grid component           */
+/*      Purpose: Superbase grid controller class for grid component           */
 /*      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~           */
 /*      (c) 1996-1999,2003 Aleksey Kochetov                                */
 /***************************************************************************/
@@ -81,12 +81,12 @@ namespace OG2 /* OpenGrid v2 */
     };
 
 
-class AGridManager
+class AGridController
 {
 public:
     GridOptions m_Options;
 
-    AGridManager ()
+    AGridController ()
     {
         memset(&m_Options, 0, sizeof m_Options);
         m_Options.m_FixedHorzLine = true;
@@ -104,7 +104,7 @@ public:
         m_Options.m_CellFocusRect  = false;
     }
 
-    virtual ~AGridManager () {}
+    virtual ~AGridController () {}
 
     virtual void EvOpen (CRect& rect, CSize& chSize) = 0;
     virtual void EvFontChanged (CSize& chSize)       = 0;
@@ -117,7 +117,7 @@ public:
     virtual bool ClaimKey (UINT /*key*/) const                           { return false; }
 
     // The edit gestures a host offers from a menu, so a command and its accelerator share one
-    // implementation. The base does nothing: a manager that cannot edit needs no override.
+    // implementation. The base does nothing: a controller that cannot edit needs no override.
     virtual void EditCurrentCell     () {}
     virtual void BeginPendingRow     () {}
     virtual void DuplicateCurrentRow () {}
@@ -172,4 +172,4 @@ not implemet */
 
 }//namespace OG2
 
-#endif//__AGridManager_h__
+#endif//__AGridController_h__

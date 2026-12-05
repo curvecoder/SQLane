@@ -18,7 +18,7 @@
 */
 
 /***************************************************************************/
-/*      Purpose: Grid manager implementation for grid component            */
+/*      Purpose: Grid controller implementation for grid component            */
 /*      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            */
 /*      (c) 1996-1999,2003 Aleksey Kochetov                                */
 /***************************************************************************/
@@ -27,7 +27,7 @@
 
 #include "stdafx.h"
 #include <sstream>
-#include "GridManager.h"
+#include "GridController.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -40,17 +40,17 @@ namespace OG2
 {
     using namespace std;
 
-    DrawCellContexts PaintGridManager::m_Dcc;
+    DrawCellContexts PaintGridController::m_Dcc;
 
 
-PaintGridManager::PaintGridManager (CWnd* client, AGridSource* source, bool shouldDeleteSource)
-: NavGridManager(client, source, shouldDeleteSource)
+PaintGridController::PaintGridController (CWnd* client, AGridSource* source, bool shouldDeleteSource)
+: NavGridController(client, source, shouldDeleteSource)
 {
     //m_Dcc.m_pSubscriber = this;
     InitColors();
 }
 
-void PaintGridManager::InitColors ()
+void PaintGridController::InitColors ()
 {
     m_Dcc.m_TextColor           = GetSysColor(COLOR_WINDOWTEXT);
     m_Dcc.m_BkColor[0]          = GetSysColor(COLOR_WINDOW);
@@ -83,13 +83,13 @@ void PaintGridManager::InitColors ()
     m_Dcc.m_HighlightPen.CreatePen(PS_SOLID, 1, m_Dcc.m_HighlightColor);
 }
 
-void PaintGridManager::EvSetFocus (bool /*focus*/)
+void PaintGridController::EvSetFocus (bool /*focus*/)
 {
     if (IsCurrentVisible())
         RepaintCurrent();
 }
 
-void PaintGridManager::RepaintCurrent () const
+void PaintGridController::RepaintCurrent () const
 {
     if (IsCurrentVisible())
     {
@@ -103,12 +103,12 @@ void PaintGridManager::RepaintCurrent () const
     }
 }
 
-void PaintGridManager::erase (CDC& dc, const CRect& rect) const
+void PaintGridController::erase (CDC& dc, const CRect& rect) const
 {
     dc.FillSolidRect(rect, m_Dcc.m_BkColor[0]);
 }
 
-void PaintGridManager::drawLines (eDirection dir, CDC& dc, int lim[4], COLORREF color) const
+void PaintGridController::drawLines (eDirection dir, CDC& dc, int lim[4], COLORREF color) const
 {
     int shift = m_Rulers[dir].GetLineSize()/2;
     shift += m_Rulers[dir].GetLineSize() - 2*shift;
@@ -143,7 +143,7 @@ void PaintGridManager::drawLines (eDirection dir, CDC& dc, int lim[4], COLORREF 
     }
 }
 
-void PaintGridManager::drawUnused (CDC& dc, const CRect& rect) const
+void PaintGridController::drawUnused (CDC& dc, const CRect& rect) const
 {
     CRect rc(rect);
     rc.right += m_Rulers[edHorz].GetLineSize();
@@ -151,7 +151,7 @@ void PaintGridManager::drawUnused (CDC& dc, const CRect& rect) const
     dc.FillSolidRect(rc, m_Dcc.m_UnusedColor);
 }
 
-void PaintGridManager::DrawFocus (CDC& dc) const
+void PaintGridController::DrawFocus (CDC& dc) const
 {
     if (GetFocus() == *m_pClientWnd
     && m_Rulers[edHorz].GetDataItemCount()
@@ -195,7 +195,7 @@ void PaintGridManager::DrawFocus (CDC& dc) const
     }
 }
 
-void PaintGridManager::Paint (CDC& dc, bool erase_flag, const CRect& rect)
+void PaintGridController::Paint (CDC& dc, bool erase_flag, const CRect& rect)
 {
     try {
     if (erase_flag)
@@ -375,7 +375,7 @@ void PaintGridManager::Paint (CDC& dc, bool erase_flag, const CRect& rect)
         m_pClientWnd->GetClientRect(rc);
         dc.FillSolidRect(rect, RGB(255,255,255));
         ostringstream o;
-        o << "Unexpected exception \"" << x.what() << "\" is being caught in PaintGridManager::Paint.\n\n"
+        o << "Unexpected exception \"" << x.what() << "\" is being caught in PaintGridController::Paint.\n\n"
              "Due to this problem, I recommend save the file and open it in a new window.\n"
              "Please report this problem at <https://github.com/curvecoder/SQLane/issues>.\n"
              "Thank you\n";
@@ -386,12 +386,12 @@ void PaintGridManager::Paint (CDC& dc, bool erase_flag, const CRect& rect)
     }
 }
 
-void PaintGridManager::RepaintAll () const
+void PaintGridController::RepaintAll () const
 {
     m_pClientWnd->Invalidate(FALSE);
 }
 
-void PaintGridManager::RepaintCurCol () const
+void PaintGridController::RepaintCurCol () const
 {
     int loc[4];
     m_Rulers[edHorz].GetCurrentInnerLoc(loc);
@@ -399,7 +399,7 @@ void PaintGridManager::RepaintCurCol () const
     m_pClientWnd->InvalidateRect(CRect(loc[0],loc[2],loc[1],loc[3]), FALSE);
 }
 
-void PaintGridManager::RepaintCurRow () const
+void PaintGridController::RepaintCurRow () const
 {
     int loc[4];
     m_Rulers[edHorz].GetClientArea(loc);
@@ -407,7 +407,7 @@ void PaintGridManager::RepaintCurRow () const
     m_pClientWnd->InvalidateRect(CRect(loc[0],loc[2],loc[1],loc[3]), FALSE);
 }
 
-void PaintGridManager::InvalidateRows (int startRow, int endRow)
+void PaintGridController::InvalidateRows (int startRow, int endRow)
 {
     if (startRow > endRow)
         swap(startRow, endRow);
@@ -432,7 +432,7 @@ void PaintGridManager::InvalidateRows (int startRow, int endRow)
     m_pClientWnd->InvalidateRect(CRect(clientX[0], topY[0], clientX[1], bottomY[1]), FALSE);
 }
 
-void PaintGridManager::InvalidateCols (int startCol, int endCol)
+void PaintGridController::InvalidateCols (int startCol, int endCol)
 {
     if (startCol > endCol)
         swap(startCol, endCol);
@@ -457,7 +457,7 @@ void PaintGridManager::InvalidateCols (int startCol, int endCol)
     m_pClientWnd->InvalidateRect(CRect(leftX[0], clientY[0], rightX[1], clientY[1]), FALSE);
 }
 
-void PaintGridManager::OnChangedRows (int startRow, int endRow)
+void PaintGridController::OnChangedRows (int startRow, int endRow)
 {
     _ASSERTE(startRow <= endRow);
 
@@ -471,7 +471,7 @@ void PaintGridManager::OnChangedRows (int startRow, int endRow)
     }
 }
 
-void PaintGridManager::OnChangedCols (int startCol, int endCol)
+void PaintGridController::OnChangedCols (int startCol, int endCol)
 {
     _ASSERTE(startCol <= endCol);
 
@@ -484,17 +484,17 @@ void PaintGridManager::OnChangedCols (int startCol, int endCol)
     }
 }
 
-void PaintGridManager::OnChangedRowsQuantity (int row, int quantity)
+void PaintGridController::OnChangedRowsQuantity (int row, int quantity)
 {
     m_Rulers[edVert].OnChangedQuantity(row, quantity);
 }
 
-void PaintGridManager::OnChangedColsQuantity (int col, int quantity)
+void PaintGridController::OnChangedColsQuantity (int col, int quantity)
 {
     m_Rulers[edHorz].OnChangedQuantity(col, quantity);
 }
 
-void PaintGridManager::OnRowsReordered ()
+void PaintGridController::OnRowsReordered ()
 {
     // The source permuted its rows, so each position on the vertical axis now holds a different row.
     // m_resizedItems is keyed by position, so every cached height is stale: drop it and recalculate.

@@ -42,15 +42,15 @@ PropTreeCtrl2::PropTreeCtrl2()
     source->SetShowRowEnumeration(false);
     source->SetShowTransparentFixCol(true);
 
-    m_ShouldDeleteManager = true;
-    m_pManager = new OG2::GridManager(this, source, true);
-    m_pManager->m_Options.m_RowSelect     = true;
-    m_pManager->m_Options.m_HorzLine      = false;
-    m_pManager->m_Options.m_VertLine      = false;
-    m_pManager->m_Options.m_ExpandLastCol = true;
-    m_pManager->m_Options.m_HorzScroller  = true;
-    m_pManager->m_Options.m_VertScroller  = true;
-    m_pManager->m_Options.m_CellFocusRect = true;
+    m_ShouldDeleteController = true;
+    m_pController = new OG2::GridController(this, source, true);
+    m_pController->m_Options.m_RowSelect     = true;
+    m_pController->m_Options.m_HorzLine      = false;
+    m_pController->m_Options.m_VertLine      = false;
+    m_pController->m_Options.m_ExpandLastCol = true;
+    m_pController->m_Options.m_HorzScroller  = true;
+    m_pController->m_Options.m_VertScroller  = true;
+    m_pController->m_Options.m_CellFocusRect = true;
 
     SetVisualAttributeSetName("History Window");
 }
@@ -67,21 +67,21 @@ PropTreeCtrl2::~PropTreeCtrl2()
 
 void PropTreeCtrl2::ShowProperties (std::vector<std::pair<string, string> >& properties, bool /*readOnly = true*/)
 {
-	m_pManager->m_pSource->DeleteAll();
+	m_pController->m_pSource->DeleteAll();
 
     std::vector<std::pair<string, string> >::const_iterator it = properties.begin();
 
-    //OG2::AGridSource::NotificationDisabler disabler(m_pManager->m_pSource);
+    //OG2::AGridSource::NotificationDisabler disabler(m_pController->m_pSource);
 
     for (; it != properties.end(); ++it)
     {
-        int row = m_pManager->m_pSource->Append();
-        ((OG2::GridStringSource*)m_pManager->m_pSource)->SetString(row, 0, it->first.c_str());
-	    ((OG2::GridStringSource*)m_pManager->m_pSource)->SetString(row, 1, it->second.c_str());
+        int row = m_pController->m_pSource->Append();
+        ((OG2::GridStringSource*)m_pController->m_pSource)->SetString(row, 0, it->first.c_str());
+	    ((OG2::GridStringSource*)m_pController->m_pSource)->SetString(row, 1, it->second.c_str());
     }
 
     //disabler.Enable();
-    //m_pManager->m_pSource->Notify_ChangedRowsQuantity(row, 1);
+    //m_pController->m_pSource->Notify_ChangedRowsQuantity(row, 1);
     //ApplyColumnFit();
     
     //make sure that scroller is shown!

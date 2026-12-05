@@ -1042,7 +1042,7 @@ bool ValueGridSource::SortByColumn (int col, bool ascending)
     if (!m_table.Sort(col, ascending))
         return false;
 
-    // Fired only once the table is already in its new order, so a manager repainting from within
+    // Fired only once the table is already in its new order, so a controller repainting from within
     // the notification draws sorted data. Not Notify_ChangedRows: that keeps the height cache.
     Notify_RowsReordered();
     return true;

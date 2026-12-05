@@ -39,47 +39,47 @@ namespace OG2 {
 AGridSource::AGridSource () 
     : m_empty(true), 
     m_disableNotifications(false),
-    m_GridManagers("AGridSource::m_GridManagers")
+    m_GridControllers("AGridSource::m_GridControllers")
 {
 }
 
-void AGridSource::EvAttach (AGridManager* mgr)                               
+void AGridSource::EvAttach (AGridController* mgr)                               
 {
     if (mgr)
     {
-        nvector<AGridManager*>::iterator
-            it(m_GridManagers.begin()), end(m_GridManagers.end());
+        nvector<AGridController*>::iterator
+            it(m_GridControllers.begin()), end(m_GridControllers.end());
 
         for (; it != end && *it != mgr; it++);
 
         if (it == end)
-           m_GridManagers.push_back(mgr);
+           m_GridControllers.push_back(mgr);
     }
 }
 
-void AGridSource::EvDetach (AGridManager* mgr)                               
+void AGridSource::EvDetach (AGridController* mgr)                               
 {
     if (mgr)
     {
-        nvector<AGridManager*>::iterator
-            it(m_GridManagers.begin()), end(m_GridManagers.end());
+        nvector<AGridController*>::iterator
+            it(m_GridControllers.begin()), end(m_GridControllers.end());
 
         for (; it != end && *it != mgr; it++);
 
         if (it != end)
-           m_GridManagers.erase(it, it + 1);
+           m_GridControllers.erase(it, it + 1);
     }
 }
 
 void AGridSource::Notify_ChangedRows (int startRow, int endRow)
 {
-    // Asserted here too: PaintGridManager's copy is unreachable with no manager attached.
+    // Asserted here too: PaintGridController's copy is unreachable with no controller attached.
     _ASSERTE(startRow <= endRow);
 
     if (!m_disableNotifications)
     {
-        nvector<AGridManager*>::iterator
-            it(m_GridManagers.begin()), end(m_GridManagers.end());
+        nvector<AGridController*>::iterator
+            it(m_GridControllers.begin()), end(m_GridControllers.end());
 
         for (; it != end; it++)
             (*it)->OnChangedRows(startRow, endRow);
@@ -92,8 +92,8 @@ void AGridSource::Notify_ChangedCols (int startCol, int endCol)
 
     if (!m_disableNotifications)
     {
-        nvector<AGridManager*>::iterator
-            it(m_GridManagers.begin()), end(m_GridManagers.end());
+        nvector<AGridController*>::iterator
+            it(m_GridControllers.begin()), end(m_GridControllers.end());
 
         for (; it != end; it++)
             (*it)->OnChangedCols(startCol, endCol);
@@ -104,8 +104,8 @@ void AGridSource::Notify_ChangedRowsQuantity (int row, int quantity)
 {
     if (!m_disableNotifications)
     {
-        nvector<AGridManager*>::iterator
-            it(m_GridManagers.begin()), end(m_GridManagers.end());
+        nvector<AGridController*>::iterator
+            it(m_GridControllers.begin()), end(m_GridControllers.end());
 
         for (; it != end; it++)
             (*it)->OnChangedRowsQuantity(row, quantity);
@@ -116,8 +116,8 @@ void AGridSource::Notify_ChangedColsQuantity (int col, int quantity)
 {
     if (!m_disableNotifications)
     {
-        nvector<AGridManager*>::iterator
-            it(m_GridManagers.begin()), end(m_GridManagers.end());
+        nvector<AGridController*>::iterator
+            it(m_GridControllers.begin()), end(m_GridControllers.end());
 
         for (; it != end; it++)
             (*it)->OnChangedColsQuantity(col, quantity);
@@ -128,8 +128,8 @@ void AGridSource::Notify_RowsReordered ()
 {
     if (!m_disableNotifications)
     {
-        nvector<AGridManager*>::iterator
-            it(m_GridManagers.begin()), end(m_GridManagers.end());
+        nvector<AGridController*>::iterator
+            it(m_GridControllers.begin()), end(m_GridControllers.end());
 
         for (; it != end; it++)
             (*it)->OnRowsReordered();

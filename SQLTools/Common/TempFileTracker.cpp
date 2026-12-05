@@ -22,7 +22,7 @@
 
 using namespace std;
 
-TempFileTracker TempFileTracker::gManager;
+TempFileTracker TempFileTracker::gTracker;
 
 TempFileTracker::~TempFileTracker ()
 {
@@ -71,7 +71,7 @@ std::wstring TempFileTracker::CreateFile (const wchar_t* ext)
 
         if (hFile != INVALID_HANDLE_VALUE)
         {
-            gManager.push(file);
+            gTracker.push(file);
             ::CloseHandle(hFile);
             break;
         }

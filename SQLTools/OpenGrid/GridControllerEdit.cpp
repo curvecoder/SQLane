@@ -18,7 +18,7 @@
 */
 
 /***************************************************************************/
-/*      Purpose: Grid manager implementation for grid component            */
+/*      Purpose: Grid controller implementation for grid component            */
 /*      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            */
 /*      (c) 1996-1999,2003 Aleksey Kochetov                                */
 /***************************************************************************/
@@ -26,7 +26,7 @@
 // 2017-11-28 implemented range selection
 
 #include "stdafx.h"
-#include "GridManager.h"
+#include "GridController.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -42,8 +42,8 @@ namespace OG2
         EditNotValid () : std::exception("Invalid input") {}
     };
 
-EditGridManager::EditGridManager (CWnd* client , AGridSource* source, bool shouldDeleteSource)
-: PaintGridManager(client, source, shouldDeleteSource),
+EditGridController::EditGridController (CWnd* client , AGridSource* source, bool shouldDeleteSource)
+: PaintGridController(client, source, shouldDeleteSource),
   m_pEditor(0),
   m_State(esClear),
   m_leaveRefused(false),
@@ -51,19 +51,19 @@ EditGridManager::EditGridManager (CWnd* client , AGridSource* source, bool shoul
 {
 }
 
-void EditGridManager::EvClose ()
+void EditGridController::EvClose ()
 {
     EndEditMode(false/*save*/, false/*focusToClient*/);
-    PaintGridManager::EvClose();
+    PaintGridController::EvClose();
 }
 
-void EditGridManager::Clear ()
+void EditGridController::Clear ()
 {
     EndEditMode(false/*save*/, false/*focusToClient*/);
-    PaintGridManager::Clear();
+    PaintGridController::Clear();
 }
 
-void EditGridManager::SetEditMode ()
+void EditGridController::SetEditMode ()
 {
     _ASSERTE(!IsEditMode());
 
@@ -79,7 +79,7 @@ void EditGridManager::SetEditMode ()
         MessageBeep(MB_ICONHAND);
 }
 
-void EditGridManager::EndEditMode (bool save, bool focusToClient)
+void EditGridController::EndEditMode (bool save, bool focusToClient)
 {
     if (IsEditMode())
     {
@@ -89,7 +89,7 @@ void EditGridManager::EndEditMode (bool save, bool focusToClient)
     }
 }
 
-int EditGridManager::AppendRow ()
+int EditGridController::AppendRow ()
 {
     endScrollMode();
     int row = m_pSource->Append();
@@ -97,7 +97,7 @@ int EditGridManager::AppendRow ()
     return row;
 }
 
-int EditGridManager::InsertRow ()
+int EditGridController::InsertRow ()
 {
     endScrollMode();
     int row = m_Rulers[edVert].GetCurrent();
@@ -106,7 +106,7 @@ int EditGridManager::InsertRow ()
     return row;
 }
 
-int EditGridManager::DeleteRow ()
+int EditGridController::DeleteRow ()
 {
     endScrollMode();
     int row = m_Rulers[edVert].GetCurrent();
@@ -117,7 +117,7 @@ int EditGridManager::DeleteRow ()
 
 // Ctrl+Del. The confirmation comes before anything is cancelled, so abandoning the dialog leaves an
 // open editor exactly as the user typed it. The row itself goes later, when the task publishes.
-void EditGridManager::DeleteCurrentRow ()
+void EditGridController::DeleteCurrentRow ()
 {
     ASSERT_EXCEPTION_FRAME;
 
@@ -144,7 +144,7 @@ void EditGridManager::DeleteCurrentRow ()
 
 // A staged row holds the cursor on itself; a changed cell anywhere else is offered the choice, and
 // Cancel holds the cursor until Enter or Esc ends the session.
-bool EditGridManager::BeforeMove (eDirection dir)
+bool EditGridController::BeforeMove (eDirection dir)
 {
     // Ahead of the edit-mode test, because the row is held with no editor open too - most of the time.
     if (dir == edVert && m_pSource && m_pSource->IsPendingRow(m_Rulers[edVert].GetCurrent()))
@@ -205,14 +205,14 @@ bool EditGridManager::BeforeMove (eDirection dir)
     }
 }
 
-void EditGridManager::AfterMove (eDirection dir, int oldVal)
+void EditGridController::AfterMove (eDirection dir, int oldVal)
 {
     __super::AfterMove(dir, oldVal);
 }
 
 // F2 from the menu rather than the keyboard. Guarded on IsEditMode: SetEditMode asserts it is not
 // already on, and the update handler greys the item while an editor is open in any case.
-void EditGridManager::EditCurrentCell ()
+void EditGridController::EditCurrentCell ()
 {
     if (!IsEditMode())
         SetEditMode();
@@ -220,19 +220,19 @@ void EditGridManager::EditCurrentCell ()
 
 // Ctrl+F2. The source appends the staged row and answers its index; the ruler follows, so the user
 // is left on the row they asked for rather than the one they happened to be standing on.
-void EditGridManager::BeginPendingRow ()
+void EditGridController::BeginPendingRow ()
 {
     beginPendingRow(-1);
 }
 
 // Ctrl+Shift+F2. Read before the staging runs: the row under the cursor is the one to copy, and
 // nothing below moves it.
-void EditGridManager::DuplicateCurrentRow ()
+void EditGridController::DuplicateCurrentRow ()
 {
     beginPendingRow(m_pSource ? m_Rulers[edVert].GetCurrent() : -1);
 }
 
-void EditGridManager::beginPendingRow (int copyFrom)
+void EditGridController::beginPendingRow (int copyFrom)
 {
     if (!m_pSource || !m_pSource->CanInsertRow())
         return;
@@ -266,19 +266,19 @@ void EditGridManager::beginPendingRow (int copyFrom)
 
 // Ctrl+Enter. Reached only with no editor open: ClaimKey hands the key to CellEditor while one is,
 // where it commits a multiline edit, so the cell is already staged by the time this runs.
-void EditGridManager::PostPendingRow ()
+void EditGridController::PostPendingRow ()
 {
     if (m_pSource && m_pSource->HasPendingRow())
         m_pSource->CommitRowInsert();
 }
 
-void EditGridManager::DiscardPendingRow ()
+void EditGridController::DiscardPendingRow ()
 {
     if (m_pSource && m_pSource->HasPendingRow())
         m_pSource->DiscardPendingRow();
 }
 
-void EditGridManager::BeforeScroll (eDirection)
+void EditGridController::BeforeScroll (eDirection)
 {
     if (IsEditMode() && m_pEditor)
     {
@@ -287,11 +287,11 @@ void EditGridManager::BeforeScroll (eDirection)
     }
 }
 
-void EditGridManager::AfterScroll (eDirection)
+void EditGridController::AfterScroll (eDirection)
 {
 }
 
-void EditGridManager::OpenEditor ()
+void EditGridController::OpenEditor ()
 {
     if (IsEditMode() && !m_pEditor && IsCurrentVisible())
     {
@@ -311,7 +311,7 @@ void EditGridManager::OpenEditor ()
     }
 }
 
-void EditGridManager::CloseEditor (bool save, bool focusToClient)
+void EditGridController::CloseEditor (bool save, bool focusToClient)
 {
     ASSERT_EXCEPTION_FRAME;
 
@@ -334,7 +334,7 @@ void EditGridManager::CloseEditor (bool save, bool focusToClient)
     }
 }
 
-bool EditGridManager::IdleAction ()
+bool EditGridController::IdleAction ()
 {
     if (CheckFlag(esHiddenEdit) && IsEditMode()
         && m_pEditor && IsCurrentVisible())
@@ -358,18 +358,18 @@ bool EditGridManager::IdleAction ()
     return false;
 }
 
-void EditGridManager::EvSetFocus (bool focus)
+void EditGridController::EvSetFocus (bool focus)
 {
-    PaintGridManager::EvSetFocus(focus);
+    PaintGridController::EvSetFocus(focus);
 
     if (focus && m_pEditor) m_pEditor->SetFocus();
 }
 
-bool EditGridManager::EvKeyDown (UINT key, UINT repeatCount, UINT flags)
+bool EditGridController::EvKeyDown (UINT key, UINT repeatCount, UINT flags)
 {
     bool retVal = true;
     try {
-        if (!PaintGridManager::EvKeyDown(key, repeatCount, flags))
+        if (!PaintGridController::EvKeyDown(key, repeatCount, flags))
             switch (key)
             {
             // Ctrl+F2 stages a row to INSERT, Ctrl+Shift+F2 stages a copy of the row under the
@@ -439,7 +439,7 @@ bool EditGridManager::EvKeyDown (UINT key, UINT repeatCount, UINT flags)
     return retVal;
 }
 
-bool EditGridManager::ClaimKey (UINT key) const
+bool EditGridController::ClaimKey (UINT key) const
 {
     const bool shift = (0xFF00 & GetKeyState(VK_SHIFT))   != 0;
     const bool ctrl  = (0xFF00 & GetKeyState(VK_CONTROL)) != 0;
@@ -479,7 +479,7 @@ bool EditGridManager::ClaimKey (UINT key) const
     return false;
 }
 
-void EditGridManager::EvLButtonDblClk (UINT /*modKeys*/, const CPoint& point)
+void EditGridController::EvLButtonDblClk (UINT /*modKeys*/, const CPoint& point)
 {
     int lim[4];
     m_Rulers[edHorz].GetDataLoc(lim);
@@ -493,7 +493,7 @@ void EditGridManager::EvLButtonDblClk (UINT /*modKeys*/, const CPoint& point)
     }
 }
 
-void EditGridManager::InvalidateEdit ()
+void EditGridController::InvalidateEdit ()
 {
     SetFlag(esRefreshEdit);
 }

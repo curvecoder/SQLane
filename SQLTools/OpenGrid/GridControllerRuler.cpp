@@ -18,7 +18,7 @@
 */
 
 /***************************************************************************/
-/*      Purpose: Grid manager implementation for grid component            */
+/*      Purpose: Grid controller implementation for grid component            */
 /*      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            */
 /*      (c) 1996-1999,2003 Aleksey Kochetov                                */
 /***************************************************************************/
@@ -27,7 +27,7 @@
 // 2017-11-28 implemented range selection
 
 #include "stdafx.h"
-#include "GridManager.h"
+#include "GridController.h"
 #include "Common/ScreenScale.h"
 
 #ifdef _DEBUG
@@ -58,31 +58,31 @@ void GridRuler::Clear ()
 bool GridRuler::OnCurrentChanging ()
 {
     // Refused means nothing moved, so there is no old highlight left to erase.
-    if (!GetManager()->BeforeMove(m_Dir))
+    if (!GetController()->BeforeMove(m_Dir))
         return false;
 
-    GetManager()->RepaintCurrent();
+    GetController()->RepaintCurrent();
     return true;
 }
 
 void GridRuler::OnCurrentChanged (int oldVal)
 {
     if (!IsCurrentFullVisible())
-        GetManager()->RecalcRuler(m_Dir, true/*adjust*/, true/*invalidate*/);
-    GetManager()->RepaintCurrent();
-    GetManager()->AfterMove(m_Dir, oldVal);
+        GetController()->RecalcRuler(m_Dir, true/*adjust*/, true/*invalidate*/);
+    GetController()->RepaintCurrent();
+    GetController()->AfterMove(m_Dir, oldVal);
 }
 
 bool GridRuler::OnTopmostChanging ()
 {
-    GetManager()->BeforeScroll(m_Dir);
+    GetController()->BeforeScroll(m_Dir);
     return true;    // scrolling is never refused
 }
 
 void GridRuler::OnTopmostChanged (int)
 {
-    GetManager()->RecalcRuler(m_Dir, false/*adjust*/, true/*invalidate*/);
-    GetManager()->AfterScroll(m_Dir);
+    GetController()->RecalcRuler(m_Dir, false/*adjust*/, true/*invalidate*/);
+    GetController()->AfterScroll(m_Dir);
 }
 
 bool GridRuler::IsLastDataItemFullVisible() const
@@ -150,8 +150,8 @@ void GridRuler::calcRuler (int cx)
 
         if (i == lim && (itemLeft + itemWidth < lastLim))
         {
-            if ((m_Dir == edHorz && m_Manager->m_Options.m_ExpandLastCol)
-                || (m_Dir == edVert && m_Manager->m_Options.m_ExpandLastRow))
+            if ((m_Dir == edHorz && m_Controller->m_Options.m_ExpandLastCol)
+                || (m_Dir == edVert && m_Controller->m_Options.m_ExpandLastRow))
             {
                 itemWidth = GetClientSize() - m_LastFixSize - itemLeft - m_LineSize;
             }
@@ -183,8 +183,8 @@ void GridRuler::calcRuler (int cx)
 
 void GridRuler::calcScroller ()
 {
-    bool enabled[2] = { m_Manager->m_Options.m_HorzScroller, m_Manager->m_Options.m_VertScroller };
-    bool always[2]  = { m_Manager->m_Options.m_HorzScrollerAlways, m_Manager->m_Options.m_VertScrollerAlways };
+    bool enabled[2] = { m_Controller->m_Options.m_HorzScroller, m_Controller->m_Options.m_VertScroller };
+    bool always[2]  = { m_Controller->m_Options.m_HorzScrollerAlways, m_Controller->m_Options.m_VertScrollerAlways };
 
     if (enabled[m_Dir])
     {
@@ -320,7 +320,7 @@ void GridRuler::OnChangedQuantity (int pos, int quantity)
         // the first inserted pos is above viewport
         if (pos < GetTopmost()) {
             setTopmostSilently(GetTopmost() + quantity);
-            GetManager()->RepaintAll(); // actually only numbers have to be repainted
+            GetController()->RepaintAll(); // actually only numbers have to be repainted
         }
         // the first inserted pos is above of viewport bottom
         else if (pos <= GetTopmost() + GetDataItemCount())
@@ -342,7 +342,7 @@ void GridRuler::OnChangedQuantity (int pos, int quantity)
         }
 
         if (recalc)
-            GetManager()->RecalcRuler(m_Dir, false/*adjust*/, true/*invalidate*/);
+            GetController()->RecalcRuler(m_Dir, false/*adjust*/, true/*invalidate*/);
         else
             calcScroller(); // always recalc scroller
     }
@@ -373,7 +373,7 @@ void GridRuler::OnChangedQuantity (int pos, int quantity)
             // just shift topmost
             int topmost = GetTopmost() + quantity;
             setTopmostSilently(topmost < 0 ? 0 : topmost);
-            GetManager()->RepaintAll(); // actually only numbers have to be repainted
+            GetController()->RepaintAll(); // actually only numbers have to be repainted
         }
         // the first deleted pos is above topmost
         else if (pos < GetTopmost())
@@ -439,7 +439,7 @@ void GridRuler::OnChangedQuantity (int pos, int quantity)
         }
 
         if (recalc)
-            GetManager()->RecalcRuler(m_Dir, false/*adjust*/, true/*invalidate*/);        
+            GetController()->RecalcRuler(m_Dir, false/*adjust*/, true/*invalidate*/);        
         else
             calcScroller(); // always recalc scroller
     }
@@ -447,7 +447,7 @@ void GridRuler::OnChangedQuantity (int pos, int quantity)
 
 //////////////////////////////////////////////////////////////////////
 
-CalcGridManager::CalcGridManager (CWnd* client, AGridSource* source, bool shouldDeleteSource)
+CalcGridController::CalcGridController (CWnd* client, AGridSource* source, bool shouldDeleteSource)
     : m_pClientWnd(client),
     m_pSource(source),
     m_ShouldDeleteSource(shouldDeleteSource)
@@ -455,11 +455,11 @@ CalcGridManager::CalcGridManager (CWnd* client, AGridSource* source, bool should
     for (int dir = 0; dir < 2 ; dir++)
     {
         m_Rulers[dir].SetDir((eDirection)dir);
-        m_Rulers[dir].SetManager(this);
+        m_Rulers[dir].SetController(this);
     }
 }
 
-AGridSource* CalcGridManager::SetSource (AGridSource* source, bool shouldDeleteSource)
+AGridSource* CalcGridController::SetSource (AGridSource* source, bool shouldDeleteSource)
 {
     m_pSource->EvDetach(this);
     
@@ -475,12 +475,12 @@ AGridSource* CalcGridManager::SetSource (AGridSource* source, bool shouldDeleteS
     CRect rect(0, 0, m_Rulers[edHorz].GetClientSize(), m_Rulers[edVert].GetClientSize());
     CSize charSize(m_Rulers[edHorz].GetCharSize(), m_Rulers[edVert].GetCharSize());
     
-    CalcGridManager::EvOpen(rect, charSize);
+    CalcGridController::EvOpen(rect, charSize);
 
     return source;
 }
 
-void CalcGridManager::SetupRuler (eDirection dir, int charSize, bool resetPos)
+void CalcGridController::SetupRuler (eDirection dir, int charSize, bool resetPos)
 {
     if (resetPos)
         m_Rulers[dir].Reset();
@@ -502,7 +502,7 @@ void CalcGridManager::SetupRuler (eDirection dir, int charSize, bool resetPos)
     m_Rulers[dir].CalcLastFixSize();
 }
 
-void CalcGridManager::EvOpen (CRect& rect, CSize& charSize)
+void CalcGridController::EvOpen (CRect& rect, CSize& charSize)
 {
     m_pSource->EvAttach(this);
     SetupRuler(edHorz, charSize.cx, true);
@@ -512,7 +512,7 @@ void CalcGridManager::EvOpen (CRect& rect, CSize& charSize)
     m_pClientWnd->Invalidate(FALSE);
 }
 
-void CalcGridManager::EvFontChanged (CSize& charSize)
+void CalcGridController::EvFontChanged (CSize& charSize)
 {
     if (m_Rulers[edHorz].GetCharSize() != charSize.cx
     || m_Rulers[edVert].GetCharSize() != charSize.cy)
@@ -526,12 +526,12 @@ void CalcGridManager::EvFontChanged (CSize& charSize)
     }
 }
 
-void CalcGridManager::EvClose ()
+void CalcGridController::EvClose ()
 {
     m_pSource->EvDetach(this);
 }
 
-void CalcGridManager::DoEvSize (const CSize& size, bool adjust, bool force)
+void CalcGridController::DoEvSize (const CSize& size, bool adjust, bool force)
 {
     if (size.cy && (force || m_Rulers[edVert].GetClientSize() != size.cy))
         CalcRuler(edVert, size.cy, adjust, false/*invalidate*/);
@@ -540,7 +540,7 @@ void CalcGridManager::DoEvSize (const CSize& size, bool adjust, bool force)
         CalcRuler(edHorz, size.cx, adjust, false/*invalidate*/);
 }
 
-void CalcGridManager::GetCurRect (CRect& rc) const
+void CalcGridController::GetCurRect (CRect& rc) const
 {
     int loc[4];
     m_Rulers[edHorz].GetCurrentInnerLoc(loc);
@@ -551,7 +551,7 @@ void CalcGridManager::GetCurRect (CRect& rc) const
     rc.bottom = loc[3];
 }
 
-void CalcGridManager::Rotate ()
+void CalcGridController::Rotate ()
 {
     rotate(m_Rulers[edHorz], m_Rulers[edVert]);
 
@@ -569,14 +569,14 @@ void CalcGridManager::Rotate ()
     InvalidateEdit();
 }
 
-void CalcGridManager::Clear ()
+void CalcGridController::Clear ()
 {
     m_Rulers[edHorz].Reset();
     m_Rulers[edVert].Reset();
     Refresh();
 }
 
-void CalcGridManager::Refresh ()
+void CalcGridController::Refresh ()
 {
     RecalcRuler(edHorz, true, false/*invalidate*/);
     RecalcRuler(edVert, true, false/*invalidate*/);
@@ -585,7 +585,7 @@ void CalcGridManager::Refresh ()
     InvalidateEdit();
 }
 
-void CalcGridManager::CalcRuler (eDirection dir, int cx, bool adjust, bool invalidate)
+void CalcGridController::CalcRuler (eDirection dir, int cx, bool adjust, bool invalidate)
 {
     m_Rulers[dir].calcRuler(cx);
 
@@ -615,7 +615,7 @@ void CalcGridManager::CalcRuler (eDirection dir, int cx, bool adjust, bool inval
         m_pClientWnd->Invalidate();
 }
 
-bool CalcGridManager::IsPointOverRangeSelection(const CPoint& point) const
+bool CalcGridController::IsPointOverRangeSelection(const CPoint& point) const
 {
     // the fixed strips carry headers and resize dividers, never range-selected data
     if (m_Rulers[edHorz].PointToItem(point.x) < m_Rulers[edHorz].GetFirstFixCount()

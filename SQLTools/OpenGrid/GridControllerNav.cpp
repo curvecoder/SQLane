@@ -18,7 +18,7 @@
 */
 
 /***************************************************************************/
-/*      Purpose: Grid manager implementation for grid component            */
+/*      Purpose: Grid controller implementation for grid component            */
 /*      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            */
 /*      (c) 1996-1999,2003 Aleksey Kochetov                                */
 /***************************************************************************/
@@ -26,7 +26,7 @@
 // 2017-11-28 implemented range selection
 
 #include "stdafx.h"
-#include "GridManager.h"
+#include "GridController.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -37,25 +37,25 @@ static char THIS_FILE[] = __FILE__;
 namespace OG2
 {
 
-NavGridManager::NavGridManager (CWnd* client, AGridSource* source, bool shouldDeleteSource)
-: CalcGridManager(client, source, shouldDeleteSource),
+NavGridController::NavGridController (CWnd* client, AGridSource* source, bool shouldDeleteSource)
+: CalcGridController(client, source, shouldDeleteSource),
     m_ScrollMode(false),
     m_SuppressRangeSelect(false)
 {
 }
 
-void NavGridManager::EvClose ()
+void NavGridController::EvClose ()
 {
-    CalcGridManager::EvClose();
+    CalcGridController::EvClose();
     m_ScrollMode = false;
 }
 
-void NavGridManager::EvSize (const CSize& size, bool force)
+void NavGridController::EvSize (const CSize& size, bool force)
 {
-    CalcGridManager::DoEvSize(size, !m_ScrollMode, force/*FALSE*//*TRUE*/);
+    CalcGridController::DoEvSize(size, !m_ScrollMode, force/*FALSE*//*TRUE*/);
 }
 
-bool NavGridManager::EvKeyDown (unsigned key, unsigned repeatCount, unsigned /*flags*/)
+bool NavGridController::EvKeyDown (unsigned key, unsigned repeatCount, unsigned /*flags*/)
 {
     if (key != VK_SHIFT && key != VK_CONTROL)
         endScrollMode();
@@ -136,31 +136,31 @@ bool NavGridManager::EvKeyDown (unsigned key, unsigned repeatCount, unsigned /*f
     return 1;
 }
 
-bool NavGridManager::MoveToLeft (eDirection dir)
+bool NavGridController::MoveToLeft (eDirection dir)
 {
     endScrollMode();
     return m_Rulers[dir].MoveToLeft();
 }
 
-bool NavGridManager::MoveToRight (eDirection dir)
+bool NavGridController::MoveToRight (eDirection dir)
 {
     endScrollMode();
     return m_Rulers[dir].MoveToRight();
 }
 
-bool NavGridManager::MoveToHome (eDirection dir)
+bool NavGridController::MoveToHome (eDirection dir)
 {
     endScrollMode();
     return m_Rulers[dir].MoveToHome();
 }
 
-bool NavGridManager::MoveToEnd (eDirection dir)
+bool NavGridController::MoveToEnd (eDirection dir)
 {
     endScrollMode();
     return m_Rulers[dir].MoveToEnd();
 }
 
-bool NavGridManager::MoveToPageUp (eDirection dir)
+bool NavGridController::MoveToPageUp (eDirection dir)
 {
     bool retVal = false;
 
@@ -179,7 +179,7 @@ bool NavGridManager::MoveToPageUp (eDirection dir)
     return retVal;
 }
 
-bool NavGridManager::MoveToPageDown (eDirection dir)
+bool NavGridController::MoveToPageDown (eDirection dir)
 {
     bool retVal = false;
 
@@ -206,7 +206,7 @@ bool NavGridManager::MoveToPageDown (eDirection dir)
     return retVal;
 }
 
-void NavGridManager::EvScroll (eDirection dir, unsigned scrollCode, unsigned thumbPos)
+void NavGridController::EvScroll (eDirection dir, unsigned scrollCode, unsigned thumbPos)
  {
     bool enabled[2] = { m_Options.m_HorzScroller, m_Options.m_VertScroller };
 
@@ -243,7 +243,7 @@ void NavGridManager::EvScroll (eDirection dir, unsigned scrollCode, unsigned thu
     }
  }
 
-void NavGridManager::setScrollMode (bool scroll)
+void NavGridController::setScrollMode (bool scroll)
 {
     if (scroll) 
     {
@@ -270,7 +270,7 @@ void NavGridManager::setScrollMode (bool scroll)
     }
 }
 
-bool NavGridManager::ScrollToLeft (eDirection dir)
+bool NavGridController::ScrollToLeft (eDirection dir)
 {
     if (m_Rulers[dir].GetTopmost() > 0) 
     {
@@ -284,7 +284,7 @@ bool NavGridManager::ScrollToLeft (eDirection dir)
     return false;
 }
 
-bool NavGridManager::ScrollToRight (eDirection dir)
+bool NavGridController::ScrollToRight (eDirection dir)
 {
     if (m_Rulers[dir].GetTopmost() < m_pSource->GetCount(dir) - 1
     && !m_Rulers[dir].GetUnusedCount()) // scroll untill the first unused line appears
@@ -299,7 +299,7 @@ bool NavGridManager::ScrollToRight (eDirection dir)
     return false;
 }
 
-bool NavGridManager::ScrollToHome (eDirection dir)
+bool NavGridController::ScrollToHome (eDirection dir)
 {
     if (m_Rulers[dir].GetTopmost()) 
     {
@@ -313,7 +313,7 @@ bool NavGridManager::ScrollToHome (eDirection dir)
     return false;
 }
 
-bool NavGridManager::ScrollToEnd (eDirection dir)
+bool NavGridController::ScrollToEnd (eDirection dir)
 {
     ScrollController ctrl(*this, dir);
 
@@ -323,7 +323,7 @@ bool NavGridManager::ScrollToEnd (eDirection dir)
     return topmost == m_Rulers[dir].GetTopmost() ? false : true;
 }
 
-void NavGridManager::EvLButtonDown (unsigned modKeys, const CPoint& point)
+void NavGridController::EvLButtonDown (unsigned modKeys, const CPoint& point)
 {
     if (point.x >= 0 && point.x < m_Rulers[edHorz].GetClientSize()
     && point.y >= 0 && point.y < m_Rulers[edVert].GetClientSize())
@@ -463,7 +463,7 @@ void NavGridManager::EvLButtonDown (unsigned modKeys, const CPoint& point)
     }
 }
 
-void NavGridManager::SelectAll ()
+void NavGridController::SelectAll ()
 {
     if (m_Options.m_RangeSelect) // range selection is enabled
     {
@@ -475,13 +475,13 @@ void NavGridManager::SelectAll ()
     }
 }
 
-void NavGridManager::Refresh ()
+void NavGridController::Refresh ()
 {
     endScrollMode();
-    CalcGridManager::Refresh();
+    CalcGridController::Refresh();
 }
 
-void NavGridManager::AfterMove (eDirection dir, int oldVal)
+void NavGridController::AfterMove (eDirection dir, int oldVal)
 {
     if (m_Options.m_RangeSelect && !m_SuppressRangeSelect)
     {

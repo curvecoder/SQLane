@@ -29,7 +29,7 @@
 
 #include <ostream>
 #include <COMMON/NVector.h>
-#include "AGridManager.h"
+#include "AGridController.h"
 
 namespace OG2 /* OpenGrid v2 */
 {
@@ -95,8 +95,8 @@ public:
     AGridSource ();
     virtual ~AGridSource ()                          {}
 
-    virtual void EvAttach (AGridManager*);
-    virtual void EvDetach (AGridManager*);
+    virtual void EvAttach (AGridController*);
+    virtual void EvDetach (AGridController*);
 
     bool IsEmpty () const                               { return m_empty;  }
     virtual void SetEmpty (bool empty)                  { m_empty = empty; }
@@ -167,14 +167,14 @@ public:
     //virtual const char* GetTooltipString (TooltipCellContexts&) const = 0;
 
 protected:
-    // Notification for attached grid managers. The first pair take an INCLUSIVE range, the second a
-    // row and a COUNT - backwards asserts in PaintGridManager::OnChangedRows, in Release skips it.
+    // Notification for attached grid controllers. The first pair take an INCLUSIVE range, the second a
+    // row and a COUNT - backwards asserts in PaintGridController::OnChangedRows, in Release skips it.
     void Notify_ChangedRows (int startRow, int endRow);
     void Notify_ChangedCols (int startCol, int endCol);
     void Notify_ChangedRowsQuantity (int row, int quantity);
     void Notify_ChangedColsQuantity (int col, int quantity);
     // Fired after a sort permuted the rows. Row count is unchanged; see
-    // AGridManager::OnRowsReordered for why that is not the same as OnChangedRowsQuantity.
+    // AGridController::OnRowsReordered for why that is not the same as OnChangedRowsQuantity.
     void Notify_RowsReordered ();
 
     class NotificationDisabler
@@ -190,7 +190,7 @@ protected:
 protected:
     bool m_empty;
     bool m_disableNotifications;
-    Common::nvector<AGridManager*> m_GridManagers;
+    Common::nvector<AGridController*> m_GridControllers;
 };
 
 }//namespace OG2
