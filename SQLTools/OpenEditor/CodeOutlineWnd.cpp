@@ -968,7 +968,7 @@ LRESULT CodeOutlineWnd::WindowProc (UINT message, WPARAM wParam, LPARAM lParam)
 
 void CodeOutlineWnd::OnSettings ()
 {
-	SettingsManager mgr(COEDocument::GetSettingsManager());
+	SettingsCatalog mgr(COEDocument::GetSettingsCatalog());
 
 	COEPlsSqlOutlinePageTree page(mgr);
 	page.m_psp.pszTitle = L"Navigation and Outline";
@@ -983,8 +983,8 @@ void CodeOutlineWnd::OnSettings ()
 
 	if (retVal == IDOK)
 	{
-		COEDocument::GetSettingsManagerForUpdate() = mgr;
-		COEDocument::SaveSettingsManager();
+		COEDocument::GetSettingsCatalogForUpdate() = mgr;
+		COEDocument::SaveSettingsCatalog();
 	}
 }
 

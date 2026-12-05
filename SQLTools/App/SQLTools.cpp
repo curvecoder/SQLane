@@ -44,7 +44,7 @@ using namespace Gdiplus;
 #include "Threading/Thread.h"
 #include "Threading/TaskQueue.h"
 #include "Threading/MessageOnlyWindow.h"
-#include "OpenEditor/OEWorkspaceManager.h"
+#include "OpenEditor/OEWorkspaceStore.h"
 #include "OpenEditor/OEParseQueue.h"
 #include "OpenEditor/RecentFileList.h"
 #include "OpenEditor/FavoritesList.h"
@@ -203,15 +203,15 @@ CSQLToolsApp::CSQLToolsApp()
     GdiplusStartup(&g_gdiplusToken, &g_gdiplusStartupInput, NULL);
 }
 
-#include "SQLWorksheet/HistoryFileManager.h"
+#include "SQLWorksheet/HistoryFileStore.h"
 
 CSQLToolsApp::~CSQLToolsApp()
 {
     try { EXCEPTION_FRAME;
 
-        HistoryFileManager::GetInstance().Flush();
+        HistoryFileStore::GetInstance().Flush();
 
-        COEDocument::DestroySettingsManager();
+        COEDocument::DestroySettingsCatalog();
 
         if (m_pSettings) 
         {
@@ -350,9 +350,9 @@ BOOL CSQLToolsApp::InitInstance()
         if (Common::ConfigFilesLocator::Initialize(L"SQLane", L"SharedDataU", L"settings.xml"))
             import_sqltools_settings();
         LoadSettings();
-        COEDocument::LoadSettingsManager(); // Load editor settings
+        COEDocument::LoadSettingsCatalog(); // Load editor settings
 
-        setlocale(LC_ALL, COEDocument::GetSettingsManager().GetGlobalSettings()->GetLocale().c_str());
+        setlocale(LC_ALL, COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetLocale().c_str());
 
         if (!m_commandLineParser.Parse())
             return FALSE;
@@ -424,13 +424,13 @@ BOOL CSQLToolsApp::InitInstance()
         OpenEditor::ParseQueue::Get().Start();
 
         if (!m_commandLineParser.GetAutomatedTesting()) // disabled by the undocumented /AutomatedTesting flag
-            OEWorkspaceManager::Get().Init(
+            OEWorkspaceStore::Get().Init(
                 (COEDocManager*)m_pDocManager, m_pPLSDocTemplate, 
                 m_pRecentFileList, m_pFavoritesList);
 
-        OEWorkspaceManager::Get().SetWorkspaceExtetion(L".sqlt-workspace");
-        OEWorkspaceManager::Get().SetSnapshotExtetion(L".sqlt-snapshot");
-        OEWorkspaceManager::Get().SetUpdateApplicationTitle(update_application_title);
+        OEWorkspaceStore::Get().SetWorkspaceExtetion(L".sqlt-workspace");
+        OEWorkspaceStore::Get().SetSnapshotExtetion(L".sqlt-snapshot");
+        OEWorkspaceStore::Get().SetUpdateApplicationTitle(update_application_title);
 
         m_orgMainWndTitle = SQLTOOLS_SEMVER_STR SQLTOOLS_PLATFORM_SHORT;
 
@@ -443,7 +443,7 @@ BOOL CSQLToolsApp::InitInstance()
         SetupFileManager(pMainFrame);
 
         // FRM
-        EnableLoadWindowPlacement(COEDocument::GetSettingsManager().GetGlobalSettings()->GetSaveMainWinPosition() ? TRUE : FALSE);
+        EnableLoadWindowPlacement(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetSaveMainWinPosition() ? TRUE : FALSE);
 
         if (!pMainFrame->LoadFrame(IDR_MAINFRAME))
             return FALSE;
@@ -501,22 +501,22 @@ int CSQLToolsApp::ExitInstance()
     if (m_pServerBackgroundThread)
         Threading::BkgdRequestQueue::Get().Shutdown();
 
-    CWinThread* pWorkspaceManagerThread = OEWorkspaceManager::Get().Shutdown();
+    CWinThread* pWorkspaceStoreThread = OEWorkspaceStore::Get().Shutdown();
 
     m_pRecentFileList->Save();
 
     if (m_pServerBackgroundThread)
         WaitForSingleObject(*m_pServerBackgroundThread, 1500);
 
-    if (pWorkspaceManagerThread)
+    if (pWorkspaceStoreThread)
     {
-        DWORD retVal = WaitForSingleObject(*pWorkspaceManagerThread, 1500);
+        DWORD retVal = WaitForSingleObject(*pWorkspaceStoreThread, 1500);
         
         if (retVal == WAIT_OBJECT_0 || retVal == WAIT_FAILED)
-        OEWorkspaceManager::Destroy();
+        OEWorkspaceStore::Destroy();
     }
     else
-        OEWorkspaceManager::Destroy();
+        OEWorkspaceStore::Destroy();
 
     m_pFavoritesList.reset();
 
@@ -542,7 +542,7 @@ int CSQLToolsApp::ExitInstance()
         // blocked in WaitForMultipleObjects - in which case the shutdown event releases
         // it at once - or mid-batch, which is safe to wait out because Run() touches only
         // the snapshot it owns and never the support. A timeout therefore means the
-        // thread is wedged, and Destroy() is skipped exactly as the workspace manager
+        // thread is wedged, and Destroy() is skipped exactly as the workspace store
         // skips it: leaking one static at exit beats hanging the exit.
         DWORD parseRetVal = WaitForSingleObject(*pParseThread, 1500);
 
@@ -571,10 +571,10 @@ void CSQLToolsApp::UpdateApplicationTitle ()
    
     mainWndTitle += m_orgMainWndTitle;
 
-    if (OEWorkspaceManager::Get().HasActiveWorkspace() 
-    && COEDocument::GetSettingsManager().GetGlobalSettings()->GetWorkspaceShowNameInTitleBar())
+    if (OEWorkspaceStore::Get().HasActiveWorkspace() 
+    && COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWorkspaceShowNameInTitleBar())
     {
-        CString buffer = ::PathFindFileName(OEWorkspaceManager::Get().GetWorkspacePath().c_str());
+        CString buffer = ::PathFindFileName(OEWorkspaceStore::Get().GetWorkspacePath().c_str());
         LPWSTR ext = ::PathFindExtension(buffer.GetBuffer());
         if (ext && *ext == '.') *ext = 0;
         m_workspaceName = buffer;
@@ -612,10 +612,10 @@ void CSQLToolsApp::OnEditPermanetSettings()
     try { EXCEPTION_FRAME;
 
         COEDocument::ShowSettingsDialog();
-        setlocale(LC_ALL, COEDocument::GetSettingsManager().GetGlobalSettings()->GetLocale().c_str());
+        setlocale(LC_ALL, COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetLocale().c_str());
         UpdateAccelAndMenu();
 //        ((CMDIMainFrame*)m_pMainWnd)->SetCloseFileOnTabDblClick(
-//            COEDocument::GetSettingsManager().GetGlobalSettings()->GetDoubleClickCloseTab() ? TRUE : FALSE);
+//            COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetDoubleClickCloseTab() ? TRUE : FALSE);
         SetupFileManager((CMDIMainFrame*)m_pMainWnd);
     }
     _DEFAULT_HANDLER_;
@@ -717,7 +717,7 @@ void CSQLToolsApp::OnServerBackground_ResultQueueNotEmpty ()
 
 void CSQLToolsApp::OnActivateApp (BOOL bActive)
 {
-    if (!bActive && COEDocument::GetSettingsManager().GetGlobalSettings()->GetFileSaveOnSwith())
+    if (!bActive && COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetFileSaveOnSwith())
         SaveAllModified(true/*skipNew*/, true/*saveSilently*/, false/*canUseWorksapce*/, false/*onExit*/);
 
     if (bActive)
@@ -728,8 +728,8 @@ void CSQLToolsApp::OnActivateApp (BOOL bActive)
 
 void CSQLToolsApp::OnFileCloseAll ()
 {
-    if (OEWorkspaceManager::Get().HasActiveWorkspace())
-        OEWorkspaceManager::Get().WorkspaceCloseActive();
+    if (OEWorkspaceStore::Get().HasActiveWorkspace())
+        OEWorkspaceStore::Get().WorkspaceCloseActive();
     else
         if (m_pDocManager != NULL && m_pDocManager->IsKindOf(RUNTIME_CLASS(COEDocManager)))
             ((COEDocManager*)m_pDocManager)->SaveAndCloseAllDocuments();
@@ -737,8 +737,8 @@ void CSQLToolsApp::OnFileCloseAll ()
 
 BOOL CSQLToolsApp::SaveAllModified () // save before exit
 {
-    if (OEWorkspaceManager::Get().HasActiveWorkspace())
-        OEWorkspaceManager::Get().WorkspaceCloseActive();
+    if (OEWorkspaceStore::Get().HasActiveWorkspace())
+        OEWorkspaceStore::Get().WorkspaceCloseActive();
 
     return SaveAllModified(false/*skipNew*/, false/*saveSilently*/, true/*canUseWorksapce*/, true/*onExit*/);
 }
@@ -787,7 +787,7 @@ BOOL CSQLToolsApp::OnIdle (LONG lCount)
             //more = CWinAppEx::OnIdle(lCount);
             //more |= m_pPLSDocTemplate->OnIdle(lCount, ((CMDIMainFrame*)m_pMainWnd)->MDIGetActive());
             more = CWinThread::OnIdle(lCount);
-            if (COEDocument::GetSettingsManager().GetGlobalSettings()->GetPlSqlKeywordNavigation())
+            if (COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetPlSqlKeywordNavigation())
                 more |= m_pPLSDocTemplate->OnIdle(lCount, ((CMDIMainFrame*)m_pMainWnd)->MDIGetActive());
         }
         else if (lCount == 1 && !(++counter % 10)) // call it only on 10th try
@@ -892,7 +892,7 @@ void CSQLToolsApp::OnWorkspaceCopy ()
     try
     {
         CWaitCursor wait;
-        OEWorkspaceManager::Get().WorkspaceCopy();
+        OEWorkspaceStore::Get().WorkspaceCopy();
     }
     _OE_DEFAULT_HANDLER_;
 }
@@ -902,7 +902,7 @@ void CSQLToolsApp::OnWorkspacePaste ()
     try
     {
         CWaitCursor wait;
-        OEWorkspaceManager::Get().WorkspacePaste();
+        OEWorkspaceStore::Get().WorkspacePaste();
     }
     _OE_DEFAULT_HANDLER_;
 }
@@ -912,7 +912,7 @@ void CSQLToolsApp::OnWorkspaceSave ()
     try
     {
         CWaitCursor wait;
-        OEWorkspaceManager::Get().WorkspaceSave(false);
+        OEWorkspaceStore::Get().WorkspaceSave(false);
         Global::SetStatusText("Workspace saved.");
     }
     _OE_DEFAULT_HANDLER_;
@@ -923,7 +923,7 @@ void CSQLToolsApp::OnWorkspaceSaveAs ()
     try
     {
         CWaitCursor wait;
-        OEWorkspaceManager::Get().WorkspaceSave(true);
+        OEWorkspaceStore::Get().WorkspaceSave(true);
         Global::SetStatusText("Workspace saved.");
     }
     _OE_DEFAULT_HANDLER_;
@@ -934,7 +934,7 @@ void CSQLToolsApp::OnWorkspaceSaveQuick ()
     try
     {
         CWaitCursor wait;
-        OEWorkspaceManager::Get().WorkspaceSaveQuick();
+        OEWorkspaceStore::Get().WorkspaceSaveQuick();
         Global::SetStatusText("Quick Snapshot created.");
     }
     _OE_DEFAULT_HANDLER_;
@@ -945,7 +945,7 @@ void CSQLToolsApp::OnWorkspaceOpen ()
     try
     {
         CWaitCursor wait;
-        OEWorkspaceManager::Get().WorkspaceOpen();
+        OEWorkspaceStore::Get().WorkspaceOpen();
     }
     _OE_DEFAULT_HANDLER_;
 }
@@ -971,7 +971,7 @@ void CSQLToolsApp::OnWorkspaceOpenAutosaved ()
     try
     {
         CWaitCursor wait;
-        OEWorkspaceManager::Get().WorkspaceOpenAutosaved();
+        OEWorkspaceStore::Get().WorkspaceOpenAutosaved();
     }
     _OE_DEFAULT_HANDLER_;
 }
@@ -981,19 +981,19 @@ void CSQLToolsApp::OnWorkspaceClose ()
     try
     {
         CWaitCursor wait;
-        OEWorkspaceManager::Get().WorkspaceCloseActive();
+        OEWorkspaceStore::Get().WorkspaceCloseActive();
     }
     _OE_DEFAULT_HANDLER_;
 }
 
 void CSQLToolsApp::OnUpdate_WorkspacePaste (CCmdUI* pCmdUI)
 {
-    pCmdUI->Enable(IsClipboardFormatAvailable(OEWorkspaceManager::Get().GetWorkspaceClipboardFormat()));
+    pCmdUI->Enable(IsClipboardFormatAvailable(OEWorkspaceStore::Get().GetWorkspaceClipboardFormat()));
 }
 
 void CSQLToolsApp::OnUpdate_WorkspaceClose (CCmdUI* pCmdUI)
 {
-    pCmdUI->Enable(OEWorkspaceManager::Get().HasActiveWorkspace());
+    pCmdUI->Enable(OEWorkspaceStore::Get().HasActiveWorkspace());
 }
 
 void CSQLToolsApp::OnUpdateRecentFileMenu (CCmdUI* pCmdUI)
@@ -1053,7 +1053,7 @@ BOOL CSQLToolsApp::OnOpenRecentWorkspace (UINT nID)
         if (m_pRecentFileList->GetWorkspaceName(nIndex, fname))
         {
             if (::PathFileExists(fname))
-                OEWorkspaceManager::Get().WorkspaceOpen(fname, false);
+                OEWorkspaceStore::Get().WorkspaceOpen(fname, false);
             else if (AfxMessageBox(("The file \"" + fname + "\" does not exist.\n\nWould you like to remove it from the history?")
                 , MB_ICONEXCLAMATION|MB_YESNO) == IDYES)
             {
@@ -1070,7 +1070,7 @@ void CSQLToolsApp::OnUpdateRecentQuickWorkspace (CCmdUI* pCmdUI)
     if (pCmdUI->m_pSubMenu != NULL)
         return;
 
-    int size = COEDocument::GetSettingsManager().GetGlobalSettings()->GetHistoryQSWorkspacesInRecentMenu();
+    int size = COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetHistoryQSWorkspacesInRecentMenu();
 
     if (m_pFavoritesList.get())
         m_pFavoritesList->UpdateWorkspaceQuickSaveMenu(pCmdUI, size);
@@ -1092,7 +1092,7 @@ BOOL CSQLToolsApp::OnOpenQuickWorkspace (UINT nID)
         m_pFavoritesList->GetWorkspaceQuickSaves(list);
         string path = list.at(nIndex);
 
-        OEWorkspaceManager::Get().WorkspaceOpen(wstr(path).c_str(), true);
+        OEWorkspaceStore::Get().WorkspaceOpen(wstr(path).c_str(), true);
 
         m_pFavoritesList->RemoveWorkspaceQuickSave(path);
     }

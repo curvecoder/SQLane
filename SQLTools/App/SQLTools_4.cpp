@@ -202,7 +202,7 @@ void CSQLToolsApp::OnAppSettings ()
         GetSQLToolsSettingsForUpdate() = callback.m_settings;
         GetSQLToolsSettingsForUpdate().NotifySettingsChanged();
 
-        setlocale(LC_ALL, COEDocument::GetSettingsManager().GetGlobalSettings()->GetLocale().c_str());
+        setlocale(LC_ALL, COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetLocale().c_str());
         UpdateAccelAndMenu();
 
         SetupFileManager((CMDIMainFrame*)m_pMainWnd);
@@ -264,7 +264,7 @@ void CSQLToolsApp::SetupFileManager (CMDIMainFrame* pMainWnd)
     names.Add("All files (*.*)");
     filters.Add("*.*");
 
-    const SettingsManager& settingMgrl = COEDocument::GetSettingsManager();
+    const SettingsCatalog& settingMgrl = COEDocument::GetSettingsCatalog();
 
     for (int i(0), count(settingMgrl.GetClassCount()); i < count; i++)
     {
@@ -291,7 +291,7 @@ void CSQLToolsApp::SetupFileManager (CMDIMainFrame* pMainWnd)
     FileExplorerWnd& fileManager = pMainWnd->GetFilePanelWnd();
     fileManager.SetFileCategoryFilter(names, filters, currentFilter);
 
-    GlobalSettingsPtr globalSerringsPtr = COEDocument::GetSettingsManager().GetGlobalSettings();
+    GlobalSettingsPtr globalSerringsPtr = COEDocument::GetSettingsCatalog().GetGlobalSettings();
     fileManager.SetTooltips              (globalSerringsPtr->GetFileManagerTooltips             ());
     fileManager.SetPreviewInTooltips     (globalSerringsPtr->GetFileManagerPreviewInTooltips    ());
     fileManager.SetPreviewLines          (globalSerringsPtr->GetFileManagerPreviewLines         ());

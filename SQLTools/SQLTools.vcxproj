@@ -623,7 +623,7 @@
     <ClInclude Include="Common\StringTransforms.h" />
     <ClInclude Include="Common\EscapeSequences.h" />
     <ClInclude Include="Common\DisplayFormatting.h" />
-    <ClInclude Include="Common\TempFilesManager.h" />
+    <ClInclude Include="Common\TempFileTracker.h" />
     <ClInclude Include="Common\ValueDict.h" />
     <ClInclude Include="Common\VisualAttributes.h" />
     <ClInclude Include="Common\VisualAttributesPage.h" />
@@ -637,7 +637,7 @@
     <ClInclude Include="OpenEditor\OEPlsSqlFormatterUnits.h" />
     <ClInclude Include="OpenEditor\OEPlsSqlOutlinePageTree.h" />
     <ClInclude Include="OpenEditor\OESqlFormatPageTree.h" />
-    <ClInclude Include="OpenEditor\OEWorkspaceManager.h" />
+    <ClInclude Include="OpenEditor\OEWorkspaceStore.h" />
     <ClInclude Include="OpenEditor\RecentFileList.h" />
     <ClInclude Include="Common\XmlDocumentFile.h" />
     <ClInclude Include="OpenEditor\WindowsCodepage.h" />
@@ -697,7 +697,7 @@
     <ClInclude Include="OpenEditor\OEDocument.h" />
     <ClInclude Include="OpenEditor\OEEditingPageTree.h" />
     <ClInclude Include="OpenEditor\OEFileInfoDlg.h" />
-    <ClInclude Include="OpenEditor\OEFileManagerPageTree.h" />
+    <ClInclude Include="OpenEditor\OEFileExplorerPageTree.h" />
     <ClInclude Include="OpenEditor\OEFilesWorkspacePageTree.h" />
     <ClInclude Include="OpenEditor\OEFindReplaceDlg.h" />
     <ClInclude Include="OpenEditor\OEFolding.h" />
@@ -716,7 +716,7 @@
     <ClInclude Include="OpenEditor\OEHighlighter.h" />
     <ClInclude Include="OpenEditor\OEInsertNumberDlg.h" />
     <ClInclude Include="OpenEditor\OELanguage.h" />
-    <ClInclude Include="OpenEditor\OELanguageManager.h" />
+    <ClInclude Include="OpenEditor\OELanguageSupportFactory.h" />
     <ClInclude Include="OpenEditor\OELanguageSupport.h" />
     <ClInclude Include="OpenEditor\OELanguageXmlStreamer.h" />
     <ClInclude Include="OpenEditor\OENewFileDlg.h" />
@@ -838,7 +838,7 @@
     <ClInclude Include="SQLWorksheet\ExplainPlanSource.h" />
     <ClInclude Include="SQLWorksheet\ExplainPlanTextView.h" />
     <ClInclude Include="SQLWorksheet\ExplainPlanView2.h" />
-    <ClInclude Include="SQLWorksheet\HistoryFileManager.h" />
+    <ClInclude Include="SQLWorksheet\HistoryFileStore.h" />
     <ClInclude Include="SQLWorksheet\HistorySource.h" />
     <ClInclude Include="SQLWorksheet\HistoryView.h" />
     <ClInclude Include="SQLWorksheet\OutputView.h" />
@@ -1248,7 +1248,7 @@
     <ClCompile Include="Common\StringTransforms.cpp" />
     <ClCompile Include="Common\EscapeSequences.cpp" />
     <ClCompile Include="Common\DisplayFormatting.cpp" />
-    <ClCompile Include="Common\TempFilesManager.cpp" />
+    <ClCompile Include="Common\TempFileTracker.cpp" />
     <ClCompile Include="Common\ValueDict.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
@@ -1278,7 +1278,7 @@
     <ClCompile Include="OpenEditor\OEDocument.cpp" />
     <ClCompile Include="OpenEditor\OEEditingPageTree.cpp" />
     <ClCompile Include="OpenEditor\OEFileInfoDlg.cpp" />
-    <ClCompile Include="OpenEditor\OEFileManagerPageTree.cpp" />
+    <ClCompile Include="OpenEditor\OEFileExplorerPageTree.cpp" />
     <ClCompile Include="OpenEditor\OEFilesWorkspacePageTree.cpp" />
     <ClCompile Include="OpenEditor\OEFindReplaceDlg.cpp" />
     <ClCompile Include="OpenEditor\OEFolding.cpp" />
@@ -1350,7 +1350,7 @@
     <ClCompile Include="OpenEditor\OEHighlighter_2.cpp" />
     <ClCompile Include="OpenEditor\OEInsertNumberDlg.cpp" />
     <ClCompile Include="OpenEditor\OELanguage.cpp" />
-    <ClCompile Include="OpenEditor\OELanguageManager.cpp" />
+    <ClCompile Include="OpenEditor\OELanguageSupportFactory.cpp" />
     <ClCompile Include="OpenEditor\OELanguageXmlStreamer.cpp" />
     <ClCompile Include="OpenEditor\OENewFileDlg.cpp" />
     <ClCompile Include="OpenEditor\OEOverwriteFileDlg.cpp" />
@@ -1395,7 +1395,7 @@
     <ClCompile Include="OpenEditor\OEView_6.cpp" />
     <ClCompile Include="OpenEditor\OEViewPaintAccessories.cpp" />
     <ClCompile Include="OpenEditor\OEView_7.cpp" />
-    <ClCompile Include="OpenEditor\OEWorkspaceManager.cpp" />
+    <ClCompile Include="OpenEditor\OEWorkspaceStore.cpp" />
     <ClCompile Include="OpenEditor\RecentFileList.cpp" />
     <ClCompile Include="Common\XmlDocumentFile.cpp" />
     <ClCompile Include="OpenEditor\WindowsCodepage.cpp" />
@@ -1575,7 +1575,7 @@
     <ClCompile Include="SQLWorksheet\ExplainPlanSource.cpp" />
     <ClCompile Include="SQLWorksheet\ExplainPlanTextView.cpp" />
     <ClCompile Include="SQLWorksheet\ExplainPlanView2.cpp" />
-    <ClCompile Include="SQLWorksheet\HistoryFileManager.cpp" />
+    <ClCompile Include="SQLWorksheet\HistoryFileStore.cpp" />
     <ClCompile Include="SQLWorksheet\HistorySource.cpp" />
     <ClCompile Include="SQLWorksheet\HistoryView.cpp" />
     <ClCompile Include="SQLWorksheet\OutputView.cpp" />

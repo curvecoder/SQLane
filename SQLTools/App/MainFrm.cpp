@@ -632,7 +632,7 @@ void CMDIMainFrame::SetIndicators ()
         for (int i = 0; i < sizeof(g_indicators)/sizeof(g_indicators[0]); ++i)
         {
             if (g_indicators[i] != ID_INDICATOR_WORKSPACE_NAME
-            || COEDocument::GetSettingsManager().GetGlobalSettings()->GetWorkspaceShowNameInStatusBar())
+            || COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWorkspaceShowNameInStatusBar())
                 indicators.Add(g_indicators[i]);
         }
 
@@ -828,16 +828,16 @@ LRESULT CMDIMainFrame::RequestQueueEmpty (WPARAM, LPARAM)
 }
 
 // TODO implement the same in OE
-#include "OpenEditor/OEWorkspaceManager.h"
+#include "OpenEditor/OEWorkspaceStore.h"
 
 void CMDIMainFrame::OnEndSession(BOOL bEnding)
 {
     try { EXCEPTION_FRAME;
 
-        CWinThread* pWorkspaceManagerThread = OEWorkspaceManager::Get().ImmediateShutdown();
+        CWinThread* pWorkspaceStoreThread = OEWorkspaceStore::Get().ImmediateShutdown();
 
-        if (pWorkspaceManagerThread)
-            WaitForSingleObject(*pWorkspaceManagerThread, 5000);
+        if (pWorkspaceStoreThread)
+            WaitForSingleObject(*pWorkspaceStoreThread, 5000);
     }
     _DEFAULT_HANDLER_
 
@@ -864,7 +864,7 @@ BOOL CMDIMainFrame::OnQueryEndSession()
         if (p_ShutdownBlockReasonCreate)
             ((ShutdownBlockReasonCreate_t)p_ShutdownBlockReasonCreate)(m_hWnd, L"Auto-saving the data!");
 
-        OEWorkspaceManager::Get().InstantAutosave();
+        OEWorkspaceStore::Get().InstantAutosave();
 
         typedef BOOL (WINAPI *ShutdownBlockReasonDestroy_t)(HWND);
         FARPROC p_ShutdownBlockReasonDestroy = NULL;
@@ -884,7 +884,7 @@ BOOL CMDIMainFrame::OnQueryEndSession()
 // FRM2
 void CMDIMainFrame::SetupMDITabbedGroups ()
 {
-    auto settings = COEDocument::GetSettingsManager().GetGlobalSettings();
+    auto settings = COEDocument::GetSettingsCatalog().GetGlobalSettings();
 
     CWorkbookMDIFrame::m_MDITabsCtrlTabSwitchesToPrevActive = settings->GetMDITabsCtrlTabSwitchesToPrevActive() ? TRUE : FALSE;
 

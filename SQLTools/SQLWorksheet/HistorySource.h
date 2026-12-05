@@ -46,7 +46,7 @@ public:
 
     // method for SQLWorksheetDoc
     void AddStatement (time_t startTime, const string& duration, const string& connectDesc, const string& sqlSttm);
-    // method for HistoryFileManager
+    // method for HistoryFileStore
     void LoadStatement (const string& startTime, const string& duration, const string& connectDesc, const string& sqlSttm, bool atTop = false);
 
 protected:

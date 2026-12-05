@@ -113,7 +113,7 @@ using std::vector;
 
 class GlobalSettings;
 class ClassSettings;
-class SettingsManager;
+class SettingsCatalog;
 
 using GlobalSettingsPtr = std::shared_ptr<GlobalSettings>;
 using ClassSettingsPtr = std::shared_ptr<ClassSettings>;
@@ -422,12 +422,12 @@ public:
 // The settings of a document: the global settings, the settings of its class, and the few properties of its
 // class it overrides. It forwards to its subscribers the notifications of the global and class settings.
 class Settings : public SettingsSubscriber, public BaseSettings {
-    friend class SettingsManager;
+    friend class SettingsCatalog;
 
 public:
-    // Takes the global settings and the default class of the manager; throws std::out_of_range when the
-    // manager has no class.
-    explicit Settings(const SettingsManager& settingsManager);
+    // Takes the global settings and the default class of the catalog; throws std::out_of_range when the
+    // catalog has no class.
+    explicit Settings(const SettingsCatalog& settingsCatalog);
     Settings(const Settings&) = delete;
     // Takes the class and the overrides of `other`, and notifies the subscribers.
     Settings& operator=(const Settings& other);
@@ -604,22 +604,22 @@ private:
 // The global settings, the classes of documents and the templates of the languages.
 //
 // A document holds a pointer to a ClassSettings instance, so the classes are never removed. The settings
-// dialogs edit a copy of the manager and assign it back once validated: the assignment updates the classes in
+// dialogs edit a copy of the catalog and assign it back once validated: the assignment updates the classes in
 // place, so that the documents see the changes.
-class SettingsManager {
+class SettingsCatalog {
     friend class SettingsXmlStreamer;
     friend class TemplateXmlStreamer;
 
 public:
-    SettingsManager() = default;
-    SettingsManager(const SettingsManager& other);
-    // Copies into an empty manager, or back into the manager a copy was made from (same number of classes);
+    SettingsCatalog() = default;
+    SettingsCatalog(const SettingsCatalog& other);
+    // Copies into an empty catalog, or back into the catalog a copy was made from (same number of classes);
     // throws Common::AppException otherwise. Notifies the subscribers of every class, not those of the global
     // settings: the documents are told through their class.
-    SettingsManager& operator=(const SettingsManager& other);
-    SettingsManager(SettingsManager&&) = delete;
-    SettingsManager& operator=(SettingsManager&&) = delete;
-    ~SettingsManager() = default;
+    SettingsCatalog& operator=(const SettingsCatalog& other);
+    SettingsCatalog(SettingsCatalog&&) = delete;
+    SettingsCatalog& operator=(SettingsCatalog&&) = delete;
+    ~SettingsCatalog() = default;
 
     // Appends a class with the default settings; throws Common::AppException when the name is taken.
     ClassSettings& CreateClass(const std::string& name);

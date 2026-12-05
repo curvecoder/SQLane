@@ -159,9 +159,9 @@ BEGIN_MESSAGE_MAP(COEGeneralPageTree, Common::CPropTreePage)
 	ON_MESSAGE(WM_OEG_KEYMAP_WARNING, OnKeymapLayoutWarning)
 END_MESSAGE_MAP()
 
-COEGeneralPageTree::COEGeneralPageTree (SettingsManager& manager)
+COEGeneralPageTree::COEGeneralPageTree (SettingsCatalog& catalog)
 	: Common::CPropTreePage(_T("Editor::General"), COEGeneralPageTree::IDD)
-	, m_manager(manager)
+	, m_catalog(catalog)
 	, m_pGeneralGroup(nullptr)
 	, m_pFindReplaceGroup(nullptr)
 	, m_pMdiTabsGroup(nullptr)
@@ -201,7 +201,7 @@ COEGeneralPageTree::~COEGeneralPageTree ()
 
 void COEGeneralPageTree::BuildTree ()
 {
-	const OpenEditor::GlobalSettingsPtr s = m_manager.GetGlobalSettings();
+	const OpenEditor::GlobalSettingsPtr s = m_catalog.GetGlobalSettings();
 
 	// -- The controls that stood OUTSIDE the one group box of IDD_OE_GENERAL ------
 	//
@@ -482,7 +482,7 @@ BOOL COEGeneralPageTree::ApplyValues ()
 	if (!m_pAllowMultipleInstances)
 		return TRUE; // the page was never built
 
-	OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
+	OpenEditor::GlobalSettingsPtr settings = m_catalog.GetGlobalSettings();
 
 	settings->SetAllowMultipleInstances(m_pAllowMultipleInstances->IsChecked() ? true : false, OpenEditor::Notify::No);
 	settings->SetNewDocOnStartup       (m_pNewDocOnStartup->IsChecked()        ? true : false, OpenEditor::Notify::No);

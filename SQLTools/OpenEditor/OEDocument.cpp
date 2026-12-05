@@ -65,7 +65,7 @@
 #include "OpenEditor/OESqlFormatPageTree.h"
 #include "OpenEditor/OEPlsSqlOutlinePageTree.h"
 #include "OpenEditor/OEFilesWorkspacePageTree.h"
-#include "OpenEditor/OEFileManagerPageTree.h"
+#include "OpenEditor/OEFileExplorerPageTree.h"
 #include "OpenEditor/OEBackupPageTree.h"
 #include "OpenEditor/OEPropPage.h"
 #include "OpenEditor/OETemplatesPage.h"
@@ -93,7 +93,7 @@ using namespace OpenEditor;
 
 #define CHECK_FILE_OPERATION(r) if(!(r)) OsException::CheckLastError();
 
-SettingsManager*COEDocument::m_pSettingsManager = NULL;
+SettingsCatalog*COEDocument::m_pSettingsCatalog = NULL;
 Searcher        COEDocument::m_searcher;
 bool            COEDocument::m_enableOpenUnexisting = false;
 
@@ -169,7 +169,7 @@ END_MESSAGE_MAP()
 // COEDocument construction/destruction
 
 COEDocument::COEDocument()
-: m_settings(getSettingsManager())
+: m_settings(getSettingsCatalog())
 , m_foldResolver(m_storage)
 , m_foldParserInstanceId(-1)
 , m_foldParseGeneration(-1)
@@ -471,7 +471,7 @@ void COEDocument::SetPathName (LPCWSTR lpszPathName, BOOL bAddToMRU)
         m_extension = extension;
         if (!m_extensionInitialized
         || AfxMessageBox(L"Filename extension changed. Auto-setup for this extension?", MB_YESNO|MB_ICONQUESTION) == IDYES)
-            getSettingsManager().SetClassSettingsByExt(Common::str(m_extension), m_settings);
+            getSettingsCatalog().SetClassSettingsByExt(Common::str(m_extension), m_settings);
         m_extensionInitialized = true;
     }
 }
@@ -561,7 +561,7 @@ static void updateParseProgressStatus (bool reporting, int linesDone, int linesT
 
 BOOL COEDocument::OnIdle (LONG)
 {
-    if (!getSettingsManager().GetGlobalSettings()->GetPlSqlKeywordNavigation())
+    if (!getSettingsCatalog().GetGlobalSettings()->GetPlSqlKeywordNavigation())
     {
         // Nothing can publish on this path, so clear rather than leave a percentage from a
         // parse that was in flight when the setting was switched off.
@@ -643,7 +643,7 @@ bool COEDocument::WaitForParseQuiescent (ULONGLONG deadline)
         // manual reset, so once the worker fires it waitParseEvent returns immediately on
         // every subsequent turn: an ungated pump plus an already-signalled event is a hot
         // spin to the deadline, which for `.foldsettle` is ten minutes of a pegged core.
-        if (!getSettingsManager().GetGlobalSettings()->GetPlSqlKeywordNavigation())
+        if (!getSettingsCatalog().GetGlobalSettings()->GetPlSqlKeywordNavigation())
             return true;
 
         if (IsParseDone())
@@ -1461,12 +1461,12 @@ void COEDocument::ClearUndo ()
 
 void COEDocument::OnEditPrintPageSetup()
 {
-    SettingsManager mgr(getSettingsManager());
+    SettingsCatalog mgr(getSettingsCatalog());
 
     if (COEPrintPageSetup(mgr).DoModal() == IDOK)
     {
-        getSettingsManager() = mgr;
-        SaveSettingsManager();
+        getSettingsCatalog() = mgr;
+        SaveSettingsCatalog();
     }
 }
 
@@ -1485,7 +1485,7 @@ void COEDocument::SetText (LPVOID vmdata, unsigned long length)
     m_storage.SetText(std::string_view((const char*)m_vmdata, length), buffer_load(false/*reload*/, false/*external*/));
 }
 
-// FRM called from OEWorkspaceManager, probably encoding should be passed too
+// FRM called from OEWorkspaceStore, probably encoding should be passed too
 void COEDocument::SetText (const char* text, unsigned long length)
 {
     LPVOID vmdata = VirtualAlloc(NULL, length, MEM_COMMIT, PAGE_READWRITE);
@@ -1530,7 +1530,7 @@ void COEDocument::SetText (const char* text, unsigned long length)
         return s_templateFileWatcher;
     }
 
-void COEDocument::LoadSettingsManager ()
+void COEDocument::LoadSettingsCatalog ()
 {
     std::wstring path;
     
@@ -1540,14 +1540,14 @@ void COEDocument::LoadSettingsManager ()
 
     exists = ConfigFilesLocator::GetFilePath(L"templates.xml", path); 
     getTemplateFileWatcher().StopWatching();
-    TemplateXmlStreamer(path) >> getSettingsManager(); // that can upgrade the existing file
+    TemplateXmlStreamer(path) >> getSettingsCatalog(); // that can upgrade the existing file
     getTemplateFileWatcher().UpdateWatchInfo();
     getTemplateFileWatcher().StartWatching(path.c_str());
 
 
     exists = ConfigFilesLocator::GetFilePath(L"settings.xml", path); 
-    SettingsXmlStreamer(path) >> getSettingsManager();
-    if (!exists) SettingsXmlStreamer(path) << getSettingsManager();
+    SettingsXmlStreamer(path) >> getSettingsCatalog();
+    if (!exists) SettingsXmlStreamer(path) << getSettingsCatalog();
 
     exists = ConfigFilesLocator::GetFilePath(L"custom.keymap", path); 
     if (!exists)
@@ -1563,7 +1563,7 @@ void COEDocument::ReloadTemplates ()
     std::wstring path;
     ConfigFilesLocator::GetFilePath(L"templates.xml", path); 
     getTemplateFileWatcher().StopWatching();
-    TemplateXmlStreamer(path) >> getSettingsManager(); // that can upgrade the existing file
+    TemplateXmlStreamer(path) >> getSettingsCatalog(); // that can upgrade the existing file
     getTemplateFileWatcher().UpdateWatchInfo();
     getTemplateFileWatcher().StartWatching(path.c_str());
 }
@@ -1578,18 +1578,18 @@ void COEDocument::ReloadTemplates ()
         }
     }
 
-void COEDocument::SaveSettingsManager ()
+void COEDocument::SaveSettingsCatalog ()
 {
     std::wstring path;
     
     ConfigFilesLocator::GetFilePath(L"settings.xml", path); 
     if (!g_isBackupDone) backup_file(path);
-    SettingsXmlStreamer(path) << getSettingsManager();
+    SettingsXmlStreamer(path) << getSettingsCatalog();
 
     ConfigFilesLocator::GetFilePath(L"templates.xml", path); 
     if (!g_isBackupDone) backup_file(path);
     getTemplateFileWatcher().StopWatching();
-    TemplateXmlStreamer(path) << getSettingsManager();
+    TemplateXmlStreamer(path) << getSettingsCatalog();
     getTemplateFileWatcher().UpdateWatchInfo();
     getTemplateFileWatcher().StartWatching(path.c_str());
 
@@ -1616,7 +1616,7 @@ bool COEDocument::ShowSettingsDialog (SettingsDialogCallback* callback)
         }        
     }
 
-    SettingsManager mgr(getSettingsManager());
+    SettingsCatalog mgr(getSettingsCatalog());
 
     static UINT gStartPage = 0;
     Common::CPropertySheetMem sheet(L"Settings", gStartPage);
@@ -1627,7 +1627,7 @@ bool COEDocument::ShowSettingsDialog (SettingsDialogCallback* callback)
 
     COEGeneralPageTree gp(mgr);                  
     COEFilesWorkspacePageTree fwp(mgr);
-    COEFileManagerPageTree mp(mgr);                
+    COEFileExplorerPageTree mp(mgr);                
     COEBackupPageTree ap(mgr);                  
     COEEditingPageTree ep(mgr);                  
     COEBlockPageTree bp(mgr);                  
@@ -1672,8 +1672,8 @@ bool COEDocument::ShowSettingsDialog (SettingsDialogCallback* callback)
 
     if (nResult == IDOK)
     {
-        getSettingsManager() = mgr;
-        SaveSettingsManager();
+        getSettingsCatalog() = mgr;
+        SaveSettingsCatalog();
         if (callback) 
             callback->OnOk();
         return true;
@@ -1705,7 +1705,7 @@ void COEDocument::ShowTemplateDialog (OpenEditor::TemplatePtr, int index, const 
         }        
     }
 
-    SettingsManager mgr(getSettingsManager());
+    SettingsCatalog mgr(getSettingsCatalog());
 
     CPropertySheet sheet;//("Settings");
     sheet.m_psh.dwFlags |= PSH_NOAPPLYNOW;
@@ -1722,8 +1722,8 @@ void COEDocument::ShowTemplateDialog (OpenEditor::TemplatePtr, int index, const 
 
     if (sheet.DoModal() == IDOK)
     {
-        getSettingsManager() = mgr;
-        SaveSettingsManager();
+        getSettingsCatalog() = mgr;
+        SaveSettingsCatalog();
     }
 }
 
@@ -1734,7 +1734,7 @@ void COEDocument::ShowFormatSqlSettings (COEditorView* editor)
         static UINT gStartPage = 0;
         Common::CPropertySheetMem sheet(L"Settings", gStartPage);
 
-        SettingsManager mgr(getSettingsManager());
+        SettingsCatalog mgr(getSettingsCatalog());
         COESqlFormatPageTree  sfpTree(mgr);
         sfpTree.m_psp.pszTitle = _T("Format SQL");
         sheet.m_psh.dwFlags |= PSH_NOAPPLYNOW;
@@ -1745,8 +1745,8 @@ void COEDocument::ShowFormatSqlSettings (COEditorView* editor)
 
         if (sheet.DoModal() == IDOK)
         {
-            getSettingsManager() = mgr;
-            SaveSettingsManager();
+            getSettingsCatalog() = mgr;
+            SaveSettingsCatalog();
             editor->OnEditFormatSql();
         }
     }
@@ -1794,9 +1794,9 @@ void COEDocument::OnEditFileSettings()
         }
     }
 
-    Settings settings(getSettingsManager());
+    Settings settings(getSettingsCatalog());
     settings = m_settings;
-    COEPropPage propPage(getSettingsManager(), settings);
+    COEPropPage propPage(getSettingsCatalog(), settings);
 
     static UINT gStartPage = 0;
     POSITION pos = GetFirstViewPosition();
@@ -1944,9 +1944,9 @@ void COEDocument::OnUpdate_FileLinesInd (CCmdUI* pCmdUI)
 
 void COEDocument::OnEditViewWhiteSpace()
 {
-    GlobalSettingsPtr settings = getSettingsManager().GetGlobalSettings();
+    GlobalSettingsPtr settings = getSettingsCatalog().GetGlobalSettings();
     settings->SetVisibleSpaces(!settings->GetVisibleSpaces());
-    SaveSettingsManager();
+    SaveSettingsCatalog();
 }
 
 void COEDocument::OnUpdate_EditViewWhiteSpace(CCmdUI* pCmdUI)
@@ -1956,9 +1956,9 @@ void COEDocument::OnUpdate_EditViewWhiteSpace(CCmdUI* pCmdUI)
 
 void COEDocument::OnEditViewLineNumbers ()
 {
-    GlobalSettingsPtr settings = getSettingsManager().GetGlobalSettings();
+    GlobalSettingsPtr settings = getSettingsCatalog().GetGlobalSettings();
     settings->SetLineNumbers(!settings->GetLineNumbers());
-    SaveSettingsManager();
+    SaveSettingsCatalog();
 }
 
 void COEDocument::OnUpdate_EditViewLineNumbers (CCmdUI *pCmdUI)
@@ -1968,9 +1968,9 @@ void COEDocument::OnUpdate_EditViewLineNumbers (CCmdUI *pCmdUI)
 
 void COEDocument::OnEditViewSyntaxGutter ()
 {
-    GlobalSettingsPtr settings = getSettingsManager().GetGlobalSettings();
+    GlobalSettingsPtr settings = getSettingsCatalog().GetGlobalSettings();
     settings->SetSyntaxGutter(!settings->GetSyntaxGutter());
-    SaveSettingsManager();
+    SaveSettingsCatalog();
 }
 
 void COEDocument::OnUpdate_EditViewSyntaxGutter (CCmdUI *pCmdUI)
@@ -1981,9 +1981,9 @@ void COEDocument::OnUpdate_EditViewSyntaxGutter (CCmdUI *pCmdUI)
 
 void COEDocument::OnEditViewRuler ()
 {
-    GlobalSettingsPtr settings = getSettingsManager().GetGlobalSettings();
+    GlobalSettingsPtr settings = getSettingsCatalog().GetGlobalSettings();
     settings->SetRuler(!settings->GetRuler());
-    SaveSettingsManager();
+    SaveSettingsCatalog();
 }
 
 void COEDocument::OnUpdate_EditViewRuler (CCmdUI* pCmdUI)
@@ -1993,9 +1993,9 @@ void COEDocument::OnUpdate_EditViewRuler (CCmdUI* pCmdUI)
 
 void COEDocument::OnEditViewColumnMarkers ()
 {
-    GlobalSettingsPtr settings = getSettingsManager().GetGlobalSettings();
+    GlobalSettingsPtr settings = getSettingsCatalog().GetGlobalSettings();
     settings->SetColumnMarkers(!settings->GetColumnMarkers());
-    SaveSettingsManager();
+    SaveSettingsCatalog();
 }
 
 void COEDocument::OnUpdate_EditViewColumnMarkers (CCmdUI* pCmdUI)
@@ -2005,9 +2005,9 @@ void COEDocument::OnUpdate_EditViewColumnMarkers (CCmdUI* pCmdUI)
 
 void COEDocument::OnEditViewIndentGuide ()
 {
-    GlobalSettingsPtr settings = getSettingsManager().GetGlobalSettings();
+    GlobalSettingsPtr settings = getSettingsCatalog().GetGlobalSettings();
     settings->SetIndentGuide(!settings->GetIndentGuide());
-    SaveSettingsManager();
+    SaveSettingsCatalog();
 }
 
 void COEDocument::OnUpdate_EditViewIndentGuide (CCmdUI* pCmdUI)

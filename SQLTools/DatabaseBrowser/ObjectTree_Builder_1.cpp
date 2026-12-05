@@ -24,7 +24,7 @@
 #include <OCI8/BCursor.h>
 #include "App/DbObjectNameFormatter.h"
 #include <OpenEditor/OELanguage.h> // for SQL keywords
-#include "OpenEditor/OEDocument.h" // for OpenEditor::SettingsManager
+#include "OpenEditor/OEDocument.h" // for OpenEditor::SettingsCatalog
 
 using namespace std;
 using namespace Common;
@@ -706,8 +706,8 @@ TextCtx::TextCtx ()
     : m_form(etfSHORT), m_indent_size(2), 
     m_with_package_name(true), m_shift(false) 
 {
-    const OpenEditor::SettingsManager& settingsManager = COEDocument::GetSettingsManager();
-    ClassSettingsPtr plSql = settingsManager.FindByName("PL/SQL");
+    const OpenEditor::SettingsCatalog& settingsCatalog = COEDocument::GetSettingsCatalog();
+    ClassSettingsPtr plSql = settingsCatalog.FindByName("PL/SQL");
     m_indent_size = (plSql.get()) ? plSql->GetIndentSpacing() : 2;
 }
 

@@ -20,8 +20,8 @@
 #pragma once
 #endif // _MSC_VER > 1000
 
-#ifndef __OELanguageManager_h__
-#define __OELanguageManager_h__
+#ifndef __OELanguageSupportFactory_h__
+#define __OELanguageSupportFactory_h__
 
 #include <memory>
 #include <string>
@@ -40,7 +40,7 @@ namespace OpenEditor
     class HighlighterBase;
     typedef std::shared_ptr<HighlighterBase> HighlighterBasePtr;
 
-    class LanguageManager
+    class LanguageSupportFactory
     {
     public:
         static HighlighterBasePtr CreateHighlighter (const string& lang);
@@ -61,4 +61,4 @@ namespace OpenEditor
 };//namespace OpenEditor
 
 
-#endif//__OELanguageManager_h__
+#endif//__OELanguageSupportFactory_h__

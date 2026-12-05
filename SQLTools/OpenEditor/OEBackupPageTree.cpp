@@ -41,7 +41,7 @@ static LPCTSTR const cszDefaultFolder = _T("<Default location>");
 static LPCTSTR const cszFolderCaption = _T("Choose the folder for saving backups:");
 
 // Group expansion state, kept across dialog re-openings (the pattern used by
-// COEFileManagerPageTree): written by SaveTreeState(), read by BuildTree().
+// COEFileExplorerPageTree): written by SaveTreeState(), read by BuildTree().
 static BOOL s_bBackupExpanded   = TRUE;
 static BOOL s_bAutosaveExpanded = TRUE;
 static BOOL s_bFolderExpanded   = TRUE;
@@ -75,7 +75,7 @@ static const int s_folderMaxSizeMax = 1024 * 1024;
 // which for the 3600 wide seconds range and for the two 1048576 wide Mb ranges
 // means the arrows cannot carry the user any further than a few units from where
 // they started - the same complaint the two history rows of
-// COEFileManagerPageTree had. That page's rule of taking the lower bound as the
+// COEFileExplorerPageTree had. That page's rule of taking the lower bound as the
 // step does not carry over here: three of these four ranges start at 0 or at 1,
 // which is no step at all. So each gets one sized to its own unit instead - half
 // a minute for a seconds timer, a month for a days counter, 64 for the two
@@ -102,7 +102,7 @@ static const LPCTSTR s_backupMethods[] =
 	_T("In the backup folder"),
 };
 
-COEBackupPageTree::COEBackupPageTree (SettingsManager& manager)
+COEBackupPageTree::COEBackupPageTree (SettingsCatalog& catalog)
 	// The title is what CTreePropSheet splits on "::" to hang the page under the
 	// "Editor" node of the sheet tree. It is the classic page's own caption,
 	// unchanged: this is a one to one conversion and not a merge. The "&" needs no
@@ -110,7 +110,7 @@ COEBackupPageTree::COEBackupPageTree (SettingsManager& manager)
 	// "\::" escape, and a CTreeCtrl item label does not process mnemonics - so the
 	// node reads "Backup & Autosave" exactly as the classic caption did.
 	: Common::CPropTreePage(_T("Editor::Backup & Autosave"), COEBackupPageTree::IDD)
-	, m_manager(manager)
+	, m_catalog(catalog)
 	, m_pBackupGroup(NULL)
 	, m_pAutosaveGroup(NULL)
 	, m_pFolderGroup(NULL)
@@ -144,7 +144,7 @@ void COEBackupPageTree::BuildTree ()
 	// assigned in the constructor.
 	SetPageHelp(FALSE);
 
-	const OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
+	const OpenEditor::GlobalSettingsPtr settings = m_catalog.GetGlobalSettings();
 
 	// A root level item is drawn as a group HEADER - shaded, bold, full width, and
 	// with the attribute cell skipped under "if (!IsRootLevel()) DrawAttribute(...)"
@@ -432,7 +432,7 @@ BOOL COEBackupPageTree::ApplyValues ()
 	if (!m_pBackupGroup)
 		return TRUE; // the page was never built
 
-	OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
+	OpenEditor::GlobalSettingsPtr settings = m_catalog.GetGlobalSettings();
 
 	// The same setters, in the same order, with the same "do not notify" flags the
 	// classic OnApply() used. Nothing here is re-read by a later setter, and
@@ -491,7 +491,7 @@ BOOL COEBackupPageTree::ApplyValues ()
 	// limit they installed from the classic DDV_MinMaxUInt bounds, so - unlike a
 	// check-box-plus-number row, whose InsertCheckedEdit() sets no range - there is
 	// nothing left to clamp here. One local is reused across them, the way
-	// COEFileManagerPageTree reads its number rows. Both are written while read only
+	// COEFileExplorerPageTree reads its number rows. Both are written while read only
 	// too, for the reason given above.
 	int nValue = 0;
 

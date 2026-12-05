@@ -38,10 +38,10 @@ public:
     OpenEditor::Settings& FileSettings() { return m_settings; }
 
     // The class of the text, which holds its language.
-    OpenEditor::ClassSettings& TextClass() { return m_manager.GetByName("PL/SQL"); }
+    OpenEditor::ClassSettings& TextClass() { return m_catalog.GetByName("PL/SQL"); }
 
     // The settings shared by every text (cursor beyond the end of a line).
-    OpenEditor::GlobalSettings& Global() { return *m_manager.GetGlobalSettings(); }
+    OpenEditor::GlobalSettings& Global() { return *m_catalog.GetGlobalSettings(); }
 
     std::wstring Line(int line) const
     {
@@ -73,7 +73,7 @@ public:
     }
 
 private:
-    TestEditor(const char* text, OpenEditor::Searcher* shared) : m_settings(Configured(m_manager))
+    TestEditor(const char* text, OpenEditor::Searcher* shared) : m_settings(Configured(m_catalog))
     {
         m_storage.SetSettings(&m_settings);
         m_storage.SetSearcher(shared != nullptr ? shared : &m_searcher);
@@ -84,11 +84,11 @@ private:
 
     // The languages the application ships, and its PL/SQL class of files as
     // SQLTools/Settings/Data/settings.xml defines it.
-    static const OpenEditor::SettingsManager& Configured(OpenEditor::SettingsManager& manager)
+    static const OpenEditor::SettingsCatalog& Configured(OpenEditor::SettingsCatalog& catalog)
     {
         OpenEditor::LanguagesCollection languages;
         OpenEditor::LanguageXmlStreamer(SQLTOOLS_LANGUAGES_XML) >> languages;
-        OpenEditor::ClassSettings& plsql = manager.CreateClass("PL/SQL");
+        OpenEditor::ClassSettings& plsql = catalog.CreateClass("PL/SQL");
         plsql.SetLanguage("PL/SQL");
         plsql.SetDelimiters(" \t'\\()[]{}+-*/.,!?;:=><%|@&^");
         plsql.SetTabSpacing(2);
@@ -96,10 +96,10 @@ private:
         plsql.SetIndentType(1);
         plsql.SetTabExpand(true);
         plsql.SetNormalizeKeywords(true);
-        return manager;
+        return catalog;
     }
 
-    OpenEditor::SettingsManager m_manager;
+    OpenEditor::SettingsCatalog m_catalog;
     OpenEditor::Settings m_settings;
     OpenEditor::Searcher m_searcher;
     OpenEditor::Storage m_storage;

@@ -22,7 +22,7 @@
 
 namespace OpenEditor
 {
-    class SettingsManager;
+    class SettingsCatalog;
 
     ///////////////////////////////////////////////////////////////////////////
     // TemplateXmlStreamer
@@ -33,8 +33,8 @@ namespace OpenEditor
     public:
         TemplateXmlStreamer (const std::wstring& filename);
 
-        void operator >> (SettingsManager&);
-        void operator << (const SettingsManager&);
+        void operator >> (SettingsCatalog&);
+        void operator << (const SettingsCatalog&);
 
     private:
         std::wstring m_filename;

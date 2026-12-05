@@ -292,10 +292,10 @@ void RecentFileList::Save ()
             std::sort(wksList.begin(), wksList.end(), more_recent_wks);
 
             //cutting to the max size
-            unsigned int nMaxFiles = COEDocument::GetSettingsManager().GetGlobalSettings()->GetHistoryFiles();
+            unsigned int nMaxFiles = COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetHistoryFiles();
             if (list.size() > nMaxFiles) list.resize(nMaxFiles);
 
-            unsigned int nMaxWorkspaces = COEDocument::GetSettingsManager().GetGlobalSettings()->GetHistoryWorkspaces();
+            unsigned int nMaxWorkspaces = COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetHistoryWorkspaces();
             if (wksList.size() > nMaxWorkspaces) wksList.resize(nMaxWorkspaces);
 
             m_list.swap(list); 
@@ -459,7 +459,7 @@ void RecentFileList::OnOpenDocument (COEDocument* doc, bool restoreState /*= tru
                 m_pRecentFilesListCtrl->UpdateEntry(fi.path, fi.time);
 
             if (restoreState 
-            && COEDocument::GetSettingsManager().GetGlobalSettings()->GetHistoryRestoreEditorState())
+            && COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetHistoryRestoreEditorState())
             {
                 if (fi.codepage != -1)
                     doc->SetEncodingCodepage(fi.codepage);
@@ -619,7 +619,7 @@ void RecentFileList::UpdateFileMenu (CCmdUI* pCmdUI)
 
     std::deque<file_info>::const_iterator it = m_list.begin();
 
-    int size = COEDocument::GetSettingsManager().GetGlobalSettings()->GetHistoryFilesInRecentMenu();
+    int size = COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetHistoryFilesInRecentMenu();
 
     vector<std::wstring> list;
     for (int i = 0; i < size && it != m_list.end(); ++i, ++it)
@@ -627,7 +627,7 @@ void RecentFileList::UpdateFileMenu (CCmdUI* pCmdUI)
             list.push_back(it->path);
      
     m_fileMenuHandler.m_nMaxDisplayLength = 
-        COEDocument::GetSettingsManager().GetGlobalSettings()->GetHistoryOnlyFileNameInRecentMenu() ? 0 : 64;
+        COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetHistoryOnlyFileNameInRecentMenu() ? 0 : 64;
     m_fileMenuHandler.Init(list, size);
     m_fileMenuHandler.UpdateMenu(pCmdUI);
 }
@@ -648,7 +648,7 @@ void RecentFileList::UpdateWorkspaceMenu (CCmdUI* pCmdUI)
 
     std::deque<wks_info>::const_iterator it = m_wksList.begin();
 
-    int size = COEDocument::GetSettingsManager().GetGlobalSettings()->GetHistoryWorkspacesInRecentMenu();
+    int size = COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetHistoryWorkspacesInRecentMenu();
 
     vector<std::wstring> list;
     for (; list.size() <= (unsigned)size && it != m_wksList.end(); ++it)
@@ -656,7 +656,7 @@ void RecentFileList::UpdateWorkspaceMenu (CCmdUI* pCmdUI)
             list.push_back(it->path);
 
     m_wksMenuHandler.m_nMaxDisplayLength = 
-        COEDocument::GetSettingsManager().GetGlobalSettings()->GetHistoryOnlyWorkspaceNameInRecentMenu() ? 0 : 64;
+        COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetHistoryOnlyWorkspaceNameInRecentMenu() ? 0 : 64;
     m_wksMenuHandler.Init(list, size);
     m_wksMenuHandler.UpdateMenu(pCmdUI);
 }

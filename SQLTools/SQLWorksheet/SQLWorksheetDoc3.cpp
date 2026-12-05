@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "SQLWorksheetDoc.h"
-#include "COMMON/TempFilesManager.h"
+#include "COMMON/TempFileTracker.h"
 #include <Common/Substitutor.h>
 #include "COMMON/AppGlobal.h"
 #include "SQLWorksheet/SqlPlusLaunch.h"
@@ -175,7 +175,7 @@ void CPLSWorksheetDoc::OnSqlExecuteInSQLPlus ()
         sel.start.column = m_pEditor->PosToInx(sel.start.line, sel.start.column);
         sel.end.column   = m_pEditor->PosToInx(sel.end.line, sel.end.column);
 
-        sFilename = TempFilesManager::CreateFile(L"SQL");
+        sFilename = TempFileTracker::CreateFile(L"SQL");
 
         if (!sFilename.empty())
         {

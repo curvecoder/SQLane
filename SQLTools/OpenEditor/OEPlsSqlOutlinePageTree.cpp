@@ -1,9 +1,9 @@
 #include "stdafx.h"
 #include "OpenEditor/OEPlsSqlOutlinePageTree.h"
 
-COEPlsSqlOutlinePageTree::COEPlsSqlOutlinePageTree (SettingsManager& manager)
+COEPlsSqlOutlinePageTree::COEPlsSqlOutlinePageTree (SettingsCatalog& catalog)
 	: Common::CPropTreePage(_T("Editor::Navigation and Outline"), COEPlsSqlOutlinePageTree::IDD)
-	, m_manager(manager)
+	, m_catalog(catalog)
 	, m_pKeywordNavigation(nullptr)
 	, m_pFileMaxTokens(nullptr)
 	, m_pFileMaxLines(nullptr)
@@ -26,7 +26,7 @@ COEPlsSqlOutlinePageTree::~COEPlsSqlOutlinePageTree ()
 
 void COEPlsSqlOutlinePageTree::BuildTree ()
 {
-	const OpenEditor::GlobalSettingsPtr s = m_manager.GetGlobalSettings();
+	const OpenEditor::GlobalSettingsPtr s = m_catalog.GetGlobalSettings();
 
 	// ── Navigation ────────────────────────────────────────────────────────
 	CPropTreeItem* pRoot1 = m_tree.InsertItem(new CPropTreeItem());
@@ -127,7 +127,7 @@ BOOL COEPlsSqlOutlinePageTree::ApplyValues ()
 	if (!m_pKeywordNavigation)
 		return TRUE; // the page was never built
 
-	OpenEditor::GlobalSettingsPtr s = m_manager.GetGlobalSettings();
+	OpenEditor::GlobalSettingsPtr s = m_catalog.GetGlobalSettings();
 
 	s->SetPlSqlKeywordNavigation(m_pKeywordNavigation->IsChecked() ? true : false, OpenEditor::Notify::No);
 

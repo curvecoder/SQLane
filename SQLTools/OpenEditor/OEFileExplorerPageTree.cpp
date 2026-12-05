@@ -19,7 +19,7 @@
 // 2026-09-25 replaces COEFileManagerPage, see the header
 
 #include "stdafx.h"
-#include "OpenEditor/OEFileManagerPageTree.h"
+#include "OpenEditor/OEFileExplorerPageTree.h"
 #include "Common/PropTreeRows.h"
 
 	using namespace Common::PropTreeRows;
@@ -67,13 +67,13 @@ static const int s_historyFilesStep      = s_historyFilesMin;
 static const int s_historyWorkspacesStep = s_historyWorkspacesMin;
 static const int s_smallStep             = 1;
 
-COEFileManagerPageTree::COEFileManagerPageTree (SettingsManager& manager)
+COEFileExplorerPageTree::COEFileExplorerPageTree (SettingsCatalog& catalog)
 	// The title is what CTreePropSheet splits on "::" to hang the page under the
 	// "Editor" node of the sheet tree. It is the classic page's own caption,
 	// unchanged: this is a one to one conversion and not a merge, so nothing here
 	// needs a new name to cover rows from elsewhere.
-	: Common::CPropTreePage(_T("Editor::File Manager"), COEFileManagerPageTree::IDD)
-	, m_manager(manager)
+	: Common::CPropTreePage(_T("Editor::File Manager"), COEFileExplorerPageTree::IDD)
+	, m_catalog(catalog)
 	, m_pExplorerGroup(NULL)
 	, m_pHistoryGroup(NULL)
 	, m_pTooltips(NULL)
@@ -92,14 +92,14 @@ COEFileManagerPageTree::COEFileManagerPageTree (SettingsManager& manager)
 {
 }
 
-COEFileManagerPageTree::~COEFileManagerPageTree ()
+COEFileExplorerPageTree::~COEFileExplorerPageTree ()
 {
 }
 
-BEGIN_MESSAGE_MAP (COEFileManagerPageTree, Common::CPropTreePage)
+BEGIN_MESSAGE_MAP (COEFileExplorerPageTree, Common::CPropTreePage)
 END_MESSAGE_MAP ()
 
-int COEFileManagerPageTree::ClampPreviewLines (int value)
+int COEFileExplorerPageTree::ClampPreviewLines (int value)
 {
 	if (value < s_previewLinesMin)
 		return s_previewLinesMin;
@@ -111,7 +111,7 @@ int COEFileManagerPageTree::ClampPreviewLines (int value)
 }
 
 // Called from Common::CPropTreePage::OnInitDialog() once the tree exists.
-void COEFileManagerPageTree::BuildTree ()
+void COEFileExplorerPageTree::BuildTree ()
 {
 	// The classic page cleared PSP_HASHELP in its constructor and Help/sqltools.hhp
 	// has no [ALIAS] entry for it, so the sheet's Help button goes off while this
@@ -119,7 +119,7 @@ void COEFileManagerPageTree::BuildTree ()
 	// assigned above.
 	SetPageHelp(FALSE);
 
-	const OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
+	const OpenEditor::GlobalSettingsPtr settings = m_catalog.GetGlobalSettings();
 
 	// A root level item is drawn as a group HEADER - shaded, bold, full width, and
 	// with the attribute cell skipped under "if (!IsRootLevel()) DrawAttribute(...)"
@@ -290,7 +290,7 @@ void COEFileManagerPageTree::BuildTree ()
 // and still exchanged both of its values, so the setting survives a round trip
 // through "tooltips off" untouched. That is why ApplyValues() writes the row
 // unconditionally rather than skipping it while it is read only.
-void COEFileManagerPageTree::UpdateEnabledState ()
+void COEFileExplorerPageTree::UpdateEnabledState ()
 {
 	if (!m_pTooltips || !m_pPreviewInTooltips)
 		return;
@@ -302,7 +302,7 @@ void COEFileManagerPageTree::UpdateEnabledState ()
 	RedrawTree();
 }
 
-void COEFileManagerPageTree::OnItemChanged (CPropTreeItem* pItem)
+void COEFileExplorerPageTree::OnItemChanged (CPropTreeItem* pItem)
 {
 	// Only the tooltips row has a dependent row. The three shell context menu
 	// switches and all eight rows of the History group feed nothing else on the
@@ -314,12 +314,12 @@ void COEFileManagerPageTree::OnItemChanged (CPropTreeItem* pItem)
 
 // Called from Common::CPropTreePage::OnApply(), which has already committed the cell
 // being edited and which reports exceptions.
-BOOL COEFileManagerPageTree::ApplyValues ()
+BOOL COEFileExplorerPageTree::ApplyValues ()
 {
 	if (!m_pExplorerGroup)
 		return TRUE; // the page was never built
 
-	OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
+	OpenEditor::GlobalSettingsPtr settings = m_catalog.GetGlobalSettings();
 
 	// The same setters, in the same order, with the same "do not notify" flag the
 	// classic OnApply() used - nothing here is re-read by another setter, and
@@ -377,7 +377,7 @@ BOOL COEFileManagerPageTree::ApplyValues ()
 
 // Called from Common::CPropTreePage::OnApply() and from ::OnCancel(), so the groups
 // stay expanded the way the user left them - also when the sheet is cancelled.
-void COEFileManagerPageTree::SaveTreeState ()
+void COEFileExplorerPageTree::SaveTreeState ()
 {
 	// The page may never have been shown, hence the null check.
 	if (!m_pExplorerGroup || !m_pHistoryGroup)

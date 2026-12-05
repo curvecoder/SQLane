@@ -42,14 +42,14 @@ static char THIS_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////
 // COEPrintPageSetup dialog
 
-COEPrintPageSetup::COEPrintPageSetup(OpenEditor::SettingsManager& manager)
+COEPrintPageSetup::COEPrintPageSetup(OpenEditor::SettingsCatalog& catalog)
 	: CDialog(COEPrintPageSetup::IDD, NULL),
-    m_manager(manager)
+    m_catalog(catalog)
 {
 	//{{AFX_DATA_INIT(COEPrintPageSetup)
 	//}}AFX_DATA_INIT
 
-    const OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
+    const OpenEditor::GlobalSettingsPtr settings = m_catalog.GetGlobalSettings();
 
     OEPP_GET_PROPERTY(BlackAndWhite);
     OEPP_GET_PROPERTY(LineNumbers);
@@ -83,7 +83,7 @@ void COEPrintPageSetup::DoDataExchange(CDataExchange* pDX)
 
     if (pDX->m_bSaveAndValidate)
     {
-        OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
+        OpenEditor::GlobalSettingsPtr settings = m_catalog.GetGlobalSettings();
 
 #pragma warning (disable : 4800)
         OEPP_SET_PROPERTY(BlackAndWhite);

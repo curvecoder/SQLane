@@ -21,7 +21,7 @@
 #include "App/DbObjectNameFormatter.h"
 #include "App/SQLTools.h"
 #include <OpenEditor/OELanguage.h> // for SQL keywords
-#include "OpenEditor/OEDocument.h" // for OpenEditor::SettingsManager
+#include "OpenEditor/OEDocument.h" // for OpenEditor::SettingsCatalog
 
 using namespace OpenEditor;
 

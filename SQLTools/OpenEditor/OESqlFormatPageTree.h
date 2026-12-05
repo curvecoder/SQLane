@@ -11,7 +11,7 @@
 #include "PropTree/PropTreeItemEdit.h"
 #include "PropTree/PropTreeItemStatic.h"
 
-	using OpenEditor::SettingsManager;
+	using OpenEditor::SettingsCatalog;
 
 // The "Editor::SQL Format" settings page. The content is a CPropTree built in
 // BuildTree(); all the page plumbing - the shared empty dialog template, tree
@@ -21,7 +21,7 @@
 class COESqlFormatPageTree : public Common::CPropTreePage
 {
 public:
-	COESqlFormatPageTree (SettingsManager& manager);
+	COESqlFormatPageTree (SettingsCatalog& catalog);
 	virtual ~COESqlFormatPageTree ();
 
 	enum { IDD = IDD_OE_SQL_FORMAT_TREE };
@@ -37,7 +37,7 @@ private:
 	//CWnd* m_recipient;
 	//UINT m_recipientCommand;
 
-	SettingsManager& m_manager;
+	SettingsCatalog& m_catalog;
 
 	CPropTreeItem* m_pShortlineHeuristicsGroup, *m_pMiscellaneousGroup, *m_pBrickListGroup, *m_pPlSqlGroup;
 

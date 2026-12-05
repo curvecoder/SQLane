@@ -31,7 +31,7 @@
 #include "PropTree/PropTreeItemCombo.h"
 #include "PropTree/PropTreeItemEdit.h"
 
-	using OpenEditor::SettingsManager;
+	using OpenEditor::SettingsCatalog;
 
 ////////////////////////////////////////////////////////////////////////////////
 // The "Editor::Categories" settings page, which replaces COEClassPage
@@ -53,10 +53,10 @@
 // synonyms: the shipped "Text" category is Name="Text" with Language="NONE". This
 // page has never edited the Language property (no classic control touched it), and
 // renaming the categories to "languages" would collide with the real one that
-// LanguageManager::CreateLanguageSupport(), LanguagesCollection::Find() and
+// LanguageSupportFactory::CreateLanguageSupport(), LanguagesCollection::Find() and
 // HighlighterFactory::CreateHighlighter() read. The code does call the list a
 // language in places - COEClassPage::OnSelChangeLanguage(), IDC_OEC_LANGUAGE,
-// SettingsManager::SetClassSettingsByLang() (which really does FindByName()) and the
+// SettingsCatalog::SetClassSettingsByLang() (which really does FindByName()) and the
 // live COEPropPage, which labels the very same list "Language" - but those are
 // historical names for the category list.
 //
@@ -107,7 +107,7 @@
 // WHAT CHANGED IN BEHAVIOUR, deliberately: the classic page wrote the settings on
 // EVERY control change (OnChangeData()), this page writes them in ApplyValues(). That
 // is the CPropTreePage contract and it is safe here -
-// COEDocument::ShowSettingsDialog() edits a COPY of the settings manager and assigns
+// COEDocument::ShowSettingsDialog() edits a COPY of the settings catalog and assigns
 // it back only on IDOK, so nothing a cancelled sheet did was ever kept either way.
 // Column markers are now validated once for every category before anything is
 // written, and a parse failure reports the classic message and returns FALSE (the
@@ -120,8 +120,8 @@ public:
 	// of the active document, which is what the classic page selected in its
 	// "&Category:" combo box. Null or a name no category carries leaves the remembered
 	// expansion state in charge. It is matched by name because a host cannot know the
-	// index a category has in a copy of the settings manager; see BuildTree().
-	COEClassPageTree (SettingsManager& manager, LPCTSTR pszOpenCategory);
+	// index a category has in a copy of the settings catalog; see BuildTree().
+	COEClassPageTree (SettingsCatalog& catalog, LPCTSTR pszOpenCategory);
 	virtual ~COEClassPageTree ();
 
 	// Dialog Data
@@ -168,7 +168,7 @@ private:
 	// classic template. rows.m_settings and rows.m_pGroup are already set.
 	void BuildCategoryRows (CategoryRows& rows);
 
-	SettingsManager& m_manager;
+	SettingsCatalog& m_catalog;
 
 	std::vector<CategoryRows> m_rows;
 

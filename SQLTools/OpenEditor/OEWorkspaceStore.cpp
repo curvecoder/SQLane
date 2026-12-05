@@ -43,7 +43,7 @@ TODO#1:
 #include <utility>
 #include <stdlib.h>
 #include <tinyxml/tinyxml.h>
-#include "OpenEditor/OEWorkspaceManager.h"
+#include "OpenEditor/OEWorkspaceStore.h"
 #include "OpenEditor/OEDocManager.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEView.h"
@@ -66,12 +66,12 @@ TODO#1:
     #define CHECK_FILE_OPERATION(r) if(!(r)) OsException::CheckLastError();
 
 
-    typedef Threading::Singleton<OEWorkspaceManager, 1> OEWorkspaceManagerSingleton;
+    typedef Threading::Singleton<OEWorkspaceStore, 1> OEWorkspaceStoreSingleton;
 
-    CEvent OEWorkspaceManager::m_eventShutdown;
-    CEvent OEWorkspaceManager::m_eventInstantAutosave;
+    CEvent OEWorkspaceStore::m_eventShutdown;
+    CEvent OEWorkspaceStore::m_eventInstantAutosave;
 
-OEWorkspaceManager::OEWorkspaceManager ()
+OEWorkspaceStore::OEWorkspaceStore ()
     : m_pDocManager(NULL), 
     m_pDocTemplate(NULL),
     m_workspaceExtension(".oe-workspace"),
@@ -82,7 +82,7 @@ OEWorkspaceManager::OEWorkspaceManager ()
 {
 }
 
-OEWorkspaceManager::~OEWorkspaceManager ()
+OEWorkspaceStore::~OEWorkspaceStore ()
 {
     if (m_hLockFile != INVALID_HANDLE_VALUE)
     {
@@ -92,25 +92,25 @@ OEWorkspaceManager::~OEWorkspaceManager ()
     }
 }
 
-OEWorkspaceManager& OEWorkspaceManager::Get ()
+OEWorkspaceStore& OEWorkspaceStore::Get ()
 {
-    return OEWorkspaceManagerSingleton::Get();
+    return OEWorkspaceStoreSingleton::Get();
 }
 
-void OEWorkspaceManager::Destroy ()
+void OEWorkspaceStore::Destroy ()
 {
     m_eventShutdown.SetEvent();
 
-    OEWorkspaceManagerSingleton::Destroy();
+    OEWorkspaceStoreSingleton::Destroy();
 }
 
-CWinThread* OEWorkspaceManager::Shutdown ()
+CWinThread* OEWorkspaceStore::Shutdown ()
 {
     m_eventShutdown.SetEvent();
 
     if (m_hLockFile != INVALID_HANDLE_VALUE)
     {
-        if (COEDocument::GetSettingsManager().GetGlobalSettings()->GetWorkspaceAutosaveDeleteOnExit())
+        if (COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWorkspaceAutosaveDeleteOnExit())
         {
             CString buff;
             DWORD nreadbytes = MAX_PATH;
@@ -131,7 +131,7 @@ CWinThread* OEWorkspaceManager::Shutdown ()
     return m_pThread;
 }
 
-CWinThread* OEWorkspaceManager::ImmediateShutdown ()
+CWinThread* OEWorkspaceStore::ImmediateShutdown ()
 {
     m_eventShutdown.SetEvent();
 
@@ -148,7 +148,7 @@ CWinThread* OEWorkspaceManager::ImmediateShutdown ()
     return m_pThread;
 }
 
-void OEWorkspaceManager::InstantAutosave ()                             
+void OEWorkspaceStore::InstantAutosave ()                             
 { 
     m_eventInstantAutosave.SetEvent(); 
 }
@@ -168,7 +168,7 @@ void OEWorkspaceManager::InstantAutosave ()
     }
     
 
-void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pDocTemplate, 
+void OEWorkspaceStore::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pDocTemplate, 
     std::shared_ptr<RecentFileList>& recentFileList, std::shared_ptr<FavoritesList>&  favoritesList
 )
 {
@@ -211,7 +211,7 @@ void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* 
         {
             m_eventShutdown.ResetEvent();
             m_pThread = AfxBeginThread(ThreadProc, NULL, THREAD_PRIORITY_BELOW_NORMAL);
-            TRACE("OEWorkspaceManager: thread started\n");
+            TRACE("OEWorkspaceStore: thread started\n");
         }
     }
     catch (std::exception& x)
@@ -258,7 +258,7 @@ void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* 
 
         virtual void Deliver ()
         {
-            GlobalSettingsPtr settings = COEDocument::GetSettingsManager().GetGlobalSettings();
+            GlobalSettingsPtr settings = COEDocument::GetSettingsCatalog().GetGlobalSettings();
             
             workspaceAutosaveInterval  = settings->GetWorkspaceAutosaveInterval ();
             workspaceAutosaveFileLimit = settings->GetWorkspaceAutosaveFileLimit();
@@ -267,7 +267,7 @@ void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* 
             fileBackupFolderMaxSize    = settings->GetFileBackupFolderMaxSize   ();
 
             //bool backupFolderDefaultLocation;
-            backupFolder = OEWorkspaceManager::Get().GetBackupFolder(&backupFolderDefaultLocation);
+            backupFolder = OEWorkspaceStore::Get().GetBackupFolder(&backupFolderDefaultLocation);
         }
     };
 
@@ -283,14 +283,14 @@ void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* 
 
         virtual void Deliver ()
         {
-            autosaveInterval = COEDocument::GetSettingsManager().GetGlobalSettings()->GetWorkspaceAutosaveInterval();
+            autosaveInterval = COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWorkspaceAutosaveInterval();
 
             if (autosaveInterval > 0)
             {
                 bool byDefault;
-                backupFolder = OEWorkspaceManager::Get().GetBackupFolder(&byDefault);
+                backupFolder = OEWorkspaceStore::Get().GetBackupFolder(&byDefault);
                 bool folderExists = ::PathFileExists(backupFolder.c_str());
-                hLockFile = OEWorkspaceManager::Get().GetLockFileHandle();
+                hLockFile = OEWorkspaceStore::Get().GetLockFileHandle();
 
                 if (!byDefault && !folderExists)
                 {
@@ -299,7 +299,7 @@ void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* 
                         L"\n\nAutosave will be disabled."
                         L"\n\nPlease choose the backup folder at Settings->Editor->Backup & Autosave.").c_str(), MB_ICONEXCLAMATION|MB_OK) ;
                     autosaveInterval = 0;
-                    COEDocument::GetSettingsManager().GetGlobalSettings()->SetWorkspaceAutosaveInterval(autosaveInterval);    
+                    COEDocument::GetSettingsCatalog().GetGlobalSettings()->SetWorkspaceAutosaveInterval(autosaveInterval);    
                 }
 
                 if (autosaveInterval)
@@ -316,17 +316,17 @@ void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* 
                             + Common::wstr(x.what()) + L"\n\nAutosave will be disabled!").c_str(), MB_ICONERROR | MB_OK);
 
                         autosaveInterval = 0;
-                        COEDocument::GetSettingsManager().GetGlobalSettings()->SetWorkspaceAutosaveInterval(autosaveInterval);    
+                        COEDocument::GetSettingsCatalog().GetGlobalSettings()->SetWorkspaceAutosaveInterval(autosaveInterval);    
                     }
 
                     if (autosaveInterval)
                     {
-                        OEWorkspaceManager::Get().CheckAndAutosave(file);
+                        OEWorkspaceStore::Get().CheckAndAutosave(file);
 
                         if (file.GetLength() > 0)
                         {
                             CString path;
-                            ::PathCombine(path.GetBuffer(MAX_PATH+1), backupFolder.c_str(), OEWorkspaceManager::Get().GetBackupFilename());
+                            ::PathCombine(path.GetBuffer(MAX_PATH+1), backupFolder.c_str(), OEWorkspaceStore::Get().GetBackupFilename());
                             fileName = path;
                         }
                     }
@@ -341,8 +341,8 @@ void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* 
 
         virtual void Deliver ()
         {
-            instanceFolder = OEWorkspaceManager::Get().GetInstanceFolder();
-            backupFolder = OEWorkspaceManager::Get().GetBackupFolder();
+            instanceFolder = OEWorkspaceStore::Get().GetInstanceFolder();
+            backupFolder = OEWorkspaceStore::Get().GetBackupFolder();
         }
     };
 
@@ -363,11 +363,11 @@ void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* 
 
             if (AfxMessageBox((L"Terminated program snapshot \"" + name + L"\" found in Backup folder!\n\nWould you like to restore it?").c_str(), MB_ICONQUESTION|MB_YESNO) == IDYES)
             {
-                OEWorkspaceManager::Get().AskToCloseAllDocuments();
+                OEWorkspaceStore::Get().AskToCloseAllDocuments();
 
                 CFile file;
                 file.Open(path.c_str(), CFile::modeRead); 
-                OEWorkspaceManager::Get().DoOpen(file, path, true/*restore*/);
+                OEWorkspaceStore::Get().DoOpen(file, path, true/*restore*/);
                 file.Close();
 
                 processed = true;
@@ -418,7 +418,7 @@ void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* 
                         // old way
                         if (workspaceFile.empty())
                             workspaceFile = nt.backupFolder + L"\\" + ffdata.cFileName 
-                                + (LPCTSTR)OEWorkspaceManager::Get().GetWorkspaceExtension();
+                                + (LPCTSTR)OEWorkspaceStore::Get().GetWorkspaceExtension();
                         
                         if (::PathFileExists(workspaceFile.c_str()))
                         {
@@ -553,7 +553,7 @@ void OEWorkspaceManager::Init (COEDocManager* pDocManager, COEMultiDocTemplate* 
     }
 
 
-UINT OEWorkspaceManager::ThreadProc (LPVOID)
+UINT OEWorkspaceStore::ThreadProc (LPVOID)
 {
     CString error;
 
@@ -675,9 +675,9 @@ UINT OEWorkspaceManager::ThreadProc (LPVOID)
     return 0;
 }
 
-    UINT OEWorkspaceManager::m_workspaceClipboardFormat = 0;
+    UINT OEWorkspaceStore::m_workspaceClipboardFormat = 0;
 
-UINT OEWorkspaceManager::GetWorkspaceClipboardFormat ()
+UINT OEWorkspaceStore::GetWorkspaceClipboardFormat ()
 {
     if (!m_workspaceClipboardFormat)
         m_workspaceClipboardFormat = RegisterClipboardFormat(L"OpenEditor.Workspace");
@@ -742,7 +742,7 @@ UINT OEWorkspaceManager::GetWorkspaceClipboardFormat ()
         }
     };
 
-int OEWorkspaceManager::AskToCloseAllDocuments ()
+int OEWorkspaceStore::AskToCloseAllDocuments ()
 {
     if (int dcount = m_pDocManager->GetDocumentCount())
     {
@@ -791,7 +791,7 @@ int OEWorkspaceManager::AskToCloseAllDocuments ()
 
 #include "COMMON/WorkbookMDIFrame.h" // for saving documents in order of wookbook tabs
 
-void OEWorkspaceManager::BuildDocumentList (std::vector<COEDocument*>& docs)
+void OEWorkspaceStore::BuildDocumentList (std::vector<COEDocument*>& docs)
 {
     docs.clear();
     // getting the list of documents in the order of creation
@@ -834,7 +834,7 @@ void OEWorkspaceManager::BuildDocumentList (std::vector<COEDocument*>& docs)
     }
 }
 
-void OEWorkspaceManager::DoSave (CFile& file, bool use_relative, const std::wstring& filepath)
+void OEWorkspaceStore::DoSave (CFile& file, bool use_relative, const std::wstring& filepath)
 {
     CWaitCursor wait;
 
@@ -843,7 +843,7 @@ void OEWorkspaceManager::DoSave (CFile& file, bool use_relative, const std::wstr
         if (LPCTSTR fname = ::PathFindFileName(filepath.c_str()))
             base = CString(filepath.c_str(), fname - filepath.c_str());
 
-    int workspaceAutosaveFileLimit = COEDocument::GetSettingsManager().GetGlobalSettings()->GetWorkspaceAutosaveFileLimit();
+    int workspaceAutosaveFileLimit = COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWorkspaceAutosaveFileLimit();
 
     CDocument* pActiveDoc = 0;
 
@@ -1004,7 +1004,7 @@ void OEWorkspaceManager::DoSave (CFile& file, bool use_relative, const std::wstr
     file.Write(&record(0, rt_eof), sizeof(record));
 }
 
-void OEWorkspaceManager::DoOpen (CFile& file, const std::wstring& filepath, bool restore /*= false*/)
+void OEWorkspaceStore::DoOpen (CFile& file, const std::wstring& filepath, bool restore /*= false*/)
 {
     CWaitCursor wait;
 
@@ -1025,7 +1025,7 @@ void OEWorkspaceManager::DoOpen (CFile& file, const std::wstring& filepath, bool
     std::wstring workspacePath;
     int untitledCount = 0;
     CDocument* pActiveDocument = 0;
-    bool detectChanges = COEDocument::GetSettingsManager().GetGlobalSettings()->GetWorkspaceDetectChangesOnOpen();
+    bool detectChanges = COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWorkspaceDetectChangesOnOpen();
 
     while (bytes && rec && !rec.is_eof())
     {
@@ -1280,7 +1280,7 @@ void OEWorkspaceManager::DoOpen (CFile& file, const std::wstring& filepath, bool
     }
 }
 
-void OEWorkspaceManager::WorkspaceCopy ()
+void OEWorkspaceStore::WorkspaceCopy ()
 {
     CSharedFile mf(GMEM_MOVEABLE|GMEM_DDESHARE);
         
@@ -1299,12 +1299,12 @@ void OEWorkspaceManager::WorkspaceCopy ()
     }
 }
 
-void OEWorkspaceManager::WorkspacePaste ()
+void OEWorkspaceStore::WorkspacePaste ()
 {
     if (IsClipboardFormatAvailable(m_workspaceClipboardFormat))
     {
-        if (OEWorkspaceManager::Get().HasActiveWorkspace())
-            OEWorkspaceManager::Get().WorkspaceCloseActive();
+        if (OEWorkspaceStore::Get().HasActiveWorkspace())
+            OEWorkspaceStore::Get().WorkspaceCloseActive();
 
         if (m_pDocManager->GetDocumentCount() > 0)
             AskToCloseAllDocuments();
@@ -1340,7 +1340,7 @@ void OEWorkspaceManager::WorkspacePaste ()
     }
 }
 
-CString OEWorkspaceManager::GetWorkspaceFilter () const
+CString OEWorkspaceStore::GetWorkspaceFilter () const
 {
     CString filter;
     // append the "*.TXT" TXT files filter
@@ -1357,7 +1357,7 @@ CString OEWorkspaceManager::GetWorkspaceFilter () const
     return filter;
 }
 
-CString OEWorkspaceManager::GetSnapshotFilter () const
+CString OEWorkspaceStore::GetSnapshotFilter () const
 {
     CString filter;
     // append the "*.TXT" TXT files filter
@@ -1379,17 +1379,17 @@ CString OEWorkspaceManager::GetSnapshotFilter () const
     return filter;
 }
 
-CString OEWorkspaceManager::GetWorkspaceExtension () const
+CString OEWorkspaceStore::GetWorkspaceExtension () const
 {
     return m_workspaceExtension;
 }
 
-CString OEWorkspaceManager::GetSnapshotExtension () const
+CString OEWorkspaceStore::GetSnapshotExtension () const
 {
     return m_snapshotExtension;
 }
 
-CString OEWorkspaceManager::GetWorkspaceFilename (LPCTSTR format) const
+CString OEWorkspaceStore::GetWorkspaceFilename (LPCTSTR format) const
 {
     CString fname;
     time_t t = time((time_t*) 0);
@@ -1400,7 +1400,7 @@ CString OEWorkspaceManager::GetWorkspaceFilename (LPCTSTR format) const
     return fname;
 }
 
-CString OEWorkspaceManager::GetBackupFilename () const
+CString OEWorkspaceStore::GetBackupFilename () const
 {
     //CString fname = m_sUuid.c_str();
     //fname += GetSnapshotExtension();
@@ -1433,14 +1433,14 @@ CString OEWorkspaceManager::GetBackupFilename () const
     return fname;
 }
 
-std::wstring OEWorkspaceManager::GetInstanceFolder () const
+std::wstring OEWorkspaceStore::GetInstanceFolder () const
 {
     return ConfigFilesLocator::GetBaseFolder() + L"\\Instances";
 }
 
-std::wstring OEWorkspaceManager::GetBackupFolder (bool* byDefault) const
+std::wstring OEWorkspaceStore::GetBackupFolder (bool* byDefault) const
 {
-    std::wstring backupFolder = Common::wstr(COEDocument::GetSettingsManager().GetGlobalSettings()->GetFileBackupDirectoryV2());
+    std::wstring backupFolder = Common::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetFileBackupDirectoryV2());
 
     if (backupFolder.empty())
     {
@@ -1460,7 +1460,7 @@ std::wstring OEWorkspaceManager::GetBackupFolder (bool* byDefault) const
     {
         std::wstring backupFname;
 
-        GlobalSettingsPtr settings = COEDocument::GetSettingsManager().GetGlobalSettings();
+        GlobalSettingsPtr settings = COEDocument::GetSettingsCatalog().GetGlobalSettings();
         const EBackupMode backupMode = settings->GetFileBackupV2();
 
         if (backupMode != EBackupMode::None && !fname.empty())
@@ -1522,7 +1522,7 @@ std::wstring OEWorkspaceManager::GetBackupFolder (bool* byDefault) const
     }
 
 
-void OEWorkspaceManager::WorkspaceSave (bool saveAs)
+void OEWorkspaceStore::WorkspaceSave (bool saveAs)
 {
     BOOL overwrite = TRUE;
 
@@ -1578,7 +1578,7 @@ void OEWorkspaceManager::WorkspaceSave (bool saveAs)
                 if (!m_workspaceFile.Open(path, CFile::modeCreate|CFile::modeReadWrite|CFile::shareDenyWrite, &exception))
                     CFileException::ThrowOsError(exception.m_lOsError, path);
                 
-                DoSave(m_workspaceFile, COEDocument::GetSettingsManager().GetGlobalSettings()->GetWorkspaceUseRelativePath(), (LPCTSTR)path);
+                DoSave(m_workspaceFile, COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWorkspaceUseRelativePath(), (LPCTSTR)path);
                 m_workspacePath = path;
 
                 if (m_onUpdateApplicationTitle)
@@ -1598,7 +1598,7 @@ void OEWorkspaceManager::WorkspaceSave (bool saveAs)
 
         m_workspaceFile.SeekToBegin();
         m_workspaceFile.SetLength(0);
-        DoSave(m_workspaceFile, COEDocument::GetSettingsManager().GetGlobalSettings()->GetWorkspaceUseRelativePath(), m_workspacePath);
+        DoSave(m_workspaceFile, COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWorkspaceUseRelativePath(), m_workspacePath);
         FlushFileBuffers(m_workspaceFile);
 
         if (m_onUpdateApplicationTitle)
@@ -1611,7 +1611,7 @@ void OEWorkspaceManager::WorkspaceSave (bool saveAs)
     }
 }
 
-void OEWorkspaceManager::WorkspaceSaveQuick ()
+void OEWorkspaceStore::WorkspaceSaveQuick ()
 {
     CString fname, path;
     create_unique_fname(fname);
@@ -1629,7 +1629,7 @@ void OEWorkspaceManager::WorkspaceSaveQuick ()
     m_pFavoritesList->AddWorkspaceQuickSave(Common::str(path));
 }
 
-void OEWorkspaceManager::WorkspaceOpen ()
+void OEWorkspaceStore::WorkspaceOpen ()
 {
     CFileDialog dlgFile(TRUE, NULL, NULL,
         OFN_FILEMUSTEXIST | OFN_ENABLESIZING,
@@ -1649,9 +1649,9 @@ void OEWorkspaceManager::WorkspaceOpen ()
     }
 }
     
-void OEWorkspaceManager::WorkspaceOpenAutosaved ()
+void OEWorkspaceStore::WorkspaceOpenAutosaved ()
 {
-    std::wstring backupFolder = Common::wstr(COEDocument::GetSettingsManager().GetGlobalSettings()->GetFileBackupDirectoryV2());
+    std::wstring backupFolder = Common::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetFileBackupDirectoryV2());
 
     if (backupFolder.empty())
         backupFolder = ConfigFilesLocator::GetBaseFolder() + L"\\Backup\\";
@@ -1679,9 +1679,9 @@ void OEWorkspaceManager::WorkspaceOpenAutosaved ()
     }
 }
 
-void OEWorkspaceManager::WorkspaceOpen (LPCTSTR lpszPath, bool _snapshot)
+void OEWorkspaceStore::WorkspaceOpen (LPCTSTR lpszPath, bool _snapshot)
 {
-    bool doNotClose = COEDocument::GetSettingsManager().GetGlobalSettings()->GetWorkspaceDoNotCloseFilesOnOpen();
+    bool doNotClose = COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWorkspaceDoNotCloseFilesOnOpen();
     bool snapshot = _snapshot || doNotClose;
 
     if (HasActiveWorkspace())
@@ -1761,7 +1761,7 @@ void OEWorkspaceManager::WorkspaceOpen (LPCTSTR lpszPath, bool _snapshot)
     }
 }
 
-void OEWorkspaceManager::WorkspaceCloseActive ()
+void OEWorkspaceStore::WorkspaceCloseActive ()
 {
     if ((HANDLE)m_workspaceFile != INVALID_HANDLE_VALUE)
     {
@@ -1799,7 +1799,7 @@ void OEWorkspaceManager::WorkspaceCloseActive ()
     }
 }
 
-void OEWorkspaceManager::CheckAndAutosave (CFile& file)
+void OEWorkspaceStore::CheckAndAutosave (CFile& file)
 {
     WorkspaceState lastState;
     m_pDocTemplate->GetWorkspaceState(lastState);

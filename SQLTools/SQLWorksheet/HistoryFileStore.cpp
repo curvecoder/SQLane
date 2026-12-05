@@ -23,7 +23,7 @@
 #include <afxmt.h>
 #include "App/SQLTools.h"
 #include "HistorySource.h"
-#include "HistoryFileManager.h"
+#include "HistoryFileStore.h"
 #include "COMMON/StringTransforms.h"
 #include "COMMON/EscapeSequences.h"
 #include "COMMON/AppGlobal.h"
@@ -56,7 +56,7 @@
     const int   CON_DESC_OFFSET         = 40;
     const int   SQL_TEXT_OFFSET         = 60;
     
-    HistoryFileManager HistoryFileManager::theInstance;
+    HistoryFileStore HistoryFileStore::theInstance;
 
     bool file_exists (const wchar_t* filename)
     {
@@ -99,13 +99,13 @@
     };
 
 
-// HistoryFileManager //////////////////////////////////////////////////////////
-HistoryFileManager::HistoryFileManager ()   
+// HistoryFileStore //////////////////////////////////////////////////////////
+HistoryFileStore::HistoryFileStore ()   
 : m_globalSource(new HistorySource)
 {
 }
 
-HistoryFileManager::~HistoryFileManager ()  
+HistoryFileStore::~HistoryFileStore ()  
 {
     //try { EXCEPTION_FRAME;
 
@@ -114,7 +114,7 @@ HistoryFileManager::~HistoryFileManager ()
     //_DESTRUCTOR_HANDLER_;
 }
 
-void HistoryFileManager::Flush ()
+void HistoryFileStore::Flush ()
 {
     try { EXCEPTION_FRAME;
 
@@ -123,7 +123,7 @@ void HistoryFileManager::Flush ()
     _DESTRUCTOR_HANDLER_;
 }
 
-HistoryFileManager& HistoryFileManager::GetInstance ()
+HistoryFileStore& HistoryFileStore::GetInstance ()
 {
     if (theInstance.m_folder.empty())
     {
@@ -134,7 +134,7 @@ HistoryFileManager& HistoryFileManager::GetInstance ()
     return theInstance;
 }
 
-void HistoryFileManager::SetFolder (const wchar_t* fldr)
+void HistoryFileStore::SetFolder (const wchar_t* fldr)
 {
     std::wstring folder = fldr;
     m_folder = folder;
@@ -162,7 +162,7 @@ void HistoryFileManager::SetFolder (const wchar_t* fldr)
 
 }
 
-std::wstring HistoryFileManager::getHistoryFile (const wchar_t* filename)
+std::wstring HistoryFileStore::getHistoryFile (const wchar_t* filename)
 {
     wstring catalogerFilename = m_folder + L"\\" + TheCatalogerName;
 
@@ -203,7 +203,7 @@ std::wstring HistoryFileManager::getHistoryFile (const wchar_t* filename)
     return std::wstring();
 }
 
-bool HistoryFileManager::lookupHistoryFileName (const wchar_t* _filename, std::wstring& _histFilename, set<std::wstring>* allHistFiles)
+bool HistoryFileStore::lookupHistoryFileName (const wchar_t* _filename, std::wstring& _histFilename, set<std::wstring>* allHistFiles)
 {
     if (_filename == TheGlobalKey) {
         _histFilename = TheGlobalFileName;
@@ -244,7 +244,7 @@ bool HistoryFileManager::lookupHistoryFileName (const wchar_t* _filename, std::w
     return false;
 }
 
-void HistoryFileManager::createHistoryFileName (std::wstring& histFilename, const set<std::wstring>& allHistFiles)
+void HistoryFileStore::createHistoryFileName (std::wstring& histFilename, const set<std::wstring>& allHistFiles)
 {
     for (int i = 1; i > 0; i++) 
     {
@@ -259,7 +259,7 @@ void HistoryFileManager::createHistoryFileName (std::wstring& histFilename, cons
 }
 
 // this method creates a new history source or returns an globale one
-shared_ptr<HistorySource> HistoryFileManager::CreateSource ()
+shared_ptr<HistorySource> HistoryFileStore::CreateSource ()
 {
     if (GetSQLToolsSettings().GetHistoryGlobal())
     {
@@ -272,7 +272,7 @@ shared_ptr<HistorySource> HistoryFileManager::CreateSource ()
     return shared_ptr<HistorySource>(new HistorySource);
 }
 
-void HistoryFileManager::Load (HistorySource& src, const wchar_t* filename)
+void HistoryFileStore::Load (HistorySource& src, const wchar_t* filename)
 {
     const SQLToolsSettings& settings = GetSQLToolsSettings();
 
@@ -379,7 +379,7 @@ void HistoryFileManager::Load (HistorySource& src, const wchar_t* filename)
     }
 }
 
-void HistoryFileManager::Save (HistorySource& src, const wchar_t* filename)
+void HistoryFileStore::Save (HistorySource& src, const wchar_t* filename)
 {
     const SQLToolsSettings& settings = GetSQLToolsSettings();
 
@@ -440,7 +440,7 @@ void HistoryFileManager::Save (HistorySource& src, const wchar_t* filename)
     }
 }
 
-void HistoryFileManager::save (HistorySource& src, const wchar_t* filename, std::ostream& out)
+void HistoryFileStore::save (HistorySource& src, const wchar_t* filename, std::ostream& out)
 {
     out << TheHistoryFileVersion << endl;
     out << filename << endl;
@@ -467,7 +467,7 @@ void HistoryFileManager::save (HistorySource& src, const wchar_t* filename, std:
     }
 }
 
-bool HistoryFileManager::merge (istream& in1, istream& in2, ostream& out)
+bool HistoryFileStore::merge (istream& in1, istream& in2, ostream& out)
 {
     const SQLToolsSettings& settings = GetSQLToolsSettings();
     bool distinct = settings.GetHistoryDistinct();

@@ -29,7 +29,7 @@
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemEdit.h"
 
-	using OpenEditor::SettingsManager;
+	using OpenEditor::SettingsCatalog;
 
 // The "Editor::Files and Workspace" settings page, which replaces TWO classic
 // pages at once: COEFilePage (IDD_OE_FILES, "Editor::Files") and OEWorkspacePage
@@ -86,7 +86,7 @@
 class COEFilesWorkspacePageTree : public Common::CPropTreePage
 {
 public:
-	COEFilesWorkspacePageTree (SettingsManager& manager);
+	COEFilesWorkspacePageTree (SettingsCatalog& catalog);
 	virtual ~COEFilesWorkspacePageTree ();
 
 	// Dialog Data
@@ -107,7 +107,7 @@ private:
 	// settings out of bounds.
 	static int ClampMemMapThreshold (int value);
 
-	SettingsManager& m_manager;
+	SettingsCatalog& m_catalog;
 
 	CPropTreeItem* m_pFilesGroup;
 	CPropTreeItem* m_pChangeDetectionGroup;

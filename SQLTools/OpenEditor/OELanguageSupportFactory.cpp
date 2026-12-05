@@ -17,7 +17,7 @@
 */
 
 #include "stdafx.h"
-#include "OpenEditor/OELanguageManager.h"
+#include "OpenEditor/OELanguageSupportFactory.h"
 #include "OpenEditor/OEHighlighter.h"
 #include "OpenEditor/OECommonLanguageSupport.h"
 #include "OpenEditor/OEPlsSqlSupport.h"
@@ -31,12 +31,12 @@ static char THIS_FILE[] = __FILE__;
 
 namespace OpenEditor
 {
-HighlighterBasePtr LanguageManager::CreateHighlighter (const string& lang)
+HighlighterBasePtr LanguageSupportFactory::CreateHighlighter (const string& lang)
 {
     return HighlighterFactory::CreateHighlighter(lang);
 }
 
-LanguageSupportKind LanguageManager::GetLanguageSupportKind (const string& lang, const Settings& settings)
+LanguageSupportKind LanguageSupportFactory::GetLanguageSupportKind (const string& lang, const Settings& settings)
 {
     // Keyword navigation is the gate rather than a detail: with it off there is no
     // consumer for a syntax tree - COEDocument::OnIdle returns FALSE immediately - so
@@ -49,7 +49,7 @@ LanguageSupportKind LanguageManager::GetLanguageSupportKind (const string& lang,
     return lskCommon;
 }
 
-LanguageSupportPtr LanguageManager::CreateLanguageSupport (const string& lang, Storage* pstorage)
+LanguageSupportPtr LanguageSupportFactory::CreateLanguageSupport (const string& lang, Storage* pstorage)
 {
     // pstorage is tested first rather than folded into GetLanguageSupportKind because
     // the settings live ON the storage: with no storage there is nothing to ask. The
@@ -61,7 +61,7 @@ LanguageSupportPtr LanguageManager::CreateLanguageSupport (const string& lang, S
     return LanguageSupportPtr(new CommonLanguageSupport(pstorage));
 }
 
-const SmartIndent* LanguageManager::GetSmartIndent (const string& lang)
+const SmartIndent* LanguageSupportFactory::GetSmartIndent (const string& lang)
 {
     return FindSmartIndent(lang);
 }

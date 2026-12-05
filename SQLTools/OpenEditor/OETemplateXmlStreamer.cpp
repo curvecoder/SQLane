@@ -122,7 +122,7 @@ TemplateXmlStreamer::TemplateXmlStreamer (const std::wstring& filename)
     In theory it allows two different versions of the program 
     to use the same configuration file.
 */
-void TemplateXmlStreamer::operator << (const SettingsManager& mgr)
+void TemplateXmlStreamer::operator << (const SettingsCatalog& mgr)
 {
     CSingleLock lock(&m_fileAccessMutex);
     BOOL locked = lock.Lock(LOCK_TIMEOUT);
@@ -207,7 +207,7 @@ void TemplateXmlStreamer::operator << (const SettingsManager& mgr)
     }
 }
 
-void TemplateXmlStreamer::operator >> (SettingsManager& mgr)
+void TemplateXmlStreamer::operator >> (SettingsCatalog& mgr)
 {
     CSingleLock lock(&m_fileAccessMutex);
     BOOL locked = lock.Lock(LOCK_TIMEOUT);

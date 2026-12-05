@@ -11,7 +11,7 @@
 #include "PropTree/PropTreeItemEdit.h"
 #include "PropTree/PropTreeItemStatic.h"
 
-	using OpenEditor::SettingsManager;
+	using OpenEditor::SettingsCatalog;
 
 // The "Editor::Navigation and Outline" settings page. The content is a
 // CPropTree built in BuildTree(); all the page plumbing - the shared empty
@@ -24,7 +24,7 @@
 class COEPlsSqlOutlinePageTree : public Common::CPropTreePage
 {
 public:
-	COEPlsSqlOutlinePageTree (SettingsManager& manager);
+	COEPlsSqlOutlinePageTree (SettingsCatalog& catalog);
 	virtual ~COEPlsSqlOutlinePageTree ();
 
 	enum { IDD = IDD_OE_PLSQL_OUTLINE_TREE };
@@ -34,7 +34,7 @@ protected:
 	virtual BOOL ApplyValues ();
 
 private:
-	SettingsManager& m_manager;
+	SettingsCatalog& m_catalog;
 
 	// Navigation
 	CPropTreeItemStatic* m_pKeywordNavigation;

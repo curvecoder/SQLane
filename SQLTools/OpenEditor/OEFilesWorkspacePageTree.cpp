@@ -40,14 +40,14 @@ static BOOL s_bWorkspaceExpanded       = TRUE;
 static const int s_memMapThresholdMin = 1;
 static const int s_memMapThresholdMax = 999999999;
 
-COEFilesWorkspacePageTree::COEFilesWorkspacePageTree (SettingsManager& manager)
+COEFilesWorkspacePageTree::COEFilesWorkspacePageTree (SettingsCatalog& catalog)
 	// The title is what CTreePropSheet splits on "::" to hang the page under the
 	// "Editor" node of the sheet tree. The two classic pages were "Editor::Files"
 	// and "Editor::Workspace"; the merged page names both halves, because neither
 	// on its own covers the rows - someone looking for "relative path for files
 	// stored in workspace" would not think to look under "Files".
 	: Common::CPropTreePage(_T("Editor::Files and Workspace"), COEFilesWorkspacePageTree::IDD)
-	, m_manager(manager)
+	, m_catalog(catalog)
 	, m_pFilesGroup(NULL)
 	, m_pChangeDetectionGroup(NULL)
 	, m_pWorkspaceGroup(NULL)
@@ -92,7 +92,7 @@ void COEFilesWorkspacePageTree::BuildTree ()
 	// would report "topic not found" for the id assigned above.
 	SetPageHelp(FALSE);
 
-	const OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
+	const OpenEditor::GlobalSettingsPtr settings = m_catalog.GetGlobalSettings();
 
 	// A root level item is drawn as a group HEADER - shaded, bold, full width, and
 	// with the attribute cell skipped under "if (!IsRootLevel()) DrawAttribute(...)"
@@ -262,7 +262,7 @@ BOOL COEFilesWorkspacePageTree::ApplyValues ()
 	if (!m_pFilesGroup)
 		return TRUE; // the page was never built
 
-	OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
+	OpenEditor::GlobalSettingsPtr settings = m_catalog.GetGlobalSettings();
 
 	// The two classic pages wrote these from two separate OnApply() calls, the
 	// Files ones first and the Workspace ones second. None of the setters notifies

@@ -17,14 +17,14 @@
 */
 
 #include "stdafx.h"
-#include "TempFilesManager.h"
+#include "TempFileTracker.h"
 #include <WinException/WinException.h>
 
 using namespace std;
 
-TempFilesManager TempFilesManager::gManager;
+TempFileTracker TempFileTracker::gManager;
 
-TempFilesManager::~TempFilesManager ()
+TempFileTracker::~TempFileTracker ()
 {
     try {
         while (!m_files.empty())
@@ -33,7 +33,7 @@ TempFilesManager::~TempFilesManager ()
     _DESTRUCTOR_HANDLER_;
 }
 
-void TempFilesManager::push (const wstring& file)
+void TempFileTracker::push (const wstring& file)
 {
     while (m_files.size() > 1024)
         pop();
@@ -41,13 +41,13 @@ void TempFilesManager::push (const wstring& file)
     m_files.push_back(file);
 }
 
-void TempFilesManager::pop ()
+void TempFileTracker::pop ()
 {
     DeleteFile(m_files.front().c_str());
     m_files.pop_front();
 }
 
-std::wstring TempFilesManager::CreateFile (const wchar_t* ext)
+std::wstring TempFileTracker::CreateFile (const wchar_t* ext)
 {
     size_t size = GetTempPath(0, 0);
     wstring file, path(size-1, '_');

@@ -26,11 +26,11 @@
     class HistorySource;
     using std::shared_ptr;
 
-class HistoryFileManager
+class HistoryFileStore
 {
 public:
     // get singleton
-    static HistoryFileManager& GetInstance ();
+    static HistoryFileStore& GetInstance ();
 
     // set history folder, create/open cataloger
     void SetFolder (const wchar_t*);
@@ -44,8 +44,8 @@ public:
     void Flush (); 
 
 private:
-    HistoryFileManager (); 
-    ~HistoryFileManager ();
+    HistoryFileStore (); 
+    ~HistoryFileStore ();
 
     std::wstring getHistoryFile (const wchar_t*);
     bool lookupHistoryFileName (const wchar_t*, std::wstring&, std::set<std::wstring>* = 0);
@@ -57,6 +57,6 @@ private:
     std::wstring m_folder;
     shared_ptr<HistorySource> m_globalSource;
 
-    static HistoryFileManager theInstance;
+    static HistoryFileStore theInstance;
 };
 

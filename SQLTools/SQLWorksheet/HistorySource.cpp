@@ -22,7 +22,7 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "HistorySource.h"
-#include "HistoryFileManager.h"
+#include "HistoryFileStore.h"
 
     using namespace std;
     using namespace OG2;

@@ -72,9 +72,9 @@ bool HasLiveEntries (const TemplatePtr& tmpl, bool showExcluded)
 	return false;
 }
 
-// The language class of a name, or a null pointer. SettingsManager::FindByName throws on
+// The language class of a name, or a null pointer. SettingsCatalog::FindByName throws on
 // a miss; a class the settings do not describe is a fallback, not an error.
-ClassSettingsPtr FindClassByName (const SettingsManager& mgr, const std::string& name)
+ClassSettingsPtr FindClassByName (const SettingsCatalog& mgr, const std::string& name)
 {
 	if (name.empty())
 		return ClassSettingsPtr();
@@ -246,7 +246,7 @@ void OESnippetsWnd::Refresh ()
 
 void OESnippetsWnd::BuildFonts ()
 {
-	const SettingsManager& mgr = COEDocument::GetSettingsManager();
+	const SettingsCatalog& mgr = COEDocument::GetSettingsCatalog();
 
 	// The language whose "Text" attribute the cards are drawn with: the active document's,
 	// and the first class when no editor is open. The attributes are per language class.
@@ -338,7 +338,7 @@ void OESnippetsWnd::Populate ()
 	// further change on the next tick rather than absorbed by this one.
 	m_generation = TemplateCollection::GetGeneration();
 
-	const SettingsManager& mgr = COEDocument::GetSettingsManager();
+	const SettingsCatalog& mgr = COEDocument::GetSettingsCatalog();
 	const TemplateCollection& coll = mgr.GetTemplateCollection();
 
 	// Which language's snippets to show, decided up front because the fallback has to be
@@ -674,7 +674,7 @@ void OESnippetsWnd::CopyName ()
 // VisualAttributesSet::FindByName("Text") the way COETemplatesPage does.
 VisualAttribute OESnippetsWnd::GetTextAttribute (const std::string& language)
 {
-	const SettingsManager& mgr = COEDocument::GetSettingsManager();
+	const SettingsCatalog& mgr = COEDocument::GetSettingsCatalog();
 
 	ClassSettingsPtr pClass = FindClassByName(mgr, language);
 
@@ -727,7 +727,7 @@ bool OESnippetsWnd::ResolveEntry (const Payload& payload, TemplatePtr& tmpl, int
 
 	// GetTemplateByName reports a miss by returning null instead of throwing, where
 	// TemplateCollection::Find throws when the language has no group.
-	tmpl = COEDocument::GetSettingsManager().GetTemplateByName(payload.language);
+	tmpl = COEDocument::GetSettingsCatalog().GetTemplateByName(payload.language);
 
 	if (!tmpl)
 		return false;
@@ -778,7 +778,7 @@ void OESnippetsWnd::EditTemplate ()
 
 	tmpl->UpdateEntry(index, entry);
 
-	COEDocument::SaveSettingsManager();
+	COEDocument::SaveSettingsCatalog();
 
 	Refresh();
 }
@@ -807,7 +807,7 @@ void OESnippetsWnd::ExcludeTemplate ()
 
 	tmpl->UpdateEntry(index, entry);
 
-	COEDocument::SaveSettingsManager();
+	COEDocument::SaveSettingsCatalog();
 
 	Refresh();
 }
@@ -834,7 +834,7 @@ void OESnippetsWnd::AddTemplate ()
 		return;
 	}
 
-	SettingsManager& mgr = COEDocument::GetSettingsManagerForUpdate();
+	SettingsCatalog& mgr = COEDocument::GetSettingsCatalogForUpdate();
 
 	// GetTemplateByName, and TemplateCollection::Add only when that came back empty: the
 	// collection accessor is const-only, and Add throws if the group is already there.
@@ -860,7 +860,7 @@ void OESnippetsWnd::AddTemplate ()
 
 	tmpl->AppendEntry(entry);
 
-	COEDocument::SaveSettingsManager();
+	COEDocument::SaveSettingsCatalog();
 	Refresh();
 }
 
@@ -895,13 +895,13 @@ void OESnippetsWnd::DeleteTemplate ()
 	// skips it meanwhile, so the refresh below is what makes the card go away.
 	tmpl->DeleteEntry(index);
 
-	COEDocument::SaveSettingsManager();
+	COEDocument::SaveSettingsCatalog();
 	Refresh();
 }
 
 void OESnippetsWnd::OnSettings ()
 {
-	SettingsManager mgr(COEDocument::GetSettingsManager());
+	SettingsCatalog mgr(COEDocument::GetSettingsCatalog());
 
 	std::string category;
 
@@ -921,12 +921,12 @@ void OESnippetsWnd::OnSettings ()
 
 	if (saved)
 	{
-		COEDocument::GetSettingsManagerForUpdate() = mgr;
-		COEDocument::SaveSettingsManager();
+		COEDocument::GetSettingsCatalogForUpdate() = mgr;
+		COEDocument::SaveSettingsCatalog();
 	}
 
 	// Unconditional: the sheet can have changed the collection and then been cancelled, and
-	// even a Cancel leaves this pane reading a manager that is no longer the live one.
+	// even a Cancel leaves this pane reading a catalog that is no longer the live one.
 	Refresh();
 }
 

@@ -77,7 +77,7 @@ namespace OpenEditor
     };
 
     // The rules of a language, or NULL for a language without any. Declared here rather than only on
-    // LanguageManager, so that EditContext reaches them without the highlighter headers.
+    // LanguageSupportFactory, so that EditContext reaches them without the highlighter headers.
     const SmartIndent* FindSmartIndent (const std::string& language);
 
 };//namespace OpenEditor

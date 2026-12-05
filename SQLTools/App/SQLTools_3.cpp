@@ -40,7 +40,7 @@
 #include "Threading/TaskQueue.h"
 #include "Threading/Thread.h"
 #include "App/ConnectionTasks.h"
-#include "OpenEditor/OEWorkspaceManager.h"
+#include "OpenEditor/OEWorkspaceStore.h"
 #include <App/ActivePrimeExecutionNote.h>
 #include "Common/StringTransforms.h"
 

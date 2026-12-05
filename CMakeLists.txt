@@ -51,7 +51,7 @@ add_library(sqltools_strict STATIC ${strict_sources})
 target_include_directories(sqltools_strict PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools" "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options boost_regex_posix)
 
-# The editor's legacy sources (EditContext, Storage, UndoStack, Settings, LanguageManager and its language
+# The editor's legacy sources (EditContext, Storage, UndoStack, Settings, LanguageSupportFactory and its language
 # supports), compiled outside the strict rules so that the editor can be tested on Linux. They go strict one
 # at a time, like the rest of the list; until then no -Werror and no strict warnings apply to them. Their
 # Win32 and MFC calls are answered by compat/winapi, written for GCC and Clang: MSVC has the real ones, and
@@ -93,7 +93,7 @@ if(NOT MSVC)
         SQLTools/OpenEditor/OEHighlighter_1.cpp
         SQLTools/OpenEditor/OEHighlighter_2.cpp
         SQLTools/OpenEditor/OELanguage.cpp
-        SQLTools/OpenEditor/OELanguageManager.cpp
+        SQLTools/OpenEditor/OELanguageSupportFactory.cpp
         SQLTools/OpenEditor/OELanguageXmlStreamer.cpp
         SQLTools/OpenEditor/OEParseQueue.cpp
         SQLTools/OpenEditor/OEPlsSqlParser.cpp

@@ -75,7 +75,7 @@ namespace OpenEditor
         virtual bool HasExtendedSupport () const { return false; }
 
         // Which flavour this object is. Storage::OnSettingsChanged compares it against
-        // LanguageManager::GetLanguageSupportKind() and REPLACES the support only when
+        // LanguageSupportFactory::GetLanguageSupportKind() and REPLACES the support only when
         // the two differ; a same-kind change goes to OnSettingsChanged below instead.
         virtual LanguageSupportKind GetKind () const { return lskCommon; }
 

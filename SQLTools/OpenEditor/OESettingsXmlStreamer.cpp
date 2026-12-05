@@ -69,7 +69,7 @@ SettingsXmlStreamer::SettingsXmlStreamer (const std::wstring& filename)
 {
 }
 
-void SettingsXmlStreamer::operator >> (SettingsManager& mgr)
+void SettingsXmlStreamer::operator >> (SettingsCatalog& mgr)
 {
     CSingleLock lock(&m_fileAccessMutex);
     BOOL locked = lock.Lock(LOCK_TIMEOUT);
@@ -252,7 +252,7 @@ void SettingsXmlStreamer::read (const TiXmlElement* parentElem, const char* elem
 
 //// This is a straightforward implementation of the operator <<
 //// which simply overwrites the settings file 
-//void SettingsXmlStreamer::operator << (const SettingsManager& mgr)
+//void SettingsXmlStreamer::operator << (const SettingsCatalog& mgr)
 //{
 //    CSingleLock lock(&m_fileAccessMutex);
 //    BOOL locked = lock.Lock(LOCK_TIMEOUT);
@@ -343,7 +343,7 @@ void SettingsXmlStreamer::read (const TiXmlElement* parentElem, const char* elem
     In theory it allows two different versions of the program 
     to use the same configuration file.
 */
-void SettingsXmlStreamer::operator << (const SettingsManager& mgr)
+void SettingsXmlStreamer::operator << (const SettingsCatalog& mgr)
 {
     CSingleLock lock(&m_fileAccessMutex);
     BOOL locked = lock.Lock(LOCK_TIMEOUT);

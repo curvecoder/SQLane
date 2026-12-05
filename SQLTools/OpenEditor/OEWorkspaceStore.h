@@ -27,7 +27,7 @@
     class RecentFileList;
     class FavoritesList;
 
-class OEWorkspaceManager : private boost::noncopyable
+class OEWorkspaceStore : private boost::noncopyable
 {
     static UINT m_workspaceClipboardFormat;
     COEDocManager* m_pDocManager;
@@ -53,11 +53,11 @@ class OEWorkspaceManager : private boost::noncopyable
     static UINT ThreadProc (LPVOID);
 
     template <class T, int instance> friend class Threading::Singleton;
-    OEWorkspaceManager ();
-    ~OEWorkspaceManager ();
+    OEWorkspaceStore ();
+    ~OEWorkspaceStore ();
 
 public:
-    static OEWorkspaceManager& Get ();
+    static OEWorkspaceStore& Get ();
     static void Destroy ();
 
     void Init (COEDocManager* pDocManager, COEMultiDocTemplate* pDocTemplate, std::shared_ptr<RecentFileList>&, std::shared_ptr<FavoritesList>&);

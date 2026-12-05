@@ -52,7 +52,7 @@ void CCommandLineParser::SetStartingDefaults ()
         m_connect = !m_nolog && m_files.empty();
 
     if (m_files.empty()
-    && COEDocument::GetSettingsManager().GetGlobalSettings()->GetNewDocOnStartup())
+    && COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetNewDocOnStartup())
         m_files.push_back(L"");
 }
 

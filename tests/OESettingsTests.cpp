@@ -1,7 +1,7 @@
-// GlobalSettings, ClassSettings, Settings and SettingsManager, OESettings.cpp: the defaults and the names
+// GlobalSettings, ClassSettings, Settings and SettingsCatalog, OESettings.cpp: the defaults and the names
 // under which the settings files stream every property, the notification of the subscribers, a document's
 // settings built from the global settings and from a class of files (with its own overrides), and the classes
-// of files and the templates a settings manager holds, found by name and by extension, copied and assigned
+// of files and the templates a settings catalog holds, found by name and by extension, copied and assigned
 // back as the settings dialogs do.
 #include "COMMON/ExceptionHandling.h"
 #include "OpenEditor/OESettings.h"
@@ -19,7 +19,7 @@ using OpenEditor::ClassSettings;
 using OpenEditor::ClassSettingsPtr;
 using OpenEditor::GlobalSettings;
 using OpenEditor::Settings;
-using OpenEditor::SettingsManager;
+using OpenEditor::SettingsCatalog;
 
 namespace {
 
@@ -281,32 +281,32 @@ template <class Owner> std::string Written(const Owner& settings, std::string_vi
     return {};
 }
 
-// A manager with three classes of files, as the settings files of the application declare them: the first
+// A catalog with three classes of files, as the settings files of the application declare them: the first
 // one is the default class.
 class ManagerFixture {
 public:
     ManagerFixture()
     {
-        ClassSettings& text = m_manager.CreateClass("Text");
+        ClassSettings& text = m_catalog.CreateClass("Text");
         text.SetExtensions("txt lst log");
         text.SetTabSpacing(4);
-        ClassSettings& plsql = m_manager.CreateClass("PL/SQL");
+        ClassSettings& plsql = m_catalog.CreateClass("PL/SQL");
         plsql.SetExtensions("sql pls PKB");
         plsql.SetLanguage("PL/SQL");
         plsql.SetTabSpacing(2);
         plsql.SetIndentSpacing(2);
-        ClassSettings& cpp = m_manager.CreateClass("C++");
+        ClassSettings& cpp = m_catalog.CreateClass("C++");
         cpp.SetExtensions("cpp h");
         cpp.SetLanguage("C++");
         cpp.SetTabSpacing(8);
     }
 
-    SettingsManager& Manager() { return m_manager; }
-    GlobalSettings& Global() { return *m_manager.GetGlobalSettings(); }
-    ClassSettings& Class(const std::string& name) { return m_manager.GetByName(name); }
+    SettingsCatalog& Catalog() { return m_catalog; }
+    GlobalSettings& Global() { return *m_catalog.GetGlobalSettings(); }
+    ClassSettings& Class(const std::string& name) { return m_catalog.GetByName(name); }
 
 private:
-    SettingsManager m_manager;
+    SettingsCatalog m_catalog;
 };
 
 } // namespace
@@ -574,9 +574,9 @@ TEST_CASE("SetKeymapLayoutList_WhenTheApplicationShipsFewerLayouts_ReplacesTheLi
 }
 TEST_CASE("Constructor_WhenTheManagerHasNoClass_ThrowsOutOfRange")
 {
-    const SettingsManager manager;
+    const SettingsCatalog catalog;
 
-    CHECK_THROWS_AS(Settings{manager}, std::out_of_range);
+    CHECK_THROWS_AS(Settings{catalog}, std::out_of_range);
 }
 
 TEST_CASE("Constructor_WhenTheManagerHasClasses_TakesTheFirstClassAndTheGlobalSettings")
@@ -584,7 +584,7 @@ TEST_CASE("Constructor_WhenTheManagerHasClasses_TakesTheFirstClassAndTheGlobalSe
     ManagerFixture fixture;
     fixture.Global().SetUndoLimit(9, OpenEditor::Notify::No);
 
-    const Settings settings(fixture.Manager());
+    const Settings settings(fixture.Catalog());
 
     CHECK(settings.GetName() == "Text");
     CHECK(settings.GetTabSpacing() == 4);
@@ -594,7 +594,7 @@ TEST_CASE("Constructor_WhenTheManagerHasClasses_TakesTheFirstClassAndTheGlobalSe
 TEST_CASE("NotifySettingsChanged_WhenTheGlobalSettingsChange_NotifiesTheSubscribersOfADocument")
 {
     ManagerFixture fixture;
-    const Settings settings(fixture.Manager());
+    const Settings settings(fixture.Catalog());
     CountingSubscriber subscriber;
     settings.AddSubscriber(&subscriber);
 
@@ -611,7 +611,7 @@ TEST_CASE("NotifySettingsChanged_WhenTheGlobalSettingsChange_NotifiesTheSubscrib
 TEST_CASE("SetTabSpacing_WhenTheDocumentOverridesIt_NoLongerFollowsTheClass")
 {
     ManagerFixture fixture;
-    Settings settings(fixture.Manager());
+    Settings settings(fixture.Catalog());
     CountingSubscriber subscriber;
     settings.AddSubscriber(&subscriber);
 
@@ -628,12 +628,12 @@ TEST_CASE("SetTabSpacing_WhenTheDocumentOverridesIt_NoLongerFollowsTheClass")
 TEST_CASE("SetClassSettingsByLang_WhenTheClassExists_TakesItAndKeepsTheOverrides")
 {
     ManagerFixture fixture;
-    Settings settings(fixture.Manager());
+    Settings settings(fixture.Catalog());
     CountingSubscriber subscriber;
     settings.AddSubscriber(&subscriber);
     settings.SetIndentSpacing(7, OpenEditor::Notify::No);
 
-    fixture.Manager().SetClassSettingsByLang("C++", settings);
+    fixture.Catalog().SetClassSettingsByLang("C++", settings);
     fixture.Class("Text").SetTabSpacing(6);
     fixture.Class("C++").SetTabSpacing(5);
 
@@ -648,18 +648,18 @@ TEST_CASE("SetClassSettingsByLang_WhenTheClassExists_TakesItAndKeepsTheOverrides
 TEST_CASE("SetClassSettingsByLang_WhenTheClassIsUnknown_ThrowsAndKeepsTheClass")
 {
     ManagerFixture fixture;
-    Settings settings(fixture.Manager());
+    Settings settings(fixture.Catalog());
 
-    CHECK_THROWS_AS(fixture.Manager().SetClassSettingsByLang("Cobol", settings), Common::AppException);
+    CHECK_THROWS_AS(fixture.Catalog().SetClassSettingsByLang("Cobol", settings), Common::AppException);
     CHECK(settings.GetName() == "Text");
 }
 
 TEST_CASE("SetClassSettingsByExt_WhenAClassListsTheExtension_TakesIt")
 {
     ManagerFixture fixture;
-    Settings settings(fixture.Manager());
+    Settings settings(fixture.Catalog());
 
-    fixture.Manager().SetClassSettingsByExt("pkb", settings);
+    fixture.Catalog().SetClassSettingsByExt("pkb", settings);
 
     CHECK(settings.GetName() == "PL/SQL");
 }
@@ -667,12 +667,12 @@ TEST_CASE("SetClassSettingsByExt_WhenAClassListsTheExtension_TakesIt")
 TEST_CASE("SetClassSettingsByExt_WhenNoClassListsTheExtension_TakesTheDefaultClass")
 {
     ManagerFixture fixture;
-    Settings settings(fixture.Manager());
-    fixture.Manager().SetClassSettingsByLang("C++", settings);
+    Settings settings(fixture.Catalog());
+    fixture.Catalog().SetClassSettingsByLang("C++", settings);
     CountingSubscriber subscriber;
     settings.AddSubscriber(&subscriber);
 
-    fixture.Manager().SetClassSettingsByExt("xyz", settings);
+    fixture.Catalog().SetClassSettingsByExt("xyz", settings);
 
     CHECK(settings.GetName() == "Text");
     CHECK(subscriber.Calls() == 1);
@@ -683,32 +683,32 @@ TEST_CASE("FindByExt_WhenTheExtensionDiffersInCase_FindsTheClass")
 {
     ManagerFixture fixture;
 
-    CHECK(fixture.Manager().FindByExt("SQL", false)->GetName() == "PL/SQL");
-    CHECK(fixture.Manager().FindByExt("Pkb", false)->GetName() == "PL/SQL");
+    CHECK(fixture.Catalog().FindByExt("SQL", false)->GetName() == "PL/SQL");
+    CHECK(fixture.Catalog().FindByExt("Pkb", false)->GetName() == "PL/SQL");
 }
 
 TEST_CASE("FindByExt_WhenTheExtensionIsThePrefixOfAListedOne_DoesNotFindIt")
 {
     ManagerFixture fixture;
 
-    CHECK(fixture.Manager().FindByExt("cp", true)->GetName() == "Text");
-    CHECK(fixture.Manager().FindByExt("h", false)->GetName() == "C++");
-    CHECK(fixture.Manager().FindByExt("t", true)->GetName() == "Text");
+    CHECK(fixture.Catalog().FindByExt("cp", true)->GetName() == "Text");
+    CHECK(fixture.Catalog().FindByExt("h", false)->GetName() == "C++");
+    CHECK(fixture.Catalog().FindByExt("t", true)->GetName() == "Text");
 }
 
 TEST_CASE("FindByExt_WhenTheExtensionIsEmpty_FindsNoClass")
 {
     ManagerFixture fixture;
 
-    CHECK(fixture.Manager().FindByExt("", true)->GetName() == "Text");
-    CHECK_THROWS_AS(static_cast<void>(fixture.Manager().FindByExt("", false)), Common::AppException);
+    CHECK(fixture.Catalog().FindByExt("", true)->GetName() == "Text");
+    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().FindByExt("", false)), Common::AppException);
 }
 
 TEST_CASE("FindByExt_WhenNoClassListsTheExtensionAndNoDefaultIsWanted_Throws")
 {
     ManagerFixture fixture;
 
-    CHECK_THROWS_AS(static_cast<void>(fixture.Manager().FindByExt("xyz", false)), Common::AppException);
+    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().FindByExt("xyz", false)), Common::AppException);
 }
 
 TEST_CASE("FindByExt_WhenTwoClassesListTheExtension_FindsTheFirst")
@@ -716,46 +716,46 @@ TEST_CASE("FindByExt_WhenTwoClassesListTheExtension_FindsTheFirst")
     ManagerFixture fixture;
     fixture.Class("C++").SetExtensions("cpp h sql");
 
-    CHECK(fixture.Manager().FindByExt("sql", false)->GetName() == "PL/SQL");
+    CHECK(fixture.Catalog().FindByExt("sql", false)->GetName() == "PL/SQL");
 }
 
 TEST_CASE("FindByName_WhenTheClassIsUnknown_Throws")
 {
     ManagerFixture fixture;
 
-    CHECK(fixture.Manager().FindByName("C++")->GetLanguage() == "C++");
-    CHECK_THROWS_AS(static_cast<void>(fixture.Manager().FindByName("c++")), Common::AppException);
-    CHECK_THROWS_AS(static_cast<void>(fixture.Manager().GetByName("Cobol")), Common::AppException);
+    CHECK(fixture.Catalog().FindByName("C++")->GetLanguage() == "C++");
+    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().FindByName("c++")), Common::AppException);
+    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().GetByName("Cobol")), Common::AppException);
 }
 
 TEST_CASE("CreateClass_WhenTheNameIsNew_AppendsAClassWithTheDefaults")
 {
-    SettingsManager manager;
+    SettingsCatalog catalog;
 
-    ClassSettings& created = manager.CreateClass("SQL*Plus");
+    ClassSettings& created = catalog.CreateClass("SQL*Plus");
 
-    CHECK(manager.GetClassCount() == 1);
-    CHECK(&*manager.GetClassByPos(0) == &created);
+    CHECK(catalog.GetClassCount() == 1);
+    CHECK(&*catalog.GetClassByPos(0) == &created);
     CHECK(created.GetName() == "SQL*Plus");
     CHECK(created.GetExtensions() == "txt lst log");
-    CHECK(manager.GetDefaults()->GetName() == "SQL*Plus");
+    CHECK(catalog.GetDefaults()->GetName() == "SQL*Plus");
 }
 
 TEST_CASE("CreateClass_WhenTheNameIsTaken_ThrowsAndAddsNothing")
 {
     ManagerFixture fixture;
 
-    CHECK_THROWS_AS(fixture.Manager().CreateClass("PL/SQL"), Common::AppException);
-    CHECK(fixture.Manager().GetClassCount() == 3);
+    CHECK_THROWS_AS(fixture.Catalog().CreateClass("PL/SQL"), Common::AppException);
+    CHECK(fixture.Catalog().GetClassCount() == 3);
 }
 
 TEST_CASE("GetClassByPos_WhenThePositionIsPastTheLastClass_ThrowsOutOfRange")
 {
     ManagerFixture fixture;
 
-    CHECK(fixture.Manager().GetClassByPos(2)->GetName() == "C++");
-    CHECK_THROWS_AS(static_cast<void>(fixture.Manager().GetClassByPos(3)), std::out_of_range);
-    CHECK_THROWS_AS(static_cast<void>(fixture.Manager().GetClassByPos(-1)), std::out_of_range);
+    CHECK(fixture.Catalog().GetClassByPos(2)->GetName() == "C++");
+    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().GetClassByPos(3)), std::out_of_range);
+    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().GetClassByPos(-1)), std::out_of_range);
 }
 
 TEST_CASE("CopyConstructor_WhenTheManagerIsCopied_CopiesTheGlobalSettingsAndEveryClass")
@@ -763,7 +763,7 @@ TEST_CASE("CopyConstructor_WhenTheManagerIsCopied_CopiesTheGlobalSettingsAndEver
     ManagerFixture fixture;
     fixture.Global().SetUndoLimit(9, OpenEditor::Notify::No);
 
-    const SettingsManager copy(fixture.Manager());
+    const SettingsCatalog copy(fixture.Catalog());
     copy.GetByName("PL/SQL").SetTabSpacing(3, OpenEditor::Notify::No);
     copy.GetGlobalSettings()->SetUndoLimit(4, OpenEditor::Notify::No);
 
@@ -778,17 +778,17 @@ TEST_CASE(
     "CopyAssignment_WhenACopyEditedByADialogIsAssignedBack_UpdatesTheClassesInPlaceAndNotifiesTheDocuments")
 {
     ManagerFixture fixture;
-    const Settings settings(fixture.Manager());
+    const Settings settings(fixture.Catalog());
     CountingSubscriber subscriber;
     settings.AddSubscriber(&subscriber);
-    const ClassSettingsPtr before = fixture.Manager().GetClassByPos(0);
-    const SettingsManager edited(fixture.Manager());
+    const ClassSettingsPtr before = fixture.Catalog().GetClassByPos(0);
+    const SettingsCatalog edited(fixture.Catalog());
     edited.GetByName("Text").SetTabSpacing(6, OpenEditor::Notify::No);
     edited.GetGlobalSettings()->SetUndoLimit(4, OpenEditor::Notify::No);
 
-    fixture.Manager() = edited;
+    fixture.Catalog() = edited;
 
-    CHECK(fixture.Manager().GetClassByPos(0) == before);
+    CHECK(fixture.Catalog().GetClassByPos(0) == before);
     CHECK(settings.GetTabSpacing() == 6);
     CHECK(settings.GetUndoLimit() == 4);
     CHECK(subscriber.Calls() == 1);
@@ -798,19 +798,19 @@ TEST_CASE(
 TEST_CASE("CopyAssignment_WhenTheClassCountsDiffer_Throws")
 {
     ManagerFixture fixture;
-    SettingsManager other;
+    SettingsCatalog other;
     other.CreateClass("Text");
 
-    CHECK_THROWS_AS(fixture.Manager() = other, Common::AppException);
+    CHECK_THROWS_AS(fixture.Catalog() = other, Common::AppException);
 }
 
 TEST_CASE("CopyAssignment_WhenTheDocumentSettingsAreAssigned_TakeTheClassAndTheOverrides")
 {
     ManagerFixture fixture;
-    Settings source(fixture.Manager());
-    fixture.Manager().SetClassSettingsByLang("PL/SQL", source);
+    Settings source(fixture.Catalog());
+    fixture.Catalog().SetClassSettingsByLang("PL/SQL", source);
     source.SetTabExpand(true, OpenEditor::Notify::No);
-    Settings target(fixture.Manager());
+    Settings target(fixture.Catalog());
     CountingSubscriber subscriber;
     target.AddSubscriber(&subscriber);
 
@@ -829,7 +829,7 @@ TEST_CASE("Destructor_WhenTheDocumentSettingsAreDestroyed_UnsubscribesFromTheGlo
 {
     ManagerFixture fixture;
     {
-        const Settings settings(fixture.Manager());
+        const Settings settings(fixture.Catalog());
     }
 
     CHECK_NOTHROW(fixture.Global().SetUndoLimit(3));
@@ -839,19 +839,19 @@ TEST_CASE("Destructor_WhenTheDocumentSettingsAreDestroyed_UnsubscribesFromTheGlo
 TEST_CASE("GetTemplateByName_WhenTheLanguageHasNoTemplate_ReturnsNull")
 {
     ManagerFixture fixture;
-    const OpenEditor::TemplatePtr added = fixture.Manager().Add("PL/SQL");
+    const OpenEditor::TemplatePtr added = fixture.Catalog().Add("PL/SQL");
 
-    CHECK(fixture.Manager().GetTemplateByName("PL/SQL") == added);
-    CHECK(fixture.Manager().GetTemplateByName("C++") == nullptr);
-    CHECK(fixture.Manager().GetTemplateCollection().GetCount() == 1);
+    CHECK(fixture.Catalog().GetTemplateByName("PL/SQL") == added);
+    CHECK(fixture.Catalog().GetTemplateByName("C++") == nullptr);
+    CHECK(fixture.Catalog().GetTemplateCollection().GetCount() == 1);
 }
 
 TEST_CASE("CopyConstructor_WhenTheManagerHasTemplates_CopiesThem")
 {
     ManagerFixture fixture;
-    fixture.Manager().Add("PL/SQL");
+    fixture.Catalog().Add("PL/SQL");
 
-    const SettingsManager copy(fixture.Manager());
+    const SettingsCatalog copy(fixture.Catalog());
 
     CHECK(copy.GetTemplateByName("PL/SQL") != nullptr);
 }

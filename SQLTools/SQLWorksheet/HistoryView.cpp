@@ -22,7 +22,7 @@
 #include "App/SQLTools.h"
 #include "HistoryView.h"
 #include "HistorySource.h"
-#include "HistoryFileManager.h"
+#include "HistoryFileStore.h"
 #include "OpenGrid/GridSourceBase.h"
 
     using namespace std;
@@ -33,7 +33,7 @@
 IMPLEMENT_DYNCREATE(CHistoryView, GridView)
 
 CHistoryView::CHistoryView()
-: m_pHistorySource(HistoryFileManager::GetInstance().CreateSource())
+: m_pHistorySource(HistoryFileStore::GetInstance().CreateSource())
 {
     m_pManager = new GridManager(this, m_pHistorySource.get(), false);
     m_pManager->m_Options.m_RowSelect     = true;
@@ -55,12 +55,12 @@ CHistoryView::~CHistoryView()
 
 void CHistoryView::Load (const wchar_t* fileNmame)
 {
-    HistoryFileManager::GetInstance().Load(*m_pHistorySource, fileNmame);
+    HistoryFileStore::GetInstance().Load(*m_pHistorySource, fileNmame);
 }
 
 void CHistoryView::Save (const wchar_t* fileNmame)
 {
-    HistoryFileManager::GetInstance().Save(*m_pHistorySource, fileNmame);
+    HistoryFileStore::GetInstance().Save(*m_pHistorySource, fileNmame);
 }
 
 void CHistoryView::AddStatement (time_t startTime, const std::string& duration, const std::string& connectDesc, const std::string& sqlSttm)

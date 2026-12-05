@@ -40,7 +40,7 @@
 #include <COMMON/EscapeSequences.h>
 #include "OpenEditor/OEFindReplaceDlg.h"
 #include "OpenEditor/OEView.h"
-#include "OpenEditor/OEDocument.h"   // GetSettingsManager - the two Find/Replace settings
+#include "OpenEditor/OEDocument.h"   // GetSettingsCatalog - the two Find/Replace settings
 #include "Common/MyUtf.h"
 
 #include <MultiMon.h>
@@ -77,13 +77,13 @@ namespace {
     // behaviour); fresh reads apply to an already open dialog immediately.
     bool IsLivePreviewDisabled ()
     {
-        return COEDocument::GetSettingsManager().GetGlobalSettings()
+        return COEDocument::GetSettingsCatalog().GetGlobalSettings()
             ->GetFindDisableLivePreview();
     }
 
     bool IsCloseOnDeactivateEnabled ()
     {
-        return COEDocument::GetSettingsManager().GetGlobalSettings()
+        return COEDocument::GetSettingsCatalog().GetGlobalSettings()
             ->GetFindCloseOnDeactivate();
     }
 }

@@ -9,11 +9,11 @@ static BOOL s_bMiscellaneousEdpanded       = FALSE;
 static BOOL s_bBrickListEdpanded           = FALSE;
 static BOOL s_bPlSqlEdpanded               = TRUE;
 
-COESqlFormatPageTree::COESqlFormatPageTree (SettingsManager& manager)
+COESqlFormatPageTree::COESqlFormatPageTree (SettingsCatalog& catalog)
 	: Common::CPropTreePage(_T("Editor::SQL Format"), COESqlFormatPageTree::IDD)
 	//, m_recipient(nullptr)
 	//, m_recipientCommand(0)
-	, m_manager(manager)
+	, m_catalog(catalog)
 	, m_pShortlineHeuristicsGroup(nullptr), m_pMiscellaneousGroup(nullptr), m_pBrickListGroup(nullptr), m_pPlSqlGroup(nullptr)
 	, m_pSimpleStmt(nullptr)
 	, m_pSelectList(nullptr)
@@ -77,7 +77,7 @@ COESqlFormatPageTree::~COESqlFormatPageTree ()
 
 void COESqlFormatPageTree::BuildTree ()
 {
-	const OpenEditor::GlobalSettingsPtr s = m_manager.GetGlobalSettings();
+	const OpenEditor::GlobalSettingsPtr s = m_catalog.GetGlobalSettings();
 
 	// ── Short-line heuristics ──────────────────────────────────────────────
 	m_pShortlineHeuristicsGroup = m_tree.InsertItem(new CPropTreeItem());
@@ -294,7 +294,7 @@ BOOL COESqlFormatPageTree::ApplyValues ()
 	if (!m_pSimpleStmt)
 		return TRUE; // the page was never built
 
-	OpenEditor::GlobalSettingsPtr s = m_manager.GetGlobalSettings();
+	OpenEditor::GlobalSettingsPtr s = m_catalog.GetGlobalSettings();
 
 	int v = 0;
 

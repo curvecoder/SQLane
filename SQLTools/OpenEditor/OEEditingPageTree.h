@@ -30,7 +30,7 @@
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemCombo.h"
 
-	using OpenEditor::SettingsManager;
+	using OpenEditor::SettingsCatalog;
 
 // The "Editor::Editing" settings page. The content is a CPropTree built in
 // BuildTree(); all the page plumbing - the shared empty dialog template, tree
@@ -40,7 +40,7 @@
 class COEEditingPageTree : public Common::CPropTreePage
 {
 public:
-	COEEditingPageTree (SettingsManager& manager);
+	COEEditingPageTree (SettingsCatalog& catalog);
 	virtual ~COEEditingPageTree ();
 
 	enum { IDD = IDD_OE_EDITING_TREE };
@@ -55,7 +55,7 @@ private:
 	// Grays out the rows that depend on another row (see the .cpp).
 	void UpdateEnabledState ();
 
-	SettingsManager& m_manager;
+	SettingsCatalog& m_catalog;
 
 	CPropTreeItem* m_pUndoGroup, *m_pCursorGroup, *m_pDisplayGroup, *m_pAutoCloseGroup;
 

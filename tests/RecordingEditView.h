@@ -2,7 +2,7 @@
 
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/OEHighlighter.h"
-#include "OpenEditor/OELanguageManager.h"
+#include "OpenEditor/OELanguageSupportFactory.h"
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 
@@ -55,7 +55,7 @@ public:
     void OnSettingsChanged() override
     {
         EditContext::OnSettingsChanged();
-        m_highlighter = OpenEditor::LanguageManager::CreateHighlighter(GetSettings().GetLanguage());
+        m_highlighter = OpenEditor::LanguageSupportFactory::CreateHighlighter(GetSettings().GetLanguage());
         if (m_highlighter) {
             m_highlighter->InitStorageScanner(GetMultilineQuotesScanner());
         }

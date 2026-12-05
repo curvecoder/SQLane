@@ -20,8 +20,8 @@
 #pragma once
 #endif // _MSC_VER > 1000
 
-#ifndef __OEFileManagerPageTree_h__
-#define __OEFileManagerPageTree_h__
+#ifndef __OEFileExplorerPageTree_h__
+#define __OEFileExplorerPageTree_h__
 
 #include "resource.h"
 #include "Common/PropTreePage.h"
@@ -29,7 +29,7 @@
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemEdit.h"
 
-	using OpenEditor::SettingsManager;
+	using OpenEditor::SettingsCatalog;
 
 // The "Editor::File Manager" settings page, which replaces COEFileManagerPage
 // (IDD_OE_FILE_MANAGER). All the page plumbing - the shared empty dialog
@@ -87,11 +87,11 @@
 // UpdateEnabledState(). It is the only one on the page: the three shell context
 // menu rows and all eight rows of the History group had no enable logic in
 // DoDataExchange().
-class COEFileManagerPageTree : public Common::CPropTreePage
+class COEFileExplorerPageTree : public Common::CPropTreePage
 {
 public:
-	COEFileManagerPageTree (SettingsManager& manager);
-	virtual ~COEFileManagerPageTree ();
+	COEFileExplorerPageTree (SettingsCatalog& catalog);
+	virtual ~COEFileExplorerPageTree ();
 
 	// Dialog Data
 	enum { IDD = IDD_OE_FILE_MANAGER_TREE };
@@ -111,7 +111,7 @@ private:
 	// configuration file cannot be written straight back out to the settings.
 	static int ClampPreviewLines (int value);
 
-	SettingsManager& m_manager;
+	SettingsCatalog& m_catalog;
 
 	CPropTreeItem* m_pExplorerGroup;
 	CPropTreeItem* m_pHistoryGroup;
@@ -146,4 +146,4 @@ private:
 
 //{{AFX_INSERT_LOCATION}}
 
-#endif//__OEFileManagerPageTree_h__
+#endif//__OEFileExplorerPageTree_h__

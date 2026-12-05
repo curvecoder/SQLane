@@ -67,8 +67,8 @@ BOOL COENewFileDlg::OnInitDialog()
         if (!m_edtTemplate.SubclassWindow(::GetDlgItem(m_hWnd, IDC_OENF_TEMPLATE)))
             ::SetWindowPos(::GetDlgItem(m_hWnd, IDC_OENF_SUBSTITUTION), 0, 0, 0, 0, 0, SWP_HIDEWINDOW);
 
-        const OpenEditor::SettingsManager& mgrl 
-            = COEDocument::GetSettingsManager();
+        const OpenEditor::SettingsCatalog& mgrl 
+            = COEDocument::GetSettingsCatalog();
 
         std::wstring defClass = Common::wstr(mgrl.GetGlobalSettings()->GetDefaultClass());
 
@@ -99,7 +99,7 @@ void COENewFileDlg::OnCbnSelchange_Category()
 
         UpdateData();
 
-        const OpenEditor::SettingsManager& mgrl = COEDocument::GetSettingsManager();
+        const OpenEditor::SettingsCatalog& mgrl = COEDocument::GetSettingsCatalog();
 
         OpenEditor::ClassSettingsPtr settings = mgrl.GetClassByPos(SendDlgItemMessage(IDC_OENF_CLASS, CB_GETCURSEL));
 

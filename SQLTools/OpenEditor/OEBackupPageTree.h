@@ -31,7 +31,7 @@
 #include "PropTree/PropTreeItemEdit.h"
 #include "PropTree/PropTreeItemCombo.h"
 
-	using OpenEditor::SettingsManager;
+	using OpenEditor::SettingsCatalog;
 
 // The "Editor::Backup & Autosave" settings page, which replaces COEBackupPage
 // (IDD_OE_BACKUP). All the page plumbing - the shared empty dialog template, tree
@@ -101,7 +101,7 @@
 class COEBackupPageTree : public Common::CPropTreePage
 {
 public:
-	COEBackupPageTree (SettingsManager& manager);
+	COEBackupPageTree (SettingsCatalog& catalog);
 	virtual ~COEBackupPageTree ();
 
 	// Dialog Data
@@ -117,7 +117,7 @@ private:
 	// Grays out the rows that depend on another row (see the .cpp).
 	void UpdateEnabledState ();
 
-	SettingsManager& m_manager;
+	SettingsCatalog& m_catalog;
 
 	CPropTreeItem* m_pBackupGroup;
 	CPropTreeItem* m_pAutosaveGroup;

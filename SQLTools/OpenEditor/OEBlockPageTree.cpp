@@ -57,9 +57,9 @@ static const LPCTSTR s_colCursorAt[] =
 	_T("End of a pasted text"),
 };
 
-COEBlockPageTree::COEBlockPageTree (SettingsManager& manager)
+COEBlockPageTree::COEBlockPageTree (SettingsCatalog& catalog)
 	: Common::CPropTreePage(_T("Editor::Selection"), COEBlockPageTree::IDD)
-	, m_manager(manager)
+	, m_catalog(catalog)
 	, m_pGeneralGroup(nullptr)
 	, m_pColumnGroup(nullptr)
 	, m_pKeepMarking(nullptr)
@@ -88,7 +88,7 @@ COEBlockPageTree::~COEBlockPageTree ()
 
 void COEBlockPageTree::BuildTree ()
 {
-	const OpenEditor::GlobalSettingsPtr s = m_manager.GetGlobalSettings();
+	const OpenEditor::GlobalSettingsPtr s = m_catalog.GetGlobalSettings();
 
 	// ── General ───────────────────────────────────────────────────────────
 	// The classic "  General  " group box, its five BS_AUTOCHECKBOX in template
@@ -173,7 +173,7 @@ BOOL COEBlockPageTree::ApplyValues ()
 	if (!m_pKeepMarking)
 		return TRUE; // the page was never built
 
-	OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
+	OpenEditor::GlobalSettingsPtr settings = m_catalog.GetGlobalSettings();
 
 	// The same eight accessors, in the same order and with the same "do not
 	// notify" flags as the classic COEBlockPage::OnApply().

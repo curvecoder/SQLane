@@ -538,7 +538,7 @@
     <ClInclude Include="OpenEditor\OEFileInfoDlg.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
-    <ClInclude Include="OpenEditor\OEFileManagerPageTree.h">
+    <ClInclude Include="OpenEditor\OEFileExplorerPageTree.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
     <ClInclude Include="OpenEditor\OEFilesWorkspacePageTree.h">
@@ -595,7 +595,7 @@
     <ClInclude Include="OpenEditor\OELanguage.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
-    <ClInclude Include="OpenEditor\OELanguageManager.h">
+    <ClInclude Include="OpenEditor\OELanguageSupportFactory.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
     <ClInclude Include="OpenEditor\OELanguageSupport.h">
@@ -845,7 +845,7 @@
     <ClInclude Include="SQLWorksheet\CommandPerformerImpl.h">
       <Filter>SQLWorksheet</Filter>
     </ClInclude>
-    <ClInclude Include="SQLWorksheet\HistoryFileManager.h">
+    <ClInclude Include="SQLWorksheet\HistoryFileStore.h">
       <Filter>SQLWorksheet</Filter>
     </ClInclude>
     <ClInclude Include="SQLWorksheet\HistorySource.h">
@@ -1097,7 +1097,7 @@
     <ClInclude Include="App\FetchWaitDlg.h">
       <Filter>App</Filter>
     </ClInclude>
-    <ClInclude Include="OpenEditor\OEWorkspaceManager.h">
+    <ClInclude Include="OpenEditor\OEWorkspaceStore.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
     <ClInclude Include="Threading\MessageOnlyWindow.h">
@@ -1277,7 +1277,7 @@
     <ClInclude Include="Common\DisplayFormatting.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\TempFilesManager.h">
+    <ClInclude Include="Common\TempFileTracker.h">
       <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="Common\VisualAttributes.h">
@@ -1717,7 +1717,7 @@
     <ClCompile Include="OpenEditor\OEFileInfoDlg.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
-    <ClCompile Include="OpenEditor\OEFileManagerPageTree.cpp">
+    <ClCompile Include="OpenEditor\OEFileExplorerPageTree.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\OEFilesWorkspacePageTree.cpp">
@@ -1780,7 +1780,7 @@
     <ClCompile Include="OpenEditor\OELanguage.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
-    <ClCompile Include="OpenEditor\OELanguageManager.cpp">
+    <ClCompile Include="OpenEditor\OELanguageSupportFactory.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\OELanguageXmlStreamer.cpp">
@@ -2090,7 +2090,7 @@
     <ClCompile Include="SQLWorksheet\CommandPerformerImpl.cpp">
       <Filter>SQLWorksheet</Filter>
     </ClCompile>
-    <ClCompile Include="SQLWorksheet\HistoryFileManager.cpp">
+    <ClCompile Include="SQLWorksheet\HistoryFileStore.cpp">
       <Filter>SQLWorksheet</Filter>
     </ClCompile>
     <ClCompile Include="SQLWorksheet\HistorySource.cpp">
@@ -2360,7 +2360,7 @@
     <ClCompile Include="App\FetchWaitDlg.cpp">
       <Filter>App</Filter>
     </ClCompile>
-    <ClCompile Include="OpenEditor\OEWorkspaceManager.cpp">
+    <ClCompile Include="OpenEditor\OEWorkspaceStore.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
     <ClCompile Include="Threading\MessageOnlyWindow.cpp">
@@ -2519,7 +2519,7 @@
     <ClCompile Include="Common\DisplayFormatting.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\TempFilesManager.cpp">
+    <ClCompile Include="Common\TempFileTracker.cpp">
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="Common\VisualAttributes.cpp">

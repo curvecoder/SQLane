@@ -38,8 +38,8 @@ namespace OpenEditor
     public:
         SettingsXmlStreamer (const std::wstring& filename);
 
-        void operator >> (SettingsManager&);
-        void operator << (const SettingsManager&);
+        void operator >> (SettingsCatalog&);
+        void operator << (const SettingsCatalog&);
 
     private:
         const std::wstring m_filename;

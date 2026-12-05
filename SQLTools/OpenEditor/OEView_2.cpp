@@ -859,12 +859,12 @@ void COEditorView::OnUpdate_FoldGroup (CCmdUI* pCmdUI)
     pCmdUI->Enable(pFolds && !pFolds->GetAvailable().empty());
 }
 
-// Last item of the gutter context menu. Written through the settings manager with
+// Last item of the gutter context menu. Written through the settings catalog with
 // notify = true so the same chain the settings dialogs use runs to completion.
 void COEditorView::OnEditFoldToggleEnabled ()
 {
     OpenEditor::GlobalSettingsPtr gs =
-        COEDocument::GetSettingsManagerForUpdate().GetGlobalSettings();
+        COEDocument::GetSettingsCatalogForUpdate().GetGlobalSettings();
 
     if (gs.get())
         gs->SetPlSqlOutlineFoldingEnabled(!gs->GetPlSqlOutlineFoldingEnabled());

@@ -25,7 +25,7 @@
 #include <COMMON/ExceptionHandling.h>
 #include "OpenEditor/OEPropPage.h"
 #include "OpenEditor/IndentType.h"        // OpenEditor::EIndent
-#include "OpenEditor/OELanguageManager.h"  // LanguageManager::GetSmartIndent
+#include "OpenEditor/OELanguageSupportFactory.h"  // LanguageSupportFactory::GetSmartIndent
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -36,9 +36,9 @@ static char THIS_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////
 // COEPropPage property page
 
-COEPropPage::COEPropPage(const SettingsManager& manager, Settings& settings)  
+COEPropPage::COEPropPage(const SettingsCatalog& catalog, Settings& settings)  
 : CPropertyPage(COEPropPage::IDD),
-m_manager(manager), m_settings(settings)
+m_catalog(catalog), m_settings(settings)
 {
     m_dataInitialized = false;
     m_psp.dwFlags &= ~PSP_HASHELP;
@@ -93,10 +93,10 @@ BOOL COEPropPage::OnInitDialog()
 
     SendDlgItemMessage(IDC_OEC_LANGUAGE, CB_RESETCONTENT);
     
-    int count = m_manager.GetClassCount();
+    int count = m_catalog.GetClassCount();
     for (int i(0); i < count; i++)
     {
-        const std::string& name = m_manager.GetClassByPos(i)->GetName();
+        const std::string& name = m_catalog.GetClassByPos(i)->GetName();
 
         SendDlgItemMessage(IDC_OEC_LANGUAGE, CB_ADDSTRING, 0, (LPARAM)Common::wstr(name).c_str());
 
@@ -131,7 +131,7 @@ void COEPropPage::doSelChangeLanguage ()
                      IDC_OEC_INDENT_TYPE_NONE + 2, 
                      IDC_OEC_INDENT_TYPE_NONE + m_settings.GetIndentType());
  
-    // "Smart" does something only for a language LanguageManager::GetSmartIndent() has
+    // "Smart" does something only for a language LanguageSupportFactory::GetSmartIndent() has
     // rules for; anywhere else it is indistinguishable from "Default". That is why the
     // classic template carried WS_DISABLED on this radio - and why removing it in Stage 1
     // of md/editor_smart_indent_plan.md, to make the mode reachable, left the radio offered
@@ -146,7 +146,7 @@ void COEPropPage::doSelChangeLanguage ()
     // radio is one the user can leave and never pick again. Reachable by choosing a
     // language with no rules for a document whose category had Smart.
     GetDlgItem(IDC_OEC_INDENT_TYPE_SMART)->EnableWindow(
-        OpenEditor::LanguageManager::GetSmartIndent(m_settings.GetLanguage()) != NULL
+        OpenEditor::LanguageSupportFactory::GetSmartIndent(m_settings.GetLanguage()) != NULL
         || m_settings.GetIndentType() == static_cast<int>(OpenEditor::EIndent::Smart));
 
     CheckRadioButton(IDC_OEC_INSERT_SPACES, 
@@ -159,8 +159,8 @@ void COEPropPage::doSelChangeLanguage ()
 
 void COEPropPage::OnSelChangeLanguage() 
 {
-    std::string name = m_manager.GetClassByPos(SendDlgItemMessage(IDC_OEC_LANGUAGE, CB_GETCURSEL))->GetName();
-    m_manager.SetClassSettingsByLang(name, m_settings);
+    std::string name = m_catalog.GetClassByPos(SendDlgItemMessage(IDC_OEC_LANGUAGE, CB_GETCURSEL))->GetName();
+    m_catalog.SetClassSettingsByLang(name, m_settings);
     doSelChangeLanguage();
 }
 

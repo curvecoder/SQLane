@@ -319,7 +319,7 @@ void CSQLToolsApp::InitGUICommand ()
 
     std::wstring path;
     std::unique_ptr<std::istream> is;
-    string keymap = COEDocument::GetSettingsManager().GetGlobalSettings()->GetKeymapLayout();
+    string keymap = COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetKeymapLayout();
     bool custom = !stricmp(keymap.c_str(), "custom");
     keymap += ".keymap";
 
@@ -463,7 +463,7 @@ BOOL CSQLToolsApp::AllowThisInstance ()
         if (m_commandLineParser.GetStartOption())
             return TRUE;
 
-        if (COEDocument::GetSettingsManager().GetGlobalSettings()->GetAllowMultipleInstances())
+        if (COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetAllowMultipleInstances())
             return TRUE;
     }
 

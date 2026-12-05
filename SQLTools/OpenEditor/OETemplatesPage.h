@@ -108,7 +108,7 @@
 
 class COETemplatesPage : public CPropertyPage
 {
-    OpenEditor::SettingsManager& m_manager;
+    OpenEditor::SettingsCatalog& m_catalog;
     OpenEditor::TemplatePtr m_currTemplate;
     TemplateAdapter m_adapter;
     bool m_templateListInitialized;
@@ -126,7 +126,7 @@ class COETemplatesPage : public CPropertyPage
     void sizeListColumns ();
 
 public:
-    COETemplatesPage (OpenEditor::SettingsManager&, LPCSTR name, int startEntry = -1);
+    COETemplatesPage (OpenEditor::SettingsCatalog&, LPCSTR name, int startEntry = -1);
     ~COETemplatesPage ();
 
     void SetNewTemplateText (const string& newTemplateText) { m_newTemplateText = newTemplateText; }

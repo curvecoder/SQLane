@@ -140,7 +140,7 @@ namespace OpenEditor
         void ClearModified () const;
 
         // Bumped by every mutation of the store, Template's included, so a viewer can poll
-        // rather than subscribe. Static because the live manager is replaced on every load.
+        // rather than subscribe. Static because the live catalog is replaced on every load.
         typedef unsigned long long Generation;
 
         static Generation GetGeneration () { return s_generation; }

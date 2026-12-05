@@ -21,18 +21,18 @@
 #include <list>
 #include <string>
 
-class TempFilesManager
+class TempFileTracker
 {
 public:
     static std::wstring CreateFile (const wchar_t* ext);
 
 private:
-    ~TempFilesManager ();
+    ~TempFileTracker ();
 
     void push (const std::wstring& file);
     void pop ();
 
     std::list<std::wstring> m_files;
 
-    static TempFilesManager gManager;
+    static TempFileTracker gManager;
 };

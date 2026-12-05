@@ -329,14 +329,14 @@ void CPropServerScriptPageTree::BuildHistoryGroup ()
 
 	// Dependent of "Enable", like the two limits above. Read both by
 	// HistorySource::AddStatement(), which drops an older identical statement, and
-	// by the merge HistoryFileManager::Load() performs on a persistent history.
+	// by the merge HistoryFileStore::Load() performs on a persistent history.
 	m_pHistoryDistinct = InsertCheckedStatic(m_tree, m_pHistoryGroup,
 		_T("Remove duplicate entries"),
 		_T("Drop an older identical statement instead of keeping it in the list twice."),
 		m_settings.GetHistoryDistinct());
 	m_pHistoryDistinct->SetIndent(CPropTreeItem::GetLevelIndent()); // dependent row
 
-	// HistoryFileManager::CreateSource() hands every worksheet the one shared
+	// HistoryFileStore::CreateSource() hands every worksheet the one shared
 	// HistorySource while this is on, and a source of its own otherwise. The classic
 	// OnBnClicked_Global() did nothing but show a message box - "Changing GLOBAL
 	// option will not affect already open windows!" - which the info text replaces.
@@ -345,7 +345,7 @@ void CPropServerScriptPageTree::BuildHistoryGroup ()
 		_T("Keep one history for all worksheets instead of one per worksheet. Changing this does not affect the already open windows."),
 		m_settings.GetHistoryGlobal());
 
-	// HistoryFileManager::Load() / Save(): the history is written into the history
+	// HistoryFileStore::Load() / Save(): the history is written into the history
 	// folder and read back when a worksheet is opened.
 	m_pHistoryPersistent = InsertCheckedStatic(m_tree, m_pHistoryGroup,
 		_T("Persistent"),
@@ -447,7 +447,7 @@ BOOL CPropServerScriptPageTree::ApplyValues ()
 		m_settings.SetHistoryPersitent(m_pHistoryPersistent->IsChecked() ? true : false, false /*notify*/);
 
 		// Dependent rows are stored RAW here too: the consumers gate on
-		// HistoryEnabled (HistorySource::AddStatement, HistoryFileManager), so
+		// HistoryEnabled (HistorySource::AddStatement, HistoryFileStore), so
 		// writing them only while the history is on would wipe both limits and the
 		// "no duplicates" preference - as the classic disabled controls did not.
 		m_pHistoryMaxCount->GetItemValue(nValue);

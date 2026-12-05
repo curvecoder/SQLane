@@ -24,14 +24,14 @@
 #include <sstream>
 #include "OpenEditor/OEClassPageTree.h"
 #include "OpenEditor/IndentType.h"        // OpenEditor::EIndent
-#include "OpenEditor/OELanguageManager.h"  // LanguageManager::GetSmartIndent
+#include "OpenEditor/OELanguageSupportFactory.h"  // LanguageSupportFactory::GetSmartIndent
 #include "Common/PropTreeRows.h"
 #include "COMMON/EscapeSequences.h"             // Common::to_printable_str / to_unprintable_str
 #include "COMMON/MyUtf.h"                  // Common::wstr / Common::str
 
 	using OpenEditor::ClassSettings;
 	using OpenEditor::ClassSettingsPtr;
-	using OpenEditor::LanguageManager;
+	using OpenEditor::LanguageSupportFactory;
 	using OpenEditor::EIndent;
 	using namespace Common::PropTreeRows;
 
@@ -72,7 +72,7 @@ static const LPCTSTR s_tabExpand[] =
 
 // "Auto indent" - an OpenEditor::EIndent, index == value in BOTH lists, so the row value
 // is the setting itself and needs no mapping. "Smart" is offered only by the second list:
-// it does something only for a language LanguageManager::GetSmartIndent() has rules for,
+// it does something only for a language LanguageSupportFactory::GetSmartIndent() has rules for,
 // and anywhere else it is indistinguishable from "Default", so offering it there would be
 // a choice the user can not tell apart from the one above it.
 //
@@ -103,7 +103,7 @@ static const LPCTSTR s_PlSqlIndentType[] =
 // exactly what EditContext::applySmartIndent() does for a language with no strategy.
 static bool categoryOffersSmartIndent (const ClassSettingsPtr& s)
 {
-	return LanguageManager::GetSmartIndent(s->GetLanguage()) != NULL
+	return LanguageSupportFactory::GetSmartIndent(s->GetLanguage()) != NULL
 	    || s->GetIndentType() == static_cast<int>(EIndent::Smart);
 }
 
@@ -120,9 +120,9 @@ static LPCTSTR indentTypeInfoText (bool offersSmart)
 static const int s_spacingMin = 1;
 static const int s_spacingMax = 32;
 
-COEClassPageTree::COEClassPageTree (SettingsManager& manager, LPCTSTR pszOpenCategory)
+COEClassPageTree::COEClassPageTree (SettingsCatalog& catalog, LPCTSTR pszOpenCategory)
 	: Common::CPropTreePage(_T("Editor::Categories"), COEClassPageTree::IDD)
-	, m_manager(manager)
+	, m_catalog(catalog)
 	, m_openCategory(pszOpenCategory ? pszOpenCategory : _T(""))
 {
 	// No help topic is registered for this page (there is no [ALIAS] entry for
@@ -162,7 +162,7 @@ void COEClassPageTree::BuildTree ()
 {
 	m_rows.clear();
 
-	const int count = m_manager.GetClassCount();
+	const int count = m_catalog.GetClassCount();
 
 	// The category the host asked the page to open, matched by name the way the classic
 	// page matched its m_className against the "&Category:" combo box - but only while one
@@ -176,7 +176,7 @@ void COEClassPageTree::BuildTree ()
 	{
 		for (int i = 0; i < count && openCategory.IsEmpty(); i++)
 		{
-			ClassSettingsPtr s = m_manager.GetClassByPos(i);
+			ClassSettingsPtr s = m_catalog.GetClassByPos(i);
 
 			if (s && m_openCategory == Common::wstr(s->GetName()).c_str())
 				openCategory = m_openCategory;
@@ -191,7 +191,7 @@ void COEClassPageTree::BuildTree ()
 	{
 		CategoryRows rows;
 
-		rows.m_settings = m_manager.GetClassByPos(i);
+		rows.m_settings = m_catalog.GetClassByPos(i);
 
 		if (!rows.m_settings)
 			continue;

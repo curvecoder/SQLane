@@ -4129,7 +4129,7 @@ void COEditorView::OnEditExpandTemplate ()
     RETURN_IF_LOCKED
 
     DoEditExpandTemplate(
-        COEDocument::GetSettingsManager().GetTemplateByName(
+        COEDocument::GetSettingsCatalog().GetTemplateByName(
             GetSettings().GetName()
         ),
         true // canModifyTemplate
@@ -4151,7 +4151,7 @@ void COEditorView::OnEditCreateTemplate ()
     }
 
     COEDocument::ShowTemplateDialog( 
-        COEDocument::GetSettingsManager().GetTemplateByName(GetSettings().GetName()),
+        COEDocument::GetSettingsCatalog().GetTemplateByName(GetSettings().GetName()),
           -2,  // add new one
           text // use selection
         );
@@ -5113,13 +5113,13 @@ void COEditorView::OnUpdate_NotInReadOnly (CCmdUI* pCmdUI)
     pCmdUI->Enable(!IsLocked());
 }
 
-//#include "OpenEditor/OEWorkspaceManager.h"
+//#include "OpenEditor/OEWorkspaceStore.h"
 
 void COEditorView::OnTest ()
 {
     //AfxGetMainWnd()->SendMessage(WM_QUERYENDSESSION, 0, ENDSESSION_LOGOFF);
     //AfxGetMainWnd()->SendMessage(WM_ENDSESSION, TRUE, ENDSESSION_LOGOFF);
-    //OEWorkspaceManager::Get().InstantAutosave();
+    //OEWorkspaceStore::Get().InstantAutosave();
 }
 
 void COEditorView::OnIdleUpdateCmdUI ()

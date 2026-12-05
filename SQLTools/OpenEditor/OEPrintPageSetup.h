@@ -27,14 +27,14 @@
 #include "OpenEditor/OESettings.h"
 
 
-    using OpenEditor::SettingsManager;
+    using OpenEditor::SettingsCatalog;
 
 class COEPrintPageSetup : public CDialog
 {
 public:
-    COEPrintPageSetup (OpenEditor::SettingsManager&);
+    COEPrintPageSetup (OpenEditor::SettingsCatalog&);
 
-    OpenEditor::SettingsManager& m_manager;
+    OpenEditor::SettingsCatalog& m_catalog;
 
     BOOL	m_BlackAndWhite, m_LineNumbers;
     std::string m_Header, m_Footer;

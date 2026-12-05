@@ -28,7 +28,7 @@
 #include "OpenEditor/OEView.h"
 #include "Common/MyUtf.h"
 #include "Common/EscapeSequences.h"
-#include "OpenEditor/OEWorkspaceManager.h"
+#include "OpenEditor/OEWorkspaceStore.h"
 #include "OpenEditor/OEDocument.h"
 #include "Common/ConfigFilesLocator.h"
 
@@ -77,8 +77,8 @@ CGrepDlg::CGrepDlg (CWnd* pParent, CGrepView* pResultView, COEditorView* pEditor
     m_SearchInMemory   = AfxGetApp()->GetProfileInt(L"Grep", L"SearchInMemory",   TRUE);
     m_CollapsedList    = AfxGetApp()->GetProfileInt(L"Grep", L"CollapsedList",    FALSE);
 
-    m_workspaceFolder = ::PathFindFileName(OEWorkspaceManager::Get().GetWorkspacePath().c_str());
-    m_backupFolder    = Common::wstr(COEDocument::GetSettingsManager().GetGlobalSettings()->GetFileBackupDirectoryV2());
+    m_workspaceFolder = ::PathFindFileName(OEWorkspaceStore::Get().GetWorkspacePath().c_str());
+    m_backupFolder    = Common::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetFileBackupDirectoryV2());
     if (m_backupFolder.empty())
     {
         CString path;

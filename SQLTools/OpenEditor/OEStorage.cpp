@@ -47,7 +47,7 @@
 #include "Common/QuickArray.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/EditContextBase.h"
-#include "OpenEditor/OELanguageManager.h"
+#include "OpenEditor/OELanguageSupportFactory.h"
 #include "OpenEditor/OESettings.h"
 #include "OpenEditor/OEUndo.h"
 #include "OpenEditor/Position.h"
@@ -259,9 +259,9 @@ void Storage::OnSettingsChanged()
     // ordering rule (EditorScriptHandler.cpp, the `.settings` integer-key branch).
     const Settings& settings = GetSettings();
 
-    if (!m_languageSupport || m_languageSupport->GetKind() !=
-                                  LanguageManager::GetLanguageSupportKind(settings.GetLanguage(), settings)) {
-        m_languageSupport = LanguageManager::CreateLanguageSupport(settings.GetLanguage(), this);
+    if (!m_languageSupport || m_languageSupport->GetKind() != LanguageSupportFactory::GetLanguageSupportKind(
+                                                                  settings.GetLanguage(), settings)) {
+        m_languageSupport = LanguageSupportFactory::CreateLanguageSupport(settings.GetLanguage(), this);
     } else {
         m_languageSupport->OnSettingsChanged();
     }

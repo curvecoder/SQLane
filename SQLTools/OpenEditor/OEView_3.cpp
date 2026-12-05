@@ -308,7 +308,7 @@ void COEditorView::ScrollTo (int line)
 
 void COEditorView::SetTopmostLine (int line)
 {
-    // Every caller is restoring a line saved at some earlier moment - OEWorkspaceManager on workspace
+    // Every caller is restoring a line saved at some earlier moment - OEWorkspaceStore on workspace
     // load, RecentFileList on MRU open, ExecuteTask on the way back from running a statement - so the
     // value can predate the current fold state and name a line that is now inside a collapsed run.
     // m_Topmost stays a BUFFER line on purpose, but a HIDDEN one would start the viewport on a row

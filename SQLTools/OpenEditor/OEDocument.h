@@ -136,9 +136,9 @@ private:
     unsigned long m_vmsize;
     void loadFile (LPCWSTR path, bool reload = false, bool external = false, bool modified = false);
 
-    static OpenEditor::SettingsManager* m_pSettingsManager;
+    static OpenEditor::SettingsCatalog* m_pSettingsCatalog;
     static OpenEditor::Searcher m_searcher;
-    static OpenEditor::SettingsManager& getSettingsManager ();
+    static OpenEditor::SettingsCatalog& getSettingsCatalog ();
 
     virtual void OnWatchedFileChanged ();
 
@@ -173,15 +173,15 @@ public:
         virtual void OnCancel () = 0;
     };
 
-    static void LoadSettingsManager ();
+    static void LoadSettingsCatalog ();
     static void ReloadTemplates ();
-    static void SaveSettingsManager ();
+    static void SaveSettingsCatalog ();
     static bool ShowSettingsDialog (SettingsDialogCallback* = 0);
     static void ShowTemplateDialog (OpenEditor::TemplatePtr, int index, const std::wstring& = std::wstring());
     static void ShowFormatSqlSettings (COEditorView*);
-    static const OpenEditor::SettingsManager& GetSettingsManager ();
-    static OpenEditor::SettingsManager& GetSettingsManagerForUpdate ();
-    static void DestroySettingsManager ();
+    static const OpenEditor::SettingsCatalog& GetSettingsCatalog ();
+    static OpenEditor::SettingsCatalog& GetSettingsCatalogForUpdate ();
+    static void DestroySettingsCatalog ();
 
     OpenEditor::Storage& GetStorage ()               { return m_storage; }
     const OpenEditor::Settings& GetSettings () const { return m_settings; }
@@ -227,7 +227,7 @@ public:
     // split siblings - see the implementation.
     void OnFoldLinesQuantityChanged (CView* pSender, int line, int quantity);
 
-    void SetClassSetting (const char* name)          { if (name) getSettingsManager().SetClassSettingsByLang(name, m_settings); }
+    void SetClassSetting (const char* name)          { if (name) getSettingsCatalog().SetClassSettingsByLang(name, m_settings); }
     void DefaultFileFormat ()                        { m_storage.SetFileFormat(GetSettings().GetFileCreateAs(), false); }
 
     bool IsContentLocked  () const;
@@ -237,7 +237,7 @@ public:
 
     virtual void OnContextMenuInit (CMenu*)         {}
 
-    // used in by OEWorkspaceManager
+    // used in by OEWorkspaceStore
     void GetOrgFileTimeAndSize (__int64& fileTime, __int64& fileSize) const { fileTime = m_orgFileTime; fileSize = m_orgFileSize; }
     void SetOrgFileTimeAndSize (__int64 fileTime, __int64 fileSize)         { m_orgFileTime = fileTime; m_orgFileSize = fileSize; }
 
@@ -378,30 +378,30 @@ inline
     LPCVOID COEDocument::GetVMData () const { return m_vmdata; }
 
 inline
-    OpenEditor::SettingsManager& COEDocument::getSettingsManager ()
+    OpenEditor::SettingsCatalog& COEDocument::getSettingsCatalog ()
     {
-        if (!m_pSettingsManager) 
-            m_pSettingsManager = new OpenEditor::SettingsManager;
-        return *m_pSettingsManager;
+        if (!m_pSettingsCatalog) 
+            m_pSettingsCatalog = new OpenEditor::SettingsCatalog;
+        return *m_pSettingsCatalog;
     }
 
 inline
-    void COEDocument::DestroySettingsManager ()
+    void COEDocument::DestroySettingsCatalog ()
     {
-        if (m_pSettingsManager) 
+        if (m_pSettingsCatalog) 
         {
-            delete m_pSettingsManager;
-            m_pSettingsManager = 0;
+            delete m_pSettingsCatalog;
+            m_pSettingsCatalog = 0;
         }
     }
 
 inline
-    const OpenEditor::SettingsManager& 
-        COEDocument::GetSettingsManager () { return getSettingsManager(); }
+    const OpenEditor::SettingsCatalog& 
+        COEDocument::GetSettingsCatalog () { return getSettingsCatalog(); }
 
 inline
-    OpenEditor::SettingsManager& 
-        COEDocument::GetSettingsManagerForUpdate () { return getSettingsManager(); }
+    OpenEditor::SettingsCatalog& 
+        COEDocument::GetSettingsCatalogForUpdate () { return getSettingsCatalog(); }
 
 inline
     bool COEDocument::IsContentLocked  () const

@@ -40,7 +40,7 @@
 #include "GridSourceBase.h"
 #include "GridExportSlots.h" // the per-destination export funnel: slot enum, load and store
 #include "XlsxCellMap.h" // OG2::FileBaseName, for the worksheet name an XLSX export gives its sheet
-#include "COMMON/TempFilesManager.h"
+#include "COMMON/TempFileTracker.h"
 #include "COMMON/FileSystemAccess.h"
 #include <COMMON/AppGlobal.h> // Global::SetStatusText, for the JD9 truncation warning on export
 //#include "COMMON/GUICommandDictionary.h"
@@ -1387,7 +1387,7 @@ void GridWnd::DoOpen (ETextFormat frm, const wchar_t* ext)
         // 27.10.2003 bug fix, export settings do not affect on quick html/csv viewer launch
         setExportSettings(GetSQLToolsSettings());
 
-        std::wstring file = TempFilesManager::CreateFile(ext);
+        std::wstring file = TempFileTracker::CreateFile(ext);
 
         if (!file.empty())
         {

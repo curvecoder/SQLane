@@ -1489,7 +1489,7 @@ namespace
 
     OpenEditor::GlobalSettings& Runner::Globals ()
     {
-        return *COEDocument::GetSettingsManagerForUpdate().GetGlobalSettings();
+        return *COEDocument::GetSettingsCatalogForUpdate().GetGlobalSettings();
     }
 
     void Runner::Emit (const std::wstring& line)
@@ -1762,7 +1762,7 @@ namespace
         if (args.empty())
             return Error(lineNo, L".lang", L"missing language class name");
 
-        // SettingsManager::FindByName throws for an unknown class name
+        // SettingsCatalog::FindByName throws for an unknown class name
         // (OESettings.cpp), and a silent fallback to Plain text would make
         // every in-string/in-comment case pass for the wrong reason - so an
         // unknown name is reported as a script error, not ignored.

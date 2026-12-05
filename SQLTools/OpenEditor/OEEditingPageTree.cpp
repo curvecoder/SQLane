@@ -31,9 +31,9 @@ static BOOL s_bCursorExpanded    = TRUE;
 static BOOL s_bDisplayExpanded   = TRUE;
 static BOOL s_bAutoCloseExpanded = TRUE;
 
-COEEditingPageTree::COEEditingPageTree (SettingsManager& manager)
+COEEditingPageTree::COEEditingPageTree (SettingsCatalog& catalog)
 	: Common::CPropTreePage(_T("Editor::Editing"), COEEditingPageTree::IDD)
-	, m_manager(manager)
+	, m_catalog(catalog)
 	, m_pUndoGroup(nullptr), m_pCursorGroup(nullptr), m_pDisplayGroup(nullptr), m_pAutoCloseGroup(nullptr)
 	, m_pMaxUndoCount(nullptr)
 	, m_pUndoMemLimit(nullptr)
@@ -67,7 +67,7 @@ COEEditingPageTree::~COEEditingPageTree ()
 
 void COEEditingPageTree::BuildTree ()
 {
-	const OpenEditor::GlobalSettingsPtr s = m_manager.GetGlobalSettings();
+	const OpenEditor::GlobalSettingsPtr s = m_catalog.GetGlobalSettings();
 
 	// ── Undo ────────────────────────────────────────────────────────────
 	m_pUndoGroup = InsertGroup(m_tree, _T("Undo"),
@@ -242,7 +242,7 @@ BOOL COEEditingPageTree::ApplyValues ()
 	if (!m_pMaxUndoCount)
 		return TRUE; // the page was never built
 
-	OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
+	OpenEditor::GlobalSettingsPtr settings = m_catalog.GetGlobalSettings();
 
 	int v = 0;
 

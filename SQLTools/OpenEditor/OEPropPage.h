@@ -31,19 +31,19 @@
 
     using OpenEditor::ClassSettings;
     using OpenEditor::Settings;
-    using OpenEditor::SettingsManager;
+    using OpenEditor::SettingsCatalog;
 
 
 class COEPropPage : public CPropertyPage
 {
     bool m_dataInitialized;
-    const SettingsManager& m_manager;
+    const SettingsCatalog& m_catalog;
     Settings& m_settings;
     
     void doSelChangeLanguage ();
 
 public:
-    COEPropPage (const SettingsManager&, Settings&);
+    COEPropPage (const SettingsCatalog&, Settings&);
     ~COEPropPage ();
 
     //{{AFX_DATA(COEPropPage)

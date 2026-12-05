@@ -43,7 +43,7 @@ public:
     bool GetHelpOption    () const { return m_help;    }
     // Undocumented on purpose: /AutomatedTesting. Matched exactly (no
     // abbreviation) and deliberately absent from ShowHelp(). Skips
-    // OEWorkspaceManager::Init() so automated tests are not disturbed by
+    // OEWorkspaceStore::Init() so automated tests are not disturbed by
     // workspace / autosave restore dialogs.
     bool GetAutomatedTesting () const { return m_automated_testing; }
 

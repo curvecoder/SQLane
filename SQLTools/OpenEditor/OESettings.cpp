@@ -422,9 +422,9 @@ ClassSettings::AwareCollection& ClassSettings::GetAwareCollection()
 /////////////////////////////////////////////////////////////////////////////
 // Settings
 
-Settings::Settings(const SettingsManager& settingsManager)
+Settings::Settings(const SettingsCatalog& settingsCatalog)
 {
-    settingsManager.InitializeSettings(*this);
+    settingsCatalog.InitializeSettings(*this);
     m_globalSettings->AddSubscriber(this);
 }
 
@@ -480,21 +480,21 @@ void Settings::SetClassSetting(const ClassSettingsPtr& settings, bool notify)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// SettingsManager
+// SettingsCatalog
 
-SettingsManager::SettingsManager(const SettingsManager& other)
+SettingsCatalog::SettingsCatalog(const SettingsCatalog& other)
 {
     *this = other;
 }
 
-SettingsManager& SettingsManager::operator=(const SettingsManager& other)
+SettingsCatalog& SettingsCatalog::operator=(const SettingsCatalog& other)
 {
     if (this == &other) {
         return *this;
     }
     if (!m_classSettingsVector.empty() &&
         m_classSettingsVector.size() != other.m_classSettingsVector.size()) {
-        throw Common::AppException("SettingsManager: illegal assigment.");
+        throw Common::AppException("SettingsCatalog: illegal assigment.");
     }
 
     *m_globalSettings = *other.m_globalSettings;
@@ -514,7 +514,7 @@ SettingsManager& SettingsManager::operator=(const SettingsManager& other)
     return *this;
 }
 
-ClassSettings& SettingsManager::CreateClass(const std::string& name)
+ClassSettings& SettingsCatalog::CreateClass(const std::string& name)
 {
     if (FindClass(name)) {
         throw Common::AppException("class with name " + name + " already exists.");
@@ -525,12 +525,12 @@ ClassSettings& SettingsManager::CreateClass(const std::string& name)
     return *settings;
 }
 
-ClassSettings& SettingsManager::GetByName(const std::string& name) const
+ClassSettings& SettingsCatalog::GetByName(const std::string& name) const
 {
     return *FindByName(name);
 }
 
-ClassSettingsPtr SettingsManager::FindByExt(const std::string& ext, bool useDefault) const
+ClassSettingsPtr SettingsCatalog::FindByExt(const std::string& ext, bool useDefault) const
 {
     const auto found =
         std::find_if(m_classSettingsVector.begin(), m_classSettingsVector.end(),
@@ -544,7 +544,7 @@ ClassSettingsPtr SettingsManager::FindByExt(const std::string& ext, bool useDefa
     return m_classSettingsVector.at(0);
 }
 
-ClassSettingsPtr SettingsManager::FindByName(const std::string& name) const
+ClassSettingsPtr SettingsCatalog::FindByName(const std::string& name) const
 {
     ClassSettingsPtr settings = FindClass(name);
     if (!settings) {
@@ -553,7 +553,7 @@ ClassSettingsPtr SettingsManager::FindByName(const std::string& name) const
     return settings;
 }
 
-ClassSettingsPtr SettingsManager::FindClass(const std::string& name) const
+ClassSettingsPtr SettingsCatalog::FindClass(const std::string& name) const
 {
     const auto found =
         std::find_if(m_classSettingsVector.begin(), m_classSettingsVector.end(),
@@ -561,24 +561,24 @@ ClassSettingsPtr SettingsManager::FindClass(const std::string& name) const
     return found != m_classSettingsVector.end() ? *found : ClassSettingsPtr();
 }
 
-void SettingsManager::InitializeSettings(Settings& settings) const
+void SettingsCatalog::InitializeSettings(Settings& settings) const
 {
     settings.m_globalSettings = m_globalSettings;
     settings.SetClassSetting(GetDefaults(), false);
 }
 
-void SettingsManager::SetClassSettingsByLang(const std::string& name, Settings& settings) const
+void SettingsCatalog::SetClassSettingsByLang(const std::string& name, Settings& settings) const
 {
     settings.SetClassSetting(FindByName(name), true);
 }
 
-void SettingsManager::SetClassSettingsByExt(const std::string& ext, Settings& settings) const
+void SettingsCatalog::SetClassSettingsByExt(const std::string& ext, Settings& settings) const
 {
     // bug fix, LanguageSupport is not changed when ClassSettings is set
     settings.SetClassSetting(FindByExt(ext, true), true);
 }
 
-TemplatePtr SettingsManager::GetTemplateByName(const std::string& name) const
+TemplatePtr SettingsCatalog::GetTemplateByName(const std::string& name) const
 {
     try {
         return GetTemplateCollection().Find(name);

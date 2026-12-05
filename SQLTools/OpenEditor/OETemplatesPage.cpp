@@ -24,7 +24,7 @@
 #include "OpenEditor/OETemplates.h"
 #include "OpenEditor/OETemplatesPage.h"
 #include "OpenEditor/OETemplatesDlg.h"
-#include "OpenEditor/OELanguageManager.h"
+#include "OpenEditor/OELanguageSupportFactory.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -41,9 +41,9 @@ static char THIS_FILE[] = __FILE__;
 /////////////////////////////////////////////////////////////////////////////
 // COETemplatesPage property page
 
-COETemplatesPage::COETemplatesPage (SettingsManager& manager, LPCSTR name, int startEntry) 
+COETemplatesPage::COETemplatesPage (SettingsCatalog& catalog, LPCSTR name, int startEntry) 
 : CPropertyPage(COETemplatesPage::IDD),
-m_manager(manager),
+m_catalog(catalog),
 m_templateName(name),
 m_startEntry(startEntry),
 m_templateList(m_adapter),
@@ -121,21 +121,21 @@ BOOL COETemplatesPage::OnInitDialog()
         // lest add missing templates
         {
             vector<string> langs;
-            int nlangs = m_manager.GetClassCount();
+            int nlangs = m_catalog.GetClassCount();
             for (int i = 0; i < nlangs; ++i)
-                langs.push_back(m_manager.GetClassByPos(i)->GetName());
+                langs.push_back(m_catalog.GetClassByPos(i)->GetName());
 
             vector<string>::const_iterator it = langs.begin();
             for (; it != langs.end(); ++it)
             {
-                TemplatePtr tmpl = m_manager.GetTemplateByName(*it);
+                TemplatePtr tmpl = m_catalog.GetTemplateByName(*it);
                 if (!tmpl.get())
-                    m_manager.Add(*it);
+                    m_catalog.Add(*it);
             }
         }
 
         const OpenEditor::TemplateCollection& templColl 
-            = m_manager.GetTemplateCollection();
+            = m_catalog.GetTemplateCollection();
 
         OpenEditor::TemplateCollection::ConstIterator 
             it = templColl.Begin(),
@@ -241,7 +241,7 @@ void COETemplatesPage::OnCbnSelchange_Category()
         UpdateData();
 
         m_templateList.DeleteAllItems();
-        m_currTemplate = m_manager.GetTemplateCollection()
+        m_currTemplate = m_catalog.GetTemplateCollection()
             .Find(Common::str(m_templateName));
 
         m_adapter.SetData(m_currTemplate);
@@ -256,7 +256,7 @@ void COETemplatesPage::OnCbnSelchange_Category()
         // the vertical scrollbar, which changes the width available to columns)
         sizeListColumns();
         
-        m_textAttr = m_manager.FindByName(Common::str(m_templateName))
+        m_textAttr = m_catalog.FindByName(Common::str(m_templateName))
             ->GetVisualAttributesSet().FindByName("Text");
 
         CheckDlgButton(IDC_OET_LIST_IF_ALTERNATIVE, 

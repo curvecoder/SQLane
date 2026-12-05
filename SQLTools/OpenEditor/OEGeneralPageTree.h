@@ -31,7 +31,7 @@
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemCombo.h"
 
-	using OpenEditor::SettingsManager;
+	using OpenEditor::SettingsCatalog;
 
 // The "Editor::General" settings page, which replaces the classic COEGeneralPage
 // (IDD_OE_GENERAL). The content is a CPropTree built in BuildTree(); all the page
@@ -84,7 +84,7 @@
 class COEGeneralPageTree : public Common::CPropTreePage
 {
 public:
-	COEGeneralPageTree (SettingsManager& manager);
+	COEGeneralPageTree (SettingsCatalog& catalog);
 	virtual ~COEGeneralPageTree ();
 
 	// Dialog Data
@@ -100,7 +100,7 @@ private:
 	// Grays out the rows that depend on another row (see the .cpp).
 	void UpdateEnabledState ();
 
-	SettingsManager& m_manager;
+	SettingsCatalog& m_catalog;
 
 	CPropTreeItem* m_pGeneralGroup;
 	CPropTreeItem* m_pFindReplaceGroup;

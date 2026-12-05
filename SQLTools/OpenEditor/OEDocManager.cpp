@@ -34,7 +34,7 @@
 #include <Common/FileSystemAccess.h>
 #include <Common/MyUtf.h>
 #include "OpenEditor/RecentFileList.h"
-#include "OpenEditor/OEWorkspaceManager.h"
+#include "OpenEditor/OEWorkspaceStore.h"
 
 
 
@@ -92,7 +92,7 @@ void make_filter (CString& filter, OPENFILENAME& ofn, LPCWSTR def_ext)
     filter += (WCHAR)'\0';   // last string
     ofn.nFilterIndex = 1;
 
-    const SettingsManager& settingMgrl = COEDocument::GetSettingsManager();
+    const SettingsCatalog& settingMgrl = COEDocument::GetSettingsCatalog();
     for (int i(0), count(settingMgrl.GetClassCount()); i < count; i++)
     {
         const ClassSettingsPtr classSettings = settingMgrl.GetClassByPos(i);
@@ -227,14 +227,14 @@ CDocument* COEDocManager::OpenDocumentFile (LPCWSTR lpszPath)
     {
         if (LPCWSTR ext = ::PathFindExtension(lpszPath))
         {
-            if (!_wcsicmp(OEWorkspaceManager::Get().GetWorkspaceExtension(), ext))
+            if (!_wcsicmp(OEWorkspaceStore::Get().GetWorkspaceExtension(), ext))
             {
-                OEWorkspaceManager::Get().WorkspaceOpen(lpszPath, false);
+                OEWorkspaceStore::Get().WorkspaceOpen(lpszPath, false);
                 return NULL;
             }
-            else if (!_wcsicmp(OEWorkspaceManager::Get().GetSnapshotExtension(), ext))
+            else if (!_wcsicmp(OEWorkspaceStore::Get().GetSnapshotExtension(), ext))
             {
-                OEWorkspaceManager::Get().WorkspaceOpen(lpszPath, true);
+                OEWorkspaceStore::Get().WorkspaceOpen(lpszPath, true);
                 return NULL;
             }
         }
@@ -337,7 +337,7 @@ CDocument* COEMultiDocTemplate::OpenDocumentFile (LPCWSTR lpszPathName, BOOL bMa
             m_category = dlg.GetCategory();
 
             bool modified = false;
-            GlobalSettingsPtr globalSerringsPtr = COEDocument::GetSettingsManager().GetGlobalSettings();
+            GlobalSettingsPtr globalSerringsPtr = COEDocument::GetSettingsCatalog().GetGlobalSettings();
             string category = Common::str(m_category);
             if (globalSerringsPtr->GetDefaultClass() != category)
             {
@@ -345,7 +345,7 @@ CDocument* COEMultiDocTemplate::OpenDocumentFile (LPCWSTR lpszPathName, BOOL bMa
                 modified = true;
             }
 
-            OpenEditor::ClassSettings& classSettings = COEDocument::GetSettingsManager().GetByName(category);
+            OpenEditor::ClassSettings& classSettings = COEDocument::GetSettingsCatalog().GetByName(category);
             string templ = Common::str(dlg.GetTemplate());
             if (classSettings.GetFilenameTemplate() != templ)
             {
@@ -354,11 +354,11 @@ CDocument* COEMultiDocTemplate::OpenDocumentFile (LPCWSTR lpszPathName, BOOL bMa
             }
 
             if (modified)
-                COEDocument::SaveSettingsManager();
+                COEDocument::SaveSettingsCatalog();
         }
         else
         {
-            m_category = Common::wstr(COEDocument::GetSettingsManager().GetGlobalSettings()->GetDefaultClass()).c_str();
+            m_category = Common::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetDefaultClass()).c_str();
         }
 
         pDocument = CMultiDocTemplate::OpenDocumentFile(lpszPathName, bMakeVisible);
@@ -418,19 +418,19 @@ BOOL COEMultiDocTemplate::SaveAllModified ()
 BOOL COEMultiDocTemplate::SaveAllModified (bool skipNew, bool saveSilently, bool canUseWorksapce, bool onExit)
 {
     if (onExit 
-    && COEDocument::GetSettingsManager().GetGlobalSettings()->GetWorkspaceFileSaveInActiveOnExit()
-    && OEWorkspaceManager::Get().HasActiveWorkspace())
+    && COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWorkspaceFileSaveInActiveOnExit()
+    && OEWorkspaceStore::Get().HasActiveWorkspace())
     {
         //TODO#2: consider saving workspace even there is no mofified document, just for editor state
-        OEWorkspaceManager::Get().WorkspaceSave(false);
+        OEWorkspaceStore::Get().WorkspaceSave(false);
     }
 
     if (canUseWorksapce
-    && OEWorkspaceManager::Get().HasActiveWorkspace())
+    && OEWorkspaceStore::Get().HasActiveWorkspace())
     {
         WorkspaceState lastState;
         GetWorkspaceState(lastState);
-        if (WorkspaceStateEqual(OEWorkspaceManager::Get().GetActiveWorkspaceSavedState(), lastState))
+        if (WorkspaceStateEqual(OEWorkspaceStore::Get().GetActiveWorkspaceSavedState(), lastState))
             return TRUE;
     }
 
@@ -453,7 +453,7 @@ BOOL COEMultiDocTemplate::SaveAllModified (bool skipNew, bool saveSilently, bool
 
         if (saveList.size())
         {
-            BOOL thereIsActiveWorkspace =  OEWorkspaceManager::Get().HasActiveWorkspace();
+            BOOL thereIsActiveWorkspace =  OEWorkspaceStore::Get().HasActiveWorkspace();
 
             BOOL quickSaveInWorkspace = AfxGetApp()->GetProfileInt(L"SaveModifiedDlg", L"quickSaveInWorkspace",  FALSE);
 
@@ -470,14 +470,14 @@ BOOL COEMultiDocTemplate::SaveAllModified (bool skipNew, bool saveSilently, bool
                                 failed |= !it->first->DoFileSave();
 
                         if (thereIsActiveWorkspace)
-                            OEWorkspaceManager::Get().WorkspaceSave(false);
+                            OEWorkspaceStore::Get().WorkspaceSave(false);
                     }
                     else
                     {
                         if (thereIsActiveWorkspace)
-                            OEWorkspaceManager::Get().WorkspaceSave(false);
+                            OEWorkspaceStore::Get().WorkspaceSave(false);
                         else
-                            OEWorkspaceManager::Get().WorkspaceSaveQuick();
+                            OEWorkspaceStore::Get().WorkspaceSaveQuick();
                     }
                 }
                 break;

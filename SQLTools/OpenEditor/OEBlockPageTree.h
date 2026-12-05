@@ -29,7 +29,7 @@
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemCombo.h"
 
-	using OpenEditor::SettingsManager;
+	using OpenEditor::SettingsCatalog;
 
 // The "Editor::Selection" settings page, which replaces COEBlockPage
 // (IDD_OE_BLOCKS). All the page plumbing - the shared empty dialog template, tree
@@ -92,7 +92,7 @@
 class COEBlockPageTree : public Common::CPropTreePage
 {
 public:
-	COEBlockPageTree (SettingsManager& manager);
+	COEBlockPageTree (SettingsCatalog& catalog);
 	virtual ~COEBlockPageTree ();
 
 	// Dialog Data
@@ -104,7 +104,7 @@ protected:
 	virtual void SaveTreeState ();
 
 private:
-	SettingsManager& m_manager;
+	SettingsCatalog& m_catalog;
 
 	CPropTreeItem* m_pGeneralGroup;
 	CPropTreeItem* m_pColumnGroup;
