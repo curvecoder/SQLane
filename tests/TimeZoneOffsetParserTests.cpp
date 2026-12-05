@@ -1,11 +1,11 @@
-#include "Common/TimeZoneOffsetParser.h"
+#include "SqlValues/TimeZoneOffsetParser.h"
 
 #include <doctest/doctest.h>
 
 #include <optional>
 
-using Common::ParseTimeZoneOffset;
-using Common::TimeZoneOffset;
+using SqlValues::ParseTimeZoneOffset;
+using SqlValues::TimeZoneOffset;
 
 namespace {
 

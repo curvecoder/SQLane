@@ -42,7 +42,6 @@ static char THIS_FILE[]=__FILE__;
 namespace OraMetaDict 
 {
     using namespace std;
-    using namespace Common;
 
     const int cn_cons_owner             = 0;
     const int cn_cons_table_name        = 1;

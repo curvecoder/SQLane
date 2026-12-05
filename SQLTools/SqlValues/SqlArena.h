@@ -22,7 +22,7 @@
 #include <cstddef>
 #include <memory>
 
-namespace Common {
+namespace SqlValues {
 
 // Gives an arena's region back the way it was obtained: VirtualFree for a reservation, the heap otherwise.
 // Outside SqlArena so that it is a complete type, default-constructible, where std::unique_ptr needs it.
@@ -98,4 +98,4 @@ private:
     std::size_t m_used = 0;
 };
 
-} // namespace Common
+} // namespace SqlValues

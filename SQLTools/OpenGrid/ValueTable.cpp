@@ -22,11 +22,11 @@
 #include "ValueTable.h"
 
 #include "CalcLines.h" // calc_lines: the one definition, shared verbatim with StringTable.cpp
-#include "Common/SqlArena.h"
-#include "Common/SqlFormat.h"
-#include "Common/SqlValue.h"
-#include "Common/ValueDict.h"
 #include "Containers/NVector.h"
+#include "SqlValues/SqlArena.h"
+#include "SqlValues/SqlFormat.h"
+#include "SqlValues/SqlValue.h"
+#include "SqlValues/ValueDict.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -37,10 +37,10 @@
 
 namespace OG2 {
 
-using Common::SqlArena;
-using Common::SqlValue;
-using Common::SqlValueHeader;
-using Common::SqlValueKind;
+using SqlValues::SqlArena;
+using SqlValues::SqlValue;
+using SqlValues::SqlValueHeader;
+using SqlValues::SqlValueKind;
 
 namespace {
 
@@ -86,7 +86,7 @@ bool ValueTable::Reserve(std::size_t bytes)
 void ValueTable::Format(int ncols)
 {
     m_columns = std::max(ncols, 0);
-    m_precisions.assign(Columns(), Common::FractionalPrecision());
+    m_precisions.assign(Columns(), SqlValues::FractionalPrecision());
     Clear();
 
     // SqlArena::Allocate hands back NullOffset until the region exists, so reserving here is what
@@ -96,7 +96,7 @@ void ValueTable::Format(int ncols)
     }
 }
 
-void ValueTable::SetColumnPrecision(int col, Common::FractionalPrecision precision)
+void ValueTable::SetColumnPrecision(int col, SqlValues::FractionalPrecision precision)
 {
     if (col < 0 || col >= m_columns) {
         return;
@@ -370,7 +370,7 @@ const ValueTable::InternSample* ValueTable::FindSample(int col) const
     return &m_samples.at(static_cast<std::size_t>(col));
 }
 
-ValueTable::CellOffset ValueTable::InternCell(int col, Common::ValueDict::FreshPayload fresh)
+ValueTable::CellOffset ValueTable::InternCell(int col, SqlValues::ValueDict::FreshPayload fresh)
 {
     // A NULL stores no payload, is already shared and is not worth sampling; a negative column
     // has no ordinal to key a dictionary entry on.
@@ -423,7 +423,7 @@ void ValueTable::CountSample(unsigned col, bool keptOwnPayload)
     sample.decided = true;
 }
 
-ValueTable::CellOffset ValueTable::AdoptCell(int col, const Common::SqlArena& scratch, CellOffset stored)
+ValueTable::CellOffset ValueTable::AdoptCell(int col, const SqlValues::SqlArena& scratch, CellOffset stored)
 {
     if (SqlArena::NullOffset == stored) {
         return stored; // a NULL: the caller redirects this onto the shared Null payload
@@ -438,7 +438,7 @@ ValueTable::CellOffset ValueTable::AdoptCell(int col, const Common::SqlArena& sc
     if (col < 0) {
         // No ordinal to key a dictionary entry on, so copy without interning. Flags travel with
         // the payload, so one the cursor marked stays marked rather than taking this table's default.
-        return SqlValue::Store(m_arena, src.Kind(), Common::SqlValueBody{src.Body(), header->len},
+        return SqlValue::Store(m_arena, src.Kind(), SqlValues::SqlValueBody{src.Body(), header->len},
                                header->flags);
     }
 

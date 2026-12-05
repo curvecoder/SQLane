@@ -146,9 +146,9 @@ public:
     BASE_SOURCE_COL_PROPERTY(int,              CharHeight);  // Set/GetColCharHeight
     BASE_SOURCE_COL_PROPERTY(EColumnAlignment, Alignment);   // Set/GetColAlignment
 
-    // Oracle type class of the column, as Common::SqlValueKind. The define worker captures it and
+    // Oracle type class of the column, as SqlValues::SqlValueKind. The define worker captures it and
     // UI-thread paths read it back, so alignment and export stop asking a live cursor.
-    BASE_SOURCE_COL_PROPERTY(Common::SqlValueKind, Kind);    // Set/GetColKind
+    BASE_SOURCE_COL_PROPERTY(SqlValues::SqlValueKind, Kind);    // Set/GetColKind
 
     // First fix column image support
     virtual int GetImageIndex  (int row) const = 0;
@@ -189,12 +189,12 @@ protected:
         int                  m_CharWidth;
         int                  m_CharHeight;
         EColumnAlignment     m_Alignment;
-        Common::SqlValueKind m_Kind;
+        SqlValues::SqlValueKind m_Kind;
 
         // Text is the neutral default and pairs with ecaLeft: an unclassified column is left-aligned
         // and quoted on export. The define worker overwrites m_Kind for every column it classifies.
         ColumnInfo () : m_CharHeight(1), m_CharWidth(10), m_Alignment(ecaLeft),
-                        m_Kind(Common::SqlValueKind::Text) {}
+                        m_Kind(SqlValues::SqlValueKind::Text) {}
     };
 
     Containers::nvector<ColumnInfo> m_ColumnInfo;
@@ -225,7 +225,7 @@ public:
 
     // Typed payload access, for formats that must know a value's kind. False when the source holds
     // text only (GridStringSource among them); the handle borrows arena memory for the call only.
-    virtual bool GetCellSqlValue (Common::SqlValue&, int row, int col) const { return false; }
+    virtual bool GetCellSqlValue (SqlValues::SqlValue&, int row, int col) const { return false; }
 
     // Public here exactly as it already was in GridStringSource: GridSourceBase declares this
     // overload protected, and the host windows call it through the source pointer.
@@ -350,7 +350,7 @@ public:
 
     // The typed seam IGridTextSource declares, answered from m_table.GetValue(). Grid-space indices:
     // the same orientation swap GetCellStr() performs, because the table is always rows-as-records.
-    virtual bool GetCellSqlValue (Common::SqlValue& out, int row, int col) const;
+    virtual bool GetCellSqlValue (SqlValues::SqlValue& out, int row, int col) const;
 
     virtual void GetMaxColumnWidthByFirstLine (Containers::nvector<size_t>&, int from, int to) const;
 

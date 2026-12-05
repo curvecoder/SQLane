@@ -1,4 +1,4 @@
-#include "Common/SqlNumber.h"
+#include "SqlValues/SqlNumber.h"
 
 #include <doctest/doctest.h>
 
@@ -11,22 +11,22 @@ namespace {
 
 using Bytes = std::vector<unsigned char>;
 
-Common::SqlNumber Decoded(const Bytes& bytes)
+SqlValues::SqlNumber Decoded(const Bytes& bytes)
 {
-    Common::SqlNumber number;
-    REQUIRE(Common::SqlNumber::Decode(bytes.data(), static_cast<int>(bytes.size()), number));
+    SqlValues::SqlNumber number;
+    REQUIRE(SqlValues::SqlNumber::Decode(bytes.data(), static_cast<int>(bytes.size()), number));
     return number;
 }
 
 bool Decodes(const Bytes& bytes)
 {
-    Common::SqlNumber number;
-    return Common::SqlNumber::Decode(bytes.data(), static_cast<int>(bytes.size()), number);
+    SqlValues::SqlNumber number;
+    return SqlValues::SqlNumber::Decode(bytes.data(), static_cast<int>(bytes.size()), number);
 }
 
-Bytes Encoded(const Common::SqlNumber& number)
+Bytes Encoded(const SqlValues::SqlNumber& number)
 {
-    Bytes bytes(Common::SqlNumber::MaxBytes);
+    Bytes bytes(SqlValues::SqlNumber::MaxBytes);
     const int written = number.ToOciBytes(bytes.data(), static_cast<int>(bytes.size()));
     bytes.resize(static_cast<std::size_t>(written));
     return bytes;
@@ -93,7 +93,7 @@ Bytes MinusHalf()
 
 TEST_CASE("SqlNumber_WhenDefaultConstructed_IsZero")
 {
-    const Common::SqlNumber number;
+    const SqlValues::SqlNumber number;
 
     CHECK(number.IsZero());
     CHECK(number.ToCanonical() == "0");
@@ -106,7 +106,7 @@ TEST_CASE("Decode_WhenBytesEncodeZero_ReturnsZero")
 
 TEST_CASE("Decode_WhenBytesEncodeAPositiveNumber_ReturnsItsDigitsAndExponent")
 {
-    const Common::SqlNumber number = Decoded(OneHundredTwentyThree());
+    const SqlValues::SqlNumber number = Decoded(OneHundredTwentyThree());
 
     CHECK(number.len == 2);
     CHECK(number.exp == 2);
@@ -117,7 +117,7 @@ TEST_CASE("Decode_WhenBytesEncodeAPositiveNumber_ReturnsItsDigitsAndExponent")
 
 TEST_CASE("Decode_WhenBytesEncodeANegativeNumber_StopsAtTheTerminator")
 {
-    const Common::SqlNumber number = Decoded({0x3D, 100, 78, 102, 5});
+    const SqlValues::SqlNumber number = Decoded({0x3D, 100, 78, 102, 5});
 
     CHECK(number.len == 2);
     CHECK(number.exp == 2);
@@ -144,9 +144,9 @@ TEST_CASE("Decode_WhenSizeIsOutOfRange_ReturnsFalse")
 
 TEST_CASE("Decode_WhenPointerIsNull_ReturnsFalse")
 {
-    Common::SqlNumber number;
+    SqlValues::SqlNumber number;
 
-    CHECK_FALSE(Common::SqlNumber::Decode(nullptr, 2, number));
+    CHECK_FALSE(SqlValues::SqlNumber::Decode(nullptr, 2, number));
 }
 
 TEST_CASE("Decode_WhenSingleByteIsNotZero_ReturnsFalse")
@@ -166,17 +166,17 @@ TEST_CASE("Decode_WhenMantissaIsFull_KeepsTwentyDigits")
     Bytes bytes(21, 100);
     bytes[0] = 0xC1;
 
-    const Common::SqlNumber number = Decoded(bytes);
+    const SqlValues::SqlNumber number = Decoded(bytes);
 
-    CHECK(number.len == Common::SqlNumber::MaxDigits);
+    CHECK(number.len == SqlValues::SqlNumber::MaxDigits);
 }
 
 TEST_CASE("Decode_WhenBytesAreMalformed_LeavesTheOutputAtZero")
 {
-    Common::SqlNumber number = Decoded(One());
+    SqlValues::SqlNumber number = Decoded(One());
     const Bytes malformed = {0xC1, 0};
 
-    CHECK_FALSE(Common::SqlNumber::Decode(malformed.data(), 2, number));
+    CHECK_FALSE(SqlValues::SqlNumber::Decode(malformed.data(), 2, number));
 
     CHECK(number.IsZero());
 }
@@ -185,8 +185,8 @@ TEST_CASE("FromOciBytes_WhenBytesAreMalformed_ReturnsZero")
 {
     const Bytes malformed = {0xC1, 0};
 
-    CHECK(Common::SqlNumber::FromOciBytes(malformed.data(), 2).IsZero());
-    CHECK(Common::SqlNumber::FromOciBytes(TwelveAndAHalf().data(), 3).ToCanonical() == "12.5");
+    CHECK(SqlValues::SqlNumber::FromOciBytes(malformed.data(), 2).IsZero());
+    CHECK(SqlValues::SqlNumber::FromOciBytes(TwelveAndAHalf().data(), 3).ToCanonical() == "12.5");
 }
 
 TEST_CASE("ToOciBytes_WhenNumberIsDecoded_ReturnsTheSameBytes")

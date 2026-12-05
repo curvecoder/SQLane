@@ -26,7 +26,7 @@
 #include <string>
 #include <string_view>
 
-namespace Common {
+namespace SqlValues {
 
 // The fractional seconds precision of a TIMESTAMP column, 0 to 9, as OCI describes it: a TIMESTAMP(6)
 // holds 6 digits. FF without a digit writes that many, and a precision of 0 drops X as well. A value
@@ -145,4 +145,4 @@ private:
     char m_group = ',';
 };
 
-} // namespace Common
+} // namespace SqlValues

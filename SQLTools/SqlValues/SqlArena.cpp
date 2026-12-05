@@ -31,7 +31,7 @@
 #include <windows.h>
 #endif
 
-namespace Common {
+namespace SqlValues {
 namespace {
 
 // Offsets are 32-bit, so the region has to fit below 4 GB.
@@ -175,4 +175,4 @@ void SqlArena::Free()
     m_used = 0;
 }
 
-} // namespace Common
+} // namespace SqlValues

@@ -45,7 +45,7 @@
 #include <string_view>
 #include <tuple>
 
-namespace Common {
+namespace SqlValues {
 
 namespace {
 
@@ -562,4 +562,4 @@ std::string SqlValue::ToSqlLiteral(unsigned options) const
     }
 }
 
-} // namespace Common
+} // namespace SqlValues

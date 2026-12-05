@@ -23,7 +23,7 @@
 #include <string>
 #include <type_traits>
 
-namespace Common {
+namespace SqlValues {
 
 // Exact decimal, our copy of Oracle NUMBER: value = 0.d1d2...dk (base 100) * 100^exp.
 // On the wire the exponent byte's high bit is the sign and negatives carry a 102 terminator.
@@ -59,4 +59,4 @@ struct SqlNumber {
 static_assert(std::is_trivially_copyable_v<SqlNumber>, "the arena copies SqlNumber as raw bytes");
 static_assert(sizeof(SqlNumber) == 3 + SqlNumber::MaxDigits, "padding would make equal values hash apart");
 
-} // namespace Common
+} // namespace SqlValues

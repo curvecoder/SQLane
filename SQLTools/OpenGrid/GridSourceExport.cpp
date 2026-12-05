@@ -38,7 +38,7 @@
 #include <COMMON/SimpleDragDataSource.h>         // for Drag & Drop
 #include <Text/StringTransforms.h>
 #include <Text/JsonWriter.h>
-#include <COMMON/SqlNumber.h>
+#include <SqlValues/SqlNumber.h>
 #include <Platform/AppGlobal.h> // Global::SetStatusText, so a streamer can refuse without a modal box (B15)
 #include <cmath>
 #include <limits>
@@ -1114,22 +1114,22 @@ void HtmlStreamer::writeCell (std::ostream& of, int row, int col) const
 
 // The SqlValueKind name used in the meta block. Kept here rather than in Common/: it is a JSON
 // export spelling, and Common:: must not know about the format that consumes it.
-static const char* JsonKindName (Common::SqlValueKind k)
+static const char* JsonKindName (SqlValues::SqlValueKind k)
 {
     switch (k)
     {
-    case Common::SqlValueKind::Null:         return "Null";
-    case Common::SqlValueKind::Text:         return "Text";
-    case Common::SqlValueKind::Number:       return "Number";
-    case Common::SqlValueKind::BinaryFloat:  return "BinaryFloat";
-    case Common::SqlValueKind::BinaryDouble: return "BinaryDouble";
-    case Common::SqlValueKind::Date:         return "Date";
-    case Common::SqlValueKind::Timestamp:    return "Timestamp";
-    case Common::SqlValueKind::TimestampTz:  return "TimestampTz";
-    case Common::SqlValueKind::TimestampLtz: return "TimestampLtz";
-    case Common::SqlValueKind::IntervalYm:   return "IntervalYm";
-    case Common::SqlValueKind::IntervalDs:   return "IntervalDs";
-    case Common::SqlValueKind::Raw:          return "Raw";
+    case SqlValues::SqlValueKind::Null:         return "Null";
+    case SqlValues::SqlValueKind::Text:         return "Text";
+    case SqlValues::SqlValueKind::Number:       return "Number";
+    case SqlValues::SqlValueKind::BinaryFloat:  return "BinaryFloat";
+    case SqlValues::SqlValueKind::BinaryDouble: return "BinaryDouble";
+    case SqlValues::SqlValueKind::Date:         return "Date";
+    case SqlValues::SqlValueKind::Timestamp:    return "Timestamp";
+    case SqlValues::SqlValueKind::TimestampTz:  return "TimestampTz";
+    case SqlValues::SqlValueKind::TimestampLtz: return "TimestampLtz";
+    case SqlValues::SqlValueKind::IntervalYm:   return "IntervalYm";
+    case SqlValues::SqlValueKind::IntervalDs:   return "IntervalDs";
+    case SqlValues::SqlValueKind::Raw:          return "Raw";
     default:                                 return "Unsupported";
     }
 }
@@ -1177,7 +1177,7 @@ JsonStreamer::JsonStreamer (const IGridTextSource& source, int startRow, int row
 
 string JsonStreamer::sampleKind (int row, int col) const
 {
-    Common::SqlValue v;
+    SqlValues::SqlValue v;
     if (!m_source.GetCellSqlValue(v, row, col) || v.IsNull())
         return string();
     return JsonKindName(v.Kind());
@@ -1192,7 +1192,7 @@ string JsonStreamer::sampleKind (int row, int col) const
  */
 void JsonStreamer::writeValue (Text::JsonWriter& w, int row, int col) const
 {
-    Common::SqlValue v;
+    SqlValues::SqlValue v;
     if (!m_source.GetCellSqlValue(v, row, col))
     {
         // No payloads on this source - GridStringSource. The plan's fallback: today's export text.
@@ -1211,19 +1211,19 @@ void JsonStreamer::writeValue (Text::JsonWriter& w, int row, int col) const
 
     switch (v.Kind())
     {
-    case Common::SqlValueKind::Number:
+    case SqlValues::SqlValueKind::Number:
         // ToCanonical(), never a double. Loses nothing across both exponent extremes.
-        if (const Common::SqlNumber* n = v.Number())
+        if (const SqlValues::SqlNumber* n = v.Number())
         {
             w.RawNumber(n->ToCanonical());
             return;
         }
         break;
 
-    case Common::SqlValueKind::BinaryFloat:
-    case Common::SqlValueKind::BinaryDouble:
+    case SqlValues::SqlValueKind::BinaryFloat:
+    case SqlValues::SqlValueKind::BinaryDouble:
     {
-        const bool isFloat = (Common::SqlValueKind::BinaryFloat == v.Kind());
+        const bool isFloat = (SqlValues::SqlValueKind::BinaryFloat == v.Kind());
         float  f = 0;
         double d = 0;
         if (isFloat ? v.BinaryFloat(f) : v.BinaryDouble(d))
@@ -1253,8 +1253,8 @@ void JsonStreamer::writeValue (Text::JsonWriter& w, int row, int col) const
         break;
     }
 
-    case Common::SqlValueKind::Date:
-        if (const Common::SqlDate* dt = v.Date())
+    case SqlValues::SqlValueKind::Date:
+        if (const SqlValues::SqlDate* dt = v.Date())
         {
             char buf[32];
             sprintf_s(buf, sizeof(buf), "%04d-%02u-%02uT%02u:%02u:%02u",
@@ -1264,10 +1264,10 @@ void JsonStreamer::writeValue (Text::JsonWriter& w, int row, int col) const
             return;
         }
         break;
-    case Common::SqlValueKind::Timestamp:
-    case Common::SqlValueKind::TimestampTz:
-    case Common::SqlValueKind::TimestampLtz:
-        if (const Common::SqlTimestamp* ts = v.Timestamp())
+    case SqlValues::SqlValueKind::Timestamp:
+    case SqlValues::SqlValueKind::TimestampTz:
+    case SqlValues::SqlValueKind::TimestampLtz:
+        if (const SqlValues::SqlTimestamp* ts = v.Timestamp())
         {
             char buf[80];
             int n = sprintf_s(buf, sizeof(buf), "%04d-%02u-%02uT%02u:%02u:%02u",
@@ -1285,7 +1285,7 @@ void JsonStreamer::writeValue (Text::JsonWriter& w, int row, int col) const
             }
             // A named region has no ISO-8601 slot, so only the offset goes out; for LTZ that is the
             // session offset captured at fetch.
-            if (Common::SqlValueKind::Timestamp != v.Kind())
+            if (SqlValues::SqlValueKind::Timestamp != v.Kind())
             {
                 const char sign = (ts->tzHour < 0 || ts->tzMinute < 0) ? '-' : '+';
                 sprintf_s(buf + n, sizeof(buf) - n, "%c%02d:%02d",
@@ -1296,9 +1296,9 @@ void JsonStreamer::writeValue (Text::JsonWriter& w, int row, int col) const
         }
         break;
 
-    case Common::SqlValueKind::IntervalYm:
+    case SqlValues::SqlValueKind::IntervalYm:
         // ISO-8601 duration, not Oracle's INTERVAL '...' literal.
-        if (const Common::SqlIntervalYm* iv = v.IntervalYm())
+        if (const SqlValues::SqlIntervalYm* iv = v.IntervalYm())
         {
             char buf[48];
             sprintf_s(buf, sizeof(buf), "%sP%dY%dM",
@@ -1309,8 +1309,8 @@ void JsonStreamer::writeValue (Text::JsonWriter& w, int row, int col) const
         }
         break;
 
-    case Common::SqlValueKind::IntervalDs:
-        if (const Common::SqlIntervalDs* iv = v.IntervalDs())
+    case SqlValues::SqlValueKind::IntervalDs:
+        if (const SqlValues::SqlIntervalDs* iv = v.IntervalDs())
         {
             // Full precision. The display hardcodes 2 fractional digits while ToSqlLiteral exports
             // all nine; JSON agrees with the export, not the display.
@@ -1336,7 +1336,7 @@ void JsonStreamer::writeValue (Text::JsonWriter& w, int row, int col) const
         }
         break;
 
-    case Common::SqlValueKind::Raw:
+    case SqlValues::SqlValueKind::Raw:
     {
         size_t len = 0;
         const char* p = v.Text(len);
@@ -1352,9 +1352,9 @@ void JsonStreamer::writeValue (Text::JsonWriter& w, int row, int col) const
         break;
     }
 
-    case Common::SqlValueKind::Null:
-    case Common::SqlValueKind::Text:
-    case Common::SqlValueKind::Unsupported:
+    case SqlValues::SqlValueKind::Null:
+    case SqlValues::SqlValueKind::Text:
+    case SqlValues::SqlValueKind::Unsupported:
     default:
         break;
     }

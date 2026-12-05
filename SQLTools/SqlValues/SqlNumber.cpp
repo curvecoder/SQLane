@@ -28,7 +28,7 @@
 #include <string>
 #include <string_view>
 
-namespace Common {
+namespace SqlValues {
 
 namespace {
 
@@ -272,4 +272,4 @@ std::string SqlNumber::ToCanonical() const
     return out;
 }
 
-} // namespace Common
+} // namespace SqlValues

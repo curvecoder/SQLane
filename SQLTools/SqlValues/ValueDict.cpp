@@ -29,7 +29,7 @@
 #include <utility>
 #include <vector>
 
-namespace Common {
+namespace SqlValues {
 
 namespace {
 
@@ -293,4 +293,4 @@ SqlArena::CellOffset ValueDict::InternStored(SqlArena& arena, unsigned col, Fres
     return fresh.offset;
 }
 
-} // namespace Common
+} // namespace SqlValues

@@ -31,7 +31,7 @@
 #include "GridRowIdEdit.h"
 #include "OCI8/ACursor.h"
 #include <Platform/AppGlobal.h>
-#include "COMMON/DisplayFormatting.h" // for print_time
+#include "SqlValues/DisplayFormatting.h" // for print_time
 
 #include "App/SQLTools.h"
 #include "App/DbObjectNameFormatter.h"
@@ -56,29 +56,29 @@ static char THIS_FILE[] = __FILE__;
 
 namespace {
 
-bool IsNumericKind (Common::SqlValueKind kind)
+bool IsNumericKind (SqlValues::SqlValueKind kind)
 {
     switch (kind)
     {
-    case Common::SqlValueKind::Number:
-    case Common::SqlValueKind::BinaryFloat:
-    case Common::SqlValueKind::BinaryDouble:
+    case SqlValues::SqlValueKind::Number:
+    case SqlValues::SqlValueKind::BinaryFloat:
+    case SqlValues::SqlValueKind::BinaryDouble:
         return true;
     default:
         return false;
     }
 }
 
-bool IsDatetimeKind (Common::SqlValueKind kind)
+bool IsDatetimeKind (SqlValues::SqlValueKind kind)
 {
     switch (kind)
     {
-    case Common::SqlValueKind::Date:
-    case Common::SqlValueKind::Timestamp:
-    case Common::SqlValueKind::TimestampTz:
-    case Common::SqlValueKind::TimestampLtz:
-    case Common::SqlValueKind::IntervalYm:
-    case Common::SqlValueKind::IntervalDs:
+    case SqlValues::SqlValueKind::Date:
+    case SqlValues::SqlValueKind::Timestamp:
+    case SqlValues::SqlValueKind::TimestampTz:
+    case SqlValues::SqlValueKind::TimestampLtz:
+    case SqlValues::SqlValueKind::IntervalYm:
+    case SqlValues::SqlValueKind::IntervalDs:
         return true;
     default:
         return false;
@@ -231,8 +231,8 @@ OciGridSource::~OciGridSource ()
         OciGridSource& m_source;
         std::shared_ptr<OCI8::AutoCursor> m_cursor;
         vector<string> m_headers;
-        vector<Common::SqlValueKind> m_kinds;
-        vector<Common::FractionalPrecision> m_precisions;
+        vector<SqlValues::SqlValueKind> m_kinds;
+        vector<SqlValues::FractionalPrecision> m_precisions;
 
         BackgroundTask_SetCursor (OciGridView& view, OciGridSource& source)
             : Task("SetCursor", 0),
@@ -772,7 +772,7 @@ void OciGridSource::SetCursor (OciGridView& view, std::unique_ptr<OCI8::AutoCurs
 void OciGridSource::ApplyGridFormatContext ()
 {
     const SQLToolsSettings& settings = GetSQLToolsSettings();
-    Common::SqlFormat& fmt = Table().Format();
+    SqlValues::SqlFormat& fmt = Table().Format();
 
     // Number: an empty setting means the same TM9 default the eager display path falls back to,
     // and SqlFormat's constructor already carries that default.
@@ -831,23 +831,23 @@ void OciGridSource::ApplyGridFormatContext ()
 // nothing has to be coerced.
 std::string OciGridSource::ValueExprFor (int tableCol, const char* bind) const
 {
-    const Common::SqlFormat& fmt = Table().Format();
+    const SqlValues::SqlFormat& fmt = Table().Format();
 
     // Whichever picture SqlFormat rendered with is the one named back, so display and parse cannot
     // drift apart; the setting-or-session choice was already settled in ApplyGridFormatContext.
     switch (GetColKind(tableCol))
     {
-    case Common::SqlValueKind::Date:
+    case SqlValues::SqlValueKind::Date:
         return OG2::BuildValueExpr(bind, "TO_DATE", fmt.DateFormat());
 
-    case Common::SqlValueKind::Timestamp:
+    case SqlValues::SqlValueKind::Timestamp:
         return OG2::BuildValueExpr(bind, "TO_TIMESTAMP", fmt.TimestampFormat());
 
-    case Common::SqlValueKind::TimestampTz:
-    case Common::SqlValueKind::TimestampLtz:  // rendered through the Tz picture, so parsed by it too
+    case SqlValues::SqlValueKind::TimestampTz:
+    case SqlValues::SqlValueKind::TimestampLtz:  // rendered through the Tz picture, so parsed by it too
         return OG2::BuildValueExpr(bind, "TO_TIMESTAMP_TZ", fmt.TimestampTzFormat());
 
-    case Common::SqlValueKind::Number:
+    case SqlValues::SqlValueKind::Number:
         // A minimal picture renders the shortest canonical text in the session's own decimal character,
         // which is exactly what a picture-less TO_NUMBER reads back, so no format model is named and
         // none can disagree. TM is not an input model TO_NUMBER accepts in any case. The wrapper still
@@ -862,19 +862,19 @@ std::string OciGridSource::ValueExprFor (int tableCol, const char* bind) const
             std::string("NLS_NUMERIC_CHARACTERS='") + fmt.DecimalChar() + fmt.GroupChar() + "'");
 
     // Rendered by %g in the session's decimal character, which is what these two read back.
-    case Common::SqlValueKind::BinaryFloat:
+    case SqlValues::SqlValueKind::BinaryFloat:
         return OG2::BuildValueExpr(bind, "TO_BINARY_FLOAT", std::string());
-    case Common::SqlValueKind::BinaryDouble:
+    case SqlValues::SqlValueKind::BinaryDouble:
         return OG2::BuildValueExpr(bind, "TO_BINARY_DOUBLE", std::string());
 
     // Neither takes a format model, so wrapping is only right while the picture is the empty default,
     // which renders Oracle's own canonical text: +1-06 and +1 12:00:00.000000000. A custom picture
     // renders text no function can read back, and a bare bind of it is ORA-01459 - there is no third
     // option, so the canonical case is the one worth getting right.
-    case Common::SqlValueKind::IntervalYm:
+    case SqlValues::SqlValueKind::IntervalYm:
         return fmt.IntervalYmFormat().empty()
              ? OG2::BuildValueExpr(bind, "TO_YMINTERVAL", std::string()) : std::string(bind);
-    case Common::SqlValueKind::IntervalDs:
+    case SqlValues::SqlValueKind::IntervalDs:
         return fmt.IntervalDsFormat().empty()
              ? OG2::BuildValueExpr(bind, "TO_DSINTERVAL", std::string()) : std::string(bind);
 
@@ -925,7 +925,7 @@ void OciGridSource::OnGridSettingsChanged ()
         bool   m_closeCursor;    // the size limit stopped us; the cursor still needs closing
         double m_lastFetchTime;
 
-        Common::SqlArena                         m_scratch;
+        SqlValues::SqlArena                         m_scratch;
         std::vector<OG2::ValueTable::CellOffset> m_offsets;
         std::vector<std::string>                 m_text;   // filled only on the eager fallback path
         bool                                     m_lazyRender;
@@ -1232,7 +1232,7 @@ void OciGridSource::FetchAll () // will wait until it is done
 
 void OciGridSource::AppendFetched (const std::vector<std::string>& text,
                                    std::vector<OG2::ValueTable::CellOffset>& offsets,
-                                   const Common::SqlArena& scratch,
+                                   const SqlValues::SqlArena& scratch,
                                    bool allRowsFetched,
                                    double lastFetchTime,
                                    bool& ignoreSizeLimit,
@@ -1280,7 +1280,7 @@ void OciGridSource::AppendFetched (const std::vector<std::string>& text,
                 const size_t idx = static_cast<size_t>(i) * ncols + col;
 
                 OG2::ValueTable::CellOffset off = Table().AdoptCell(col, scratch, offsets.at(idx));
-                if (Common::SqlArena::NullOffset == off)
+                if (SqlValues::SqlArena::NullOffset == off)
                     off = Table().NullPayload();
 
                 SetCell(row, col, off);
@@ -1340,9 +1340,9 @@ void OciGridSource::AppendFetched (const std::vector<std::string>& text,
                 o << m_bytesAllocated / 1024 / 1024 << "Mb.";
         }
 
-        o << ", exec " << Common::print_time(m_cursor->GetExecutionTime());
-        o << ", fetch " << Common::print_time(m_fetchTime);
-        o << ", total " << Common::print_time(m_cursor->GetExecutionTime() + m_fetchTime);
+        o << ", exec " << SqlValues::print_time(m_cursor->GetExecutionTime());
+        o << ", fetch " << SqlValues::print_time(m_fetchTime);
+        o << ", total " << SqlValues::print_time(m_cursor->GetExecutionTime() + m_fetchTime);
 
         Global::SetStatusText(o.str().c_str());
     }
@@ -1379,7 +1379,7 @@ void OciGridSource::GetCellStrForExport (string& str,  int line, int col, int su
     if (subformat > 0)
     {
         const unsigned literalOptions = GetSQLToolsSettings().GetGridExpAnsiLiterals()
-                                      ? Common::evlAnsiTemporal : Common::evlNone;
+                                      ? SqlValues::evlAnsiTemporal : SqlValues::evlNone;
         str = Table().GetValue(r, c).ToSqlLiteral(literalOptions);
         return;
     }
@@ -1390,7 +1390,7 @@ void OciGridSource::GetCellStrForExport (string& str,  int line, int col, int su
 
 bool OciGridSource::IsTextField (int col) const
 {
-    const Common::SqlValueKind kind = GetColKind(col);
+    const SqlValues::SqlValueKind kind = GetColKind(col);
 
     return !IsNumericKind(kind) && !IsDatetimeKind(kind);
 }

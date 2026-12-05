@@ -34,7 +34,7 @@
 #include "Platform/GUICommandDictionary.h"
 #include "Platform/FileSystemAccess.h"
 #include "Text/StringTransforms.h"
-#include "DisplayFormatting.h"
+#include "SqlValues/DisplayFormatting.h"
 #include "ShellContextMenu.h"
 #include "Text/MyUtf.h"
 
@@ -168,10 +168,10 @@ using namespace AutoIt::Common;
                 if (Platform::AppGetFileAttrs(path, &fileInformation))
                 {
                     if (!fileInformation.nFileSizeHigh)
-                        Common::format_number(fileSize, fileInformation.nFileSizeLow, L" bytes", false);
+                        SqlValues::format_number(fileSize, fileInformation.nFileSizeLow, L" bytes", false);
 
-                    Common::filetime_to_string(fileInformation.ftCreationTime,  creationTime);
-                    Common::filetime_to_string(fileInformation.ftLastWriteTime, lastModifiedTime);
+                    SqlValues::filetime_to_string(fileInformation.ftCreationTime,  creationTime);
+                    SqlValues::filetime_to_string(fileInformation.ftLastWriteTime, lastModifiedTime);
                 }
             }
 
@@ -286,7 +286,7 @@ using namespace AutoIt::Common;
                     if (!folders.IsEmpty()) tooltipText += L">= ";
                         
                     CString dirSizeStr;
-                    Common::format_number(dirSizeStr, (unsigned int)directorySize, L" bytes", false);
+                    SqlValues::format_number(dirSizeStr, (unsigned int)directorySize, L" bytes", false);
                     tooltipText +=  dirSizeStr;
                 }
             }

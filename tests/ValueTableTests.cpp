@@ -1,9 +1,9 @@
-#include "Common/SqlArena.h"
-#include "Common/SqlFormat.h"
-#include "Common/SqlValue.h"
 #include "Containers/NVector.h"
 #include "OpenGrid/CalcLines.h"
 #include "OpenGrid/ValueTable.h"
+#include "SqlValues/SqlArena.h"
+#include "SqlValues/SqlFormat.h"
+#include "SqlValues/SqlValue.h"
 #include "ValueTableFixture.h"
 
 #include <doctest/doctest.h>
@@ -14,17 +14,17 @@
 
 namespace {
 
-using Common::FractionalPrecision;
-using Common::SqlValueKind;
 using OG2::ValueTable;
+using SqlValues::FractionalPrecision;
+using SqlValues::SqlValueKind;
 using ValueTableFixture::Null;
 using ValueTableFixture::Offset;
 using ValueTableFixture::SmallTable;
 
 // 2024-03-05 14:07:09.123456789.
-Common::SqlTimestamp SampleTimestamp()
+SqlValues::SqlTimestamp SampleTimestamp()
 {
-    Common::SqlTimestamp timestamp{};
+    SqlValues::SqlTimestamp timestamp{};
     timestamp.year = 2024;
     timestamp.month = 3;
     timestamp.day = 5;
@@ -50,9 +50,9 @@ public:
     void AppendSample()
     {
         const int row = m_table.Append();
-        const Common::SqlArena::CellOffset offset =
-            Common::SqlValue::StorePod(m_table.Arena(), SqlValueKind::Timestamp, SampleTimestamp());
-        REQUIRE(offset != Common::SqlArena::NullOffset);
+        const SqlValues::SqlArena::CellOffset offset =
+            SqlValues::SqlValue::StorePod(m_table.Arena(), SqlValueKind::Timestamp, SampleTimestamp());
+        REQUIRE(offset != SqlValues::SqlArena::NullOffset);
         m_table.SetCell(row, 0, offset);
         m_table.SetCell(row, 1, offset);
     }
@@ -183,7 +183,7 @@ TEST_CASE("Format_WhenTableHoldsRows_DropsThemAndTheirPayloads")
     small.Table().Format(1);
 
     CHECK(small.Table().GetRowCount() == 0);
-    CHECK(small.Table().Arena().Used() == Common::SqlArena::Align);
+    CHECK(small.Table().Arena().Used() == SqlValues::SqlArena::Align);
 }
 
 TEST_CASE("DefaultReserve_WhenAskedOnThisPlatform_IsTwoGigabytesOnX64AndOtherwiseQuarterOfOne")
@@ -290,7 +290,7 @@ TEST_CASE("SetNullText_WhenMarkerIsLongerThanAPayloadCanHold_ReturnsFalse")
 {
     SmallTable small(1);
 
-    CHECK_FALSE(small.Table().SetNullText(std::string(Common::SqlValueHeader::MaxLen + 1, 'n')));
+    CHECK_FALSE(small.Table().SetNullText(std::string(SqlValues::SqlValueHeader::MaxLen + 1, 'n')));
 }
 
 TEST_CASE("SetNullText_WhenArenaIsExhausted_ReturnsFalseAndKeepsThePreviousMarker")
@@ -299,7 +299,7 @@ TEST_CASE("SetNullText_WhenArenaIsExhausted_ReturnsFalseAndKeepsThePreviousMarke
     REQUIRE(small.Table().SetNullText("(null)"));
     small.Table().Append();
 
-    CHECK_FALSE(small.Table().SetNullText(std::string(Common::SqlValueHeader::MaxLen, 'n')));
+    CHECK_FALSE(small.Table().SetNullText(std::string(SqlValues::SqlValueHeader::MaxLen, 'n')));
 
     CHECK(small.TextAt(0, 0) == "(null)");
 }
@@ -374,7 +374,7 @@ TEST_CASE("DeleteAll_WhenTableHoldsRows_DropsRowsPayloadsAndTheNullPayload")
     CHECK(small.Table().GetRowCount() == 0);
     CHECK(small.Table().GetColumnCount() == 1);
     CHECK(small.Table().NullPayload() == Null);
-    CHECK(small.Table().Arena().Used() == Common::SqlArena::Align);
+    CHECK(small.Table().Arena().Used() == SqlValues::SqlArena::Align);
 }
 
 TEST_CASE("Clear_WhenTableHoldsRows_KeepsTheColumnsAndTheReservation")
@@ -463,8 +463,8 @@ TEST_CASE("GetValue_WhenCellHoldsAPayload_ReadsItsKindAndTruncation")
     SmallTable small(2);
     const int row = small.Table().Append();
     small.Table().SetCell(row, 0, small.Store("abc"));
-    small.Table().SetCell(row, 1,
-                          Common::SqlValue::StoreText(small.Table().Arena(), "abc", 3, Common::evfTruncated));
+    small.Table().SetCell(
+        row, 1, SqlValues::SqlValue::StoreText(small.Table().Arena(), "abc", 3, SqlValues::evfTruncated));
 
     CHECK(small.Table().GetValue(row, 0).Kind() == SqlValueKind::Text);
     CHECK_FALSE(small.Table().IsNullCell(row, 0));
@@ -555,7 +555,7 @@ TEST_CASE("SetText_WhenArenaIsExhausted_ReturnsFalseAndLeavesTheValueReadable")
     const int row = small.Table().Append();
     small.Table().SetCell(row, 0, small.Store("abc"));
 
-    CHECK_FALSE(small.Table().SetText(row, 0, std::string(Common::SqlValueHeader::MaxLen, 't')));
+    CHECK_FALSE(small.Table().SetText(row, 0, std::string(SqlValues::SqlValueHeader::MaxLen, 't')));
     CHECK(small.Table().GetValue(row, 0).Kind() == SqlValueKind::Text);
 }
 
@@ -610,7 +610,7 @@ TEST_CASE("OverwriteText_WhenArenaIsExhausted_ReturnsFalseAndKeepsTheOldValue")
     SmallTable small(1);
     small.AppendRow({"old"});
 
-    CHECK_FALSE(small.Table().OverwriteText(0, 0, std::string(Common::SqlValueHeader::MaxLen, 'n')));
+    CHECK_FALSE(small.Table().OverwriteText(0, 0, std::string(SqlValues::SqlValueHeader::MaxLen, 'n')));
 
     CHECK(small.TextAt(0, 0) == "old");
 }

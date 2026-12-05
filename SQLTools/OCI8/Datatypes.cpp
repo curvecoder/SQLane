@@ -1810,20 +1810,20 @@ namespace
 {
     // Stores already-rendered display text under an explicit kind. Used by the fallbacks below,
     // where the goal is to keep the cell readable rather than to keep it typed.
-    Common::SqlArena::CellOffset StoreRendered (Common::SqlArena& arena, Common::SqlValueKind kind,
+    SqlValues::SqlArena::CellOffset StoreRendered (SqlValues::SqlArena& arena, SqlValues::SqlValueKind kind,
                                                 const string& text)
     {
-        return Common::SqlValue::Store(arena, kind, Common::SqlValueBody{text.data(), text.size()});
+        return SqlValues::SqlValue::Store(arena, kind, SqlValues::SqlValueBody{text.data(), text.size()});
     }
 }
 
 // Base: render exactly what GetString() renders today and store it as text. Any type that has
 // not been overridden therefore behaves as it does now, which is what makes the per-column
 // swap in Stage 3/4 safe to do incrementally.
-Common::SqlArena::CellOffset Variable::GetValue (Common::SqlArena& arena) const
+SqlValues::SqlArena::CellOffset Variable::GetValue (SqlValues::SqlArena& arena) const
 {
     if (IsNull())
-        return Common::SqlArena::NullOffset;
+        return SqlValues::SqlArena::NullOffset;
 
     string str;
     GetString(str, m_null);
@@ -1831,26 +1831,26 @@ Common::SqlArena::CellOffset Variable::GetValue (Common::SqlArena& arena) const
     // IsTruncated() is virtual, so this one call also picks up LobVar's clamp-based answer. Read
     // after GetString() on purpose: that is the call which resolves the LOB length and therefore
     // the only point at which a cut can have been recorded.
-    const unsigned flags = IsTruncated() ? Common::evfTruncated : Common::evfNone;
-    return Common::SqlValue::StoreText(arena, str.data(), str.size(), flags);
+    const unsigned flags = IsTruncated() ? SqlValues::evfTruncated : SqlValues::evfNone;
+    return SqlValues::SqlValue::StoreText(arena, str.data(), str.size(), flags);
 }
 
-Common::SqlArena::CellOffset RefCursorVariable::GetValue (Common::SqlArena& arena) const
+SqlValues::SqlArena::CellOffset RefCursorVariable::GetValue (SqlValues::SqlArena& arena) const
 {
     if (IsNull())
-        return Common::SqlArena::NullOffset;
+        return SqlValues::SqlArena::NullOffset;
 
     string str;
     GetString(str, m_null);
-    return StoreRendered(arena, Common::SqlValueKind::Unsupported, str);
+    return StoreRendered(arena, SqlValues::SqlValueKind::Unsupported, str);
 }
 
 // D1: NUMBER keeps its exact decimal value. OCINumber is decoded by our own reader, so this
 // path makes no OCINumberToText call and its result does not depend on the NLS settings.
-Common::SqlArena::CellOffset NumberVar::GetValue (Common::SqlArena& arena) const
+SqlValues::SqlArena::CellOffset NumberVar::GetValue (SqlValues::SqlArena& arena) const
 {
     if (IsNull())
-        return Common::SqlArena::NullOffset;
+        return SqlValues::SqlArena::NullOffset;
 
     // An OCINumber is Oracle's VARNUM image, not a bare exponent+mantissa: byte 0 holds the
     // length of the number data that follows it, and OCI writes only that many bytes, so the
@@ -1861,15 +1861,15 @@ Common::SqlArena::CellOffset NumberVar::GetValue (Common::SqlArena& arena) const
     const unsigned char* const raw = reinterpret_cast<const unsigned char*>(&m_value);
     const int len = static_cast<int>(raw[0]);
 
-    Common::SqlNumber num;
+    SqlValues::SqlNumber num;
     if (0 < len && len <= static_cast<int>(sizeof(m_value)) - 1
-        && Common::SqlNumber::Decode(raw + 1, len, num))
-        return Common::SqlValue::StoreNumber(arena, num);
+        && SqlValues::SqlNumber::Decode(raw + 1, len, num))
+        return SqlValues::SqlValue::StoreNumber(arena, num);
 
     // Malformed bytes. Showing the cell untyped beats silently losing it.
     string str;
     GetString(str, m_null);
-    return StoreRendered(arena, Common::SqlValueKind::Unsupported, str);
+    return StoreRendered(arena, SqlValues::SqlValueKind::Unsupported, str);
 }
 
 // Every value is stored bitwise, NaN and +-Inf included, so a float/double cell costs 4/8 bytes
@@ -1888,36 +1888,36 @@ Common::SqlArena::CellOffset NumberVar::GetValue (Common::SqlArena& arena) const
 // The display is untouched: the fetch worker parks GetString()'s "NaN"/"Inf"/"-Inf" beside the
 // payload (OciSource.cpp:466 and :653) and GetCellStr() reads only that, so the kind was never
 // where the text came from. A negative NaN has no Oracle spelling and renders as BINARY_FLOAT_NAN.
-Common::SqlArena::CellOffset BinaryFloatVar::GetValue (Common::SqlArena& arena) const
+SqlValues::SqlArena::CellOffset BinaryFloatVar::GetValue (SqlValues::SqlArena& arena) const
 {
     if (IsNull())
-        return Common::SqlArena::NullOffset;
+        return SqlValues::SqlArena::NullOffset;
 
-    return Common::SqlValue::StorePod(arena, Common::SqlValueKind::BinaryFloat, m_value);
+    return SqlValues::SqlValue::StorePod(arena, SqlValues::SqlValueKind::BinaryFloat, m_value);
 }
 
-Common::SqlArena::CellOffset BinaryDoubleVar::GetValue (Common::SqlArena& arena) const
+SqlValues::SqlArena::CellOffset BinaryDoubleVar::GetValue (SqlValues::SqlArena& arena) const
 {
     if (IsNull())
-        return Common::SqlArena::NullOffset;
+        return SqlValues::SqlArena::NullOffset;
 
-    return Common::SqlValue::StorePod(arena, Common::SqlValueKind::BinaryDouble, m_value);
+    return SqlValues::SqlValue::StorePod(arena, SqlValues::SqlValueKind::BinaryDouble, m_value);
 }
 
 // DATE needs no OCI call at all: OCIDate is a plain struct and OCIDateGetDate/OCIDateGetTime
 // are macros over its fields. That is also why OCIDateGetDate must never be added to the
 // GetProcAddress table - it is not an exported function, so the lookup would always fail.
-Common::SqlArena::CellOffset DateVar::GetValue (Common::SqlArena& arena) const
+SqlValues::SqlArena::CellOffset DateVar::GetValue (SqlValues::SqlArena& arena) const
 {
     if (IsNull())
-        return Common::SqlArena::NullOffset;
+        return SqlValues::SqlArena::NullOffset;
 
     sb2 year = 0;
     ub1 month = 0, day = 0, hour = 0, minute = 0, sec = 0;
     OCIDateGetDate(&m_value, &year, &month, &day);
     OCIDateGetTime(&m_value, &hour, &minute, &sec);
 
-    Common::SqlDate d;
+    SqlValues::SqlDate d;
     memset(&d, 0, sizeof(d));    // padding is part of the payload, so it must be deterministic
     d.year   = year;
     d.month  = month;
@@ -1926,23 +1926,23 @@ Common::SqlArena::CellOffset DateVar::GetValue (Common::SqlArena& arena) const
     d.minute = minute;
     d.second = sec;
 
-    return Common::SqlValue::StorePod(arena, Common::SqlValueKind::Date, d);
+    return SqlValues::SqlValue::StorePod(arena, SqlValues::SqlValueKind::Date, d);
 }
 
-Common::SqlValueKind TimestampVar::GetKind () const
+SqlValues::SqlValueKind TimestampVar::GetKind () const
 {
     switch (m_oci_handle_type)
     {
-    case OCI_DTYPE_TIMESTAMP_TZ:  return Common::SqlValueKind::TimestampTz;
-    case OCI_DTYPE_TIMESTAMP_LTZ: return Common::SqlValueKind::TimestampLtz;
-    default:                      return Common::SqlValueKind::Timestamp;
+    case OCI_DTYPE_TIMESTAMP_TZ:  return SqlValues::SqlValueKind::TimestampTz;
+    case OCI_DTYPE_TIMESTAMP_LTZ: return SqlValues::SqlValueKind::TimestampLtz;
+    default:                      return SqlValues::SqlValueKind::Timestamp;
     }
 }
 
-Common::SqlArena::CellOffset TimestampVar::GetValue (Common::SqlArena& arena) const
+SqlValues::SqlArena::CellOffset TimestampVar::GetValue (SqlValues::SqlArena& arena) const
 {
     if (IsNull())
-        return Common::SqlArena::NullOffset;
+        return SqlValues::SqlArena::NullOffset;
 
     // All-or-nothing capability gate. A client that can render text but cannot report the
     // parts falls back to that text, so the grid still shows exactly what it shows today.
@@ -1950,7 +1950,7 @@ Common::SqlArena::CellOffset TimestampVar::GetValue (Common::SqlArena& arena) co
     {
         string str;
         GetString(str, m_null);
-        return StoreRendered(arena, Common::SqlValueKind::Unsupported, str);
+        return StoreRendered(arena, SqlValues::SqlValueKind::Unsupported, str);
     }
 
     const OCIDateTime* dt = static_cast<const OCIDateTime*>(m_buffer);
@@ -1962,7 +1962,7 @@ Common::SqlArena::CellOffset TimestampVar::GetValue (Common::SqlArena& arena) co
     m_connect.DateTimeGetDate(dt, &year, &month, &day);
     m_connect.DateTimeGetTime(dt, &hour, &minute, &sec, &fsec);
 
-    Common::SqlTimestamp ts;
+    SqlValues::SqlTimestamp ts;
     memset(&ts, 0, sizeof(ts));
     ts.year   = year;
     ts.month  = month;
@@ -1976,7 +1976,7 @@ Common::SqlArena::CellOffset TimestampVar::GetValue (Common::SqlArena& arena) co
     // asking the DATE and TIME descriptors this class is also instantiated for - is an OCI error.
     if (OCI_DTYPE_TIMESTAMP_TZ == m_oci_handle_type || OCI_DTYPE_TIMESTAMP_LTZ == m_oci_handle_type)
     {
-        const Common::TimeZoneOffset offset = readTimeZoneOffset(dt);
+        const SqlValues::TimeZoneOffset offset = readTimeZoneOffset(dt);
         ts.tzHour   = offset.hours;
         ts.tzMinute = offset.minutes;
     }
@@ -1984,7 +1984,7 @@ Common::SqlArena::CellOffset TimestampVar::GetValue (Common::SqlArena& arena) co
     // The region id and the DST flag are deliberately left unset: capturing them needs
     // OCIDateTimeGetTimeZoneName, which is outside the five procs Stage 2 adds. A TZ value is
     // therefore stored as its numeric offset, which is correct but not the region spelling.
-    return Common::SqlValue::StorePod(arena, GetKind(), ts);
+    return SqlValues::SqlValue::StorePod(arena, GetKind(), ts);
 }
 
 // A client whose time zone file is older than the server's (Instant Client 19 against an Autonomous
@@ -1993,7 +1993,7 @@ Common::SqlArena::CellOffset TimestampVar::GetValue (Common::SqlArena& arena) co
 // with the client's own rules - it is what the grid shows - so the offset is read back from its
 // TZH:TZM text. Every region value of the column would fail the same way, so after the first refusal
 // the column goes straight to the text.
-Common::TimeZoneOffset TimestampVar::readTimeZoneOffset (const OCIDateTime* dt) const
+SqlValues::TimeZoneOffset TimestampVar::readTimeZoneOffset (const OCIDateTime* dt) const
 {
     const int ORA_01805_DATE_TIME_OPERATION = 1805;
 
@@ -2003,7 +2003,7 @@ Common::TimeZoneOffset TimestampVar::readTimeZoneOffset (const OCIDateTime* dt) 
         {
             sb1 tzHour = 0, tzMinute = 0;
             m_connect.DateTimeGetTimeZoneOffset(dt, &tzHour, &tzMinute);
-            return Common::TimeZoneOffset{ tzHour, tzMinute };
+            return SqlValues::TimeZoneOffset{ tzHour, tzMinute };
         }
         catch (const Exception& x)
         {
@@ -2022,7 +2022,7 @@ Common::TimeZoneOffset TimestampVar::readTimeZoneOffset (const OCIDateTime* dt) 
         0/*lang_name*/, 0/*lang_length*/, buffer, &buffer_size);
 
     const std::string text = Text::str(buffer, static_cast<int>(buffer_size / sizeof(wchar_t)));
-    const std::optional<Common::TimeZoneOffset> offset = Common::ParseTimeZoneOffset(text);
+    const std::optional<SqlValues::TimeZoneOffset> offset = SqlValues::ParseTimeZoneOffset(text);
     if (!offset)
         _RAISE(Exception(0, ("TimestampVar::GetValue: OCIDateTimeToText returned \"" + text
                              + "\" for TZH:TZM, which is not a time zone offset.").c_str()));
@@ -2030,23 +2030,23 @@ Common::TimeZoneOffset TimestampVar::readTimeZoneOffset (const OCIDateTime* dt) 
     return *offset;
 }
 
-Common::SqlValueKind IntervalVar::GetKind () const
+SqlValues::SqlValueKind IntervalVar::GetKind () const
 {
     return (OCI_DTYPE_INTERVAL_DS == m_oci_handle_type)
-         ? Common::SqlValueKind::IntervalDs
-         : Common::SqlValueKind::IntervalYm;
+         ? SqlValues::SqlValueKind::IntervalDs
+         : SqlValues::SqlValueKind::IntervalYm;
 }
 
-Common::SqlArena::CellOffset IntervalVar::GetValue (Common::SqlArena& arena) const
+SqlValues::SqlArena::CellOffset IntervalVar::GetValue (SqlValues::SqlArena& arena) const
 {
     if (IsNull())
-        return Common::SqlArena::NullOffset;
+        return SqlValues::SqlArena::NullOffset;
 
     if (!Connect::IsIntervalPartsSupported())
     {
         string str;
         GetString(str, m_null);
-        return StoreRendered(arena, Common::SqlValueKind::Unsupported, str);
+        return StoreRendered(arena, SqlValues::SqlValueKind::Unsupported, str);
     }
 
     const OCIInterval* iv = static_cast<const OCIInterval*>(m_buffer);
@@ -2056,19 +2056,19 @@ Common::SqlArena::CellOffset IntervalVar::GetValue (Common::SqlArena& arena) con
         sb4 dy = 0, hr = 0, mm = 0, ss = 0, fsec = 0;
         m_connect.IntervalGetDaySecond(iv, &dy, &hr, &mm, &ss, &fsec);
 
-        Common::SqlIntervalDs ds;
+        SqlValues::SqlIntervalDs ds;
         memset(&ds, 0, sizeof(ds));
         ds.days = dy; ds.hours = hr; ds.minutes = mm; ds.seconds = ss; ds.fsec = fsec;
-        return Common::SqlValue::StorePod(arena, Common::SqlValueKind::IntervalDs, ds);
+        return SqlValues::SqlValue::StorePod(arena, SqlValues::SqlValueKind::IntervalDs, ds);
     }
 
     sb4 yr = 0, mnth = 0;
     m_connect.IntervalGetYearMonth(iv, &yr, &mnth);
 
-    Common::SqlIntervalYm ym;
+    SqlValues::SqlIntervalYm ym;
     memset(&ym, 0, sizeof(ym));
     ym.years = yr; ym.months = mnth;
-    return Common::SqlValue::StorePod(arena, Common::SqlValueKind::IntervalYm, ym);
+    return SqlValues::SqlValue::StorePod(arena, SqlValues::SqlValueKind::IntervalYm, ym);
 }
 
 bool NamedTypeVariable::IsNull () const
@@ -2080,32 +2080,32 @@ bool NamedTypeVariable::IsNull () const
     return !m_instance || !m_ind_struct || m_ind_struct[0] == OCI_IND_NULL;
 }
 
-Common::SqlArena::CellOffset NamedTypeVariable::GetValue (Common::SqlArena& arena) const
+SqlValues::SqlArena::CellOffset NamedTypeVariable::GetValue (SqlValues::SqlArena& arena) const
 {
     if (IsNull())
-        return Common::SqlArena::NullOffset;
+        return SqlValues::SqlArena::NullOffset;
 
     // The serialised form is kept so the cell is not blank, but the kind stays Unsupported:
     // an object or collection has no ordering the grid could meaningfully sort by.
     string str;
     GetString(str, m_null);
-    return StoreRendered(arena, Common::SqlValueKind::Unsupported, str);
+    return StoreRendered(arena, SqlValues::SqlValueKind::Unsupported, str);
 }
 
 // DummyVar's indicator is never written, so IsNull() is always true and the grid shows a NULL
 // cell today rather than the placeholder GetString() would return. GetValue stays faithful to
 // that; GetKind() still reports Unsupported so Stage 3/4 will not sort such a column as a value.
-Common::SqlArena::CellOffset DummyVar::GetValue (Common::SqlArena&) const
+SqlValues::SqlArena::CellOffset DummyVar::GetValue (SqlValues::SqlArena&) const
 {
-    return Common::SqlArena::NullOffset;
+    return SqlValues::SqlArena::NullOffset;
 }
 
 // D6: a LOB is still read as text. The read can throw - a locator that went stale, a BFILE that
 // cannot be opened - and one bad cell must not cost the whole row, so the failure is contained.
-Common::SqlArena::CellOffset LobVar::GetValue (Common::SqlArena& arena) const
+SqlValues::SqlArena::CellOffset LobVar::GetValue (SqlValues::SqlArena& arena) const
 {
     if (IsNull())
-        return Common::SqlArena::NullOffset;
+        return SqlValues::SqlArena::NullOffset;
 
     string str;
     try
@@ -2117,13 +2117,13 @@ Common::SqlArena::CellOffset LobVar::GetValue (Common::SqlArena& arena) const
         // Not flagged truncated: this placeholder stands in for a value that could not be read at
         // all, which is a different claim from "here are the first m_limit bytes of it".
         static const char failed[] = "<LOB read failed>";
-        return Common::SqlValue::StoreText(arena, failed, sizeof(failed) - 1);
+        return SqlValues::SqlValue::StoreText(arena, failed, sizeof(failed) - 1);
     }
 
     // GetString() reached getLobLength() at least once, and that is what set m_truncated, so this is
     // only meaningful after the call above rather than before it.
-    const unsigned flags = IsTruncated() ? Common::evfTruncated : Common::evfNone;
-    return Common::SqlValue::StoreText(arena, str.data(), str.size(), flags);
+    const unsigned flags = IsTruncated() ? SqlValues::evfTruncated : SqlValues::evfNone;
+    return SqlValues::SqlValue::StoreText(arena, str.data(), str.size(), flags);
 }
 
 ///////////////////////////////////////////////////////////////////////////////

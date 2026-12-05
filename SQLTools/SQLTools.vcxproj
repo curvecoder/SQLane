@@ -585,7 +585,7 @@
     <ClInclude Include="Platform\GUICommandDictionary.h" />
     <ClInclude Include="Common\InputDlg.h" />
     <ClInclude Include="Text\AlternativeQuote.h" />
-    <ClInclude Include="Common\TimeZoneOffsetParser.h" />
+    <ClInclude Include="SqlValues\TimeZoneOffsetParser.h" />
     <ClInclude Include="Text\JsonWriter.h" />
     <ClInclude Include="Common\ListCtrlDataProvider.h" />
     <ClInclude Include="Common\ManagedListCtrl.h" />
@@ -614,17 +614,17 @@
     <ClInclude Include="Platform\SEException.h" />
     <ClInclude Include="Common\SimpleDragDataSource.h" />
     <ClInclude Include="Common\SnippetListWnd.h" />
-    <ClInclude Include="Common\SqlArena.h" />
-    <ClInclude Include="Common\SqlFormat.h" />
-    <ClInclude Include="Common\SqlNumber.h" />
-    <ClInclude Include="Common\SqlValue.h" />
+    <ClInclude Include="SqlValues\SqlArena.h" />
+    <ClInclude Include="SqlValues\SqlFormat.h" />
+    <ClInclude Include="SqlValues\SqlNumber.h" />
+    <ClInclude Include="SqlValues\SqlValue.h" />
     <ClInclude Include="Platform\StackTracer.h" />
     <ClInclude Include="Text\Substitutor.h" />
     <ClInclude Include="Text\StringTransforms.h" />
     <ClInclude Include="Text\EscapeSequences.h" />
-    <ClInclude Include="Common\DisplayFormatting.h" />
+    <ClInclude Include="SqlValues\DisplayFormatting.h" />
     <ClInclude Include="Platform\TempFileTracker.h" />
-    <ClInclude Include="Common\ValueDict.h" />
+    <ClInclude Include="SqlValues\ValueDict.h" />
     <ClInclude Include="Common\VisualAttributes.h" />
     <ClInclude Include="Common\VisualAttributesPage.h" />
     <ClInclude Include="Common\WorkbookMDIFrame.h" />
@@ -1181,7 +1181,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Common\TimeZoneOffsetParser.cpp">
+    <ClCompile Include="SqlValues\TimeZoneOffsetParser.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
@@ -1219,25 +1219,25 @@
     <ClCompile Include="Platform\SEException.cpp" />
     <ClCompile Include="Common\SimpleDragDataSource.cpp" />
     <ClCompile Include="Common\SnippetListWnd.cpp" />
-    <ClCompile Include="Common\SqlArena.cpp">
+    <ClCompile Include="SqlValues\SqlArena.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Common\SqlFormat.cpp">
+    <ClCompile Include="SqlValues\SqlFormat.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Common\SqlNumber.cpp">
+    <ClCompile Include="SqlValues\SqlNumber.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Common\SqlValue.cpp">
+    <ClCompile Include="SqlValues\SqlValue.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
@@ -1247,9 +1247,9 @@
     <ClCompile Include="Text\Substitutor.cpp" />
     <ClCompile Include="Text\StringTransforms.cpp" />
     <ClCompile Include="Text\EscapeSequences.cpp" />
-    <ClCompile Include="Common\DisplayFormatting.cpp" />
+    <ClCompile Include="SqlValues\DisplayFormatting.cpp" />
     <ClCompile Include="Platform\TempFileTracker.cpp" />
-    <ClCompile Include="Common\ValueDict.cpp">
+    <ClCompile Include="SqlValues\ValueDict.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

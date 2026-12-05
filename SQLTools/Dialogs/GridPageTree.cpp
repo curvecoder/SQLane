@@ -163,7 +163,7 @@ static const LPCTSTR s_dateFormats[] =
 
 // Interval pictures. These are SQLTools format pictures, not NLS parameters - Oracle defines no
 // NLS_*_FORMAT for intervals. The two types resolve disjoint tokens (YEAR TO MONTH: Y..YYYY, M, MM;
-// DAY TO SECOND: DD, HH, MI, SS, FF[n]) and SqlFormat emits a token it cannot resolve literally, so
+// DAY TO SECOND: DD, HH, MI, SS, FF[n]) and SqlValues::SqlFormat emits a token it cannot resolve literally, so
 // the presets below never mix the two vocabularies. In particular DAY TO SECOND takes HH, not the
 // hh24 the retired TIME list used - there is no 24-hour token here, so "hh24" would render the hours
 // followed by a literal "24". A leading sign is added automatically for negative values unless the
@@ -381,7 +381,7 @@ void CGridPageTree::BuildTree ()
 			s_timestampTzFormats, _countof(s_timestampTzFormats),
 			Text::wstr(m_settings.GetGridNlsTimestampTzFormat()).c_str());
 
-		// One row per Oracle interval type. They cannot share a picture: SqlFormat emits a token it
+		// One row per Oracle interval type. They cannot share a picture: SqlValues::SqlFormat emits a token it
 		// cannot resolve literally, so a DAY TO SECOND picture renders every YEAR TO MONTH value as
 		// the picture's own text rather than as a duration.
 		m_pIntervalYmFormat = InsertComboText(m_tree, m_pColumnFormatGroup,

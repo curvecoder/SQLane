@@ -99,7 +99,7 @@ public:
     // built. On the lazy path `text` stays empty and GetText renders each cell on demand.
     void AppendFetched (const std::vector<std::string>& text,
                         std::vector<OG2::ValueTable::CellOffset>& offsets,
-                        const Common::SqlArena& scratch,
+                        const SqlValues::SqlArena& scratch,
                         bool allRowsFetched, double lastFetchTime,
                         bool& ignoreSizeLimit, bool& closeCursor);
 

@@ -1,4 +1,4 @@
-#include "Common/SqlArena.h"
+#include "SqlValues/SqlArena.h"
 
 #include <doctest/doctest.h>
 
@@ -8,7 +8,7 @@
 
 namespace {
 
-using Common::SqlArena;
+using SqlValues::SqlArena;
 using Offset = SqlArena::CellOffset;
 
 constexpr Offset Null = SqlArena::NullOffset;

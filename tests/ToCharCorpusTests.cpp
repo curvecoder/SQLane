@@ -1,7 +1,7 @@
-#include "Common/SqlArena.h"
-#include "Common/SqlFormat.h"
-#include "Common/SqlNumber.h"
-#include "Common/SqlValue.h"
+#include "SqlValues/SqlArena.h"
+#include "SqlValues/SqlFormat.h"
+#include "SqlValues/SqlNumber.h"
+#include "SqlValues/SqlValue.h"
 
 #include <doctest/doctest.h>
 
@@ -21,7 +21,7 @@
 
 namespace {
 
-using Common::SqlValueKind;
+using SqlValues::SqlValueKind;
 using Row = std::vector<std::string>;
 
 Row SplitFields(std::string_view line)
@@ -125,20 +125,23 @@ class Renderer {
 public:
     Renderer() { REQUIRE(m_arena.Reserve(4096)); }
 
-    std::string Number(const Common::SqlFormat& format, const Common::SqlNumber& number)
+    std::string Number(const SqlValues::SqlFormat& format, const SqlValues::SqlNumber& number)
     {
         m_arena.Reset();
-        return format.Render(Common::SqlValue(m_arena.At(Common::SqlValue::StoreNumber(m_arena, number))));
+        return format.Render(
+            SqlValues::SqlValue(m_arena.At(SqlValues::SqlValue::StoreNumber(m_arena, number))));
     }
 
-    template <typename T> std::string Pod(const Common::SqlFormat& format, SqlValueKind kind, const T& value)
+    template <typename T>
+    std::string Pod(const SqlValues::SqlFormat& format, SqlValueKind kind, const T& value)
     {
         m_arena.Reset();
-        return format.Render(Common::SqlValue(m_arena.At(Common::SqlValue::StorePod(m_arena, kind, value))));
+        return format.Render(
+            SqlValues::SqlValue(m_arena.At(SqlValues::SqlValue::StorePod(m_arena, kind, value))));
     }
 
 private:
-    Common::SqlArena m_arena;
+    SqlValues::SqlArena m_arena;
 };
 
 // The hexadecimal DUMP of a NUMBER: "c2,d,23".
@@ -159,11 +162,11 @@ std::string RenderedNumberRow(Renderer& renderer, const Row& row)
     const std::string nls = Field(row, 0);
     REQUIRE(2 == nls.size());
     const std::vector<unsigned char> bytes = DumpBytes(Field(row, 3));
-    Common::SqlNumber number;
-    if (!Common::SqlNumber::Decode(bytes.data(), static_cast<int>(bytes.size()), number)) {
+    SqlValues::SqlNumber number;
+    if (!SqlValues::SqlNumber::Decode(bytes.data(), static_cast<int>(bytes.size()), number)) {
         return "<not decoded>";
     }
-    Common::SqlFormat format;
+    SqlValues::SqlFormat format;
     format.SetNumberFormat(Field(row, 1));
     format.SetDecimalChar(nls.front());
     format.SetGroupChar(nls.back());
@@ -171,9 +174,9 @@ std::string RenderedNumberRow(Renderer& renderer, const Row& row)
 }
 
 // model, expected, Y, M, D, h, m, s.
-Common::SqlDate DateOf(const Row& row)
+SqlValues::SqlDate DateOf(const Row& row)
 {
-    Common::SqlDate date{};
+    SqlValues::SqlDate date{};
     date.year = static_cast<short>(IntegerField(row, 2));
     date.month = static_cast<unsigned char>(IntegerField(row, 3));
     date.day = static_cast<unsigned char>(IntegerField(row, 4));
@@ -184,17 +187,17 @@ Common::SqlDate DateOf(const Row& row)
 }
 
 // ... then fsec, and tzh, tzm, region for a TIMESTAMP WITH TIME ZONE.
-Common::SqlTimestamp TimestampOf(const Row& row)
+SqlValues::SqlTimestamp TimestampOf(const Row& row)
 {
-    Common::SqlTimestamp timestamp{};
-    static_cast<Common::SqlDate&>(timestamp) = DateOf(row);
+    SqlValues::SqlTimestamp timestamp{};
+    static_cast<SqlValues::SqlDate&>(timestamp) = DateOf(row);
     timestamp.fsec = IntegerField(row, 8);
     return timestamp;
 }
 
-Common::SqlTimestamp ZonedTimestampOf(const Row& row)
+SqlValues::SqlTimestamp ZonedTimestampOf(const Row& row)
 {
-    Common::SqlTimestamp timestamp = TimestampOf(row);
+    SqlValues::SqlTimestamp timestamp = TimestampOf(row);
     timestamp.tzHour = static_cast<signed char>(IntegerField(row, 9));
     timestamp.tzMinute = static_cast<signed char>(IntegerField(row, 10));
     const std::string region = Field(row, 11);
@@ -202,7 +205,7 @@ Common::SqlTimestamp ZonedTimestampOf(const Row& row)
     if (!region.empty()) {
         std::memcpy(timestamp.tzRegion.data(), region.data(), region.size());
         timestamp.tzRegionLen = static_cast<unsigned char>(region.size());
-        timestamp.tzFlags = Common::etfRegion;
+        timestamp.tzFlags = SqlValues::etfRegion;
     }
     return timestamp;
 }
@@ -228,7 +231,7 @@ TEST_CASE("Render_WhenDateCorpusIsReplayed_WritesWhatToCharWrites")
     Mismatches mismatches;
 
     for (const Row& row : ReadCorpus("ToCharDate.tsv")) {
-        Common::SqlFormat format;
+        SqlValues::SqlFormat format;
         format.SetDateFormat(Field(row, 0));
         mismatches.Compare(Field(row, 0), ValueColumns(row, 2), Field(row, 1),
                            renderer.Pod(format, SqlValueKind::Date, DateOf(row)));
@@ -243,7 +246,7 @@ TEST_CASE("Render_WhenTimestampCorpusIsReplayed_WritesWhatToCharWrites")
     Mismatches mismatches;
 
     for (const Row& row : ReadCorpus("ToCharTimestamp.tsv")) {
-        Common::SqlFormat format;
+        SqlValues::SqlFormat format;
         format.SetTimestampFormat(Field(row, 0));
         mismatches.Compare(Field(row, 0), ValueColumns(row, 2), Field(row, 1),
                            renderer.Pod(format, SqlValueKind::Timestamp, TimestampOf(row)));
@@ -258,7 +261,7 @@ TEST_CASE("Render_WhenTimestampTzCorpusIsReplayed_WritesWhatToCharWrites")
     Mismatches mismatches;
 
     for (const Row& row : ReadCorpus("ToCharTimestampTz.tsv")) {
-        Common::SqlFormat format;
+        SqlValues::SqlFormat format;
         format.SetTimestampTzFormat(Field(row, 0));
         mismatches.Compare(Field(row, 0), ValueColumns(row, 2), Field(row, 1),
                            renderer.Pod(format, SqlValueKind::TimestampTz, ZonedTimestampOf(row)));

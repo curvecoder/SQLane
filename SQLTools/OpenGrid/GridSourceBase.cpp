@@ -1124,7 +1124,7 @@ bool ValueGridSource::IsCellNull (int row, int col) const
     return m_table.IsNullCell(r, c);
 }
 
-bool ValueGridSource::GetCellSqlValue (Common::SqlValue& out, int row, int col) const
+bool ValueGridSource::GetCellSqlValue (SqlValues::SqlValue& out, int row, int col) const
 {
     // Same swap as IsCellTruncated and GetCellStr above. Getting it backwards is silent and total:
     // in form orientation the vertical axis IS the table's columns.

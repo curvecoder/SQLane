@@ -32,7 +32,7 @@ static char THIS_FILE[]=__FILE__;
 #define new DEBUG_NEW
 #endif
 
-namespace Common
+namespace SqlValues
 {
     using namespace std;
 
@@ -148,4 +148,4 @@ namespace Common
         return out.str();
     }
 
-}// END namespace Common
+}// END namespace SqlValues

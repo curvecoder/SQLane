@@ -22,7 +22,7 @@
 
 #include <string>
 
-namespace Common
+namespace SqlValues
 {
     using std::string;
 
@@ -36,6 +36,6 @@ namespace Common
 
     string print_time (double seconds);
 
-} // END namespace Common
+} // END namespace SqlValues
 
 #endif//__DisplayFormatting_h__

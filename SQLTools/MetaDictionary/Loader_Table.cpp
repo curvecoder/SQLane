@@ -46,7 +46,6 @@
 namespace OraMetaDict 
 {
     using namespace std;
-    using namespace Common;
 
     const int cn_rec_type = 0;
 

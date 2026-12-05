@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include "Common/SqlValue.h"
+#include "SqlValues/SqlValue.h"
 
 #include <cstddef>
 #include <string>
@@ -71,7 +71,7 @@ inline constexpr const char* kXlsxDateTimeMillisFormat = "yyyy-mm-dd hh:mm:ss.00
 
 // Maps one typed payload onto the cell a worksheet can hold. `exportText` is what the exporter
 // already spells this value as, and is what every unrepresentable kind becomes.
-XlsxCell MapSqlValueToXlsx(const Common::SqlValue& v, const std::string& exportText);
+XlsxCell MapSqlValueToXlsx(const SqlValues::SqlValue& v, const std::string& exportText);
 
 // Split out because each carries a rule that is easy to get subtly wrong. Utf8Cut has to count
 // characters exactly as lxw_utf8_strlen does, and sets `cut` when it dropped any.

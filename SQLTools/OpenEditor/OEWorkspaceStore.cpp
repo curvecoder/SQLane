@@ -457,7 +457,7 @@ void OEWorkspaceStore::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pD
             bool operator < (const cleanup_file_info& other) const { return time < other.time; }
         };
 
-#include <Common/DisplayFormatting.h>
+#include <SqlValues/DisplayFormatting.h>
 
     static
     void cleanup_backup_folder (const std::wstring& backupFolder, int fileBackupKeepDays, int fileBackupFolderMaxSize)
@@ -494,7 +494,7 @@ void OEWorkspaceStore::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pD
                         if (CompareFileTime(&filetime, &fileCutTime) == 1)
                         {
                             CString buff;
-                            Common::filetime_to_string(filetime, buff);
+                            SqlValues::filetime_to_string(filetime, buff);
                             TRACE("%s %s to keep\n", (LPCTSTR)buff, ffdata.cFileName);
                             keepSize += sz.QuadPart;
                         }
@@ -526,7 +526,7 @@ void OEWorkspaceStore::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pD
                     LARGE_INTEGER tm;
                     tm.QuadPart = it->time;
                     FILETIME filetime = { (DWORD)tm.LowPart, (DWORD)tm.HighPart };
-                    Common::filetime_to_string(filetime, buff);
+                    SqlValues::filetime_to_string(filetime, buff);
                     TRACE("%s %s to skip\n", (LPCTSTR)buff, it->filename.c_str());
 
                     if (keepSize + it->size > maxSize)
@@ -542,7 +542,7 @@ void OEWorkspaceStore::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pD
                     LARGE_INTEGER tm;
                     tm.QuadPart = it->time;
                     FILETIME filetime = { (DWORD)tm.LowPart, (DWORD)tm.HighPart };
-                    Common::filetime_to_string(filetime, buff);
+                    SqlValues::filetime_to_string(filetime, buff);
                     TRACE("%s %s to delete\n", (LPCTSTR)buff, it->filename.c_str());
 
                     DeleteFile((backupFolder + L"\\" + it->filename).c_str());

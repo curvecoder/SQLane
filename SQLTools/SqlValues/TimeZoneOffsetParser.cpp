@@ -17,13 +17,13 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
-#include "Common/TimeZoneOffsetParser.h"
+#include "SqlValues/TimeZoneOffsetParser.h"
 
 #include <cstddef>
 #include <optional>
 #include <string_view>
 
-namespace Common {
+namespace SqlValues {
 
 namespace {
 
@@ -74,4 +74,4 @@ std::optional<TimeZoneOffset> ParseTimeZoneOffset(std::string_view text)
                           static_cast<signed char>(direction * *minutes)};
 }
 
-} // namespace Common
+} // namespace SqlValues

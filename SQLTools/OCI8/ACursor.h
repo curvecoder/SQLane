@@ -23,7 +23,7 @@
 #pragma once
 #include "OCI8/Statement.h"
 #include "OCI8/Datatypes.h"
-#include "Common/SqlFormat.h"
+#include "SqlValues/SqlFormat.h"
 
 namespace OCI8
 {
@@ -67,12 +67,12 @@ public:
     // Stage 2 (plan §4.1): typed access to the current row. GetValue writes the cell into the
     // grid arena and returns its payload offset (NullOffset == NULL); GetFieldKind reports the
     // kind a column will produce, which is known before the first row is fetched.
-    Common::SqlArena::CellOffset GetValue (int, Common::SqlArena&) const;
-    Common::SqlValueKind         GetFieldKind (int) const;
+    SqlValues::SqlArena::CellOffset GetValue (int, SqlValues::SqlArena&) const;
+    SqlValues::SqlValueKind         GetFieldKind (int) const;
 
     // The fractional seconds precision OCI describes for a TIMESTAMP column (6 for a TIMESTAMP(6)),
     // which a bare FF writes; nine digits for every other column.
-    Common::FractionalPrecision  GetFieldPrecision (int) const;
+    SqlValues::FractionalPrecision  GetFieldPrecision (int) const;
 
     //bool IsGood (int) const;
     bool IsNull (int) const;
@@ -110,7 +110,7 @@ public:
 protected:
     void Define();
     vector<string> m_fieldNames;
-    vector<Common::FractionalPrecision> m_fieldPrecisions;
+    vector<SqlValues::FractionalPrecision> m_fieldPrecisions;
     vector<shared_ptr<Variable> > m_fields;
     map<string, shared_ptr<Variable> > m_boundFields;
     bool m_endOfFetch, m_restore_lda;
@@ -141,22 +141,22 @@ void AutoCursor::GetString (int col, string& buffstr) const
 }
 
 // Stage 2 (plan §4.1): the typed value path. The grid worker calls GetValue for every cell; on the
-// Stage 5 lazy path no GetString is made at all and Common::SqlFormat renders the display text from
+// Stage 5 lazy path no GetString is made at all and SqlValues::SqlFormat renders the display text from
 // this payload. GetString survives only behind the eager fallback switch.
 inline
-Common::SqlArena::CellOffset AutoCursor::GetValue (int col, Common::SqlArena& arena) const
+SqlValues::SqlArena::CellOffset AutoCursor::GetValue (int col, SqlValues::SqlArena& arena) const
 {
     return m_fields.at(col)->GetValue(arena);
 }
 
 inline
-Common::SqlValueKind AutoCursor::GetFieldKind (int col) const
+SqlValues::SqlValueKind AutoCursor::GetFieldKind (int col) const
 {
     return m_fields.at(col)->GetKind();
 }
 
 inline
-Common::FractionalPrecision AutoCursor::GetFieldPrecision (int col) const
+SqlValues::FractionalPrecision AutoCursor::GetFieldPrecision (int col) const
 {
     return m_fieldPrecisions.at(col);
 }

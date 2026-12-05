@@ -22,9 +22,9 @@
 #pragma once
 #include <oci.h>
 #include "OCI8/Connect.h"
-#include "Common/SqlArena.h"
-#include "Common/SqlValue.h"
-#include "Common/TimeZoneOffsetParser.h"
+#include "SqlValues/SqlArena.h"
+#include "SqlValues/SqlValue.h"
+#include "SqlValues/TimeZoneOffsetParser.h"
 
 namespace OCI8
 {
@@ -66,11 +66,11 @@ public:
     // no bytes at all. The base implementation renders display text into a Text payload, so a
     // type that has not been overridden yet still shows exactly what it shows today - that is
     // what makes the per-column swap in Stage 3/4 safe to do incrementally.
-    virtual Common::SqlArena::CellOffset GetValue (Common::SqlArena& arena) const;
+    virtual SqlValues::SqlArena::CellOffset GetValue (SqlValues::SqlArena& arena) const;
 
     // The kind GetValue will produce, known without fetching. Stage 3/4 uses it to decide
     // alignment and sort band per column before the first row arrives.
-    virtual Common::SqlValueKind GetKind () const { return Common::SqlValueKind::Text; }
+    virtual SqlValues::SqlValueKind GetKind () const { return SqlValues::SqlValueKind::Text; }
 
     //bool IsGood () const { return (m_indicator == -1 || m_indicator == 0) ? true : false; }
     virtual bool IsNull () const { return m_indicator == -1 ? true : false; }
@@ -126,8 +126,8 @@ public:
     virtual void Bind (Statement&, const char* name);
 
     // Stage 2: a nested cursor has no scalar value of its own.
-    virtual Common::SqlArena::CellOffset GetValue (Common::SqlArena& arena) const;
-    virtual Common::SqlValueKind GetKind () const { return Common::SqlValueKind::Unsupported; }
+    virtual SqlValues::SqlArena::CellOffset GetValue (SqlValues::SqlArena& arena) const;
+    virtual SqlValues::SqlValueKind GetKind () const { return SqlValues::SqlValueKind::Unsupported; }
 
     bool IsStateInitialized ();
     bool IsStateExecuted ();
@@ -325,8 +325,8 @@ public:
     // OCINumberToText, which is exactly what the plan asked a new "NumberValueVar" to provide,
     // so the NUMBER column gets its exact-decimal payload from an override here instead of from
     // a second class that would duplicate both the buffer and the format handling.
-    virtual Common::SqlArena::CellOffset GetValue (Common::SqlArena& arena) const;
-    virtual Common::SqlValueKind GetKind () const { return Common::SqlValueKind::Number; }
+    virtual SqlValues::SqlArena::CellOffset GetValue (SqlValues::SqlArena& arena) const;
+    virtual SqlValues::SqlValueKind GetKind () const { return SqlValues::SqlValueKind::Number; }
 
 protected:
     Connect& m_connect;
@@ -355,8 +355,8 @@ public:
 
     // Stage 2: every value is stored bitwise as BinaryFloat, NaN and +-Inf included, so GetKind()
     // is the kind of every cell in the column rather than an upper bound on it.
-    virtual Common::SqlArena::CellOffset GetValue (Common::SqlArena& arena) const;
-    virtual Common::SqlValueKind GetKind () const { return Common::SqlValueKind::BinaryFloat; }
+    virtual SqlValues::SqlArena::CellOffset GetValue (SqlValues::SqlArena& arena) const;
+    virtual SqlValues::SqlValueKind GetKind () const { return SqlValues::SqlValueKind::BinaryFloat; }
 
 private:
     float m_value;
@@ -381,8 +381,8 @@ public:
 
     // Stage 2: every value is stored bitwise as BinaryDouble, NaN and +-Inf included, so GetKind()
     // is the kind of every cell in the column rather than an upper bound on it.
-    virtual Common::SqlArena::CellOffset GetValue (Common::SqlArena& arena) const;
-    virtual Common::SqlValueKind GetKind () const { return Common::SqlValueKind::BinaryDouble; }
+    virtual SqlValues::SqlArena::CellOffset GetValue (SqlValues::SqlArena& arena) const;
+    virtual SqlValues::SqlValueKind GetKind () const { return SqlValues::SqlValueKind::BinaryDouble; }
 
 private:
     double m_value;
@@ -405,8 +405,8 @@ public:
     // fields, so GetValue makes no OCI call and needs no availability gate. It still needs a
     // Connect to be *constructed* (and m_value is protected), which is why the offline checks
     // reach it through a test subclass rather than directly.
-    virtual Common::SqlArena::CellOffset GetValue (Common::SqlArena& arena) const;
-    virtual Common::SqlValueKind GetKind () const { return Common::SqlValueKind::Date; }
+    virtual SqlValues::SqlArena::CellOffset GetValue (SqlValues::SqlArena& arena) const;
+    virtual SqlValues::SqlValueKind GetKind () const { return SqlValues::SqlValueKind::Date; }
 
 protected:
     Connect& m_connect;
@@ -436,15 +436,15 @@ public:
 
     // Stage 2: the kind follows the descriptor already held by NativeOciVariable, so no new
     // state is needed. GetKind() is out of line because it switches on m_oci_handle_type.
-    virtual Common::SqlArena::CellOffset GetValue (Common::SqlArena& arena) const;
-    virtual Common::SqlValueKind GetKind () const;
+    virtual SqlValues::SqlArena::CellOffset GetValue (SqlValues::SqlArena& arena) const;
+    virtual SqlValues::SqlValueKind GetKind () const;
 
 protected:
     std::wstring m_dateFormat;
     static ub2 sqlt_dtype_map (ub2);
 
 private:
-    Common::TimeZoneOffset readTimeZoneOffset (const OCIDateTime*) const;
+    SqlValues::TimeZoneOffset readTimeZoneOffset (const OCIDateTime*) const;
 
     // Set once OCIDateTimeGetTimeZoneOffset has refused a value of this column with ORA-01805.
     mutable bool m_offsetFromText = false;
@@ -468,8 +468,8 @@ public:
 
     // Stage 2: YEAR TO MONTH and DAY TO SECOND are different kinds with different payloads,
     // so the kind is derived from the descriptor rather than stored twice.
-    virtual Common::SqlArena::CellOffset GetValue (Common::SqlArena& arena) const;
-    virtual Common::SqlValueKind GetKind () const;
+    virtual SqlValues::SqlArena::CellOffset GetValue (SqlValues::SqlArena& arena) const;
+    virtual SqlValues::SqlValueKind GetKind () const;
 
 protected:
     static ub2 sqlt_dtype_map (ub2);
@@ -491,8 +491,8 @@ public:
 
     // Stage 2: an object/VARRAY/nested table has no scalar payload. The serialised text is kept
     // under Unsupported so the grid still displays it, but it is not sortable as a value.
-    virtual Common::SqlArena::CellOffset GetValue (Common::SqlArena& arena) const;
-    virtual Common::SqlValueKind GetKind () const { return Common::SqlValueKind::Unsupported; }
+    virtual SqlValues::SqlArena::CellOffset GetValue (SqlValues::SqlArena& arena) const;
+    virtual SqlValues::SqlValueKind GetKind () const { return SqlValues::SqlValueKind::Unsupported; }
     // Base Variable::IsNull reads m_indicator, which OCIDefineObject never writes for a named
     // type - it writes the per-attribute indicator structure m_ind_struct instead. So the null
     // question must be answered from m_instance/m_ind_struct, the same rule GetString() applies.
@@ -527,8 +527,8 @@ public:
 
     // Stage 2: the placeholder text is preserved so the cell is not blank, but the kind stays
     // Unsupported so nothing tries to sort or re-literal it as a value.
-    virtual Common::SqlArena::CellOffset GetValue (Common::SqlArena& arena) const;
-    virtual Common::SqlValueKind GetKind () const { return Common::SqlValueKind::Unsupported; }
+    virtual SqlValues::SqlArena::CellOffset GetValue (SqlValues::SqlArena& arena) const;
+    virtual SqlValues::SqlValueKind GetKind () const { return SqlValues::SqlValueKind::Unsupported; }
 
 public:
     bool m_skipped;
@@ -565,8 +565,8 @@ public:
     // Stage 2, D6: a LOB is still read as text, and it lands in the arena under the Text kind
     // so the grid treats it like any other string. Overridden rather than left to the base
     // because reading a LOB can throw, and the fetch loop must not lose the whole row if it does.
-    virtual Common::SqlArena::CellOffset GetValue (Common::SqlArena& arena) const;
-    virtual Common::SqlValueKind GetKind () const { return Common::SqlValueKind::Text; }
+    virtual SqlValues::SqlArena::CellOffset GetValue (SqlValues::SqlArena& arena) const;
+    virtual SqlValues::SqlValueKind GetKind () const { return SqlValues::SqlValueKind::Text; }
 
     // True when the last read of this LOB stopped at m_limit instead of at the end of the value.
     // Only meaningful once GetString()/GetValue() has run for the current row, since those are what

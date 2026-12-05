@@ -358,7 +358,7 @@ bool ExportXlsx (const IGridTextSource& source, std::ostream& of,
         }
 
         std::string       text;
-        Common::SqlValue  value;
+        SqlValues::SqlValue  value;
 
         if (headerRows)
         {

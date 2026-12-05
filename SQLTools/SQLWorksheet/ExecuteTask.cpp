@@ -2,12 +2,12 @@
 #include "ExecuteTask.h"
 #include "SQLWorksheetDoc.h"
 #include "CommandPerformerImpl.h"
-#include "COMMON/DisplayFormatting.h"
+#include "SqlValues/DisplayFormatting.h"
 #include <OCI8/ACursor.h>
 #include "BindSource.h" // for BindVarHolder
 #include "StatView.h" // for StatGauge
 
-using Common::print_time;
+using SqlValues::print_time;
 using namespace Threading;
 
 namespace {

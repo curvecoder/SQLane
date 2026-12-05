@@ -102,7 +102,7 @@ public:
     OES_DECL_STREAMABLE_PROPERTY(string, GridNlsTimestampTzFormat);
 
     // One picture per Oracle interval type. They are not interchangeable: INTERVAL YEAR TO MONTH
-    // resolves Y/M tokens and INTERVAL DAY TO SECOND resolves DD/HH/MI/SS/FF, and Common::SqlFormat
+    // resolves Y/M tokens and INTERVAL DAY TO SECOND resolves DD/HH/MI/SS/FF, and SqlValues::SqlFormat
     // emits any token it cannot resolve literally. Sharing a single picture therefore made a
     // DAY TO SECOND picture render every YEAR TO MONTH value as the picture's own text.
     // Neither is an Oracle NLS parameter - Oracle has none for intervals - so these are SQLTools

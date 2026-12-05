@@ -66,7 +66,7 @@
 #include "OpenEditor/OESortDlg.h"
 #include "OpenEditor/OEInsertNumberDlg.h"
 #include "Text/StringTransforms.h"
-#include "COMMON/DisplayFormatting.h"
+#include "SqlValues/DisplayFormatting.h"
 #include "Text/AlternativeQuote.h"
 #include "COMMON/InputDlg.h"
 #include "COMMON/CustomShellContextMenu.h"
@@ -4487,7 +4487,7 @@ void COEditorView::OnEditNormalizeText()
 void COEditorView::OnEditDatetimeStamp()
 {
     string format = GetSettings().GetTimestampFormat();
-    Common::date_oracle_to_c(format.c_str(), format);
+    SqlValues::date_oracle_to_c(format.c_str(), format);
     
     if (!format.empty())
     {

@@ -45,7 +45,7 @@
 #include <Platform/ExceptionHandling.h>
 #include "Text/Substitutor.h"
 #include "Text/StringTransforms.h"
-#include "COMMON/DisplayFormatting.h"
+#include "SqlValues/DisplayFormatting.h"
 //#include "COMMON/VisualAttributesPage.h" // replaced by the CPropTree based page below
 #include "OpenEditor/VisualAttributesPageTree.h"
 #include "COMMON/PropertySheetMem.h"
@@ -1758,10 +1758,10 @@ void COEDocument::OnEditFileSettings()
 
     const Storage::MemoryUsage memory = m_storage.GetMemoryUsage();
 
-    format_number(infoPage.m_Lines,           m_storage.GetLineCount(), L" lines", true);
-    format_number(infoPage.m_MemoryUsage,     memory.used             , L" bytes", true);
-    format_number(infoPage.m_MemoryAllocated, memory.allocated        , L" bytes", true);
-    format_number(infoPage.m_UndoMemoryUsage, memory.undo             , L" bytes", true);
+    SqlValues::format_number(infoPage.m_Lines,           m_storage.GetLineCount(), L" lines", true);
+    SqlValues::format_number(infoPage.m_MemoryUsage,     memory.used             , L" bytes", true);
+    SqlValues::format_number(infoPage.m_MemoryAllocated, memory.allocated        , L" bytes", true);
+    SqlValues::format_number(infoPage.m_UndoMemoryUsage, memory.undo             , L" bytes", true);
 
     infoPage.m_Path = GetPathName();
 
@@ -1784,10 +1784,10 @@ void COEDocument::OnEditFileSettings()
             if (GetFileInformationByHandle(hFile, &fileInformation))
             {
                 if (!fileInformation.nFileSizeHigh)
-                    format_number(infoPage.m_DriveUsage, fileInformation.nFileSizeLow, L" bytes", false);
+                    SqlValues::format_number(infoPage.m_DriveUsage, fileInformation.nFileSizeLow, L" bytes", false);
 
-                filetime_to_string (fileInformation.ftCreationTime,  infoPage.m_Created);
-                filetime_to_string (fileInformation.ftLastWriteTime, infoPage.m_LastModified);
+                SqlValues::filetime_to_string (fileInformation.ftCreationTime,  infoPage.m_Created);
+                SqlValues::filetime_to_string (fileInformation.ftLastWriteTime, infoPage.m_LastModified);
             }
 
             CloseHandle(hFile);

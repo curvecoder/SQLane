@@ -20,11 +20,11 @@
 #pragma once
 
 #include "CalcLines.h"
-#include "Common/SqlArena.h"
-#include "Common/SqlFormat.h"
-#include "Common/SqlValue.h"
-#include "Common/ValueDict.h"
 #include "Containers/NVector.h"
+#include "SqlValues/SqlArena.h"
+#include "SqlValues/SqlFormat.h"
+#include "SqlValues/SqlValue.h"
+#include "SqlValues/ValueDict.h"
 
 #include <cstddef>
 #include <string>
@@ -36,7 +36,7 @@ namespace OG2 /* OG = OpenGrid */ {
 // std::string, and a NULL cell points at one shared payload whose kind is SqlValueKind::Null.
 class ValueTable {
 public:
-    using CellOffset = Common::SqlArena::CellOffset;
+    using CellOffset = SqlValues::SqlArena::CellOffset;
 
     // One column's share of the interning decision: the cells sampled, NULLs excluded, and those
     // that kept a payload of their own.
@@ -111,7 +111,7 @@ public:
     [[nodiscard]] bool IsTruncatedCell(int row, int col) const { return GetValue(row, col).IsTruncated(); }
 
     // A non-owning handle onto the cell's payload; IsNull() when the cell is NULL.
-    [[nodiscard]] Common::SqlValue GetValue(int row, int col) const;
+    [[nodiscard]] SqlValues::SqlValue GetValue(int row, int col) const;
 
     // The rendered display text parked on the payload's textOffset: the shared marker for a NULL,
     // empty when nothing has been parked. Filled by the fetch worker unless rendering is lazy.
@@ -139,12 +139,12 @@ public:
 
     // The format context lazy rendering reads, by reference so the fetch layer can push every
     // option without a setter each. Defaults render canonical text plus the empty NULL marker.
-    Common::SqlFormat& Format() { return m_format; }
-    [[nodiscard]] const Common::SqlFormat& Format() const { return m_format; }
+    SqlValues::SqlFormat& Format() { return m_format; }
+    [[nodiscard]] const SqlValues::SqlFormat& Format() const { return m_format; }
 
     // The fractional seconds precision of a TIMESTAMP column, as the cursor describes it, which a bare
     // FF renders. Nine digits until set; Format() forgets every column's. Inert outside the table.
-    void SetColumnPrecision(int col, Common::FractionalPrecision precision);
+    void SetColumnPrecision(int col, SqlValues::FractionalPrecision precision);
 
     // Lazy rendering's on/off. Off, the fetch worker renders eagerly and GetText only reads the
     // parked textOffset; on, GetText renders an unrendered value through Format().
@@ -189,20 +189,20 @@ public:
 
     // Arena() is the raw region payloads are stored into, and it belongs to the UI thread: a fetch
     // worker has a scratch arena of its own and hands payloads over through AdoptCell().
-    Common::SqlArena& Arena() { return m_arena; }
-    [[nodiscard]] const Common::SqlArena& Arena() const { return m_arena; }
+    SqlValues::SqlArena& Arena() { return m_arena; }
+    [[nodiscard]] const SqlValues::SqlArena& Arena() const { return m_arena; }
 
     // Per-column deduplication driven from the fetch loop: returns the offset to publish, the fresh
     // one on a first sighting and an existing payload's offset on a hit. NullOffset passes through.
-    CellOffset InternCell(int col, Common::ValueDict::FreshPayload fresh);
+    CellOffset InternCell(int col, SqlValues::ValueDict::FreshPayload fresh);
 
     // Copies a payload from a fetch worker's scratch arena into this one on a dictionary miss, or
     // returns the payload already here on a hit. UI thread only, so this arena has one writer.
-    CellOffset AdoptCell(int col, const Common::SqlArena& scratch, CellOffset stored);
+    CellOffset AdoptCell(int col, const SqlValues::SqlArena& scratch, CellOffset stored);
 
     // The dictionary itself, for reporting. Its lifetime is this table's: it is dropped by Clear()
     // along with the payloads, because every entry is an offset into them.
-    [[nodiscard]] const Common::ValueDict& Dict() const { return m_dict; }
+    [[nodiscard]] const SqlValues::ValueDict& Dict() const { return m_dict; }
 
     // The per-column decision, so a measurement can say why a column was or was not interned.
     // Undecided while the sample is taken, during which the column is interned optimistically.
@@ -227,7 +227,7 @@ private:
 
     // Value read by physical row, bypassing ToPhysical. Only Sort()'s comparator may use this, as
     // it is writing the map; every public read maps, through At().
-    [[nodiscard]] Common::SqlValue PhysicalValue(int physicalRow, int col) const;
+    [[nodiscard]] SqlValues::SqlValue PhysicalValue(int physicalRow, int col) const;
 
     // Creates the shared Null payload on first need; false when the arena cannot hold it.
     // Idempotent within one result set. Clear() drops it, because Reset() invalidates every offset.
@@ -244,25 +244,26 @@ private:
     // keeps its own payload. Passed in, as the two doors cannot derive it the same way.
     void CountSample(unsigned col, bool keptOwnPayload);
 
-    Common::SqlArena m_arena; // owns every payload (D7)
+    SqlValues::SqlArena m_arena; // owns every payload (D7)
     Containers::nvector<CellOffset> m_cells{
         "ValueTable::m_cells"};                                // row-major, contiguous, reserve()-able (D4)
     Containers::nvector<int> m_images{"ValueTable::m_images"}; // one per row
     Containers::nvector<int> m_rowMap{"ValueTable::m_rowMap"}; // empty == identity; Sort() fills it
-    CellOffset m_nullPayload = Common::SqlArena::NullOffset; // shared by every NULL cell; NullOffset == none
+    CellOffset m_nullPayload =
+        SqlValues::SqlArena::NullOffset; // shared by every NULL cell; NullOffset == none
     int m_columns = 0;
 
     // What m_rowMap currently means, so the column header can draw its glyph after a repaint and a
     // second click can reverse the direction. -1 when m_rowMap is empty or MarkSortStale() ran.
     int m_sortColumn = -1;
     bool m_sortAscending = true;
-    Common::SqlFormat m_format;                            // lazy render's format context
-    std::vector<Common::FractionalPrecision> m_precisions; // one per column; Format() resets them
-    bool m_lazyRender = false;                             // false == eager path
+    SqlValues::SqlFormat m_format;                            // lazy render's format context
+    std::vector<SqlValues::FractionalPrecision> m_precisions; // one per column; Format() resets them
+    bool m_lazyRender = false;                                // false == eager path
 
     // Owned here, not by a fetch worker: a fetch runs in portions, so a task-local dictionary would
     // only deduplicate within its own rows, and its entries are offsets into the arena Clear() resets.
-    Common::ValueDict m_dict;
+    SqlValues::ValueDict m_dict;
     std::vector<InternSample> m_samples;
 };
 

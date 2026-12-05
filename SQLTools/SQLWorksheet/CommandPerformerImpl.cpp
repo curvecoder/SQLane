@@ -33,7 +33,7 @@
 #include <OCI8/ACursor.h>
 #include <OCI8/Statement.h>
 #include "OCI8/SQLFunctionCodes.h"
-#include <COMMON/DisplayFormatting.h>
+#include <SqlValues/DisplayFormatting.h>
 #include <COMMON/InputDlg.h>
 #include "ErrorLoader.h"
 #include "App/ConnectionTasks.h"
@@ -143,7 +143,7 @@ void CommandPerformerImpl::DoExecuteSql (CommandParser& commandParser, const str
             message << " - " << m_cursor->GetRowCount() << " row(s)";
         }
         message << ", executed in ";
-        duration = Common::print_time(execTime);
+        duration = SqlValues::print_time(execTime);
         message << duration;
 
 		m_lastExecTime = execTime;

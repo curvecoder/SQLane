@@ -22,7 +22,7 @@
 #include <optional>
 #include <string_view>
 
-namespace Common {
+namespace SqlValues {
 
 // Offset of a TIMESTAMP WITH TIME ZONE value, in the shape OCIDateTimeGetTimeZoneOffset returns it:
 // the sign applies to both parts, so -03:30 is {-3, -30} and -00:30 is {0, -30}.
@@ -39,4 +39,4 @@ struct TimeZoneOffset {
 // is not a signed HH:MM offset.
 std::optional<TimeZoneOffset> ParseTimeZoneOffset(std::string_view text);
 
-} // namespace Common
+} // namespace SqlValues

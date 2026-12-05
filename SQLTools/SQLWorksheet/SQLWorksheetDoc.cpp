@@ -55,7 +55,7 @@
 #include "Platform/ClipboardTransfer.h"
 #include "Text/Substitutor.h"
 #include "Text/StringTransforms.h"
-#include "COMMON/DisplayFormatting.h"
+#include "SqlValues/DisplayFormatting.h"
 #include "SQLWorksheetDoc.h"
 #include "Settings/SQLToolsSettings.h"
 #include "OutputView.h"
@@ -842,13 +842,13 @@ void CPLSWorksheetDoc::AfterSqlExecute (ExecuteCtx& ctx)
         //        m_pEditor->SetHighlighting(ctx.lastSttmFirstLine, ctx.lastSttmlastLine, false);
         //}
 
-        PutMessage("Total execution time " + Common::print_time(ctx.totalExecTime/ CLOCKS_PER_SEC));
+        PutMessage("Total execution time " + SqlValues::print_time(ctx.totalExecTime/ CLOCKS_PER_SEC));
         m_pOutput->FlushBuffer();
     }
     else
     {
         PutError(ctx.seriousErrorText, ctx.seriousErrorLine);
-        PutMessage("Total execution time " + Common::print_time(ctx.totalExecTime/ CLOCKS_PER_SEC));
+        PutMessage("Total execution time " + SqlValues::print_time(ctx.totalExecTime/ CLOCKS_PER_SEC));
         m_pOutput->FlushBuffer();
 
         ShowOutput(true);
@@ -897,8 +897,8 @@ void CPLSWorksheetDoc::ShowSelectResult (std::unique_ptr<OciAutoCursor>& cursor,
 
     ostringstream out;
     out << "Statement executed in ";
-    out << Common::print_time(lastExecTime);
-    out << Common::print_time(double(clock64() - startTime)/ CLOCKS_PER_SEC);
+    out << SqlValues::print_time(lastExecTime);
+    out << SqlValues::print_time(double(clock64() - startTime)/ CLOCKS_PER_SEC);
 
     Global::SetStatusText(out.str(), true);
 }
@@ -2107,7 +2107,7 @@ void CPLSWorksheetDoc::OnTimer (UINT nIDEvent)
         else
         {
             double secs = double(clock64() - m_executionStartedAt)/ CLOCKS_PER_SEC;
-            Global::SetStatusText("The current step execution time: " + Common::print_time(secs), true);
+            Global::SetStatusText("The current step execution time: " + SqlValues::print_time(secs), true);
         }
     }
 }

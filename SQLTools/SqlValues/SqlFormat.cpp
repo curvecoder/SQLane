@@ -44,7 +44,7 @@
 #include <tuple>
 #include <vector>
 
-namespace Common {
+namespace SqlValues {
 namespace {
 
 // Case-insensitive token matching, so "dd", "DD" and "Dd" all resolve the same element.
@@ -1166,4 +1166,4 @@ std::string SqlFormat::FormatRaw(std::string_view bytes) const
     return out;
 }
 
-} // namespace Common
+} // namespace SqlValues

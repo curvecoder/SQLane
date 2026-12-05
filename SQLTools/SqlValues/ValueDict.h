@@ -26,7 +26,7 @@
 #include <string_view>
 #include <vector>
 
-namespace Common {
+namespace SqlValues {
 
 // Worker-private intern table (D9), freed at AllRowsFetched. Resolution never needs it - a
 // cell is an arena offset - and entries hold {hash, offset} only, the key being re-read from
@@ -120,4 +120,4 @@ private:
     unsigned m_stored = 0;
 };
 
-} // namespace Common
+} // namespace SqlValues

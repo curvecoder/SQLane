@@ -48,7 +48,7 @@ using namespace Gdiplus;
 #include "OpenEditor/OEParseQueue.h"
 #include "OpenEditor/RecentFileList.h"
 #include "OpenEditor/FavoritesList.h"
-#include "COMMON/DisplayFormatting.h" // for print_time
+#include "SqlValues/DisplayFormatting.h" // for print_time
 #include "COMMON/ErrorDlg.h"
 
 #ifdef _DEBUG
@@ -696,7 +696,7 @@ void CSQLToolsApp::OnServerBackground_ResultQueueNotEmpty ()
                     double executionTime = task->GetExecutionTime();
                     
                     if (executionTime)
-                        message += " in " + Common::print_time(executionTime);
+                        message += " in " + SqlValues::print_time(executionTime);
 
                     message += ".";
                     Global::SetStatusText(message, true);

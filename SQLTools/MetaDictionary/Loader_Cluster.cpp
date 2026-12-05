@@ -38,7 +38,6 @@
 namespace OraMetaDict 
 {
     using namespace std;
-    using namespace Common;
 
     const int cn_owner           = 0;
     const int cn_cluster_name    = 1;

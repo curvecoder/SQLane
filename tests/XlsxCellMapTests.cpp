@@ -1,7 +1,7 @@
-#include "Common/SqlArena.h"
-#include "Common/SqlNumber.h"
-#include "Common/SqlValue.h"
 #include "OpenGrid/XlsxCellMap.h"
+#include "SqlValues/SqlArena.h"
+#include "SqlValues/SqlNumber.h"
+#include "SqlValues/SqlValue.h"
 
 #include <doctest/doctest.h>
 
@@ -13,10 +13,10 @@
 namespace {
 
 using Bytes = std::vector<unsigned char>;
-using Common::SqlValue;
-using Common::SqlValueKind;
 using OG2::MapSqlValueToXlsx;
 using OG2::XlsxCell;
+using SqlValues::SqlValue;
+using SqlValues::SqlValueKind;
 
 const char* const ExportText = "as exported";
 
@@ -27,8 +27,8 @@ public:
 
     XlsxCell Number(const Bytes& oci)
     {
-        Common::SqlNumber number;
-        REQUIRE(Common::SqlNumber::Decode(oci.data(), static_cast<int>(oci.size()), number));
+        SqlValues::SqlNumber number;
+        REQUIRE(SqlValues::SqlNumber::Decode(oci.data(), static_cast<int>(oci.size()), number));
         return Mapped(SqlValue::StoreNumber(m_arena, number));
     }
 
@@ -41,7 +41,7 @@ public:
     XlsxCell Malformed(SqlValueKind kind)
     {
         const unsigned char byte = 1;
-        return Mapped(SqlValue::Store(m_arena, kind, Common::SqlValueBody{&byte, 1}));
+        return Mapped(SqlValue::Store(m_arena, kind, SqlValues::SqlValueBody{&byte, 1}));
     }
 
     XlsxCell Text(const std::string& text)
@@ -50,19 +50,19 @@ public:
     }
 
 private:
-    XlsxCell Mapped(Common::SqlArena::CellOffset offset)
+    XlsxCell Mapped(SqlValues::SqlArena::CellOffset offset)
     {
-        REQUIRE(offset != Common::SqlArena::NullOffset);
+        REQUIRE(offset != SqlValues::SqlArena::NullOffset);
         return MapSqlValueToXlsx(SqlValue(m_arena.At(offset)), ExportText);
     }
 
-    Common::SqlArena m_arena;
+    SqlValues::SqlArena m_arena;
 };
 
 // 2024-03-05 14:07:09.
-Common::SqlDate SampleDate()
+SqlValues::SqlDate SampleDate()
 {
-    Common::SqlDate date{};
+    SqlValues::SqlDate date{};
     date.year = 2024;
     date.month = 3;
     date.day = 5;
@@ -72,10 +72,10 @@ Common::SqlDate SampleDate()
     return date;
 }
 
-Common::SqlTimestamp SampleTimestamp(int fsec)
+SqlValues::SqlTimestamp SampleTimestamp(int fsec)
 {
-    Common::SqlTimestamp timestamp{};
-    static_cast<Common::SqlDate&>(timestamp) = SampleDate();
+    SqlValues::SqlTimestamp timestamp{};
+    static_cast<SqlValues::SqlDate&>(timestamp) = SampleDate();
     timestamp.fsec = fsec;
     return timestamp;
 }
@@ -210,11 +210,11 @@ TEST_CASE("MapSqlValueToXlsx_WhenDateIsInExcelsRange_ReturnsAWholeSecondDateTime
 TEST_CASE("MapSqlValueToXlsx_WhenYearIsOutsideExcelsRange_WritesTheExportText")
 {
     Payloads payloads;
-    Common::SqlDate before = SampleDate();
+    SqlValues::SqlDate before = SampleDate();
     before.year = 1899;
-    Common::SqlTimestamp after = SampleTimestamp(0);
+    SqlValues::SqlTimestamp after = SampleTimestamp(0);
     after.year = 10000;
-    Common::SqlDate first = SampleDate();
+    SqlValues::SqlDate first = SampleDate();
     first.year = 1900;
 
     CHECK(IsExportText(payloads.Pod(SqlValueKind::Date, before)));
@@ -254,7 +254,7 @@ TEST_CASE("MapSqlValueToXlsx_WhenTimestampFractionIsFinerThanAMillisecond_Writes
 TEST_CASE("MapSqlValueToXlsx_WhenKindHasNoWorksheetType_WritesTheExportText")
 {
     Payloads payloads;
-    const Common::SqlIntervalDs interval{};
+    const SqlValues::SqlIntervalDs interval{};
     const unsigned char raw = 0xAB;
 
     CHECK(IsExportText(payloads.Pod(SqlValueKind::TimestampTz, SampleTimestamp(0))));
@@ -277,10 +277,10 @@ TEST_CASE("MapSqlValueToXlsx_WhenTheKindsAccessorDeclinesThePayload_WritesTheExp
 
 TEST_CASE("MapSqlValueToXlsx_WhenTextPassesExcelsCellLimit_CutsItAndSaysSo")
 {
-    Common::SqlArena arena;
+    SqlValues::SqlArena arena;
     REQUIRE(arena.Reserve(4096));
-    const Common::SqlArena::CellOffset offset = SqlValue::StoreText(arena, "x", 1);
-    REQUIRE(offset != Common::SqlArena::NullOffset);
+    const SqlValues::SqlArena::CellOffset offset = SqlValue::StoreText(arena, "x", 1);
+    REQUIRE(offset != SqlValues::SqlArena::NullOffset);
     const std::string longText(OG2::kXlsxMaxCellChars + 1, 'x');
 
     const XlsxCell cell = MapSqlValueToXlsx(SqlValue(arena.At(offset)), longText);

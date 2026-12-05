@@ -152,12 +152,12 @@ void AutoCursor::Define ()
 
         // A bare FF writes as many digits as the column holds, as TO_CHAR does: Oracle describes the
         // precision of a TIMESTAMP column only, so every other column keeps the full nine.
-        Common::FractionalPrecision precision;
+        SqlValues::FractionalPrecision precision;
         if (SQLT_TIMESTAMP == type || SQLT_TIMESTAMP_TZ == type || SQLT_TIMESTAMP_LTZ == type)
         {
             ub1 fsprecision = 0;
             CHECK(OCIAttrGet((dvoid*)paramd, OCI_DTYPE_PARAM, (dvoid*)&fsprecision, 0, OCI_ATTR_FSPRECISION, GetOCIError()));
-            precision = Common::FractionalPrecision(fsprecision);
+            precision = SqlValues::FractionalPrecision(fsprecision);
         }
 
         switch (type) 

@@ -26,8 +26,8 @@
 
 #include "XlsxCellMap.h"
 
-#include "Common/SqlNumber.h"
-#include "Common/SqlValue.h"
+#include "SqlValues/SqlNumber.h"
+#include "SqlValues/SqlValue.h"
 
 #include <algorithm>
 #include <cmath>
@@ -41,8 +41,8 @@ namespace OG2 {
 
 namespace {
 
-using Common::SqlValue;
-using Common::SqlValueKind;
+using SqlValues::SqlValue;
+using SqlValues::SqlValueKind;
 
 // A double carries 15 decimal digits without a promise being broken. Above it the value goes
 // out as its canonical text: showing 123456789012345680000 is worse than showing the digits.
@@ -90,7 +90,7 @@ XlsxCell NumericCell(double value)
     return cell;
 }
 
-XlsxCell DateTimeCell(const Common::SqlDate& date, double seconds, bool millis)
+XlsxCell DateTimeCell(const SqlValues::SqlDate& date, double seconds, bool millis)
 {
     XlsxCell cell;
     cell.Type = XlsxCellType::DateTime;
@@ -99,7 +99,7 @@ XlsxCell DateTimeCell(const Common::SqlDate& date, double seconds, bool millis)
     return cell;
 }
 
-std::optional<XlsxCell> OracleNumberCell(const Common::SqlNumber* number)
+std::optional<XlsxCell> OracleNumberCell(const SqlValues::SqlNumber* number)
 {
     if (nullptr == number) {
         return std::nullopt;
@@ -141,7 +141,7 @@ std::optional<XlsxCell> BinaryCell(const SqlValue& v)
     return NumericCell(*value);
 }
 
-std::optional<XlsxCell> DateCell(const Common::SqlDate* date)
+std::optional<XlsxCell> DateCell(const SqlValues::SqlDate* date)
 {
     if (nullptr == date || !YearFitsExcel(date->year)) {
         return std::nullopt;
@@ -149,7 +149,7 @@ std::optional<XlsxCell> DateCell(const Common::SqlDate* date)
     return DateTimeCell(*date, date->second, false); // a DATE carries no fraction
 }
 
-std::optional<XlsxCell> TimestampCell(const Common::SqlTimestamp* timestamp)
+std::optional<XlsxCell> TimestampCell(const SqlValues::SqlTimestamp* timestamp)
 {
     // Whole milliseconds only: an Excel serial is a double, so a microsecond would be rounded away
     // with nothing in the file to say so. A negative fsec is refused likewise.

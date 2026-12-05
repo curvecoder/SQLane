@@ -1,6 +1,6 @@
-#include "Common/SqlArena.h"
-#include "Common/SqlValue.h"
 #include "OpenGrid/ValueTable.h"
+#include "SqlValues/SqlArena.h"
+#include "SqlValues/SqlValue.h"
 #include "ValueTableFixture.h"
 
 #include <doctest/doctest.h>
@@ -11,9 +11,9 @@
 
 namespace {
 
-using Common::SqlArena;
-using Common::SqlValue;
 using OG2::ValueTable;
+using SqlValues::SqlArena;
+using SqlValues::SqlValue;
 using ValueTableFixture::Null;
 using ValueTableFixture::Offset;
 using ValueTableFixture::SmallTable;
@@ -31,7 +31,7 @@ public:
 
     [[nodiscard]] const SqlArena& Scratch() const { return m_scratch; }
 
-    Offset StoreInScratch(const std::string& text, unsigned flags = Common::evfNone)
+    Offset StoreInScratch(const std::string& text, unsigned flags = SqlValues::evfNone)
     {
         return SqlValue::StoreText(m_scratch, text.data(), text.size(), flags);
     }
@@ -120,7 +120,7 @@ TEST_CASE("AdoptCell_WhenAValueRepeats_CopiesItOnceAndReturnsThatCopy")
 
     CHECK(first != Null);
     CHECK(second == first);
-    CHECK(SqlValue(column.Table().Arena().At(first)).Kind() == Common::SqlValueKind::Text);
+    CHECK(SqlValue(column.Table().Arena().At(first)).Kind() == SqlValues::SqlValueKind::Text);
     CHECK(column.SampleOf(0) == "2/1");
 }
 
@@ -130,7 +130,7 @@ TEST_CASE("AdoptCell_WhenOnlyTheTruncationDiffers_KeepsTwoPayloads")
     const Offset complete = column.Table().AdoptCell(0, column.Scratch(), column.StoreInScratch("abc"));
 
     const Offset cut =
-        column.Table().AdoptCell(0, column.Scratch(), column.StoreInScratch("abc", Common::evfTruncated));
+        column.Table().AdoptCell(0, column.Scratch(), column.StoreInScratch("abc", SqlValues::evfTruncated));
 
     CHECK(cut != complete);
     CHECK(SqlValue(column.Table().Arena().At(cut)).IsTruncated());
@@ -155,7 +155,7 @@ TEST_CASE("AdoptCell_WhenOffsetIsPastTheScratchPayloads_ReturnsNullOffset")
 TEST_CASE("AdoptCell_WhenColumnIsNegative_CopiesThePayloadWithItsFlags")
 {
     FetchedColumn column;
-    const Offset stored = column.StoreInScratch("abc", Common::evfTruncated);
+    const Offset stored = column.StoreInScratch("abc", SqlValues::evfTruncated);
 
     const Offset first = column.Table().AdoptCell(-1, column.Scratch(), stored);
     const Offset second = column.Table().AdoptCell(-1, column.Scratch(), stored);

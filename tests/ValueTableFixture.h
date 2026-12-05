@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Common/SqlArena.h"
-#include "Common/SqlValue.h"
 #include "OpenGrid/ValueTable.h"
+#include "SqlValues/SqlArena.h"
+#include "SqlValues/SqlValue.h"
 
 #include <doctest/doctest.h>
 
@@ -14,7 +14,7 @@
 namespace ValueTableFixture {
 
 using Offset = OG2::ValueTable::CellOffset;
-inline constexpr Offset Null = Common::SqlArena::NullOffset;
+inline constexpr Offset Null = SqlValues::SqlArena::NullOffset;
 
 // A formatted table over a small arena. Format() alone would reserve the default region, 2 GB of
 // address space on x64, which a test filling a few cells has no use for.
@@ -34,7 +34,7 @@ public:
     // A Text payload holding `text`, with no display text parked on it.
     Offset Store(std::string_view text)
     {
-        return Common::SqlValue::StoreText(m_table.Arena(), text.data(), text.size());
+        return SqlValues::SqlValue::StoreText(m_table.Arena(), text.data(), text.size());
     }
 
     // Appends a row of Text cells whose display text is parked, as the eager fetch path leaves them.

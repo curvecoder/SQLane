@@ -33,7 +33,7 @@
 #include <cstddef>
 #include <string>
 
-namespace Common {
+namespace SqlValues {
 
 // The kind lives in the payload header, not in the column, so a column can still mix kinds.
 enum class SqlValueKind : unsigned char {
@@ -213,4 +213,4 @@ private:
 
 static_assert(2 * sizeof(void*) >= sizeof(SqlValue), "SqlValue must stay two words");
 
-} // namespace Common
+} // namespace SqlValues

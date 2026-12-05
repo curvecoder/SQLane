@@ -62,6 +62,9 @@
     <Filter Include="Platform">
       <UniqueIdentifier>{b101fc23-8737-423f-a877-7e46de789152}</UniqueIdentifier>
     </Filter>
+    <Filter Include="SqlValues">
+      <UniqueIdentifier>{4e70244a-498f-40b2-a195-6f81ce17c15b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Common">
       <UniqueIdentifier>{b59f6292-a0cf-4483-994e-7d057604294c}</UniqueIdentifier>
       <Extensions>*.*</Extensions>
@@ -1271,8 +1274,8 @@
     <ClInclude Include="Text\AlternativeQuote.h">
       <Filter>Text</Filter>
     </ClInclude>
-    <ClInclude Include="Common\TimeZoneOffsetParser.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="SqlValues\TimeZoneOffsetParser.h">
+      <Filter>SqlValues</Filter>
     </ClInclude>
     <ClInclude Include="Text\Substitutor.h">
       <Filter>Text</Filter>
@@ -1283,8 +1286,8 @@
     <ClInclude Include="Text\EscapeSequences.h">
       <Filter>Text</Filter>
     </ClInclude>
-    <ClInclude Include="Common\DisplayFormatting.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="SqlValues\DisplayFormatting.h">
+      <Filter>SqlValues</Filter>
     </ClInclude>
     <ClInclude Include="Platform\TempFileTracker.h">
       <Filter>Platform</Filter>
@@ -1412,19 +1415,19 @@
     <ClInclude Include="AutomatedTesting\handlers\ScriptSplitterHandler.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Common\SqlArena.h">
+    <ClInclude Include="SqlValues\SqlArena.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Common\SqlFormat.h">
+    <ClInclude Include="SqlValues\SqlFormat.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Common\SqlNumber.h">
+    <ClInclude Include="SqlValues\SqlNumber.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Common\SqlValue.h">
+    <ClInclude Include="SqlValues\SqlValue.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ValueDict.h">
+    <ClInclude Include="SqlValues\ValueDict.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Text\JsonWriter.h">
@@ -2513,8 +2516,8 @@
     <ClCompile Include="Text\AlternativeQuote.cpp">
       <Filter>Text</Filter>
     </ClCompile>
-    <ClCompile Include="Common\TimeZoneOffsetParser.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="SqlValues\TimeZoneOffsetParser.cpp">
+      <Filter>SqlValues</Filter>
     </ClCompile>
     <ClCompile Include="Text\Substitutor.cpp">
       <Filter>Text</Filter>
@@ -2525,8 +2528,8 @@
     <ClCompile Include="Text\EscapeSequences.cpp">
       <Filter>Text</Filter>
     </ClCompile>
-    <ClCompile Include="Common\DisplayFormatting.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="SqlValues\DisplayFormatting.cpp">
+      <Filter>SqlValues</Filter>
     </ClCompile>
     <ClCompile Include="Platform\TempFileTracker.cpp">
       <Filter>Platform</Filter>
@@ -2657,19 +2660,19 @@
     <ClCompile Include="AutomatedTesting\handlers\ScriptSplitterHandler.cpp">
       <Filter>DatabaseBrowser</Filter>
     </ClCompile>
-    <ClCompile Include="Common\SqlArena.cpp">
+    <ClCompile Include="SqlValues\SqlArena.cpp">
       <Filter>DatabaseBrowser</Filter>
     </ClCompile>
-    <ClCompile Include="Common\SqlFormat.cpp">
+    <ClCompile Include="SqlValues\SqlFormat.cpp">
       <Filter>DatabaseBrowser</Filter>
     </ClCompile>
-    <ClCompile Include="Common\SqlNumber.cpp">
+    <ClCompile Include="SqlValues\SqlNumber.cpp">
       <Filter>DatabaseBrowser</Filter>
     </ClCompile>
-    <ClCompile Include="Common\SqlValue.cpp">
+    <ClCompile Include="SqlValues\SqlValue.cpp">
       <Filter>DatabaseBrowser</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ValueDict.cpp">
+    <ClCompile Include="SqlValues\ValueDict.cpp">
       <Filter>DatabaseBrowser</Filter>
     </ClCompile>
     <ClCompile Include="Text\JsonWriter.cpp">

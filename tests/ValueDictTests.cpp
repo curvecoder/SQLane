@@ -1,6 +1,6 @@
-#include "Common/SqlArena.h"
-#include "Common/SqlValue.h"
-#include "Common/ValueDict.h"
+#include "SqlValues/SqlArena.h"
+#include "SqlValues/SqlValue.h"
+#include "SqlValues/ValueDict.h"
 
 #include <doctest/doctest.h>
 
@@ -11,10 +11,10 @@
 
 namespace {
 
-using Common::SqlArena;
-using Common::SqlValue;
-using Common::SqlValueKind;
-using Common::ValueDict;
+using SqlValues::SqlArena;
+using SqlValues::SqlValue;
+using SqlValues::SqlValueKind;
+using SqlValues::ValueDict;
 using Offset = SqlArena::CellOffset;
 
 using Fresh = ValueDict::FreshPayload;
@@ -32,12 +32,12 @@ public:
     ValueDict& Dict() { return m_dict; }
 
     Offset Intern(std::string_view text, unsigned col = 0, SqlValueKind kind = SqlValueKind::Text,
-                  unsigned flags = Common::evfNone)
+                  unsigned flags = SqlValues::evfNone)
     {
         return m_dict.Intern(m_arena, col, text.data(), text.size(), kind, flags);
     }
 
-    Fresh Store(std::string_view text, unsigned flags = Common::evfNone)
+    Fresh Store(std::string_view text, unsigned flags = SqlValues::evfNone)
     {
         const std::size_t mark = m_arena.Mark();
         const Offset offset = SqlValue::StoreText(m_arena, text.data(), text.size(), flags);
@@ -148,7 +148,7 @@ TEST_CASE("Intern_WhenTheSameValueComesTwice_ReturnsTheFirstPayloadFlaggedAsShar
 
     CHECK(second == first);
     CHECK(interning.Arena().Used() == used);
-    CHECK(interning.FlagsAt(first) == Common::evfInterned);
+    CHECK(interning.FlagsAt(first) == SqlValues::evfInterned);
     CHECK(interning.TextAt(first) == "abc");
     CHECK(interning.Dict().Hits() == 1);
     CHECK(interning.Dict().Misses() == 1);
@@ -168,9 +168,9 @@ TEST_CASE("Intern_WhenValuesDifferInBytesColumnKindOrTruncation_KeepsThemApart")
     CHECK(interning.Intern("ab") != base);
     CHECK(interning.Intern("abc", 1) != base);
     CHECK(interning.Intern("abc", 0, SqlValueKind::Raw) != base);
-    const Offset truncated = interning.Intern("abc", 0, SqlValueKind::Text, Common::evfTruncated);
+    const Offset truncated = interning.Intern("abc", 0, SqlValueKind::Text, SqlValues::evfTruncated);
     CHECK(truncated != base);
-    CHECK(interning.FlagsAt(truncated) == (Common::evfTruncated | Common::evfInterned));
+    CHECK(interning.FlagsAt(truncated) == (SqlValues::evfTruncated | SqlValues::evfInterned));
     CHECK(interning.Dict().Hits() == 0);
     CHECK(interning.Dict().Misses() == 6);
 }
@@ -179,7 +179,7 @@ TEST_CASE("Intern_WhenCallerPassesTheInternedFlag_LeavesItOutOfTheKey")
 {
     Interning interning;
 
-    const Offset first = interning.Intern("abc", 0, SqlValueKind::Text, Common::evfInterned);
+    const Offset first = interning.Intern("abc", 0, SqlValueKind::Text, SqlValues::evfInterned);
 
     CHECK(interning.Intern("abc") == first);
 }
@@ -200,13 +200,13 @@ TEST_CASE("Intern_WhenColumnIsNotInternable_StoresOnePayloadPerCellWithoutTheSha
     interning.Dict().BeginColumn(3, false);
 
     const Offset first =
-        interning.Intern("abc", 3, SqlValueKind::Text, Common::evfTruncated | Common::evfInterned);
+        interning.Intern("abc", 3, SqlValueKind::Text, SqlValues::evfTruncated | SqlValues::evfInterned);
     const Offset second = interning.Intern("abc", 3);
     const Offset undeclared = interning.Intern("abc", 9);
 
     CHECK(first != second);
     CHECK(undeclared != second);
-    CHECK(interning.FlagsAt(first) == Common::evfTruncated);
+    CHECK(interning.FlagsAt(first) == SqlValues::evfTruncated);
     CHECK(interning.Dict().Stored() == 3);
     CHECK(interning.Dict().Misses() == 0);
     CHECK(interning.Dict().Slots() == 0);
@@ -223,7 +223,7 @@ TEST_CASE("Intern_WhenValueIsLongerThanTheInternLimit_StoresOnePayloadPerCell")
 
     const Offset alone = interning.Intern(pastLimit);
     CHECK(interning.Intern(pastLimit) != alone);
-    CHECK(interning.FlagsAt(alone) == Common::evfNone);
+    CHECK(interning.FlagsAt(alone) == SqlValues::evfNone);
     CHECK(interning.Dict().Stored() == 3);
 }
 
@@ -303,11 +303,11 @@ TEST_CASE("InternStored_WhenOffsetIsOutsideTheArena_ReturnsItUncounted")
 TEST_CASE("InternStored_WhenValueIsNew_KeepsThePayloadAndFlagsItShared")
 {
     Interning interning;
-    const Fresh fresh = interning.Store("abc", Common::evfTruncated);
+    const Fresh fresh = interning.Store("abc", SqlValues::evfTruncated);
 
     CHECK(interning.InternStored(fresh) == fresh.offset);
 
-    CHECK(interning.FlagsAt(fresh.offset) == (Common::evfTruncated | Common::evfInterned));
+    CHECK(interning.FlagsAt(fresh.offset) == (SqlValues::evfTruncated | SqlValues::evfInterned));
     CHECK(interning.Dict().Misses() == 1);
     CHECK(interning.Dict().Stored() == 1);
     CHECK(interning.Dict().Entries() == 1);
@@ -339,7 +339,7 @@ TEST_CASE("InternStored_WhenOnlyTheTruncationDiffers_KeepsThemApart")
 {
     Interning interning;
     const Offset complete = interning.Intern("abc");
-    const Fresh truncated = interning.Store("abc", Common::evfTruncated);
+    const Fresh truncated = interning.Store("abc", SqlValues::evfTruncated);
 
     CHECK(interning.InternStored(truncated) == truncated.offset);
     CHECK(complete != truncated.offset);
@@ -351,14 +351,14 @@ TEST_CASE("InternStored_WhenThePolicyRefusesTheValue_KeepsThePayloadAsStored")
     interning.Dict().BeginColumn(3, false);
     const Fresh notInternable = interning.Store("abc");
     const Fresh tooLong = interning.Store(std::string(std::size_t{ValueDict::MaxInternLen} + 1, 'x'));
-    const Offset nullPayload = SqlValue::StoreNull(interning.Arena(), Common::evfNone);
+    const Offset nullPayload = SqlValue::StoreNull(interning.Arena(), SqlValues::evfNone);
 
     CHECK(interning.InternStored(notInternable, 3) == notInternable.offset);
     CHECK(interning.InternStored(tooLong) == tooLong.offset);
     CHECK(interning.InternStored(Fresh{nullPayload, 0}) == nullPayload);
 
-    CHECK(interning.FlagsAt(notInternable.offset) == Common::evfNone);
-    CHECK(interning.FlagsAt(tooLong.offset) == Common::evfNone);
+    CHECK(interning.FlagsAt(notInternable.offset) == SqlValues::evfNone);
+    CHECK(interning.FlagsAt(tooLong.offset) == SqlValues::evfNone);
     CHECK(interning.Dict().Stored() == 3);
     CHECK(interning.Dict().Misses() == 0);
     CHECK(interning.Dict().Slots() == 0);
@@ -393,7 +393,7 @@ TEST_CASE("Intern_WhenTheTableCannotGrowAnyMore_KeepsAnEmptySlotAndStoresNewValu
     CHECK(second != SqlArena::NullOffset);
     CHECK(second != first);
     CHECK(interning.TextAt(first) == "absent");
-    CHECK((interning.FlagsAt(first) & Common::evfInterned) == 0U);
+    CHECK((interning.FlagsAt(first) & SqlValues::evfInterned) == 0U);
     CHECK(interning.Dict().Entries() == EntriesBeforeFirstGrowth);
     CHECK(interning.Dict().Stored() == EnoughToFillACappedTable + 2);
     CHECK(interning.Dict().Misses() == EntriesBeforeFirstGrowth);
@@ -414,7 +414,7 @@ TEST_CASE("InternStored_WhenTheTableCannotGrowAnyMore_KeepsAnEmptySlotAndTheFres
     const Offset kept = interning.InternStored(fresh);
 
     CHECK(kept == fresh.offset);
-    CHECK((interning.FlagsAt(kept) & Common::evfInterned) == 0U);
+    CHECK((interning.FlagsAt(kept) & SqlValues::evfInterned) == 0U);
     CHECK(interning.Dict().Entries() == EntriesBeforeFirstGrowth);
     CHECK(interning.Dict().Stored() == EnoughToFillACappedTable + 1);
     CHECK(interning.InternStored(interning.Store(values.front())) == offsets.front());
