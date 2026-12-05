@@ -21,12 +21,12 @@
 
 #include "stdafx.h"
 #include "Dialogs/GridPageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 #include "Text/MyUtf.h"
 #include <climits>  // INT_MAX, the upper limit of the classic "Row prefetch" DDV
 #include "App/SQLTools.h" // GetSQLToolsSettingsForUpdate
 
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 static BOOL s_bGridExpanded         = TRUE;
 static BOOL s_bColumnFormatExpanded = TRUE;
@@ -267,7 +267,7 @@ static BOOL checkXmlElementName (const CString& value, LPCTSTR fieldName)
 }
 
 CGridPageTree::CGridPageTree (SQLToolsSettings& settings)
-	: Common::CPropTreePage(_T("SQLTools::Data Grid"), 0 /*no help topic*/),
+	: Controls::CPropTreePage(_T("SQLTools::Data Grid"), 0 /*no help topic*/),
 	m_bShowGridGroups(TRUE),
 	m_bShowExportGroups(TRUE),
 	m_bShowShowOnShiftOnly(TRUE),

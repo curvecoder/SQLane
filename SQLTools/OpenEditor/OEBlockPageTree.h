@@ -24,7 +24,7 @@
 #define __OEBlockPageTree_h__
 
 #include "resource.h"
-#include "Common/PropTreePage.h"
+#include "Controls/PropTreePage.h"
 #include "OpenEditor/OESettings.h"
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemCombo.h"
@@ -34,7 +34,7 @@
 // The "Editor::Selection" settings page, which replaces COEBlockPage
 // (IDD_OE_BLOCKS). All the page plumbing - the shared empty dialog template, tree
 // creation and layout, commit-before-read on Apply, the modified state - lives in
-// Common::CPropTreePage. IDD below is the *help* id only; the template used is the
+// Controls::CPropTreePage. IDD below is the *help* id only; the template used is the
 // shared IDD_PROPTREE_PAGE.
 //
 // A ONE TO ONE CONVERSION, not a merge: the page keeps its classic title - the
@@ -89,7 +89,7 @@
 // no control acted on CBN_SELCHANGE, so this page needs neither
 // UpdateEnabledState() nor OnItemChanged() - and the two combos are plain
 // InsertComboIndex() rows, not the OnSelect variant.
-class COEBlockPageTree : public Common::CPropTreePage
+class COEBlockPageTree : public Controls::CPropTreePage
 {
 public:
 	COEBlockPageTree (SettingsCatalog& catalog);

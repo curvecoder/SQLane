@@ -26,7 +26,7 @@
 
     using namespace std;
     using namespace OG2;
-    using namespace Common;
+    using namespace Controls;
 
 HistorySource::HistorySource ()
     : m_modified(false),

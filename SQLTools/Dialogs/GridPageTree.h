@@ -22,13 +22,13 @@
 #pragma once
 
 #include "Settings/SQLToolsSettings.h"
-#include "Common/PropTreePage.h"
+#include "Controls/PropTreePage.h"
 #include "PropTree/PropTreeItemEdit.h"
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemCombo.h"
 #include "OpenGrid/GridExportSlots.h" // EExportSlot
 
-class CGridPageTree : public Common::CPropTreePage
+class CGridPageTree : public Controls::CPropTreePage
 {
 public:
 	CGridPageTree (SQLToolsSettings& settings);

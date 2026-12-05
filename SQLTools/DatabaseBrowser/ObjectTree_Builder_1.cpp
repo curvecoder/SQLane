@@ -27,7 +27,7 @@
 #include "OpenEditor/OEDocument.h" // for OpenEditor::SettingsCatalog
 
 using namespace std;
-using namespace Common;
+using namespace Controls;
 using namespace OpenEditor;
 
 #ifdef _DEBUG

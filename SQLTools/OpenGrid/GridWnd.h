@@ -29,7 +29,7 @@
 
 #include "stdafx.h"
 #include <list>
-#include <COMMON/VisualAttributes.h>
+#include <Controls/VisualAttributes.h>
 #include "GridController.h"
 #include "GridViewPaintAccessories.h"
 
@@ -42,8 +42,8 @@
 namespace OG2 /* OG = OpenGrid */
 {
     enum ETextFormat;
-    using Common::VisualAttribute;
-    using Common::VisualAttributesSet;
+    using Controls::VisualAttribute;
+    using Controls::VisualAttributesSet;
 
 class GridWnd : public CWnd, protected OpenEditor::SettingsSubscriber
 {

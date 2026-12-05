@@ -18,7 +18,7 @@
 
 #include "stdafx.h"
 #include "OESortDlg.h"
-#include "Common/DlgDataExt.h"
+#include "Controls/DlgDataExt.h"
 
 
 // COESortDlg dialog

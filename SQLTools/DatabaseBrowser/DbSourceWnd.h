@@ -25,7 +25,7 @@
 #include <OCI8/Connect.h>
 #include <Containers/FixedArray.h>
 #include "DatabaseBrowser/DbBrowserList.h"
-#include "Common/LabelWithWaitBar.h"
+#include "Controls/LabelWithWaitBar.h"
 
 
     class SQLToolsSettings;

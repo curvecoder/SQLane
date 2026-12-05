@@ -29,7 +29,7 @@
 */
 
 #include "stdafx.h"
-#include "Common/ScaledImageList.h"
+#include "Controls/ScaledImageList.h"
 #include "App/SQLTools.h"
 #include "DbSourceWnd.h"
 #include "OCI8/BCursor.h"
@@ -51,7 +51,7 @@
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>
 #include "Dialogs/ObjectViewerPageTree.h"
-#include <Common/PropertySheetMem.h>
+#include <Controls/PropertySheetMem.h>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -777,7 +777,7 @@ void CDbSourceWnd::OnSettings()
     page.m_psp.dwFlags |= PSP_USETITLE;
 
     static UINT gStarPage = 0;
-    Common::CPropertySheetMem sheet(L"Settings", gStarPage);
+    Controls::CPropertySheetMem sheet(L"Settings", gStarPage);
     sheet.m_psh.dwFlags |= PSH_NOAPPLYNOW;
     sheet.m_psh.dwFlags &= ~PSH_HASHELP;
     sheet.AddPage(&page);

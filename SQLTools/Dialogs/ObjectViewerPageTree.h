@@ -22,11 +22,11 @@
 #pragma once
 
 #include "Settings/SQLToolsSettings.h"
-#include "Common/PropTreePage.h"
+#include "Controls/PropTreePage.h"
 #include "PropTree/PropTreeItemEdit.h"
 #include "PropTree/PropTreeItemStatic.h"
 
-class CObjectViewerPageTree : public Common::CPropTreePage
+class CObjectViewerPageTree : public Controls::CPropTreePage
 {
 public:
 	CObjectViewerPageTree (SQLToolsSettings& settings);

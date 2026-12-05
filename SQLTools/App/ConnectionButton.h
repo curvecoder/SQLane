@@ -19,7 +19,7 @@
 
 #pragma once
 #include <afxtoolbarbutton.h>
-#include "Common/LabelWithWaitBar.h"
+#include "Controls/LabelWithWaitBar.h"
 
 
 class ConnectionButton : public CMFCToolBarButton

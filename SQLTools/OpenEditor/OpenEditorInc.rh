@@ -51,7 +51,7 @@
 #define IDD_OE_SQL_FORMAT2              1431
 // Help ids of the CPropTree based settings pages. These pages no longer have a
 // dialog template of their own - they all use the shared empty IDD_PROPTREE_PAGE
-// (Common/PropTreePage.rc) and pass this id to Common::CPropTreePage, which
+// (Controls/PropTreePage.rc) and pass this id to Controls::CPropTreePage, which
 // assigns it to m_nIDHelp. Keep the symbols: Help/HTMLDefines.h maps
 // HID_BASE_RESOURCE + id to a topic listed in Help/sqltools.hhp [ALIAS].
 #define IDD_OE_SQL_FORMAT_TREE          1432
@@ -82,7 +82,7 @@
 #define IDC_OE_FMT_SET_OP_BLANK_LINE        1055
 #define IDC_OE_FMT_CASE_WHEN_MAX_LEN        1056
 // 1057..1059 used to be the CPropTree control ids of the tree based settings
-// pages; those pages now share IDC_PTP_TREE from Common/PropTreePage.rh.
+// pages; those pages now share IDC_PTP_TREE from Controls/PropTreePage.rh.
 
 // controls
 #define IDC_INP_VALUE					1001

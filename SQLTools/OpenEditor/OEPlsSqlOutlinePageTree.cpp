@@ -2,7 +2,7 @@
 #include "OpenEditor/OEPlsSqlOutlinePageTree.h"
 
 COEPlsSqlOutlinePageTree::COEPlsSqlOutlinePageTree (SettingsCatalog& catalog)
-	: Common::CPropTreePage(_T("Editor::Navigation and Outline"), COEPlsSqlOutlinePageTree::IDD)
+	: Controls::CPropTreePage(_T("Editor::Navigation and Outline"), COEPlsSqlOutlinePageTree::IDD)
 	, m_catalog(catalog)
 	, m_pKeywordNavigation(nullptr)
 	, m_pFileMaxTokens(nullptr)
@@ -22,7 +22,7 @@ COEPlsSqlOutlinePageTree::~COEPlsSqlOutlinePageTree ()
 
 // Tree creation and layout, the PTN_* notifications, the resize handling, the
 // commit-before-read on Apply and the modified state all come from
-// Common::CPropTreePage - this file only holds the page content.
+// Controls::CPropTreePage - this file only holds the page content.
 
 void COEPlsSqlOutlinePageTree::BuildTree ()
 {
@@ -119,7 +119,7 @@ void COEPlsSqlOutlinePageTree::BuildTree ()
 	m_pFileMaxLines->SetItemValue(s->GetPlSqlFileMaxLines());
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the
 // cell being edited and which reports exceptions. This page does not persist
 // its group expansion state - all groups are always expanded in BuildTree().
 BOOL COEPlsSqlOutlinePageTree::ApplyValues ()

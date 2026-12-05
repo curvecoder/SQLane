@@ -31,7 +31,7 @@ static char THIS_FILE[] = __FILE__;
 //#define ADJUST_FONT_BY_WIDEST
 
     using namespace std;
-    using namespace Common;
+    using namespace Controls;
     using namespace OpenEditor;
 
     typedef map<string, COEViewPaintAccessoriesPtr> COEViewPaintAccessoriesMap;

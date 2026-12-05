@@ -35,7 +35,7 @@
 
 #include "stdafx.h"
 #include <sstream>
-#include <COMMON/SimpleDragDataSource.h>         // for Drag & Drop
+#include <Controls/SimpleDragDataSource.h>         // for Drag & Drop
 #include <Text/StringTransforms.h>
 #include <Text/JsonWriter.h>
 #include <SqlValues/SqlNumber.h>
@@ -1112,8 +1112,8 @@ void HtmlStreamer::writeCell (std::ostream& of, int row, int col) const
         std::vector<string> m_kinds;   // per-key kind name, empty when it could not be determined
     };
 
-// The SqlValueKind name used in the meta block. Kept here rather than in Common/: it is a JSON
-// export spelling, and Common:: must not know about the format that consumes it.
+// The SqlValueKind name used in the meta block. Kept here rather than in SqlValues/: it is a JSON
+// export spelling, and Controls:: must not know about the format that consumes it.
 static const char* JsonKindName (SqlValues::SqlValueKind k)
 {
     switch (k)

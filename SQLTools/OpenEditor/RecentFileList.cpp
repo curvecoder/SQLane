@@ -44,7 +44,7 @@ RecentFileList::~RecentFileList ()
 {
 }
 
-#include "Common/RecentFilesListCtrl.h"
+#include "Controls/RecentFilesListCtrl.h"
 
 void RecentFileList::AttachControl (RecentFilesListCtrl* pRecentFilesListCtrl) 
 { 

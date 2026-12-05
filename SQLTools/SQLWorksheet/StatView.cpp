@@ -20,7 +20,7 @@
 //TODO: replace SESSTAT.DAT with xml config 
 
 #include "stdafx.h"
-#include "Common/ScaledImageList.h"
+#include "Controls/ScaledImageList.h"
 #include <Platform/AppGlobal.h>
 #include "Text/ResourceText.h"
 #include "resource.h"

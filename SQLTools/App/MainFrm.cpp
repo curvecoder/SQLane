@@ -25,7 +25,7 @@
 #include "App/MainFrm.h"
 #include "App/FlatVisualStyle.h"
 #include "App/ToolbarImageList.h"
-#include "Common/ScreenScale.h"
+#include "Controls/ScreenScale.h"
 #include "Grep/GrepDlg.h"
 #include "App/ConnectionTasks.h"
 #include "OpenEditor/RecentFileList.h"

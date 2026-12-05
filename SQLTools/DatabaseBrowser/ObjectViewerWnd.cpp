@@ -25,7 +25,7 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "Platform/AppGlobal.h"
-#include <COMMON/DlgDataExt.h>
+#include <Controls/DlgDataExt.h>
 #include "DatabaseBrowser/ObjectViewerWnd.h"
 #include "SQLWorksheet/PlsSqlParser.h"
 #include "ObjectTree_Builder.h"

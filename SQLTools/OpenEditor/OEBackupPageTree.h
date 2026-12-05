@@ -24,8 +24,8 @@
 #define __OEBackupPageTree_h__
 
 #include "resource.h"
-#include "Common/PropTreePage.h"
-#include "Common/PropTreeItemFolder.h"
+#include "Controls/PropTreePage.h"
+#include "Controls/PropTreeItemFolder.h"
 #include "OpenEditor/OESettings.h"
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemEdit.h"
@@ -36,7 +36,7 @@
 // The "Editor::Backup & Autosave" settings page, which replaces COEBackupPage
 // (IDD_OE_BACKUP). All the page plumbing - the shared empty dialog template, tree
 // creation and layout, commit-before-read on Apply, the modified state - lives in
-// Common::CPropTreePage. IDD below is the *help* id only; the template used is the
+// Controls::CPropTreePage. IDD below is the *help* id only; the template used is the
 // shared IDD_PROPTREE_PAGE.
 //
 // A ONE TO ONE CONVERSION, not a merge: the page keeps its classic title and its
@@ -76,7 +76,7 @@
 //   * The folder was a read-only EDITTEXT (IDC_OE_BACKUP_DIR, ES_READONLY) with a
 //     "&..." browse button beside it and a "&Default Location" button below. The
 //     vendored CPropTree has no button, so the two become: one
-//     Common::CPropTreeItemFolder row, whose value cell opens Common::CDirSelectDlg
+//     Controls::CPropTreeItemFolder row, whose value cell opens Controls::CDirSelectDlg
 //     on a click or on Enter (see that class for why it rides OnActivate() and not
 //     PTN_PROPCLICK, which no key path sends), and one check box row for the
 //     default location. That box is not a stand-in for the button: an EMPTY folder
@@ -98,7 +98,7 @@
 // input paths that reach CPropTreeItemFolder::OnActivate() test !IsReadOnly()
 // first, so graying it would make the browser unreachable rather than merely
 // disabled. Nothing else on the page had enable logic in DoDataExchange().
-class COEBackupPageTree : public Common::CPropTreePage
+class COEBackupPageTree : public Controls::CPropTreePage
 {
 public:
 	COEBackupPageTree (SettingsCatalog& catalog);
@@ -141,7 +141,7 @@ private:
 	// holds the SETTING; its inherited attribute text is only the display string,
 	// so ApplyValues() reads GetFolder() and never GetItemValue(), which would
 	// hand back the "<Default location>" placeholder as though it were a path.
-	Common::CPropTreeItemFolder* m_pFolder;
+	Controls::CPropTreeItemFolder* m_pFolder;
 	CPropTreeItemStatic* m_pUseDefaultFolder;
 	CPropTreeItemStatic* m_pSpaceManagement;
 	CPropTreeItemEdit*   m_pKeepDays;

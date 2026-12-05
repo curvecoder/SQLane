@@ -201,7 +201,7 @@ public:
 	CTreeCtrl* GetPageTreeControl();
 
 	// 26.09.2026 (ak) read-only accessor a subclass needs in order to put a search bar
-	// above the page tree (Common::CPropTreeSearchBar, placed by CPropertySheetMem).
+	// above the page tree (Controls::CPropTreeSearchBar, placed by CPropertySheetMem).
 	//
 	// m_bTreeViewMode is written by SetTreeViewMode() and read back by nothing, so a
 	// subclass cannot otherwise tell tree mode from tab mode - and the bar belongs in

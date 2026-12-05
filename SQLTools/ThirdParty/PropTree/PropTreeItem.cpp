@@ -5,7 +5,7 @@
 //	http://www.gonavi.com
 //
 //  Modified in 2026 by curvecoder for a modified version of SQLTools: sizes
-//  and indents are scaled to the screen DPI (Common/ScreenScale.h).
+//  and indents are scaled to the screen DPI (Controls/ScreenScale.h).
 //  See docs/changes-from-original.md.
 //
 //  This material is provided "as is", with absolutely no warranty expressed
@@ -22,7 +22,7 @@
 
 #include "stdafx.h"
 #include "PropTree.h"
-#include "Common/ScreenScale.h"
+#include "Controls/ScreenScale.h"
 
 #include "PropTreeItem.h"
 

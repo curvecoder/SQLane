@@ -18,12 +18,12 @@
 */
 
 #include "stdafx.h"
-#include <COMMON/ComboHistory.h>
+#include <Controls/ComboHistory.h>
 #include "App/SQLTools.h"
 #include "GrepDlg.h"
 #include "GrepView.h"
 #include "GrepThread.h"
-#include "COMMON/DirSelectDlg.h"
+#include "Controls/DirSelectDlg.h"
 #include "GrepImplementation.h"
 #include "OpenEditor/OEView.h"
 #include "Text/MyUtf.h"
@@ -39,7 +39,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
     using namespace std;
-    using namespace Common;
+    using namespace Controls;
     using namespace GrepImplementation;
 
     static WINDOWPLACEMENT g_lastWindowPlacement = {};

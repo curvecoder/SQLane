@@ -19,7 +19,7 @@
 
 #include <string>
 #include "resource.h"
-#include <COMMON/EditWithSelPos.h>
+#include <Controls/EditWithSelPos.h>
 #include "OpenEditor/OEDocManager.h"
 
 class COENewFileDlg : public CDialog

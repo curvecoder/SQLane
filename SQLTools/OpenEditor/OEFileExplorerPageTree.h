@@ -24,7 +24,7 @@
 #define __OEFileExplorerPageTree_h__
 
 #include "resource.h"
-#include "Common/PropTreePage.h"
+#include "Controls/PropTreePage.h"
 #include "OpenEditor/OESettings.h"
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemEdit.h"
@@ -34,7 +34,7 @@
 // The "Editor::File Manager" settings page, which replaces COEFileManagerPage
 // (IDD_OE_FILE_MANAGER). All the page plumbing - the shared empty dialog
 // template, tree creation and layout, commit-before-read on Apply, the modified
-// state - lives in Common::CPropTreePage. IDD below is the *help* id only; the
+// state - lives in Controls::CPropTreePage. IDD below is the *help* id only; the
 // template used is the shared IDD_PROPTREE_PAGE.
 //
 // A ONE TO ONE CONVERSION, not a merge: the page keeps its classic title and its
@@ -62,7 +62,7 @@
 //     IDC_OE_FLMGR_PREVIEWLINES edit, its spin and its "line(s)" static were four
 //     controls ON ONE LINE of the template (the edit at y=27 beside the box at
 //     y=28); here they are ONE row - the check box is the switch and the number
-//     cell is its value, the idiom Common/PropTreeRows.h documents and
+//     cell is its value, the idiom Controls/PropTreeRows.h documents and
 //     COEFilesWorkspacePageTree already uses for "Memory mapped access for files
 //     bigger than (Mb)". The unit moved into the label because a row has nowhere
 //     to put a trailing static. SetItemLimit(1, 20) replaces the classic
@@ -87,7 +87,7 @@
 // UpdateEnabledState(). It is the only one on the page: the three shell context
 // menu rows and all eight rows of the History group had no enable logic in
 // DoDataExchange().
-class COEFileExplorerPageTree : public Common::CPropTreePage
+class COEFileExplorerPageTree : public Controls::CPropTreePage
 {
 public:
 	COEFileExplorerPageTree (SettingsCatalog& catalog);

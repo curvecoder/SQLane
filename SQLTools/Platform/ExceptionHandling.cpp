@@ -24,7 +24,7 @@
 #include <signal.h>
 #include "ExceptionHandling.h"
 #include "StackTracer.h"
-#include "Common/ErrorDlg.h"
+#include "Controls/ErrorDlg.h"
 #include "OsInfo.h"
 #include "Text/MyUtf.h"
 

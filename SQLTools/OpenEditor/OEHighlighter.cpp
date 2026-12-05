@@ -24,7 +24,7 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEHighlighter.h"
-#include "COMMON/VisualAttributes.h"
+#include "Controls/VisualAttributes.h"
 #include "Text/AlternativeQuote.h"
 #include <cwctype>
 

@@ -43,7 +43,7 @@ static char THIS_FILE[] = __FILE__;
 namespace OpenEditor
 {
     using namespace std;
-    using namespace Common;
+    using namespace Controls;
 
     static
     bool exist_any (set<int> s1, set<int> s2)

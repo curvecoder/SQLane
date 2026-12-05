@@ -21,7 +21,7 @@
 #include "DocumentProxy.h"
 #include "ErrorLoader.h"
 #include <OCI8/Statement.h>
-#include <COMMON/InputDlg.h>
+#include <Controls/InputDlg.h>
 #include <App/ActivePrimeExecutionNote.h>
 
     DocumentProxy::document_destroyed::document_destroyed ()
@@ -525,7 +525,7 @@ bool DocumentProxy::InputValue (const string& prompt, string& value)
     send(SetTaskbarProgressStateNote(CSQLToolsApp::WAITING_STATE));
     send(ActivateRunningNote(m_doc));
 
-    Common::CInputDlg dlg(NULL);
+    Controls::CInputDlg dlg(NULL);
     dlg.m_prompt = Text::wstr(prompt);
     if (dlg.DoModal() == IDOK)
     {

@@ -20,7 +20,7 @@
 #pragma once
 
 #include "DatabaseBrowser/DbBrowserList.h"
-#include "COMMON/ListCtrlDataProvider.h"
+#include "Controls/ListCtrlDataProvider.h"
 
 
     struct ConstraintEntry
@@ -47,7 +47,7 @@
 
     typedef std::vector<ConstraintEntry> ConstraintCollection;
 
-    class ConstraintListAdapter : public Common::ListCtrlDataProvider, protected Common::ListCtrlValueFormatter
+    class ConstraintListAdapter : public Controls::ListCtrlDataProvider, protected Controls::ListCtrlValueFormatter
     {
         const ConstraintCollection& m_entries;
         int m_imageIndex;
@@ -116,7 +116,7 @@
         }
 
         virtual int GetMinDefColWidth (int col) const { 
-            return !col ? 200 : Common::ListCtrlDataProvider::GetMinDefColWidth(col);
+            return !col ? 200 : Controls::ListCtrlDataProvider::GetMinDefColWidth(col);
         }
 
         virtual int getImageIndex (int /*row*/) const { return m_imageIndex; }

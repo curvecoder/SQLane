@@ -18,7 +18,7 @@
 */
 
 #include "stdafx.h"
-#include "Common/ScaledImageList.h"
+#include "Controls/ScaledImageList.h"
 #include "CodeOutlineWnd.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEStorage.h"
@@ -964,7 +964,7 @@ LRESULT CodeOutlineWnd::WindowProc (UINT message, WPARAM wParam, LPARAM lParam)
 }
 
 #include "OpenEditor/OEPlsSqlOutlinePageTree.h"
-#include "COMMON/PropertySheetMem.h"
+#include "Controls/PropertySheetMem.h"
 
 void CodeOutlineWnd::OnSettings ()
 {
@@ -974,7 +974,7 @@ void CodeOutlineWnd::OnSettings ()
 	page.m_psp.pszTitle = L"Navigation and Outline";
 
 	static UINT gStarPage = 0;
-	Common::CPropertySheetMem sheet(L"Settings", gStarPage);
+	Controls::CPropertySheetMem sheet(L"Settings", gStarPage);
 	sheet.m_psh.dwFlags |= PSH_NOAPPLYNOW;
 	sheet.m_psh.dwFlags &= ~PSH_HASHELP;
 	sheet.AddPage(&page);

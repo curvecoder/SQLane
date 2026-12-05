@@ -18,7 +18,7 @@
 */
 
 #include "stdafx.h"
-#include "Common/ScaledImageList.h"
+#include "Controls/ScaledImageList.h"
 #include "App/SQLTools.h"
 #include "GrepView.h"
 #include "GrepThread.h"

@@ -6,7 +6,7 @@
 #define __OESqlFormatPageTree_h__
 
 #include "resource.h"
-#include "Common/PropTreePage.h"
+#include "Controls/PropTreePage.h"
 #include "OpenEditor/OESettings.h"
 #include "PropTree/PropTreeItemEdit.h"
 #include "PropTree/PropTreeItemStatic.h"
@@ -16,9 +16,9 @@
 // The "Editor::SQL Format" settings page. The content is a CPropTree built in
 // BuildTree(); all the page plumbing - the shared empty dialog template, tree
 // creation and layout, commit-before-read on Apply, the modified state - lives
-// in Common::CPropTreePage. IDD below is the *help* id only: the template used
+// in Controls::CPropTreePage. IDD below is the *help* id only: the template used
 // is the shared IDD_PROPTREE_PAGE.
-class COESqlFormatPageTree : public Common::CPropTreePage
+class COESqlFormatPageTree : public Controls::CPropTreePage
 {
 public:
 	COESqlFormatPageTree (SettingsCatalog& catalog);

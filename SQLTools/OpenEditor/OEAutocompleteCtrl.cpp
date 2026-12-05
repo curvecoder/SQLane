@@ -24,8 +24,8 @@
 */
 
 #include "stdafx.h"
-#include "Common/ScaledImageList.h"
-#include "Common/ScreenScale.h"
+#include "Controls/ScaledImageList.h"
+#include "Controls/ScreenScale.h"
 #include "resource.h"
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/OEAutocompleteCtrl.h"

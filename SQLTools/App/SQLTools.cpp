@@ -49,7 +49,7 @@ using namespace Gdiplus;
 #include "OpenEditor/RecentFileList.h"
 #include "OpenEditor/FavoritesList.h"
 #include "SqlValues/DisplayFormatting.h" // for print_time
-#include "COMMON/ErrorDlg.h"
+#include "Controls/ErrorDlg.h"
 
 #ifdef _DEBUG
 #include "OpenEditor/OEFolding.h"   // LineMapper::DebugSelfTest, md/CodeFolding.md stage 2
@@ -67,7 +67,7 @@ using namespace Gdiplus;
 static char THIS_FILE[] = __FILE__;
 #endif
 
-using namespace Common;
+using namespace Controls;
 
 /////////////////////////////////////////////////////////////////////////////
 // CSQLToolsApp
@@ -670,7 +670,7 @@ void CSQLToolsApp::OnFileWatchNotify (WPARAM, LPARAM)
     _DEFAULT_HANDLER_
 }
 
-//#include <COMMON/ErrorDlg.h>
+//#include <Controls/ErrorDlg.h>
 void CSQLToolsApp::OnServerBackground_ResultQueueNotEmpty ()
 {
     try { EXCEPTION_FRAME;

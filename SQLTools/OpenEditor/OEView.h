@@ -31,7 +31,7 @@
 #include "OpenEditor/OEFolding.h"
 #include "OpenEditor/OEAutocompleteCtrl.h"
 #include "OpenEditor/OEViewPaintAccessories.h"
-#include "Common/ScreenScale.h"
+#include "Controls/ScreenScale.h"
 
     using std::shared_ptr;
     class COEDocument;

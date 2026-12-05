@@ -22,7 +22,7 @@
 #include "App/MainFrm.h"
 #include "Platform/AppGlobal.h"
 #include "Platform/ExceptionHandling.h"
-#include "COMMON/PropertySheetMem.h"
+#include "Controls/PropertySheetMem.h"
 #include "Dialogs/PropServerScriptPageTree.h"
 #include "Dialogs/GridPageTree.h"
 #include "Dialogs/DDLPageTree.h"
@@ -159,7 +159,7 @@ struct SettingsDialogCallback : COEDocument::SettingsDialogCallback
         // (m_psp.pszTitle + PSP_USETITLE).
     }
 
-    virtual void BeforePageAdding (Common::CPropertySheetMem& sheet)
+    virtual void BeforePageAdding (Controls::CPropertySheetMem& sheet)
     {
         sheet.SetTreeWidth(300);
 
@@ -178,7 +178,7 @@ struct SettingsDialogCallback : COEDocument::SettingsDialogCallback
         sheet.AddPage(&m_vaPage);
     }
 
-    virtual void AfterPageAdding  (Common::CPropertySheetMem& /*sheet*/)
+    virtual void AfterPageAdding  (Controls::CPropertySheetMem& /*sheet*/)
     {
     }
 
@@ -215,7 +215,7 @@ bool ShowDDLPreferences (SQLToolsSettings& settings, bool bLocal)
     BOOL showOnShiftOnly = AfxGetApp()->GetProfileInt(L"showOnShiftOnly", L"DDLPreferences",  FALSE);
 
     static UINT gStartPage = 0;
-    Common::CPropertySheetMem sheet(bLocal ? L"Local DDL Preferences" : L"Global DDL Preferences", gStartPage);
+    Controls::CPropertySheetMem sheet(bLocal ? L"Local DDL Preferences" : L"Global DDL Preferences", gStartPage);
     sheet.SetTreeViewMode(/*bTreeViewMode =*/TRUE, /*bPageCaption =*/FALSE, /*bTreeImages =*/FALSE);
     sheet.m_psh.dwFlags |= PSH_NOAPPLYNOW;
     sheet.m_psh.dwFlags &= ~PSH_HASHELP;

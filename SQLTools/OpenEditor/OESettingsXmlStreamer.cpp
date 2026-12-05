@@ -25,7 +25,7 @@
 #include "Text/ResourceText.h"
 #include "OpenEditor/OESettingsXmlStreamer.h"
 #include "TinyXml/TinyXml.h"
-#include "COMMON/VisualAttributes.h"
+#include "Controls/VisualAttributes.h"
 #include "Text/MyUtf.h"
 #include "Platform/XmlDocumentFile.h"
 #include "OpenEditor/IndentType.h"         // OpenEditor::EIndent (IndentType2 compat protocol)
@@ -40,8 +40,8 @@ static char THIS_FILE[] = __FILE__;
 
 namespace OpenEditor
 {
-    using Common::VisualAttribute;
-    using Common::VisualAttributesSet;
+    using Controls::VisualAttribute;
+    using Controls::VisualAttributesSet;
     using Text::AppLoadTextFromResources;
 
     static const int MAJOR_VERSION = 1; // indicates incompatibility 
@@ -155,7 +155,7 @@ void SettingsXmlStreamer::operator >> (SettingsCatalog& mgr)
 
                         VisualAttribute attr;
                         attr.m_Name         = "Highlighting";
-                        attr.m_Mask         = Common::vaoBackground;
+                        attr.m_Mask         = Controls::vaoBackground;
                         attr.m_Foreground   = 0;
                         attr.m_Background   = (attrText.m_Background != 0) ? 0xEDE2D8 : (0xEDE2D8 - RGB(127,127,127));
                         classSettingsPtr->GetVisualAttributesSet().Add(attr);
@@ -170,7 +170,7 @@ void SettingsXmlStreamer::operator >> (SettingsCatalog& mgr)
 
                         VisualAttribute attr;
                         attr.m_Name         = "Error Highlighting";
-                        attr.m_Mask         = Common::vaoBackground;
+                        attr.m_Mask         = Controls::vaoBackground;
                         attr.m_Foreground   = 0;
                         attr.m_Background   = (attrText.m_Background != 0) ? RGB(255,192,192) : RGB(192,64,64);
                         classSettingsPtr->GetVisualAttributesSet().Add(attr);
@@ -192,7 +192,7 @@ void SettingsXmlStreamer::operator >> (SettingsCatalog& mgr)
 
                         VisualAttribute attr;
                         attr.m_Name         = "Find Match";
-                        attr.m_Mask         = Common::vaoBackground;
+                        attr.m_Mask         = Controls::vaoBackground;
                         attr.m_Foreground   = 0;
                         attr.m_Background   = (attrText.m_Background != 0) ? RGB(255,236,150) : RGB(110,95,30);
                         classSettingsPtr->GetVisualAttributesSet().Add(attr);

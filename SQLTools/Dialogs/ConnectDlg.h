@@ -22,12 +22,12 @@
 #include <set>
 #include <vector>
 #include "ConnectData/ConnectData.h"
-#include "COMMON/ListCtrlDataProvider.h"
-#include "COMMON/ManagedListCtrl.h"
+#include "Controls/ListCtrlDataProvider.h"
+#include "Controls/ManagedListCtrl.h"
 
     class CConnectSettingsDlg;
 
-    class ConnectInfoAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
+    class ConnectInfoAdapter : public Controls::ListCtrlDataProvider, Controls::ListCtrlValueFormatter
     {
         mutable wchar_t m_buffer[128];
         const int m_buff_size = sizeof(m_buffer)/sizeof(m_buffer[0]);
@@ -109,7 +109,7 @@
         }
 
         virtual int GetMinDefColWidth (int col) const { 
-            return !col ? 40 : Common::ListCtrlDataProvider::GetMinDefColWidth(col);
+            return !col ? 40 : Controls::ListCtrlDataProvider::GetMinDefColWidth(col);
         }
     };
 
@@ -122,15 +122,15 @@ class CConnectDlg : public CDialog
     static std::wstring m_masterPassword;
     static ConnectEntry m_last;
     static int m_sortColumn;
-    static Common::ListCtrlPresenter::ESortDir m_sortDirection;
-    static Common::ListCtrlPresenter::FilterCollection m_filter;
+    static Controls::ListCtrlPresenter::ESortDir m_sortDirection;
+    static Controls::ListCtrlPresenter::FilterCollection m_filter;
 
     ConnectData m_data;
     ConnectEntry m_current;
     // The profiles whose unreadable saved password was reported, so that it is reported once.
     std::set<int> m_unreadablePasswordsReported;
     ConnectInfoAdapter m_adapter;
-    Common::CManagedListCtrl m_profiles;
+    Controls::CManagedListCtrl m_profiles;
     CImageList m_sortImages;
 
     static bool m_OnLoginPlSqlBlockInitialized;

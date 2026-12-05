@@ -39,8 +39,8 @@
             { m_##N = val; if (notify) NotifySettingsChanged(); }
 
     using std::string;
-    using Common::VisualAttribute;
-    using Common::VisualAttributesSet;
+    using Controls::VisualAttribute;
+    using Controls::VisualAttributesSet;
     using OpenEditor::SettingsSubscriber;
 
 class SQLToolsSettings : public OpenEditor::BaseSettings, public OraMetaDict::WriteSettings

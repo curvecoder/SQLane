@@ -20,13 +20,13 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEGeneralPageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 #include "Text/MyUtf.h"
 
 #include <algorithm>
 #include <sstream>
 
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings (the pattern used by
 // COEEditingPageTree): written by SaveTreeState(), read by BuildTree().
@@ -94,7 +94,7 @@ static const LPCTSTR s_encodingList[] =
 // has no messages of its own in that range.
 //
 // The commit-on-select id this page used to declare beside it moved into
-// Common\PropTreeItemComboOnSelect.cpp together with the class, once
+// Controls\PropTreeItemComboOnSelect.cpp together with the class, once
 // COEBackupPageTree needed the same row: two file local copies of one
 // external-linkage MFC class collide at link time, so the second page has to
 // share the first one's definition instead of repeating it.
@@ -152,7 +152,7 @@ static bool CompareLayoutsNoCase (const CString& a, const CString& b)
 ////////////////////////////////////////////////////////////////////////////////
 // The page.
 
-BEGIN_MESSAGE_MAP(COEGeneralPageTree, Common::CPropTreePage)
+BEGIN_MESSAGE_MAP(COEGeneralPageTree, Controls::CPropTreePage)
 	// PTN_ITEMCHANGED and PTN_CHECKCLICK are entries of the base class map. This one
 	// is the page's own: the restart warning of the "Keymap layout" row, posted
 	// rather than shown from OnItemChanged() - see the header.
@@ -160,7 +160,7 @@ BEGIN_MESSAGE_MAP(COEGeneralPageTree, Common::CPropTreePage)
 END_MESSAGE_MAP()
 
 COEGeneralPageTree::COEGeneralPageTree (SettingsCatalog& catalog)
-	: Common::CPropTreePage(_T("Editor::General"), COEGeneralPageTree::IDD)
+	: Controls::CPropTreePage(_T("Editor::General"), COEGeneralPageTree::IDD)
 	, m_catalog(catalog)
 	, m_pGeneralGroup(nullptr)
 	, m_pFindReplaceGroup(nullptr)
@@ -197,7 +197,7 @@ COEGeneralPageTree::~COEGeneralPageTree ()
 
 // Tree creation and layout, the PTN_* notifications, the resize handling, the
 // commit-before-read on Apply and the expansion state on Cancel all come from
-// Common::CPropTreePage - this file only holds the page content.
+// Controls::CPropTreePage - this file only holds the page content.
 
 void COEGeneralPageTree::BuildTree ()
 {
@@ -427,7 +427,7 @@ void COEGeneralPageTree::UpdateEnabledState ()
 	m_pAsciiAsUtf8->ReadOnly((int)m_pEncoding->GetItemValue() != static_cast<int>(OpenEditor::EFileEncoding::UTF8));
 
 	// The rows are painted by the child CPropTreeList window, so its children have to
-	// be invalidated too - see Common::CPropTreePage::RedrawTree().
+	// be invalidated too - see Controls::CPropTreePage::RedrawTree().
 	RedrawTree();
 }
 
@@ -475,7 +475,7 @@ LRESULT COEGeneralPageTree::OnKeymapLayoutWarning (WPARAM, LPARAM)
 	return 0;
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the cell
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the cell
 // being edited and which reports exceptions.
 BOOL COEGeneralPageTree::ApplyValues ()
 {
@@ -519,7 +519,7 @@ BOOL COEGeneralPageTree::ApplyValues ()
 	return TRUE;
 }
 
-// Called from Common::CPropTreePage::OnApply() and from ::OnCancel(), so the groups
+// Called from Controls::CPropTreePage::OnApply() and from ::OnCancel(), so the groups
 // stay expanded the way the user left them - also when the sheet is cancelled.
 void COEGeneralPageTree::SaveTreeState ()
 {

@@ -32,7 +32,7 @@
 
 
     class COEditorView;
-    namespace Common { class CPropertySheetMem; }
+    namespace Controls { class CPropertySheetMem; }
     namespace OpenEditor { struct SectionHit; }
     class RecentFileList;
     class TiXmlElement;
@@ -167,8 +167,8 @@ public:
     
     struct SettingsDialogCallback
     {
-        virtual void BeforePageAdding (Common::CPropertySheetMem&) = 0;
-        virtual void AfterPageAdding  (Common::CPropertySheetMem&) = 0;
+        virtual void BeforePageAdding (Controls::CPropertySheetMem&) = 0;
+        virtual void AfterPageAdding  (Controls::CPropertySheetMem&) = 0;
         virtual void OnOk     () = 0;
         virtual void OnCancel () = 0;
     };

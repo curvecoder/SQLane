@@ -40,7 +40,7 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-using namespace Common;
+using namespace Controls;
 
     const int SQLTOOLS_COPYDATA_ID = 2;
 

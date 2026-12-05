@@ -200,7 +200,7 @@ END_MESSAGE_MAP()
             }
 
             m_list.Invalidate();
-            //m_list.Common::CManagedListCtrl::Refresh(true);
+            //m_list.Controls::CManagedListCtrl::Refresh(true);
         }
     };
 

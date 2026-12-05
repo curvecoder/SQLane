@@ -31,7 +31,7 @@
 #include <App/ActivePrimeExecutionNote.h>
 
 using std::map;
-using namespace Common;
+using namespace Controls;
 using namespace Threading;
 
 DBBrowserConstraintList::DBBrowserConstraintList(ConstraintListAdapter& adapter, const char* constraint_type)
@@ -209,7 +209,7 @@ END_MESSAGE_MAP()
             }
 
             m_list.Invalidate();
-            //m_list.Common::CManagedListCtrl::Refresh(true);
+            //m_list.Controls::CManagedListCtrl::Refresh(true);
         }
     };
 

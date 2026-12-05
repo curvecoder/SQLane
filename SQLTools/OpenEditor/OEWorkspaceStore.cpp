@@ -59,7 +59,7 @@ TODO#1:
 
 //#pragma comment(lib, "rpcrt4.lib")
 
-    using namespace Common;
+    using namespace Controls;
     using namespace OpenEditor;
     using namespace Threading;
 
@@ -789,7 +789,7 @@ int OEWorkspaceStore::AskToCloseAllDocuments ()
         return path;
     }
 
-#include "COMMON/WorkbookMDIFrame.h" // for saving documents in order of wookbook tabs
+#include "Controls/WorkbookMDIFrame.h" // for saving documents in order of wookbook tabs
 
 void OEWorkspaceStore::BuildDocumentList (std::vector<COEDocument*>& docs)
 {

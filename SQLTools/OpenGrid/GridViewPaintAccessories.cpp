@@ -29,7 +29,7 @@ static char THIS_FILE[] = __FILE__;
 namespace OG2
 {
     using namespace std;
-    using namespace Common;
+    using namespace Controls;
 
     typedef map<string, CGridViewPaintAccessoriesPtr> CGridViewPaintAccessoriesMap;
     

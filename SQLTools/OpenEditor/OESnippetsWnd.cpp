@@ -27,7 +27,7 @@
 #include "OpenEditor/OETemplatesDlg.h"
 #include "OpenEditor/OETemplatesPage.h"
 #include <Platform/ClipboardTransfer.h>
-#include <COMMON/PropertySheetMem.h>
+#include <Controls/PropertySheetMem.h>
 #include "OpenEditorInc.rh"
 #ifndef OE_NO_HELP
 #include "Help/HTMLDefines.h"
@@ -40,7 +40,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 using namespace OpenEditor;
-using namespace Common;
+using namespace Controls;
 
 namespace {
 

@@ -28,7 +28,7 @@
 
 #pragma once
 
-#include "COMMON/VisualAttributes.h"
+#include "Controls/VisualAttributes.h"
 #include "OpenEditor/OETemplates.h"
 
 #include <cstdint>
@@ -103,9 +103,9 @@ public:                                                                         
 
 namespace OpenEditor {
 // The legacy sources of the editor name these without their namespace.
-using Common::VisualAttribute;
-using Common::VisualAttributeOption;
-using Common::VisualAttributesSet;
+using Controls::VisualAttribute;
+using Controls::VisualAttributeOption;
+using Controls::VisualAttributesSet;
 using std::set;
 using std::shared_ptr;
 using std::string;

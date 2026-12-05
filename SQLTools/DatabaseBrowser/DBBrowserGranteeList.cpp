@@ -25,7 +25,7 @@
 #include <App/ActivePrimeExecutionNote.h>
 
 using namespace OraMetaDict;
-using namespace Common;
+using namespace Controls;
 using namespace Threading;
 
 DBBrowserGranteeList::DBBrowserGranteeList()

@@ -21,7 +21,7 @@
 
 // 24.09.2007 some improvements taken from sqltools++ by Randolf Geist
 
-#include "COMMON/ManagedListCtrl.h"
+#include "Controls/ManagedListCtrl.h"
 
     enum IDB_DB_OBJ_IMAGE_INDEX
     {
@@ -51,7 +51,7 @@
         IDII_JAVA           = 23,
     };
 
-class DbBrowserList : public Common::CManagedListCtrl
+class DbBrowserList : public Controls::CManagedListCtrl
 {
     friend struct BackgroundTask_ListSqlBatch;
     bool m_dirty, m_useStateImage, m_busy;
@@ -71,7 +71,7 @@ protected:
     void doLoad (bool bAsOne);
 
 public:
-    DbBrowserList (Common::ListCtrlDataProvider&, bool useStateImage = false);
+    DbBrowserList (Controls::ListCtrlDataProvider&, bool useStateImage = false);
 	virtual ~DbBrowserList();
 
     virtual const char* GetTitle () const       = 0;
@@ -160,7 +160,7 @@ public:
 
             std::swap(m_list.m_data, m_data);
 
-            m_list.Common::CManagedListCtrl::Refresh(true);
+            m_list.Controls::CManagedListCtrl::Refresh(true);
             m_list.SetDirty(false);
             m_list.EnableWindow(TRUE);
         }

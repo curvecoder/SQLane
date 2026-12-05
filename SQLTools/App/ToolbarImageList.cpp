@@ -19,7 +19,7 @@
 
 #include "stdafx.h"
 #include "App/ToolbarImageList.h"
-#include "Common/ScreenScale.h"
+#include "Controls/ScreenScale.h"
 
 namespace
 {

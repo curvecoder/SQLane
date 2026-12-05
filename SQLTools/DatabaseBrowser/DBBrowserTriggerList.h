@@ -20,7 +20,7 @@
 #pragma once
 
 #include "DatabaseBrowser/DbBrowserList.h"
-#include "COMMON/ListCtrlDataProvider.h"
+#include "Controls/ListCtrlDataProvider.h"
 
     struct TriggerEntry
     {
@@ -42,7 +42,7 @@
 
     typedef std::vector<TriggerEntry> TriggerCollection;
 
-    class TriggerListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
+    class TriggerListAdapter : public Controls::ListCtrlDataProvider, Controls::ListCtrlValueFormatter
     {
         const TriggerCollection& m_entries;
 
@@ -124,7 +124,7 @@
         }
 
         virtual int GetMinDefColWidth (int col) const { 
-            return !col ? 200 : Common::ListCtrlDataProvider::GetMinDefColWidth(col);
+            return !col ? 200 : Controls::ListCtrlDataProvider::GetMinDefColWidth(col);
         }
 
         virtual int getImageIndex (int /*row*/) const { return IDII_TRIGGER; }

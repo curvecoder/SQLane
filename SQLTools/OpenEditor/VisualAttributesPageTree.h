@@ -22,8 +22,8 @@
 #pragma once
 
 #include <vector>
-#include "Common/VisualAttributes.h"
-#include "Common/PropTreePage.h"
+#include "Controls/VisualAttributes.h"
+#include "Controls/PropTreePage.h"
 #include "PropTree/PropTreeItemCombo.h"
 #include "PropTree/PropTreeItemEdit.h"
 #include "PropTree/PropTreeItemStatic.h"
@@ -103,7 +103,7 @@ class CPropTreeItemFontSample;
 // One open group at a time. Opening a set group closes the others, so the set being
 // edited is the only one on screen: five sets of six rows do not fit the tree pane
 // of the sheet. The accordion is a base class feature - see GetOneGroupOpenAtATime()
-// below and Common::CPropTreePage::CloseOtherGroups().
+// below and Controls::CPropTreePage::CloseOtherGroups().
 //
 // Colors for the sets that have them. The five SQLTools window sets carry no color bit,
 // and the one consumer of those sets, CGridViewPaintAccessories::OnSettingsChanged() -
@@ -146,7 +146,7 @@ class CPropTreeItemFontSample;
 //
 // See SQLTools/md/proptree_settings_page_conversion.md.
 ////////////////////////////////////////////////////////////////////////////////
-class CVisualAttributesPageTree : public Common::CPropTreePage
+class CVisualAttributesPageTree : public Controls::CPropTreePage
 {
 public:
 	// vasets: the sets to edit. They are NOT owned: the page writes into the
@@ -158,13 +158,13 @@ public:
 	// remembered expansion state. This is the classic page's m_className, which its
 	// OnInitDialog() matched against the set names to select the category of the
 	// document the sheet was opened from.
-	CVisualAttributesPageTree (const std::vector<Common::VisualAttributesSet*>& vasets,
+	CVisualAttributesPageTree (const std::vector<Controls::VisualAttributesSet*>& vasets,
 		LPCTSTR pszTitle = _T("SQLTools::Font and Color"), LPCTSTR pszOpenSet = NULL);
 	virtual ~CVisualAttributesPageTree ();
 
 protected:
 	// Builds the groups and the rows from the sets the page was given; called once
-	// from Common::CPropTreePage::OnInitDialog().
+	// from Controls::CPropTreePage::OnInitDialog().
 	virtual void BuildTree ();
 
 	// Writes the tree values back into the attributes the sets point to.
@@ -194,7 +194,7 @@ protected:
 	// One open group at a time. Opening a set group closes the others, so the set being
 	// edited is the only one on screen: five sets of six rows do not fit the tree pane
 	// of the sheet. The accordion itself lives in the base class now - see
-	// Common::CPropTreePage::GetOneGroupOpenAtATime() / CloseOtherGroups() - because
+	// Controls::CPropTreePage::GetOneGroupOpenAtATime() / CloseOtherGroups() - because
 	// COEClassPageTree needs the same one; s_oneGroupOpenAtATime in the .cpp still decides
 	// whether this page asks for it, BuildTree() included.
 	virtual BOOL GetOneGroupOpenAtATime () const;
@@ -203,13 +203,13 @@ protected:
 
 private:
 	// The rows of ONE VisualAttribute. The pointers are null until BuildTree() ran, and
-	// Common::CPropTreePage::OnApply() calls ApplyValues() only after it. A pointer stays
+	// Controls::CPropTreePage::OnApply() calls ApplyValues() only after it. A pointer stays
 	// null when the mask of the attribute lacks the bit of the property it belongs to: that
 	// property is inherited and gets no row at all, see BuildAttributeRows(). That is what
 	// makes the null test and the mask test the same test in ApplyValues().
 	struct AttributeRows
 	{
-		Common::VisualAttribute* m_attr;      // the attribute edited, not owned
+		Controls::VisualAttribute* m_attr;      // the attribute edited, not owned
 		CPropTreeItemCombo*      m_fontName;
 		CPropTreeItemEdit*       m_fontSize;
 		CPropTreeItemStatic*     m_bold;
@@ -227,7 +227,7 @@ private:
 		// and its mask - Construct() ORs the bits of the attribute with the base's - is what
 		// tells the sample row to draw in the colours of the attribute rather than in the
 		// window colours.
-		Common::VisualAttribute  m_shown;
+		Controls::VisualAttribute  m_shown;
 
 		AttributeRows ()
 			: m_attr(0), m_fontName(0), m_fontSize(0),
@@ -256,8 +256,8 @@ private:
 	// of one attribute whose rows sit in the set group itself. When it is there the node's
 	// own attribute cell is the sample area of the attribute - the sample shows while the
 	// node is closed too - and no sample row is built under it.
-	void BuildAttributeRows (Common::VisualAttribute& attr,
-		const Common::VisualAttribute& shown, CPropTreeItem* pParent,
+	void BuildAttributeRows (Controls::VisualAttribute& attr,
+		const Controls::VisualAttribute& shown, CPropTreeItem* pParent,
 		CPropTreeItemFontSample* pGroupSample);
 
 	// Rebuilds the font of the sample row of rows from the values its five font rows
@@ -268,7 +268,7 @@ private:
 	// CPropTreeItemColor::SetDefaultColorsList() hands it this array as lpCustColors.
 	enum { customColourSlots = 16 };
 
-	std::vector<Common::VisualAttributesSet*> m_vasets;  // not owned
+	std::vector<Controls::VisualAttributesSet*> m_vasets;  // not owned
 	std::vector<AttributeRows>                m_rows;
 	std::vector<CPropTreeItem*>               m_groups;  // the set groups, for SaveTreeState()
 	std::vector<CString>                      m_fontNames;

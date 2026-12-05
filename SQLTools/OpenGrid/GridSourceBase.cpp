@@ -30,9 +30,9 @@
 
 #include "stdafx.h"
 #include <sstream>
-#include <COMMON/SimpleDragDataSource.h>         // for Drag & Drop
+#include <Controls/SimpleDragDataSource.h>         // for Drag & Drop
 #include "GridSourceBase.h"
-#include "Common/ScreenScale.h"
+#include "Controls/ScreenScale.h"
 #include "CellEditor.h"
 
 #ifdef _DEBUG

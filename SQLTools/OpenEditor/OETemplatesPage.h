@@ -25,10 +25,10 @@
 
 #include "resource.h"
 #include "OpenEditor/OESettings.h"
-#include "COMMON/ManagedListCtrl.h"
+#include "Controls/ManagedListCtrl.h"
 
 
-    class TemplateAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
+    class TemplateAdapter : public Controls::ListCtrlDataProvider, Controls::ListCtrlValueFormatter
     {
         typedef OpenEditor::Template::Entry Entry;
         typedef OpenEditor::TemplatePtr TemplatePtr;
@@ -113,10 +113,10 @@ class COETemplatesPage : public CPropertyPage
     TemplateAdapter m_adapter;
     bool m_templateListInitialized;
 
-    Common::VisualAttribute m_textAttr;
+    Controls::VisualAttribute m_textAttr;
     enum { IDD = IDD_OE_TEMPLATES };
     //CListCtrl m_templateList;
-    Common::CManagedListCtrl m_templateList;
+    Controls::CManagedListCtrl m_templateList;
     CString  m_templateName;
     int m_startEntry;
     string m_newTemplateText;

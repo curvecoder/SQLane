@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include "Common/LabelWithWaitBar.h"
+#include "Controls/LabelWithWaitBar.h"
 #include "COutlineTreeCtrl.h"
 #include "OpenEditor/SequenceId.h"
 #include "OpenEditor/Position.h"

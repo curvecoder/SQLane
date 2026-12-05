@@ -23,7 +23,7 @@
     2018.02.24 Added help for Data grid and Object Viewer
 */
 #include "stdafx.h"
-#include "Common/ScaledImageList.h"
+#include "Controls/ScaledImageList.h"
 #include "App/SQLTools.h"
 #include "TreeViewer.h"
 #include <Platform/ClipboardTransfer.h>
@@ -31,9 +31,9 @@
 #include "App/MainFrm.h"
 #include "OpenEditor/OEView.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h"
-#include "COMMON/InputDlg.h"
+#include "Controls/InputDlg.h"
 #include "ObjectTree_Builder.h"
-#include "COMMON/PropertySheetMem.h"
+#include "Controls/PropertySheetMem.h"
 #include "Dialogs/ObjectViewerPageTree.h"
 #include "App/SessionCache.h"
 #include "Platform/GUICommandDictionary.h"
@@ -1072,7 +1072,7 @@ void CTreeViewer::OnSettings()
     page.m_psp.dwFlags |= PSP_USETITLE;
 
     static UINT gStarPage = 0;
-    Common::CPropertySheetMem sheet(L"Settings", gStarPage);
+    Controls::CPropertySheetMem sheet(L"Settings", gStarPage);
     sheet.m_psh.dwFlags |= PSH_NOAPPLYNOW;
     sheet.m_psh.dwFlags &= ~PSH_HASHELP;
     sheet.AddPage(&page);

@@ -21,9 +21,9 @@
 
 #include "stdafx.h"
 #include "Dialogs/PropAutocompletePageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings: written by
 // SaveTreeState(), read by BuildTree().
@@ -31,7 +31,7 @@ static BOOL s_bObjectTypesExpanded    = TRUE;
 static BOOL s_bMultiColumnSelExpanded = TRUE;
 
 CPropAutocompletePageTree::CPropAutocompletePageTree (SQLToolsSettings& settings)
-	: Common::CPropTreePage(_T("SQLTools::Autocomplete"), 0 /*no help topic*/),
+	: Controls::CPropTreePage(_T("SQLTools::Autocomplete"), 0 /*no help topic*/),
 	m_settings(settings),
 	m_pObjectTypesGroup(nullptr), m_pMultiColumnSelGroup(nullptr),
 	m_pTable(nullptr), m_pView(nullptr), m_pPackage(nullptr),
@@ -140,7 +140,7 @@ void CPropAutocompletePageTree::BuildTree ()
 		m_settings.GetAutocompleteUseLeadingComma());
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the
 // cell being edited and which reports exceptions. There is nothing to validate
 // here: the page has check box rows only.
 BOOL CPropAutocompletePageTree::ApplyValues ()

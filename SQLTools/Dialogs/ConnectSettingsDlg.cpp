@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "Dialogs/ConnectSettingsDlg.h"
-#include <COMMON/DlgDataExt.h>
+#include <Controls/DlgDataExt.h>
 
 
 CConnectSettingsDlg::CConnectSettingsDlg(CWnd* pParent /*=NULL*/)

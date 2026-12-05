@@ -22,10 +22,10 @@
 #pragma once
 
 #include "Settings/SQLToolsSettings.h"
-#include "Common/PropTreePage.h"
+#include "Controls/PropTreePage.h"
 #include "PropTree/PropTreeItemStatic.h"
 
-class CPropAutocompletePageTree : public Common::CPropTreePage
+class CPropAutocompletePageTree : public Controls::CPropTreePage
 {
 public:
 	CPropAutocompletePageTree (SQLToolsSettings& settings);

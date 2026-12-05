@@ -68,7 +68,7 @@
     <Filter Include="PlsSql">
       <UniqueIdentifier>{cd68ac78-62b4-42f1-877d-9a9cd61b02c1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Common">
+    <Filter Include="Controls">
       <UniqueIdentifier>{b59f6292-a0cf-4483-994e-7d057604294c}</UniqueIdentifier>
       <Extensions>*.*</Extensions>
     </Filter>
@@ -362,17 +362,17 @@
     <None Include="Help\working_with_svn.htm">
       <Filter>HTML Help Topics</Filter>
     </None>
-    <None Include="Common\DirSelectDlg.dlg">
-      <Filter>Common</Filter>
+    <None Include="Controls\DirSelectDlg.dlg">
+      <Filter>Controls</Filter>
     </None>
-    <None Include="Common\ManagedListCtrlFilterDlg.aps">
-      <Filter>Common</Filter>
+    <None Include="Controls\ManagedListCtrlFilterDlg.aps">
+      <Filter>Controls</Filter>
     </None>
-    <None Include="Common\ManagedListCtrlFilterDlg.rh">
-      <Filter>Common</Filter>
+    <None Include="Controls\ManagedListCtrlFilterDlg.rh">
+      <Filter>Controls</Filter>
     </None>
-    <None Include="Common\PropTreePage.rh">
-      <Filter>Common</Filter>
+    <None Include="Controls\PropTreePage.rh">
+      <Filter>Controls</Filter>
     </None>
     <None Include="Help\file_find.htm">
       <Filter>HTML Help Topics</Filter>
@@ -1094,8 +1094,8 @@
     <ClInclude Include="DatabaseBrowser\ObjectTree_Builder.h">
       <Filter>DatabaseBrowser</Filter>
     </ClInclude>
-    <ClInclude Include="Common\LabelWithWaitBar.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\LabelWithWaitBar.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="SQLWorksheet\DocumentProxy.h">
       <Filter>SQLWorksheet</Filter>
@@ -1133,8 +1133,8 @@
     <ClInclude Include="Platform\AppGlobal.h">
       <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ComboHistory.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\ComboHistory.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="Platform\FileSystemAccess.h">
       <Filter>Platform</Filter>
@@ -1151,32 +1151,32 @@
     <ClInclude Include="Platform\ConfigFilesLocator.h">
       <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\CustomShellContextMenu.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\CustomShellContextMenu.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\DirSelectDlg.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\DirSelectDlg.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\DlgDataExt.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\DlgDataExt.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\EditWithSelPos.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\EditWithSelPos.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ErrorDlg.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\ErrorDlg.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="Platform\ExceptionHandling.h">
       <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\FakeRClick.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\FakeRClick.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="Containers\Fastmap.h">
       <Filter>Containers</Filter>
     </ClInclude>
-    <ClInclude Include="Common\FileExplorerWnd.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\FileExplorerWnd.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="Text\FilenameTemplate.h">
       <Filter>Text</Filter>
@@ -1190,17 +1190,17 @@
     <ClInclude Include="Platform\GUICommandDictionary.h">
       <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\InputDlg.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\InputDlg.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ListCtrlDataProvider.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\ListCtrlDataProvider.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ManagedListCtrl.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\ManagedListCtrl.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ManagedListCtrlFilterDlg.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\ManagedListCtrlFilterDlg.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="Platform\MemoryMappedFile.h">
       <Filter>Platform</Filter>
@@ -1214,8 +1214,8 @@
     <ClInclude Include="Text\OEString.h">
       <Filter>Text</Filter>
     </ClInclude>
-    <ClInclude Include="Common\OETabCtrl.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\OETabCtrl.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="Platform\OsException.h">
       <Filter>Platform</Filter>
@@ -1229,47 +1229,47 @@
     <ClInclude Include="Platform\Properties.h">
       <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\PropertySheetMem.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\PropertySheetMem.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\PropTreeItemFolder.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\PropTreeItemFolder.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\PropTreeItemComboOnSelect.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\PropTreeItemComboOnSelect.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\PropTreePage.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\PropTreePage.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\PropTreeRows.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\PropTreeRows.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\PropTreeSearchBar.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\PropTreeSearchBar.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ScaledImageList.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\ScaledImageList.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ScreenScale.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\ScreenScale.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="Containers\QuickArray.h">
       <Filter>Containers</Filter>
     </ClInclude>
-    <ClInclude Include="Common\RecentFilesListCtrl.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\RecentFilesListCtrl.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\RecentFileWnd.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\RecentFileWnd.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="Platform\SEException.h">
       <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\SimpleDragDataSource.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\SimpleDragDataSource.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\SnippetListWnd.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\SnippetListWnd.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="Platform\StackTracer.h">
       <Filter>Platform</Filter>
@@ -1295,14 +1295,14 @@
     <ClInclude Include="Platform\TempFileTracker.h">
       <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\VisualAttributes.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\VisualAttributes.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\VisualAttributesPage.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\VisualAttributesPage.h">
+      <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Common\WorkbookMDIFrame.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\WorkbookMDIFrame.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\TextEncodingDetect\text_encoding_detect.h">
       <Filter>ThirdParty\TextEncodingDetect</Filter>
@@ -1322,8 +1322,8 @@
     <ClInclude Include="Grep\GrepImplementationInMemory.h">
       <Filter>Grep</Filter>
     </ClInclude>
-    <ClInclude Include="Common\DockableContainer.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Controls\DockableContainer.h">
+      <Filter>Controls</Filter>
     </ClInclude>
     <ClInclude Include="App\ActivePrimeExecutionNote.h">
       <Filter>App</Filter>
@@ -2357,8 +2357,8 @@
     <ClCompile Include="DatabaseBrowser\ObjectTree_Builder_3.cpp">
       <Filter>DatabaseBrowser</Filter>
     </ClCompile>
-    <ClCompile Include="Common\LabelWithWaitBar.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\LabelWithWaitBar.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
     <ClCompile Include="SQLWorksheet\DocumentProxy.cpp">
       <Filter>SQLWorksheet</Filter>
@@ -2396,8 +2396,8 @@
     <ClCompile Include="Platform\AppGlobal.cpp">
       <Filter>Platform</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ComboHistory.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\ComboHistory.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
     <ClCompile Include="Platform\FileSystemAccess.cpp">
       <Filter>Platform</Filter>
@@ -2414,32 +2414,32 @@
     <ClCompile Include="Platform\ConfigFilesLocator.cpp">
       <Filter>Platform</Filter>
     </ClCompile>
-    <ClCompile Include="Common\CustomShellContextMenu.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\CustomShellContextMenu.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\DirSelectDlg.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\DirSelectDlg.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\DlgDataExt.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\DlgDataExt.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\EditWithSelPos.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\EditWithSelPos.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ErrorDlg.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\ErrorDlg.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
     <ClCompile Include="Platform\ExceptionHandling.cpp">
       <Filter>Platform</Filter>
     </ClCompile>
-    <ClCompile Include="Common\FakeRClick.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\FakeRClick.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\FileExplorerWnd.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\FileExplorerWnd.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\FileExplorerWnd2.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\FileExplorerWnd2.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
     <ClCompile Include="Text\FilenameTemplate.cpp">
       <Filter>Text</Filter>
@@ -2450,17 +2450,17 @@
     <ClCompile Include="Platform\GUICommandDictionary.cpp">
       <Filter>Platform</Filter>
     </ClCompile>
-    <ClCompile Include="Common\InputDlg.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\InputDlg.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ListCtrlDataProvider.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\ListCtrlDataProvider.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ManagedListCtrl.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\ManagedListCtrl.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ManagedListCtrlFilterDlg.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\ManagedListCtrlFilterDlg.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
     <ClCompile Include="Platform\MemoryMappedFile.cpp">
       <Filter>Platform</Filter>
@@ -2468,8 +2468,8 @@
     <ClCompile Include="Text\MyUtf.cpp">
       <Filter>Text</Filter>
     </ClCompile>
-    <ClCompile Include="Common\OETabCtrl.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\OETabCtrl.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
     <ClCompile Include="Platform\OsException.cpp">
       <Filter>Platform</Filter>
@@ -2477,41 +2477,41 @@
     <ClCompile Include="Platform\OsInfo.cpp">
       <Filter>Platform</Filter>
     </ClCompile>
-    <ClCompile Include="Common\PropertySheetMem.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\PropertySheetMem.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\PropTreeItemFolder.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\PropTreeItemFolder.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\PropTreeItemComboOnSelect.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\PropTreeItemComboOnSelect.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\PropTreePage.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\PropTreePage.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\PropTreeSearchBar.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\PropTreeSearchBar.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ScaledImageList.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\ScaledImageList.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ScreenScale.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\ScreenScale.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\RecentFilesListCtrl.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\RecentFilesListCtrl.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\RecentFileWnd.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\RecentFileWnd.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
     <ClCompile Include="Platform\SEException.cpp">
       <Filter>Platform</Filter>
     </ClCompile>
-    <ClCompile Include="Common\SimpleDragDataSource.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\SimpleDragDataSource.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\SnippetListWnd.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\SnippetListWnd.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
     <ClCompile Include="Platform\StackTracer.cpp">
       <Filter>Platform</Filter>
@@ -2537,14 +2537,14 @@
     <ClCompile Include="Platform\TempFileTracker.cpp">
       <Filter>Platform</Filter>
     </ClCompile>
-    <ClCompile Include="Common\VisualAttributes.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\VisualAttributes.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\VisualAttributesPage.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\VisualAttributesPage.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
-    <ClCompile Include="Common\WorkbookMDIFrame.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\WorkbookMDIFrame.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
     <ClCompile Include="ThirdParty\TextEncodingDetect\text_encoding_detect.cpp">
       <Filter>ThirdParty\TextEncodingDetect</Filter>
@@ -2558,8 +2558,8 @@
     <ClCompile Include="App\ConnectionButton.cpp">
       <Filter>App</Filter>
     </ClCompile>
-    <ClCompile Include="Common\DockableContainer.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Controls\DockableContainer.cpp">
+      <Filter>Controls</Filter>
     </ClCompile>
     <ClCompile Include="ThirdParty\boost_1_88_0\libs\regex\src\posix_api.cpp">
       <Filter>ThirdParty\boost.regexp</Filter>
@@ -2833,11 +2833,11 @@
     <ResourceCompile Include="SQLTools.rc">
       <Filter>SQLToolsApp</Filter>
     </ResourceCompile>
-    <ResourceCompile Include="Common\ManagedListCtrlFilterDlg.rc">
-      <Filter>Common</Filter>
+    <ResourceCompile Include="Controls\ManagedListCtrlFilterDlg.rc">
+      <Filter>Controls</Filter>
     </ResourceCompile>
-    <ResourceCompile Include="Common\PropTreePage.rc">
-      <Filter>Common</Filter>
+    <ResourceCompile Include="Controls\PropTreePage.rc">
+      <Filter>Controls</Filter>
     </ResourceCompile>
     <ResourceCompile Include="OpenEditor\OpenEditorInc.rc">
       <Filter>OpenEditor</Filter>
@@ -2855,8 +2855,8 @@
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="Common\ManagedListCtrlFilterDlg-1.bmp">
-      <Filter>Common</Filter>
+    <Image Include="Controls\ManagedListCtrlFilterDlg-1.bmp">
+      <Filter>Controls</Filter>
     </Image>
     <Image Include="res\ConnectToolbar.bmp">
       <Filter>Resource Files</Filter>

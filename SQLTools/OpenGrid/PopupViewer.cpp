@@ -24,7 +24,7 @@
 #include "stdafx.h"
 #include "resource.h"
 #include "PopupViewer.h"
-#include "COMMON/VisualAttributes.h"
+#include "Controls/VisualAttributes.h"
 #include "Platform/GUICommandDictionary.h"
 #include "GridView.h"
 #include "App/ToolbarImageList.h"
@@ -39,7 +39,7 @@ extern "C" {
     extern HMONITOR (WINAPI* g_pfnMonitorFromRect)(LPCRECT, DWORD);
 };
 
-using namespace Common;
+using namespace Controls;
 
 namespace OG2 /* OG = OpenGrid V2 */
 {

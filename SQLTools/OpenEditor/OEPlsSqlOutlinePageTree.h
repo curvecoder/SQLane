@@ -6,7 +6,7 @@
 #define __OEPlsSqlOutlinePageTree_h__
 
 #include "resource.h"
-#include "Common/PropTreePage.h"
+#include "Controls/PropTreePage.h"
 #include "OpenEditor/OESettings.h"
 #include "PropTree/PropTreeItemEdit.h"
 #include "PropTree/PropTreeItemStatic.h"
@@ -16,12 +16,12 @@
 // The "Editor::Navigation and Outline" settings page. The content is a
 // CPropTree built in BuildTree(); all the page plumbing - the shared empty
 // dialog template, tree creation and layout, commit-before-read on Apply, the
-// modified state - lives in Common::CPropTreePage. IDD below is the *help* id
+// modified state - lives in Controls::CPropTreePage. IDD below is the *help* id
 // only: the template used is the shared IDD_PROPTREE_PAGE.
 //
 // CodeOutlineWnd::OnSettings() also shows this page on its own and then replaces
 // the title with "Navigation and Outline" (no "Editor::" group).
-class COEPlsSqlOutlinePageTree : public Common::CPropTreePage
+class COEPlsSqlOutlinePageTree : public Controls::CPropTreePage
 {
 public:
 	COEPlsSqlOutlinePageTree (SettingsCatalog& catalog);

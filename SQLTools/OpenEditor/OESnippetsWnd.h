@@ -22,9 +22,9 @@
 #include <string>
 #include <vector>
 
-#include "Common/SnippetListWnd.h"
-#include "Common/LabelWithWaitBar.h"
-#include "Common/VisualAttributes.h"	// VisualAttribute
+#include "Controls/SnippetListWnd.h"
+#include "Controls/LabelWithWaitBar.h"
+#include "Controls/VisualAttributes.h"	// VisualAttribute
 #include "OpenEditor/OETemplates.h"		// TemplatePtr, TemplateCollection
 
 class COEDocument;
@@ -32,7 +32,7 @@ class COEditorView;
 
 // OESnippetsWnd — dockable pane that lists the user's code templates as cards.
 //
-// Layout:  [  Common::CSnippetListWnd (fills, resizes)  ]
+// Layout:  [  Controls::CSnippetListWnd (fills, resizes)  ]
 //          [  LabelWithWaitBar         (fixed height)   ]
 //
 // The list owns the painting, the scrolling, the selection and the clipboard; this
@@ -75,7 +75,7 @@ private:
 		std::string uuid;	// Template::Entry::uuid
 	};
 
-	Common::CSnippetListWnd m_list;
+	Controls::CSnippetListWnd m_list;
 	LabelWithWaitBar        m_status;
 
 	std::vector<Payload> m_payloads;	// indexed by SnippetItem::data
@@ -142,7 +142,7 @@ private:
 
 	// The "Text" attribute of a language class, by value, for COETemplatesDlg's code face.
 	// The card's own language, not the document's, so a snippet is edited as it will read.
-	static Common::VisualAttribute GetTextAttribute (const std::string& language);
+	static Controls::VisualAttribute GetTextAttribute (const std::string& language);
 
 	DECLARE_MESSAGE_MAP()
 	afx_msg int  OnCreate (LPCREATESTRUCT lpcs);

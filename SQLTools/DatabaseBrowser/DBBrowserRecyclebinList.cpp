@@ -24,13 +24,13 @@
 #include "Text/Substitutor.h"
 #include "Text/StringTransforms.h"
 #include "Platform/AppGlobal.h"
-#include "COMMON/InputDlg.h"
+#include "Controls/InputDlg.h"
 #include "Dialogs/ConfirmationDlg.h"
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>
 
 using namespace OraMetaDict;
-using namespace Common;
+using namespace Controls;
 using namespace Threading;
 
 DBBrowserRecyclebinList::DBBrowserRecyclebinList()

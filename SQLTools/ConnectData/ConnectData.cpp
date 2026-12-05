@@ -28,7 +28,7 @@
 #include <variant>
 
     using namespace std;
-    using namespace Common;
+    using namespace Controls;
 
     CMN_IMPL_PROPERTY_BINDER(ConnectEntry);
     CMN_IMPL_PROPERTY(ConnectEntry, Tag,            L"");

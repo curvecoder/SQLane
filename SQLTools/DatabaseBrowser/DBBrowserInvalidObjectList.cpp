@@ -25,7 +25,7 @@
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>
 
-using namespace Common;
+using namespace Controls;
 using namespace Threading;
 
 DBBrowserInvalidObjectList::DBBrowserInvalidObjectList()

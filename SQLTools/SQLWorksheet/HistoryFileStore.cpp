@@ -35,7 +35,7 @@
 
     using namespace std;
     using namespace OpenEditor;
-    using namespace Common;
+    using namespace Controls;
 
     const wchar_t* TheCatalogerName        = L"cataloger.dat";
     const wchar_t* TheGlobalKey            = L"<This is a global history file>";

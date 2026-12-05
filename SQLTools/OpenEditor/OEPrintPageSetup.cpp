@@ -21,7 +21,7 @@
 #include "stdafx.h"
 #include "resource.h"
 #include "OpenEditor/OEPrintPageSetup.h"
-#include "Common/DlgDataExt.h"
+#include "Controls/DlgDataExt.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

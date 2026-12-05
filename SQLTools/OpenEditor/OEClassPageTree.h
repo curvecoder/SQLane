@@ -25,7 +25,7 @@
 
 #include <vector>
 #include "resource.h"
-#include "Common/PropTreePage.h"
+#include "Controls/PropTreePage.h"
 #include "OpenEditor/OESettings.h"
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemCombo.h"
@@ -37,7 +37,7 @@
 // The "Editor::Categories" settings page, which replaces COEClassPage
 // (IDD_OE_CLASSES). All the page plumbing - the shared empty dialog template, tree
 // creation and layout, commit-before-read on Apply, the modified state - lives in
-// Common::CPropTreePage. IDD below is the *help* id only; the template used is the
+// Controls::CPropTreePage. IDD below is the *help* id only; the template used is the
 // shared IDD_PROPTREE_PAGE.
 //
 // WHY "CATEGORY" AND NOT "LANGUAGE". The page keeps the classic name, and that is
@@ -113,7 +113,7 @@
 // written, and a parse failure reports the classic message and returns FALSE (the
 // sheet stays open) instead of throwing a CUserException the base OnApply() would
 // report a second time.
-class COEClassPageTree : public Common::CPropTreePage
+class COEClassPageTree : public Controls::CPropTreePage
 {
 public:
 	// pszOpenCategory is the category whose group opens first - the name of the class
@@ -137,7 +137,7 @@ protected:
 
 private:
 	// The rows of ONE category, plus the ClassSettings they read and write. The
-	// pointers are null until BuildTree() ran, and Common::CPropTreePage::OnApply()
+	// pointers are null until BuildTree() ran, and Controls::CPropTreePage::OnApply()
 	// calls ApplyValues() only after it - the empty test in ApplyValues() and in
 	// SaveTreeState() is for a page of a sheet that was cancelled before it was shown.
 	struct CategoryRows

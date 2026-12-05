@@ -18,7 +18,7 @@
 */
 
 #include "stdafx.h"
-#include "Common/ScaledImageList.h"
+#include "Controls/ScaledImageList.h"
 #include "App/SQLTools.h"
 #include "DatabaseBrowser/DbBrowserList.h"
 #include "MetaDictionary/MetaDictionary.h"
@@ -29,7 +29,7 @@
 #include "Text/Substitutor.h"
 #include "Dialogs/ConfirmationDlg.h"
 #include "MetaDictionary/TextOutput.h"
-#include "COMMON/SimpleDragDataSource.h"
+#include "Controls/SimpleDragDataSource.h"
 #include "App/MainFrm.h"
 #include "DatabaseBrowser/ObjectViewerWnd.h"
 #include "Platform/GUICommandDictionary.h"
@@ -46,8 +46,8 @@
     CImageList DbBrowserList::m_images, DbBrowserList::m_stateImages;
     HACCEL DbBrowserList::m_accelTable =  NULL;
 
-DbBrowserList::DbBrowserList (Common::ListCtrlDataProvider& dataProvider, bool useStateImage)
-: Common::CManagedListCtrl(dataProvider),
+DbBrowserList::DbBrowserList (Controls::ListCtrlDataProvider& dataProvider, bool useStateImage)
+: Controls::CManagedListCtrl(dataProvider),
 m_dirty(true),
 m_busy(false),
 m_useStateImage(useStateImage)
@@ -353,7 +353,7 @@ void DbBrowserList::DoShowInObjectView (const string& schema, const string& name
     viewer.ShowObject(obj, drilldown);
 }
 
-BEGIN_MESSAGE_MAP(DbBrowserList, Common::CManagedListCtrl)
+BEGIN_MESSAGE_MAP(DbBrowserList, Controls::CManagedListCtrl)
     ON_WM_CREATE()
     ON_WM_CONTEXTMENU()
     ON_NOTIFY_REFLECT(NM_DBLCLK, OnNMDblclk)
@@ -510,7 +510,7 @@ void DbBrowserList::OnLvnBegindrag (NMHDR* /*pNMHDR*/, LRESULT *pResult)
 {
 	CString test;
     GetListSelectionAsText(test);
-	Common::SimpleDragDataSource(test).DoDragDrop(DROPEFFECT_COPY);
+	Controls::SimpleDragDataSource(test).DoDragDrop(DROPEFFECT_COPY);
 
     *pResult = 0;
 }

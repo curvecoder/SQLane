@@ -160,7 +160,7 @@ OciGridSource::OciGridSource ()
             catch (...)
             {
                 // Close only frees the statement handle and reports no OCI error; what can arrive here is a
-                // structured exception translated under /EHa (Common/SEException.cpp). The user has already
+                // structured exception translated under /EHa (Platform/SEException.cpp). The user has already
                 // left this fetch and the task is silent: an error result would pop up for a cursor nobody
                 // reads any more. The handle is freed again, if still held, by ~Statement.
             }
@@ -1037,7 +1037,7 @@ void OciGridSource::OnGridSettingsChanged ()
             {
                 // Called just before the fetch error is rethrown, which is the one to report. Close only
                 // frees the statement handle; what can arrive here is a structured exception translated
-                // under /EHa (Common/SEException.cpp), and the cursor is dropped on the next line anyway.
+                // under /EHa (Platform/SEException.cpp), and the cursor is dropped on the next line anyway.
             }
             m_cursor.reset();
         }

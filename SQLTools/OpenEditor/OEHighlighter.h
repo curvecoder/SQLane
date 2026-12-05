@@ -33,7 +33,7 @@
 #include <Containers/Fastmap.h>
 
 
-namespace Common
+namespace Controls
 {
     struct VisualAttribute;
     class  VisualAttributesSet;
@@ -49,8 +49,8 @@ namespace OpenEditor
 
     using std::shared_ptr;
     using Containers::Fastmap;
-    using Common::VisualAttribute;
-    using Common::VisualAttributesSet;
+    using Controls::VisualAttribute;
+    using Controls::VisualAttributesSet;
 
     class HighlighterBase;
     typedef shared_ptr<HighlighterBase> HighlighterBasePtr;

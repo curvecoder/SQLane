@@ -22,7 +22,7 @@
 #include "Platform/XmlStreamerBase.h"
 #include "Text/ResourceText.h"
 #include "Platform/ConfigFilesLocator.h"
-#include "Common/VisualAttributes.h"
+#include "Controls/VisualAttributes.h"
 #include "XmlDocumentFile.h"
 
 #ifdef _DEBUG
@@ -33,8 +33,8 @@ static char THIS_FILE[] = __FILE__;
 
 using namespace std;
 using Platform::ConfigFilesLocator;
-using Common::VisualAttributesSet;
-using Common::VisualAttribute;
+using Controls::VisualAttributesSet;
+using Controls::VisualAttribute;
 using Text::AppLoadTextFromResources;
 
 static const char* VISUAL_ATTRIBUTES = "VisualAttributes";

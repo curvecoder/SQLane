@@ -68,8 +68,8 @@
 #include "Text/StringTransforms.h"
 #include "SqlValues/DisplayFormatting.h"
 #include "Text/AlternativeQuote.h"
-#include "COMMON/InputDlg.h"
-#include "COMMON/CustomShellContextMenu.h"
+#include "Controls/InputDlg.h"
+#include "Controls/CustomShellContextMenu.h"
 #include "OpenEditor/IndentType.h"
 
 #ifdef _DEBUG
@@ -4861,7 +4861,7 @@ void COEditorView::OnEditColumnInsert ()
 {
     RETURN_IF_LOCKED
 
-    Common::CInputDlg dlg;
+    Controls::CInputDlg dlg;
     dlg.m_title = L"Insert/Fill Columns";
     dlg.m_prompt = L"Value to insert into every selected line:";
 

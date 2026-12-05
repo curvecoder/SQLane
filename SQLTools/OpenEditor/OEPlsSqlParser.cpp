@@ -318,7 +318,7 @@ namespace OpenEditor
         //    HELPDESK a different key, so only the exact abbreviations retype;
         //  - token.reserved comes from PlSqlParserEx's m_reserved (ScanWord), so
         //    this cannot flip the reserved flag anything downstream tests;
-        //  - across all of OpenEditor and Common only three sites reference these
+        //  - across all of OpenEditor and PlsSql only three sites reference these
         //    kinds outside g_recognitionSeq, and all three already expected them:
         //    OEPlsSqlFormatterTree.cpp:312 (line-command detection) and the two
         //    SET-parameter arms at OEPlsSqlSyntaxImpl.cpp:1754/1773, which makes

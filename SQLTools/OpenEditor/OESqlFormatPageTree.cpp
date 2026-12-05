@@ -1,8 +1,8 @@
 #include "stdafx.h"
 #include "OpenEditor/OESqlFormatPageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 
-using namespace Common::PropTreeRows;
+using namespace Controls::PropTreeRows;
 
 static BOOL s_bShortlineHeuristicsEdpanded = FALSE;
 static BOOL s_bMiscellaneousEdpanded       = FALSE;
@@ -10,7 +10,7 @@ static BOOL s_bBrickListEdpanded           = FALSE;
 static BOOL s_bPlSqlEdpanded               = TRUE;
 
 COESqlFormatPageTree::COESqlFormatPageTree (SettingsCatalog& catalog)
-	: Common::CPropTreePage(_T("Editor::SQL Format"), COESqlFormatPageTree::IDD)
+	: Controls::CPropTreePage(_T("Editor::SQL Format"), COESqlFormatPageTree::IDD)
 	//, m_recipient(nullptr)
 	//, m_recipientCommand(0)
 	, m_catalog(catalog)
@@ -69,11 +69,11 @@ COESqlFormatPageTree::~COESqlFormatPageTree ()
 
 // Tree creation and layout, the PTN_* notifications, the resize handling, the
 // commit-before-read on Apply and the expansion state on Cancel all come from
-// Common::CPropTreePage - this file only holds the page content.
+// Controls::CPropTreePage - this file only holds the page content.
 
 // The row builders (InsertGroup / InsertCheckedStatic / InsertCheckedEdit /
 // InsertEdit / InsertNumberEdit / InsertComboText) are shared with the other
-// CPropTree based settings pages: Common/PropTreeRows.h
+// CPropTree based settings pages: Controls/PropTreeRows.h
 
 void COESqlFormatPageTree::BuildTree ()
 {
@@ -287,7 +287,7 @@ void COESqlFormatPageTree::BuildTree ()
 		s->GetFmtPlsqlEndLineCommentMaxCol());
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the
 // cell being edited and which reports exceptions.
 BOOL COESqlFormatPageTree::ApplyValues ()
 {
@@ -389,7 +389,7 @@ BOOL COESqlFormatPageTree::ApplyValues ()
 	return TRUE;
 }
 
-// Called from Common::CPropTreePage::OnApply() and from ::OnCancel(), so the
+// Called from Controls::CPropTreePage::OnApply() and from ::OnCancel(), so the
 // groups stay expanded the way the user left them - also when the sheet is
 // cancelled.
 void COESqlFormatPageTree::SaveTreeState ()

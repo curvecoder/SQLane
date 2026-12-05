@@ -22,7 +22,7 @@
 */
 
 #include "stdafx.h"
-#include "Common/ScaledImageList.h"
+#include "Controls/ScaledImageList.h"
 #include "App/SQLTools.h"
 #include "Platform/AppGlobal.h"
 #include "resource.h"
@@ -37,7 +37,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
     using namespace OG2;
-    using namespace Common;
+    using namespace Controls;
 
     CImageList COutputView::m_imageList;
 

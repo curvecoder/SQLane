@@ -19,10 +19,10 @@
 
 #include "stdafx.h"
 #include "App/SQLTools.h"
-#include "COMMON/ComboHistory.h"
+#include "Controls/ComboHistory.h"
 #include "Platform/ExceptionHandling.h"
-#include "COMMON/DirSelectDlg.h"
-#include <COMMON/DlgDataExt.h>
+#include "Controls/DirSelectDlg.h"
+#include <Controls/DlgDataExt.h>
 #include "ExtractSchemaDlg.h"
 #include "ExtractDDLSettings.h"
 #include "ExtractSchemaWriter.h"
@@ -38,7 +38,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 using namespace std;
-using namespace Common;
+using namespace Controls;
 using namespace OraMetaDict;
 using namespace ExtractSchema;
 using namespace Threading;

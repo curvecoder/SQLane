@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "resource.h"
 #include "OESplitLinesDlg.h"
-#include "Common/DlgDataExt.h"
+#include "Controls/DlgDataExt.h"
 #include "./oesplitlinesdlg.h"
 
 OESplitLinesDlg::OESplitLinesDlg(CWnd* pParent /*=NULL*/)

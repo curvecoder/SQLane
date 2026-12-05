@@ -29,11 +29,11 @@
 #include "ExtractSchemaDlg.h"
 #include "ExtractSchemaWriter.h"
 #include "ExtractDDLSettingsXmlStreamer.h"
-#include <COMMON/ErrorDlg.h>
+#include <Controls/ErrorDlg.h>
 #include <OCI8/BCursor.h>
 
 using namespace std;
-using namespace Common;
+using namespace Controls;
 using namespace OraMetaDict;
 
 

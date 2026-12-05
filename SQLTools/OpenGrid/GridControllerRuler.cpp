@@ -28,7 +28,7 @@
 
 #include "stdafx.h"
 #include "GridController.h"
-#include "Common/ScreenScale.h"
+#include "Controls/ScreenScale.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

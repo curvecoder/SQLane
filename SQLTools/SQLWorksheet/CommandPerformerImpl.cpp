@@ -34,7 +34,7 @@
 #include <OCI8/Statement.h>
 #include "OCI8/SQLFunctionCodes.h"
 #include <SqlValues/DisplayFormatting.h>
-#include <COMMON/InputDlg.h>
+#include <Controls/InputDlg.h>
 #include "ErrorLoader.h"
 #include "App/ConnectionTasks.h"
 #include "BindSource.h" // for BindVarHolder

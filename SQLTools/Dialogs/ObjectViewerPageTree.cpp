@@ -21,9 +21,9 @@
 
 #include "stdafx.h"
 #include "Dialogs/ObjectViewerPageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings: written by
 // SaveTreeState(), read by BuildTree().
@@ -39,7 +39,7 @@ static const int s_maxLineLengthMax  = 1000;
 static const int s_maxLineLengthStep = 1;
 
 CObjectViewerPageTree::CObjectViewerPageTree (SQLToolsSettings& settings)
-	: Common::CPropTreePage(_T("SQLTools::Object Viewer / List"), 0 /*no help topic*/),
+	: Controls::CPropTreePage(_T("SQLTools::Object Viewer / List"), 0 /*no help topic*/),
 	m_settings(settings),
 	m_pObjectViewerGroup(nullptr), m_pObjectListGroup(nullptr),
 	m_pUseCache(nullptr), m_pClassicTreeLook(nullptr), m_pInfotips(nullptr),
@@ -205,7 +205,7 @@ void CObjectViewerPageTree::UpdateEnabledState ()
 		m_pUseCache->ReadOnly(!m_settings.GetObjectCache());
 
 	// The rows are painted by the child CPropTreeList window, so its children have
-	// to be invalidated too - see Common::CPropTreePage::RedrawTree().
+	// to be invalidated too - see Controls::CPropTreePage::RedrawTree().
 	RedrawTree();
 }
 
@@ -217,7 +217,7 @@ void CObjectViewerPageTree::OnItemChanged (CPropTreeItem* pItem)
 		UpdateEnabledState();
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the
 // cell being edited and which reports exceptions. There is nothing to validate
 // here: the only numeric row clamps its value to the item limit BuildTree() set.
 BOOL CObjectViewerPageTree::ApplyValues ()

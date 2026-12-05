@@ -24,7 +24,7 @@
 #include <OCI8/ACursor.h>
 #include "Threading/MessageOnlyWindow.h"
 #include "Threading/TaskQueue.h"
-#include <COMMON/InputDlg.h>
+#include <Controls/InputDlg.h>
 #include <Platform/AppGlobal.h>
 #include <App/ActivePrimeExecutionNote.h>
 
@@ -343,7 +343,7 @@ void after_opening_connect (OciConnect&  connect)
 
         virtual void Deliver () 
         {
-            Common::CPasswordDlg dlg;
+            Controls::CPasswordDlg dlg;
             dlg.m_prompt = m_prompt;
             m_retVal = (dlg.DoModal() == IDOK) ? true : false;
             m_password = dlg.m_value;

@@ -20,9 +20,9 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEFilesWorkspacePageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings (the pattern used by
 // COEGeneralPageTree): written by SaveTreeState(), read by BuildTree().
@@ -46,7 +46,7 @@ COEFilesWorkspacePageTree::COEFilesWorkspacePageTree (SettingsCatalog& catalog)
 	// and "Editor::Workspace"; the merged page names both halves, because neither
 	// on its own covers the rows - someone looking for "relative path for files
 	// stored in workspace" would not think to look under "Files".
-	: Common::CPropTreePage(_T("Editor::Files and Workspace"), COEFilesWorkspacePageTree::IDD)
+	: Controls::CPropTreePage(_T("Editor::Files and Workspace"), COEFilesWorkspacePageTree::IDD)
 	, m_catalog(catalog)
 	, m_pFilesGroup(NULL)
 	, m_pChangeDetectionGroup(NULL)
@@ -70,7 +70,7 @@ COEFilesWorkspacePageTree::~COEFilesWorkspacePageTree ()
 {
 }
 
-BEGIN_MESSAGE_MAP (COEFilesWorkspacePageTree, Common::CPropTreePage)
+BEGIN_MESSAGE_MAP (COEFilesWorkspacePageTree, Controls::CPropTreePage)
 END_MESSAGE_MAP ()
 
 int COEFilesWorkspacePageTree::ClampMemMapThreshold (int value)
@@ -84,7 +84,7 @@ int COEFilesWorkspacePageTree::ClampMemMapThreshold (int value)
 	return value;
 }
 
-// Called from Common::CPropTreePage::OnInitDialog() once the tree exists.
+// Called from Controls::CPropTreePage::OnInitDialog() once the tree exists.
 void COEFilesWorkspacePageTree::BuildTree ()
 {
 	// Neither classic page had a help topic - both cleared PSP_HASHELP - so the
@@ -238,7 +238,7 @@ void COEFilesWorkspacePageTree::UpdateEnabledState ()
 	m_pAutoscrollAfterReload->ReadOnly((bLocking || !bDetect || !bReload) ? TRUE : FALSE);
 
 	// The rows are painted by the child CPropTreeList window, so its children have to
-	// be invalidated too - see Common::CPropTreePage::RedrawTree().
+	// be invalidated too - see Controls::CPropTreePage::RedrawTree().
 	RedrawTree();
 }
 
@@ -255,7 +255,7 @@ void COEFilesWorkspacePageTree::OnItemChanged (CPropTreeItem* pItem)
 		UpdateEnabledState();
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the cell
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the cell
 // being edited and which reports exceptions.
 BOOL COEFilesWorkspacePageTree::ApplyValues ()
 {
@@ -295,7 +295,7 @@ BOOL COEFilesWorkspacePageTree::ApplyValues ()
 	return TRUE;
 }
 
-// Called from Common::CPropTreePage::OnApply() and from ::OnCancel(), so the groups
+// Called from Controls::CPropTreePage::OnApply() and from ::OnCancel(), so the groups
 // stay expanded the way the user left them - also when the sheet is cancelled.
 void COEFilesWorkspacePageTree::SaveTreeState ()
 {

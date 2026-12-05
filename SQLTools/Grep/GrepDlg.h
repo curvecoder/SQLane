@@ -21,7 +21,7 @@
 #define __GREPDLG_H__
 #pragma once
 
-#include <COMMON/EditWithSelPos.h>
+#include <Controls/EditWithSelPos.h>
 
     class CGrepView;
     class COEditorView;

@@ -593,7 +593,7 @@ namespace
     // -------------------------------------------------------------------------
     // Clipboard plumbing for `.clipboard` and the three `.expect clipboard*` checks.
     //
-    // The Common helpers cannot be used standalone: neither opens a clipboard session, and
+    // The Platform clipboard helpers cannot be used standalone: neither opens a clipboard session, and
     // SetClipboardData fails outright when the clipboard is not open. The session is managed
     // here and the helpers are used inside it, as the production copy and paste paths do.
     //

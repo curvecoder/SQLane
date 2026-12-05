@@ -21,7 +21,7 @@
 #define __MAINFRM_H__
 #pragma once
 
-#include "COMMON/WorkbookMDIFrame.h"
+#include "Controls/WorkbookMDIFrame.h"
 #include "DatabaseBrowser/TreeViewer.h"
 #include "DatabaseBrowser/DbSourceWnd.h"
 #include "DatabaseBrowser/ObjectViewerWnd.h"

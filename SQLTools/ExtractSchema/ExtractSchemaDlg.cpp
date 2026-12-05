@@ -27,7 +27,7 @@
 #include "ExtractSchemaDlg.h"
 #include "ExtractSchemaWriter.h"
 #include "ExtractDDLSettingsXmlStreamer.h"
-#include <COMMON/ErrorDlg.h>
+#include <Controls/ErrorDlg.h>
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>
 

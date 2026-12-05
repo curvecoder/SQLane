@@ -1,6 +1,6 @@
 #pragma once
 #include <afxcmn.h>
-#include "Common/DockableContainer.h"
+#include "Controls/DockableContainer.h"
 
 
 class OpenFilesWnd : public CListCtrl

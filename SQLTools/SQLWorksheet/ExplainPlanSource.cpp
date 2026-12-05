@@ -18,7 +18,7 @@
 */
 
 #include "stdafx.h"
-#include "Common/ScaledImageList.h"
+#include "Controls/ScaledImageList.h"
 #include <sstream>
 #include <iomanip>
 #include "resource.h"

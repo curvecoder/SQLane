@@ -49,7 +49,7 @@ protected:
     afx_msg void OnGridPopupWordWrap();
     afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
     virtual BOOL PreTranslateMessage(MSG* pMsg);
-    // OnContextMenu builds its menu text with Common and std, so the handlers need the
+    // OnContextMenu builds its menu text with Platform and std, so the handlers need the
     // exception frame GridView and GridWnd install the same way.
     LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
 };

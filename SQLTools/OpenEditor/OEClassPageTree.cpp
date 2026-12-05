@@ -25,7 +25,7 @@
 #include "OpenEditor/OEClassPageTree.h"
 #include "OpenEditor/IndentType.h"        // OpenEditor::EIndent
 #include "OpenEditor/OELanguageSupportFactory.h"  // LanguageSupportFactory::GetSmartIndent
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 #include "Text/EscapeSequences.h"             // Text::to_printable_str / Text::to_unprintable_str
 #include "Text/MyUtf.h"                  // Text::wstr / Text::str
 
@@ -33,7 +33,7 @@
 	using OpenEditor::ClassSettingsPtr;
 	using OpenEditor::LanguageSupportFactory;
 	using OpenEditor::EIndent;
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings: written by SaveTreeState(),
 // read by BuildTree(). One BOOL per category, by position, and NOT keyed by title the
@@ -121,7 +121,7 @@ static const int s_spacingMin = 1;
 static const int s_spacingMax = 32;
 
 COEClassPageTree::COEClassPageTree (SettingsCatalog& catalog, LPCTSTR pszOpenCategory)
-	: Common::CPropTreePage(_T("Editor::Categories"), COEClassPageTree::IDD)
+	: Controls::CPropTreePage(_T("Editor::Categories"), COEClassPageTree::IDD)
 	, m_catalog(catalog)
 	, m_openCategory(pszOpenCategory ? pszOpenCategory : _T(""))
 {
@@ -138,7 +138,7 @@ COEClassPageTree::~COEClassPageTree ()
 
 // Tree creation and layout, the PTN_* notifications - the accordion of
 // GetOneGroupOpenAtATime() among them - the resize handling, the commit-before-read on
-// Apply and the expansion state on Cancel all come from Common::CPropTreePage; this
+// Apply and the expansion state on Cancel all come from Controls::CPropTreePage; this
 // file only holds the page content.
 
 
@@ -365,7 +365,7 @@ static bool parseColumnMarkers (const CString& text, std::vector<int>& markers)
 	return true;
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the cell being
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the cell being
 // edited and which reports exceptions.
 //
 // Every category is validated BEFORE anything is written, so a bad column marker list
@@ -436,7 +436,7 @@ BOOL COEClassPageTree::ApplyValues ()
 	return TRUE;
 }
 
-// Called from Common::CPropTreePage::OnApply() and from ::OnCancel(), so the groups stay
+// Called from Controls::CPropTreePage::OnApply() and from ::OnCancel(), so the groups stay
 // expanded the way the user left them - also when the sheet is cancelled.
 void COEClassPageTree::SaveTreeState ()
 {

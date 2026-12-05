@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include "Common/LabelWithWaitBar.h"
+#include "Controls/LabelWithWaitBar.h"
 
 class ConnectionButton;
 // ConnectionBar

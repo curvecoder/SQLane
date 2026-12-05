@@ -3,7 +3,7 @@
 #include "App/OpenFilesWnd.h"
 #include "App/MainFrm.h"
 #include "Platform/GUICommandDictionary.h"
-#include "COMMON/CustomShellContextMenu.h"
+#include "Controls/CustomShellContextMenu.h"
 
 #define ACTIVATE_FILE_TIMER 777
 #define ACTIVATE_FILE_DELAY 500

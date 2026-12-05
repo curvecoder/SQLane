@@ -21,7 +21,7 @@
 #include "resource.h"
 #include "OENewFileDlg.h"
 #include "OEDocument.h"
-#include <Common/DlgDataExt.h>
+#include <Controls/DlgDataExt.h>
 #include "Text/MyUtf.h"
 
 typedef COEMultiDocTemplate::FormatFields FormatFields;

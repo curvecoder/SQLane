@@ -46,13 +46,13 @@
 #include "Text/Substitutor.h"
 #include "Text/StringTransforms.h"
 #include "SqlValues/DisplayFormatting.h"
-//#include "COMMON/VisualAttributesPage.h" // replaced by the CPropTree based page below
+//#include "Controls/VisualAttributesPage.h" // replaced by the CPropTree based page below
 #include "OpenEditor/VisualAttributesPageTree.h"
-#include "COMMON/PropertySheetMem.h"
+#include "Controls/PropertySheetMem.h"
 #include "Platform/OsException.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEPlsSqlSupport.h"
-#include "Common/InputDlg.h"
+#include "Controls/InputDlg.h"
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/OEPrintPageSetup.h"
 #include "OpenEditor/OEEditingPageTree.h"
@@ -88,7 +88,7 @@ static char THIS_FILE[] = __FILE__;
 // COEDocument
 
 using namespace std;
-using namespace Common;
+using namespace Controls;
 using namespace OpenEditor;
 
 #define CHECK_FILE_OPERATION(r) if(!(r)) Platform::OsException::CheckLastError();
@@ -994,7 +994,7 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
     }
     // Each cleanup step below drops its own failure: the load error rethrown at the end is the one the user
     // must see, and under /EHa even a structured exception from a Win32 call would arrive as a C++ one
-    // (Common/SEException.cpp) and replace it. A step that fails leaves only memory or a handle behind.
+    // (Platform/SEException.cpp) and replace it. A step that fails leaves only memory or a handle behind.
     catch (...)
     {
         try {
@@ -1395,7 +1395,7 @@ void COEDocument::backupFile (LPCWSTR lpszPathName)
 
                 //backupPath = path;
                 //backupPath += L"\\";  
-                //backupPath += Common::to_wstr(substr.GetResult()).c_str();
+                //backupPath += Controls::to_wstr(substr.GetResult()).c_str();
                 ::PathCombine(backupPath.GetBuffer(MAX_PATH), path, Text::wstr(substr.GetResult()).c_str());
                 backupPath.ReleaseBuffer();
             }
@@ -1619,7 +1619,7 @@ bool COEDocument::ShowSettingsDialog (SettingsDialogCallback* callback)
     SettingsCatalog mgr(getSettingsCatalog());
 
     static UINT gStartPage = 0;
-    Common::CPropertySheetMem sheet(L"Settings", gStartPage);
+    Controls::CPropertySheetMem sheet(L"Settings", gStartPage);
     sheet.SetTreeViewMode(/*bTreeViewMode =*/TRUE, /*bPageCaption =*/FALSE, /*bTreeImages =*/FALSE);
     sheet.SetTreeWidth(200);
     sheet.m_psh.dwFlags |= PSH_NOAPPLYNOW;
@@ -1732,7 +1732,7 @@ void COEDocument::ShowFormatSqlSettings (COEditorView* editor)
     if (editor && !editor->IsSelectionEmpty())
     {
         static UINT gStartPage = 0;
-        Common::CPropertySheetMem sheet(L"Settings", gStartPage);
+        Controls::CPropertySheetMem sheet(L"Settings", gStartPage);
 
         SettingsCatalog mgr(getSettingsCatalog());
         COESqlFormatPageTree  sfpTree(mgr);
@@ -1800,7 +1800,7 @@ void COEDocument::OnEditFileSettings()
 
     static UINT gStartPage = 0;
     POSITION pos = GetFirstViewPosition();
-    Common::CPropertySheetMem sheet(L"File Settings", gStartPage, GetNextView(pos));
+    Controls::CPropertySheetMem sheet(L"File Settings", gStartPage, GetNextView(pos));
     sheet.m_psh.dwFlags |= PSH_NOAPPLYNOW;
     sheet.m_psh.dwFlags &= ~PSH_HASHELP;
 
@@ -2048,7 +2048,7 @@ void COEDocument::OnFileRename ()
 
     if (path.IsEmpty()) // new document
     {
-        Common::CInputDlg dlg;
+        Controls::CInputDlg dlg;
         dlg.m_prompt = L"Rename title to:";
         dlg.m_value  = GetTitle();
         if (dlg.DoModal() == IDOK)

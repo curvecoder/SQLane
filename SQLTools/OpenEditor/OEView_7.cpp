@@ -20,7 +20,7 @@
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/LineSplitter.h"
 #include <Platform/AppGlobal.h>
-#include <COMMON/ErrorDlg.h>
+#include <Controls/ErrorDlg.h>
 #include <afxtaskdialog.h>
 #include "OpenEditor/OEPlsSqlParser.h"
 #include "OpenEditor/OEPlsSqlFormatter.h"

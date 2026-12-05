@@ -35,7 +35,7 @@
 #include "stdafx.h"
 #include <algorithm>
 #include <Platform/AppGlobal.h>
-#include <COMMON/ComboHistory.h>
+#include <Controls/ComboHistory.h>
 #include <Platform/ExceptionHandling.h>
 #include <Text/EscapeSequences.h>
 #include "OpenEditor/OEFindReplaceDlg.h"
@@ -297,15 +297,15 @@ void CFindReplaceDlg::SaveOption ()
     if (m_Modified)
     {
 
-        Common::AppSaveHistory(m_wndSearchText, L"Editor", L"SearchText", 10);
+        Controls::AppSaveHistory(m_wndSearchText, L"Editor", L"SearchText", 10);
         // 21.03.2003 bug fix, missing entry in fing what/replace with histoty
-        Common::AppRestoreHistory(m_wndSearchText, L"Editor", L"SearchText", 10);
+        Controls::AppRestoreHistory(m_wndSearchText, L"Editor", L"SearchText", 10);
 
         if (m_ReplaceMode)
         {
-            Common::AppSaveHistory(m_wndReplaceText, L"Editor", L"ReplaceText", 10);
+            Controls::AppSaveHistory(m_wndReplaceText, L"Editor", L"ReplaceText", 10);
             // 21.03.2003 bug fix, missing entry in fing what/replace with histoty
-            Common::AppRestoreHistory(m_wndReplaceText, L"Editor", L"ReplaceText", 10);
+            Controls::AppRestoreHistory(m_wndReplaceText, L"Editor", L"ReplaceText", 10);
         }
 
         if (m_pEditorView)
@@ -1446,7 +1446,7 @@ BOOL CFindReplaceDlg::OnInitDialog ()
     // Base for the caption counter, before any " - n of m" suffix is appended.
     GetWindowText(m_baseCaption);
 
-    Common::AppRestoreHistory(m_wndSearchText, L"Editor", L"SearchText", 10);
+    Controls::AppRestoreHistory(m_wndSearchText, L"Editor", L"SearchText", 10);
 
     if (!m_SearchText.IsEmpty())
     {
@@ -1455,7 +1455,7 @@ BOOL CFindReplaceDlg::OnInitDialog ()
     }
 
     if (m_ReplaceMode)
-        Common::AppRestoreHistory(m_wndReplaceText, L"Editor", L"ReplaceText", 10);
+        Controls::AppRestoreHistory(m_wndReplaceText, L"Editor", L"ReplaceText", 10);
 
     GetDlgItem(IDC_EF_SCOPE_SELECTION)->EnableWindow(enableWhereReplace);
 

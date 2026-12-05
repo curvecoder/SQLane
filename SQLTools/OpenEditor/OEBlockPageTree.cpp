@@ -21,10 +21,10 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEBlockPageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 
 	using OpenEditor::GlobalSettings;
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings (the pattern used by
 // COEEditingPageTree): written by SaveTreeState(), read by BuildTree().
@@ -58,7 +58,7 @@ static const LPCTSTR s_colCursorAt[] =
 };
 
 COEBlockPageTree::COEBlockPageTree (SettingsCatalog& catalog)
-	: Common::CPropTreePage(_T("Editor::Selection"), COEBlockPageTree::IDD)
+	: Controls::CPropTreePage(_T("Editor::Selection"), COEBlockPageTree::IDD)
 	, m_catalog(catalog)
 	, m_pGeneralGroup(nullptr)
 	, m_pColumnGroup(nullptr)
@@ -84,7 +84,7 @@ COEBlockPageTree::~COEBlockPageTree ()
 
 // Tree creation and layout, the PTN_* notifications, the resize handling, the
 // commit-before-read on Apply and the expansion state on Cancel all come from
-// Common::CPropTreePage - this file only holds the page content.
+// Controls::CPropTreePage - this file only holds the page content.
 
 void COEBlockPageTree::BuildTree ()
 {
@@ -166,7 +166,7 @@ void COEBlockPageTree::BuildTree ()
 		s->GetColBlockEditMode());
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the
 // cell being edited and which reports exceptions.
 BOOL COEBlockPageTree::ApplyValues ()
 {
@@ -197,7 +197,7 @@ BOOL COEBlockPageTree::ApplyValues ()
 	return TRUE;
 }
 
-// Called from Common::CPropTreePage::OnApply() and from ::OnCancel(), so the
+// Called from Controls::CPropTreePage::OnApply() and from ::OnCancel(), so the
 // groups stay expanded the way the user left them - also when the sheet is
 // cancelled.
 void COEBlockPageTree::SaveTreeState ()

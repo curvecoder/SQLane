@@ -24,7 +24,7 @@
 #include "OpenEditor/OETemplatesDlg.h"
 #include "OpenEditor/OETemplatesPage.h"
 
-using Common::VisualAttribute;
+using Controls::VisualAttribute;
 
 // COETemplatesDlg dialog
 

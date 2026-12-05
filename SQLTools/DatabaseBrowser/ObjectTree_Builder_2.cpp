@@ -28,7 +28,7 @@
 #include "App/DbObjectNameFormatter.h"
 
 using namespace std;
-using namespace Common;
+using namespace Controls;
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

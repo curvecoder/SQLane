@@ -30,7 +30,7 @@
 
 #include "Platform/MemoryMappedFile.h"
 #include "Platform/OsException.h"
-using namespace Common;
+using namespace Controls;
 #include "TextEncodingDetect/text_encoding_detect.h"
 using namespace AutoIt::Common;
 

@@ -24,9 +24,9 @@
 #include <Platform/ExceptionHandling.h>
 #include <Text/MyUtf.h>
 #include "OpenEditor/OEBackupPageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 // The text the folder cell shows while the setting is empty, and the caption of
 // the browser that replaces it. Both are the classic page's own strings:
@@ -109,7 +109,7 @@ COEBackupPageTree::COEBackupPageTree (SettingsCatalog& catalog)
 	// escaping anywhere on the way - SplitPageTreePath() only looks for "::" and its
 	// "\::" escape, and a CTreeCtrl item label does not process mnemonics - so the
 	// node reads "Backup & Autosave" exactly as the classic caption did.
-	: Common::CPropTreePage(_T("Editor::Backup & Autosave"), COEBackupPageTree::IDD)
+	: Controls::CPropTreePage(_T("Editor::Backup & Autosave"), COEBackupPageTree::IDD)
 	, m_catalog(catalog)
 	, m_pBackupGroup(NULL)
 	, m_pAutosaveGroup(NULL)
@@ -131,11 +131,11 @@ COEBackupPageTree::~COEBackupPageTree ()
 {
 }
 
-BEGIN_MESSAGE_MAP (COEBackupPageTree, Common::CPropTreePage)
+BEGIN_MESSAGE_MAP (COEBackupPageTree, Controls::CPropTreePage)
 END_MESSAGE_MAP ()
 
 
-// Called from Common::CPropTreePage::OnInitDialog() once the tree exists.
+// Called from Controls::CPropTreePage::OnInitDialog() once the tree exists.
 void COEBackupPageTree::BuildTree ()
 {
 	// The classic page cleared PSP_HASHELP in its constructor and Help/sqltools.hhp
@@ -165,7 +165,7 @@ void COEBackupPageTree::BuildTree ()
 	// indices, so the combo index IS the setting and needs no translation.
 	//
 	// The row commits on a pick rather than on kill-focus - that is what
-	// Common::CPropTreeItemComboOnSelect is for, and why this is an
+	// Controls::CPropTreeItemComboOnSelect is for, and why this is an
 	// InsertComboIndexOnSelect() row and not an InsertComboIndex() one - because
 	// the classic page re-ran
 	// DoDataExchange() from ON_BN_CLICKED on all three radios, and the name row
@@ -191,7 +191,7 @@ void COEBackupPageTree::BuildTree ()
 	// CString: the setting is a narrow UTF-8 std::string, so a CString assignment
 	// from it converts as CP_ACP while ApplyValues() writes it back through
 	// Text::str() as UTF-8, and a name with anything non-ascii in it would not
-	// survive that round trip. Reading and writing both go through Common now, the
+	// survive that round trip. Reading and writing both go through Text::wstr/str now, the
 	// way GridPageTree reads its own string settings.
 	m_pBackupName = InsertEditText(m_tree, m_pBackupGroup,
 		_T("Backup file name"),
@@ -364,7 +364,7 @@ void COEBackupPageTree::UpdateEnabledState ()
 	m_pFolderMaxSize->ReadOnly(!bManage);
 
 	// The rows are painted by the child CPropTreeList window, so its children have to
-	// be invalidated too - see Common::CPropTreePage::RedrawTree(). Without this the
+	// be invalidated too - see Controls::CPropTreePage::RedrawTree(). Without this the
 	// dependent rows keep their old colour until something else repaints them, which
 	// is the missing redraw COEFilesWorkspacePageTree::UpdateEnabledState() had.
 	RedrawTree();
@@ -372,7 +372,7 @@ void COEBackupPageTree::UpdateEnabledState ()
 
 // PTN_ITEMCHANGED for the combo row - posted from its own CBN_SELCHANGE, see
 // CPropTreeItemComboOnSelect - for the folder row after a pick, and PTN_CHECKCLICK
-// for the three check box rows. Common::CPropTreePage has already marked the page
+// for the three check box rows. Controls::CPropTreePage has already marked the page
 // modified for both notifications. The four number rows feed nothing else on the
 // page and are therefore deliberately absent: the classic DoDataExchange() had no
 // EnableWindow() for any of them.
@@ -422,7 +422,7 @@ void COEBackupPageTree::OnItemChanged (CPropTreeItem* pItem)
 	}
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the cell
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the cell
 // being edited and which wraps the call in its own EXCEPTION_FRAME, so neither the
 // classic page's try block nor its _OE_DEFAULT_HANDLER_ is repeated here. Returning
 // FALSE keeps the sheet open, which is what the classic OnApply() did when the user
@@ -514,7 +514,7 @@ BOOL COEBackupPageTree::ApplyValues ()
 	return TRUE;
 }
 
-// Called from Common::CPropTreePage::OnApply() and from ::OnCancel(), so the groups
+// Called from Controls::CPropTreePage::OnApply() and from ::OnCancel(), so the groups
 // stay expanded the way the user left them - also when the sheet is cancelled.
 void COEBackupPageTree::SaveTreeState ()
 {

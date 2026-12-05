@@ -26,7 +26,7 @@
 #include <vector>
 
 #include "resource.h"
-#include "Common/PropTreePage.h"
+#include "Controls/PropTreePage.h"
 #include "OpenEditor/OESettings.h"
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemCombo.h"
@@ -37,7 +37,7 @@
 // (IDD_OE_GENERAL). The content is a CPropTree built in BuildTree(); all the page
 // plumbing - the shared empty dialog template, tree creation and layout,
 // commit-before-read on Apply, the modified state - lives in
-// Common::CPropTreePage. IDD below is the *help* id only: the template used is
+// Controls::CPropTreePage. IDD below is the *help* id only: the template used is
 // the shared IDD_PROPTREE_PAGE.
 //
 // Shape of the tree, which follows the classic template:
@@ -81,7 +81,7 @@
 //   * the layout list itself is OpenEditor::KeymapLayoutList() (OESettings.h),
 //     which CSQLToolsApp::InitInstance() replaces with the layouts SQLTools
 //     ships. It used to be a static member of the classic page.
-class COEGeneralPageTree : public Common::CPropTreePage
+class COEGeneralPageTree : public Controls::CPropTreePage
 {
 public:
 	COEGeneralPageTree (SettingsCatalog& catalog);

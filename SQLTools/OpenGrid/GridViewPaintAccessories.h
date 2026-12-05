@@ -22,7 +22,7 @@
 
 #include <map>
 #include <string>
-#include "COMMON/VisualAttributes.h"
+#include "Controls/VisualAttributes.h"
 
 namespace OG2
 {
@@ -38,7 +38,7 @@ struct CGridViewPaintAccessories
 
     CGridViewPaintAccessories ();
 
-    void OnSettingsChanged (const Common::VisualAttributesSet& set);
+    void OnSettingsChanged (const Controls::VisualAttributesSet& set);
 
 };
 

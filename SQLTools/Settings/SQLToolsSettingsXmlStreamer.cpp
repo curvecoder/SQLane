@@ -28,8 +28,8 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
     using namespace std;
-    using Common::VisualAttribute;
-    using Common::VisualAttributesSet;
+    using Controls::VisualAttribute;
+    using Controls::VisualAttributesSet;
 
     static const int MAJOR_VERSION = 1; // indicates incompatibility 
     static const int MINOR_VERSION = 2; // any minor changes; 2 = the grid export slots

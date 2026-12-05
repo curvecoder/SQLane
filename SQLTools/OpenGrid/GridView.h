@@ -30,7 +30,7 @@
 #include "stdafx.h"
 #include <functional>
 #include <list>
-#include <COMMON/VisualAttributes.h>
+#include <Controls/VisualAttributes.h>
 #include "GridController.h"
 #include "GridExportSlots.h"
 #include "GridViewPaintAccessories.h"
@@ -43,8 +43,8 @@
 
 namespace OG2 /* OG = OpenGrid */
 {
-    using Common::VisualAttribute;
-    using Common::VisualAttributesSet;
+    using Controls::VisualAttribute;
+    using Controls::VisualAttributesSet;
 
 struct GridCellRange
 {

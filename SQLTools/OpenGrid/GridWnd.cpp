@@ -50,7 +50,7 @@
 #include "Dialogs/GridPageTree.h"
 #include "Dialogs/PropServerScriptPageTree.h"
 #include "OpenEditor/VisualAttributesPageTree.h"
-#include "COMMON/PropertySheetMem.h"
+#include "Controls/PropertySheetMem.h"
 #include "Text/FilenameTemplate.h"
 
 #include "SQLWorksheet/SQLWorksheetDoc.h" // it's bad because of dependency on CPLSWorksheetDoc
@@ -1353,7 +1353,7 @@ void GridWnd::OnGridSettings()
     CVisualAttributesPageTree vaPage(settings.GetVASets());
 
     static UINT gStarPage = 0;
-    Common::CPropertySheetMem sheet(L"Grid settings", gStarPage);
+    Controls::CPropertySheetMem sheet(L"Grid settings", gStarPage);
     sheet.SetTreeViewMode(/*bTreeViewMode =*/TRUE, /*bPageCaption =*/FALSE, /*bTreeImages =*/FALSE);
     sheet.SetTreeWidth(240);
 

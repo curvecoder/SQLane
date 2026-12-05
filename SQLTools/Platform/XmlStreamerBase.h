@@ -30,7 +30,7 @@ TODO: move this class in OpenEditor package and re-use for settings sreamers inc
     class TiXmlNode;
     class TiXmlElement;
     class TiXmlDocument;
-    namespace Common { class VisualAttributesSet; };
+    namespace Controls { class VisualAttributesSet; };
 
 ///////////////////////////////////////////////////////////////////////////
 // XmlStreamerBase
@@ -52,8 +52,8 @@ protected:
 
     template <class T> static void readAwareness  (const TiXmlElement*, T&);
     template <class T> static void writeAwareness  (const T&, TiXmlElement*);
-    void read  (const TiXmlElement*, Common::VisualAttributesSet&);
-    void write (const Common::VisualAttributesSet&, TiXmlElement*);
+    void read  (const TiXmlElement*, Controls::VisualAttributesSet&);
+    void write (const Controls::VisualAttributesSet&, TiXmlElement*);
 
 
     static void writeVersion (TiXmlElement* elem, int majorVersion, int minorVersion);

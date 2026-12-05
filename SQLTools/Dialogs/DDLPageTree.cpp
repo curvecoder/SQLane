@@ -19,9 +19,9 @@
 
 #include "stdafx.h"
 #include "Dialogs/DDLPageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings: written by
 // SaveTreeState(), read by BuildTree().
@@ -55,7 +55,7 @@ static const LPCTSTR s_storageClauses[] =
 };
 
 CDDLPageTree::CDDLPageTree (SQLToolsSettings& settings)
-	: Common::CPropTreePage(_T("SQLTools::DDL Preferences"), 0 /*no help topic*/),
+	: Controls::CPropTreePage(_T("SQLTools::DDL Preferences"), 0 /*no help topic*/),
 	m_bShowShowOnShiftOnly(FALSE),
 	m_bShowOnShiftOnly(FALSE),
 	m_settings(settings),

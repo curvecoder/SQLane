@@ -19,7 +19,7 @@
 
 #include "stdafx.h"
 #include "App/FlatVisualStyle.h"
-#include "Common/ScreenScale.h"
+#include "Controls/ScreenScale.h"
 
 IMPLEMENT_DYNCREATE(FlatVisualStyle, CMFCVisualManagerWindows7)
 

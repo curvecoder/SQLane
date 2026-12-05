@@ -20,9 +20,9 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEFileExplorerPageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings (the pattern used by
 // COEFilesWorkspacePageTree): written by SaveTreeState(), read by BuildTree().
@@ -72,7 +72,7 @@ COEFileExplorerPageTree::COEFileExplorerPageTree (SettingsCatalog& catalog)
 	// "Editor" node of the sheet tree. It is the classic page's own caption,
 	// unchanged: this is a one to one conversion and not a merge, so nothing here
 	// needs a new name to cover rows from elsewhere.
-	: Common::CPropTreePage(_T("Editor::File Manager"), COEFileExplorerPageTree::IDD)
+	: Controls::CPropTreePage(_T("Editor::File Manager"), COEFileExplorerPageTree::IDD)
 	, m_catalog(catalog)
 	, m_pExplorerGroup(NULL)
 	, m_pHistoryGroup(NULL)
@@ -96,7 +96,7 @@ COEFileExplorerPageTree::~COEFileExplorerPageTree ()
 {
 }
 
-BEGIN_MESSAGE_MAP (COEFileExplorerPageTree, Common::CPropTreePage)
+BEGIN_MESSAGE_MAP (COEFileExplorerPageTree, Controls::CPropTreePage)
 END_MESSAGE_MAP ()
 
 int COEFileExplorerPageTree::ClampPreviewLines (int value)
@@ -110,7 +110,7 @@ int COEFileExplorerPageTree::ClampPreviewLines (int value)
 	return value;
 }
 
-// Called from Common::CPropTreePage::OnInitDialog() once the tree exists.
+// Called from Controls::CPropTreePage::OnInitDialog() once the tree exists.
 void COEFileExplorerPageTree::BuildTree ()
 {
 	// The classic page cleared PSP_HASHELP in its constructor and Help/sqltools.hhp
@@ -298,7 +298,7 @@ void COEFileExplorerPageTree::UpdateEnabledState ()
 	m_pPreviewInTooltips->ReadOnly(!m_pTooltips->IsChecked());
 
 	// The rows are painted by the child CPropTreeList window, so its children
-	// have to be invalidated too - see Common::CPropTreePage::RedrawTree().
+	// have to be invalidated too - see Controls::CPropTreePage::RedrawTree().
 	RedrawTree();
 }
 
@@ -312,7 +312,7 @@ void COEFileExplorerPageTree::OnItemChanged (CPropTreeItem* pItem)
 		UpdateEnabledState();
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the cell
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the cell
 // being edited and which reports exceptions.
 BOOL COEFileExplorerPageTree::ApplyValues ()
 {
@@ -375,7 +375,7 @@ BOOL COEFileExplorerPageTree::ApplyValues ()
 	return TRUE;
 }
 
-// Called from Common::CPropTreePage::OnApply() and from ::OnCancel(), so the groups
+// Called from Controls::CPropTreePage::OnApply() and from ::OnCancel(), so the groups
 // stay expanded the way the user left them - also when the sheet is cancelled.
 void COEFileExplorerPageTree::SaveTreeState ()
 {

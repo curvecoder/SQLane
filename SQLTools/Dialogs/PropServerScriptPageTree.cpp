@@ -19,11 +19,11 @@
 
 #include "stdafx.h"
 #include "Dialogs/PropServerScriptPageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 #include "Text/MyUtf.h"
 #include <climits>
 
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings: written by
 // SaveTreeState(), read by BuildTree().
@@ -49,7 +49,7 @@ static const int s_historySizeMin  = 1;
 static const int s_historySizeMax  = 2097151;
 
 CPropServerScriptPageTree::CPropServerScriptPageTree (SQLToolsSettings& settings)
-	: Common::CPropTreePage(_T("SQLTools::Session and Execution"), 0 /*no help topic*/),
+	: Controls::CPropTreePage(_T("SQLTools::Session and Execution"), 0 /*no help topic*/),
 	m_bShowSessionScriptGroups(TRUE),
 	m_bShowHistoryGroup(TRUE),
 	m_settings(settings),
@@ -375,7 +375,7 @@ void CPropServerScriptPageTree::UpdateEnabledState ()
 		m_pHistoryDistinct->ReadOnly(!bHistoryOn);
 
 	// The rows are painted by the child CPropTreeList window, so its children have
-	// to be invalidated too - see Common::CPropTreePage::RedrawTree().
+	// to be invalidated too - see Controls::CPropTreePage::RedrawTree().
 	RedrawTree();
 }
 

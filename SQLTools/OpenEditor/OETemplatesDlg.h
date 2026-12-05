@@ -26,7 +26,7 @@
 #include "resource.h"
 #include "OETemplates.h"
 #include "OETemplates.h"
-#include "COMMON/VisualAttributes.h"
+#include "Controls/VisualAttributes.h"
 
 
 class COETemplatesDlg : public CDialog
@@ -34,7 +34,7 @@ class COETemplatesDlg : public CDialog
 public:
     enum Mode { emInsert, emEdit, emDelete };
 public:
-    COETemplatesDlg (CWnd* pParent, Mode mode, const OpenEditor::Template&, OpenEditor::Template::Entry&, const Common::VisualAttribute& textAttr);
+    COETemplatesDlg (CWnd* pParent, Mode mode, const OpenEditor::Template&, OpenEditor::Template::Entry&, const Controls::VisualAttribute& textAttr);
     virtual ~COETemplatesDlg ();
 
     enum { IDD = IDD_OE_TEMPLATE_FORM };
@@ -53,7 +53,7 @@ protected:
     Mode m_mode;
     const OpenEditor::Template& m_template;
     OpenEditor::Template::Entry& m_entry;
-    Common::VisualAttribute m_textAttr;
+    Controls::VisualAttribute m_textAttr;
     CFont m_textFont;
     const char m_cursorPosMarker;
 

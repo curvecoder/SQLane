@@ -27,8 +27,8 @@
 #include <vector>
 #include "OpenEditor/VisualAttributesPageTree.h"
 #include "Text/MyUtf.h"
-#include "Common/PropTreeRows.h"
-#include "Common/PropTreePage.rh"     // IDC_PTP_TREE, the id of the page's tree
+#include "Controls/PropTreeRows.h"
+#include "Controls/PropTreePage.rh"     // IDC_PTP_TREE, the id of the page's tree
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -36,9 +36,9 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-	using namespace Common::PropTreeRows;
-	using Common::VisualAttribute;
-	using Common::VisualAttributesSet;
+	using namespace Controls::PropTreeRows;
+	using Controls::VisualAttribute;
+	using Controls::VisualAttributesSet;
 
 // Group expansion state, kept across dialog re-openings: written by SaveTreeState(),
 // read by BuildTree(). The number of groups is data driven - one per
@@ -53,7 +53,7 @@ static char THIS_FILE[] = __FILE__;
 static std::map<CString, std::vector<BOOL>> s_groupExpanded;
 
 // "One open group at a time": opening a set group closes the others, see
-// GetOneGroupOpenAtATime() and Common::CPropTreePage::CloseOtherGroups(). Five sets of six
+// GetOneGroupOpenAtATime() and Controls::CPropTreePage::CloseOtherGroups(). Five sets of six
 // rows each are taller than the tree pane of the
 // sheet, so the accordion keeps the set being edited the only one on screen - and it
 // is what makes a sample row per attribute affordable. false gives the plain CPropTree
@@ -176,7 +176,7 @@ namespace {
 //
 // Both are local to it: CPropTree has neither a read only row that draws a font
 // sample nor a combo box that commits while the pick from its list is still the
-// reason of the change, and neither class is general enough to move into Common -
+// reason of the change, and neither class is general enough to move into Controls -
 // see md\proptree_settings_page_conversion.md, "A row of its own".
 //
 // They are defined at file scope and not inside the namespace above because the page
@@ -318,9 +318,9 @@ void CPropTreeItemFontSample::DrawAttribute (CDC* pDC, const RECT& rc)
 	//
 	// (COLORREF)-1 is the "not set" marker Clear() writes; taken as a colour it would draw the
 	// sample in 0xFFFFFF, white on white.
-	const bool bOwnForeground = (m_attr.m_Mask & Common::vaoForeground) != 0 &&
+	const bool bOwnForeground = (m_attr.m_Mask & Controls::vaoForeground) != 0 &&
 		m_attr.m_Foreground != (unsigned)-1;
-	const bool bOwnBackground = (m_attr.m_Mask & Common::vaoBackground) != 0 &&
+	const bool bOwnBackground = (m_attr.m_Mask & Controls::vaoBackground) != 0 &&
 		m_attr.m_Background != (unsigned)-1;
 
 	// The window text colour even though the row is read only: this is an informational
@@ -562,10 +562,10 @@ void CPropTreeItemFontName::OnActivate ()
 ///////////////////////////////////////////////////////////////////////////////
 // The page.
 
-BEGIN_MESSAGE_MAP(CVisualAttributesPageTree, Common::CPropTreePage)
+BEGIN_MESSAGE_MAP(CVisualAttributesPageTree, Controls::CPropTreePage)
 	// PTN_ITEMCHANGED, PTN_CHECKCLICK and PTN_ITEMEXPANDING are all entries of the base
 	// class map now - the last one drove this page's own accordion until COEClassPageTree
-	// needed the same thing and it moved to Common::CPropTreePage. This map stays empty.
+	// needed the same thing and it moved to Controls::CPropTreePage. This map stays empty.
 END_MESSAGE_MAP()
 
 // The accordion switch of this page. s_oneGroupOpenAtATime is a file static because
@@ -577,7 +577,7 @@ BOOL CVisualAttributesPageTree::GetOneGroupOpenAtATime () const
 
 CVisualAttributesPageTree::CVisualAttributesPageTree (
 		const std::vector<VisualAttributesSet*>& vasets, LPCTSTR pszTitle, LPCTSTR pszOpenSet)
-	: Common::CPropTreePage(pszTitle, 0 /*no help topic*/),
+	: Controls::CPropTreePage(pszTitle, 0 /*no help topic*/),
 	m_vasets(vasets),
 	m_openSet(pszOpenSet ? pszOpenSet : _T(""))
 {
@@ -665,7 +665,7 @@ void CVisualAttributesPageTree::BuildColourPresets ()
 			const COLORREF colour[2] =
 				{ (COLORREF)attr.m_Foreground, (COLORREF)attr.m_Background };
 			const unsigned bit[2] =
-				{ Common::vaoForeground,       Common::vaoBackground };
+				{ Controls::vaoForeground,       Controls::vaoBackground };
 
 			for (int c = 0; c < 2; c++)
 			{
@@ -867,10 +867,10 @@ void CVisualAttributesPageTree::BuildAttributeRows (VisualAttribute& attr,
 	// The "Font" combo box of the classic page was filled by ::EnumFonts() with all the
 	// faces, or with the fixed pitch ones only while the mask asked for a fixed pitch font
 	// (enumFixedFontsFunc instead of enumFontsFunc).
-	if (attr.m_Mask & Common::vaoFontName)
+	if (attr.m_Mask & Controls::vaoFontName)
 	{
 		const std::vector<CString>& fonts =
-			(attr.m_Mask & Common::vaoFontFixedPitch) ? m_fixedPitchFontNames : m_fontNames;
+			(attr.m_Mask & Controls::vaoFontFixedPitch) ? m_fixedPitchFontNames : m_fontNames;
 
 		// This row is built by hand and not with PropTreeRows::InsertComboText() only because
 		// it needs CPropTreeItemFontName above, the combo box that commits as soon as a face
@@ -900,7 +900,7 @@ void CVisualAttributesPageTree::BuildAttributeRows (VisualAttribute& attr,
 		rows.m_fontName = pFontName;
 	}
 
-	if (attr.m_Mask & Common::vaoFontSize)
+	if (attr.m_Mask & Controls::vaoFontSize)
 	{
 		rows.m_fontSize = InsertNumberEdit(m_tree, pParent,
 			_T("Size, points"),
@@ -908,7 +908,7 @@ void CVisualAttributesPageTree::BuildAttributeRows (VisualAttribute& attr,
 			shown.m_FontSize, s_fontSizeStep, s_fontSizeMin, s_fontSizeMax);
 	}
 
-	if (attr.m_Mask & Common::vaoFontBold)
+	if (attr.m_Mask & Controls::vaoFontBold)
 	{
 		rows.m_bold = InsertCheckedStatic(m_tree, pParent,
 			_T("Bold"),
@@ -916,7 +916,7 @@ void CVisualAttributesPageTree::BuildAttributeRows (VisualAttribute& attr,
 			shown.m_FontBold);
 	}
 
-	if (attr.m_Mask & Common::vaoFontItalic)
+	if (attr.m_Mask & Controls::vaoFontItalic)
 	{
 		rows.m_italic = InsertCheckedStatic(m_tree, pParent,
 			_T("Italic"),
@@ -924,7 +924,7 @@ void CVisualAttributesPageTree::BuildAttributeRows (VisualAttribute& attr,
 			shown.m_FontItalic);
 	}
 
-	if (attr.m_Mask & Common::vaoFontUnderline)
+	if (attr.m_Mask & Controls::vaoFontUnderline)
 	{
 		rows.m_underline = InsertCheckedStatic(m_tree, pParent,
 			_T("Underline"),
@@ -945,7 +945,7 @@ void CVisualAttributesPageTree::BuildAttributeRows (VisualAttribute& attr,
 	// no colour bit at all - the five SQLTools window sets - leaves it there. Those sets get
 	// no colour row, and the sample row falls back to the window colours by itself; see
 	// CPropTreeItemFontSample::DrawAttribute().
-	if (attr.m_Mask & Common::vaoForeground)
+	if (attr.m_Mask & Controls::vaoForeground)
 	{
 		const COLORREF clrForeground = (shown.m_Foreground == (unsigned)-1)
 			? (COLORREF)::GetSysColor(COLOR_WINDOWTEXT) : (COLORREF)shown.m_Foreground;
@@ -956,7 +956,7 @@ void CVisualAttributesPageTree::BuildAttributeRows (VisualAttribute& attr,
 			clrForeground);
 	}
 
-	if (attr.m_Mask & Common::vaoBackground)
+	if (attr.m_Mask & Controls::vaoBackground)
 	{
 		const COLORREF clrBackground = (shown.m_Background == (unsigned)-1)
 			? (COLORREF)::GetSysColor(COLOR_WINDOW) : (COLORREF)shown.m_Background;
@@ -1089,7 +1089,7 @@ void CVisualAttributesPageTree::UpdateSample (AttributeRows& rows)
 	rows.m_sample->SetSampleAttribute(attr);
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the cell
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the cell
 // being edited and which reports exceptions. There is nothing to validate here: the
 // size row clamps its value to the item limit BuildTree() set, and the other rows
 // hold a text or a check state.
@@ -1124,7 +1124,7 @@ BOOL CVisualAttributesPageTree::ApplyValues ()
 		// the classic OnFontChanged(), which kept the stored name while the list-only
 		// combo box had no selection: an empty face name is never meaningful, so the
 		// stored one is kept.
-		if ((attr.m_Mask & Common::vaoFontName) && rows.m_fontName)
+		if ((attr.m_Mask & Controls::vaoFontName) && rows.m_fontName)
 		{
 			const CString fontName = rows.m_fontName->GetItemValueText();
 
@@ -1132,7 +1132,7 @@ BOOL CVisualAttributesPageTree::ApplyValues ()
 				attr.m_FontName = Text::str(fontName);
 		}
 
-		if ((attr.m_Mask & Common::vaoFontSize) && rows.m_fontSize)
+		if ((attr.m_Mask & Controls::vaoFontSize) && rows.m_fontSize)
 		{
 			// GetItemValue() returns the value clamped to the item limit set in
 			// BuildAttributeRows(), which keeps a typed size inside s_fontSizeMin ..
@@ -1142,13 +1142,13 @@ BOOL CVisualAttributesPageTree::ApplyValues ()
 			attr.m_FontSize = fontSize;
 		}
 
-		if ((attr.m_Mask & Common::vaoFontBold) && rows.m_bold)
+		if ((attr.m_Mask & Controls::vaoFontBold) && rows.m_bold)
 			attr.m_FontBold = rows.m_bold->IsChecked() ? true : false;
 
-		if ((attr.m_Mask & Common::vaoFontItalic) && rows.m_italic)
+		if ((attr.m_Mask & Controls::vaoFontItalic) && rows.m_italic)
 			attr.m_FontItalic = rows.m_italic->IsChecked() ? true : false;
 
-		if ((attr.m_Mask & Common::vaoFontUnderline) && rows.m_underline)
+		if ((attr.m_Mask & Controls::vaoFontUnderline) && rows.m_underline)
 			attr.m_FontUnderline = rows.m_underline->IsChecked() ? true : false;
 
 		// The two colours, by the same rule: only a bit the attribute carries is written
@@ -1156,10 +1156,10 @@ BOOL CVisualAttributesPageTree::ApplyValues ()
 		// settings file. This is what the classic OnColorChanged() stored, minus its
 		// unconditional write of both pickers - it read the disabled one too, which stored
 		// the base value as if the attribute had one of its own.
-		if ((attr.m_Mask & Common::vaoForeground) && rows.m_foreground)
+		if ((attr.m_Mask & Controls::vaoForeground) && rows.m_foreground)
 			attr.m_Foreground = rows.m_foreground->GetItemValue();
 
-		if ((attr.m_Mask & Common::vaoBackground) && rows.m_background)
+		if ((attr.m_Mask & Controls::vaoBackground) && rows.m_background)
 			attr.m_Background = rows.m_background->GetItemValue();
 	}
 
@@ -1185,7 +1185,7 @@ void CVisualAttributesPageTree::SaveTreeState ()
 }
 
 // The accordion this page needs - one open set, and inside it one open attribute - is a
-// base class feature now: Common::CPropTreePage handles PTN_ITEMEXPANDING and calls
+// base class feature now: Controls::CPropTreePage handles PTN_ITEMEXPANDING and calls
 // CloseOtherGroups(), which walks the parent of the item being opened and so covers the
 // attribute sub-groups too. GetOneGroupOpenAtATime() above is what asks for it. Closing
 // the sub-groups costs nothing here because the level 2 node draws the attribute's sample

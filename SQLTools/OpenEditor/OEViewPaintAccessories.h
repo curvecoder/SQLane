@@ -25,7 +25,7 @@
 
 #include <map>
 #include <string>
-#include "COMMON/VisualAttributes.h"
+#include "Controls/VisualAttributes.h"
 
     using std::shared_ptr;
     struct COEViewPaintAccessories;

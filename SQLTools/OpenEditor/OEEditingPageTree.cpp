@@ -18,11 +18,11 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEEditingPageTree.h"
-#include "Common/PropTreeRows.h"
+#include "Controls/PropTreeRows.h"
 #include "Text/MyUtf.h"
 
 	using OpenEditor::GlobalSettings;
-	using namespace Common::PropTreeRows;
+	using namespace Controls::PropTreeRows;
 
 // Group expansion state, kept across dialog re-openings (the pattern used by
 // COESqlFormatPageTree): written by SaveTreeState(), read by BuildTree().
@@ -32,7 +32,7 @@ static BOOL s_bDisplayExpanded   = TRUE;
 static BOOL s_bAutoCloseExpanded = TRUE;
 
 COEEditingPageTree::COEEditingPageTree (SettingsCatalog& catalog)
-	: Common::CPropTreePage(_T("Editor::Editing"), COEEditingPageTree::IDD)
+	: Controls::CPropTreePage(_T("Editor::Editing"), COEEditingPageTree::IDD)
 	, m_catalog(catalog)
 	, m_pUndoGroup(nullptr), m_pCursorGroup(nullptr), m_pDisplayGroup(nullptr), m_pAutoCloseGroup(nullptr)
 	, m_pMaxUndoCount(nullptr)
@@ -63,7 +63,7 @@ COEEditingPageTree::~COEEditingPageTree ()
 
 // Tree creation and layout, the PTN_* notifications, the resize handling, the
 // commit-before-read on Apply and the expansion state on Cancel all come from
-// Common::CPropTreePage - this file only holds the page content.
+// Controls::CPropTreePage - this file only holds the page content.
 
 void COEEditingPageTree::BuildTree ()
 {
@@ -223,7 +223,7 @@ void COEEditingPageTree::UpdateEnabledState ()
 	m_pAutoCloseBeforeWhitespaceOnly->ReadOnly(!m_pAutoCloseBrackets->IsChecked());
 
 	// The rows are painted by the child CPropTreeList window, so its children
-	// have to be invalidated too - see Common::CPropTreePage::RedrawTree().
+	// have to be invalidated too - see Controls::CPropTreePage::RedrawTree().
 	RedrawTree();
 }
 
@@ -235,7 +235,7 @@ void COEEditingPageTree::OnItemChanged (CPropTreeItem* pItem)
 		UpdateEnabledState();
 }
 
-// Called from Common::CPropTreePage::OnApply(), which has already committed the
+// Called from Controls::CPropTreePage::OnApply(), which has already committed the
 // cell being edited and which reports exceptions.
 BOOL COEEditingPageTree::ApplyValues ()
 {
@@ -283,7 +283,7 @@ BOOL COEEditingPageTree::ApplyValues ()
 	return TRUE;
 }
 
-// Called from Common::CPropTreePage::OnApply() and from ::OnCancel(), so the
+// Called from Controls::CPropTreePage::OnApply() and from ::OnCancel(), so the
 // groups stay expanded the way the user left them - also when the sheet is
 // cancelled.
 void COEEditingPageTree::SaveTreeState ()

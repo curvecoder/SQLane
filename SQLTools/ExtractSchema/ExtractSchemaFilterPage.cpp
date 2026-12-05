@@ -19,7 +19,7 @@
 
 #include "stdafx.h"
 #include "App/SQLTools.h"
-#include <COMMON/DlgDataExt.h>
+#include <Controls/DlgDataExt.h>
 #include "ExtractDDLSettings.h"
 #include "ExtractSchemaFilterPage.h"
 

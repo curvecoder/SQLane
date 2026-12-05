@@ -24,7 +24,7 @@
 #define __OEFilesWorkspacePageTree_h__
 
 #include "resource.h"
-#include "Common/PropTreePage.h"
+#include "Controls/PropTreePage.h"
 #include "OpenEditor/OESettings.h"
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemEdit.h"
@@ -35,7 +35,7 @@
 // pages at once: COEFilePage (IDD_OE_FILES, "Editor::Files") and OEWorkspacePage
 // (IDD_OE_WORKSPACE, "Editor::Workspace"). All the page plumbing - the shared
 // empty dialog template, tree creation and layout, commit-before-read on Apply,
-// the modified state - lives in Common::CPropTreePage. IDD below is the *help*
+// the modified state - lives in Controls::CPropTreePage. IDD below is the *help*
 // id only; the template used is the shared IDD_PROPTREE_PAGE.
 //
 // WHY ONE PAGE. The two classic pages were not a clean split. Change detection
@@ -62,7 +62,7 @@
 //   * The classic "Using memory mapped file access for files bigger than:" check
 //     box, its IDC_OE_FILE_MEMMAP_THRESHOLD edit, its spin and its "Mb" static
 //     were four controls; here they are ONE row - the check box is the switch and
-//     the number cell is its value, the idiom Common/PropTreeRows.h documents and
+//     the number cell is its value, the idiom Controls/PropTreeRows.h documents and
 //     DDLPageTree already uses for "Preload DB dictionary with (%)". The unit
 //     moved into the label because a row has nowhere to put a trailing static.
 //     SetItemLimit(1, 999999999) replaces the classic DDV_MinMaxUInt, and
@@ -83,7 +83,7 @@
 // The enable chain of the classic Files page is preserved exactly - see
 // UpdateEnabledState(). Note it spans two groups now: "Keep files locked" is in
 // Files and grays three rows of Change detection out.
-class COEFilesWorkspacePageTree : public Common::CPropTreePage
+class COEFilesWorkspacePageTree : public Controls::CPropTreePage
 {
 public:
 	COEFilesWorkspacePageTree (SettingsCatalog& catalog);

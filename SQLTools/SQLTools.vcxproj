@@ -164,7 +164,7 @@
     <ResourceCompile>
       <PreprocessorDefinitions>NOMANIFEST;_DEBUG;_AFXDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Culture>0x0409</Culture>
-      <AdditionalIncludeDirectories>.;Common;ThirdParty/PropTree;OpenEditor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;Controls;ThirdParty/PropTree;OpenEditor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <SuppressStartupBanner>true</SuppressStartupBanner>
     </ResourceCompile>
   </ItemDefinitionGroup>
@@ -223,7 +223,7 @@
     <ResourceCompile>
       <PreprocessorDefinitions>NOMANIFEST;_DEBUG;_AFXDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Culture>0x0409</Culture>
-      <AdditionalIncludeDirectories>.;Common;ThirdParty/PropTree;OpenEditor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;Controls;ThirdParty/PropTree;OpenEditor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <SuppressStartupBanner>true</SuppressStartupBanner>
     </ResourceCompile>
   </ItemDefinitionGroup>
@@ -284,7 +284,7 @@
     <ResourceCompile>
       <PreprocessorDefinitions>NOMANIFEST;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Culture>0x0409</Culture>
-      <AdditionalIncludeDirectories>.;Common;ThirdParty/PropTree;OpenEditor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;Controls;ThirdParty/PropTree;OpenEditor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -343,7 +343,7 @@
     <ResourceCompile>
       <PreprocessorDefinitions>NOMANIFEST;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Culture>0x0409</Culture>
-      <AdditionalIncludeDirectories>.;Common;ThirdParty/PropTree;OpenEditor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;Controls;ThirdParty/PropTree;OpenEditor;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -355,10 +355,10 @@
     </None>
     <None Include="OpenEditor\OpenEditorInc.rh" />
     <None Include="ThirdParty\PropTree\PropTree.rh" />
-    <None Include="Common\DirSelectDlg.dlg" />
-    <None Include="Common\ManagedListCtrlFilterDlg.aps" />
-    <None Include="Common\ManagedListCtrlFilterDlg.rh" />
-    <None Include="Common\PropTreePage.rh" />
+    <None Include="Controls\DirSelectDlg.dlg" />
+    <None Include="Controls\ManagedListCtrlFilterDlg.aps" />
+    <None Include="Controls\ManagedListCtrlFilterDlg.rh" />
+    <None Include="Controls\PropTreePage.rh" />
     <None Include="AutomatedTesting\format_delete.ps1" />
     <None Include="AutomatedTesting\format_select.ps1" />
     <None Include="AutomatedTesting\format_update.ps1" />
@@ -563,57 +563,57 @@
     <ClInclude Include="ThirdParty\PropTree\PropTreeList.h" />
     <ClInclude Include="ThirdParty\TextEncodingDetect\text_encoding_detect.h" />
     <ClInclude Include="Platform\AppGlobal.h" />
-    <ClInclude Include="Common\ComboHistory.h" />
+    <ClInclude Include="Controls\ComboHistory.h" />
     <ClInclude Include="Platform\FileSystemAccess.h" />
     <ClInclude Include="Platform\ClipboardTransfer.h" />
     <ClInclude Include="Text\ResourceText.h" />
     <ClInclude Include="Platform\clock64.h" />
     <ClInclude Include="Platform\ConfigFilesLocator.h" />
-    <ClInclude Include="Common\CustomShellContextMenu.h" />
-    <ClInclude Include="Common\DirSelectDlg.h" />
-    <ClInclude Include="Common\DlgDataExt.h" />
-    <ClInclude Include="Common\DockableContainer.h" />
-    <ClInclude Include="Common\EditWithSelPos.h" />
-    <ClInclude Include="Common\ErrorDlg.h" />
+    <ClInclude Include="Controls\CustomShellContextMenu.h" />
+    <ClInclude Include="Controls\DirSelectDlg.h" />
+    <ClInclude Include="Controls\DlgDataExt.h" />
+    <ClInclude Include="Controls\DockableContainer.h" />
+    <ClInclude Include="Controls\EditWithSelPos.h" />
+    <ClInclude Include="Controls\ErrorDlg.h" />
     <ClInclude Include="Platform\ExceptionHandling.h" />
-    <ClInclude Include="Common\FakeRClick.h" />
+    <ClInclude Include="Controls\FakeRClick.h" />
     <ClInclude Include="Containers\Fastmap.h" />
-    <ClInclude Include="Common\FileExplorerWnd.h" />
+    <ClInclude Include="Controls\FileExplorerWnd.h" />
     <ClInclude Include="Text\FilenameTemplate.h" />
     <ClInclude Include="Containers\FixedArray.h" />
     <ClInclude Include="Platform\GlobalMutex.h" />
     <ClInclude Include="Platform\GUICommandDictionary.h" />
-    <ClInclude Include="Common\InputDlg.h" />
+    <ClInclude Include="Controls\InputDlg.h" />
     <ClInclude Include="Text\AlternativeQuote.h" />
     <ClInclude Include="SqlValues\TimeZoneOffsetParser.h" />
     <ClInclude Include="Text\JsonWriter.h" />
-    <ClInclude Include="Common\ListCtrlDataProvider.h" />
-    <ClInclude Include="Common\ManagedListCtrl.h" />
-    <ClInclude Include="Common\ManagedListCtrlFilterDlg.h" />
+    <ClInclude Include="Controls\ListCtrlDataProvider.h" />
+    <ClInclude Include="Controls\ManagedListCtrl.h" />
+    <ClInclude Include="Controls\ManagedListCtrlFilterDlg.h" />
     <ClInclude Include="Platform\MemoryMappedFile.h" />
     <ClInclude Include="Text\MyUtf.h" />
     <ClInclude Include="Containers\NVector.h" />
     <ClInclude Include="Text\OEString.h" />
-    <ClInclude Include="Common\OETabCtrl.h" />
+    <ClInclude Include="Controls\OETabCtrl.h" />
     <ClInclude Include="Platform\OsException.h" />
     <ClInclude Include="Platform\OsInfo.h" />
     <ClInclude Include="PlsSql\PlSqlParser.h" />
     <ClInclude Include="PlsSql\PlSqlParserEx.h" />
     <ClInclude Include="Platform\Properties.h" />
-    <ClInclude Include="Common\PropertySheetMem.h" />
-    <ClInclude Include="Common\PropTreeItemFolder.h" />
-    <ClInclude Include="Common\PropTreeItemComboOnSelect.h" />
-    <ClInclude Include="Common\PropTreePage.h" />
-    <ClInclude Include="Common\PropTreeRows.h" />
-    <ClInclude Include="Common\PropTreeSearchBar.h" />
-    <ClInclude Include="Common\ScaledImageList.h" />
-    <ClInclude Include="Common\ScreenScale.h" />
+    <ClInclude Include="Controls\PropertySheetMem.h" />
+    <ClInclude Include="Controls\PropTreeItemFolder.h" />
+    <ClInclude Include="Controls\PropTreeItemComboOnSelect.h" />
+    <ClInclude Include="Controls\PropTreePage.h" />
+    <ClInclude Include="Controls\PropTreeRows.h" />
+    <ClInclude Include="Controls\PropTreeSearchBar.h" />
+    <ClInclude Include="Controls\ScaledImageList.h" />
+    <ClInclude Include="Controls\ScreenScale.h" />
     <ClInclude Include="Containers\QuickArray.h" />
-    <ClInclude Include="Common\RecentFilesListCtrl.h" />
-    <ClInclude Include="Common\RecentFileWnd.h" />
+    <ClInclude Include="Controls\RecentFilesListCtrl.h" />
+    <ClInclude Include="Controls\RecentFileWnd.h" />
     <ClInclude Include="Platform\SEException.h" />
-    <ClInclude Include="Common\SimpleDragDataSource.h" />
-    <ClInclude Include="Common\SnippetListWnd.h" />
+    <ClInclude Include="Controls\SimpleDragDataSource.h" />
+    <ClInclude Include="Controls\SnippetListWnd.h" />
     <ClInclude Include="SqlValues\SqlArena.h" />
     <ClInclude Include="SqlValues\SqlFormat.h" />
     <ClInclude Include="SqlValues\SqlNumber.h" />
@@ -625,9 +625,9 @@
     <ClInclude Include="SqlValues\DisplayFormatting.h" />
     <ClInclude Include="Platform\TempFileTracker.h" />
     <ClInclude Include="SqlValues\ValueDict.h" />
-    <ClInclude Include="Common\VisualAttributes.h" />
-    <ClInclude Include="Common\VisualAttributesPage.h" />
-    <ClInclude Include="Common\WorkbookMDIFrame.h" />
+    <ClInclude Include="Controls\VisualAttributes.h" />
+    <ClInclude Include="Controls\VisualAttributesPage.h" />
+    <ClInclude Include="Controls\WorkbookMDIFrame.h" />
     <ClInclude Include="OpenEditor\FavoritesList.h" />
     <ClInclude Include="OpenEditor\OEPlsSqlFormatterBlocks.h" />
     <ClInclude Include="OpenEditor\OEPlsSqlFormatWriter.h" />
@@ -746,7 +746,7 @@
     <ClInclude Include="OpenEditor\OEView.h" />
     <ClInclude Include="OpenEditor\OEViewPaintAccessories.h" />
     <ClInclude Include="OpenEditor\resource1.h" />
-    <ClInclude Include="Common\LabelWithWaitBar.h" />
+    <ClInclude Include="Controls\LabelWithWaitBar.h" />
     <ClInclude Include="App\OpenFilesWnd.h" />
     <ClInclude Include="OpenGrid\AGridController.h" />
     <ClInclude Include="OpenGrid\AGridSource.h" />
@@ -1155,26 +1155,26 @@
     <ClCompile Include="ThirdParty\CppToolTip\PPHtmlDrawer.cpp" />
     <ClCompile Include="ThirdParty\CppToolTip\PPTooltip.cpp" />
     <ClCompile Include="Platform\AppGlobal.cpp" />
-    <ClCompile Include="Common\ComboHistory.cpp" />
+    <ClCompile Include="Controls\ComboHistory.cpp" />
     <ClCompile Include="Platform\FileSystemAccess.cpp" />
     <ClCompile Include="Platform\ClipboardTransfer.cpp" />
     <ClCompile Include="Text\ResourceText.cpp" />
     <ClCompile Include="Platform\clock64.cpp" />
     <ClCompile Include="Platform\ConfigFilesLocator.cpp" />
-    <ClCompile Include="Common\CustomShellContextMenu.cpp" />
-    <ClCompile Include="Common\DirSelectDlg.cpp" />
-    <ClCompile Include="Common\DlgDataExt.cpp" />
-    <ClCompile Include="Common\DockableContainer.cpp" />
-    <ClCompile Include="Common\EditWithSelPos.cpp" />
-    <ClCompile Include="Common\ErrorDlg.cpp" />
+    <ClCompile Include="Controls\CustomShellContextMenu.cpp" />
+    <ClCompile Include="Controls\DirSelectDlg.cpp" />
+    <ClCompile Include="Controls\DlgDataExt.cpp" />
+    <ClCompile Include="Controls\DockableContainer.cpp" />
+    <ClCompile Include="Controls\EditWithSelPos.cpp" />
+    <ClCompile Include="Controls\ErrorDlg.cpp" />
     <ClCompile Include="Platform\ExceptionHandling.cpp" />
-    <ClCompile Include="Common\FakeRClick.cpp" />
-    <ClCompile Include="Common\FileExplorerWnd.cpp" />
-    <ClCompile Include="Common\FileExplorerWnd2.cpp" />
+    <ClCompile Include="Controls\FakeRClick.cpp" />
+    <ClCompile Include="Controls\FileExplorerWnd.cpp" />
+    <ClCompile Include="Controls\FileExplorerWnd2.cpp" />
     <ClCompile Include="Text\FilenameTemplate.cpp" />
     <ClCompile Include="Platform\GlobalMutex.cpp" />
     <ClCompile Include="Platform\GUICommandDictionary.cpp" />
-    <ClCompile Include="Common\InputDlg.cpp" />
+    <ClCompile Include="Controls\InputDlg.cpp" />
     <ClCompile Include="Text\AlternativeQuote.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
@@ -1193,12 +1193,12 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Common\ListCtrlDataProvider.cpp" />
-    <ClCompile Include="Common\ManagedListCtrl.cpp" />
-    <ClCompile Include="Common\ManagedListCtrlFilterDlg.cpp" />
+    <ClCompile Include="Controls\ListCtrlDataProvider.cpp" />
+    <ClCompile Include="Controls\ManagedListCtrl.cpp" />
+    <ClCompile Include="Controls\ManagedListCtrlFilterDlg.cpp" />
     <ClCompile Include="Platform\MemoryMappedFile.cpp" />
     <ClCompile Include="Text\MyUtf.cpp" />
-    <ClCompile Include="Common\OETabCtrl.cpp" />
+    <ClCompile Include="Controls\OETabCtrl.cpp" />
     <ClCompile Include="Platform\OsException.cpp" />
     <ClCompile Include="Platform\OsInfo.cpp" />
     <ClCompile Include="PlsSql\PlSqlParserEx.cpp">
@@ -1207,18 +1207,18 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Common\PropertySheetMem.cpp" />
-    <ClCompile Include="Common\PropTreeItemFolder.cpp" />
-    <ClCompile Include="Common\PropTreeItemComboOnSelect.cpp" />
-    <ClCompile Include="Common\PropTreePage.cpp" />
-    <ClCompile Include="Common\PropTreeSearchBar.cpp" />
-    <ClCompile Include="Common\ScaledImageList.cpp" />
-    <ClCompile Include="Common\ScreenScale.cpp" />
-    <ClCompile Include="Common\RecentFilesListCtrl.cpp" />
-    <ClCompile Include="Common\RecentFileWnd.cpp" />
+    <ClCompile Include="Controls\PropertySheetMem.cpp" />
+    <ClCompile Include="Controls\PropTreeItemFolder.cpp" />
+    <ClCompile Include="Controls\PropTreeItemComboOnSelect.cpp" />
+    <ClCompile Include="Controls\PropTreePage.cpp" />
+    <ClCompile Include="Controls\PropTreeSearchBar.cpp" />
+    <ClCompile Include="Controls\ScaledImageList.cpp" />
+    <ClCompile Include="Controls\ScreenScale.cpp" />
+    <ClCompile Include="Controls\RecentFilesListCtrl.cpp" />
+    <ClCompile Include="Controls\RecentFileWnd.cpp" />
     <ClCompile Include="Platform\SEException.cpp" />
-    <ClCompile Include="Common\SimpleDragDataSource.cpp" />
-    <ClCompile Include="Common\SnippetListWnd.cpp" />
+    <ClCompile Include="Controls\SimpleDragDataSource.cpp" />
+    <ClCompile Include="Controls\SnippetListWnd.cpp" />
     <ClCompile Include="SqlValues\SqlArena.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
@@ -1255,9 +1255,9 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Common\VisualAttributes.cpp" />
-    <ClCompile Include="Common\VisualAttributesPage.cpp" />
-    <ClCompile Include="Common\WorkbookMDIFrame.cpp" />
+    <ClCompile Include="Controls\VisualAttributes.cpp" />
+    <ClCompile Include="Controls\VisualAttributesPage.cpp" />
+    <ClCompile Include="Controls\WorkbookMDIFrame.cpp" />
     <ClCompile Include="OpenEditor\FavoritesList.cpp" />
     <ClCompile Include="OpenEditor\OEAutocompleteCtrl.cpp" />
     <ClCompile Include="OpenEditor\OEBackupPageTree.cpp" />
@@ -1416,7 +1416,7 @@
     <ClCompile Include="DatabaseBrowser\ObjectTree_Builder_3.cpp" />
     <ClCompile Include="Dialogs\PropAutocompletePageTree.cpp" />
     <ClCompile Include="App\FetchWaitDlg.cpp" />
-    <ClCompile Include="Common\LabelWithWaitBar.cpp" />
+    <ClCompile Include="Controls\LabelWithWaitBar.cpp" />
     <ClCompile Include="App\OpenFilesWnd.cpp" />
     <ClCompile Include="OpenGrid\AGridSource.cpp" />
     <ClCompile Include="OpenGrid\CellEditor.cpp" />
@@ -1944,11 +1944,11 @@
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
-    <ResourceCompile Include="Common\ManagedListCtrlFilterDlg.rc" />
-    <ResourceCompile Include="Common\PropTreePage.rc" />
+    <ResourceCompile Include="Controls\ManagedListCtrlFilterDlg.rc" />
+    <ResourceCompile Include="Controls\PropTreePage.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="Common\ManagedListCtrlFilterDlg-1.bmp" />
+    <Image Include="Controls\ManagedListCtrlFilterDlg-1.bmp" />
     <Image Include="OpenEditor\res\code_outline.bmp" />
     <Image Include="res\CodeOutline.ico" />
     <Image Include="res\code_outline.bmp" />

@@ -26,8 +26,8 @@
 
 namespace OpenEditor
 {
-    using Common::VisualAttribute;
-    using Common::VisualAttributesSet;
+    using Controls::VisualAttribute;
+    using Controls::VisualAttributesSet;
 
     ///////////////////////////////////////////////////////////////////////////
     // SettingsXmlStreamer

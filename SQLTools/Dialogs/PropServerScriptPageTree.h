@@ -22,12 +22,12 @@
 #pragma once
 
 #include "Settings/SQLToolsSettings.h"
-#include "Common/PropTreePage.h"
+#include "Controls/PropTreePage.h"
 #include "PropTree/PropTreeItemEdit.h"
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemCombo.h"
 
-class CPropServerScriptPageTree : public Common::CPropTreePage
+class CPropServerScriptPageTree : public Controls::CPropTreePage
 {
 public:
 	CPropServerScriptPageTree (SQLToolsSettings& settings);

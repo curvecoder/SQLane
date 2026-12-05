@@ -33,11 +33,11 @@
 #include "resource.h"
 #include "ConnectDlg.h"
 #include <Text/StringTransforms.h>
-#include <COMMON/DlgDataExt.h>
+#include <Controls/DlgDataExt.h>
 #include <OCI8/Connect.h>
 #include "Dialogs/ConnectSettingsDlg.h"
 #include "ConnectData/ConnectDataXmlStreamer.h"
-#include <COMMON/InputDlg.h>
+#include <Controls/InputDlg.h>
 #include <Text/MyUtf.h>
 #include <Platform/ClipboardTransfer.h>
 #include "Platform/ConfigFilesLocator.h"
@@ -50,7 +50,7 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-    using namespace Common;
+    using namespace Controls;
 
     const static int TOOLBAT_ID = 1111;
 

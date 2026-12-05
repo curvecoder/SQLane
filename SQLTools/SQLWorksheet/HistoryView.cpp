@@ -26,7 +26,7 @@
 #include "OpenGrid/GridSourceBase.h"
 
     using namespace std;
-    using namespace Common;
+    using namespace Controls;
 
 // CHistoryView
 

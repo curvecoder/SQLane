@@ -20,7 +20,7 @@
 #pragma once
 
 #include "DatabaseBrowser/DbBrowserList.h"
-#include "COMMON/ListCtrlDataProvider.h"
+#include "Controls/ListCtrlDataProvider.h"
 
 
     struct TableEntry
@@ -43,7 +43,7 @@
 
     typedef std::vector<TableEntry> TableCollection;
 
-    class TableListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
+    class TableListAdapter : public Controls::ListCtrlDataProvider, Controls::ListCtrlValueFormatter
     {
         const TableCollection& m_entries;
 
@@ -135,7 +135,7 @@
         }
 
         virtual int GetMinDefColWidth (int col) const { 
-            return !col ? 200 : Common::ListCtrlDataProvider::GetMinDefColWidth(col);
+            return !col ? 200 : Controls::ListCtrlDataProvider::GetMinDefColWidth(col);
         }
 
         virtual int getImageIndex (int /*row*/) const { return IDII_TABLE; }

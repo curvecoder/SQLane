@@ -18,7 +18,7 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEInsertNumberDlg.h"
-#include "Common/DlgDataExt.h"
+#include "Controls/DlgDataExt.h"
 
 
 // OEInsertNumberDlg dialog

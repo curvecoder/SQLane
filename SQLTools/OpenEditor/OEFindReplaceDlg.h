@@ -30,7 +30,7 @@
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 #include <string>
-#include <COMMON/EditWithSelPos.h>
+#include <Controls/EditWithSelPos.h>
 
 
     class COEditorView;
