@@ -37,7 +37,7 @@
 
     typedef std::vector<SynonymEntry> SynonymCollection;
 
-    class SynonymListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class SynonymListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         const SynonymCollection& m_entries;
 

@@ -37,7 +37,7 @@
 
     typedef std::vector<RecentFilesEntry> RecentFilesCollection;
 
-    class RecentFilesAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class RecentFilesAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         const RecentFilesCollection& m_entries;
 

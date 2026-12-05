@@ -35,7 +35,7 @@
 
     typedef std::vector<DbLinkEntry> DbLinkCollection;
 
-    class DbLinkListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class DbLinkListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         const DbLinkCollection& m_entries;
 

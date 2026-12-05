@@ -7,14 +7,14 @@ namespace Common
 {
 
 CManagedListCtrlFilterDlg::CManagedListCtrlFilterDlg(CWnd* pParent, const CRect& colHeaderRect, 
-    ListCtrlManager& listCtrlManager, int filterColumn)
+    ListCtrlPresenter& listCtrlPresenter, int filterColumn)
 : CDialog(CManagedListCtrlFilterDlg::IDD, pParent),
 m_colHeaderRect(colHeaderRect),
-m_listCtrlManager(listCtrlManager),
+m_listCtrlPresenter(listCtrlPresenter),
 m_filterColumn(filterColumn),
 m_operation(0)
 {
-    listCtrlManager.GetFilter(m_filter);
+    listCtrlPresenter.GetFilter(m_filter);
     m_value = m_filter.at(m_filterColumn).value.c_str();
 }
 
@@ -58,7 +58,7 @@ BOOL CManagedListCtrlFilterDlg::OnInitDialog()
         m_operationList.SetCurSel(0);
 
         std::vector<std::wstring> headers; 
-        m_listCtrlManager.GetColumnHeaders(headers);
+        m_listCtrlPresenter.GetColumnHeaders(headers);
 
         COMBOBOXEXITEM item;
         memset(&item, 0, sizeof(item));
@@ -78,7 +78,7 @@ BOOL CManagedListCtrlFilterDlg::OnInitDialog()
         OnCbnSelChange_ColList();
 
         CRect rc;
-        m_listCtrlManager.GetListCtrl().GetWindowRect(rc);
+        m_listCtrlPresenter.GetListCtrl().GetWindowRect(rc);
         SetWindowPos(0, rc.left + ScaleToScreen(40), rc.top + ScaleToScreen(80), 0, 0, SWP_NOSIZE|SWP_NOZORDER);
     }
     _COMMON_DEFAULT_HANDLER_
@@ -147,7 +147,7 @@ void CManagedListCtrlFilterDlg::OnBnClicked_ClearAll()
 {
     try { EXCEPTION_FRAME;
 
-        ListCtrlManager::FilterCollection::iterator it = m_filter.begin();
+        ListCtrlPresenter::FilterCollection::iterator it = m_filter.begin();
         for (; it != m_filter.end(); ++it)
             it->value.clear();
         
@@ -166,13 +166,13 @@ void CManagedListCtrlFilterDlg::OnCbnSelChange_ColList()
         UpdateData(TRUE);
         m_filter.at(m_filterColumn).value = m_value;
         m_filter.at(m_filterColumn).operation 
-            = static_cast <ListCtrlManager::EFilterOperation>(m_operation);
+            = static_cast <ListCtrlPresenter::EFilterOperation>(m_operation);
         
         int col = m_columnList.GetCurSel();
         m_valueList.ResetContent();
 
         std::set<std::wstring> values; 
-        m_listCtrlManager.GetColumnValues(col, values);
+        m_listCtrlPresenter.GetColumnValues(col, values);
 
         auto it = values.begin();
         for (; it != values.end(); ++it)
@@ -197,7 +197,7 @@ void CManagedListCtrlFilterDlg::updateColumnListIcons ()
     COMBOBOXEXITEM item;
     memset(&item, 0, sizeof(item));
     item.mask |= CBEIF_IMAGE|CBEIF_SELECTEDIMAGE;
-    ListCtrlManager::FilterCollection::iterator it = m_filter.begin();
+    ListCtrlPresenter::FilterCollection::iterator it = m_filter.begin();
     for (; it != m_filter.end(); ++it)
     {
         item.iSelectedImage = item.iImage = !it->value.empty() ? 0 : 1;
@@ -214,8 +214,8 @@ void CManagedListCtrlFilterDlg::OnBnClicked_Apply ()
         UpdateData(TRUE);
         m_filter.at(m_filterColumn).value = m_value;
         m_filter.at(m_filterColumn).operation 
-            = static_cast <ListCtrlManager::EFilterOperation>(m_operation);
-        m_listCtrlManager.SetFilter(m_filter);
+            = static_cast <ListCtrlPresenter::EFilterOperation>(m_operation);
+        m_listCtrlPresenter.SetFilter(m_filter);
     }
     _COMMON_DEFAULT_HANDLER_
 }
@@ -227,8 +227,8 @@ void CManagedListCtrlFilterDlg::OnOK()
         CDialog::OnOK();
         m_filter.at(m_filterColumn).value = m_value;
         m_filter.at(m_filterColumn).operation 
-            = static_cast <ListCtrlManager::EFilterOperation>(m_operation);
-        m_listCtrlManager.SetFilter(m_filter);
+            = static_cast <ListCtrlPresenter::EFilterOperation>(m_operation);
+        m_listCtrlPresenter.SetFilter(m_filter);
     }
     _COMMON_DEFAULT_HANDLER_
 }

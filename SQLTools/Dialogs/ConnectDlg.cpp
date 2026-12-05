@@ -68,8 +68,8 @@ static char THIS_FILE[] = __FILE__;
     std::wstring CConnectDlg::m_OnLoginPlSqlBlock;
     bool CConnectDlg::m_OnLoginPlSqlBlockEnabled = false;
 
-    ListCtrlManager::ESortDir CConnectDlg::m_sortDirection = ListCtrlManager::ASC;
-    ListCtrlManager::FilterCollection CConnectDlg::m_filter;
+    ListCtrlPresenter::ESortDir CConnectDlg::m_sortDirection = ListCtrlPresenter::ASC;
+    ListCtrlPresenter::FilterCollection CConnectDlg::m_filter;
 
     static void GetTnsEntries (std::vector<std::wstring>& entries);
 
@@ -337,7 +337,7 @@ void CConnectDlg::setupProfiles ()
     if (m_sortColumn == -1)
     {
         m_sortColumn = m_data.GetSortColumn();
-        m_sortDirection = (ListCtrlManager::ESortDir)m_data.GetSortDirection();
+        m_sortDirection = (ListCtrlPresenter::ESortDir)m_data.GetSortDirection();
         
         m_filter.clear();
         if (!m_data.GetTagFilter().empty()
@@ -346,25 +346,25 @@ void CConnectDlg::setupProfiles ()
         || !m_data.GetUsageCounterFilter().empty()
         || !m_data.GetLastUsageFilter().empty())
         {
-            m_filter.push_back(ListCtrlManager::FilterComponent(
+            m_filter.push_back(ListCtrlPresenter::FilterComponent(
                 m_data.GetTagFilter(), 
-                static_cast<ListCtrlManager::EFilterOperation>(m_data.GetTagFilterOperation())
+                static_cast<ListCtrlPresenter::EFilterOperation>(m_data.GetTagFilterOperation())
                 ));
-            m_filter.push_back(ListCtrlManager::FilterComponent(
+            m_filter.push_back(ListCtrlPresenter::FilterComponent(
                 m_data.GetUserFilter(), 
-                static_cast<ListCtrlManager::EFilterOperation>(m_data.GetUserFilterOperation())
+                static_cast<ListCtrlPresenter::EFilterOperation>(m_data.GetUserFilterOperation())
                 ));
-            m_filter.push_back(ListCtrlManager::FilterComponent(
+            m_filter.push_back(ListCtrlPresenter::FilterComponent(
                 m_data.GetAliasFilter(), 
-                static_cast<ListCtrlManager::EFilterOperation>(m_data.GetAliasFilterOperation())
+                static_cast<ListCtrlPresenter::EFilterOperation>(m_data.GetAliasFilterOperation())
                 ));
-            m_filter.push_back(ListCtrlManager::FilterComponent(
+            m_filter.push_back(ListCtrlPresenter::FilterComponent(
                 m_data.GetUsageCounterFilter(), 
-                static_cast<ListCtrlManager::EFilterOperation>(m_data.GetUsageCounterFilterOperation())
+                static_cast<ListCtrlPresenter::EFilterOperation>(m_data.GetUsageCounterFilterOperation())
                 ));
-            m_filter.push_back(ListCtrlManager::FilterComponent(
+            m_filter.push_back(ListCtrlPresenter::FilterComponent(
                 m_data.GetLastUsageFilter(), 
-                static_cast<ListCtrlManager::EFilterOperation>(m_data.GetLastUsageFilterOperation())
+                static_cast<ListCtrlPresenter::EFilterOperation>(m_data.GetLastUsageFilterOperation())
                 ));
         }
     }

@@ -28,7 +28,7 @@
 #include "COMMON/ManagedListCtrl.h"
 
 
-    class TemplateAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class TemplateAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         typedef OpenEditor::Template::Entry Entry;
         typedef OpenEditor::TemplatePtr TemplatePtr;

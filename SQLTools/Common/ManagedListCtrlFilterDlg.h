@@ -25,13 +25,13 @@
 
 namespace Common
 {
-    class ListCtrlManager;
+    class ListCtrlPresenter;
 
 class CManagedListCtrlFilterDlg : public CDialog
 {
     CRect m_colHeaderRect;
-    ListCtrlManager& m_listCtrlManager;
-    ListCtrlManager::FilterCollection m_filter;
+    ListCtrlPresenter& m_listCtrlPresenter;
+    ListCtrlPresenter::FilterCollection m_filter;
     int m_filterColumn; 
 
     CString m_value;
@@ -45,7 +45,7 @@ class CManagedListCtrlFilterDlg : public CDialog
     void updateColumnListIcons ();
 
 public:
-    CManagedListCtrlFilterDlg(CWnd* pParent, const CRect& colHeaderRect, ListCtrlManager&, int filterColumn);
+    CManagedListCtrlFilterDlg(CWnd* pParent, const CRect& colHeaderRect, ListCtrlPresenter&, int filterColumn);
 	virtual ~CManagedListCtrlFilterDlg();
 
 // Dialog Data

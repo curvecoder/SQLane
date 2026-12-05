@@ -12,7 +12,7 @@
 namespace Common
 {
 
-ListCtrlManager::ListCtrlManager (CListCtrl& list, ListCtrlDataProvider& dataAdapter)
+ListCtrlPresenter::ListCtrlPresenter (CListCtrl& list, ListCtrlDataProvider& dataAdapter)
 : m_list(list), 
 m_dataAdapter(dataAdapter),
 m_sortColumn(0), 
@@ -22,7 +22,7 @@ m_initalized(false)
 {
 }
 
-void ListCtrlManager::OnCreate ()
+void ListCtrlPresenter::OnCreate ()
 {
     m_list.ModifyStyle(0, LVS_REPORT|LVS_SINGLESEL|LVS_OWNERDATA);
     m_list.SetExtendedStyle(LVS_EX_FULLROWSELECT|LVS_EX_DOUBLEBUFFER|LVS_EX_HEADERDRAGDROP);
@@ -53,7 +53,7 @@ void ListCtrlManager::OnCreate ()
     OnRefresh(true);
 }
 
-void ListCtrlManager::setItemFilter (int col, const std::wstring& str)
+void ListCtrlPresenter::setItemFilter (int col, const std::wstring& str)
 {
     assert(col < m_dataAdapter.getColCount());
 
@@ -83,7 +83,7 @@ void ListCtrlManager::setItemFilter (int col, const std::wstring& str)
     }
 }
 
-void ListCtrlManager::SetFilter (const FilterCollection& filter)
+void ListCtrlPresenter::SetFilter (const FilterCollection& filter)
 {
     ASSERT(filter.empty() || filter.size() == (unsigned)m_dataAdapter.getColCount());
 
@@ -96,7 +96,7 @@ void ListCtrlManager::SetFilter (const FilterCollection& filter)
     }
 }
 
-void ListCtrlManager::GetColumnHeaders (std::vector<std::wstring>& _headers) const
+void ListCtrlPresenter::GetColumnHeaders (std::vector<std::wstring>& _headers) const
 {
     std::vector<std::wstring> headers;
 
@@ -106,7 +106,7 @@ void ListCtrlManager::GetColumnHeaders (std::vector<std::wstring>& _headers) con
     std::swap(_headers, headers);
 }
 
-void ListCtrlManager::GetColumnValues (int col, std::set<std::wstring>& _data) const
+void ListCtrlPresenter::GetColumnValues (int col, std::set<std::wstring>& _data) const
 {
     std::set<std::wstring> data;
 
@@ -117,7 +117,7 @@ void ListCtrlManager::GetColumnValues (int col, std::set<std::wstring>& _data) c
     std::swap(_data, data);
 }
 
-void ListCtrlManager::OnRefresh (bool autosizeColumns)
+void ListCtrlPresenter::OnRefresh (bool autosizeColumns)
 {
     CWaitCursor wait;
 
@@ -189,7 +189,7 @@ void ListCtrlManager::OnRefresh (bool autosizeColumns)
     m_list.SetRedraw(true);
 }
 
-void ListCtrlManager::OnFilterChange (int)
+void ListCtrlPresenter::OnFilterChange (int)
 {
     if (m_initalized)
     {
@@ -198,7 +198,7 @@ void ListCtrlManager::OnFilterChange (int)
     }
 }
 
-void ListCtrlManager::OnFilterBtnClick (int col)
+void ListCtrlPresenter::OnFilterBtnClick (int col)
 {
     CRect rc;
     m_list.GetHeaderCtrl()->GetItemRect(col, rc);
@@ -213,14 +213,14 @@ void ListCtrlManager::OnFilterBtnClick (int col)
     }
 }
 
-void ListCtrlManager::OnSort (int col)
+void ListCtrlPresenter::OnSort (int col)
 {
     m_sortDir = (m_sortColumn != col || m_sortDir == DESC) ? ASC : DESC;
     m_sortColumn = col;
     doSort();
 }
 
-void ListCtrlManager::refreshFilter ()
+void ListCtrlPresenter::refreshFilter ()
 {
     WCHAR buff[1024];
     bool filterEmpty = true;
@@ -265,7 +265,7 @@ void ListCtrlManager::refreshFilter ()
         else
             filter.push_back(FilterComponent(buff,  
                 m_dataAdapter.getColType(i) == ListCtrlDataProvider::Number
-                ? ListCtrlManager::START_WITH : ListCtrlManager::CONTAIN));
+                ? ListCtrlPresenter::START_WITH : ListCtrlPresenter::CONTAIN));
 
         if (!filter.back().value.empty())
             filterEmpty = false;
@@ -275,7 +275,7 @@ void ListCtrlManager::refreshFilter ()
     std::swap(m_filterEmpty, filterEmpty);
 }
 
-bool ListCtrlManager::isMatchedToFilter (int row)
+bool ListCtrlPresenter::isMatchedToFilter (int row)
 {
     if (!m_filterEmpty)
     {
@@ -316,7 +316,7 @@ bool ListCtrlManager::isMatchedToFilter (int row)
 }
 
 
-void ListCtrlManager::doSort()
+void ListCtrlPresenter::doSort()
 {
     if (m_sortColumn != -1)
         m_list.SortItems(CompProc, (LPARAM)this);
@@ -345,15 +345,15 @@ void ListCtrlManager::doSort()
         m_list.EnsureVisible(selInx, FALSE);
 }
 
-int CALLBACK ListCtrlManager::CompProc (LPARAM lparam1, LPARAM lparam2, LPARAM lparam3)
+int CALLBACK ListCtrlPresenter::CompProc (LPARAM lparam1, LPARAM lparam2, LPARAM lparam3)
 {
-    ListCtrlManager* This = (ListCtrlManager*)lparam3;
+    ListCtrlPresenter* This = (ListCtrlPresenter*)lparam3;
     int result = This->m_dataAdapter.compare((int)lparam1, (int)lparam2, This->m_sortColumn);
     return (This->m_sortDir == ASC) ? result : -result;
 }
 
 
-void ListCtrlManager::OnAppendEntry ()
+void ListCtrlPresenter::OnAppendEntry ()
 {
     int icount = m_list.GetItemCount();
     int last_row = -1;
@@ -400,7 +400,7 @@ void ListCtrlManager::OnAppendEntry ()
     }
 }
 
-void ListCtrlManager::OnUpdateEntry (int entry)
+void ListCtrlPresenter::OnUpdateEntry (int entry)
 {
     int icount = m_list.GetItemCount();
     for (int i = 0; i < icount; ++i)
@@ -419,7 +419,7 @@ void ListCtrlManager::OnUpdateEntry (int entry)
 }
 
 // 2015.09.10 changed how section handled on delete 
-void ListCtrlManager::OnDeleteEntry (int entry, bool moveLastSelected /*= true*/)
+void ListCtrlPresenter::OnDeleteEntry (int entry, bool moveLastSelected /*= true*/)
 {
     int icount = m_list.GetItemCount();
     for (int i = 0; i < icount; ++i)
@@ -449,7 +449,7 @@ void ListCtrlManager::OnDeleteEntry (int entry, bool moveLastSelected /*= true*/
     }
 }
 
-void ListCtrlManager::SelectEntry (int entry)
+void ListCtrlPresenter::SelectEntry (int entry)
 {
     LVFINDINFO fi;
     memset(&fi, 0, sizeof(fi));

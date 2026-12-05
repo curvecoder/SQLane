@@ -40,7 +40,7 @@
 
     typedef std::vector<ObjectEntry> ObjectCollection;
 
-    class InvalidObjectListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class InvalidObjectListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         const ObjectCollection& m_entries;
 

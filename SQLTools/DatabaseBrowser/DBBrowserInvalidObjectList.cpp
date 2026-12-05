@@ -202,7 +202,7 @@ void DBBrowserInvalidObjectList::RefreshEntry (int entry)
 
 //void DBBrowserInvalidObjectList::ApplyQuickFilter (bool valid, bool invalid) 
 //{
-//    ListCtrlManager::FilterCollection filter;
+//    ListCtrlPresenter::FilterCollection filter;
 //    GetFilter(filter);
 //
 //    for (int i = 0, n = m_dataAdapter.getColCount(); i < n; ++i)
@@ -220,10 +220,10 @@ void DBBrowserInvalidObjectList::RefreshEntry (int entry)
 //                val = "NA";
 //
 //            if (val != filter.at(i).value
-//            || ListCtrlManager::EXACT_MATCH != filter.at(i).operation)
+//            || ListCtrlPresenter::EXACT_MATCH != filter.at(i).operation)
 //            {
 //                filter.at(i).value = val;
-//                filter.at(i).operation = ListCtrlManager::EXACT_MATCH;
+//                filter.at(i).operation = ListCtrlPresenter::EXACT_MATCH;
 //                SetFilter(filter);
 //                break;
 //            }

@@ -37,7 +37,7 @@
 
     typedef std::vector<ViewEntry> ViewCollection;
 
-    class ViewListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class ViewListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         const ViewCollection& m_entries;
 

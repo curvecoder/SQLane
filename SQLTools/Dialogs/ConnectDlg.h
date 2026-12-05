@@ -27,7 +27,7 @@
 
     class CConnectSettingsDlg;
 
-    class ConnectInfoAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class ConnectInfoAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         mutable wchar_t m_buffer[128];
         const int m_buff_size = sizeof(m_buffer)/sizeof(m_buffer[0]);
@@ -122,8 +122,8 @@ class CConnectDlg : public CDialog
     static std::wstring m_masterPassword;
     static ConnectEntry m_last;
     static int m_sortColumn;
-    static Common::ListCtrlManager::ESortDir m_sortDirection;
-    static Common::ListCtrlManager::FilterCollection m_filter;
+    static Common::ListCtrlPresenter::ESortDir m_sortDirection;
+    static Common::ListCtrlPresenter::FilterCollection m_filter;
 
     ConnectData m_data;
     ConnectEntry m_current;

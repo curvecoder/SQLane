@@ -43,7 +43,7 @@
 
     typedef std::vector<SequenceEntry> SequenceCollection;
 
-    class SequenceListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class SequenceListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         const SequenceCollection& m_entries;
 

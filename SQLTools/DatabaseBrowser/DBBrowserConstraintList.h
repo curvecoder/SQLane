@@ -47,7 +47,7 @@
 
     typedef std::vector<ConstraintEntry> ConstraintCollection;
 
-    class ConstraintListAdapter : public Common::ListCtrlDataProvider, protected Common::ListCtrlDataProviderHelper
+    class ConstraintListAdapter : public Common::ListCtrlDataProvider, protected Common::ListCtrlValueFormatter
     {
         const ConstraintCollection& m_entries;
         int m_imageIndex;

@@ -9,7 +9,7 @@ namespace Common
 {
 
 CManagedListCtrl::CManagedListCtrl (ListCtrlDataProvider& adapter)
-: m_manager(*this, adapter)
+: m_presenter(*this, adapter)
 {
 }
 
@@ -23,7 +23,7 @@ END_MESSAGE_MAP()
 
 void CManagedListCtrl::Init ()
 {
-    m_manager.OnCreate();
+    m_presenter.OnCreate();
 }
 
 int CManagedListCtrl::OnCreate(LPCREATESTRUCT lpCreateStruct)
@@ -31,7 +31,7 @@ int CManagedListCtrl::OnCreate(LPCREATESTRUCT lpCreateStruct)
     if (CListCtrl::OnCreate(lpCreateStruct) == -1)
         return -1;
 
-    m_manager.OnCreate();
+    m_presenter.OnCreate();
 
     return 0;
 }
@@ -40,7 +40,7 @@ void CManagedListCtrl::OnLvnColumnclick(NMHDR *pNMHDR, LRESULT *pResult)
 {
     LPNMLISTVIEW pNMLV = reinterpret_cast<LPNMLISTVIEW>(pNMHDR);
 
-    m_manager.OnSort(pNMLV->iSubItem);
+    m_presenter.OnSort(pNMLV->iSubItem);
 
     *pResult = 0;
 }
@@ -49,7 +49,7 @@ void CManagedListCtrl::OnHdnFilterChange(NMHDR *pNMHDR, LRESULT *pResult)
 {
     LPNMHEADER phdr = reinterpret_cast<LPNMHEADER>(pNMHDR);
 
-    m_manager.OnFilterChange(phdr->iItem);
+    m_presenter.OnFilterChange(phdr->iItem);
     
     *pResult = 0;
 }
@@ -58,7 +58,7 @@ void CManagedListCtrl::OnHdnFilterBtnClick(NMHDR *pNMHDR, LRESULT *pResult)
 {
     LPNMHDFILTERBTNCLICK phdr = reinterpret_cast<LPNMHDFILTERBTNCLICK>(pNMHDR);
 
-    m_manager.OnFilterBtnClick(phdr->iItem);
+    m_presenter.OnFilterBtnClick(phdr->iItem);
 
     *pResult = 0;
 }
@@ -72,7 +72,7 @@ void CManagedListCtrl::OnLvnGetdispinfo(NMHDR *pNMHDR, LRESULT *pResult)
         if (pDispInfo->item.mask & LVIF_TEXT)
         {
             wcsncpy(pDispInfo->item.pszText, 
-                m_manager.GetString((int)pDispInfo->item.lParam, pDispInfo->item.iSubItem), 
+                m_presenter.GetString((int)pDispInfo->item.lParam, pDispInfo->item.iSubItem), 
                 pDispInfo->item.cchTextMax);
             pDispInfo->item.pszText[pDispInfo->item.cchTextMax-1] = 0;
         }
@@ -80,7 +80,7 @@ void CManagedListCtrl::OnLvnGetdispinfo(NMHDR *pNMHDR, LRESULT *pResult)
         if (pDispInfo->item.mask & LVIF_STATE)
         {
             // +1 for convertion to 1 based index
-            pDispInfo->item.state = (m_manager.GetStateImageIndex((int)pDispInfo->item.lParam)+1) << (8 + 4);
+            pDispInfo->item.state = (m_presenter.GetStateImageIndex((int)pDispInfo->item.lParam)+1) << (8 + 4);
         }
     }
     catch (...)

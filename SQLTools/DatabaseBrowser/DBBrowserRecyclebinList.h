@@ -50,7 +50,7 @@
 
     typedef std::vector<RecyclebinEntry> RecyclebinCollection;
 
-    class RecyclebinListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class RecyclebinListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         const RecyclebinCollection& m_entries;
 

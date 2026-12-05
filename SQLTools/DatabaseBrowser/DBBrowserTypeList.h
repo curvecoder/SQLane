@@ -43,7 +43,7 @@
 
     typedef std::vector<TypeCodeEntry> TypeCodeCollection;
 
-    class TypeCodeListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class TypeCodeListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
 
         const TypeCodeCollection& m_entries;

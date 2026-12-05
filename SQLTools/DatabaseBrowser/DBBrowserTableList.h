@@ -43,7 +43,7 @@
 
     typedef std::vector<TableEntry> TableCollection;
 
-    class TableListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class TableListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         const TableCollection& m_entries;
 

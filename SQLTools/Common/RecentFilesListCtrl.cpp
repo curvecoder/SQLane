@@ -52,7 +52,7 @@ void RecentFilesListCtrl::Initialize ()
     {
         m_pRecentFileList->AttachControl(this);
 
-        SetSortColumn(2, ListCtrlManager::DESC);
+        SetSortColumn(2, ListCtrlPresenter::DESC);
         Refresh(true);
     }
     m_initialized = true;

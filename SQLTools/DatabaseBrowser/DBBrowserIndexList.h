@@ -43,7 +43,7 @@
 
     typedef std::vector<IndexEntry> IndexCollection;
 
-    class IndexListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class IndexListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         enum
         {

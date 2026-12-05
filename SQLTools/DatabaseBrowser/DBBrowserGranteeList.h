@@ -32,7 +32,7 @@
 
     typedef std::vector<GranteeEntry> GranteeCollection;
 
-    class GranteeListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class GranteeListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         const GranteeCollection& m_entries;
 

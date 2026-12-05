@@ -445,14 +445,14 @@ int DBBrowserRecyclebinList::OnCreate(LPCREATESTRUCT lpCreateStruct)
         return -1;
 
     // hide secondary objects such as partitions
-    ListCtrlManager::FilterCollection filter;
+    ListCtrlPresenter::FilterCollection filter;
     GetFilter(filter);
 
     for (int i = 0, n = m_dataAdapter.getColCount(); i < n; ++i)
         if (!wcsicmp(m_dataAdapter.getColHeader(i), L"can purge"))
         {
             filter.at(i).value = L"YES";
-            filter.at(i).operation = ListCtrlManager::EXACT_MATCH;
+            filter.at(i).operation = ListCtrlPresenter::EXACT_MATCH;
             SetFilter(filter);
             break;
         }

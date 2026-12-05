@@ -37,7 +37,7 @@
 
     typedef std::vector<CodeEntry> CodeCollection;
 
-    class CodeListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class CodeListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
 
         const CodeCollection& m_entries;

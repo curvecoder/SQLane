@@ -42,7 +42,7 @@
 
     typedef std::vector<TriggerEntry> TriggerCollection;
 
-    class TriggerListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class TriggerListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         const TriggerCollection& m_entries;
 

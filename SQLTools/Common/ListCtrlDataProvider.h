@@ -55,7 +55,7 @@ public:
     virtual int getStateImageIndex (int /*row*/) const { return -1; }
 };
 
-class ListCtrlDataProviderHelper
+class ListCtrlValueFormatter
 {
     mutable wchar_t m_buffer[128];
     mutable std::wstring m_wsbuffer;
@@ -118,7 +118,7 @@ protected:
 };
 
 
-class ListCtrlManager
+class ListCtrlPresenter
 {
 public:
     enum ESortDir { ASC = 1, DESC = -1 };
@@ -144,7 +144,7 @@ private:
     enum ESortDir m_sortDir;
 
 public:
-    ListCtrlManager (CListCtrl&, ListCtrlDataProvider&);
+    ListCtrlPresenter (CListCtrl&, ListCtrlDataProvider&);
 
     CListCtrl& GetListCtrl () { return m_list; }
     const CListCtrl& GetListCtrl () const { return m_list; }
@@ -182,21 +182,21 @@ protected:
 };
 
 inline
-void ListCtrlManager::SetSortColumn (int col, ESortDir sortDir) 
+void ListCtrlPresenter::SetSortColumn (int col, ESortDir sortDir) 
 { 
     m_sortColumn = col; 
     m_sortDir = sortDir; 
 }
 
 inline
-void ListCtrlManager::GetSortColumn (int& col, ESortDir& sortDir) const
+void ListCtrlPresenter::GetSortColumn (int& col, ESortDir& sortDir) const
 {
     col = m_sortColumn; 
     sortDir = m_sortDir; 
 }
 
 inline
-void ListCtrlManager::GetFilter (FilterCollection& filter) const
+void ListCtrlPresenter::GetFilter (FilterCollection& filter) const
 {
     //if (!m_filterEmpty)
         filter = m_filter;

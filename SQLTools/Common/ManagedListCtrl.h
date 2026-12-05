@@ -24,27 +24,27 @@ namespace Common
 
 class CManagedListCtrl : public CListCtrl
 {
-    ListCtrlManager m_manager;
+    ListCtrlPresenter m_presenter;
 public:
 	CManagedListCtrl (ListCtrlDataProvider&);
 
-    void SetSortColumn (int col, ListCtrlManager::ESortDir dir = ListCtrlManager::ASC);
-    void GetSortColumn (int& col, ListCtrlManager::ESortDir& dir);
-    void SetFilter (const ListCtrlManager::FilterCollection&);
-    void GetFilter (ListCtrlManager::FilterCollection&);
+    void SetSortColumn (int col, ListCtrlPresenter::ESortDir dir = ListCtrlPresenter::ASC);
+    void GetSortColumn (int& col, ListCtrlPresenter::ESortDir& dir);
+    void SetFilter (const ListCtrlPresenter::FilterCollection&);
+    void GetFilter (ListCtrlPresenter::FilterCollection&);
 
     void Init (); // call it after subclassing
 
-    void OnAppendEntry ()          { m_manager.OnAppendEntry(); }
-    void OnUpdateEntry (int entry) { m_manager.OnUpdateEntry(entry); }
-    void OnDeleteEntry (int entry, bool moveLastSelected = true) { m_manager.OnDeleteEntry(entry, moveLastSelected); }
+    void OnAppendEntry ()          { m_presenter.OnAppendEntry(); }
+    void OnUpdateEntry (int entry) { m_presenter.OnUpdateEntry(entry); }
+    void OnDeleteEntry (int entry, bool moveLastSelected = true) { m_presenter.OnDeleteEntry(entry, moveLastSelected); }
 
-    void Refresh (bool autosizeColumns = false) { m_manager.OnRefresh(autosizeColumns); }
-    void Resort ()                              { m_manager.Resort(); }
+    void Refresh (bool autosizeColumns = false) { m_presenter.OnRefresh(autosizeColumns); }
+    void Resort ()                              { m_presenter.Resort(); }
 
     void SelectEntry (int entry);
 
-    void ShowFilterDialog (int col = 0) { m_manager.OnFilterBtnClick(col); }
+    void ShowFilterDialog (int col = 0) { m_presenter.OnFilterBtnClick(col); }
 
 protected:
 	DECLARE_MESSAGE_MAP()
@@ -57,33 +57,33 @@ protected:
 };
 
 inline
-void CManagedListCtrl::SetSortColumn (int col, ListCtrlManager::ESortDir dir) 
+void CManagedListCtrl::SetSortColumn (int col, ListCtrlPresenter::ESortDir dir) 
 { 
-    m_manager.SetSortColumn(col, dir); 
+    m_presenter.SetSortColumn(col, dir); 
 }
 
 inline
-void CManagedListCtrl::GetSortColumn (int& col, ListCtrlManager::ESortDir& dir)
+void CManagedListCtrl::GetSortColumn (int& col, ListCtrlPresenter::ESortDir& dir)
 {
-    m_manager.GetSortColumn(col, dir); 
+    m_presenter.GetSortColumn(col, dir); 
 }
 
 inline
-void CManagedListCtrl::SetFilter (const ListCtrlManager::FilterCollection& filter)
+void CManagedListCtrl::SetFilter (const ListCtrlPresenter::FilterCollection& filter)
 {
-    m_manager.SetFilter(filter);
+    m_presenter.SetFilter(filter);
 }
 
 inline
-void CManagedListCtrl::GetFilter (ListCtrlManager::FilterCollection& filter)
+void CManagedListCtrl::GetFilter (ListCtrlPresenter::FilterCollection& filter)
 {
-    m_manager.GetFilter(filter);
+    m_presenter.GetFilter(filter);
 }
 
 inline
 void CManagedListCtrl::SelectEntry (int entry)
 {
-    m_manager.SelectEntry(entry);
+    m_presenter.SelectEntry(entry);
 }
 
 

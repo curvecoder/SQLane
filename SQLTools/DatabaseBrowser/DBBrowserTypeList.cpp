@@ -213,7 +213,7 @@ void DBBrowserTypeCodeList::RefreshEntry (int entry)
 
 void DBBrowserTypeCodeList::ApplyQuickFilter (bool valid, bool invalid) 
 {
-    ListCtrlManager::FilterCollection filter;
+    ListCtrlPresenter::FilterCollection filter;
     GetFilter(filter);
 
     for (int i = 0, n = m_dataAdapter.getColCount(); i < n; ++i)
@@ -231,10 +231,10 @@ void DBBrowserTypeCodeList::ApplyQuickFilter (bool valid, bool invalid)
                 val = L"NA";
 
             if (val != filter.at(i).value
-            || ListCtrlManager::EXACT_MATCH != filter.at(i).operation)
+            || ListCtrlPresenter::EXACT_MATCH != filter.at(i).operation)
             {
                 filter.at(i).value = val;
-                filter.at(i).operation = ListCtrlManager::EXACT_MATCH;
+                filter.at(i).operation = ListCtrlPresenter::EXACT_MATCH;
                 SetFilter(filter);
                 break;
             }

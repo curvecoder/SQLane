@@ -44,7 +44,7 @@
 
     typedef std::vector<ClusterEntry> ClusterCollection;
 
-    class ClusterListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlDataProviderHelper
+    class ClusterListAdapter : public Common::ListCtrlDataProvider, Common::ListCtrlValueFormatter
     {
         const ClusterCollection& m_entries;
 
