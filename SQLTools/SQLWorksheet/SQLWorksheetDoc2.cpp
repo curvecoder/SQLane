@@ -27,7 +27,7 @@
 #include "SQLWorksheetDoc.h"
 #include <SQLWorksheet/CommandParser.h>
 #include "App/MainFrm.h"
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "COMMON/ExceptionHandling.h"
 #include "Settings/SQLToolsSettings.h"
 #include <OCI8/BCursor.h>
@@ -94,7 +94,7 @@ static const char expl_clear[] = "DELETE FROM <PLAN_TABLE> WHERE statement_id = 
                 _snprintf(sttm_id, sizeof(sttm_id), "SQLTOOLS.%d", rand());
                 sttm_id[sizeof(sttm_id)-1] = 0;
 
-                Common::Substitutor subst;
+                Text::Substitutor subst;
                 subst.AddPair("<PLAN_TABLE>", m_plan_table);
                 subst.AddPair("<STTM_ID>", sttm_id);
                 subst << "EXPLAIN PLAN SET STATEMENT_ID = \'<STTM_ID>\' INTO <PLAN_TABLE> FOR ";
@@ -287,7 +287,7 @@ static const char expl_clear[] = "DELETE FROM <PLAN_TABLE> WHERE statement_id = 
             if (m_proxy.IsOk()) // check if document was not closed
             {
                 m_doc.GetExplainPlanView()->SetSource(m_source);
-	            m_doc.GetExplainPlanTextView()->SetWindowText(Common::wstr(m_text_plan_output).c_str());
+	            m_doc.GetExplainPlanTextView()->SetWindowText(Text::wstr(m_text_plan_output).c_str());
                 m_doc.ActivatePlanTab();
             }
         }

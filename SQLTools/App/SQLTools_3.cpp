@@ -42,7 +42,7 @@
 #include "App/ConnectionTasks.h"
 #include "OpenEditor/OEWorkspaceStore.h"
 #include <App/ActivePrimeExecutionNote.h>
-#include "Common/StringTransforms.h"
+#include "Text/StringTransforms.h"
 
 
 using namespace OpenEditor;
@@ -147,7 +147,7 @@ static char THIS_FILE[] = __FILE__;
                     var += *ptr++;
 
                 if (ptr != end && *ptr == '.') ptr++;
-                Common::to_upper_str(var.c_str(), var);
+                Text::to_upper_str(var.c_str(), var);
 
                 std::map<std::string,std::string>::const_iterator
                     it = substitutions.find(var);
@@ -278,12 +278,12 @@ void CSQLToolsApp::OnSqlConnect()
             const ConnectEntry& entry = connectDlg.GetConnectEntry();
 
             if (!entry.m_Direct)
-                ConnectionTasks::SubmitConnectTask(Common::str(entry.m_User), Common::str(entry.m_DecryptedPassword), Common::str(entry.m_Alias), 
+                ConnectionTasks::SubmitConnectTask(Text::str(entry.m_User), Text::str(entry.m_DecryptedPassword), Text::str(entry.m_Alias), 
                     ConnectionTasks::ToConnectionMode(entry.m_Mode), entry.m_Safety ? true : false, entry.m_Slow
                 );
             else
-                ConnectionTasks::SubmitConnectTask(Common::str(entry.m_User), Common::str(entry.m_DecryptedPassword), 
-                    Common::str(entry.m_Host), Common::str(entry.m_Port), Common::str(entry.m_Sid), entry.m_UseService, 
+                ConnectionTasks::SubmitConnectTask(Text::str(entry.m_User), Text::str(entry.m_DecryptedPassword), 
+                    Text::str(entry.m_Host), Text::str(entry.m_Port), Text::str(entry.m_Sid), entry.m_UseService, 
                     ConnectionTasks::ToConnectionMode(entry.m_Mode), 
                     entry.m_Safety ? true : false, entry.m_Slow
                 );

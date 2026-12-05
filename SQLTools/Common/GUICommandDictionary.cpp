@@ -28,7 +28,7 @@
 #include <fstream>
 #include <sstream>
 #include "GUICommandDictionary.h"
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -401,7 +401,7 @@ static void walk_menu (HMENU& hMenu, MenuItemVector& menuitems)
 
                 menuitem.m_hmenu   = hMenu;
                 menuitem.m_command = static_cast<Command>(mii.wID);
-                menuitem.m_text    = Common::str(text);
+                menuitem.m_text    = Text::str(text);
 
                 menuitems.push_back(menuitem);
             }
@@ -473,7 +473,7 @@ void GUICommandDictionary::AddAccelDescriptionToMenu (HMENU& hMenu, unsigned int
         if (descIt != accelDesc.end())
             menuitem.m_text += '\t' + descIt->second + extra;
 
-        wstring text = wstr(menuitem.m_text);
+        wstring text = Text::wstr(menuitem.m_text);
         MENUITEMINFO mii;
         memset(&mii, 0, sizeof mii);
         mii.cbSize     = sizeof(mii);
@@ -647,7 +647,7 @@ void GUICommandDictionary::GetDblKeyCommnds (int dblKeyAccelInx, std::vector<std
             label += '&';
             label += (char)it->first;
             label += '\t';
-            label += str(text);
+            label += Text::str(text);
 
             commands.push_back(std::pair<Command,string>(it->second, label));
         }

@@ -101,7 +101,7 @@ bool HeaderLess (const SnippetItem& a, const SnippetItem& b)
 // [0,split) is what has to be typed before it expands, per ExpandKeyword()'s minLength.
 std::wstring FormatBadge (const std::string& keyword, int minLength, size_t& split)
 {
-	const std::wstring s = wstr(keyword);
+	const std::wstring s = Text::wstr(keyword);
 
 	// A typed character is the least that can match, so 0 - the default, and what a missing
 	// MinLength reads as - emphasises one character rather than none of the keyword at all.
@@ -291,7 +291,7 @@ void OESnippetsWnd::BuildFonts ()
 	lf.lfPitchAndFamily = FIXED_PITCH;
 	lf.lfItalic         = pAttr->m_FontItalic ? 1 : 0;
 	lf.lfUnderline      = pAttr->m_FontUnderline ? 1 : 0;
-	_tcsncpy(lf.lfFaceName, wstr(pAttr->m_FontName).c_str(), LF_FACESIZE - 1);
+	_tcsncpy(lf.lfFaceName, Text::wstr(pAttr->m_FontName).c_str(), LF_FACESIZE - 1);
 
 	// Recreated rather than reused: CreateFontIndirect on a CFont that still holds a handle
 	// fails instead of replacing it, and the settings sheet can bring back a different face.
@@ -384,7 +384,7 @@ void OESnippetsWnd::Populate ()
 		if (!language.empty() && it->first != language)
 			continue;
 
-		const std::wstring lang = wstr(it->first);
+		const std::wstring lang = Text::wstr(it->first);
 		const std::vector<Template::Entry>& entries = tmpl->GetEntries();
 
 		// Where this language's cards start, so they can be sorted as one block: sorting the
@@ -413,9 +413,9 @@ void OESnippetsWnd::Populate ()
 			SnippetItem item;
 
 			item.group  = lang;
-			item.header = wstr(entry.name);
+			item.header = Text::wstr(entry.name);
 			item.badge  = FormatBadge(entry.keyword, entry.minLength, item.badgeSplit);
-			item.body   = wstr(entry.text);
+			item.body   = Text::wstr(entry.text);
 			item.dimmed = entry.excludedFromSnippets;
 
 			// dragText is left empty, so the list carries the body verbatim. The {code} marker
@@ -481,7 +481,7 @@ void OESnippetsWnd::Populate ()
 		// Named, because a filtered list that does not say what it was filtered by reads as the
 		// whole collection.
 		m_summary.Format(L"%d %s snippet%s",
-			(int)items.size(), wstr(language).c_str(), items.size() == 1 ? L"" : L"s");
+			(int)items.size(), Text::wstr(language).c_str(), items.size() == 1 ? L"" : L"s");
 	}
 	else
 	{

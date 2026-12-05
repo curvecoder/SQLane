@@ -349,7 +349,7 @@ static VerbatimSourceFn captureFormatterVerbatimSource (
 
     for (int line = firstLine; line <= lastLine; line++)
     {
-        OEStringW lineBuff;
+        Text::OEStringW lineBuff;
         view.GetLineW(line, lineBuff);
 
         size_t skip = (line == firstLine && firstLineOffset > 0) ? (size_t)firstLineOffset : 0;
@@ -598,7 +598,7 @@ static bool SelectionEndProbe (COEditorView& view, const Square& selection, int&
     {
         line--;
 
-        OEStringW text;
+        Text::OEStringW text;
         view.GetLineW(line, text);
 
         const wchar_t* chars = text.data();
@@ -825,7 +825,7 @@ void COEditorView::DoEditFormatSql (const OpenEditor::FormatterPolicy& policy)
 
         for (; line < nlines && line <= selection.end.line; line++)
         {
-            OEStringW lineBuff;
+            Text::OEStringW lineBuff;
             GetLineW(line, lineBuff);
             const wchar_t* str = lineBuff.data();
             int length = (int)lineBuff.length();

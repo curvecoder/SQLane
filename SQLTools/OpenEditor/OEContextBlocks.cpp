@@ -29,7 +29,6 @@
 
 #include "stdafx.h"
 
-#include "Common/OEString.h"
 #include "Containers/QuickArray.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/LineSplitter.h"
@@ -39,6 +38,7 @@
 #include "OpenEditor/Square.h"
 #include "OpenEditor/StorageString.h"
 #include "OpenEditor/TabColumns.h"
+#include "Text/OEString.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -128,7 +128,7 @@ void EditContext::appendStreamBlock(const Square& block, std::wstring& text) con
             text += lineBreak;
             // The lines below the text are empty lines of the block (17.08.2002).
             if (line < lineCount) {
-                Common::OEStringW content;
+                Text::OEStringW content;
                 GetLineW(line, content);
                 text.append(content.data(), content.length());
             }

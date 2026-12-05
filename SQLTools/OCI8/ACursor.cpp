@@ -267,8 +267,8 @@ void AutoCursor::Define ()
 
 				if (type_schema && type_name && schema_len > 0 && name_len > 0)
 				{
-					string str_schema = Common::str(type_schema, schema_len / sizeof(wchar_t));
-					string str_name   = Common::str(type_name,   name_len   / sizeof(wchar_t));
+					string str_schema = Text::str(type_schema, schema_len / sizeof(wchar_t));
+					string str_name   = Text::str(type_name,   name_len   / sizeof(wchar_t));
 
 					// Read the OCI typecode directly from the column parameter descriptor.
 					// For any opaque type (XMLTYPE and similar) Oracle reports
@@ -301,7 +301,7 @@ void AutoCursor::Define ()
             fld = shared_ptr<Variable>(new DummyVar);
 
         m_fields.push_back(fld);
-        m_fieldNames.push_back(Common::str(col_name, col_name_len/sizeof(wchar_t)));
+        m_fieldNames.push_back(Text::str(col_name, col_name_len/sizeof(wchar_t)));
         m_fieldPrecisions.push_back(precision);
 
         if (!dynamic_cast<DummyVar*>(fld.get()))

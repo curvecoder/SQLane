@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "TinyXml/TinyXml.h"
 #include "Common/XmlStreamerBase.h"
-#include "COMMON/ResourceText.h"
+#include "Text/ResourceText.h"
 #include "Common/ConfigFilesLocator.h"
 #include "Common/VisualAttributes.h"
 #include "XmlDocumentFile.h"
@@ -35,7 +35,7 @@ using namespace std;
 using Common::ConfigFilesLocator;
 using Common::VisualAttributesSet;
 using Common::VisualAttribute;
-using Common::AppLoadTextFromResources;
+using Text::AppLoadTextFromResources;
 
 static const char* VISUAL_ATTRIBUTES = "VisualAttributes";
 static const char* VISUAL_ATTRIBUTE  = "VisualAttribute";
@@ -72,7 +72,7 @@ void XmlStreamerBase::read (void* ctx)
     if (exists)
     {
         if (!XmlDocumentFile::LoadFile(doc, path.c_str()))
-            THROW_APP_EXCEPTION(L"Cannot parse \"" + path + L"\"\nERROR: " + Common::wstr(doc.ErrorDesc()));
+            THROW_APP_EXCEPTION(L"Cannot parse \"" + path + L"\"\nERROR: " + Text::wstr(doc.ErrorDesc()));
     }
     else // no problem - will load settings from resources
     {
@@ -95,7 +95,7 @@ void XmlStreamerBase::read (void* ctx)
 
     // create a settings file
     if (!exists && !XmlDocumentFile::SaveFile(doc, path.c_str()))
-        THROW_APP_EXCEPTION(L"Cannot save \"" + path + L"\"\nERROR: " + Common::wstr(doc.ErrorDesc()));
+        THROW_APP_EXCEPTION(L"Cannot save \"" + path + L"\"\nERROR: " + Text::wstr(doc.ErrorDesc()));
 }
 
 
@@ -114,7 +114,7 @@ void XmlStreamerBase::write (const void* ctx)
     if (!exists)
         doc.InsertEndChild(TiXmlDeclaration("1.0", ""/*"Windows-1252"*/, "yes"));
     else if (!XmlDocumentFile::LoadFile(doc, path.c_str()))
-        THROW_APP_EXCEPTION(L"Cannot read \"" + path + L"\"\nERROR: " + Common::wstr(doc.ErrorDesc()));
+        THROW_APP_EXCEPTION(L"Cannot read \"" + path + L"\"\nERROR: " + Text::wstr(doc.ErrorDesc()));
 
     if (exists && m_backup)
         if (!::CopyFile(path.c_str(), (path + L".old").c_str(), FALSE))
@@ -123,7 +123,7 @@ void XmlStreamerBase::write (const void* ctx)
     write(doc, !exists, ctx);
 
     if (!XmlDocumentFile::SaveFile(doc, path.c_str()))
-        THROW_APP_EXCEPTION(L"Cannot save \"" + path + L"\"\nERROR: " + Common::wstr(doc.ErrorDesc()));
+        THROW_APP_EXCEPTION(L"Cannot save \"" + path + L"\"\nERROR: " + Text::wstr(doc.ErrorDesc()));
 }
 
 TiXmlElement* XmlStreamerBase::getNodeSafe (TiXmlNode* parent, const char* name)

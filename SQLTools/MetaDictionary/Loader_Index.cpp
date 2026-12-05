@@ -31,7 +31,7 @@
 
 #include "stdafx.h"
 //#pragma warning ( disable : 4786 )
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
@@ -231,7 +231,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
     try
     {
         OCI8::EServerVersion ver = m_connect.GetVersion();
-        Common::Substitutor subst;
+        Text::Substitutor subst;
 
         subst.AddPair("<OWNER>", byTable  ? "table_owner" : "owner");
         subst.AddPair("<NAME>",  byTable  ? "table_name"  : "index_name");
@@ -435,7 +435,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
     static
     void prepare_cursor (OciCursor& cur, const char* sttm, const char* owner, const char* name, bool useLike, bool byTable)
     {
-        Common::Substitutor subst;
+        Text::Substitutor subst;
 
         subst.AddPair("<OWNER>", byTable  ? "table_owner" : "owner");
         subst.AddPair("<NAME>",  byTable  ? "table_name"  : "index_name");

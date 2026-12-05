@@ -749,7 +749,7 @@ void CMDIMainFrame::OnActivateApp(BOOL bActive, DWORD dwThreadID)
 
         std::string label;
         if (Common::GUICommandDictionary::GetCommandAccelLabel(static_cast<Common::Command>(command), label))
-            ctrlBar.SetWindowText(orgTitle + L" (" + Common::wstr(label).c_str() + L")");
+            ctrlBar.SetWindowText(orgTitle + L" (" + Text::wstr(label).c_str() + L")");
     }
 
 void CMDIMainFrame::UpdateViewerAccelerationKeyLabels ()

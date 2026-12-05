@@ -20,8 +20,8 @@
 #include "stdafx.h"
 #include "ObjectTree_Builder.h"
 #include "App/SQLTools.h"
-#include "COMMON/Substitutor.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/Substitutor.h"
+#include "Text/StringTransforms.h"
 #include <OCI8/BCursor.h>
 #include "SQLWorksheet/PlsSqlParser.h"
 #include "Threading/TaskQueue.h"
@@ -115,10 +115,10 @@ void parseInput (const std::string& input, std::vector<std::pair<std::string, bo
         int end = (it != tokens.end()) ? it->offset : input.length();
 
         string name(input.substr(start, end-start));
-        Common::trim_symmetric(name);
+        Text::trim_symmetric(name);
 
         if (!quoted)
-            Common::to_upper_str(name.c_str(), name);
+            Text::to_upper_str(name.c_str(), name);
         else
             name = name.substr(1, name.length()-2);
 
@@ -149,7 +149,7 @@ void makeQueryByNameInCurrSchema (std::vector<std::pair<std::string, bool> > nam
     ASSERT(names.size() > 0);
 
     OCI8::EServerVersion ver = cursor.GetConnect().GetVersion();
-    Common::Substitutor subst;
+    Text::Substitutor subst;
     subst.AddPair("<RULE>", (ver < OCI8::esvServer10X) ? "/*+RULE*/" : "");
     subst.AddPair("<EQL>", names.at(0).second  ? "like" : "=");
     subst << cszSelectFromAllObjects;
@@ -184,7 +184,7 @@ void makeQueryByNameInPublic (std::vector<std::pair<std::string, bool> > names, 
     ASSERT(names.size() > 0);
 
     OCI8::EServerVersion ver = cursor.GetConnect().GetVersion();
-    Common::Substitutor subst;
+    Text::Substitutor subst;
     subst.AddPair("<RULE>", (ver < OCI8::esvServer10X) ? "/*+RULE*/" : "");
     subst.AddPair("<EQL>", names.at(0).second  ? "like" : "=");
     subst << cszSelectFromAllObjects;
@@ -201,7 +201,7 @@ void makeQueryBySchemaAndName (std::vector<std::pair<std::string, bool> > names,
     ASSERT(names.size() > 1);
 
     OCI8::EServerVersion ver = cursor.GetConnect().GetVersion();
-    Common::Substitutor subst;
+    Text::Substitutor subst;
     subst.AddPair("<RULE>", (ver < OCI8::esvServer10X) ? "/*+RULE*/" : "");
     subst.AddPair("<EQL1>", names.at(0).second  ? "like" : "=");
     subst.AddPair("<EQL2>", names.at(1).second  ? "like" : "=");

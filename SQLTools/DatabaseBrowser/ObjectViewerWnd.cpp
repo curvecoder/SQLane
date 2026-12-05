@@ -104,7 +104,7 @@ void CObjectViewerWnd::DoDataExchange (CDataExchange* pDX)
 
 void CObjectViewerWnd::ShowObject (const std::string& name, const std::string& alias, const std::string& column)
 {
-    m_input = Common::wstr(name).c_str();
+    m_input = Text::wstr(name).c_str();
     UpdateData(FALSE);
     DoOK(alias, column);
 }
@@ -192,7 +192,7 @@ void CObjectViewerWnd::setQuestionIcon ()
             if (!m_error.empty()) // too many objects
             {
                 ::MessageBeep(MB_ICONSTOP);
-                AfxMessageBox(Common::wstr(m_error).c_str(), MB_OK|MB_ICONSTOP);
+                AfxMessageBox(Text::wstr(m_error).c_str(), MB_OK|MB_ICONSTOP);
                 m_viewerWnd.m_inputBox.SetFocus();
             }
             else
@@ -208,7 +208,7 @@ void CObjectViewerWnd::setQuestionIcon ()
                     {
                         std::string object(it->owner + '.' + it->name);
 
-                        int inx = m_viewerWnd.m_inputBox.AddString(Common::wstr(object).c_str());
+                        int inx = m_viewerWnd.m_inputBox.AddString(Text::wstr(object).c_str());
                         m_viewerWnd.m_inputBox.SetItemData(inx, i);
                     }
 
@@ -275,7 +275,7 @@ void CObjectViewerWnd::DoOK (const std::string& alias, const std::string& column
             m_treeViewer.DeleteAllItems();
             m_pInputBoxContent.reset();
 
-            BkgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_FindObjectsForViewer(*this, Common::str(m_input), alias, column)));
+            BkgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_FindObjectsForViewer(*this, Text::str(m_input), alias, column)));
         }
     }
     _COMMON_DEFAULT_HANDLER_

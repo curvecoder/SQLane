@@ -80,9 +80,9 @@ private:
 };
 
 // A text that records every edit and every scope the searcher opens on it.
-class Text final : public SearchTarget {
+class RecordedText final : public SearchTarget {
 public:
-    Text(std::string name, std::vector<std::wstring> lines, Journal& journal)
+    RecordedText(std::string name, std::vector<std::wstring> lines, Journal& journal)
         : m_name(std::move(name)), m_lines(std::move(lines)), m_journal(&journal), m_delimiters(L" ,.;()")
     {
     }
@@ -140,7 +140,7 @@ struct Selection {
     int end = 0;
 };
 
-FindCtx At(Text& text, const Selection& selection)
+FindCtx At(RecordedText& text, const Selection& selection)
 {
     FindCtx ctx;
     ctx.m_storage = &text;
@@ -154,7 +154,7 @@ FindCtx At(Text& text, const Selection& selection)
 std::string Describe(bool found, const FindCtx& ctx)
 {
     std::string text = "none";
-    const auto* target = dynamic_cast<const Text*>(ctx.m_storage);
+    const auto* target = dynamic_cast<const RecordedText*>(ctx.m_storage);
     if (found && target != nullptr) {
         text = target->Name() + ":" + std::to_string(ctx.m_line) + ":" + std::to_string(ctx.m_start) + "-" +
                std::to_string(ctx.m_end);
@@ -194,7 +194,8 @@ struct Batch {
     std::vector<int> changedLines;
 };
 
-Batch RunBatch(const Searcher& searcher, Text& text, const std::wstring& replacement, ESearchBatch mode)
+Batch RunBatch(const Searcher& searcher, RecordedText& text, const std::wstring& replacement,
+               ESearchBatch mode)
 {
     const OpenEditor::BatchResult result = searcher.DoBatch(text, replacement, mode);
     Batch batch;
@@ -217,7 +218,7 @@ constexpr auto ReplaceMode = ESearchBatch::Replace;
 TEST_CASE("Find_WhenTextIsOnALaterLine_ReturnsItsPosition")
 {
     Journal journal;
-    Text text("A", {L"alpha", L"beta gamma", L"gamma"}, journal);
+    RecordedText text("A", {L"alpha", L"beta gamma", L"gamma"}, journal);
     Searcher searcher;
     Configure(searcher, L"gamma");
 
@@ -228,7 +229,7 @@ TEST_CASE("Find_WhenTextIsOnALaterLine_ReturnsItsPosition")
 TEST_CASE("Find_WhenStartingInsideALine_SkipsTheMatchesBeforeTheColumn")
 {
     Journal journal;
-    Text text("A", {L"ab ab"}, journal);
+    RecordedText text("A", {L"ab ab"}, journal);
     Searcher searcher;
     Configure(searcher, L"ab");
 
@@ -238,7 +239,7 @@ TEST_CASE("Find_WhenStartingInsideALine_SkipsTheMatchesBeforeTheColumn")
 TEST_CASE("Find_WhenNothingIsBelow_WrapsToTheTopAndReportsIt")
 {
     Journal journal;
-    Text text("A", {L"x", L"y", L"x"}, journal);
+    RecordedText text("A", {L"x", L"y", L"x"}, journal);
     Searcher searcher;
     Configure(searcher, L"x");
 
@@ -254,7 +255,7 @@ TEST_CASE("Find_WhenForwardFromTheStartOfAMatch_FindsThatMatch")
 {
     // The callers search on from the end of the selection.
     Journal journal;
-    Text text("A", {L"x", L"y"}, journal);
+    RecordedText text("A", {L"x", L"y"}, journal);
     Searcher searcher;
     Configure(searcher, L"x");
 
@@ -265,7 +266,7 @@ TEST_CASE("Find_WhenForwardFromTheStartOfAMatch_FindsThatMatch")
 TEST_CASE("Find_WhenMatchCaseIsOff_IgnoresCase")
 {
     Journal journal;
-    Text text("A", {L"Alpha"}, journal);
+    RecordedText text("A", {L"Alpha"}, journal);
     Searcher searcher;
 
     Configure(searcher, L"ALPHA");
@@ -278,7 +279,7 @@ TEST_CASE("Find_WhenMatchCaseIsOff_IgnoresCase")
 TEST_CASE("Find_WhenWholeWordsIsOn_SkipsMatchesInsideWords")
 {
     Journal journal;
-    Text text("A", {L"cab ab(ab)"}, journal);
+    RecordedText text("A", {L"cab ab(ab)"}, journal);
     Searcher searcher;
 
     Configure(searcher, L"ab");
@@ -292,7 +293,7 @@ TEST_CASE("Find_WhenWholeWordsIsOn_SkipsMatchesInsideWords")
 TEST_CASE("Find_WhenTextHasRegexCharacters_MatchesThemLiterally")
 {
     Journal journal;
-    Text text("A", {L"axb*", L"a.b* [x] ^$ a+b (c)"}, journal);
+    RecordedText text("A", {L"axb*", L"a.b* [x] ^$ a+b (c)"}, journal);
     Searcher searcher;
 
     Configure(searcher, L"a.b*");
@@ -310,7 +311,7 @@ TEST_CASE("Find_WhenTextHasRegexCharacters_MatchesThemLiterally")
 TEST_CASE("Find_WhenRegExprIsOn_UsesExtendedSyntax")
 {
     Journal journal;
-    Text text("A", {L"xaab", L"start here"}, journal);
+    RecordedText text("A", {L"xaab", L"start here"}, journal);
     Searcher searcher;
 
     Configure(searcher, L"a+b", SearchOptions{false, false, true, false});
@@ -326,7 +327,7 @@ TEST_CASE("Find_WhenRegExprIsOn_UsesExtendedSyntax")
 TEST_CASE("Find_WhenTheExpressionIsInvalid_ThrowsAtEverySearch")
 {
     Journal journal;
-    Text text("A", {L"a("}, journal);
+    RecordedText text("A", {L"a("}, journal);
     Searcher searcher;
     Configure(searcher, L"a(", SearchOptions{false, false, true, false});
 
@@ -340,7 +341,7 @@ TEST_CASE("Find_WhenTheExpressionIsInvalid_ThrowsAtEverySearch")
 TEST_CASE("Find_WhenBackward_FindsTheMatchBeforeTheSelection")
 {
     Journal journal;
-    Text text("A", {L"x a", L"a x a"}, journal);
+    RecordedText text("A", {L"x a", L"a x a"}, journal);
     Searcher searcher;
     Configure(searcher, L"a");
 
@@ -352,7 +353,7 @@ TEST_CASE("Find_WhenBackward_FindsTheMatchBeforeTheSelection")
 TEST_CASE("Find_WhenBackwardFindsNothingAbove_WrapsToTheBottom")
 {
     Journal journal;
-    Text text("A", {L"x", L"a", L"y a"}, journal);
+    RecordedText text("A", {L"x", L"a", L"y a"}, journal);
     Searcher searcher;
     Configure(searcher, L"a");
 
@@ -366,7 +367,7 @@ TEST_CASE("Find_WhenBackwardFindsNothingAbove_WrapsToTheBottom")
 TEST_CASE("Find_WhenSearchingEmptyLines_MovesFromOneToTheNext")
 {
     Journal journal;
-    Text text("A", {L"a", L"", L"b", L""}, journal);
+    RecordedText text("A", {L"a", L"", L"b", L""}, journal);
     Searcher searcher;
     Configure(searcher, L"^$", SearchOptions{false, false, true, false});
 
@@ -380,9 +381,9 @@ TEST_CASE("Find_WhenSearchingEmptyLines_MovesFromOneToTheNext")
 TEST_CASE("Find_WhenSearchAllIsOn_LooksInTheOtherTextsInOrder")
 {
     Journal journal;
-    Text first("A", {L"x", L"y"}, journal);
-    Text second("B", {L"y", L"z"}, journal);
-    Text third("C", {L"z"}, journal);
+    RecordedText first("A", {L"x", L"y"}, journal);
+    RecordedText second("B", {L"y", L"z"}, journal);
+    RecordedText third("C", {L"z"}, journal);
     Searcher searcher;
     searcher.Attach(&first);
     searcher.Attach(&second);
@@ -406,7 +407,7 @@ TEST_CASE("Find_WhenSearchAllIsOn_LooksInTheOtherTextsInOrder")
 TEST_CASE("Replace_WhenTheSelectionMatches_ReplacesIt")
 {
     Journal journal;
-    Text text("A", {L"one two one"}, journal);
+    RecordedText text("A", {L"one two one"}, journal);
     Searcher searcher;
     Configure(searcher, L"one");
 
@@ -429,7 +430,7 @@ TEST_CASE("Replace_WhenTheSelectionMatches_ReplacesIt")
 TEST_CASE("Replace_WhenTheReplacementHasALineBreak_Throws")
 {
     Journal journal;
-    Text text("A", {L"one"}, journal);
+    RecordedText text("A", {L"one"}, journal);
     Searcher searcher;
     Configure(searcher, L"one");
 
@@ -443,7 +444,7 @@ TEST_CASE("Replace_WhenTheReplacementHasALineBreak_Throws")
 TEST_CASE("Replace_WhenRegExprIsOn_SubstitutesTheGroups")
 {
     Journal journal;
-    Text text("A", {L"x aab y", L"a"}, journal);
+    RecordedText text("A", {L"x aab y", L"a"}, journal);
     Searcher searcher;
     Configure(searcher, L"(a+)(b)|(q)", SearchOptions{false, false, true, false});
 
@@ -457,7 +458,7 @@ TEST_CASE("Replace_WhenRegExprIsOn_SubstitutesTheGroups")
 TEST_CASE("DoBatch_WhenCounting_CountsEveryMatchWithoutEditing")
 {
     Journal journal;
-    Text text("A", {L"a a", L"b", L"a"}, journal);
+    RecordedText text("A", {L"a a", L"b", L"a"}, journal);
     Searcher searcher;
     Configure(searcher, L"a");
 
@@ -472,7 +473,7 @@ TEST_CASE("DoBatch_WhenCounting_CountsEveryMatchWithoutEditing")
 TEST_CASE("DoBatch_WhenMarking_BookmarksEachLineOnce")
 {
     Journal journal;
-    Text text("A", {L"a a", L"b", L"a"}, journal);
+    RecordedText text("A", {L"a a", L"b", L"a"}, journal);
     Searcher searcher;
     Configure(searcher, L"a");
 
@@ -488,7 +489,7 @@ TEST_CASE("DoBatch_WhenMarking_BookmarksEachLineOnce")
 TEST_CASE("DoBatch_WhenReplacing_ReplacesEveryMatchInOneUndoGroup")
 {
     Journal journal;
-    Text text("A", {L"a a", L"b", L"a"}, journal);
+    RecordedText text("A", {L"a a", L"b", L"a"}, journal);
     Searcher searcher;
     Configure(searcher, L"a");
 
@@ -511,7 +512,7 @@ TEST_CASE("DoBatch_WhenReplacing_ReplacesEveryMatchInOneUndoGroup")
 TEST_CASE("DoBatch_WhenReplacingTheSearchedText_DoesNotLoop")
 {
     Journal journal;
-    Text text("A", {L"a", L"a"}, journal);
+    RecordedText text("A", {L"a", L"a"}, journal);
     Searcher searcher;
     Configure(searcher, L"a");
 
@@ -524,8 +525,8 @@ TEST_CASE("DoBatch_WhenReplacingTheSearchedText_DoesNotLoop")
 TEST_CASE("DoBatch_WhenSearchAllIsOn_EditsEveryTextButReportsOnlyTheFirst")
 {
     Journal journal;
-    Text first("A", {L"a"}, journal);
-    Text second("B", {L"b a"}, journal);
+    RecordedText first("A", {L"a"}, journal);
+    RecordedText second("B", {L"b a"}, journal);
     Searcher searcher;
     searcher.Attach(&first);
     searcher.Attach(&second);
@@ -550,7 +551,7 @@ TEST_CASE("DoBatch_WhenSearchAllIsOn_EditsEveryTextButReportsOnlyTheFirst")
 TEST_CASE("DoBatch_WhenNothingMatches_ReturnsZero")
 {
     Journal journal;
-    Text text("A", {L"b"}, journal);
+    RecordedText text("A", {L"b"}, journal);
     Searcher searcher;
     Configure(searcher, L"a");
 
@@ -574,7 +575,7 @@ TEST_CASE("DoBatch_WhenTheExpressionIsInvalid_ThrowsAndLeavesTheTextAsItWas")
 {
     // Anomaly n° 32: the second Replace All used to replace every line whole.
     Journal journal;
-    Text text("A", {L"a(", L"xyz"}, journal);
+    RecordedText text("A", {L"a(", L"xyz"}, journal);
     Searcher searcher;
     Configure(searcher, L"a(", SearchOptions{false, false, true, false});
 

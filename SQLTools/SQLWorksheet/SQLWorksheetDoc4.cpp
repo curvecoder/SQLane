@@ -105,12 +105,12 @@ static std::string ExtractSubqueryText(
     std::string result;
     for (int l = openTok.line; l <= closeTok.line; ++l)
     {
-        Common::OEStringW wbuff;
+        Text::OEStringW wbuff;
         pEditor->GetLineW(l, wbuff);
         int begin = (l == openTok.line)  ? openTok.offset  : 0;
         int end   = (l == closeTok.line) ? closeTok.offset + 1 : (int)wbuff.length();
         if (begin < end)
-            result += Common::str(wbuff.data() + begin, end - begin);
+            result += Text::str(wbuff.data() + begin, end - begin);
         if (l < closeTok.line)
             result += '\n';
     }
@@ -127,7 +127,7 @@ SqlAliasResolution ResolveSqlAlias(COEditorView* pEditor, int line, int pos, std
     int startPos = 0;
     for (; startLine >= 0; --startLine)
     {
-        Common::OEStringW wbuff;
+        Text::OEStringW wbuff;
         pEditor->GetLineW(startLine, wbuff);
         const wchar_t* data = wbuff.data();
         int len = wbuff.length();
@@ -170,7 +170,7 @@ backward_done:
     int nlines = pEditor->GetLineCount();
     for (; endLine < nlines; ++endLine)
     {
-        Common::OEStringW wbuff;
+        Text::OEStringW wbuff;
         pEditor->GetLineW(endLine, wbuff);
         const wchar_t* data = wbuff.data();
         int len = wbuff.length();
@@ -240,12 +240,12 @@ forward_done:
     SimplePlsSqlParser parser(&analyser, tokenMap);
     for (int l = startLine; l <= endLine; ++l)
     {
-        Common::OEStringW wbuff;
+        Text::OEStringW wbuff;
         pEditor->GetLineW(l, wbuff);
         int begin = (l == startLine) ? startPos : 0;
         int end = (l == endLine && endPos != INT_MAX) ? endPos : wbuff.length();
         if (begin < end)
-            parser.PutLine(l, Common::str(wbuff.data() + begin, end - begin).c_str(), end - begin);
+            parser.PutLine(l, Text::str(wbuff.data() + begin, end - begin).c_str(), end - begin);
     }
 
     // Remove comments from tokens for easier processing
@@ -288,11 +288,11 @@ forward_done:
     // 'alias' (uppercase) is used for all matching against declared aliases/CTEs.
     // 'displayAlias' preserves the original source casing and is used for
     // the alias text returned to the caller.
-    std::wstring alias = Common::wstr(tokens[idIdx].value);
+    std::wstring alias = Text::wstr(tokens[idIdx].value);
     std::wstring displayAlias = alias;
 
     {
-        Common::OEStringW wbuff;
+        Text::OEStringW wbuff;
         pEditor->GetLineW(tokens[idIdx].line, wbuff);
         if (tokens[idIdx].offset >= 0 && tokens[idIdx].offset + tokens[idIdx].length <= wbuff.length())
             displayAlias = std::wstring(wbuff.data() + tokens[idIdx].offset, tokens[idIdx].length);
@@ -477,11 +477,11 @@ forward_done:
                                 int parentCtx2 = contextTree[currentContext].parent;
                                 if (parentCtx2 >= 0) {
                                     std::wstring realTable = singleTableFromSimpleSubquery ? GetSingleTableFromSimpleSubquery(tokens, tokenContext, contextTree, contextTree[currentContext]) : std::wstring();
-                                    contextTree[parentCtx2].aliases.push_back({ Common::wstr(tokens[j].value),
+                                    contextTree[parentCtx2].aliases.push_back({ Text::wstr(tokens[j].value),
                                         !realTable.empty() ? realTable : L"<subquery>", (int)j, (int)currentContext, {} });
                                 }
                                 else {
-                                    contextTree[currentContext].aliases.push_back({ Common::wstr(tokens[j].value), L"<subquery>", (int)j, (int)currentContext, {} });
+                                    contextTree[currentContext].aliases.push_back({ Text::wstr(tokens[j].value), L"<subquery>", (int)j, (int)currentContext, {} });
                                 }
                             }
                         }
@@ -532,7 +532,7 @@ forward_done:
             if (tokens[i].token == EToken::etCOMMA) ++i; // skip COMMA for subsequent CTEs
                 // Parse CTE name
                 if (i >= tokens.size() || tokens[i].token != EToken::etUNKNOWN) break;
-            contextTree[currentContext].pendingCteName = Common::wstr(tokens[i].value); // set in parent context
+            contextTree[currentContext].pendingCteName = Text::wstr(tokens[i].value); // set in parent context
                 ++i;
                 // Optional column list in parenthesis (collect if present)
                 contextTree[currentContext].pendingCteColumns.clear();
@@ -549,7 +549,7 @@ forward_done:
                         }
                         else if (parenDepth == 1) {
                             if (tokens[i].token == EToken::etUNKNOWN || tokens[i].token == EToken::etDOUBLE_QUOTED_STRING) {
-                                contextTree[currentContext].pendingCteColumns.push_back(Common::wstr(tokens[i].value));
+                                contextTree[currentContext].pendingCteColumns.push_back(Text::wstr(tokens[i].value));
                             }
                         }
                         ++i;
@@ -569,7 +569,7 @@ forward_done:
 
     auto toNarrow = [](const std::vector<std::wstring>& ws) {
         std::vector<std::string> s; s.reserve(ws.size());
-        for (auto& w : ws) s.push_back(Common::str(w));
+        for (auto& w : ws) s.push_back(Text::str(w));
         return s;
     };
 
@@ -594,23 +594,23 @@ forward_done:
                     cteCtxIdx = contextTree[cteCtxIdx].parent;
                 }
                 if (!resolvedTable.empty() && resolvedTable != L"<cte>") {
-                    result.alias  = Common::str(displayAlias);
-                    result.table  = Common::str(resolvedTable);
+                    result.alias  = Text::str(displayAlias);
+                    result.table  = Text::str(resolvedTable);
                     return result;
                 }
                 // Try to return column list for subquery/cte
                 auto colsW = TryGetColumnsForAlias(*it, ctx, contextTree, tokens, tokenContext);
                 if (!colsW.empty()) {
-                    result.alias   = Common::str(displayAlias);
+                    result.alias   = Text::str(displayAlias);
                     result.columns = toNarrow(colsW);
                     if (outSubquery && it->table == L"<subquery>")
                         *outSubquery = ExtractSubqueryText(pEditor, tokens, tokenContext, it->ctxIdx);
                     return result;
                 }
                 // If not a CTE, return the table name directly (skip pseudo markers)
-                result.alias = Common::str(displayAlias);
+                result.alias = Text::str(displayAlias);
                 if (it->table != L"<subquery>")
-                    result.table = Common::str(it->table);
+                    result.table = Text::str(it->table);
                 else if (outSubquery)
                     *outSubquery = ExtractSubqueryText(pEditor, tokens, tokenContext, it->ctxIdx);
                 return result;
@@ -621,20 +621,20 @@ forward_done:
             if (cte.alias == alias) {
                 std::wstring resolvedTable = ResolveCteTable(cte.alias, cte.tokenIdx, ctx, contextTree);
                 if (!resolvedTable.empty() && resolvedTable != L"<cte>") {
-                    result.alias = Common::str(displayAlias);
-                    result.table = Common::str(resolvedTable);
+                    result.alias = Text::str(displayAlias);
+                    result.table = Text::str(resolvedTable);
                     return result;
                 }
                 auto colsW = TryGetColumnsForAlias(cte, ctx, contextTree, tokens, tokenContext);
                 if (!colsW.empty()) {
-                    result.alias   = Common::str(displayAlias);
+                    result.alias   = Text::str(displayAlias);
                     result.columns = toNarrow(colsW);
                     if (outSubquery && cte.table == L"<subquery>")
                         *outSubquery = ExtractSubqueryText(pEditor, tokens, tokenContext, cte.ctxIdx);
                     return result;
                 }
                 // Otherwise give up table marker
-                result.alias = Common::str(displayAlias);
+                result.alias = Text::str(displayAlias);
                 if (outSubquery && cte.table == L"<subquery>")
                     *outSubquery = ExtractSubqueryText(pEditor, tokens, tokenContext, cte.ctxIdx);
                 return result;
@@ -642,7 +642,7 @@ forward_done:
         }
         ctx = contextTree[ctx].parent;
     }
-    result.alias = Common::str(displayAlias);
+    result.alias = Text::str(displayAlias);
     return result;
 }
 
@@ -714,13 +714,13 @@ static void GetTableName(const std::vector<Token>& tokens, size_t& i, int curren
     if (i >= tokens.size()) return;
     if (!(tokens[i].token == EToken::etUNKNOWN || tokens[i].token == EToken::etDOUBLE_QUOTED_STRING)) return;
 
-    schemaName = Common::wstr(tokens[i].value);
+    schemaName = Text::wstr(tokens[i].value);
     ++i;
     if (i < tokens.size() && tokens[i].token == EToken::etDOT) {
         hasSchema = true;
         ++i;
         if (i < tokens.size() && (tokens[i].token == EToken::etUNKNOWN || tokens[i].token == EToken::etDOUBLE_QUOTED_STRING)) {
-            tableName = Common::wstr(tokens[i].value);
+            tableName = Text::wstr(tokens[i].value);
             ++i;
         } else {
             // Malformed: schema. but no table name
@@ -740,7 +740,7 @@ static void GetTableName(const std::vector<Token>& tokens, size_t& i, int curren
         tokenContext[i] = currentContext;
     }
     if (i < tokens.size() && tokens[i].token == EToken::etUNKNOWN && !tableName.empty()) {
-        contextTree[currentContext].aliases.push_back({Common::wstr(tokens[i].value), hasSchema ? (schemaName + L"." + tableName) : tableName, (int)i, currentContext, {}});
+        contextTree[currentContext].aliases.push_back({Text::wstr(tokens[i].value), hasSchema ? (schemaName + L"." + tableName) : tableName, (int)i, currentContext, {}});
         ++i;
     } 
 	else if (!tableName.empty()) // no alias, just table name
@@ -768,7 +768,7 @@ static std::vector<std::wstring> CollectSelectColumns(const std::vector<Token>& 
                 std::wstring name;
                 for (size_t j = i; j > exprStart; --j) {
                     if (tokens[j-1].token == EToken::etAS && j < i && (tokens[j].token == EToken::etUNKNOWN || tokens[j].token == EToken::etDOUBLE_QUOTED_STRING)) {
-                        name = Common::wstr(tokens[j].value);
+                        name = Text::wstr(tokens[j].value);
                         break;
                     }
                 }
@@ -776,13 +776,13 @@ static std::vector<std::wstring> CollectSelectColumns(const std::vector<Token>& 
                     size_t j = i;
                     if (j>exprStart && (tokens[j-1].token == EToken::etUNKNOWN || tokens[j-1].token == EToken::etDOUBLE_QUOTED_STRING)) {
                         if (!(j>=2 && tokens[j-2].token == EToken::etDOT))
-                            name = Common::wstr(tokens[j-1].value);
+                            name = Text::wstr(tokens[j-1].value);
                     }
                 }
                 if (name.empty()) {
                     for (size_t j = i; j > exprStart; --j) {
                         if (tokens[j-1].token == EToken::etUNKNOWN || tokens[j-1].token == EToken::etDOUBLE_QUOTED_STRING) {
-                            if (j>=2 && tokens[j-2].token == EToken::etDOT) { name = Common::wstr(tokens[j-1].value); break; }
+                            if (j>=2 && tokens[j-2].token == EToken::etDOT) { name = Text::wstr(tokens[j-1].value); break; }
                         }
                     }
                 }

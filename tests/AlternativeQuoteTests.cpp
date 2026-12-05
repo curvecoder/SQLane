@@ -1,8 +1,8 @@
-#include "Common/AlternativeQuote.h"
+#include "Text/AlternativeQuote.h"
 
 #include <doctest/doctest.h>
 
-using Common::q_closer_for;
+using Text::q_closer_for;
 
 TEST_CASE("q_closer_for_WhenOpenIsABracket_ReturnsTheMatchingBracket")
 {

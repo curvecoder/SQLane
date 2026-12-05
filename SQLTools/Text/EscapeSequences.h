@@ -22,7 +22,7 @@
 
 #include <string>
 
-namespace Common
+namespace Text
 {
     using std::string;
     using std::wstring;
@@ -33,6 +33,6 @@ namespace Common
     void to_unprintable_str (const char* from, string& to, bool skipEscDgt = false);
     void to_unprintable_str (const char* from, wstring& to, bool skipEscDgt = false);
 
-} // END namespace Common
+} // END namespace Text
 
 #endif//__EscapeSequences_h__

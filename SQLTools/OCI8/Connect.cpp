@@ -78,7 +78,7 @@ void Exception::CHECK (ConnectBase* conn, sword status, const char* text)
         wchar_t buff[OCI_ERROR_MAXMSG_SIZE2] = {};
         string message;
         if (OCIErrorGet(conn->GetOCIError(), 1, 0, &errcode, (oratext*)buff, sizeof buff, OCI_HTYPE_ERROR) == OCI_SUCCESS)
-            message = Common::str(buff);
+            message = Text::str(buff);
         else
             message = "OCI call failed with status " + std::to_string(status) + " and no error record.";
         bool bIsRemote = strstr(message.c_str(), "ORA-02063") > 0;
@@ -322,7 +322,7 @@ void ConnectBase::doOpen()
         CHECK_ALLOC(OCIHandleAlloc(m_envhp, (dvoid**)&m_errhp, OCI_HTYPE_ERROR, 0, 0));
         CHECK_ALLOC(OCIHandleAlloc(m_envhp, (dvoid**)&m_srvhp, OCI_HTYPE_SERVER, 0, 0));
 
-        wstring alias = Common::wstr(m_alias);
+        wstring alias = Text::wstr(m_alias);
         CHECK(OCIServerAttach(m_srvhp, m_errhp, (OraText*)alias.c_str(), alias.length()*sizeof(wchar_t), 0));
         attached = true;
 
@@ -330,13 +330,13 @@ void ConnectBase::doOpen()
 
         if (!m_uid.empty())
         {
-            wstring uid = Common::wstr(m_uid);
+            wstring uid = Text::wstr(m_uid);
             CHECK(OCIAttrSet(m_authp, OCI_HTYPE_SESSION,
                 (OraText*)uid.c_str(), uid.length()*sizeof(wchar_t), OCI_ATTR_USERNAME, m_errhp));
         }
         if (!m_password.empty())
         {
-            wstring password = Common::wstr(m_password);
+            wstring password = Text::wstr(m_password);
             CHECK(OCIAttrSet(m_authp, OCI_HTYPE_SESSION,
                 (OraText*)password.c_str(), password.length()*sizeof(wchar_t), OCI_ATTR_PASSWORD, m_errhp));
         }
@@ -359,7 +359,7 @@ void ConnectBase::doOpen()
                 // A warning: the session was opened.
                 sessionBegun = true;
 #ifdef _AFX
-                AfxMessageBox(Common::wstr(e.what()).c_str(), MB_OK|MB_ICONEXCLAMATION);
+                AfxMessageBox(Text::wstr(e.what()).c_str(), MB_OK|MB_ICONEXCLAMATION);
 #else
                 cerr << (const char*)e;
 #endif//_AFX
@@ -731,7 +731,7 @@ void Connect::Open (const char* uid, const char* pswd, const char* alias, EConne
         {
             m_databaseOpen = false;
 #ifdef _AFX
-            AfxMessageBox(Common::wstr(x.what()).c_str(), MB_OK|MB_ICONEXCLAMATION);
+            AfxMessageBox(Text::wstr(x.what()).c_str(), MB_OK|MB_ICONEXCLAMATION);
 #else
             cerr << (const char*)x;
 #endif//_AFX
@@ -773,7 +773,7 @@ void Connect::Open (const char* uid, const char* pswd, const char* host, const c
         {
             m_databaseOpen = false;
 #ifdef _AFX
-            AfxMessageBox(Common::wstr(x.what()).c_str(), MB_OK|MB_ICONEXCLAMATION);
+            AfxMessageBox(Text::wstr(x.what()).c_str(), MB_OK|MB_ICONEXCLAMATION);
 #else
             cerr << (const char*)x;
 #endif//_AFX
@@ -807,7 +807,7 @@ void Connect::Reconnect()
         {
             m_databaseOpen = false;
 #ifdef _AFX
-            AfxMessageBox(Common::wstr(x.what()).c_str(), MB_OK|MB_ICONEXCLAMATION);
+            AfxMessageBox(Text::wstr(x.what()).c_str(), MB_OK|MB_ICONEXCLAMATION);
 #else
             cerr << (const char*)x;
 #endif//_AFX

@@ -28,8 +28,6 @@
 
 #include "stdafx.h"
 
-#include "Common/MyUtf.h"
-#include "Common/StringTransforms.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/CodeFragmentAligner.h"
 #include "OpenEditor/LineSorter.h"
@@ -42,6 +40,8 @@
 #include "OpenEditor/Square.h"
 #include "OpenEditor/StorageString.h"
 #include "OpenEditor/TabColumns.h"
+#include "Text/MyUtf.h"
+#include "Text/StringTransforms.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -117,7 +117,7 @@ std::vector<int> BlankLinesToRemove(const Storage& storage, LineWindow lines, bo
     for (int line = lines.firstLine; line < lines.firstLine + lines.count; ++line) {
         OEStringW text;
         storage.GetLineW(line, text);
-        const bool isBlank = Common::is_blank_line(text.data(), static_cast<int>(text.length()));
+        const bool isBlank = Text::is_blank_line(text.data(), static_cast<int>(text.length()));
         if (isBlank && (previousIsBlank || !excessiveOnly)) {
             blankLines.push_back(line);
         }
@@ -349,7 +349,7 @@ bool EditContext::ExpandTemplate(const TemplatePtr& tmpl, int index)
     std::string expansion;
     Position cursor;
     const bool expanded = index != -1 ? tmpl->ExpandKeyword(index, expansion, cursor)
-                                      : tmpl->ExpandKeyword(Common::str(keyword), expansion, cursor);
+                                      : tmpl->ExpandKeyword(Text::str(keyword), expansion, cursor);
     if (!expanded) {
         return false;
     }
@@ -367,7 +367,7 @@ bool EditContext::ExpandTemplate(const TemplatePtr& tmpl, int index)
     DeleteBlock(false);
 
     std::wstring text;
-    const int indent = AlignCodeFragment(Common::wstr(expansion).c_str(), text);
+    const int indent = AlignCodeFragment(Text::wstr(expansion).c_str(), text);
     InsertBlock(text.c_str(), false, false);
 
     if (!GetTabExpand()) {

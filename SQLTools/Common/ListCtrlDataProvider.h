@@ -22,7 +22,7 @@
 #include <vector>
 #include <set>
 #include <shlwapi.h>
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 
     class CImageList;
     
@@ -62,7 +62,7 @@ class ListCtrlValueFormatter
 
 protected:
     const wchar_t* getStr (const std::string& str) const { 
-        m_wsbuffer = Common::wstr(str);
+        m_wsbuffer = Text::wstr(str);
         return m_wsbuffer.c_str(); 
     }
     const wchar_t* getStr (const std::wstring& str) const { return str.c_str(); }
@@ -87,7 +87,7 @@ protected:
         return m_buffer; 
     }
 
-    static int comp (const std::string& s1, const std::string& s2) { return wcsicmp(Common::wstr(s1).c_str(), Common::wstr(s2).c_str()); }
+    static int comp (const std::string& s1, const std::string& s2) { return wcsicmp(Text::wstr(s1).c_str(), Text::wstr(s2).c_str()); }
     static int comp (const std::wstring& s1, const std::wstring& s2) { return wcsicmp(s1.c_str(), s2.c_str()); }
     static int comp (int val1, int val2) { return val1 == val2 ? 0 : (val1 < val2 ? -1 : 1); }
     static int comp (__int64 val1, __int64 val2) { return val1 == val2 ? 0 : (val1 < val2 ? -1 : 1); }

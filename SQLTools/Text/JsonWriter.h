@@ -24,7 +24,7 @@
 #include <string_view>
 #include <vector>
 
-namespace Common {
+namespace Text {
 
 // A streaming JSON writer: no DOM, one reusable escape buffer, and all comma and indent state held
 // here rather than in the caller. Free of MFC and oci.h so tests/ checks it offline.
@@ -95,4 +95,4 @@ private:
     int m_indent;
 };
 
-} // namespace Common
+} // namespace Text

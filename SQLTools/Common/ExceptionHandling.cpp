@@ -26,7 +26,7 @@
 #include "StackTracer.h"
 #include "ErrorDlg.h"
 #include "OsInfo.h"
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -190,7 +190,7 @@ static void defaultHandler (const AppException& x)
         return;
 
 #ifdef _AFX
-    AfxMessageBox(wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
+    AfxMessageBox(Text::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
 #else
     cerr << "Runtime error (" << x.what() << ")!" << endl;
 #endif//_AFX

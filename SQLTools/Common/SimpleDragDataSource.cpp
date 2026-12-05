@@ -18,7 +18,7 @@
 
 #include "stdafx.h"
 #include <COMMON/SimpleDragDataSource.h>
-#include <COMMON/MyUtf.h>
+#include <Text/MyUtf.h>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -37,7 +37,7 @@ SimpleDragDataSource::SimpleDragDataSource (const wchar_t* str)
 
 SimpleDragDataSource::SimpleDragDataSource (const char* str)
 {
-    m_strBuffer = wstr(str).c_str();
+    m_strBuffer = Text::wstr(str).c_str();
     DelayRenderData(CF_UNICODETEXT);
 }
 

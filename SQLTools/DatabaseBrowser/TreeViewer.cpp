@@ -281,7 +281,7 @@ void CTreeViewer::ShowObject (const ObjectDescriptor& objDesc, const std::vector
 
     if (Object* object = m_pNodePool->CreateObject(objDesc))
     {
-        std::wstring label = Common::wstr(object->GetLabel(0));
+        std::wstring label = Text::wstr(object->GetLabel(0));
 
         TV_INSERTSTRUCT  tvstruct;
         memset(&tvstruct, 0, sizeof(tvstruct));
@@ -557,7 +557,7 @@ void CTreeViewer::EvOnDisconnect ()
             else if (node)
             {
                 // remove (Loading...)
-                m_viewer.SetItemText(m_hItem, Common::wstr(node->GetLabel(0) + "\t(error)").c_str());
+                m_viewer.SetItemText(m_hItem, Text::wstr(node->GetLabel(0) + "\t(error)").c_str());
             }
         }
 
@@ -581,7 +581,7 @@ void CTreeViewer::ExpandItem (HTREEITEM hItem)
             {
                 HTREEITEM hParent = GetParentItem(hItem);
                 SafeTreeNodePtr parent(m_pNodePool, (hParent ? GetItemData(hParent) : 0));
-                label1 = Common::wstr(node->GetLabel(parent.get())); // label might be modified on load
+                label1 = Text::wstr(node->GetLabel(parent.get())); // label might be modified on load
                 if (!hParent && node->GetType() == "SYNONYM")
                     expandFirstChild = true;
             }
@@ -605,7 +605,7 @@ void CTreeViewer::ExpandItem (HTREEITEM hItem)
                 {
                     TreeNode* child = node->GetChild(i);
 
-                    std::wstring label2 = Common::wstr(child->GetLabel(node.get()));
+                    std::wstring label2 = Text::wstr(child->GetLabel(node.get()));
                     tvstruct.item.pszText = (LPWSTR)label2.c_str();
                     tvstruct.item.lParam  = reinterpret_cast<LPARAM>(static_cast<TreeNode*>(child));
                     tvstruct.item.iImage  =
@@ -1462,7 +1462,7 @@ void CTreeViewer::OnSqlQuickCount()
                         std::wstring w;
                         for (int k = start; k < i; ++k)
                             w += pLine->at(k);
-                        return Common::str(w);
+                        return Text::str(w);
                     }
                 }
             }
@@ -1749,7 +1749,7 @@ old_logic:
                                     //   "pkgname."  -> package and dot already there, insert proc name only
                                     //   "pkgname"   -> package already there but dot missing, insert ".procname"
                                     //   otherwise   -> insert "pkgname.procname"
-                                    std::wstring wPkg = Common::wstr(pkgName);
+                                    std::wstring wPkg = Text::wstr(pkgName);
                                     for (auto& c : wPkg) c = (wchar_t)::toupper((unsigned char)c);
 
                                     auto matchesPkg = [&](int endInx) -> bool {

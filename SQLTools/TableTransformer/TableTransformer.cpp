@@ -121,7 +121,7 @@ END_MESSAGE_MAP()
 
                 for (; it != m_tables.end(); ++it)
                 {
-                    wstring buff = Common::wstr(*it);
+                    wstring buff = Text::wstr(*it);
                     ::SendMessage(m_hwndTableList, CB_ADDSTRING, 0, (LPARAM)buff.c_str());
                 }
 
@@ -143,7 +143,7 @@ void CTableTransformer::OnSelChangeSchema()
         UpdateData();
         m_wndTableList.ResetContent();
 
-        BkgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_PopulateTableList(m_wndTableList, Common::str(m_strSchema))));
+        BkgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_PopulateTableList(m_wndTableList, Text::str(m_strSchema))));
 
         ::EnableWindow(::GetDlgItem(m_hWnd, IDOK), FALSE);
     }
@@ -497,7 +497,7 @@ void generate_unique_name (OciConnect& connect,
                         ASSERT_KINDOF(CPLSWorksheetDoc, pDoc);
 
                         pDoc->SetText(m_text.c_str(), m_text.length());
-                        pDoc->SetTitle(Common::wstr("Transform " + m_table).c_str());
+                        pDoc->SetTitle(Text::wstr("Transform " + m_table).c_str());
 
                         // 22.03.2004 bug fix, CreareAs file property is ignored for "Open In Editor", "Query", etc (always in Unix format)
                         pDoc->DefaultFileFormat();
@@ -516,7 +516,7 @@ void CTableTransformer::OnOK()
 	_ASSERTE(!m_strSchema.IsEmpty() || !m_strTable.IsEmpty());
 
     if (!m_strSchema.IsEmpty() && !m_strTable.IsEmpty())
-        BkgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_LoadTableForTransformation(Common::str(m_strSchema), Common::str(m_strTable))));
+        BkgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_LoadTableForTransformation(Text::str(m_strSchema), Text::str(m_strTable))));
 
 	CDialog::OnOK();
 }

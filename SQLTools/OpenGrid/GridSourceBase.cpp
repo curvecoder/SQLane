@@ -322,7 +322,7 @@ void GridSourceBase::PaintCell (DrawCellContexts& dcc) const
                     rcText.right -= SortGlyphReserve(dcc);
 
                 const string& text = GetColHeader(IsTableOrientation() ? dcc.m_Col : dcc.m_Row);
-                std::wstring wtext = Common::wstr(text);
+                std::wstring wtext = Text::wstr(text);
                 ::DrawTextW(dcc.m_Dc->m_hDC, wtext.data(), wtext.length(), rcText, DT_LEFT|DT_VCENTER|DT_NOPREFIX|DT_WORD_ELLIPSIS);
 
                 if (glyph)
@@ -369,7 +369,7 @@ void GridSourceBase::CalculateCell (DrawCellContexts& dcc, size_t maxTextLength)
                 GetCellStr(text, dcc.m_Row, dcc.m_Col);
 
                 // cell text is UTF-8; PaintCell draws it as UTF-16, so measure the same way
-                std::wstring wtext = Common::wstr(text);
+                std::wstring wtext = Text::wstr(text);
 
                 ::DrawTextW(dcc.m_Dc->m_hDC, wtext.data(), min(wtext.length(), maxTextLength), dcc.m_Rect, DT_CALCRECT|DT_EXPANDTABS|DT_NOPREFIX);
 
@@ -384,7 +384,7 @@ void GridSourceBase::CalculateCell (DrawCellContexts& dcc, size_t maxTextLength)
                 const string& text = GetColHeader(IsTableOrientation() ? dcc.m_Col : dcc.m_Row);
 
                 // header text is UTF-8 too; PaintCell draws it as UTF-16
-                std::wstring wtext = Common::wstr(text);
+                std::wstring wtext = Text::wstr(text);
 
                 ::DrawTextW(dcc.m_Dc->m_hDC, wtext.data(), min(wtext.length(), maxTextLength), dcc.m_Rect, DT_CALCRECT|DT_NOPREFIX);
 
@@ -485,7 +485,7 @@ CWnd* GridSourceBase::BeginEdit (int row, int col, CWnd* parent, const CRect& re
 
     m_Editor = new CellEditor;
     m_Editor->Create(dwStyle, rect, parent, 999);
-    std::wstring wstr = Common::wstr(folded);
+    std::wstring wstr = Text::wstr(folded);
     m_Editor->SetWindowText(wstr.c_str());
 
     if (nlines <= 1)
@@ -506,7 +506,7 @@ void GridSourceBase::PostEdit () // event for commit edit result &
         CString wtext;
         m_Editor->GetWindowText(wtext);
 
-        std::string now = Common::str(wtext);
+        std::string now = Text::str(wtext);
 
         // Against what BeginEdit loaded, never against GetCellStr: a NULL cell displays the null
         // marker, so comparing to the cell would report an untouched NULL as an edit to empty.
@@ -544,7 +544,7 @@ bool GridSourceBase::IsEditDirty () const
 
     CString wtext;
     m_Editor->GetWindowText(wtext);
-    return Common::str(wtext) != m_editInitial;
+    return Text::str(wtext) != m_editInitial;
 }
 
     // TODO: convert to unicode
@@ -632,7 +632,7 @@ void GridSourceBase::DoEditCopy (int row, int nrows, int col, int ncols, ECopyWh
             if (actualFormat == etfHtml)
                 CopyHTML(buff.c_str());
 
-            std::wstring wbuff = Common::wstr(buff);
+            std::wstring wbuff = Text::wstr(buff);
             int size = (wbuff.length() + 1)  * sizeof(wchar_t);
             HGLOBAL hData = GlobalAlloc(GMEM_MOVEABLE|GMEM_DDESHARE, size);
             char* dest = (char*)GlobalLock(hData);

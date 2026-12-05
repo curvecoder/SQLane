@@ -70,7 +70,7 @@ void BackgroundTask_Execute::DoInBackground (OciConnect& connect)
             m_proxy.GetLine(line, wstr);
 
             int len = (line == m_ctx.selection.end.line) ? min<int>(wstr.length(), m_ctx.selection.end.column) : wstr.length();
-            string utf8str = Common::str((len - offset > 0) ? &wstr.at(offset) : L"", (len - offset > 0) ? len - offset : 0);
+            string utf8str = Text::str((len - offset > 0) ? &wstr.at(offset) : L"", (len - offset > 0) ? len - offset : 0);
 
             commandParser.PutLine(utf8str.c_str(), utf8str.length());
             offset = 0;

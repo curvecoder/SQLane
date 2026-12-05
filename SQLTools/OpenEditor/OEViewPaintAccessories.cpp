@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "OpenEditor/OEHighlighter.h"
 #include "OpenEditor/OEViewPaintAccessories.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 #include <climits>
 
 #ifdef _DEBUG
@@ -174,7 +174,7 @@ void COEViewPaintAccessories::OnSettingsChanged (CWnd* pwnd, const VisualAttribu
     logfont.lfClipPrecision  = CLIP_DEFAULT_PRECIS;
     logfont.lfQuality        = DEFAULT_QUALITY;
     logfont.lfPitchAndFamily = FIXED_PITCH;
-    _tcsncpy(logfont.lfFaceName, Common::wstr(textAttr.m_FontName).c_str(), LF_FACESIZE-1);
+    _tcsncpy(logfont.lfFaceName, Text::wstr(textAttr.m_FontName).c_str(), LF_FACESIZE-1);
 
     for (int i = 0; i < 8; i++)
     {
@@ -261,7 +261,7 @@ void COEViewPaintAccessories::OnSettingsChanged (CWnd* pwnd, const VisualAttribu
     logfont.lfClipPrecision  = CLIP_DEFAULT_PRECIS;
     logfont.lfQuality        = DEFAULT_QUALITY;
     logfont.lfPitchAndFamily = DEFAULT_PITCH;
-    wcsncpy(logfont.lfFaceName, textAttr.m_FontSize <= 14 ? L"Small Fonts" : Common::wstr(textAttr.m_FontName).c_str(), LF_FACESIZE-1);
+    wcsncpy(logfont.lfFaceName, textAttr.m_FontSize <= 14 ? L"Small Fonts" : Text::wstr(textAttr.m_FontName).c_str(), LF_FACESIZE-1);
 
     m_RulerFont.DeleteObject();
     m_RulerFont.CreatePointFontIndirect(&logfont, &dc);

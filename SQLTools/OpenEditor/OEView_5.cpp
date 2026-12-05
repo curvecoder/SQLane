@@ -197,7 +197,7 @@ void COEditorView::OnBeginPrinting (CDC* pDC, CPrintInfo* pInfo)
     logfont.lfClipPrecision  = CLIP_DEFAULT_PRECIS;
     logfont.lfQuality        = DEFAULT_QUALITY;
     logfont.lfPitchAndFamily = FIXED_PITCH;
-    wcsncpy(logfont.lfFaceName, Common::wstr(textAttr.m_FontName).c_str(), LF_FACESIZE-1);
+    wcsncpy(logfont.lfFaceName, Text::wstr(textAttr.m_FontName).c_str(), LF_FACESIZE-1);
 
     for (int i = 0; i < 8; i++)
     {
@@ -275,8 +275,8 @@ void COEditorView::OnBeginPrinting (CDC* pDC, CPrintInfo* pInfo)
     MoveToPage(pInfo, &pages);
     pInfo->SetMaxPage(pages);
     // substitute the number of pages, the file name and others
-    pc.m_header.SetSubstVariables(pages, Common::str(GetDocument()->GetTitle()).c_str());
-    pc.m_footer.SetSubstVariables(pages, Common::str(GetDocument()->GetTitle()).c_str());
+    pc.m_header.SetSubstVariables(pages, Text::str(GetDocument()->GetTitle()).c_str());
+    pc.m_footer.SetSubstVariables(pages, Text::str(GetDocument()->GetTitle()).c_str());
 
     // 17/08/2002 bug fix, wrong print highlighting after print preview
     pc.m_highlighter = HighlighterFactory::CreateHighlighter(GetSettings().GetLanguage());
@@ -320,7 +320,7 @@ void COEditorView::TextOutToPrinter (CDC& dc, const CPoint& pt, const CSize& chS
     int expectedWidth =  chSz.cx * len;
     int actualWidth = get_text_width(dc, str, len);
     if (actualWidth - expectedWidth > chSz.cx/3 
-    || Common::is_right_to_left_lang(str[0]))
+    || Text::is_right_to_left_lang(str[0]))
     {
         CRect rc; 
         rc.top = pt.y;
@@ -332,7 +332,7 @@ void COEditorView::TextOutToPrinter (CDC& dc, const CPoint& pt, const CSize& chS
             int charWidth = get_text_width(dc, str + chInx, 1);
 
             if (charWidth - chSz.cx > chSz.cx / 3 
-            || Common::is_right_to_left_lang(str[chInx]))
+            || Text::is_right_to_left_lang(str[chInx]))
             {
                 CBrush* pOrgBrush = (CBrush*)dc.SelectStockObject(NULL_BRUSH);
                 CPen* pOrgdPen = dc.SelectObject(&m_paintAccessories->m_TextForegroundPen);
@@ -706,19 +706,19 @@ void PrintHeader::SetSubstVariables (int pages, const char* file)
     m_substMap['F'] = file;
     _itow(pages, buffer, 10);
     // the number of pages
-    m_substMap['P'] = Common::str(buffer);
+    m_substMap['P'] = Text::str(buffer);
     // local format time
     GetTimeFormat(LOCALE_USER_DEFAULT, 0, 0, 0, buffer, sizeof(buffer)/sizeof(buffer[0]));
-    m_substMap['t'] = Common::str(buffer);
+    m_substMap['t'] = Text::str(buffer);
     // 24H format time
     GetTimeFormat(LOCALE_USER_DEFAULT, TIME_FORCE24HOURFORMAT, 0, 0, buffer, sizeof(buffer)/sizeof(buffer[0]));
-    m_substMap['T'] = Common::str(buffer);
+    m_substMap['T'] = Text::str(buffer);
     // short format date
     GetDateFormat(LOCALE_USER_DEFAULT, DATE_SHORTDATE, 0, 0,  buffer, sizeof(buffer)/sizeof(buffer[0]));
-    m_substMap['d'] = Common::str(buffer);
+    m_substMap['d'] = Text::str(buffer);
     // long format date
     GetDateFormat(LOCALE_USER_DEFAULT, DATE_LONGDATE, 0, 0,  buffer, sizeof(buffer)/sizeof(buffer[0]));
-    m_substMap['D'] = Common::str(buffer);
+    m_substMap['D'] = Text::str(buffer);
 
     // pre-print substitution
     for (int i = 0; i < 3; i++)
@@ -765,7 +765,7 @@ void PrintHeader::GetHeaderPart (std::wstring& text, EPart part, int page, int w
             else
                 buff = m_part[part].text;
 
-            std::wstring bufferW = Common::wstr(buff);
+            std::wstring bufferW = Text::wstr(buff);
 
             if (bufferW.size() > partWidth)
             {
@@ -773,7 +773,7 @@ void PrintHeader::GetHeaderPart (std::wstring& text, EPart part, int page, int w
                 bufferW.resize(partWidth, '.');
 
                 if (m_part[part].comleted)
-                    m_part[part].text = Common::str(bufferW);
+                    m_part[part].text = Text::str(bufferW);
             }
 
             text = bufferW;

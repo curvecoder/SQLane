@@ -22,7 +22,7 @@
 #include "OpenEditor/LineStatusMap.h"
 #include "OpenEditor/Square.h"
 #include "OpenEditor/OutlineProducts.h"
-#include "Common/OEString.h"
+#include "Text/OEString.h"
 #include <string>
 #include <vector>
 #include <memory>
@@ -42,7 +42,7 @@ namespace OpenEditor
     public:
         virtual ~OutlineTextSource () {}
         virtual int  GetLineCount () const = 0;
-        virtual void GetLineW (int line, Common::OEStringW&) const = 0;
+        virtual void GetLineW (int line, Text::OEStringW&) const = 0;
     };
 
     struct OutlineSettings

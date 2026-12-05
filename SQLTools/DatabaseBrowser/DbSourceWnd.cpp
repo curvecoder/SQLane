@@ -219,7 +219,7 @@ BOOL CDbSourceWnd::OnInitDialog()
         m_wndTabLists[i]->SetOwner(this);
 
         m_wndTab.InsertItem(m_wndTab.GetItemCount(), 
-            m_bShowTabTitles ? Common::wstr(m_wndTabLists[i]->GetTitle()).c_str() : L"", 
+            m_bShowTabTitles ? Text::wstr(m_wndTabLists[i]->GetTitle()).c_str() : L"", 
             m_wndTabLists[i]->GetImageIndex());
     }
 
@@ -250,7 +250,7 @@ BOOL CDbSourceWnd::OnInitDialog()
         for (unsigned int i = 0; i < m_wndTabLists.size(); i++)
         {
             COMBOBOXEXITEM item = {};
-            std::wstring title = Common::wstr(m_wndTabLists[i]->GetTitle());
+            std::wstring title = Text::wstr(m_wndTabLists[i]->GetTitle());
             item.mask           = CBEIF_TEXT | CBEIF_IMAGE | CBEIF_SELECTEDIMAGE;
             item.iItem          = i;
             item.pszText        = const_cast<wchar_t*>(title.c_str());
@@ -530,7 +530,7 @@ void CDbSourceWnd::InitSchemaList ()
 
         m_defSchema = theApp.GetCurrentSchema();
         m_strSchema = m_defSchema.c_str();
-		addToRecentSchemas(Common::wstr(m_defSchema).c_str());
+		addToRecentSchemas(Text::wstr(m_defSchema).c_str());
         m_wndSchemaList.SetCurSel(m_wndSchemaList.AddString(m_strSchema));
         m_schemaListStatus = SLS_CURRENT_ONLY;
 
@@ -590,7 +590,7 @@ void CDbSourceWnd::InitSchemaList ()
                 vector<string>::const_iterator it = m_schemas.begin();
             
                 for (; it != m_schemas.end(); ++it)
-                    m_dbSourceWnd.m_wndSchemaList.AddString(Common::wstr(*it).c_str());
+                    m_dbSourceWnd.m_wndSchemaList.AddString(Text::wstr(*it).c_str());
 
                 // TODO: reimplement PUBLIC support! Forgot how :(
                 m_dbSourceWnd.m_wndSchemaList.AddString(L"PUBLIC");
@@ -631,12 +631,12 @@ void CDbSourceWnd::OnSetFocusSchema ()
 void CDbSourceWnd::SetSchemaForObjectLists ()
 {
     for (unsigned int i(0); i < m_wndTabLists.size(); i++)
-        m_wndTabLists[i]->SetSchema(Common::str(m_strSchema).c_str());
+        m_wndTabLists[i]->SetSchema(Text::str(m_strSchema).c_str());
 }
 
 void CDbSourceWnd::addToRecentSchemas (const wchar_t* schema)
 {
-    //std::wstring schema = Common::wstr(_schema);
+    //std::wstring schema = Text::wstr(_schema);
 
 	auto it = std::find(m_recentSchemas.begin(), m_recentSchemas.end(), schema);
 
@@ -878,7 +878,7 @@ void CDbSourceWnd::OnTabTitles ()
         item.mask = TCIF_TEXT;
         for (unsigned i = 0; i < m_wndTabLists.size(); i++)
         {
-            std::wstring buff = Common::wstr(m_bShowTabTitles ? m_wndTabLists[i]->GetTitle() : "");
+            std::wstring buff = Text::wstr(m_bShowTabTitles ? m_wndTabLists[i]->GetTitle() : "");
             item.pszText = const_cast<wchar_t*>(buff.c_str());
             m_wndTab.SetItem(i, &item);
         }

@@ -24,7 +24,7 @@
 #include <iomanip>
 #include <sstream>
 #include "DisplayFormatting.h"
-#include "Substitutor.h"
+#include "Text/Substitutor.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -38,7 +38,7 @@ namespace Common
 
     void date_c_to_oracle (const char* from, string& to)
     {
-        Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("%d", "dd"  );
         subst.AddPair("%m", "mm"  );
         subst.AddPair("%B", "month" );
@@ -56,7 +56,7 @@ namespace Common
 
     void date_oracle_to_c (const char* from, string& to)
     {
-        Substitutor subst(false);
+        Text::Substitutor subst(false);
         subst.AddPair("dd"  , "%d");
         subst.AddPair("mm"  , "%m");
          // 31.03.2003 bug fix, "Month" is not recognized as a valid token for date conversion

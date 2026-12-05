@@ -24,8 +24,8 @@
 
 #include "stdafx.h"
 //#pragma warning ( disable : 4786 )
-#include "COMMON/Substitutor.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/Substitutor.h"
+#include "Text/StringTransforms.h"
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
@@ -167,7 +167,7 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
     {
         OCI8::EServerVersion servVer = cur.GetConnect().GetVersion();
 
-        Common::Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
         subst.AddPair("<RULE>",        (servVer < OCI8::esvServer10X) ? "/*+RULE*/" : "");
         subst.AddPair("<BUFFER_POOL>", (servVer > OCI8::esvServer73X) ? "buffer_pool" : "'DEFAULT'");
@@ -191,7 +191,7 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
             if (cur.IsGood(cn_hash_expression))
             {
                 cur.GetString(cn_hash_expression, cluster.m_strHashExpression);
-                trim_symmetric(cluster.m_strHashExpression);
+                Text::trim_symmetric(cluster.m_strHashExpression);
             }
             else
                 _CHECK_AND_THROW_(0 ,"Cluster hash expression loading error:\nsize exceed 64K!");

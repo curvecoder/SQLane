@@ -4,9 +4,9 @@
 # rule; it is never removed. The rest of the code base is compiled and counted, not judged.
 SQLTools/OpenGrid/GridRowIdEdit.cpp
 SQLTools/OpenGrid/GridRowIdEdit.h
-SQLTools/Common/JsonWriter.cpp
-SQLTools/Common/JsonWriter.h
-SQLTools/Common/OEString.h
+SQLTools/Text/JsonWriter.cpp
+SQLTools/Text/JsonWriter.h
+SQLTools/Text/OEString.h
 SQLTools/Containers/QuickArray.h
 SQLTools/Common/SqlNumber.cpp
 SQLTools/Common/SqlNumber.h
@@ -25,8 +25,8 @@ SQLTools/OpenGrid/XlsxCellMap.h
 SQLTools/OpenGrid/StringTable.cpp
 SQLTools/OpenGrid/StringTable.h
 SQLTools/OpenGrid/CalcLines.h
-SQLTools/Common/AlternativeQuote.cpp
-SQLTools/Common/AlternativeQuote.h
+SQLTools/Text/AlternativeQuote.cpp
+SQLTools/Text/AlternativeQuote.h
 SQLTools/Common/TimeZoneOffsetParser.cpp
 SQLTools/Common/TimeZoneOffsetParser.h
 SQLTools/SQLWorksheet/PlsSqlParser.cpp

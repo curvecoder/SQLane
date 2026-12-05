@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "COMMON/AppGlobal.h"
-#include "COMMON/ResourceText.h"
+#include "Text/ResourceText.h"
 #include "COMMON/GUICommandDictionary.h"
 #include <COMMON/ConfigFilesLocator.h>
 #include "OpenEditor/OEDocument.h"
@@ -323,13 +323,13 @@ void CSQLToolsApp::InitGUICommand ()
     bool custom = !stricmp(keymap.c_str(), "custom");
     keymap += ".keymap";
 
-    if (custom && ConfigFilesLocator::GetFilePath(wstr(keymap).c_str(), path))
+    if (custom && ConfigFilesLocator::GetFilePath(Text::wstr(keymap).c_str(), path))
         is.reset(new std::ifstream(path.c_str()));
     else
     {
         string text;
         
-        if (AppLoadTextFromResources(Common::wstr(keymap).c_str(), L"TEXT", text))
+        if (Text::AppLoadTextFromResources(Text::wstr(keymap).c_str(), L"TEXT", text))
         {
             is.reset(new std::istringstream(text));
             if (custom) 
@@ -395,7 +395,7 @@ void CSQLToolsApp::UpdateAccelAndMenu ()
             std::vector<std::pair<Command,string> >::const_iterator it = commands.begin();
 
             for (; it != commands.end(); ++it)
-                menu.AppendMenu(MF_STRING|MF_ENABLED, it->first, wstr(it->second).c_str());
+                menu.AppendMenu(MF_STRING|MF_ENABLED, it->first, Text::wstr(it->second).c_str());
 
             CRect rect;
             AfxGetMainWnd()->GetWindowRect(rect);

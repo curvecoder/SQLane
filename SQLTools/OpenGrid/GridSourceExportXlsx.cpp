@@ -31,7 +31,7 @@
 #include <vector>
 
 #include <COMMON/AppGlobal.h>
-#include <COMMON/MyUtf.h>
+#include <Text/MyUtf.h>
 
 #include "xlsxwriter.h"
 
@@ -79,7 +79,7 @@ namespace
     // have used, had constant_memory mode allowed worksheet_add_table() at all.
     const lxw_color_t kHeaderBgColor = 0xD9E1F2;
 
-    // True when every character is ASCII, the only range in which the UTF-8 bytes Common::str()
+    // True when every character is ASCII, the only range in which the UTF-8 bytes Text::str()
     // produces are the bytes the ANSI file APIs inside the vendored library expect.
     bool IsAsciiOnly (const std::wstring& s)
     {
@@ -139,7 +139,7 @@ namespace
             bare.erase(bare.size() - 1);
 
         path      = name;
-        narrowDir = Common::str(bare);      // ASCII, so UTF-8 and ANSI are the same bytes here
+        narrowDir = Text::str(bare);      // ASCII, so UTF-8 and ANSI are the same bytes here
         return true;
     }
 
@@ -309,7 +309,7 @@ bool ExportXlsx (const IGridTextSource& source, std::ostream& of,
         // duplicates the string; NULL would send its spool files to the current directory.
         options.tmpdir = tempDir.c_str();
 
-        workbook = workbook_new_opt(Common::str(tempPath.c_str()).c_str(), &options);
+        workbook = workbook_new_opt(Text::str(tempPath.c_str()).c_str(), &options);
 
         if (!workbook)
         {
@@ -319,7 +319,7 @@ bool ExportXlsx (const IGridTextSource& source, std::ostream& of,
 
         // The name the view set from the file the user chose, sanitized because the library refuses a
         // name it dislikes instead of falling back. Empty - quick-open has none - gives Sheet1.
-        const std::string sheetName = SanitizeXlsxSheetName(Common::str(source.GetXlsxSheetName()));
+        const std::string sheetName = SanitizeXlsxSheetName(Text::str(source.GetXlsxSheetName()));
         lxw_worksheet* sheet = workbook_add_worksheet(workbook,
                                                       sheetName.empty() ? NULL : sheetName.c_str());
 

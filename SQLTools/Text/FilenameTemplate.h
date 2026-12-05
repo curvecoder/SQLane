@@ -19,7 +19,7 @@
 #pragma once
 #include <Containers/FixedArray.h>
 
-namespace Common
+namespace Text
 {
 
     struct FilenameTemplateField
@@ -46,4 +46,4 @@ public:
     static void Format (const char* format, std::string& title, int counter); 
 };
 
-};//Common
+};//Text

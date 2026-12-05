@@ -47,7 +47,7 @@ namespace OpenEditor
         void Capture (const Storage& storage, int firstLine, int count);
 
         int GetLineCount () const override                 { return m_totalLineCount; }
-        void GetLineW (int line, Common::OEStringW& s) const override;
+        void GetLineW (int line, Text::OEStringW& s) const override;
 
     private:
         std::vector<size_t>  m_offsets;      // m_lineCount + 1 entries, into m_buffer

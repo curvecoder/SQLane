@@ -23,7 +23,7 @@
 #include <iomanip>
 #include "resource.h"
 #include "ExplainPlanSource.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/StringTransforms.h"
 
 using namespace OG2;
 
@@ -370,7 +370,7 @@ void ExplainPlanSource::GetCellStr (string& str, int _row, int col) const
             if (!m_table.at(row).options.empty())
             {
                 string buffer;
-                Common::to_lower_str(m_table.at(row).options.c_str(), buffer);
+                Text::to_lower_str(m_table.at(row).options.c_str(), buffer);
                 str += ' '; str += '['; str += buffer; str += ']';
             }
             return;
@@ -392,7 +392,7 @@ void ExplainPlanSource::GetCellStr (string& str, int _row, int col) const
             return;
         case 9 : str = m_table.at(row).object_node;
             return;
-        case 10: Common::to_lower_str(m_table.at(row).other_tag.c_str(), str); 
+        case 10: Text::to_lower_str(m_table.at(row).other_tag.c_str(), str); 
             return;
         case 11: str = !m_table.at(row).access_predicates.empty() 
                 ? m_table.at(row).access_predicates : m_table.at(row).filter_predicates;

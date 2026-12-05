@@ -51,7 +51,7 @@ void AppRestoreHistory (CComboBox& wndList, LPCTSTR szSection, LPCTSTR szEntry, 
             LPBYTE data; 
             UINT   bytes;
             if (AfxGetApp()->GetProfileBinary(szSection, strEntry, &data, &bytes))
-                strBuffer = wstr(string((const char*)data, bytes)).c_str();
+                strBuffer = Text::wstr(string((const char*)data, bytes)).c_str();
         }
 
         if (!i)
@@ -77,7 +77,7 @@ void AppSaveHistory (CComboBox& wndList, LPCTSTR szSection, LPCTSTR szEntry, int
         AfxGetApp()->WriteProfileString(szSection, strEntry, strText);
     else
     {
-        string utf8buffer = str(strText);
+        string utf8buffer = Text::str(strText);
         AfxGetApp()->WriteProfileBinary(szSection, strEntry, (LPBYTE)utf8buffer.data(), utf8buffer.length());
     }
     i++;
@@ -103,7 +103,7 @@ void AppSaveHistory (CComboBox& wndList, LPCTSTR szSection, LPCTSTR szEntry, int
             AfxGetApp()->WriteProfileString(szSection, strEntry, strBuffer);
         else
         {
-            string utf8buffer = str(strBuffer);
+            string utf8buffer = Text::str(strBuffer);
             AfxGetApp()->WriteProfileBinary(szSection, strEntry, (LPBYTE)utf8buffer.data(), utf8buffer.length());
         }
     }

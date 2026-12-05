@@ -26,7 +26,7 @@
 #include "resource.h"
 #include "ExceptionHandling.h"
 #include "VisualAttributesPage.h"
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -236,14 +236,14 @@ BOOL CVisualAttributesPage::OnInitDialog()
         } else {
             item.item.mask = TVIF_TEXT;
         }
-        std::wstring buffer = wstr(vaset.GetName());
+        std::wstring buffer = Text::wstr(vaset.GetName());
         item.item.pszText = const_cast<TCHAR*>(buffer.c_str());
         item.hParent      = m_Categories.InsertItem(&item);
 
 
         for (int k = 0, kcount = vaset.GetCount(); k < kcount; k++)
         {
-            buffer = wstr(vaset.GetName(k));
+            buffer = Text::wstr(vaset.GetName(k));
             m_vasetsMap[&vaset[k]] = &vaset;
             item.item.mask    = TVIF_TEXT|TVIF_PARAM;
             item.item.pszText = const_cast<WCHAR*>(buffer.c_str());
@@ -394,11 +394,11 @@ void CVisualAttributesPage::ShowFont (const VisualAttribute& attr)
     else
         ::EnumFonts(CWindowDC(this), NULL, (FONTENUMPROC)enumFontsFunc, (LPARAM)&m_FontName);
 
-    int index = m_FontName.FindStringExact(0, wstr(attr.m_FontName).c_str());
+    int index = m_FontName.FindStringExact(0, Text::wstr(attr.m_FontName).c_str());
     m_FontName.SetCurSel((index !=  CB_ERR) ? index : -1);
 
     m_FontSize.ResetContent();
-    EnumFonts(CWindowDC(this), wstr(attr.m_FontName).c_str(), (FONTENUMPROC)enumFontSizesFunc, (LPARAM)&m_FontSize);
+    EnumFonts(CWindowDC(this), Text::wstr(attr.m_FontName).c_str(), (FONTENUMPROC)enumFontSizesFunc, (LPARAM)&m_FontSize);
 
     TCHAR buff[64*2];
     _itow(attr.m_FontSize, buff, 10);
@@ -440,7 +440,7 @@ void CVisualAttributesPage::OnFontChanged()
         if (inx != CB_ERR)
         {
             m_FontName.GetLBText(inx, buff);
-            curr->m_FontName = str(buff);
+            curr->m_FontName = Text::str(buff);
         }
 
         inx = m_FontSize.GetCurSel();

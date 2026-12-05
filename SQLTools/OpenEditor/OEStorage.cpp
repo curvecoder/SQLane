@@ -43,7 +43,6 @@
 #include "OpenEditor/OEStorage.h"
 
 #include "COMMON/ExceptionHandling.h"
-#include "Common/MyUtf.h"
 #include "Containers/QuickArray.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/EditContextBase.h"
@@ -55,6 +54,7 @@
 #include "OpenEditor/Square.h"
 #include "OpenEditor/StorageString.h"
 #include "OpenEditor/WordBounds.h"
+#include "Text/MyUtf.h"
 
 #include <algorithm>
 #include <cassert>
@@ -269,7 +269,7 @@ void Storage::OnSettingsChanged()
     m_undoStack.SetCountLimit(static_cast<unsigned>(settings.GetUndoLimit()));
     m_undoStack.SetMemLimit(static_cast<unsigned>(settings.GetUndoMemLimit()));
 
-    m_delimitersMap.Set(Common::wstr(settings.GetDelimiters()));
+    m_delimitersMap.Set(Text::wstr(settings.GetDelimiters()));
 
     for (EditContextBase* context : m_contexts) {
         context->OnSettingsChanged();

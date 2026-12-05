@@ -1,6 +1,6 @@
-#include "Common/OEString.h"
 #include "Containers/QuickArray.h"
 #include "OpenEditor/StorageString.h"
+#include "Text/OEString.h"
 
 #include <doctest/doctest.h>
 
@@ -76,8 +76,8 @@ static_assert(static_cast<int>(OpenEditor::EBookmarkGroup::Group1) == 0);
 static_assert(static_cast<int>(OpenEditor::EBookmarkGroup::Random) == 1);
 static_assert(OpenEditor::BookmarkGroupBit(OpenEditor::EBookmarkGroup::Random) == 2U);
 
-static_assert(std::is_base_of_v<Common::OEString<char>, StorageStringA>);
-static_assert(std::is_base_of_v<Common::OEString<wchar_t>, StorageStringW>);
+static_assert(std::is_base_of_v<Text::OEString<char>, StorageStringA>);
+static_assert(std::is_base_of_v<Text::OEString<wchar_t>, StorageStringW>);
 static_assert(std::is_same_v<OpenEditor::StringArrayA, Containers::QuickArray<StorageStringA>>);
 static_assert(std::is_same_v<StringArrayW, Containers::QuickArray<StorageStringW>>);
 

@@ -22,7 +22,7 @@
 #include "OENewFileDlg.h"
 #include "OEDocument.h"
 #include <Common/DlgDataExt.h>
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 
 typedef COEMultiDocTemplate::FormatFields FormatFields;
 
@@ -70,7 +70,7 @@ BOOL COENewFileDlg::OnInitDialog()
         const OpenEditor::SettingsCatalog& mgrl 
             = COEDocument::GetSettingsCatalog();
 
-        std::wstring defClass = Common::wstr(mgrl.GetGlobalSettings()->GetDefaultClass());
+        std::wstring defClass = Text::wstr(mgrl.GetGlobalSettings()->GetDefaultClass());
 
         SendDlgItemMessage(IDC_OENF_CLASS, CB_RESETCONTENT);
         
@@ -78,7 +78,7 @@ BOOL COENewFileDlg::OnInitDialog()
 
         for (int i = 0; i < count; ++i)
         {
-            std::wstring name = Common::wstr(mgrl.GetClassByPos(i)->GetName());
+            std::wstring name = Text::wstr(mgrl.GetClassByPos(i)->GetName());
 
             SendDlgItemMessage(IDC_OENF_CLASS, CB_ADDSTRING, 0, (LPARAM)name.c_str());
 
@@ -103,7 +103,7 @@ void COENewFileDlg::OnCbnSelchange_Category()
 
         OpenEditor::ClassSettingsPtr settings = mgrl.GetClassByPos(SendDlgItemMessage(IDC_OENF_CLASS, CB_GETCURSEL));
 
-        m_template = Common::wstr(settings->GetFilenameTemplate()).c_str();
+        m_template = Text::wstr(settings->GetFilenameTemplate()).c_str();
 
         m_filename = m_template;
 
@@ -134,7 +134,7 @@ void COENewFileDlg::OnBnClicked_Substitution ()
             {
                 ASSERT(::GetDlgItem(m_hWnd, IDC_OENF_SUBSTITUTION + i + 1) == NULL);
                 if (i == 1) menu.AppendMenu(MF_SEPARATOR, 0, (LPCTSTR)0);
-                menu.AppendMenu(MF_STRING|MF_ENABLED, IDC_OENF_SUBSTITUTION + i + 1, Common::wstr(it->menuLabel).c_str());
+                menu.AppendMenu(MF_STRING|MF_ENABLED, IDC_OENF_SUBSTITUTION + i + 1, Text::wstr(it->menuLabel).c_str());
             }
 
             ::SendMessage(hButton, BM_SETCHECK, BST_CHECKED, 0L);
@@ -171,7 +171,7 @@ void COENewFileDlg::OnSubstitution (UINT id)
         ASSERT(index < FormatFields::max_size());
 
         if (index < FormatFields::max_size())
-            m_edtTemplate.InsertAtCurPos(Common::wstr(m_docTemplate.GetFormatFields().at(index).displayFormat).c_str(), -1);
+            m_edtTemplate.InsertAtCurPos(Text::wstr(m_docTemplate.GetFormatFields().at(index).displayFormat).c_str(), -1);
     }
     _OE_DEFAULT_HANDLER_;
 }

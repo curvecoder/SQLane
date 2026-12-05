@@ -67,7 +67,7 @@ void COETemplatesDlg::DoDataExchange(CDataExchange* pDX)
 
     if (pDX->m_bSaveAndValidate)
     {
-        if (!m_template.ValidateUniqueness(Common::str(m_name), m_entry.uuid))
+        if (!m_template.ValidateUniqueness(Text::str(m_name), m_entry.uuid))
         {
             AfxMessageBox(CString(L"The name \"") + m_name + L"\" is not unique!", MB_OK|MB_ICONSTOP);
             pDX->Fail();
@@ -153,7 +153,7 @@ BOOL COETemplatesDlg::OnInitDialog()
     logfont.lfClipPrecision  = CLIP_DEFAULT_PRECIS;
     logfont.lfQuality        = DEFAULT_QUALITY;
     logfont.lfPitchAndFamily = FIXED_PITCH;
-    _tcsncpy(logfont.lfFaceName, Common::wstr(m_textAttr.m_FontName).c_str(), LF_FACESIZE-1);
+    _tcsncpy(logfont.lfFaceName, Text::wstr(m_textAttr.m_FontName).c_str(), LF_FACESIZE-1);
 
 
     CWnd* pWndText = GetDlgItem(IDC_OETF_TEXT);
@@ -206,8 +206,8 @@ void COETemplatesDlg::OnOk()
 {
     OnOK();
 
-    m_entry.name = Common::str(m_name);
-    m_entry.keyword = Common::str(m_keyword);
+    m_entry.name = Text::str(m_name);
+    m_entry.keyword = Text::str(m_keyword);
     m_entry.minLength = m_minKeyLength;
     m_entry.excludedFromSnippets = (m_excludeFromSnippets != FALSE);
     
@@ -229,7 +229,7 @@ void COETemplatesDlg::OnOk()
     if (pos)
         m_text.Delete(pos - buff, 1);
 
-    m_entry.text = Common::str(m_text);
+    m_entry.text = Text::str(m_text);
 }
 
 #ifndef OE_NO_HELP

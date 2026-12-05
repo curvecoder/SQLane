@@ -40,11 +40,11 @@
 #include "Shlwapi.h"
 #include "COMMON/FileSystemAccess.h"
 #include "COMMON/ClipboardTransfer.h"
-#include "COMMON/ResourceText.h"
+#include "Text/ResourceText.h"
 #include "COMMON/AppGlobal.h"
 #include <COMMON/ExceptionHandling.h>
-#include "COMMON/Substitutor.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/Substitutor.h"
+#include "Text/StringTransforms.h"
 #include "COMMON/DisplayFormatting.h"
 //#include "COMMON/VisualAttributesPage.h" // replaced by the CPropTree based page below
 #include "OpenEditor/VisualAttributesPageTree.h"
@@ -73,7 +73,7 @@
 #include "OpenEditor/OEOverwriteFileDlg.h"
 #include "Common/ConfigFilesLocator.h"
 #include "OpenEditor/RecentFileList.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 #include "WindowsCodepage.h"
 #include <tinyxml/tinyxml.h>
 
@@ -471,7 +471,7 @@ void COEDocument::SetPathName (LPCWSTR lpszPathName, BOOL bAddToMRU)
         m_extension = extension;
         if (!m_extensionInitialized
         || AfxMessageBox(L"Filename extension changed. Auto-setup for this extension?", MB_YESNO|MB_ICONQUESTION) == IDYES)
-            getSettingsCatalog().SetClassSettingsByExt(Common::str(m_extension), m_settings);
+            getSettingsCatalog().SetClassSettingsByExt(Text::str(m_extension), m_settings);
         m_extensionInitialized = true;
     }
 }
@@ -904,7 +904,7 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
                     AfxThrowUserException(); // it's the most silent exception
             }
             else
-            THROW_APP_EXCEPTION("Cannot open file \"" + Common::str(path) + "\".\n\n" + x.what());
+            THROW_APP_EXCEPTION("Cannot open file \"" + Text::str(path) + "\".\n\n" + x.what());
         }
 
         unsigned long length = mmfile.GetDataLength();
@@ -1282,13 +1282,13 @@ BOOL COEDocument::doSave (LPCWSTR lpszPathName, BOOL bReplace, BOOL bMove)
         if (bReplace && newName.IsEmpty())
         {
             newName = m_orgTitle;
-            make_safe_filename(newName, newName);
+            Text::make_safe_filename(newName, newName);
 
             if (newName.Find (_T('.')) == -1)
             {
                 // append the default suffix if there is one
                 int iStart = 0;
-                CString strExt = Common::wstr(m_settings.GetExtensions()).c_str();
+                CString strExt = Text::wstr(m_settings.GetExtensions()).c_str();
                 newName += '.' + strExt.Tokenize(_T(" ;,"), iStart);
             }
         }
@@ -1305,7 +1305,7 @@ BOOL COEDocument::doSave (LPCWSTR lpszPathName, BOOL bReplace, BOOL bMove)
         {
             // append the default suffix if there is one
             int iStart = 0;
-            CString strExt = Common::wstr(m_settings.GetExtensions()).c_str();
+            CString strExt = Text::wstr(m_settings.GetExtensions()).c_str();
             newName += '.' + strExt.Tokenize(_T(" ;,"), iStart);
         }
     }
@@ -1388,21 +1388,21 @@ void COEDocument::backupFile (LPCWSTR lpszPathName)
                 ::PathRemoveExtension(buff.LockBuffer()); buff.UnlockBuffer();
                 name = buff;
 
-                Common::Substitutor substr;
-                substr.AddPair("<NAME>", Common::str(name));
-                substr.AddPair("<EXT>",  Common::str(ext));
+                Text::Substitutor substr;
+                substr.AddPair("<NAME>", Text::str(name));
+                substr.AddPair("<EXT>",  Text::str(ext));
                 substr << m_settings.GetFileBackupName().c_str();
 
                 //backupPath = path;
                 //backupPath += L"\\";  
                 //backupPath += Common::to_wstr(substr.GetResult()).c_str();
-                ::PathCombine(backupPath.GetBuffer(MAX_PATH), path, Common::wstr(substr.GetResult()).c_str());
+                ::PathCombine(backupPath.GetBuffer(MAX_PATH), path, Text::wstr(substr.GetResult()).c_str());
                 backupPath.ReleaseBuffer();
             }
             break; // 09.03.2003 bug fix, backup file problem if a destination is the current folder
         case EBackupMode::BackupDirectory:
             {
-                CString path = Common::wstr(m_settings.GetFileBackupDirectoryV2()).c_str();
+                CString path = Text::wstr(m_settings.GetFileBackupDirectoryV2()).c_str();
 
                 if (path.IsEmpty())
                 {
@@ -1553,7 +1553,7 @@ void COEDocument::LoadSettingsCatalog ()
     if (!exists)
     {
         string text;
-        if (AppLoadTextFromResources(L"custom.keymap", L"TEXT", text))
+        if (Text::AppLoadTextFromResources(L"custom.keymap", L"TEXT", text))
             std::ofstream(path.c_str()) << text;
     }
 }
@@ -1574,7 +1574,7 @@ void COEDocument::ReloadTemplates ()
         if (::PathFileExists(file.c_str()))
         {
             if (!::CopyFile(file.c_str(), (file + L".old").c_str(), FALSE))
-                THROW_APP_EXCEPTION("Cannot backup file \"" + Common::str(file) + "\"");
+                THROW_APP_EXCEPTION("Cannot backup file \"" + Text::str(file) + "\"");
         }
     }
 
@@ -1631,7 +1631,7 @@ bool COEDocument::ShowSettingsDialog (SettingsDialogCallback* callback)
     COEBackupPageTree ap(mgr);                  
     COEEditingPageTree ep(mgr);                  
     COEBlockPageTree bp(mgr);                  
-    COEClassPageTree cp(mgr, Common::wstr(category).c_str());
+    COEClassPageTree cp(mgr, Text::wstr(category).c_str());
     COETemplatesPage tp(mgr, category.c_str());
     COEPlsSqlOutlinePageTree op(mgr);
     COESqlFormatPageTree  sfpTree(mgr);
@@ -1646,7 +1646,7 @@ bool COEDocument::ShowSettingsDialog (SettingsDialogCallback* callback)
     }
 
     CVisualAttributesPageTree vp(vasets, _T("Editor::Fonts and Colors"),
-        Common::wstr(category).c_str());
+        Text::wstr(category).c_str());
     
     if (callback) 
         callback->BeforePageAdding(sheet);
@@ -1716,7 +1716,7 @@ void COEDocument::ShowTemplateDialog (OpenEditor::TemplatePtr, int index, const 
     COETemplatesPage tp(mgr, category.c_str(), index);
     tp.m_psp.pszTitle = L"Templates";
     tp.m_psp.dwFlags |= PSP_USETITLE;
-    tp.SetNewTemplateText(Common::str(text));
+    tp.SetNewTemplateText(Text::str(text));
 
     sheet.AddPage(&tp);
 

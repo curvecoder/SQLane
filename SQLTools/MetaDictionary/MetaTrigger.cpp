@@ -24,11 +24,11 @@
 
 #include "MetaDictionary/MetaTrigger.h"
 
-#include "COMMON/StringTransforms.h"
 #include "MetaDictionary/DdlText.h"
 #include "MetaDictionary/MetaSettings.h"
 #include "MetaDictionary/TextOutput.h"
 #include "SQLWorksheet/PlsSqlParser.h"
+#include "Text/StringTransforms.h"
 
 #include <cstdint>
 #include <memory>
@@ -197,9 +197,9 @@ int WriteTableTriggerHeader(const Trigger& trigger, const DescriptionNames& name
     out.Put("CREATE OR REPLACE TRIGGER ");
     out.PutOwnerAndName(trigger.Owner(), trigger.Name(), QualifiesTriggerName(trigger, settings));
 
-    std::istringstream between(Common::sub_str(description, names.triggerNameEnd.line,
-                                               names.triggerNameEnd.endCol(), names.tableNameStart.line,
-                                               names.tableNameStart.begCol()));
+    std::istringstream between(Text::sub_str(description, names.triggerNameEnd.line,
+                                             names.triggerNameEnd.endCol(), names.tableNameStart.line,
+                                             names.tableNameStart.begCol()));
     std::string buffer;
     int lines = 0;
     for (int line = 0; std::getline(between, buffer); ++line) {
@@ -211,7 +211,7 @@ int WriteTableTriggerHeader(const Trigger& trigger, const DescriptionNames& name
     }
     out.PutOwnerAndName(trigger.m_strTableOwner, trigger.m_strTableName, settings.m_ShemaName);
     return lines +
-           PutLines(out, Common::sub_str(description, names.tableNameEnd.line, names.tableNameEnd.endCol()));
+           PutLines(out, Text::sub_str(description, names.tableNameEnd.line, names.tableNameEnd.endCol()));
 }
 
 int WriteWhenClauseAndBody(const Trigger& trigger, TextOutput& out, const WriteSettings& settings)

@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include <string>
 #include "VisualAttributes.h"
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -139,7 +139,7 @@ CFont* VisualAttribute::NewFont () const
           m_FontUnderline ? 1 : 0,
           0, ANSI_CHARSET,//DEFAULT_CHARSET,
           OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
-          wstr(m_FontName).c_str()
+          Text::wstr(m_FontName).c_str()
         );
 
     return font;

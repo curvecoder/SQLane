@@ -23,7 +23,7 @@
 #include "App/SQLTools.h"
 #include "DatabaseBrowser/DBBrowserDbLinkList.h"
 #include "OCI8/BCursor.h"
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "COMMON/AppGlobal.h"
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>
@@ -68,7 +68,7 @@ END_MESSAGE_MAP()
             {
                 ActivePrimeExecutionOnOff onOff;
 
-                Common::Substitutor subst;
+                Text::Substitutor subst;
                 OCI8::EServerVersion servVer = connect.GetVersion();
                 subst.AddPair("<RULE>", (servVer < OCI8::esvServer10X) ? "/*+RULE*/" : "");
                 subst << csz_sttm;
@@ -112,7 +112,7 @@ void DBBrowserDbLinkList::RefreshEntry (int /*entry*/)
 
 void DBBrowserDbLinkList::MakeDropSql (int entry, std::string& sql) const
 {
-    Common::Substitutor subst;
+    Text::Substitutor subst;
     subst.AddPair("<PUBLIC>", !strcmp(GetSchema(), "PUBLIC") ? "PUBLIC" : "");
     subst.AddPair("<NAME>", GetObjectName(entry));
     subst <<  ("DROP <PUBLIC> DATABASE LINK \"<NAME>\"");

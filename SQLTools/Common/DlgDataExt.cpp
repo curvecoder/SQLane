@@ -46,11 +46,11 @@ void DDX_Text (CDataExchange* pDX, int nIDC, std::string& value)
     {
         std::wstring buff;
         DDX_Text(pDX, nIDC, buff);
-        value = Common::str(buff);
+        value = Text::str(buff);
     }
     else
     {
-        std::wstring buff = Common::wstr(value);
+        std::wstring buff = Text::wstr(value);
         DDX_Text(pDX, nIDC, buff);
     }
 }
@@ -77,7 +77,7 @@ void DDV_MaxChars (CDataExchange* pDX, const std::string& _value, int nChars)
 {
     ASSERT(nChars >= 1);        // allow them something
 
-    std::wstring value = Common::wstr(_value);
+    std::wstring value = Text::wstr(_value);
 
     if (pDX->m_bSaveAndValidate
     && static_cast<int>(value.length()) > nChars)

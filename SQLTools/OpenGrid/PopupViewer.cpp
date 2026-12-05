@@ -473,7 +473,7 @@ void PopupFrameWnd::SetEditorWordWrap (bool bWordWrap)
 
 void PopupFrameWnd::SetPopupText (const std::string& text)
 { 
-    std::wstring wtext = Common::wstr(text);
+    std::wstring wtext = Text::wstr(text);
 
     if (m_EditBox.m_hWnd) 
         m_EditBox.SetWindowText(wtext.c_str()); 

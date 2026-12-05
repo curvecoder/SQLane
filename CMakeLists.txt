@@ -83,9 +83,9 @@ if(NOT MSVC)
         compat/winapi/ExceptionHandlingStandIn.cpp
         compat/winapi/ResourceTextStandIn.cpp
         compat/winapi/Win32Api.cpp
-        SQLTools/Common/MyUtf.cpp
-        SQLTools/Common/StringTransforms.cpp
-        SQLTools/Common/Substitutor.cpp
+        SQLTools/Text/MyUtf.cpp
+        SQLTools/Text/StringTransforms.cpp
+        SQLTools/Text/Substitutor.cpp
         SQLTools/Common/XmlDocumentFile.cpp
         SQLTools/Common/VisualAttributes.cpp
         SQLTools/OpenEditor/OEPairMatchLanguageSupport.cpp

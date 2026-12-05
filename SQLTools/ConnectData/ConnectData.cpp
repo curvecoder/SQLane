@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "ConnectData.h"
 #include "TinyXml/TinyXml.h"
-#include "COMMON/MyUtf.h"
+#include "Text/MyUtf.h"
 #include "ConnectData/Base64Text.h"
 #include "ConnectData/DpapiCipher.h"
 #include "ConnectData/MasterKeyCipher.h"
@@ -102,7 +102,7 @@ ConnectData::ConnectData ()
             try
             {
                 string plain;
-                LegacyDecrypt(Common::str(std::wstring(password)), string(stored), plain);
+                LegacyDecrypt(Text::str(std::wstring(password)), string(stored), plain);
                 return plain;
             }
             // A wrong password is an answer, not a failure: the caller asks for the password again. A corrupt
@@ -140,8 +140,8 @@ bool ConnectData::GetConnectEntry (int row, ConnectEntry& entry, const wstring& 
     try
     {
         string buff;
-        Decrypt(Common::str(password), entry.m_Password, buff);
-        entry.m_DecryptedPassword = Common::wstr(buff);
+        Decrypt(Text::str(password), entry.m_Password, buff);
+        entry.m_DecryptedPassword = Text::wstr(buff);
         return true;
     }
     // The master password was accepted by the probe, so only this value is unreadable: the profile stays
@@ -161,7 +161,7 @@ void ConnectData::AppendConnectEntry (const ConnectEntry& _entry, const wstring&
     entry.SetUsageCounter(1);
     
     if (m_SavePasswords)
-        Encrypt(Common::str(password), Common::str(entry.m_DecryptedPassword), entry.m_Password);
+        Encrypt(Text::str(password), Text::str(entry.m_DecryptedPassword), entry.m_Password);
     else
         entry.m_Password.clear();
 
@@ -177,7 +177,7 @@ void ConnectData::SetConnectEntry (int row, const ConnectEntry& _entry, const ws
     entry.SetUsageCounter(usageCounter);
     
     if (m_SavePasswords)
-        Encrypt(Common::str(password), Common::str(entry.m_DecryptedPassword), entry.m_Password);
+        Encrypt(Text::str(password), Text::str(entry.m_DecryptedPassword), entry.m_Password);
     else
         entry.m_Password.clear();
 
@@ -216,7 +216,7 @@ void ConnectData::ResetPasswordsAndScriptOnLogin (const std::wstring& password)
     }
 
     chooseKey(password);
-    EncryptAll(Common::str(password));
+    EncryptAll(Text::str(password));
     m_legacyFormat = false;
 }
 
@@ -232,9 +232,9 @@ void ConnectData::ChangePassword (const std::wstring& oldPassword, const std::ws
     const std::vector<ConnectEntry> entries = m_entries;
     try
     {
-        DecryptAll(Common::str(oldPassword));
+        DecryptAll(Text::str(oldPassword));
         chooseKey(newPassword);
-        EncryptAll(Common::str(newPassword));
+        EncryptAll(Text::str(newPassword));
     }
     catch (...)
     {
@@ -290,7 +290,7 @@ void ConnectData::Encrypt (const string& password, const string& in, string& out
     loadKeyParameters();
     try
     {
-        out = m_keyring.Seal(Common::wstr(password), in);
+        out = m_keyring.Seal(Text::wstr(password), in);
     }
     // DPAPI and CNG failures reach the dialogs as encryption errors, which they already report.
     catch (const ConnectSecrets::SecretCipherError& e)
@@ -306,7 +306,7 @@ void ConnectData::Decrypt (const string& password, const string& in, string& out
     std::variant<std::string, ConnectSecrets::OpenFailure> opened;
     try
     {
-        opened = m_keyring.Open(Common::wstr(password), in);
+        opened = m_keyring.Open(Text::wstr(password), in);
     }
     catch (const ConnectSecrets::SecretCipherError& e)
     {
@@ -327,7 +327,7 @@ bool ConnectData::TestPassword (const std::wstring& password) const
     try
     {
         string dummy;
-        Decrypt(Common::str(password), m_Probe, dummy);
+        Decrypt(Text::str(password), m_Probe, dummy);
         return true;
     }
     catch (const InvalidMasterPasswordException&)
@@ -343,8 +343,8 @@ bool ConnectData::DecryptOnLoginPlSqlBlock (const std::wstring& password, std::w
     try
     {
         string buff;
-        Decrypt(Common::str(password), m_OnLoginPlSqlBlock, buff);
-        block = Common::wstr(buff);
+        Decrypt(Text::str(password), m_OnLoginPlSqlBlock, buff);
+        block = Text::wstr(buff);
         return true;
     }
     catch (const InvalidMasterPasswordException&)
@@ -357,7 +357,7 @@ bool ConnectData::DecryptOnLoginPlSqlBlock (const std::wstring& password, std::w
 
 void ConnectData::EncryptOnLoginPlSqlBlock (const std::wstring& password, const std::wstring& block)
 {
-    Encrypt(Common::str(password), Common::str(block), m_OnLoginPlSqlBlock);
+    Encrypt(Text::str(password), Text::str(block), m_OnLoginPlSqlBlock);
 }
 
 void ConnectData::EncryptAll (const string& password)
@@ -377,7 +377,7 @@ void ConnectData::EncryptAll (const string& password)
         it->m_status = ConnectEntry::MODIFIED;
         
         if (m_SavePasswords) 
-            Encrypt(password, Common::str(it->m_DecryptedPassword), it->m_Password);
+            Encrypt(password, Text::str(it->m_DecryptedPassword), it->m_Password);
         else
             it->m_Password.clear();
     }
@@ -400,12 +400,12 @@ void ConnectData::DecryptAll (const string& password)
     {
         it->m_status = ConnectEntry::MODIFIED;
         Decrypt(password, it->m_Password, buff);
-        it->m_DecryptedPassword = Common::wstr(buff);
+        it->m_DecryptedPassword = Text::wstr(buff);
     }
 }
 
 void ConnectData::EncryptProbe (const std::wstring& password)
 {
     if (m_Probe == PROBE)
-        Encrypt(Common::str(password), m_Probe.c_str(), m_Probe);
+        Encrypt(Text::str(password), m_Probe.c_str(), m_Probe);
 }

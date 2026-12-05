@@ -22,11 +22,11 @@
 #include <sstream>
 #include <algorithm>
 #include "TinyXml/TinyXml.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/StringTransforms.h"
 #include "COMMON/ExceptionHandling.h"
-#include "COMMON/ResourceText.h"
+#include "Text/ResourceText.h"
 #include "OpenEditor/OELanguageXmlStreamer.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 #include "Common/XmlDocumentFile.h"
 
 #ifdef _AFX
@@ -116,7 +116,7 @@ void LanguageXmlStreamer::operator << (const LanguagesCollection&)
     doc.LinkEndChild(rootElem.release());
 
     if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
-        throw Common::AppException("Cannot save \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
+        throw Common::AppException("Cannot save \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 }
 
 void LanguageXmlStreamer::write (const Language& lang, TiXmlElement* langElem)
@@ -169,7 +169,7 @@ void LanguageXmlStreamer::write (const LanguageKeywordMapPtr& keywordMap, const 
             if (groupIndex == it->second.groupIndex)
             {
                 if (keywordIndex) out << ' ';
-                out << Common::str(it->second.keyword);
+                out << Text::str(it->second.keyword);
                 keywordIndex++;
             }
 
@@ -193,12 +193,12 @@ void LanguageXmlStreamer::operator >> (LanguagesCollection&)
     if (fileExisted)
     {
         if (!XmlDocumentFile::LoadFile(doc, m_filename.c_str()))
-            THROW_APP_EXCEPTION("Cannot parse \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
+            THROW_APP_EXCEPTION("Cannot parse \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
     }
     else // no problem - will load settings from resources
     {
         string xmlText;
-        if (!AppLoadTextFromResources(::PathFindFileName(m_filename.c_str()), RT_HTML, xmlText) || xmlText.empty())
+        if (!Text::AppLoadTextFromResources(::PathFindFileName(m_filename.c_str()), RT_HTML, xmlText) || xmlText.empty())
             THROW_APP_EXCEPTION("Cannot load language settings from resources");
 
         if (!doc.Parse(xmlText.c_str()))
@@ -212,7 +212,7 @@ void LanguageXmlStreamer::operator >> (LanguagesCollection&)
             int majorVer = -1;
             readXml(langsElem, "MajorVersion", majorVer);
             if (majorVer != MAJOR_VERSION)
-                throw Common::AppException("Cannot load \""  + Common::str(m_filename) + "\".\nERROR: Unsupported languages version.");
+                throw Common::AppException("Cannot load \""  + Text::str(m_filename) + "\".\nERROR: Unsupported languages version.");
 
             // readXml yields 0 when the attribute is missing, so a file old enough not
             // to carry MinorVersion at all is treated as the oldest version too.
@@ -249,7 +249,7 @@ void LanguageXmlStreamer::operator >> (LanguagesCollection&)
                 writeXml(langsElem, "MinorVersion", MINOR_VERSION);
 
                 if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
-                    THROW_APP_EXCEPTION("Cannot save \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
+                    THROW_APP_EXCEPTION("Cannot save \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
             }
         }
     }
@@ -348,7 +348,7 @@ void LanguageXmlStreamer::upgradeKeywords (Language& lang, TiXmlElement* langEle
     {
         resourceLoaded = true;
         string xmlText;
-        if (AppLoadTextFromResources(::PathFindFileName(m_filename.c_str()), RT_HTML, xmlText) && !xmlText.empty())
+        if (Text::AppLoadTextFromResources(::PathFindFileName(m_filename.c_str()), RT_HTML, xmlText) && !xmlText.empty())
             resourceDoc.Parse(xmlText.c_str());
     }
 
@@ -485,10 +485,10 @@ void LanguageXmlStreamer::read (const TiXmlElement* langElem, LanguageKeywordMap
                     string keywordStr;
                     while (getline(in, keywordStr, ' '))
                     {
-                        trim_symmetric(keywordStr);
+                        Text::trim_symmetric(keywordStr);
                         if (!keywordStr.empty())
                         {
-                            std::wstring keyword = Common::wstr(keywordStr);
+                            std::wstring keyword = Text::wstr(keywordStr);
                             std::wstring key = keyword;
 
                             if (!caseSensiteve)

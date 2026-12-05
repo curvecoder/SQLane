@@ -19,8 +19,8 @@
 
 #include "Common/PlSqlParserEx.h"
 
-#include "Common/AlternativeQuote.h" // q_closer_for - shared with the other scanners
 #include "Common/PlSqlParser.h"
+#include "Text/AlternativeQuote.h" // Text::q_closer_for - shared with the other scanners
 
 #include <algorithm>
 #include <array>
@@ -590,7 +590,7 @@ bool PlSqlParserEx::ScanQLiteral(Cursor& cursor)
     if (!isQ(qPos) || !tokenStart || qPos + 2 >= text.size() || text[qPos + 1] != L'\'') {
         return false;
     }
-    const wchar_t close = Common::q_closer_for(text[qPos + 2]);
+    const wchar_t close = Text::q_closer_for(text[qPos + 2]);
     if (close == 0) {
         return false;
     }

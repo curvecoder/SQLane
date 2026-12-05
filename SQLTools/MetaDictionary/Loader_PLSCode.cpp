@@ -29,7 +29,7 @@
 #include <strstream>
 #include "config.h"
 //#pragma warning ( disable : 4786 )
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
@@ -130,7 +130,7 @@ namespace OraMetaDict
         const char* sttm = (servVer == OCI8::esvServer9X && !stricmp(type, "TYPE")) 
             ? csz_src_sttm_type_9i : csz_src_sttm;
 
-        Common::Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("<LINE>", "");
         //subst.AddPair("<RULE>", con.GetVersion() < OCI8::esvServer10X? "/*+RULE*/" : "");
         subst << sttm;
@@ -160,7 +160,7 @@ namespace OraMetaDict
             } 
             else // overflow of small buffer -> reread in big buffer
             {   
-                Common::Substitutor ovrfSubst;
+                Text::Substitutor ovrfSubst;
                 ovrfSubst.AddPair("<LINE>", "AND line = :line ");
                 ovrfSubst.AddPair("<RULE>", con.GetVersion() < OCI8::esvServer10X ? "/*+RULE*/" : "");
                 ovrfSubst << sttm;

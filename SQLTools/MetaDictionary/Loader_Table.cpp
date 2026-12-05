@@ -35,8 +35,8 @@
 #include "stdafx.h"
 #include "config.h"
 //#pragma warning ( disable : 4786 )
-#include "COMMON/Substitutor.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/Substitutor.h"
+#include "Text/StringTransforms.h"
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
@@ -303,7 +303,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
     {
         OCI8::EServerVersion servVer = cur.GetConnect().GetVersion();
 
-        Common::Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
         subst.AddPair("<RULE>",      (servVer < OCI8::esvServer10X) ? "/*+RULE*/" : "");
         subst.AddPair("<DURATION>",  (servVer > OCI8::esvServer80X) ? "duration" : "NULL");
@@ -541,7 +541,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
             ovrfCur.GetString(1, p_column->m_strDataDefault);
         }
 
-        trim_symmetric(p_column->m_strDataDefault);
+        Text::trim_symmetric(p_column->m_strDataDefault);
 
         Table& table = dict.LookupTable(cur.ToString(cn_col_owner).c_str(), cur.ToString(cn_col_table_name).c_str());
         table.m_Columns[cur.ToInt(cn_col_column_id) - 1] = p_column;
@@ -552,7 +552,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
     {
         try
         {
-            Common::Substitutor subst;
+            Text::Substitutor subst;
 
             subst.AddPair("<RULE>",        con.GetVersion() < OCI8::esvServer10X ? "/*+RULE*/" : "");
             subst.AddPair("<SRC>",         useDba  ? "dba" : "user");

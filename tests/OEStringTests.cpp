@@ -1,4 +1,4 @@
-#include "Common/OEString.h"
+#include "Text/OEString.h"
 
 #include <doctest/doctest.h>
 
@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 
-using Common::OEString;
+using Text::OEString;
 
 namespace {
 
@@ -19,7 +19,7 @@ template <typename T> std::basic_string<T> Str(std::string_view ascii)
     return {ascii.begin(), ascii.end()};
 }
 
-template <typename T> std::basic_string<T> Text(const OEString<T>& s)
+template <typename T> std::basic_string<T> Contents(const OEString<T>& s)
 {
     if (s.length() == 0) {
         return {};
@@ -59,7 +59,7 @@ TEST_CASE_TEMPLATE("OEString_WhenGivenTerminatedText_CopiesItIntoARoundedBuffer"
 
     const OEString<T> s(source.c_str());
 
-    CHECK(Text(s) == source);
+    CHECK(Contents(s) == source);
     CHECK(s.capacity() == 16);
     CHECK(s.data() != source.data());
 }
@@ -70,7 +70,7 @@ TEST_CASE_TEMPLATE("OEString_WhenGivenALength_CopiesThatManyCharacters", T, char
 
     const OEString<T> s(source.c_str(), 3);
 
-    CHECK(Text(s) == Str<T>("abc"));
+    CHECK(Contents(s) == Str<T>("abc"));
 }
 
 TEST_CASE_TEMPLATE("OEString_WhenGivenAZeroLength_HasNoBuffer", T, char, wchar_t)
@@ -90,7 +90,7 @@ TEST_CASE_TEMPLATE("Copy_WhenSourceOwnsItsText_SharesTheBuffer", T, char, wchar_
 
     const OEString<T> copy = CopyOf(source);
 
-    CHECK(Text(copy) == Str<T>("abc"));
+    CHECK(Contents(copy) == Str<T>("abc"));
     CHECK(copy.data() == source.data());
     CHECK(copy.capacity() == source.capacity());
 }
@@ -102,8 +102,8 @@ TEST_CASE_TEMPLATE("Copy_WhenChanged_LeavesTheSourceIntact", T, char, wchar_t)
 
     copy.append(T('x'));
 
-    CHECK(Text(source) == Str<T>("abc"));
-    CHECK(Text(copy) == Str<T>("abcx"));
+    CHECK(Contents(source) == Str<T>("abc"));
+    CHECK(Contents(copy) == Str<T>("abcx"));
     CHECK(copy.data() != source.data());
 }
 
@@ -128,7 +128,7 @@ TEST_CASE_TEMPLATE("Assign_WhenGivenItself_KeepsTheText", T, char, wchar_t)
 
     s.assign(same);
 
-    CHECK(Text(s) == Str<T>("abc"));
+    CHECK(Contents(s) == Str<T>("abc"));
 }
 
 TEST_CASE_TEMPLATE("Assign_WhenSourceIsEmpty_EmptiesTheTarget", T, char, wchar_t)
@@ -150,8 +150,8 @@ TEST_CASE_TEMPLATE("Assign_WhenTargetWasShared_ReleasesOnlyItsShare", T, char, w
 
     second = Owned<T>("xyz");
 
-    CHECK(Text(first) == Str<T>("abc"));
-    CHECK(Text(second) == Str<T>("xyz"));
+    CHECK(Contents(first) == Str<T>("abc"));
+    CHECK(Contents(second) == Str<T>("xyz"));
 }
 
 TEST_CASE_TEMPLATE("AssignText_WhenExact_AllocatesExactlyTheLength", T, char, wchar_t)
@@ -161,7 +161,7 @@ TEST_CASE_TEMPLATE("AssignText_WhenExact_AllocatesExactlyTheLength", T, char, wc
 
     s.assign(source.c_str(), 5, true);
 
-    CHECK(Text(s) == source);
+    CHECK(Contents(s) == source);
     CHECK(s.capacity() == 5);
 }
 
@@ -189,7 +189,7 @@ TEST_CASE_TEMPLATE("AssignText_WhenTheBufferIsUniqueAndLargeEnough_ReusesIt", T,
 
     s.assign(source.c_str(), 2);
 
-    CHECK(Text(s) == source);
+    CHECK(Contents(s) == source);
     CHECK(s.data() == buffer);
     CHECK(s.capacity() == 16);
 }
@@ -203,8 +203,8 @@ TEST_CASE_TEMPLATE("AssignText_WhenTheBufferIsShared_KeepsTheCapacityAndLeavesTh
 
     second.assign(source.c_str(), 2);
 
-    CHECK(Text(first) == longText);
-    CHECK(Text(second) == source);
+    CHECK(Contents(first) == longText);
+    CHECK(Contents(second) == source);
     CHECK(second.capacity() == 32);
     CHECK(second.data() != first.data());
 }
@@ -228,7 +228,7 @@ TEST_CASE_TEMPLATE("AssignText_WhenLengthIsOmitted_ReadsUpToTheTerminator", T, c
 
     s.assign(source.c_str());
 
-    CHECK(Text(s) == source);
+    CHECK(Contents(s) == source);
 }
 
 TEST_CASE_TEMPLATE("AssignText_WhenExternal_CopiesIntoItsOwnBuffer", T, char, wchar_t)
@@ -240,7 +240,7 @@ TEST_CASE_TEMPLATE("AssignText_WhenExternal_CopiesIntoItsOwnBuffer", T, char, wc
 
     s.assign(source.c_str(), 2);
 
-    CHECK(Text(s) == source);
+    CHECK(Contents(s) == source);
     CHECK(s.capacity() == 16);
     CHECK(s.data() != external.data());
     CHECK(external == Str<T>("abcdef"));
@@ -256,7 +256,7 @@ TEST_CASE_TEMPLATE("AssignStatic_WhenGivenText_PointsToItWithoutCopy", T, char, 
     CHECK(s.data() == external.data());
     CHECK(s.length() == 4);
     CHECK(s.capacity() == 0);
-    CHECK(Text(s) == Str<T>("abcd"));
+    CHECK(Contents(s) == Str<T>("abcd"));
 }
 
 TEST_CASE_TEMPLATE("AssignStatic_WhenTheStringOwnedABuffer_LeavesItsCopies", T, char, wchar_t)
@@ -267,7 +267,7 @@ TEST_CASE_TEMPLATE("AssignStatic_WhenTheStringOwnedABuffer_LeavesItsCopies", T, 
 
     s.assign_static(external.data(), external.size());
 
-    CHECK(Text(copy) == Str<T>("abc"));
+    CHECK(Contents(copy) == Str<T>("abc"));
     CHECK(s.data() == external.data());
 }
 
@@ -297,7 +297,7 @@ TEST_CASE_TEMPLATE("AppendChar_WhenEmpty_AllocatesSixteen", T, char, wchar_t)
 
     s.append(T('a'));
 
-    CHECK(Text(s) == Str<T>("a"));
+    CHECK(Contents(s) == Str<T>("a"));
     CHECK(s.capacity() == 16);
 }
 
@@ -308,7 +308,7 @@ TEST_CASE_TEMPLATE("AppendChar_WhenFull_GrowsToTheNextMultipleOfSixteen", T, cha
 
     s.append(T('b'));
 
-    CHECK(Text(s) == sixteen + T('b'));
+    CHECK(Contents(s) == sixteen + T('b'));
     CHECK(s.capacity() == 32);
 }
 
@@ -320,7 +320,7 @@ TEST_CASE_TEMPLATE("AppendChar_WhenExternal_CopiesTheTextFirst", T, char, wchar_
 
     s.append(T('c'));
 
-    CHECK(Text(s) == Str<T>("abc"));
+    CHECK(Contents(s) == Str<T>("abc"));
     CHECK(s.capacity() == 16);
     CHECK(external == Str<T>("ab"));
 }
@@ -345,7 +345,7 @@ TEST_CASE_TEMPLATE("AppendText_WhenGivenCharacters_AddsThemAndGrows", T, char, w
 
     s.append(source.c_str(), source.size());
 
-    CHECK(Text(s) == Str<T>("abc") + source);
+    CHECK(Contents(s) == Str<T>("abc") + source);
     CHECK(s.capacity() == 32);
 }
 
@@ -357,7 +357,7 @@ TEST_CASE_TEMPLATE("AppendString_WhenOtherIsEmpty_ChangesNothing", T, char, wcha
 
     s.append(empty);
 
-    CHECK(Text(s) == Str<T>("abc"));
+    CHECK(Contents(s) == Str<T>("abc"));
     CHECK(s.data() == buffer);
 }
 
@@ -370,8 +370,8 @@ TEST_CASE_TEMPLATE("AppendString_WhenOtherIsExternal_AddsItsText", T, char, wcha
 
     s.append(other);
 
-    CHECK(Text(s) == Str<T>("abcdef"));
-    CHECK(Text(other) == Str<T>("def"));
+    CHECK(Contents(s) == Str<T>("abcdef"));
+    CHECK(Contents(other) == Str<T>("def"));
 }
 
 TEST_CASE_TEMPLATE("Insert_WhenPositionIsPastTheEnd_ThrowsOutOfRange", T, char, wchar_t)
@@ -390,7 +390,7 @@ TEST_CASE_TEMPLATE("Insert_WhenLengthIsZero_IgnoresThePosition", T, char, wchar_
 
     s.insert(10, source.c_str(), 0);
 
-    CHECK(Text(s) == Str<T>("abc"));
+    CHECK(Contents(s) == Str<T>("abc"));
 }
 
 TEST_CASE_TEMPLATE("Insert_WhenPositionIsInsideOrAtTheEnds_PlacesTheText", T, char, wchar_t)
@@ -406,7 +406,7 @@ TEST_CASE_TEMPLATE("Insert_WhenPositionIsInsideOrAtTheEnds_PlacesTheText", T, ch
     s.insert(0, start.c_str(), 1);
     s.insert(6, end.c_str(), 1);
 
-    CHECK(Text(s) == Str<T>("<abcde>"));
+    CHECK(Contents(s) == Str<T>("<abcde>"));
 }
 
 TEST_CASE_TEMPLATE("Insert_WhenLengthIsOmitted_ReadsUpToTheTerminator", T, char, wchar_t)
@@ -416,7 +416,7 @@ TEST_CASE_TEMPLATE("Insert_WhenLengthIsOmitted_ReadsUpToTheTerminator", T, char,
 
     s.insert(1, source.c_str());
 
-    CHECK(Text(s) == Str<T>("abcd"));
+    CHECK(Contents(s) == Str<T>("abcd"));
 }
 
 TEST_CASE_TEMPLATE("Insert_WhenExternal_CopiesTheTextFirst", T, char, wchar_t)
@@ -428,7 +428,7 @@ TEST_CASE_TEMPLATE("Insert_WhenExternal_CopiesTheTextFirst", T, char, wchar_t)
 
     s.insert(1, source.c_str(), 1);
 
-    CHECK(Text(s) == Str<T>("abc"));
+    CHECK(Contents(s) == Str<T>("abc"));
     CHECK(external == Str<T>("ac"));
 }
 
@@ -440,8 +440,8 @@ TEST_CASE_TEMPLATE("Insert_WhenShared_LeavesTheCopy", T, char, wchar_t)
 
     s.insert(1, source.c_str(), 1);
 
-    CHECK(Text(s) == Str<T>("abc"));
-    CHECK(Text(copy) == Str<T>("ac"));
+    CHECK(Contents(s) == Str<T>("abc"));
+    CHECK(Contents(copy) == Str<T>("ac"));
 }
 
 TEST_CASE_TEMPLATE("Replace_WhenPositionIsOutOfRange_ThrowsOutOfRange", T, char, wchar_t)
@@ -459,7 +459,7 @@ TEST_CASE_TEMPLATE("Replace_WhenExternal_ChangesOnlyItsOwnCopy", T, char, wchar_
 
     s.replace(1, T('x'));
 
-    CHECK(Text(s) == Str<T>("axc"));
+    CHECK(Contents(s) == Str<T>("axc"));
     CHECK(external == Str<T>("abc"));
     CHECK(s.capacity() == 16);
 }
@@ -471,8 +471,8 @@ TEST_CASE_TEMPLATE("Replace_WhenShared_LeavesTheCopy", T, char, wchar_t)
 
     s.replace(0, T('x'));
 
-    CHECK(Text(s) == Str<T>("xbc"));
-    CHECK(Text(copy) == Str<T>("abc"));
+    CHECK(Contents(s) == Str<T>("xbc"));
+    CHECK(Contents(copy) == Str<T>("abc"));
 }
 
 TEST_CASE_TEMPLATE("Erase_WhenFromIsPastTheEnd_ThrowsOutOfRange", T, char, wchar_t)
@@ -489,7 +489,7 @@ TEST_CASE_TEMPLATE("Erase_WhenFromIsTheEnd_ChangesNothing", T, char, wchar_t)
 
     s.erase(3);
 
-    CHECK(Text(s) == Str<T>("abc"));
+    CHECK(Contents(s) == Str<T>("abc"));
     CHECK(s.data() == buffer);
 }
 
@@ -512,9 +512,9 @@ TEST_CASE_TEMPLATE("Erase_WhenTheTailOfOwnedText_ReallocatesToTheRemainingLength
 
     s.erase(5);
 
-    CHECK(Text(s) == Str<T>("abcde"));
+    CHECK(Contents(s) == Str<T>("abcde"));
     CHECK(s.capacity() == 16);
-    CHECK(Text(copy) == longText);
+    CHECK(Contents(copy) == longText);
 }
 
 TEST_CASE_TEMPLATE("Erase_WhenTheTailOfExternalText_ShortensWithoutCopy", T, char, wchar_t)
@@ -525,7 +525,7 @@ TEST_CASE_TEMPLATE("Erase_WhenTheTailOfExternalText_ShortensWithoutCopy", T, cha
 
     s.erase(2, 10);
 
-    CHECK(Text(s) == Str<T>("ab"));
+    CHECK(Contents(s) == Str<T>("ab"));
     CHECK(s.data() == external.data());
     CHECK(s.capacity() == 0);
 }
@@ -538,7 +538,7 @@ TEST_CASE_TEMPLATE("Erase_WhenTheHeadOfExternalText_AdvancesThePointer", T, char
 
     s.erase(0, 2);
 
-    CHECK(Text(s) == Str<T>("cdef"));
+    CHECK(Contents(s) == Str<T>("cdef"));
     CHECK(s.data() == &external[2]);
     CHECK(s.capacity() == 0);
 }
@@ -550,9 +550,9 @@ TEST_CASE_TEMPLATE("Erase_WhenTheMiddleOfOwnedText_KeepsTheCapacity", T, char, w
 
     s.erase(1, 2);
 
-    CHECK(Text(s) == Str<T>("adef"));
+    CHECK(Contents(s) == Str<T>("adef"));
     CHECK(s.capacity() == 16);
-    CHECK(Text(copy) == Str<T>("abcdef"));
+    CHECK(Contents(copy) == Str<T>("abcdef"));
 }
 
 TEST_CASE_TEMPLATE("Erase_WhenTheMiddleOfExternalText_CopiesTheTextFirst", T, char, wchar_t)
@@ -563,7 +563,7 @@ TEST_CASE_TEMPLATE("Erase_WhenTheMiddleOfExternalText_CopiesTheTextFirst", T, ch
 
     s.erase(2, 2);
 
-    CHECK(Text(s) == Str<T>("abef"));
+    CHECK(Contents(s) == Str<T>("abef"));
     CHECK(s.capacity() == 16);
     CHECK(external == Str<T>("abcdef"));
 }
@@ -574,7 +574,7 @@ TEST_CASE_TEMPLATE("Truncate_WhenTrailingWhiteSpace_RemovesIt", T, char, wchar_t
 
     s.truncate();
 
-    CHECK(Text(s) == Str<T>("a b"));
+    CHECK(Contents(s) == Str<T>("a b"));
 }
 
 TEST_CASE_TEMPLATE("Truncate_WhenOnlyWhiteSpace_LeavesAnEmptyString", T, char, wchar_t)
@@ -594,7 +594,7 @@ TEST_CASE_TEMPLATE("Truncate_WhenExternal_ShortensWithoutCopy", T, char, wchar_t
 
     s.truncate();
 
-    CHECK(Text(s) == Str<T>("ab"));
+    CHECK(Contents(s) == Str<T>("ab"));
     CHECK(s.data() == external.data());
     CHECK(external == Str<T>("ab  "));
 }
@@ -628,7 +628,7 @@ TEST_CASE_TEMPLATE("Reserve_WhenLargerThanTheText_KeepsItAndRoundsTheCapacity", 
     const T* const buffer = s.reserve(20);
 
     CHECK(buffer == s.data());
-    CHECK(Text(s) == Str<T>("abc"));
+    CHECK(Contents(s) == Str<T>("abc"));
     CHECK(s.capacity() == 32);
 }
 
@@ -640,7 +640,7 @@ TEST_CASE_TEMPLATE("Reserve_WhenSmallerThanTheText_ChangesNothing", T, char, wch
     const T* const buffer = s.reserve(2);
 
     CHECK(buffer == before);
-    CHECK(Text(s) == Str<T>("abcdef"));
+    CHECK(Contents(s) == Str<T>("abcdef"));
     CHECK(s.capacity() == 16);
 }
 
@@ -652,8 +652,8 @@ TEST_CASE_TEMPLATE("Reserve_WhenSmallerThanASharedText_GivesABufferOfItsOwn", T,
     T* const buffer = s.reserve(2);
     *buffer = T('x');
 
-    CHECK(Text(copy) == Str<T>("abcdef"));
-    CHECK(Text(s) == Str<T>("xbcdef"));
+    CHECK(Contents(copy) == Str<T>("abcdef"));
+    CHECK(Contents(s) == Str<T>("xbcdef"));
     CHECK(s.capacity() == 16);
 }
 
@@ -666,7 +666,7 @@ TEST_CASE_TEMPLATE("Reserve_WhenSmallerThanAnExternalText_CopiesIt", T, char, wc
     const T* const buffer = s.reserve(2);
 
     CHECK(buffer != external.data());
-    CHECK(Text(s) == Str<T>("abcdef"));
+    CHECK(Contents(s) == Str<T>("abcdef"));
     CHECK(s.capacity() == 16);
 }
 
@@ -678,7 +678,7 @@ TEST_CASE_TEMPLATE("Reserve_WhenBelowTheCapacity_ReallocatesSmaller", T, char, w
     static_cast<void>(s.reserve(5));
 
     CHECK(s.capacity() == 16);
-    CHECK(Text(s) == Str<T>("abc"));
+    CHECK(Contents(s) == Str<T>("abc"));
 }
 
 TEST_CASE_TEMPLATE("Reserve_WhenExternal_CopiesTheText", T, char, wchar_t)
@@ -690,7 +690,7 @@ TEST_CASE_TEMPLATE("Reserve_WhenExternal_CopiesTheText", T, char, wchar_t)
     const T* const buffer = s.reserve(10);
 
     CHECK(buffer != external.data());
-    CHECK(Text(s) == Str<T>("abc"));
+    CHECK(Contents(s) == Str<T>("abc"));
     CHECK(s.capacity() == 16);
 }
 
@@ -703,7 +703,7 @@ TEST_CASE_TEMPLATE("SetLength_WhenWithinTheCapacity_KeepsThatManyCharacters", T,
 
     s.set_length(2);
 
-    CHECK(Text(s) == Str<T>("xy"));
+    CHECK(Contents(s) == Str<T>("xy"));
 }
 
 TEST_CASE_TEMPLATE("SetLength_WhenBeyondTheCapacity_ThrowsLengthError", T, char, wchar_t)
@@ -765,7 +765,7 @@ TEST_CASE_TEMPLATE("Cleanup_WhenShared_LeavesTheCopy", T, char, wchar_t)
     CHECK(s.length() == 0);
     CHECK(s.capacity() == 0);
     CHECK(s.data() == nullptr);
-    CHECK(Text(copy) == Str<T>("abc"));
+    CHECK(Contents(copy) == Str<T>("abc"));
 }
 
 TEST_CASE_TEMPLATE("Cleanup_WhenExternal_ForgetsTheText", T, char, wchar_t)

@@ -139,7 +139,7 @@ void Variable::Bind (Statement& sttm, const char* name)
 {
     OCIBind* bndhp;
 
-    wstring wname = Common::wstr(name);
+    wstring wname = Text::wstr(name);
 
     switch (m_type)
     {
@@ -210,7 +210,7 @@ void RefCursorVariable::Bind (Statement& sttm, const char* name)
 {
     OCIBind* bndhp;
 
-    wstring wname = Common::wstr(name);
+    wstring wname = Text::wstr(name);
 
     sttm.GetConnect().CHECK(
         OCIBindByName(sttm.GetOCIStmt(), &bndhp, sttm.GetOCIError(), (OraText*)wname.c_str(), wname.length()*sizeof(wchar_t),
@@ -312,7 +312,7 @@ void StringVar::Assign (const char* _str, int _size)
     if (_size == -1)
         _size = strlen(_str);
 
-    wstring str = Common::wstr(_str, _size);
+    wstring str = Text::wstr(_str, _size);
 
     int size = str.length() * sizeof(wchar_t);
 
@@ -358,9 +358,9 @@ void StringVar::GetString (std::string& strbuff, const std::string& null) const
             if ( ((const wchar_t*)((char*)m_buffer + sizeof(int)))[length-1] != 0 ) 
                 break;
 
-        //strbuff = Common::str((wchar_t*)((char*)m_buffer + sizeof(int)), length2);
+        //strbuff = Text::str((wchar_t*)((char*)m_buffer + sizeof(int)), length2);
         //_ASSERT(length == length2);
-        strbuff = Common::str((wchar_t*)((char*)m_buffer + sizeof(int)), length);
+        strbuff = Text::str((wchar_t*)((char*)m_buffer + sizeof(int)), length);
     }
 }
 
@@ -452,7 +452,7 @@ void CharVar::Assign (const char* _str, int _size)
 
     if (_size > 0)
     {
-        wstring str = Common::wstr(_str, _size);
+        wstring str = Text::wstr(_str, _size);
 
         int capacity = m_buffer_size / static_cast<int>(sizeof(wchar_t));
 
@@ -487,7 +487,7 @@ void CharVar::GetString (std::string& strbuff, const std::string& null) const
     else
     {
         int length = m_buffer_size / static_cast<int>(sizeof(wchar_t));
-        strbuff = Common::str(reinterpret_cast<const wchar_t*>(m_buffer), length);
+        strbuff = Text::str(reinterpret_cast<const wchar_t*>(m_buffer), length);
     }
 }
 
@@ -521,7 +521,7 @@ void StringZVar::Assign (const char* _str, int _size)
 
     if (_size > 0)
     {
-        std::wstring w = Common::wstr(_str, _size);
+        std::wstring w = Text::wstr(_str, _size);
         if ((static_cast<int>(w.size()) + 1) * static_cast<int>(sizeof(wchar_t)) > GetBufferSize())
             _RAISE(Exception(0, "OCI8::StringZVar::Assign(): String buffer overflow!"));
 
@@ -553,7 +553,7 @@ void StringZVar::GetString (std::string& strbuff, const std::string& null) const
     {
         // buffer contains NUL-terminated wide string
         const wchar_t* w = reinterpret_cast<const wchar_t*>(m_buffer);
-        strbuff = Common::str(w);
+        strbuff = Text::str(w);
     }
 }
 
@@ -677,7 +677,7 @@ void LongStringVar::GetString (std::string& strbuff, const std::string& null) co
     while (wchar_count > 0 && wp[wchar_count - 1] == 0)
         --wchar_count;
 
-    strbuff = Common::str(wp, wchar_count);
+    strbuff = Text::str(wp, wchar_count);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -695,7 +695,7 @@ m_connect(connect)
 NumberVar::NumberVar (Connect& connect, const string& numberFormat)
 : Variable(&m_value, SQLT_VNU, sizeof(m_value)),
 m_connect(connect),
-m_numberFormat(Common::wstr(numberFormat))
+m_numberFormat(Text::wstr(numberFormat))
 {
     OCINumberSetZero(m_connect.GetOCIError(), &m_value);
 }
@@ -773,7 +773,7 @@ void NumberVar::GetString (std::string& strbuff, const std::string& null) const
         if (!numericChars.empty())
         {
             nls_param = L"NLS_NUMERIC_CHARACTERS='";
-            nls_param += Common::wstr(numericChars);
+            nls_param += Text::wstr(numericChars);
             nls_param += L'\'';
         }
 
@@ -789,7 +789,7 @@ void NumberVar::GetString (std::string& strbuff, const std::string& null) const
                 static_cast<ub4>(nls_param.length() * sizeof(wchar_t)),
                 &buffer_size, buffer));
 
-            strbuff = Common::str(reinterpret_cast<wchar_t*>(buffer), buffer_size / sizeof(wchar_t));
+            strbuff = Text::str(reinterpret_cast<wchar_t*>(buffer), buffer_size / sizeof(wchar_t));
         }
         catch (const Exception& x)
         {
@@ -938,10 +938,10 @@ m_connect(connect)
 DateVar::DateVar (Connect& connect, const string& dateFormat)
 : Variable(&m_value, SQLT_ODT, sizeof(m_value)),
 m_connect(connect),
-m_dateFormat(Common::wstr(dateFormat))
+m_dateFormat(Text::wstr(dateFormat))
 {
     if (m_dateFormat.empty())
-        m_dateFormat = Common::wstr(m_connect.GetNlsDateFormat());
+        m_dateFormat = Text::wstr(m_connect.GetNlsDateFormat());
 }
 
 void DateVar::GetString (std::string& strbuff, const std::string& null) const
@@ -953,7 +953,7 @@ void DateVar::GetString (std::string& strbuff, const std::string& null) const
         wchar_t buffer[256];
         ub4 buffer_size = sizeof(buffer);
 
-        //wstring nlsLanguage = Common::wstr(m_connect.GetNlsLanguage());
+        //wstring nlsLanguage = Text::wstr(m_connect.GetNlsLanguage());
 
         m_connect.CHECK(OCIDateToText(m_connect.GetOCIError(), &m_value, 
             (const OraText*)m_dateFormat.c_str(), static_cast<ub1>(m_dateFormat.length() * sizeof(wchar_t)), 
@@ -962,7 +962,7 @@ void DateVar::GetString (std::string& strbuff, const std::string& null) const
             0/*nls_params*/, 0/*nls_p_length*/,
             &buffer_size, (OraText*)buffer));
 
-        strbuff = Common::str(reinterpret_cast<wchar_t*>(buffer), buffer_size / sizeof(wchar_t));
+        strbuff = Text::str(reinterpret_cast<wchar_t*>(buffer), buffer_size / sizeof(wchar_t));
     }
 }
 
@@ -989,17 +989,17 @@ TimestampVar::TimestampVar (Connect& connect, ESubtype subtype)
 
 TimestampVar::TimestampVar (Connect& connect, ESubtype subtype, const string& dateFormat)
 : NativeOciVariable(connect, static_cast<ub2>(subtype), sqlt_dtype_map(static_cast<ub2>(subtype))),
-m_dateFormat(Common::wstr(dateFormat))
+m_dateFormat(Text::wstr(dateFormat))
 {
     if (m_dateFormat.empty())
     {
         switch (subtype)
         {
-        case SQLT_DATE:          m_dateFormat = Common::wstr(m_connect.GetNlsDateFormat()); break;
-        case SQLT_TIME:          m_dateFormat = Common::wstr(m_connect.GetNlsTimeFormat()); break;
-        case SQLT_TIMESTAMP:     m_dateFormat = Common::wstr(m_connect.GetNlsTimestampFormat()); break;
-        case SQLT_TIMESTAMP_TZ:  m_dateFormat = Common::wstr(m_connect.GetNlsTimestampTzFormat()); break;
-        case SQLT_TIMESTAMP_LTZ: m_dateFormat = Common::wstr(m_connect.GetNlsTimestampTzFormat()); break;
+        case SQLT_DATE:          m_dateFormat = Text::wstr(m_connect.GetNlsDateFormat()); break;
+        case SQLT_TIME:          m_dateFormat = Text::wstr(m_connect.GetNlsTimeFormat()); break;
+        case SQLT_TIMESTAMP:     m_dateFormat = Text::wstr(m_connect.GetNlsTimestampFormat()); break;
+        case SQLT_TIMESTAMP_TZ:  m_dateFormat = Text::wstr(m_connect.GetNlsTimestampTzFormat()); break;
+        case SQLT_TIMESTAMP_LTZ: m_dateFormat = Text::wstr(m_connect.GetNlsTimestampTzFormat()); break;
         }
     }
 }
@@ -1021,7 +1021,7 @@ void TimestampVar::GetString (std::string& strbuff, const std::string& null) con
             0/*lang_name*/, 0/*lang_length*/,
             buffer, &buffer_size);
 
-        strbuff = Common::str(buffer, buffer_size /  sizeof(wchar_t));
+        strbuff = Text::str(buffer, buffer_size /  sizeof(wchar_t));
     }
 }
 
@@ -1054,7 +1054,7 @@ void IntervalVar::GetString (std::string& strbuff, const std::string& null) cons
 
         m_connect.IntervalToText((const OCIInterval*)m_buffer, 0/*lfprec*/, 2/*fsprec*/, buffer, sizeof(buffer), &result_byte_size);
 
-        strbuff = Common::str(buffer, result_byte_size / sizeof(wchar_t));
+        strbuff = Text::str(buffer, result_byte_size / sizeof(wchar_t));
     }
 }
 
@@ -1085,8 +1085,8 @@ NamedTypeVariable::NamedTypeVariable (Connect& connect, const char* schema, cons
   m_str_limit(str_limit)
 {
     // Get the type descriptor object (TDO)
-    wstring wschema = Common::wstr(schema);
-    wstring wtype = Common::wstr(type_name);
+    wstring wschema = Text::wstr(schema);
+    wstring wtype = Text::wstr(type_name);
 
     m_connect.CHECK(
         OCITypeByName(
@@ -1256,7 +1256,7 @@ void NamedTypeVariable::serialize_object(Connect& conn, void* inst, OCIInd* inds
         ub2 num_attrs = 0;
         conn.CHECK(OCIAttrGet(paramp, OCI_DTYPE_PARAM, &num_attrs, nullptr, OCI_ATTR_NUM_TYPE_ATTRS, conn.GetOCIError()));
 
-        string type_name_str = Common::str(type_name, type_name_len / sizeof(wchar_t));
+        string type_name_str = Text::str(type_name, type_name_len / sizeof(wchar_t));
         out += type_name_str + "(";
 
         for (ub2 i = 0; i < num_attrs; ++i)
@@ -1271,7 +1271,7 @@ void NamedTypeVariable::serialize_object(Connect& conn, void* inst, OCIInd* inds
             ub4 name_len = 0;
             conn.CHECK(OCIAttrGet(attr_param, OCI_DTYPE_PARAM, &attr_name, &name_len, OCI_ATTR_NAME, conn.GetOCIError()));
 
-            string attr_name_str = Common::str(attr_name, name_len / sizeof(wchar_t));
+            string attr_name_str = Text::str(attr_name, name_len / sizeof(wchar_t));
 
             // Get attribute type code
             OCITypeCode attr_tc = OCI_TYPECODE_OBJECT;
@@ -1293,7 +1293,7 @@ void NamedTypeVariable::serialize_object(Connect& conn, void* inst, OCIInd* inds
             OCIType* attr_tdo = nullptr;
 
             // Convert attribute name to oratext array for OCI
-            wstring wattr_name = Common::wstr(attr_name_str);
+            wstring wattr_name = Text::wstr(attr_name_str);
             const oratext* name_ptr = (const oratext*)wattr_name.c_str();
             ub4 name_byte_len = wattr_name.length() * sizeof(wchar_t);
 
@@ -1522,7 +1522,7 @@ void NamedTypeVariable::serialize_scalar(Connect& conn, void* val, OCIInd ind, O
                                        (const oratext*)L"TM9", 3 * sizeof(wchar_t),
                                        nullptr, 0,
                                        &buf_size, (oratext*)buf));
-            out += Common::str(buf, buf_size / sizeof(wchar_t));
+            out += Text::str(buf, buf_size / sizeof(wchar_t));
             break;
         }
 
@@ -1535,7 +1535,7 @@ void NamedTypeVariable::serialize_scalar(Connect& conn, void* val, OCIInd ind, O
             if (text)
             {
                 out += "'";
-                out += Common::str(text);
+                out += Text::str(text);
                 out += "'";
             }
             break;
@@ -1550,7 +1550,7 @@ void NamedTypeVariable::serialize_scalar(Connect& conn, void* val, OCIInd ind, O
                                      (const oratext*)L"YYYY-MM-DD HH24:MI:SS", 21 * sizeof(wchar_t),
                                      nullptr, 0,
                                      &buf_size, (oratext*)buf));
-            out += Common::str(buf, buf_size / sizeof(wchar_t));
+            out += Text::str(buf, buf_size / sizeof(wchar_t));
             break;
         }
 
@@ -1563,7 +1563,7 @@ void NamedTypeVariable::serialize_scalar(Connect& conn, void* val, OCIInd ind, O
             ub4 buf_size = sizeof(buf);
             conn.DateTimeToText(dt, L"YYYY-MM-DD HH24:MI:SS.FF", 24 * sizeof(wchar_t), 6,
                                nullptr, 0, buf, &buf_size);
-            out += Common::str(buf, buf_size / sizeof(wchar_t));
+            out += Text::str(buf, buf_size / sizeof(wchar_t));
             break;
         }
 
@@ -1573,7 +1573,7 @@ void NamedTypeVariable::serialize_scalar(Connect& conn, void* val, OCIInd ind, O
             wchar_t buf[64];
             size_t result_byte_size = 0;
             conn.IntervalToText(inter, 9/*lfprec*/, 0/*fsprec*/, buf, sizeof(buf), &result_byte_size);
-            out += Common::str(buf, result_byte_size / sizeof(wchar_t));
+            out += Text::str(buf, result_byte_size / sizeof(wchar_t));
             break;
         }
 
@@ -1583,7 +1583,7 @@ void NamedTypeVariable::serialize_scalar(Connect& conn, void* val, OCIInd ind, O
             wchar_t buf[64];
             size_t result_byte_size = 0;
             conn.IntervalToText(inter, 9/*lfprec*/, 9/*fsprec*/, buf, sizeof(buf), &result_byte_size);
-            out += Common::str(buf, result_byte_size / sizeof(wchar_t));
+            out += Text::str(buf, result_byte_size / sizeof(wchar_t));
             break;
         }
 
@@ -1711,7 +1711,7 @@ void LobVar::GetString (std::string& strbuff, const std::string& null) const
         std::wstring wbuff;
         wbuff.resize(getLobLength()+1);
         getString((char*)(wbuff.c_str()), sizeof(wchar_t) * wbuff.size(), OCI_UTF16ID);
-        strbuff = Common::str(wbuff);
+        strbuff = Text::str(wbuff);
         if (strbuff.size() > 0 && *strbuff.rbegin() == 0)
             strbuff.erase(strbuff.size()-1);
     }
@@ -2021,7 +2021,7 @@ Common::TimeZoneOffset TimestampVar::readTimeZoneOffset (const OCIDateTime* dt) 
     m_connect.DateTimeToText(dt, format.c_str(), format.length() * sizeof(wchar_t), 0/*fsprec*/,
         0/*lang_name*/, 0/*lang_length*/, buffer, &buffer_size);
 
-    const std::string text = Common::str(buffer, static_cast<int>(buffer_size / sizeof(wchar_t)));
+    const std::string text = Text::str(buffer, static_cast<int>(buffer_size / sizeof(wchar_t)));
     const std::optional<Common::TimeZoneOffset> offset = Common::ParseTimeZoneOffset(text);
     if (!offset)
         _RAISE(Exception(0, ("TimestampVar::GetValue: OCIDateTimeToText returned \"" + text
@@ -2221,7 +2221,7 @@ void HostArray::Bind (Statement& sttm, int pos)
 void HostArray::Bind (Statement& sttm, const char* name)
 {
     OCIBind* bndhp;
-    wstring wname = Common::wstr(name);
+    wstring wname = Text::wstr(name);
     sttm.GetConnect().CHECK(
         OCIBindByName(sttm.GetOCIStmt(), &bndhp, sttm.GetOCIError(), (OraText*)wname.c_str(), wname.length()*sizeof(wchar_t),
                        m_buffer, m_elm_buff_size, m_type, m_indicators,
@@ -2251,9 +2251,9 @@ void StringArray::GetString (int inx, std::string& strbuff, const std::string& n
             if ( ((const wchar_t*)((const char*)at(inx) + sizeof(int)))[length-1] != 0 ) 
                 break;
 
-        //strbuff = Common::str((wchar_t*)(at(inx) + sizeof(int)), length2);
+        //strbuff = Text::str((wchar_t*)(at(inx) + sizeof(int)), length2);
         //_ASSERT(length == length2);
-        strbuff = Common::str((wchar_t*)((const char*)at(inx) + sizeof(int)), length);
+        strbuff = Text::str((wchar_t*)((const char*)at(inx) + sizeof(int)), length);
     }
 }
 
@@ -2295,7 +2295,7 @@ void NumberArray::GetString (int inx, std::string& strbuff, const std::string& n
     if (IsNull(inx))
         strbuff = null;
     else
-        strbuff = Common::str((const wchar_t*)At(inx));
+        strbuff = Text::str((const wchar_t*)At(inx));
 }
 
 void NumberArray::GetTime (int, struct tm&, struct tm*) const

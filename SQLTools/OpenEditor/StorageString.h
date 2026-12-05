@@ -18,8 +18,8 @@
 
 #pragma once
 
-#include "Common/OEString.h"
 #include "Containers/QuickArray.h"
+#include "Text/OEString.h"
 
 #include <cstdint>
 
@@ -60,8 +60,8 @@ struct Tag {
     unsigned bmkmask : BOOKMARK_GROUPS_SIZE;
 };
 
-// A line of the editor's storage: its text and its tag. Copies share the text (Common::OEString).
-template <class T> class StorageString : public Common::OEString<T> {
+// A line of the editor's storage: its text and its tag. Copies share the text (Text::OEString).
+template <class T> class StorageString : public Text::OEString<T> {
 public:
     Tag tag{};
 

@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "ScriptSplitterHandler.h"
 #include "SQLWorksheet/CommandParser.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 #include <exception>
 #include <sstream>
 #include <string>
@@ -62,8 +62,8 @@ bool ScriptSplitterHandler::Execute(const std::wstring& payload, std::wstring& o
     out.clear();
 
     // Narrow, exactly as the worksheet narrows editor text before feeding the
-    // splitter (SQLWorksheetDoc.cpp does Common::str(wbuff) for the same call).
-    const std::string text = Common::str(payload);
+    // splitter (SQLWorksheetDoc.cpp does Text::str(wbuff) for the same call).
+    const std::string text = Text::str(payload);
 
     // CommandParser::PutLine takes one line without its terminator and counts
     // lines itself, so split here the way the worksheet does. Normalising CRLF
@@ -133,6 +133,6 @@ bool ScriptSplitterHandler::Execute(const std::wstring& payload, std::wstring& o
     if (!error.empty())
         os << "--- exception ---\n" << error << "\n";
 
-    out = Common::wstr(os.str());
+    out = Text::wstr(os.str());
     return true;
 }

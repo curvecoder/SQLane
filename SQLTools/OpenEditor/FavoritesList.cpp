@@ -24,7 +24,7 @@
 #include "OpenEditor/OEDocument.h"
 #include <tinyxml/tinyxml.h>
 #include "COMMON/AppGlobal.h"
-#include "COMMON/MyUtf.h"
+#include "Text/MyUtf.h"
 #include "Common/XmlDocumentFile.h"
 
 #ifdef _DEBUG
@@ -55,7 +55,7 @@ void FavoritesList::Open (const std::wstring& path)
     CSingleLock lock(&m_fileAccessMutex);
     BOOL locked = lock.Lock(LOCK_TIMEOUT);
     if (!locked) 
-        THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Common::str(m_path) + "\"!");
+        THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Text::str(m_path) + "\"!");
 
     if (::PathFileExists(m_path.c_str()))
     {
@@ -98,7 +98,7 @@ void FavoritesList::Save ()
         CSingleLock lock(&m_fileAccessMutex);
         BOOL locked = lock.Lock(LOCK_TIMEOUT);
         if (!locked) 
-            THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Common::str(m_path) + "\"!");
+            THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Text::str(m_path) + "\"!");
 
         XmlDocumentFile::SaveFile(*m_favorites, m_path.c_str());
         m_modified = false;
@@ -230,7 +230,7 @@ void FavoritesList::UpdateWorkspaceQuickSaveMenu (CCmdUI* pCmdUI, UINT nMaxSize)
         else
             _stprintf_s(buf, _countof(buf), _T("&%d "), nItem);
 
-        std::wstring path = Common::wstr(*it);
+        std::wstring path = Text::wstr(*it);
         LPCWSTR fname = ::PathFindFileName(path.c_str());
         pCmdUI->m_pMenu->InsertMenu(pCmdUI->m_nIndex++,
             MF_STRING | MF_BYPOSITION, pCmdUI->m_nID++,

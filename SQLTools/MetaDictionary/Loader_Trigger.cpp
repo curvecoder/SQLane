@@ -27,7 +27,7 @@
 #include "stdafx.h"
 #include "config.h"
 //#pragma warning ( disable : 4786 )
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
@@ -97,7 +97,7 @@ void Loader::LoadTriggers (const char* owner, const char* name, bool byTable, bo
         const char* owner, const char* name, bool byTable, bool useLike, size_t maxTextSize
         )
     {
-        Common::Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("<EQUAL>", useLike   ? "like" : "=");
         subst.AddPair("<OWNER>", byTable  ? "table_owner" : "owner");
         subst.AddPair("<NAME>",  byTable  ? "table_name"  : "trigger_name");

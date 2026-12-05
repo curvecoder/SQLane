@@ -21,7 +21,7 @@
 #include <string>
 #include <sstream>
 #include "ErrorDlg.h"
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 #include "ClipboardTransfer.h"
 
 // from Winuser.h
@@ -44,7 +44,7 @@ m_minSize(300, 100)
         while (getline(i, buff))
         {
 #ifdef UNICODE
-            m_text += Common::wstr(buff).c_str(); // from utf-8 to ucs2
+            m_text += Text::wstr(buff).c_str(); // from utf-8 to ucs2
 #else
             m_text += buff.c_str();
 #endif
@@ -63,7 +63,7 @@ m_minSize(300, 100)
         while (getline(i, buff))
         {
 #ifdef UNICODE
-            m_text += Common::wstr(buff).c_str(); // from utf-8 to ucs2
+            m_text += Text::wstr(buff).c_str(); // from utf-8 to ucs2
 #else
             m_text += buff.c_str();
 #endif
@@ -145,7 +145,7 @@ void CErrorDlg::OnBnClicked_ErrSave()
         if (hFile != INVALID_HANDLE_VALUE)
         {
 #ifdef UNICODE
-            string buffer = Common::str(m_text); // saving in utf-8
+            string buffer = Text::str(m_text); // saving in utf-8
 #else
             string buffer = m_text; 
 #endif

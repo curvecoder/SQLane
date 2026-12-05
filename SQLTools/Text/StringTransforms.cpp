@@ -29,7 +29,7 @@ static char THIS_FILE[]=__FILE__;
 #define new DEBUG_NEW
 #endif
 
-namespace Common
+namespace Text
 {
     using namespace std;
 
@@ -204,4 +204,4 @@ namespace Common
         return retVal;
     }
 
-}// END namespace Common
+}// END namespace Text

@@ -18,7 +18,7 @@
 
 #pragma once
 
-namespace Common {
+namespace Text {
 
 // Oracle alternative quoting: q'X ... X' and nq'X ... X'.
 //
@@ -36,4 +36,4 @@ namespace Common {
 wchar_t q_closer_for(wchar_t open);
 char q_closer_for(char open);
 
-} // namespace Common
+} // namespace Text

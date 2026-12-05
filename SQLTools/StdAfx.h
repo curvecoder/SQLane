@@ -200,7 +200,7 @@ using boost::noncopyable;
 #pragma warning(disable : 4996) 
 #endif
 
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 
 #endif//__AFX_STDAFX_H__
 #include <afxcontrolbars.h>

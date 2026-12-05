@@ -2,7 +2,6 @@
 
 // The editor assembled as COEDocument assembles it (settings, searcher, storage, language support, a view),
 // built from the sources of the sqltools_editor library, for the tests of EditContext.
-#include "Common/OEString.h"
 #include "OpenEditor/OELanguage.h"
 #include "OpenEditor/OELanguageSupport.h"
 #include "OpenEditor/OELanguageXmlStreamer.h"
@@ -10,6 +9,7 @@
 #include "OpenEditor/OEStorage.h"
 #include "OpenEditor/Searcher.h"
 #include "RecordingEditView.h"
+#include "Text/OEString.h"
 #include "Win32Api.h"
 #include "afxmt.h"
 
@@ -45,7 +45,7 @@ public:
 
     std::wstring Line(int line) const
     {
-        Common::OEStringW text;
+        Text::OEStringW text;
         m_view.GetLineW(line, text);
         return {text.data(), text.length()};
     }

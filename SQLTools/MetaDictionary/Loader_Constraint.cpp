@@ -24,8 +24,8 @@
 #include "stdafx.h"
 #include "config.h"
 //#pragma warning ( disable : 4786 )
-#include "COMMON/Substitutor.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/Substitutor.h"
+#include "Text/StringTransforms.h"
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
@@ -251,7 +251,7 @@ void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool use
         OciCursor& cur, const char* sttm, const char* owner, 
         const char* name, bool byTable, bool useLike, OCI8::EServerVersion servVer)
     {
-        Common::Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
         subst.AddPair("<NAME>", byTable  ? "table_name" : "constraint_name");
         subst.AddPair("<RULE>",         (servVer < OCI8::esvServer10X) ? "/*+RULE*/" : "");
@@ -324,7 +324,7 @@ void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool use
                 ovrfCur.GetString(0, constraint.m_strSearchCondition);
             }
 
-            trim_symmetric(constraint.m_strSearchCondition);
+            Text::trim_symmetric(constraint.m_strSearchCondition);
 
             try {
                 Table& table = dict.LookupTable(constraint.Owner().c_str(), constraint.m_strTableName.c_str());

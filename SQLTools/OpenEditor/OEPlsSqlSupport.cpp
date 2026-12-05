@@ -42,7 +42,7 @@ public:
         return m_storage.GetLineCount();
     }
 
-    void GetLineW (int line, Common::OEStringW& s) const override
+    void GetLineW (int line, Text::OEStringW& s) const override
     {
         m_storage.GetLineW(line, s);
     }
@@ -67,7 +67,7 @@ void SnapshotTextSource::Capture (const Storage& storage, int firstLine, int cou
     m_buffer.clear();
     m_offsets.reserve(m_lineCount + 1);
 
-    Common::OEStringW scratch;
+    Text::OEStringW scratch;
 
     for (int i = 0; i < m_lineCount; i++)
     {
@@ -81,7 +81,7 @@ void SnapshotTextSource::Capture (const Storage& storage, int firstLine, int cou
     m_offsets.push_back(m_buffer.size());   // one-past-the-end sentinel
 }
 
-void SnapshotTextSource::GetLineW (int line, Common::OEStringW& s) const
+void SnapshotTextSource::GetLineW (int line, Text::OEStringW& s) const
 {
     const int index = line - m_firstLine;
 
@@ -368,7 +368,7 @@ PlSqlSupport::ParseBatch PlSqlSupport::buildBatch (ParseContext& ctx, const Outl
     {
         if (line >= ctx.totalLineLimit
         || ctx.analyzer.GetTokenCount() >= ctx.tokenLimit) break;
-        Common::OEStringW wbuff;
+        Text::OEStringW wbuff;
         text.GetLineW(line, wbuff);
         ctx.parser.PutLine(line, wbuff.data(), wbuff.length());
     }

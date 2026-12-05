@@ -20,7 +20,7 @@
 #include <sstream>
 #include <ModulVer/ModulVer.h>
 #include "osinfo.h"
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 
 namespace Common
 {
@@ -134,7 +134,7 @@ namespace Common
             }
             osInfo << ',';
 
-            osInfo << ' ' << str(osvi.szCSDVersion);
+            osInfo << ' ' << Text::str(osvi.szCSDVersion);
             osInfo << " (Build " << (osvi.dwBuildNumber & 0xFFFF) << ")";
             break;
 
@@ -181,7 +181,7 @@ namespace Common
     {
         CModuleVersion ver;
 
-        if (ver.GetFileVersionInfo(wstr(dllName).c_str()))
+        if (ver.GetFileVersionInfo(Text::wstr(dllName).c_str()))
         {
             std::ostringstream o;
 
@@ -200,8 +200,8 @@ namespace Common
     {
         CModuleVersion ver;
 
-        if (ver.GetFileVersionInfo(wstr(dllName).c_str()))
-            return str(ver.GetValue(wstr(propName).c_str())).c_str();
+        if (ver.GetFileVersionInfo(Text::wstr(dllName).c_str()))
+            return Text::str(ver.GetValue(Text::wstr(propName).c_str())).c_str();
 
         return "Not found";
     }

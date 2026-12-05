@@ -25,7 +25,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "OCI8/BCursor.h"
 
 #ifdef _DEBUG
@@ -59,7 +59,7 @@ void Loader::LoadDBLinks (const char* owner, const char* name, bool useLike)
 {
     bool useAll = m_strCurSchema.compare(owner) ? true : false;
 
-    Common::Substitutor subst;
+    Text::Substitutor subst;
     subst.AddPair("<OWNER>",      useAll ? "owner"        : "USER");
     subst.AddPair("<PASSWORD>",   useAll ? "NULL"         : "password");
     subst.AddPair("<V_DB_LINKS>", useAll ? "sys.all_db_links" : "user_db_links");

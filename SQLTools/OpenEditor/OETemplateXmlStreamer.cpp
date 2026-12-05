@@ -21,11 +21,11 @@
 
 #include "stdafx.h"
 #include <COMMON/ExceptionHandling.h>
-#include "COMMON/ResourceText.h"
+#include "Text/ResourceText.h"
 #include "OpenEditor/OETemplateXmlStreamer.h"
 #include "OpenEditor/OESettings.h"
 #include "TinyXml/TinyXml.h"
-#include "COMMON/MyUtf.h"
+#include "Text/MyUtf.h"
 #include "Common/XmlDocumentFile.h"
 
 #ifdef _DEBUG
@@ -36,7 +36,7 @@ static char THIS_FILE[] = __FILE__;
 
 namespace OpenEditor
 {
-    using Common::AppLoadTextFromResources;
+    using Text::AppLoadTextFromResources;
 
     static const int MAJOR_VERSION = 1; // indicates incompatibility 
     static const int MINOR_VERSION = 2; // any minor changes
@@ -127,7 +127,7 @@ void TemplateXmlStreamer::operator << (const SettingsCatalog& mgr)
     CSingleLock lock(&m_fileAccessMutex);
     BOOL locked = lock.Lock(LOCK_TIMEOUT);
     if (!locked) 
-        THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Common::str(m_filename) + '"');
+        THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Text::str(m_filename) + '"');
 
     TiXmlBase::SetCondenseWhiteSpace(false);
 
@@ -135,7 +135,7 @@ void TemplateXmlStreamer::operator << (const SettingsCatalog& mgr)
     if (!::PathFileExists(m_filename.c_str()))
         doc.InsertEndChild(TiXmlDeclaration("1.0", ""/*"Windows-1252"*/, "yes"));
     else if (!XmlDocumentFile::LoadFile(doc, m_filename.c_str()))
-        THROW_APP_EXCEPTION("Cannot read \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
+        THROW_APP_EXCEPTION("Cannot read \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 
     TiXmlNode* rootElem = getNodeSafe(&doc, "OpenEditor");
     TiXmlElement* templsElem = getNodeSafe(rootElem, "Templates");
@@ -144,7 +144,7 @@ void TemplateXmlStreamer::operator << (const SettingsCatalog& mgr)
     if (templsElem->QueryIntAttribute("MajorVersion", &majorVer) != TIXML_SUCCESS)
         majorVer = MAJOR_VERSION;
     if (majorVer != MAJOR_VERSION)
-        THROW_APP_EXCEPTION("Cannot load \""  + Common::str(m_filename) + "\".\nERROR: Unsupported settings version.");
+        THROW_APP_EXCEPTION("Cannot load \""  + Text::str(m_filename) + "\".\nERROR: Unsupported settings version.");
 
     writeXml(templsElem, "MajorVersion", MAJOR_VERSION);
     writeXml(templsElem, "MinorVersion", MINOR_VERSION);
@@ -201,7 +201,7 @@ void TemplateXmlStreamer::operator << (const SettingsCatalog& mgr)
         }
 
         if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
-            THROW_APP_EXCEPTION("Cannot save \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
+            THROW_APP_EXCEPTION("Cannot save \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 
         mgr.m_templateCollection.ClearModified();
     }
@@ -212,7 +212,7 @@ void TemplateXmlStreamer::operator >> (SettingsCatalog& mgr)
     CSingleLock lock(&m_fileAccessMutex);
     BOOL locked = lock.Lock(LOCK_TIMEOUT);
     if (!locked) 
-        THROW_APP_EXCEPTION(string("Cannot get exclusive access to \"") + Common::str(m_filename) + '"');
+        THROW_APP_EXCEPTION(string("Cannot get exclusive access to \"") + Text::str(m_filename) + '"');
 
     TiXmlBase::SetCondenseWhiteSpace(false);
 
@@ -220,7 +220,7 @@ void TemplateXmlStreamer::operator >> (SettingsCatalog& mgr)
     if (::PathFileExists(m_filename.c_str()))
     {
         if (!XmlDocumentFile::LoadFile(doc, m_filename.c_str()))
-            THROW_APP_EXCEPTION("Cannot parse \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
+            THROW_APP_EXCEPTION("Cannot parse \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
     }
     else // no problem - will load settings from resources
     {
@@ -241,7 +241,7 @@ void TemplateXmlStreamer::operator >> (SettingsCatalog& mgr)
             int majorVer;
             readXml(langsElem, "MajorVersion", majorVer);
             if (majorVer != MAJOR_VERSION)
-                THROW_APP_EXCEPTION("Cannot load \""  + Common::str(m_filename) + "\".\nERROR: Unsupported templates version.");
+                THROW_APP_EXCEPTION("Cannot load \""  + Text::str(m_filename) + "\".\nERROR: Unsupported templates version.");
 
             mgr.m_templateCollection.Clear();
 
@@ -293,7 +293,7 @@ void TemplateXmlStreamer::operator >> (SettingsCatalog& mgr)
 
     if (fileModified)
         if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
-            THROW_APP_EXCEPTION("Cannot save \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
+            THROW_APP_EXCEPTION("Cannot save \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 }
 
 };//namespace OpenEditor

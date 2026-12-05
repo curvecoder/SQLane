@@ -91,7 +91,7 @@ void Statement::Prepare (const char* sttm)
     if (Connect::GetClientVersion() >= ecvClient9X)
         CHECK(OCIAttrSet(m_sttmp, OCI_HTYPE_STMT, &m_prefetch, 0, OCI_ATTR_PREFETCH_ROWS, GetOCIError()));
 
-    std::wstring wsttm = Common::wstr(sttm);
+    std::wstring wsttm = Text::wstr(sttm);
     CHECK(OCIStmtPrepare(m_sttmp, GetOCIError(), (oratext*)wsttm.c_str(), wsttm.length()*sizeof(wchar_t), OCI_NTV_SYNTAX, OCI_DEFAULT));
 }
 

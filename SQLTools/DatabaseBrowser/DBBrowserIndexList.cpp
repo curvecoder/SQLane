@@ -23,7 +23,7 @@
 #include "App/SQLTools.h"
 #include "DatabaseBrowser/DBBrowserIndexList.h"
 #include "OCI8/BCursor.h"
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "Threading/TaskQueue.h"
 #include "App/DbObjectNameFormatter.h" // for DbObjectNameFormatter::GetSafeDatabaseObjectName
 #include <App/ActivePrimeExecutionNote.h>
@@ -94,7 +94,7 @@ END_MESSAGE_MAP()
             {
                 ActivePrimeExecutionOnOff onOff;
 
-                Common::Substitutor subst;
+                Text::Substitutor subst;
                 OCI8::EServerVersion servVer = connect.GetVersion();
                 subst.AddPair("<RULE>", (servVer < OCI8::esvServer10X) ? "/*+RULE*/" : "");
                 subst.AddPair("<INDEX_TYPE>", (servVer > OCI8::esvServer73X) ? "t1.index_type" : "NULL");

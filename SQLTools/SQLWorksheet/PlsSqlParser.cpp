@@ -24,7 +24,7 @@
 
 #include "SQLWorksheet/PlsSqlParser.h"
 
-#include "Common/AlternativeQuote.h"
+#include "Text/AlternativeQuote.h"
 
 #include <algorithm>
 #include <array>
@@ -204,7 +204,7 @@ bool SimplePlsSqlParser::OpenAlternativeQuote(std::string_view text, std::size_t
     }
 
     // A blank or a quote cannot delimit a q-literal: the word is an identifier after all.
-    const char closer = Common::q_closer_for(text[offset + 1]);
+    const char closer = Text::q_closer_for(text[offset + 1]);
     if (closer == '\0') {
         return false;
     }

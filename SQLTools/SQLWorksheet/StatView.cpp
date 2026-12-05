@@ -22,7 +22,7 @@
 #include "stdafx.h"
 #include "Common/ScaledImageList.h"
 #include <COMMON/AppGlobal.h>
-#include "COMMON/ResourceText.h"
+#include "Text/ResourceText.h"
 #include "resource.h"
 #include "Settings/SQLToolsSettings.h"
 #include "App/SQLTools.h"
@@ -44,7 +44,7 @@ static char THIS_FILE[] = __FILE__;
 
 
     using namespace std;
-    using Common::AppLoadTextFromResources;
+    using Text::AppLoadTextFromResources;
 
     LPSCSTR cszStatNotAvailable =
         "V$SESSION, V$STATNAME or V$SESSTAT is not accessible!"
@@ -261,7 +261,7 @@ set<CStatView*> CStatView::m_GridFamily;
             {
                 m_failure = true;
                 MessageBeep(MB_ICONHAND);
-                AfxMessageBox(Common::wstr((x == 942) ? cszStatNotAvailable : x.what()).c_str());
+                AfxMessageBox(Text::wstr((x == 942) ? cszStatNotAvailable : x.what()).c_str());
             }
 
             m_names = StatGauge::m_theGauge.GetStatNames();

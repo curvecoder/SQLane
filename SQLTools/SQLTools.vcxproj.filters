@@ -56,6 +56,9 @@
     <Filter Include="Containers">
       <UniqueIdentifier>{4f43e987-5260-42ed-9a25-12f8a1687394}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Text">
+      <UniqueIdentifier>{2a71cf57-84b5-4d80-8d51-efaa9226b95a}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Common">
       <UniqueIdentifier>{b59f6292-a0cf-4483-994e-7d057604294c}</UniqueIdentifier>
       <Extensions>*.*</Extensions>
@@ -1130,8 +1133,8 @@
     <ClInclude Include="Common\ClipboardTransfer.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ResourceText.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Text\ResourceText.h">
+      <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="Common\clock64.h">
       <Filter>Common</Filter>
@@ -1166,8 +1169,8 @@
     <ClInclude Include="Common\FileExplorerWnd.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\FilenameTemplate.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Text\FilenameTemplate.h">
+      <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="Containers\FixedArray.h">
       <Filter>Containers</Filter>
@@ -1193,14 +1196,14 @@
     <ClInclude Include="Common\MemoryMappedFile.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\MyUtf.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Text\MyUtf.h">
+      <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="Containers\NVector.h">
       <Filter>Containers</Filter>
     </ClInclude>
-    <ClInclude Include="Common\OEString.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Text\OEString.h">
+      <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="Common\OETabCtrl.h">
       <Filter>Common</Filter>
@@ -1262,20 +1265,20 @@
     <ClInclude Include="Common\StackTracer.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\AlternativeQuote.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Text\AlternativeQuote.h">
+      <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="Common\TimeZoneOffsetParser.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\Substitutor.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Text\Substitutor.h">
+      <Filter>Text</Filter>
     </ClInclude>
-    <ClInclude Include="Common\StringTransforms.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Text\StringTransforms.h">
+      <Filter>Text</Filter>
     </ClInclude>
-    <ClInclude Include="Common\EscapeSequences.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Text\EscapeSequences.h">
+      <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="Common\DisplayFormatting.h">
       <Filter>Common</Filter>
@@ -1421,8 +1424,8 @@
     <ClInclude Include="Common\ValueDict.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Common\JsonWriter.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Text\JsonWriter.h">
+      <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\libxlsxwriter\include\xlsxwriter.h">
       <Filter>ThirdParty\libxlsxwriter</Filter>
@@ -2393,8 +2396,8 @@
     <ClCompile Include="Common\ClipboardTransfer.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ResourceText.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Text\ResourceText.cpp">
+      <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="Common\clock64.cpp">
       <Filter>Common</Filter>
@@ -2429,8 +2432,8 @@
     <ClCompile Include="Common\FileExplorerWnd2.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\FilenameTemplate.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Text\FilenameTemplate.cpp">
+      <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="Common\GlobalMutex.cpp">
       <Filter>Common</Filter>
@@ -2453,8 +2456,8 @@
     <ClCompile Include="Common\MemoryMappedFile.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\MyUtf.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Text\MyUtf.cpp">
+      <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="Common\OETabCtrl.cpp">
       <Filter>Common</Filter>
@@ -2504,20 +2507,20 @@
     <ClCompile Include="Common\StackTracer.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\AlternativeQuote.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Text\AlternativeQuote.cpp">
+      <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="Common\TimeZoneOffsetParser.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\Substitutor.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Text\Substitutor.cpp">
+      <Filter>Text</Filter>
     </ClCompile>
-    <ClCompile Include="Common\StringTransforms.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Text\StringTransforms.cpp">
+      <Filter>Text</Filter>
     </ClCompile>
-    <ClCompile Include="Common\EscapeSequences.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Text\EscapeSequences.cpp">
+      <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="Common\DisplayFormatting.cpp">
       <Filter>Common</Filter>
@@ -2666,8 +2669,8 @@
     <ClCompile Include="Common\ValueDict.cpp">
       <Filter>DatabaseBrowser</Filter>
     </ClCompile>
-    <ClCompile Include="Common\JsonWriter.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Text\JsonWriter.cpp">
+      <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="ThirdParty\libxlsxwriter\src\app.c">
       <Filter>ThirdParty\libxlsxwriter</Filter>

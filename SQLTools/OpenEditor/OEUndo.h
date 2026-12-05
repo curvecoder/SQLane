@@ -21,7 +21,6 @@
 
 #pragma once
 
-#include "Common/OEString.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/DelimitersMap.h"
 #include "OpenEditor/OESettings.h"
@@ -29,6 +28,7 @@
 #include "OpenEditor/SequenceId.h"
 #include "OpenEditor/Square.h"
 #include "OpenEditor/StorageString.h"
+#include "Text/OEString.h"
 
 #include <array>
 #include <cstddef>
@@ -176,7 +176,7 @@ public:
 
 private:
     Position m_position;
-    Common::OEStringW m_str;
+    Text::OEStringW m_str;
     ELineStatus m_status;
 };
 
@@ -189,21 +189,21 @@ public:
 
 private:
     Position m_position;
-    Common::OEStringW m_orgStr;
-    Common::OEStringW m_newStr;
+    Text::OEStringW m_orgStr;
+    Text::OEStringW m_newStr;
     ELineStatus m_status;
 };
 
 class UndoConvertLine : public UndoBase {
 public:
-    UndoConvertLine(int line, Common::OEStringW text, ELineStatus status);
+    UndoConvertLine(int line, Text::OEStringW text, ELineStatus status);
     void Undo(Storage& storage, UndoContext& context) const override;
     void Redo(Storage& storage, UndoContext& context) const override;
     [[nodiscard]] unsigned GetMemUsage() const override;
 
 private:
     int m_line;
-    Common::OEStringW m_str;
+    Text::OEStringW m_str;
     ELineStatus m_status;
 };
 
@@ -216,7 +216,7 @@ public:
 
 private:
     Position m_position;
-    Common::OEStringW m_str;
+    Text::OEStringW m_str;
     ELineStatus m_status;
 };
 
@@ -229,7 +229,7 @@ public:
 
 private:
     int m_line;
-    Common::OEStringW m_str;
+    Text::OEStringW m_str;
     LineStatusPair m_statuses;
 };
 

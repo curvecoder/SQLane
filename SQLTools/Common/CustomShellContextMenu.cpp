@@ -26,7 +26,7 @@
 
 #include <regex>
 #include <WinException/WinException.h>
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 #include "Common/ErrorDlg.h"
 
     using namespace boost;
@@ -39,7 +39,7 @@
 
         //"(^properties$)|(^tsvn.*$)|(^.*cvs.*$)")  
         MenuFilter (LPCTSTR filter, std::ostringstream& traceStream)  
-            : m_pattern(Common::str(filter), std::regex_constants::icase|std::regex_constants::extended),
+            : m_pattern(Text::str(filter), std::regex_constants::icase|std::regex_constants::extended),
             m_traceStream(traceStream)
         { 
         }
@@ -84,7 +84,7 @@
                         char command[1024];
                         if (NOERROR == pContextMenu->GetCommandString(mii.wID-1, GCS_VERBA, 0, command, sizeof(command)))
                         {
-                            TRACE2("\t\tcounter=%d Verb=%s\n", match_counter, Common::wstr(command).c_str());
+                            TRACE2("\t\tcounter=%d Verb=%s\n", match_counter, Text::wstr(command).c_str());
                             if (std::regex_search(command, match, pattern))
                             {
                                 match_counter++;
@@ -139,7 +139,7 @@
                         if (NOERROR == pContextMenu->GetCommandString(mii.wID-1, GCS_VERBA, 0, command, sizeof(command)))
                         {
                             m_traceStream << "MenuFilter::Walk the verb = \"" << command << "\", cmd = " << mii.wID-1 << endl;
-                            TRACE2("\tCmd=%d Verb=%s\n", mii.wID-1, Common::wstr(command).c_str());
+                            TRACE2("\tCmd=%d Verb=%s\n", mii.wID-1, Text::wstr(command).c_str());
                             if (!IsMatched(command))
                             {
                                 m_traceStream << "MenuFilter::Walk the verb is matched, enabling the menu item" << endl;

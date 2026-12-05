@@ -1,4 +1,4 @@
-#include "Common/JsonWriter.h"
+#include "Text/JsonWriter.h"
 
 #include <doctest/doctest.h>
 
@@ -16,7 +16,7 @@ template <typename Build> std::string WriteDocument(int indent, Build build)
 {
     std::ostringstream out;
     {
-        Common::JsonWriter writer(out, indent);
+        Text::JsonWriter writer(out, indent);
         build(writer);
     }
     return out.str();
@@ -25,7 +25,7 @@ template <typename Build> std::string WriteDocument(int indent, Build build)
 std::string Escaped(const std::string& utf8)
 {
     std::string out;
-    Common::JsonWriter::Escape(utf8, out);
+    Text::JsonWriter::Escape(utf8, out);
     return out;
 }
 
@@ -106,7 +106,7 @@ TEST_CASE("Escape_WhenTargetIsNotEmpty_AppendsToIt")
 {
     std::string out = "x";
 
-    Common::JsonWriter::Escape("y", out);
+    Text::JsonWriter::Escape("y", out);
 
     CHECK(out == "xy");
 }
@@ -115,7 +115,7 @@ TEST_CASE("IsJsonNumber_WhenTextFollowsTheGrammar_ReturnsTrue")
 {
     for (const char* number : {"0", "-0", "10", "1.5", "-1.5e10", "1E+2", "1e-2", "0.0", "123456789"}) {
         CAPTURE(number);
-        CHECK(Common::JsonWriter::IsJsonNumber(number));
+        CHECK(Text::JsonWriter::IsJsonNumber(number));
     }
 }
 
@@ -124,13 +124,13 @@ TEST_CASE("IsJsonNumber_WhenTextBreaksTheGrammar_ReturnsFalse")
     for (const char* text :
          {"", "-", "+1", "01", ".5", "1.", "1.e2", "1e", "1e+", "1x", "--1", "abc", "NaN"}) {
         CAPTURE(text);
-        CHECK_FALSE(Common::JsonWriter::IsJsonNumber(text));
+        CHECK_FALSE(Text::JsonWriter::IsJsonNumber(text));
     }
 }
 
 TEST_CASE("JsonWriter_WhenCompactObject_WritesItOnOneLine")
 {
-    const std::string json = WriteDocument(-1, [](Common::JsonWriter& w) {
+    const std::string json = WriteDocument(-1, [](Text::JsonWriter& w) {
         w.BeginObject();
         w.Key("k");
         w.RawNumber("1");
@@ -146,7 +146,7 @@ TEST_CASE("JsonWriter_WhenCompactObject_WritesItOnOneLine")
 
 TEST_CASE("JsonWriter_WhenCompactArray_WritesOneElementPerLine")
 {
-    const std::string json = WriteDocument(-1, [](Common::JsonWriter& w) {
+    const std::string json = WriteDocument(-1, [](Text::JsonWriter& w) {
         w.BeginArray();
         w.String("a");
         w.BeginObject();
@@ -161,7 +161,7 @@ TEST_CASE("JsonWriter_WhenCompactArray_WritesOneElementPerLine")
 
 TEST_CASE("JsonWriter_WhenPrettyPrinted_IndentsEachLevel")
 {
-    const std::string json = WriteDocument(2, [](Common::JsonWriter& w) {
+    const std::string json = WriteDocument(2, [](Text::JsonWriter& w) {
         w.BeginObject();
         w.Key("a");
         w.BeginArray();
@@ -178,7 +178,7 @@ TEST_CASE("JsonWriter_WhenPrettyPrinted_IndentsEachLevel")
 
 TEST_CASE("JsonWriter_WhenIndentIsZero_BreaksLinesWithoutIndenting")
 {
-    const std::string json = WriteDocument(0, [](Common::JsonWriter& w) {
+    const std::string json = WriteDocument(0, [](Text::JsonWriter& w) {
         w.BeginObject();
         w.Key("k");
         w.String("v");
@@ -190,7 +190,7 @@ TEST_CASE("JsonWriter_WhenIndentIsZero_BreaksLinesWithoutIndenting")
 
 TEST_CASE("JsonWriter_WhenContainerIsEmpty_ClosesItOnTheSameLine")
 {
-    const auto emptyContainers = [](Common::JsonWriter& w) {
+    const auto emptyContainers = [](Text::JsonWriter& w) {
         w.BeginArray();
         w.BeginObject();
         w.EndObject();
@@ -205,7 +205,7 @@ TEST_CASE("JsonWriter_WhenContainerIsEmpty_ClosesItOnTheSameLine")
 
 TEST_CASE("JsonWriter_WhenValuesAreAtTheRoot_WritesThemWithoutSeparator")
 {
-    const std::string json = WriteDocument(-1, [](Common::JsonWriter& w) {
+    const std::string json = WriteDocument(-1, [](Text::JsonWriter& w) {
         w.String("x");
         w.Null();
     });
@@ -215,7 +215,7 @@ TEST_CASE("JsonWriter_WhenValuesAreAtTheRoot_WritesThemWithoutSeparator")
 
 TEST_CASE("JsonWriter_WhenEndHasNoOpenContainer_IgnoresIt")
 {
-    const std::string json = WriteDocument(-1, [](Common::JsonWriter& w) {
+    const std::string json = WriteDocument(-1, [](Text::JsonWriter& w) {
         w.EndArray();
         w.EndObject();
         w.Null();
@@ -226,7 +226,7 @@ TEST_CASE("JsonWriter_WhenEndHasNoOpenContainer_IgnoresIt")
 
 TEST_CASE("JsonWriter_WhenKeyIsWrittenInAnArray_StillSeparatesTheNextValue")
 {
-    const std::string json = WriteDocument(-1, [](Common::JsonWriter& w) {
+    const std::string json = WriteDocument(-1, [](Text::JsonWriter& w) {
         w.BeginArray();
         w.Key("k");
         w.String("v");
@@ -238,7 +238,7 @@ TEST_CASE("JsonWriter_WhenKeyIsWrittenInAnArray_StillSeparatesTheNextValue")
 
 TEST_CASE("RawNumber_WhenTextIsNotAJsonNumber_WritesItQuoted")
 {
-    const std::string json = WriteDocument(-1, [](Common::JsonWriter& w) {
+    const std::string json = WriteDocument(-1, [](Text::JsonWriter& w) {
         w.BeginArray();
         w.RawNumber("-1.5e3");
         w.RawNumber("+1");
@@ -250,7 +250,7 @@ TEST_CASE("RawNumber_WhenTextIsNotAJsonNumber_WritesItQuoted")
 
 TEST_CASE("String_WhenValueNeedsEscaping_WritesTheEscapedForm")
 {
-    const std::string json = WriteDocument(-1, [](Common::JsonWriter& w) { w.String("a\"b\n"); });
+    const std::string json = WriteDocument(-1, [](Text::JsonWriter& w) { w.String("a\"b\n"); });
 
     CHECK(json == "\"a\\\"b\\n\"");
 }
@@ -258,7 +258,7 @@ TEST_CASE("String_WhenValueNeedsEscaping_WritesTheEscapedForm")
 TEST_CASE("Flush_WhenBufferIsBelowTheThreshold_IsTheOnlyWayToReachTheStream")
 {
     std::ostringstream out;
-    Common::JsonWriter writer(out);
+    Text::JsonWriter writer(out);
     writer.Null();
     const std::string beforeFlush = out.str();
 
@@ -272,7 +272,7 @@ TEST_CASE("Flush_WhenBufferIsBelowTheThreshold_IsTheOnlyWayToReachTheStream")
 TEST_CASE("Flush_WhenBufferReachesTheThreshold_WritesWithoutBeingCalled")
 {
     std::ostringstream out;
-    Common::JsonWriter writer(out);
+    Text::JsonWriter writer(out);
 
     writer.String(std::string(9000, 'a'));
 
@@ -282,7 +282,7 @@ TEST_CASE("Flush_WhenBufferReachesTheThreshold_WritesWithoutBeingCalled")
 TEST_CASE("Flush_WhenIndentReachesTheThreshold_WritesWithoutBeingCalled")
 {
     std::ostringstream out;
-    Common::JsonWriter writer(out, 9000);
+    Text::JsonWriter writer(out, 9000);
     writer.BeginArray();
 
     writer.Null();
@@ -294,7 +294,7 @@ TEST_CASE("Flush_WhenStreamRejectsTheBytes_MarksTheStreamAsFailed")
 {
     RejectingBuffer buffer;
     std::ostream out(&buffer);
-    Common::JsonWriter writer(out);
+    Text::JsonWriter writer(out);
     writer.Null();
 
     writer.Flush();
@@ -305,7 +305,7 @@ TEST_CASE("Flush_WhenStreamRejectsTheBytes_MarksTheStreamAsFailed")
 TEST_CASE("Flush_WhenStreamHasNoBuffer_DiscardsTheBytesAndReportsFailure")
 {
     std::ostream out(nullptr);
-    Common::JsonWriter writer(out);
+    Text::JsonWriter writer(out);
     writer.Null();
 
     writer.Flush();
@@ -321,7 +321,7 @@ TEST_CASE("JsonWriter_WhenDestroyedOverAStreamThatThrowsOnFailure_KeepsTheFailur
     out.exceptions(std::ios::badbit);
 
     {
-        Common::JsonWriter writer(out);
+        Text::JsonWriter writer(out);
         writer.Null();
     }
 

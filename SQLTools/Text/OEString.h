@@ -31,7 +31,7 @@
 #include <utility>
 #include <vector>
 
-namespace Common {
+namespace Text {
 
 // A line of text of the editor. Copies share their characters until one of them changes (copy on write): the
 // undo history and the line arrays copy lines far more often than they edit them.
@@ -331,4 +331,4 @@ private:
 using OEStringA = OEString<char>;
 using OEStringW = OEString<wchar_t>;
 
-} // namespace Common
+} // namespace Text

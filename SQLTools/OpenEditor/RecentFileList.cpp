@@ -97,7 +97,7 @@ void RecentFileList::DoOpen (const std::wstring& path, std::deque<file_info>& li
                 {
                     file_info fi;
                     fi.time = _atoi64(fileEl->Attribute("time"));
-                    fi.path = Common::wstr(fileEl->Attribute("path"));
+                    fi.path = Text::wstr(fileEl->Attribute("path"));
 
                     if (!fileEl->Attribute("used", &fi.counter))
                         fi.counter = 1;
@@ -178,7 +178,7 @@ void RecentFileList::DoOpen (const std::wstring& path, std::deque<file_info>& li
                 {
                     wks_info wi;
                     wi.time = _atoi64(fileEl->Attribute("time"));
-                    wi.path = Common::wstr(fileEl->Attribute("path"));
+                    wi.path = Text::wstr(fileEl->Attribute("path"));
                     wksList.push_back(wi);
 
                     fileEl = fileEl->NextSiblingElement("Workspace");
@@ -194,7 +194,7 @@ void RecentFileList::Open (const std::wstring& path)
     CSingleLock lock(&m_fileAccessMutex);
     BOOL locked = lock.Lock(LOCK_TIMEOUT);
     if (!locked) 
-        THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Common::str(m_path) + "\"!");
+        THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Text::str(m_path) + "\"!");
 
     DoOpen(path, m_list, m_wksList, m_time);
     m_path = path;
@@ -213,7 +213,7 @@ void RecentFileList::Save ()
         CSingleLock lock(&m_fileAccessMutex);
         BOOL locked = lock.Lock(LOCK_TIMEOUT);
         if (!locked) 
-            THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Common::str(m_path) + "\"!");
+            THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Text::str(m_path) + "\"!");
 
         // repare what to save
         std::deque<file_info> deltaList;
@@ -332,7 +332,7 @@ void RecentFileList::DoSave (const std::wstring& path, const std::deque<file_inf
             {
                 if (TiXmlElement* fileEl = new TiXmlElement("File"))
                 {
-                    fileEl->SetAttribute("path", Common::str(it->path));
+                    fileEl->SetAttribute("path", Text::str(it->path));
                     SetAttribute(fileEl, "time", it->time);
                     
                     if (it->counter > 1)
@@ -414,7 +414,7 @@ void RecentFileList::DoSave (const std::wstring& path, const std::deque<file_inf
             for (; it != wksList.end(); ++it)
                 if (TiXmlElement* fileEl = new TiXmlElement("Workspace"))
                 {
-                    fileEl->SetAttribute("path", Common::str(it->path));
+                    fileEl->SetAttribute("path", Text::str(it->path));
                     SetAttribute(fileEl, "time", it->time);
                     filesEl->LinkEndChild(fileEl);
                 }

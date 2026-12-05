@@ -2,7 +2,7 @@
 
 #include <string>
 
-namespace Common
+namespace Text
 {
 
 std::wstring wstr (const std::string& str);

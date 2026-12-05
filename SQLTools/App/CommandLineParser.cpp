@@ -162,7 +162,7 @@ bool CCommandLineParser::Parse ()
 
     if (m_error)
     {
-		m_errorMessage = "Invalid option \"" + Common::str(__wargv[m_errorPos]) + "\".";
+		m_errorMessage = "Invalid option \"" + Text::str(__wargv[m_errorPos]) + "\".";
     }
     else
     {
@@ -180,7 +180,7 @@ bool CCommandLineParser::Parse ()
 
     if (m_error)
     {
-        AfxMessageBox(Common::wstr("Command line error: \n\t" + m_errorMessage).c_str());
+        AfxMessageBox(Text::wstr("Command line error: \n\t" + m_errorMessage).c_str());
     }
     else if (m_help)
     {

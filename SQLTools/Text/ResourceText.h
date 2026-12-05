@@ -24,9 +24,9 @@
 
 #include <string>
 
-namespace Common
+namespace Text
 {
     bool AppLoadTextFromResources (LPCTSTR name, LPCTSTR type, std::string& text);
-}//namespace Common
+}//namespace Text
 
 #endif//__ResourceText_h__

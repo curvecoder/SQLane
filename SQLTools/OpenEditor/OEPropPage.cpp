@@ -98,7 +98,7 @@ BOOL COEPropPage::OnInitDialog()
     {
         const std::string& name = m_catalog.GetClassByPos(i)->GetName();
 
-        SendDlgItemMessage(IDC_OEC_LANGUAGE, CB_ADDSTRING, 0, (LPARAM)Common::wstr(name).c_str());
+        SendDlgItemMessage(IDC_OEC_LANGUAGE, CB_ADDSTRING, 0, (LPARAM)Text::wstr(name).c_str());
 
         if (name == m_settings.GetName())
             SendDlgItemMessage(IDC_OEC_LANGUAGE, CB_SETCURSEL, i);

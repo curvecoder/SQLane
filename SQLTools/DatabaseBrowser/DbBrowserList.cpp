@@ -26,7 +26,7 @@
 #include "SQLWorksheet/SqlDocCreater.h"
 #include "COMMON/AppGlobal.h"
 #include "COMMON/ClipboardTransfer.h"
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "Dialogs/ConfirmationDlg.h"
 #include "MetaDictionary/TextOutput.h"
 #include "COMMON/SimpleDragDataSource.h"
@@ -103,7 +103,7 @@ bool DbBrowserList::IsSelectionEmpty () const
             std::vector<unsigned int>::const_iterator it = entries.begin();
             for (; it != entries.end(); ++it)
             {
-                Common::Substitutor subst;
+                Text::Substitutor subst;
                 subst.AddPair("<SCHEMA>", list.GetSchema());
                 subst.AddPair("<NAME>", list.GetObjectName(*it));
                 subst.AddPair("<TABLE_NAME>", list.GetTableName(*it));
@@ -141,7 +141,7 @@ bool DbBrowserList::IsSelectionEmpty () const
                     << "\tfailed with the following error:" << endl
                     << x.what();
 
-                if (AfxMessageBox(Common::wstr(msg.str()).c_str(), MB_ICONHAND|MB_OKCANCEL) == IDCANCEL)
+                if (AfxMessageBox(Text::wstr(msg.str()).c_str(), MB_ICONHAND|MB_OKCANCEL) == IDCANCEL)
                 {
                     //SetError(x.what());
                     BkgdRequestQueue::Get().RemoveGroup(GetGroupId());
@@ -271,7 +271,7 @@ void DbBrowserList::doLoad (bool asOne)
 
 void DbBrowserList::MakeDropSql (int entry, std::string& sql) const
 {
-    Common::Substitutor subst;
+    Text::Substitutor subst;
     subst.AddPair("<SCHEMA>", GetSchema());
     subst.AddPair("<NAME>", GetObjectName(entry));
     subst.AddPair("<TYPE>", GetObjectType(entry));
@@ -337,7 +337,7 @@ void DbBrowserList::GetListSelectionAsText (CString& text)
             out.PutOwnerAndName (GetSchema(), GetObjectName(*it), b_schema_name);
         }
 
-	    text = Common::wstr(out.GetData()).c_str();
+	    text = Text::wstr(out.GetData()).c_str();
     }
     else
         text.Empty();
@@ -593,7 +593,7 @@ void DbBrowserList::OnDrop ()
                 dropIt = true;
             else
             {
-                dlg.m_strText.Format(L"Are you sure you want to drop \"%s\"?", Common::wstr(GetObjectName(*it)).c_str());
+                dlg.m_strText.Format(L"Are you sure you want to drop \"%s\"?", Text::wstr(GetObjectName(*it)).c_str());
                 int retVal = dlg.DoModal();
                 SetFocus();
 
@@ -620,7 +620,7 @@ void DbBrowserList::OnDrop ()
                 MessageBeep(MB_ICONHAND);
                 ostringstream msg;
                 msg << "Drop \"" << GetObjectName(*it) << "\" failed with the following error:\n\n" << x.what();
-                if (AfxMessageBox(Common::wstr(msg.str()).c_str(), MB_ICONHAND|MB_OKCANCEL) == IDCANCEL)
+                if (AfxMessageBox(Text::wstr(msg.str()).c_str(), MB_ICONHAND|MB_OKCANCEL) == IDCANCEL)
                     AfxThrowUserException();
 
             }

@@ -22,7 +22,7 @@
 
 #include "stdafx.h"
 #include <COMMON/ExceptionHandling.h>
-#include <COMMON/MyUtf.h>
+#include <Text/MyUtf.h>
 #include "OpenEditor/OEBackupPageTree.h"
 #include "Common/PropTreeRows.h"
 
@@ -187,16 +187,16 @@ void COEBackupPageTree::BuildTree ()
 	// and for Enter alike, which is the tree's equivalent of a disabled edit box.
 	// The classic had no DDV_MaxChars on this edit, so no text limit is set either.
 	//
-	// Common::wstr() and not the raw .c_str() the classic page assigned to its
+	// Text::wstr() and not the raw .c_str() the classic page assigned to its
 	// CString: the setting is a narrow UTF-8 std::string, so a CString assignment
 	// from it converts as CP_ACP while ApplyValues() writes it back through
-	// Common::str() as UTF-8, and a name with anything non-ascii in it would not
+	// Text::str() as UTF-8, and a name with anything non-ascii in it would not
 	// survive that round trip. Reading and writing both go through Common now, the
 	// way GridPageTree reads its own string settings.
 	m_pBackupName = InsertEditText(m_tree, m_pBackupGroup,
 		_T("Backup file name"),
 		_T("The name of the backup file that the \"In the same folder\" mode writes beside the original. Unavailable while another mode is selected, because nothing writes this name then. The classic page kept the value of a disabled edit and exchanged it anyway, so the name survives a round trip through another mode; ApplyValues() writes it unconditionally for the same reason."),
-		Common::wstr(settings->GetFileBackupName()).c_str());
+		Text::wstr(settings->GetFileBackupName()).c_str());
 	m_pBackupName->SetIndent(CPropTreeItem::GetLevelIndent()); // dependent row
 
 	////////////////////////////////////////////////////////////////////////////
@@ -254,9 +254,9 @@ void COEBackupPageTree::BuildTree ()
 	// L"" in OnApply(). The sentinel stays display-only here too:
 	// CPropTreeItemFolder keeps it in the inherited attribute text and the setting in
 	// its own m_sFolder, which is what ApplyValues() reads through GetFolder().
-	// Common::wstr() for the same reason the name row above uses it: the setting is
-	// narrow UTF-8, and ApplyValues() writes it back through Common::str().
-	const CString storedFolder = Common::wstr(settings->GetFileBackupDirectoryV2()).c_str();
+	// Text::wstr() for the same reason the name row above uses it: the setting is
+	// narrow UTF-8, and ApplyValues() writes it back through Text::str().
+	const CString storedFolder = Text::wstr(settings->GetFileBackupDirectoryV2()).c_str();
 
 	// The classic read-only EDITTEXT IDC_OE_BACKUP_DIR plus its "&..." button
 	// IDC_OE_BACKUP_DIR_CHANGE, whose handler built a CDirSelectDlg with this same
@@ -443,8 +443,8 @@ BOOL COEBackupPageTree::ApplyValues ()
 	// DDX_Text exchanged the value of a disabled edit box, so the setting survives a
 	// round trip through another mode. GetItemValue() with no argument is the text
 	// overload - the row was built by InsertEditText(), which selected
-	// ValueFormatText - and Common::str is the conversion the classic page used.
-	settings->SetFileBackupName(Common::str(m_pBackupName->GetItemValue()), OpenEditor::Notify::No);
+	// ValueFormatText - and Text::str is the conversion the classic page used.
+	settings->SetFileBackupName(Text::str(m_pBackupName->GetItemValue()), OpenEditor::Notify::No);
 
 	// GetFolder() and NOT GetItemValue(): the inherited attribute text is the display
 	// string, so reading it back would hand over "<Default location>" as though it
@@ -479,7 +479,7 @@ BOOL COEBackupPageTree::ApplyValues ()
 			return FALSE;
 	}
 
-	settings->SetFileBackupDirectoryV2(Common::str(backupFolder), OpenEditor::Notify::No);
+	settings->SetFileBackupDirectoryV2(Text::str(backupFolder), OpenEditor::Notify::No);
 
 	// The combo index IS the EBackupMode value - see s_backupMethods - so the classic
 	// three case switch, which only renumbered what DDX_Radio had numbered already,

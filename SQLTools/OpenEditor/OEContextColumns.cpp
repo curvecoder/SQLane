@@ -25,13 +25,13 @@
 
 #include "stdafx.h"
 
-#include "Common/OEString.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/OEStorage.h"
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 #include "OpenEditor/TabColumns.h"
+#include "Text/OEString.h"
 
 #include <algorithm>
 #include <cassert>
@@ -245,7 +245,7 @@ void EditContext::ColumnarUndent()
 
 int EditContext::blanksStartBefore(int line, ColumnSpan columns) const
 {
-    Common::OEStringW content;
+    Text::OEStringW content;
     GetLineW(line, content);
     const std::wstring_view text(content.data(), content.length());
     const int length = static_cast<int>(text.size());

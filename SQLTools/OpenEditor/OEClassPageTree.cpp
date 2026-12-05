@@ -26,8 +26,8 @@
 #include "OpenEditor/IndentType.h"        // OpenEditor::EIndent
 #include "OpenEditor/OELanguageSupportFactory.h"  // LanguageSupportFactory::GetSmartIndent
 #include "Common/PropTreeRows.h"
-#include "COMMON/EscapeSequences.h"             // Common::to_printable_str / to_unprintable_str
-#include "COMMON/MyUtf.h"                  // Common::wstr / Common::str
+#include "Text/EscapeSequences.h"             // Text::to_printable_str / Text::to_unprintable_str
+#include "Text/MyUtf.h"                  // Text::wstr / Text::str
 
 	using OpenEditor::ClassSettings;
 	using OpenEditor::ClassSettingsPtr;
@@ -153,7 +153,7 @@ static CString categoryGroupInfo (const ClassSettingsPtr& s)
 		_T("extension, and that category then supplies the file's word delimiters, column ")
 		_T("markers, tab and indent behaviour, keyword case and the format a new file is ")
 		_T("created in."),
-		Common::wstr(s->GetExtensions()).c_str());
+		Text::wstr(s->GetExtensions()).c_str());
 
 	return info;
 }
@@ -178,7 +178,7 @@ void COEClassPageTree::BuildTree ()
 		{
 			ClassSettingsPtr s = m_catalog.GetClassByPos(i);
 
-			if (s && m_openCategory == Common::wstr(s->GetName()).c_str())
+			if (s && m_openCategory == Text::wstr(s->GetName()).c_str())
 				openCategory = m_openCategory;
 		}
 	}
@@ -211,7 +211,7 @@ void COEClassPageTree::BuildTree ()
 		BOOL expanded;
 
 		if (!openCategory.IsEmpty())
-			expanded = (openCategory == Common::wstr(rows.m_settings->GetName()).c_str()) ? TRUE : FALSE;
+			expanded = (openCategory == Text::wstr(rows.m_settings->GetName()).c_str()) ? TRUE : FALSE;
 		else
 			expanded = (groupIndex < s_groupExpanded.size()) ? s_groupExpanded[groupIndex] : TRUE;
 
@@ -222,7 +222,7 @@ void COEClassPageTree::BuildTree ()
 			groupOpened = true;
 
 		rows.m_pGroup = InsertGroup(m_tree,
-			Common::wstr(rows.m_settings->GetName()).c_str(),
+			Text::wstr(rows.m_settings->GetName()).c_str(),
 			categoryGroupInfo(rows.m_settings), expanded);
 
 		// The rows are built on the element that is stored, not on the local: a vector
@@ -250,7 +250,7 @@ void COEClassPageTree::BuildCategoryRows (CategoryRows& rows)
 	rows.m_pExtensions = InsertEditText(m_tree, pGroup,
 		_T("File extensions"),
 		_T("The space separated extensions, without the dot, that make a file belong to this category. A file whose extension no category lists gets the first category of this list."),
-		Common::wstr(s->GetExtensions()).c_str());
+		Text::wstr(s->GetExtensions()).c_str());
 
 	// EFileFormat, index == value + s_fileCreateAsOffset - the "Default" entry in front of
 	// the classic three is what gives EFileFormat::Default (-1) a row of its own. See the header.
@@ -260,16 +260,16 @@ void COEClassPageTree::BuildCategoryRows (CategoryRows& rows)
 		s_fileCreateAs, (int)_countof(s_fileCreateAs),
 		static_cast<int>(s->GetFileCreateAs()) + s_fileCreateAsOffset);
 
-	// Stored the way the classic page stored it - Common::to_unprintable_str() of what the
+	// Stored the way the classic page stored it - Text::to_unprintable_str() of what the
 	// row shows, so a tab is the two characters \t in the settings file - and shown the way
-	// OnSelChangeLanguage() showed it, through to_printable_str().
+	// OnSelChangeLanguage() showed it, through Text::to_printable_str().
 	std::string delimiters;
-	Common::to_printable_str(s->GetDelimiters().c_str(), delimiters);
+	Text::to_printable_str(s->GetDelimiters().c_str(), delimiters);
 
 	rows.m_pDelimiters = InsertEditText(m_tree, pGroup,
 		_T("Word delimiters"),
 		_T("The characters that end a word, and so decide what a double click selects and where word-wise navigation stops. Write a control character as an escape - \\t for a tab, \\n for a line feed."),
-		Common::wstr(delimiters).c_str());
+		Text::wstr(delimiters).c_str());
 
 	// Stored 0 based, shown 1 based - the classic page wrote `*it + 1` and read `val - 1`,
 	// so the row a user reads is the column number the ruler shows and not an offset.
@@ -287,7 +287,7 @@ void COEClassPageTree::BuildCategoryRows (CategoryRows& rows)
 	rows.m_pColumnMarkers = InsertEditText(m_tree, pGroup,
 		_T("Column markers"),
 		_T("The columns the editor draws a vertical marker at, as column numbers from 1, separated by commas or spaces. Leave the row empty for no marker."),
-		Common::wstr(markers.str()).c_str());
+		Text::wstr(markers.str()).c_str());
 
 	rows.m_pNormalizeKeywords = InsertCheckedStatic(m_tree, pGroup,
 		_T("Normalize keywords"),
@@ -333,7 +333,7 @@ void COEClassPageTree::BuildCategoryRows (CategoryRows& rows)
 // that is not a number, the only way the classic input could fail.
 static bool parseColumnMarkers (const CString& text, std::vector<int>& markers)
 {
-	std::string str = Common::str(text);
+	std::string str = Text::str(text);
 
 	for (std::string::iterator it = str.begin(); it != str.end(); ++it)
 		if (*it == ',')
@@ -406,12 +406,12 @@ BOOL COEClassPageTree::ApplyValues ()
 		const CategoryRows&     rows = m_rows[i];
 		const ClassSettingsPtr& s    = rows.m_settings;
 
-		// to_unprintable_str() fills an out parameter, it does not return the string.
+		// Text::to_unprintable_str() fills an out parameter, it does not return the string.
 		std::string delimiters;
-		Common::to_unprintable_str(Common::str(rows.m_pDelimiters->GetItemValue()).c_str(), delimiters);
+		Text::to_unprintable_str(Text::str(rows.m_pDelimiters->GetItemValue()).c_str(), delimiters);
 
 		s->SetDelimiters(delimiters, OpenEditor::Notify::No);
-		s->SetExtensions(Common::str(rows.m_pExtensions->GetItemValue()), OpenEditor::Notify::No);
+		s->SetExtensions(Text::str(rows.m_pExtensions->GetItemValue()), OpenEditor::Notify::No);
 		s->SetIndentSpacing(_wtoi(rows.m_pIndentSize->GetItemValue()), OpenEditor::Notify::No);
 		s->SetTabSpacing(_wtoi(rows.m_pTabSize->GetItemValue()), OpenEditor::Notify::No);
 

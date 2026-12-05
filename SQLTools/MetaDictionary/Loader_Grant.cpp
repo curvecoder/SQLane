@@ -21,7 +21,7 @@
 
 #include "stdafx.h"
 //#pragma warning ( disable : 4786 )
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
@@ -89,7 +89,7 @@ void Loader::LoadGrantByGranteies (const char* owner, const char* grantee, bool 
                         const char* owner, const char* name, 
                         bool useLike, bool byGrantor)
     {
-        Common::Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("<EQUAL>", useLike   ? "like" : "=");
         subst.AddPair("<NAME>",  byGrantor ? "table_name" : "grantee");
         subst.AddPair("<RULE>", con.GetVersion() < OCI8::esvServer10X? "RULE" : "");

@@ -36,8 +36,8 @@
 #include "stdafx.h"
 #include <sstream>
 #include <COMMON/SimpleDragDataSource.h>         // for Drag & Drop
-#include <COMMON/StringTransforms.h>
-#include <COMMON/JsonWriter.h>
+#include <Text/StringTransforms.h>
+#include <Text/JsonWriter.h>
 #include <COMMON/SqlNumber.h>
 #include <COMMON/AppGlobal.h> // Global::SetStatusText, so a streamer can refuse without a modal box (B15)
 #include <cmath>
@@ -904,10 +904,10 @@ XmlElemStreamer::XmlElemStreamer (const IGridTextSource& source, int startRow, i
             switch (m_XmlFieldElementCase)
             {
             case 1:
-                Common::to_lower_str(buff.c_str(), buff);
+                Text::to_lower_str(buff.c_str(), buff);
                 break;
             case 2:
-                Common::to_upper_str(buff.c_str(), buff);
+                Text::to_upper_str(buff.c_str(), buff);
                 break;
             }
              m_headers.push_back(buff);
@@ -918,10 +918,10 @@ XmlElemStreamer::XmlElemStreamer (const IGridTextSource& source, int startRow, i
         switch (m_XmlFieldElementCase)
         {
         case 1:
-            Common::to_lower_str(buff.c_str(), buff);
+            Text::to_lower_str(buff.c_str(), buff);
             break;
         case 2:
-            Common::to_upper_str(buff.c_str(), buff);
+            Text::to_upper_str(buff.c_str(), buff);
             break;
         }
         m_transposedHeader = buff;
@@ -1095,7 +1095,7 @@ void HtmlStreamer::writeCell (std::ostream& of, int row, int col) const
  * @brief Class for exporting grid data in JSON format.
  *
  * Owns the whole document rather than hooking the base Write() row-by-row, because the envelope puts
- * a meta object ahead of the rows and a Common::JsonWriter must span the entire document.
+ * a meta object ahead of the rows and a Text::JsonWriter must span the entire document.
  */
     class JsonStreamer : public Streamer
     {
@@ -1104,8 +1104,8 @@ void HtmlStreamer::writeCell (std::ostream& of, int row, int col) const
         virtual void Write (std::ostream& of) const;
 
     private:
-        void   writeMeta  (Common::JsonWriter& w) const;
-        void   writeValue (Common::JsonWriter& w, int row, int col) const;
+        void   writeMeta  (Text::JsonWriter& w) const;
+        void   writeValue (Text::JsonWriter& w, int row, int col) const;
         string sampleKind (int row, int col) const;
 
         std::vector<string> m_keys;    // column headers, deduped into unique JSON keys
@@ -1183,14 +1183,14 @@ string JsonStreamer::sampleKind (int row, int col) const
     return JsonKindName(v.Kind());
 }
 
-/** void JsonStreamer::writeValue (Common::JsonWriter& w, int row, int col) const
+/** void JsonStreamer::writeValue (Text::JsonWriter& w, int row, int col) const
  * @brief Writes one cell as the JSON type its payload actually is.
  *
  * @arg w JSON writer positioned at the value.
  * @arg row Grid row of the cell.
  * @arg col Grid column of the cell.
  */
-void JsonStreamer::writeValue (Common::JsonWriter& w, int row, int col) const
+void JsonStreamer::writeValue (Text::JsonWriter& w, int row, int col) const
 {
     Common::SqlValue v;
     if (!m_source.GetCellSqlValue(v, row, col))
@@ -1381,7 +1381,7 @@ void JsonStreamer::Write (std::ostream& of) const
 {
     // The writer flushes its tail from its destructor, so the document is complete when this scope
     // closes. The GridExpJsonPretty setting picks the indent, and -1 is the compact spelling.
-    Common::JsonWriter w(of, m_source.GetJsonPretty() ? kJsonIndent : -1);
+    Text::JsonWriter w(of, m_source.GetJsonPretty() ? kJsonIndent : -1);
 
     w.BeginObject();
     w.Key("meta");
@@ -1421,12 +1421,12 @@ void JsonStreamer::Write (std::ostream& of) const
     w.EndObject();
 }
 
-/** void JsonStreamer::writeMeta (Common::JsonWriter& w) const
+/** void JsonStreamer::writeMeta (Text::JsonWriter& w) const
  * @brief Writes the meta object: column descriptors and a record count a consumer can validate.
  *
  * @arg w JSON writer positioned at the meta member's value.
  */
-void JsonStreamer::writeMeta (Common::JsonWriter& w) const
+void JsonStreamer::writeMeta (Text::JsonWriter& w) const
 {
     w.BeginObject();
 

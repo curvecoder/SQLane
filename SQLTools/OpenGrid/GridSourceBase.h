@@ -180,7 +180,7 @@ protected:
     {
         std::string utf8buff;
         GetCellStr(utf8buff, row, col);
-        buff = Common::wstr(utf8buff);
+        buff = Text::wstr(utf8buff);
     }
 
     struct ColumnInfo

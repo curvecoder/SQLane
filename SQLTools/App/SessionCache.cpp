@@ -244,7 +244,7 @@
                 {
                     string buff;
                     cursor.GetString(0, buff);
-                    lkw.keyword = Common::wstr(buff);
+                    lkw.keyword = Text::wstr(buff);
                     m_newKeywordMap->insert(pair<std::wstring, LanguageKeyword>(lkw.keyword, lkw));
                     
                     Template::Entry entry;

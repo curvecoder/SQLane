@@ -86,7 +86,7 @@ bool TestController::Handle(unsigned cmd, const std::wstring& payload, std::wstr
     if (Common::TakeCapturedExceptions(report))
     {
         out += L"\n*** UNHANDLED EXCEPTION DURING THIS COMMAND ***\n";
-        out += Common::wstr(report);
+        out += Text::wstr(report);
         out += L'\n';
         ok = false;
     }

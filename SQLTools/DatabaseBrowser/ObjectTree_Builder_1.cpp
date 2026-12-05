@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "ObjectTree_Builder.h"
 #include "App/SQLTools.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/StringTransforms.h"
 #include <OCI8/BCursor.h>
 #include "App/DbObjectNameFormatter.h"
 #include <OpenEditor/OELanguage.h> // for SQL keywords
@@ -189,7 +189,7 @@ std::string Column::GetLabel (TreeNode*) const
 { 
     string type, val = GetName() + " \t";
     
-    to_lower_str(GetType().c_str(), type);
+    Text::to_lower_str(GetType().c_str(), type);
     val += type;
     
     if (!GetNullable()) 

@@ -322,7 +322,7 @@ private:
     TokenMapPtr m_tokenMap;
     SequenceOf m_sequenceOf = SequenceOf::None;
     // Closing delimiter of the q-literal being read (QQuotedString only): q'X...X' ends at X, or at the
-    // matching bracket when X is one of [ { ( <. Common::q_closer_for is the single source of that rule.
+    // matching bracket when X is one of [ { ( <. Text::q_closer_for is the single source of that rule.
     char m_qClose = '\0';
     // The string or comment being read: its length grows with each line until it is closed.
     Token m_sequenceToken;

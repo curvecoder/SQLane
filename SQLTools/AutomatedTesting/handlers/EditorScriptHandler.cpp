@@ -14,10 +14,10 @@
 #include "OpenEditor/OutlineProducts.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/IndentType.h"
-#include "Common/OEString.h"
+#include "Text/OEString.h"
 #include <cwctype>
 #include "OpenEditor/OEPlsSqlSupport.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 #include "Common/ClipboardTransfer.h"
 #include "App/SQLTools.h"
 
@@ -1768,11 +1768,11 @@ namespace
         // unknown name is reported as a script error, not ignored.
         try
         {
-            m_doc->SetClassSetting(Common::str(args).c_str());
+            m_doc->SetClassSetting(Text::str(args).c_str());
         }
         catch (const std::exception& e)
         {
-            return Error(lineNo, L".lang", Common::wstr(e.what()));
+            return Error(lineNo, L".lang", Text::wstr(e.what()));
         }
         catch (...)
         {
@@ -1785,11 +1785,11 @@ namespace
         // forwards to every view, which is also what re-runs ResetAutoPairs.
         const std::string actual = m_doc->GetSettings().GetName();
 
-        Emit(L"lang " + args + L" actual=" + Common::wstr(actual));
+        Emit(L"lang " + args + L" actual=" + Text::wstr(actual));
 
-        if (!EqualsNoCase(Common::wstr(actual), args.c_str()))
+        if (!EqualsNoCase(Text::wstr(actual), args.c_str()))
             return Error(lineNo, L".lang",
-                         L"class '" + args + L"' resolved to '" + Common::wstr(actual) + L"'");
+                         L"class '" + args + L"' resolved to '" + Text::wstr(actual) + L"'");
 
         return true;
     }

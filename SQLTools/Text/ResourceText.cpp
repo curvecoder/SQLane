@@ -25,7 +25,7 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-namespace Common
+namespace Text
 {
 
 bool AppLoadTextFromResources (LPCTSTR name, LPCTSTR type, std::string& text)
@@ -44,4 +44,4 @@ bool AppLoadTextFromResources (LPCTSTR name, LPCTSTR type, std::string& text)
     return false;
 }
 
-}//namespace Common
+}//namespace Text

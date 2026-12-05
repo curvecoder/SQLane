@@ -21,8 +21,8 @@
 #include "App/SQLTools.h"
 #include "DatabaseBrowser/DBBrowserRecyclebinList.h"
 #include "OCI8/BCursor.h"
-#include "COMMON/Substitutor.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/Substitutor.h"
+#include "Text/StringTransforms.h"
 #include "COMMON/AppGlobal.h"
 #include "COMMON/InputDlg.h"
 #include "Dialogs/ConfirmationDlg.h"
@@ -129,7 +129,7 @@ END_MESSAGE_MAP()
                     recycled.purge_object   = cur.ToString(cn_purge_object  );
 
                     string buff = recycled.type;
-                    Common::to_upper_str(recycled.type.c_str(), buff);
+                    Text::to_upper_str(recycled.type.c_str(), buff);
                     if (buff.find("TABLE") != string::npos || buff.find("LOB") != string::npos)
                         recycled.image_index = IDII_TABLE;
                     else if (buff.find("INDEX") != string::npos)
@@ -200,7 +200,7 @@ void DBBrowserRecyclebinList::ExtendContexMenu (CMenu* pMenu)
             m_list(list),
             m_entry(entry)
         {
-            Common::Substitutor subst;
+            Text::Substitutor subst;
             subst.AddPair("<SCHEMA>", list.GetSchema());
             subst.AddPair("<NAME>", list.GetObjectName(entry));
             subst.AddPair("<TYPE>", list.GetObjectType(entry));
@@ -269,7 +269,7 @@ void DBBrowserRecyclebinList::OnPurge ()
                 purgeIt = true;
             else
             {
-                dlg.m_strText.Format(L"Are you sure you want to purge \"%s\"?", Common::wstr(GetObjectName(*it)).c_str());
+                dlg.m_strText.Format(L"Are you sure you want to purge \"%s\"?", Text::wstr(GetObjectName(*it)).c_str());
                 int retVal = dlg.DoModal();
                 SetFocus();
 
@@ -359,7 +359,7 @@ void DBBrowserRecyclebinList::OnPurgeAll()
             m_list(list),
             m_entry(entry)
         {
-            Common::Substitutor subst;
+            Text::Substitutor subst;
             subst.AddPair("<SCHEMA>", list.GetSchema());
             subst.AddPair("<NAME>", list.GetObjectName(entry));
             subst.AddPair("<TYPE>", list.GetObjectType(entry));
@@ -423,13 +423,13 @@ void DBBrowserRecyclebinList::OnFlashback ()
             CInputDlg dlg;
             dlg.m_title  = L"Flashback to Before Drop";
             dlg.m_prompt = L"Flashback to Name:";
-            dlg.m_value  = Common::wstr(m_data.at(*it).original_name);
+            dlg.m_value  = Text::wstr(m_data.at(*it).original_name);
 
             int retVal = dlg.DoModal();
             SetFocus();
 
             if (retVal == IDOK)
-                BkgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_ListFlashback(*this, *it, Common::str(dlg.m_value))));
+                BkgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_ListFlashback(*this, *it, Text::str(dlg.m_value))));
         }
     }
     catch (CUserException*)

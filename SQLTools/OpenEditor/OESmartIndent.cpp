@@ -519,7 +519,7 @@ namespace OpenEditor
             if (caretLine < 0 || caretLine >= lineCount || caretCol < 0)
                 return false;
 
-            OEStringW text;
+            Text::OEStringW text;
 
             int firstLine = caretLine;
             int chars     = 0;

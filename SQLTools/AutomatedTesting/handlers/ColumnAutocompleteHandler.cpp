@@ -24,7 +24,7 @@ bool ColumnAutocompleteHandler::Execute(const std::wstring& payload, std::wstrin
     if (!pDoc)
         return false;
 
-    std::string text = Common::str(payload);
+    std::string text = Text::str(payload);
     pDoc->DefaultFileFormat();
     pDoc->SetText(text.c_str(), text.length());
 
@@ -33,7 +33,7 @@ bool ColumnAutocompleteHandler::Execute(const std::wstring& payload, std::wstrin
     {
         std::wstring base = L"Database connection is not open.";
         // Log error into this document's output and return
-        pDoc->PutError(Common::str(base), 0, 0);
+        pDoc->PutError(Text::str(base), 0, 0);
         pDoc->ShowOutput(true);
         out += base + L"\n";
         return true;
@@ -83,7 +83,7 @@ bool ColumnAutocompleteHandler::Execute(const std::wstring& payload, std::wstrin
             auto [alias, table, columns, col] = ResolveSqlAlias(pEditor, pos.line, startInx);
 
             bool found = false;
-            std::string columnList, column = Common::str(buffer);
+            std::string columnList, column = Text::str(buffer);
 
             if (!table.empty() || !columns.empty())
             {
@@ -117,11 +117,11 @@ bool ColumnAutocompleteHandler::Execute(const std::wstring& payload, std::wstrin
                 }
                 // Build a single base message (no loc/no tabs) to use in Output view
                 std::wstring head = !table.empty()
-                    ? (L"Table alias '" + Common::wstr(alias) + L"' resolved to table '" + Common::wstr(table) + L"'.")
-                    : (L"Table alias '" + Common::wstr(alias) + L"' NOT resolved to table.");
+                    ? (L"Table alias '" + Text::wstr(alias) + L"' resolved to table '" + Text::wstr(table) + L"'.")
+                    : (L"Table alias '" + Text::wstr(alias) + L"' NOT resolved to table.");
                 std::wstring tail = found
-                    ? (L"Column '" + buffer + L"' found in (" + Common::wstr(columnList) + L")")
-                    : (L"Column '" + buffer + L"' NOT found in (" + Common::wstr(columnList) + L")");
+                    ? (L"Column '" + buffer + L"' found in (" + Text::wstr(columnList) + L")")
+                    : (L"Column '" + buffer + L"' NOT found in (" + Text::wstr(columnList) + L")");
                 std::wstring base = head + L" " + tail;
 
                 // Return value with location and tabbed column line
@@ -130,12 +130,12 @@ bool ColumnAutocompleteHandler::Execute(const std::wstring& payload, std::wstrin
 
                 if (found)
                 {
-                    pDoc->PutMessage(Common::str(base), ctx.m_line, startInx);
+                    pDoc->PutMessage(Text::str(base), ctx.m_line, startInx);
                 }
                 else
                 {
                     pEditor->SetQueueBookmark(pos.line, true);
-                    pDoc->PutError(Common::str(base), ctx.m_line, startInx);
+                    pDoc->PutError(Text::str(base), ctx.m_line, startInx);
                 }
             }
             else
@@ -154,10 +154,10 @@ bool ColumnAutocompleteHandler::Execute(const std::wstring& payload, std::wstrin
                         columnList += entry.text;
                     }
 
-                    std::wstring head = L"Alias '" + Common::wstr(alias) + L"' resolved to schema.";
+                    std::wstring head = L"Alias '" + Text::wstr(alias) + L"' resolved to schema.";
                     std::wstring tail = found
-                        ? (L"Object '" + buffer + L"' found in schema (" + Common::wstr(columnList) + L")")
-                        : (L"Object '" + buffer + L"' NOT found in schema (" + Common::wstr(columnList) + L")");
+                        ? (L"Object '" + buffer + L"' found in schema (" + Text::wstr(columnList) + L")")
+                        : (L"Object '" + buffer + L"' NOT found in schema (" + Text::wstr(columnList) + L")");
                     std::wstring base = head + L" " + tail;
 
                     out += loc + head + L"\n";
@@ -165,23 +165,23 @@ bool ColumnAutocompleteHandler::Execute(const std::wstring& payload, std::wstrin
 
                     if (found)
                     {
-                        pDoc->PutMessage(Common::str(base), ctx.m_line, startInx);
+                        pDoc->PutMessage(Text::str(base), ctx.m_line, startInx);
                     }
                     else
                     {
                         pEditor->SetQueueBookmark(pos.line, true);
-                        pDoc->PutError(Common::str(base), ctx.m_line, startInx);
+                        pDoc->PutError(Text::str(base), ctx.m_line, startInx);
                     }
                 }
                 else
                 {
                     // Build single base message (no loc/no tabs)
-                    std::wstring base = L"Table alias '" + Common::wstr(alias) + L"' NOT resolved to any table.";
+                    std::wstring base = L"Table alias '" + Text::wstr(alias) + L"' NOT resolved to any table.";
                     out += loc + base + L"\n";
                     // Mark this line with a bookmark for quick navigation
                     pEditor->SetQueueBookmark(pos.line, true);
                     // Log as error in Output view
-                    pDoc->PutError(Common::str(base), ctx.m_line, startInx);
+                    pDoc->PutError(Text::str(base), ctx.m_line, startInx);
                 }
             }
 

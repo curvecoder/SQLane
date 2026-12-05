@@ -32,13 +32,13 @@
 #include <fstream>
 #include "resource.h"
 #include "ConnectDlg.h"
-#include <COMMON/StringTransforms.h>
+#include <Text/StringTransforms.h>
 #include <COMMON/DlgDataExt.h>
 #include <OCI8/Connect.h>
 #include "Dialogs/ConnectSettingsDlg.h"
 #include "ConnectData/ConnectDataXmlStreamer.h"
 #include <COMMON/InputDlg.h>
-#include <COMMON/MyUtf.h>
+#include <Text/MyUtf.h>
 #include <COMMON/ClipboardTransfer.h>
 #include "Common/ConfigFilesLocator.h"
 
@@ -215,7 +215,7 @@ bool CConnectDlg::GetOnLoginPlSqlBlock (string& block)
 
     if (m_OnLoginPlSqlBlockEnabled)
     {
-        block = Common::str(m_OnLoginPlSqlBlock);
+        block = Text::str(m_OnLoginPlSqlBlock);
         return !block.empty();
     }
     
@@ -287,7 +287,7 @@ void CConnectDlg::readProfiles ()
         }
         catch (const EncryptionException& e) {
             
-            MessageBox(Common::wstr(e.what()).c_str(), MB_TITLE, MB_OK|MB_ICONSTOP);
+            MessageBox(Text::wstr(e.what()).c_str(), MB_TITLE, MB_OK|MB_ICONSTOP);
 
             if (MessageBox(L"The file connections.xml might be corrupt."
                     L"\n\nWould you like reset master password?" 
@@ -480,11 +480,11 @@ bool CConnectDlg::doTest (bool showMessage, std::wstring& error)
     {
         string buff;
         OciConnect::MakeTNSString(buff, 
-            Common::str(m_current.m_Host).c_str(), 
-            Common::str(m_current.m_Port).c_str(), 
-            Common::str(m_current.m_Sid).c_str(), 
+            Text::str(m_current.m_Host).c_str(), 
+            Text::str(m_current.m_Port).c_str(), 
+            Text::str(m_current.m_Sid).c_str(), 
             m_current.m_UseService);
-        m_current.m_Alias = Common::wstr(buff);
+        m_current.m_Alias = Text::wstr(buff);
     }
 
     try { EXCEPTION_FRAME;
@@ -498,9 +498,9 @@ bool CConnectDlg::doTest (bool showMessage, std::wstring& error)
         case 2: mode = OCI8::ecmSysOper; break;
         }
         connect.Open(
-            Common::str(m_current.m_User).c_str(), 
-            Common::str(m_current.m_DecryptedPassword).c_str(), 
-            Common::str(m_current.m_Alias).c_str(), 
+            Text::str(m_current.m_User).c_str(), 
+            Text::str(m_current.m_DecryptedPassword).c_str(), 
+            Text::str(m_current.m_Alias).c_str(), 
             mode, true, true);
         connect.Close();
 
@@ -515,7 +515,7 @@ bool CConnectDlg::doTest (bool showMessage, std::wstring& error)
     }
     catch (const OciException& x)
     {
-        error = Common::wstr(x.what());
+        error = Text::wstr(x.what());
 
         if (showMessage)
         {
@@ -544,7 +544,7 @@ void CConnectDlg::getConnectionDisplayName (std::wstring& name)
         name = m_current.m_Host + L":" + m_current.m_Port + L":" 
             + m_current.m_Sid + L" - " + m_current.m_User;
 
-    to_upper_str(name.c_str(), name);
+    Text::to_upper_str(name.c_str(), name);
 }
 
 void CConnectDlg::OnDelete () 
@@ -604,7 +604,7 @@ void CConnectDlg::writeData ()
     }
 
     ConnectDataXmlStreamer streamer(FILE_NAME);
-    streamer.SetMasterPassword(Common::str(m_masterPassword));
+    streamer.SetMasterPassword(Text::str(m_masterPassword));
     streamer << m_data;
 }
 
@@ -615,31 +615,31 @@ bool CConnectDlg::normalizeCurrent ()
 {
     bool retVal = false;
     string user, password, alias, port, sid, mode, service;
-    if (CCommandLineParser::GetConnectionInfo(Common::str(m_current.m_User), user, password, alias, port, sid, mode, service))
+    if (CCommandLineParser::GetConnectionInfo(Text::str(m_current.m_User), user, password, alias, port, sid, mode, service))
     {
         if (!password.empty() || !alias.empty())
         {
             if (port.empty())
             {
                 m_current.m_Direct = false;
-                m_current.m_User = Common::wstr(user);
+                m_current.m_User = Text::wstr(user);
                 if (!password.empty()) 
-                    m_current.m_DecryptedPassword = Common::wstr(password);
+                    m_current.m_DecryptedPassword = Text::wstr(password);
                 if (!alias.empty())                                     // preserve existing alias when not specified
-                    m_current.m_Alias = Common::wstr(alias);
+                    m_current.m_Alias = Text::wstr(alias);
                 if (!mode.empty())                                      // sysdba/sysoper is valid for TNS alias too
                     m_current.m_Mode = ConnectionTasks::ToConnectionMode(mode);
             }
             else
             {
                 m_current.m_Direct = true;
-                m_current.m_User = Common::wstr(user);
+                m_current.m_User = Text::wstr(user);
                 if (!password.empty()) 
-                    m_current.m_DecryptedPassword = Common::wstr(password);
-                m_current.m_Host = Common::wstr(alias);
-                m_current.m_Port = Common::wstr(port);
+                    m_current.m_DecryptedPassword = Text::wstr(password);
+                m_current.m_Host = Text::wstr(alias);
+                m_current.m_Port = Text::wstr(port);
                 m_current.m_UseService = !service.empty();
-                m_current.m_Sid = Common::wstr(!service.empty() ? service : sid);
+                m_current.m_Sid = Text::wstr(!service.empty() ? service : sid);
                 if (!mode.empty())
                     m_current.m_Mode = ConnectionTasks::ToConnectionMode(mode);
             }
@@ -956,9 +956,9 @@ void GetTnsEntries (std::vector<std::wstring>& entries)
                     entry += *it;
                 else
                 {
-                    trim_symmetric(entry);
-                    to_lower_str(entry.c_str(), entry);
-                    entries.push_back(Common::wstr(entry));
+                    Text::trim_symmetric(entry);
+                    Text::to_lower_str(entry.c_str(), entry);
+                    entries.push_back(Text::wstr(entry));
                     entry.clear();
                     decription = true;
                 }
@@ -1064,16 +1064,16 @@ try { EXCEPTION_FRAME;
         std::string str;
         
         OciConnect::MakeTNSString(str, 
-            Common::str(m_current.m_Host).c_str(), 
-            Common::str(m_current.m_Port).c_str(), 
-            Common::str(m_current.m_Sid).c_str(), 
+            Text::str(m_current.m_Host).c_str(), 
+            Text::str(m_current.m_Port).c_str(), 
+            Text::str(m_current.m_Sid).c_str(), 
             m_current.m_UseService);
         
-        str = Common::str(m_current.m_Sid) + "=" + str;
+        str = Text::str(m_current.m_Sid) + "=" + str;
 
         if (!str.empty())
         {
-            std::wstring wstr = Common::wstr(str);
+            std::wstring wstr = Text::wstr(str);
             Common::AppSetClipboardText(wstr.c_str(), wstr.length());
         }
 

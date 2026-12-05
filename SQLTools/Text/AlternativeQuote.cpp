@@ -16,11 +16,11 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
-#include "Common/AlternativeQuote.h"
+#include "Text/AlternativeQuote.h"
 
 #include <cwctype>
 
-namespace Common {
+namespace Text {
 
 wchar_t q_closer_for(wchar_t open)
 {
@@ -53,4 +53,4 @@ char q_closer_for(char open)
     return static_cast<char>(q_closer_for(static_cast<wchar_t>(static_cast<unsigned char>(open))));
 }
 
-} // namespace Common
+} // namespace Text

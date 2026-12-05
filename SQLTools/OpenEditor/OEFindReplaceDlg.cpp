@@ -37,11 +37,11 @@
 #include <COMMON/AppGlobal.h>
 #include <COMMON/ComboHistory.h>
 #include <COMMON/ExceptionHandling.h>
-#include <COMMON/EscapeSequences.h>
+#include <Text/EscapeSequences.h>
 #include "OpenEditor/OEFindReplaceDlg.h"
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/OEDocument.h"   // GetSettingsCatalog - the two Find/Replace settings
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 
 #include <MultiMon.h>
 extern "C" {
@@ -199,8 +199,8 @@ void CFindReplaceDlg::toPrintableStr (const wchar_t* from, std::wstring& _to)
     if (m_BackslashExpressions)
     {
         string buff;
-        Common::to_printable_str(Common::str(from).c_str(), buff);
-        _to = Common::wstr(buff);
+        Text::to_printable_str(Text::str(from).c_str(), buff);
+        _to = Text::wstr(buff);
     }
     else
         _to = from;
@@ -211,8 +211,8 @@ void CFindReplaceDlg::toUnprintableStr (const wchar_t* from, std::wstring& _to, 
     if (m_BackslashExpressions)
     {
         string buff;
-        Common::to_unprintable_str(Common::str(from).c_str(), buff, skipEscDgt);
-        _to = Common::wstr(buff);
+        Text::to_unprintable_str(Text::str(from).c_str(), buff, skipEscDgt);
+        _to = Text::wstr(buff);
     }
     else
         _to = from;
@@ -1428,7 +1428,7 @@ void CFindReplaceDlg::SearchBatch (OpenEditor::ESearchBatch mode)
             break;
         case ESearchBatch::Count:
             Global::SetStatusText(strcat(buff, " occurrence(s) have been found!"));
-            MessageBox(Common::wstr(buff).c_str(), L"Find");
+            MessageBox(Text::wstr(buff).c_str(), L"Find");
             break;
         }
     }

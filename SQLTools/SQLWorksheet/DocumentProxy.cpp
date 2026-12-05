@@ -362,7 +362,7 @@ void DocumentProxy::OnSqlDisconnect ()
 
         virtual void Deliver () 
         {
-            m_connectionString = Common::str(theApp.GetDisplayConnectionString());
+            m_connectionString = Text::str(theApp.GetDisplayConnectionString());
         }
     };
 
@@ -446,7 +446,7 @@ int DocumentProxy::GetLineCount ()
         {
             try
             {
-                Common::OEStringW buffer;
+                Text::OEStringW buffer;
                 m_doc.GetEditorView()->GetLineW(m_line, buffer);
                 m_buffer.assign(buffer.data(), buffer.length());
             }
@@ -526,10 +526,10 @@ bool DocumentProxy::InputValue (const string& prompt, string& value)
     send(ActivateRunningNote(m_doc));
 
     Common::CInputDlg dlg(NULL);
-    dlg.m_prompt = Common::wstr(prompt);
+    dlg.m_prompt = Text::wstr(prompt);
     if (dlg.DoModal() == IDOK)
     {
-        value = Common::str(dlg.m_value);
+        value = Text::str(dlg.m_value);
         retVal = true;
     }
 

@@ -25,7 +25,7 @@
 #include "stdafx.h"
 #include "config.h"
 //#pragma warning ( disable : 4786 )
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
@@ -108,7 +108,7 @@ void Loader::LoadViews (const char* owner, const char* name, bool useLike, bool 
         const char* owner, const char* name, bool useLike, size_t maxTextSize)
     {
 
-        Common::Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("<RULE>", con.GetVersion() < OCI8::esvServer10X ? "/*+RULE*/" : "");
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
         subst << csz_view_sttm;
@@ -154,7 +154,7 @@ void Loader::LoadViews (const char* owner, const char* name, bool useLike, bool 
         OciConnect& con, Dictionary& dict,
         const char* owner, const char* name, bool useLike)
     {
-        Common::Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("<RULE>", con.GetVersion() < OCI8::esvServer10X ? "/*+RULE*/" : "");
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
         subst << csz_col_sttm;

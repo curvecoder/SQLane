@@ -25,8 +25,8 @@
 #include "DatabaseBrowser/DeleteTableDataDlg.h"
 #include "DatabaseBrowser/TableTruncateOptionsDlg.h"
 #include "OCI8/BCursor.h"
-#include "COMMON/Substitutor.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/Substitutor.h"
+#include "Text/StringTransforms.h"
 #include "COMMON/AppGlobal.h"
 #include "MetaDictionary/TextOutput.h"
 #include "SQLWorksheet/SqlDocCreater.h"
@@ -127,7 +127,7 @@ END_MESSAGE_MAP()
             {
                 ActivePrimeExecutionOnOff onOff;
 
-                Common::Substitutor subst;
+                Text::Substitutor subst;
                 OCI8::EServerVersion servVer = connect.GetVersion();
 
                 subst.AddPair("<RULE>", (servVer < OCI8::esvServer10X) ? "/*+RULE*/" : "");
@@ -244,7 +244,7 @@ void DBBrowserTableList::RefreshEntry (int /*entry*/)
 
 void DBBrowserTableList::MakeDropSql (int entry, std::string& sql) const
 {
-    Common::Substitutor subst;
+    Text::Substitutor subst;
     subst.AddPair("<SCHEMA>", GetSchema());
     subst.AddPair("<NAME>", GetObjectName(entry));
     subst.AddPair("<TYPE>", GetObjectType(entry));
@@ -283,7 +283,7 @@ void DBBrowserTableList::OnQuery ()
 
             string sql = "SELECT * FROM ";
             if (GetSQLToolsSettings().GetQueryInLowerCase())
-                Common::to_lower_str(sql.c_str(), sql);
+                Text::to_lower_str(sql.c_str(), sql);
 
             if (schema != GetSchema())
             {
@@ -375,7 +375,7 @@ void enable_fk_constraints (OciConnect& connect, vector<ConstaintInfo>& fks, boo
         {
             try { EXCEPTION_FRAME;
 
-                Common::Substitutor subst;
+                Text::Substitutor subst;
                 subst.AddPair("<SCHEMA>", it->owner);
                 subst.AddPair("<NAME>", it->constraint);
                 subst.AddPair("<TABLE_NAME>", it->table);
@@ -401,7 +401,7 @@ void check_fk_dependencies (OciConnect& connect, const std::set<std::string> tab
         if (tables.find(it->table) == tables.end()) // if a table is not in the selected list to
         try { EXCEPTION_FRAME;
 
-            Common::Substitutor subst;
+            Text::Substitutor subst;
             subst.AddPair("<SCHEMA>", it->owner);
             subst.AddPair("<NAME>", it->constraint);
             subst.AddPair("<TABLE_NAME>", it->table);
@@ -416,7 +416,7 @@ void check_fk_dependencies (OciConnect& connect, const std::set<std::string> tab
                     "\nPress <Abort> to stop, <Retry> to continue this checking"
                     "\nor <Ignore> to skip it for the rest of tables.";
                 
-                switch (AfxMessageBox(Common::wstr(subst.GetResult()).c_str(), MB_ABORTRETRYIGNORE|MB_ICONWARNING))
+                switch (AfxMessageBox(Text::wstr(subst.GetResult()).c_str(), MB_ABORTRETRYIGNORE|MB_ICONWARNING))
                 {
                 case IDIGNORE: 
                     ignore = true; 
@@ -480,7 +480,7 @@ void check_fk_dependencies (OciConnect& connect, const std::set<std::string> tab
                 Tables::const_iterator it = m_tables.begin();
                 for (; it != m_tables.end(); ++it)
                 {
-                    Common::Substitutor subst;
+                    Text::Substitutor subst;
                     subst.AddPair("<SCHEMA>", m_schema);
                     subst.AddPair("<NAME>", *it);
                     subst << (

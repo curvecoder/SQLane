@@ -56,7 +56,7 @@ CExtractSchemaDlg::CExtractSchemaDlg(CWnd* pParentWnd)
 
     ExtractDDLSettingsXmlStreamer(L"schemaddl.xml") >> m_DDLSettings;
 
-    m_DDLSettings.m_strDbAlias = Common::wstr(theApp.GetConnectGlobalName());
+    m_DDLSettings.m_strDbAlias = Text::wstr(theApp.GetConnectGlobalName());
 
     m_MainPage.m_psp.dwFlags &= ~PSP_HASHELP;
     m_FilterPage.m_psp.dwFlags &= ~PSP_HASHELP;

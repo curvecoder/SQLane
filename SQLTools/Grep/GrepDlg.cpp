@@ -26,8 +26,8 @@
 #include "COMMON/DirSelectDlg.h"
 #include "GrepImplementation.h"
 #include "OpenEditor/OEView.h"
-#include "Common/MyUtf.h"
-#include "Common/EscapeSequences.h"
+#include "Text/MyUtf.h"
+#include "Text/EscapeSequences.h"
 #include "OpenEditor/OEWorkspaceStore.h"
 #include "OpenEditor/OEDocument.h"
 #include "Common/ConfigFilesLocator.h"
@@ -78,7 +78,7 @@ CGrepDlg::CGrepDlg (CWnd* pParent, CGrepView* pResultView, COEditorView* pEditor
     m_CollapsedList    = AfxGetApp()->GetProfileInt(L"Grep", L"CollapsedList",    FALSE);
 
     m_workspaceFolder = ::PathFindFileName(OEWorkspaceStore::Get().GetWorkspacePath().c_str());
-    m_backupFolder    = Common::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetFileBackupDirectoryV2());
+    m_backupFolder    = Text::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetFileBackupDirectoryV2());
     if (m_backupFolder.empty())
     {
         CString path;
@@ -101,8 +101,8 @@ CGrepDlg::CGrepDlg (CWnd* pParent, CGrepView* pResultView, COEditorView* pEditor
         if (m_BackslashExpressions)
         {
             string buff;
-            Common::to_printable_str(Common::str(text).c_str(), buff);
-            m_SearchText = Common::wstr(buff).c_str();
+            Text::to_printable_str(Text::str(text).c_str(), buff);
+            m_SearchText = Text::wstr(buff).c_str();
         }
         else
             m_SearchText = text.c_str();
@@ -219,8 +219,8 @@ void CGrepDlg::OnOK ()
         if (m_BackslashExpressions)
         {
             string buff;
-            Common::to_unprintable_str(Common::str(m_SearchText).c_str(), buff);
-            text = Common::wstr(buff);
+            Text::to_unprintable_str(Text::str(m_SearchText).c_str(), buff);
+            text = Text::wstr(buff);
         }
         else
             text = m_SearchText;

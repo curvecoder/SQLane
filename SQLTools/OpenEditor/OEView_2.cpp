@@ -1148,7 +1148,7 @@ void COEditorView::TextOutToScreen (CDC& dc, Ruler rulers[2], int pos, const wch
         int expectedWidth =  rulers[0].m_CharSize * len;
         int actualWidth = get_text_width(dc, str, len);
         if (actualWidth - expectedWidth > rulers[0].m_CharSize/3 
-        || Common::is_right_to_left_lang(str[0]))
+        || Text::is_right_to_left_lang(str[0]))
         {
             CRect rc; 
             rc.top = rcBar.top;
@@ -1160,7 +1160,7 @@ void COEditorView::TextOutToScreen (CDC& dc, Ruler rulers[2], int pos, const wch
                 int charWidth = get_text_width(dc, str + charInx, 1);
 
                 if (charWidth - rulers[0].m_CharSize > rulers[0].m_CharSize/3 
-                || Common::is_right_to_left_lang(str[charInx]))
+                || Text::is_right_to_left_lang(str[charInx]))
                 {
                     CBrush* pOrgBrush = (CBrush*)dc.SelectStockObject(NULL_BRUSH);
                     CPen* pOrgdPen = dc.SelectObject(selection

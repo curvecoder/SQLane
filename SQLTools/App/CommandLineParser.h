@@ -77,5 +77,5 @@ private:
 inline
 bool CCommandLineParser::GetConnectionInfo (std::string& user, std::string& password, std::string& alias, std::string& port, std::string& sid, std::string& mode, std::string& service) const
 {
-    return GetConnectionInfo(Common::str(m_connectStr), user, password, alias, port, sid, mode, service);
+    return GetConnectionInfo(Text::str(m_connectStr), user, password, alias, port, sid, mode, service);
 }

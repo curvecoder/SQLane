@@ -94,7 +94,7 @@ void CExtractSchemaMainPage::SetStatusText (const char* szMessage)
 
     if (hStatusWnd) 
     {
-        ::SetWindowText(hStatusWnd, Common::wstr(szMessage).c_str());
+        ::SetWindowText(hStatusWnd, Text::wstr(szMessage).c_str());
         UpdateWindow();
     }
 }
@@ -163,7 +163,7 @@ void CExtractSchemaMainPage::OnSelectFolder()
 
                 for (; it != m_tablespaces.end(); ++it)
                 {
-                    wstring buff = Common::wstr(*it);
+                    wstring buff = Text::wstr(*it);
                     ::SendMessage(m_hwndTableTablespace, CB_ADDSTRING, 0, (LPARAM)buff.c_str());
                     ::SendMessage(m_hwndIndexTablespace, CB_ADDSTRING, 0, (LPARAM)buff.c_str());
                 }

@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "Dialogs/PropServerScriptPageTree.h"
 #include "Common/PropTreeRows.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 #include <climits>
 
 	using namespace Common::PropTreeRows;
@@ -126,12 +126,12 @@ void CPropServerScriptPageTree::BuildSessionAndScriptGroups ()
 		_T("Date format (empty for default)"),
 		_T("NLS date format applied to a session. Leave it empty to use the database default."),
 		dateFormats, _countof(dateFormats),
-		Common::wstr(m_settings.GetDateFormat()).c_str());
+		Text::wstr(m_settings.GetDateFormat()).c_str());
 
 	m_pPlanTable = InsertEditText(m_tree, m_pSessionGroup,
 		_T("Plan table name"),
 		_T("Name of the plan table an explain plan is written to."),
-		Common::wstr(m_settings.GetPlanTable()).c_str(), s_planTableMaxChars);
+		Text::wstr(m_settings.GetPlanTable()).c_str(), s_planTableMaxChars);
 
 	m_pObjectCache = InsertCheckedStatic(m_tree, m_pSessionGroup,
 		_T("Object cache"),
@@ -407,8 +407,8 @@ BOOL CPropServerScriptPageTree::ApplyValues ()
 
 	if (m_pSessionGroup)
 	{
-		m_settings.SetDateFormat(Common::str(m_pDateFormat->GetItemValueText()), false /*notify*/);
-		m_settings.SetPlanTable(Common::str(m_pPlanTable->GetItemValue()), false /*notify*/);
+		m_settings.SetDateFormat(Text::str(m_pDateFormat->GetItemValueText()), false /*notify*/);
+		m_settings.SetPlanTable(Text::str(m_pPlanTable->GetItemValue()), false /*notify*/);
 		m_settings.SetObjectCache(m_pObjectCache->IsChecked() ? true : false, false /*notify*/);
 		m_settings.SetSessionStatistics(m_pSessionStatistics->IsChecked() ? true : false, false /*notify*/);
 		m_settings.SetAutocommit(m_pAutocommit->IsChecked() ? true : false, false /*notify*/);

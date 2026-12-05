@@ -151,7 +151,7 @@ void BuffCursor::Define ()
         }
 
         m_fields.push_back(fld);
-        m_fieldNames.push_back(Common::str(col_name, col_name_len/sizeof(wchar_t)));
+        m_fieldNames.push_back(Text::str(col_name, col_name_len/sizeof(wchar_t)));
 
         Statement::Define(col + 1, *fld);
 	}

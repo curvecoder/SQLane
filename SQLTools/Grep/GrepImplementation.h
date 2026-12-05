@@ -316,7 +316,7 @@ void for_each_file (const wstring& file, FuncType func, ErrorHandler handler)
     catch (const OsException& e)
     {
         //wcerr << L"Error while processing the file " << file << endl << e.what() << endl;
-        handler(file, Common::wstr(e.what()));
+        handler(file, Text::wstr(e.what()));
     }
 }
 
@@ -465,7 +465,7 @@ struct regexp_cxt
             buff[0] = 0;
             regerror(error, &pattern, buff, sizeof buff);
 
-            THROW_APP_EXCEPTION(string("Regular expression error:\n") + Common::str(buff));
+            THROW_APP_EXCEPTION(string("Regular expression error:\n") + Text::str(buff));
         }
     }
 

@@ -24,8 +24,8 @@
 #include "DatabaseBrowser/DBBrowserViewList.h"
 #include "OCI8/BCursor.h"
 #include "COMMON/AppGlobal.h"
-#include "COMMON/Substitutor.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/Substitutor.h"
+#include "Text/StringTransforms.h"
 #include "SQLWorksheet/SqlDocCreater.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h"
 #include "SQLWorksheet/2PaneSplitter.h"
@@ -89,7 +89,7 @@ END_MESSAGE_MAP()
             {
                 ActivePrimeExecutionOnOff onOff;
 
-                Common::Substitutor subst;
+                Text::Substitutor subst;
                 OCI8::EServerVersion servVer = connect.GetVersion();
                 subst.AddPair("<RULE>", (servVer < OCI8::esvServer10X) ? "/*+RULE*/" : "");
                 subst << csz_sttm;
@@ -154,7 +154,7 @@ void DBBrowserViewList::Refresh (bool force)
             {
                 ActivePrimeExecutionOnOff onOff;
 
-                Common::Substitutor subst;
+                Text::Substitutor subst;
                 OCI8::EServerVersion servVer = connect.GetVersion();
                 subst.AddPair("<RULE>", (servVer < OCI8::esvServer10X) ? "/*+RULE*/" : "");
                 subst << csz_sttm;
@@ -259,7 +259,7 @@ void DBBrowserViewList::OnQuery ()
 
             string sql = "SELECT * FROM ";
             if (GetSQLToolsSettings().GetQueryInLowerCase())
-                Common::to_lower_str(sql.c_str(), sql);
+                Text::to_lower_str(sql.c_str(), sql);
 
             if (schema != GetSchema())
             {

@@ -191,7 +191,7 @@ void CGrepThread::OnThreadMessage (WPARAM, LPARAM)
     }
     catch (std::exception& e)
     {
-        m_pViewResult->AddError(Common::wstr(e.what()));
+        m_pViewResult->AddError(Text::wstr(e.what()));
     }
     _OE_DEFAULT_HANDLER_;
 

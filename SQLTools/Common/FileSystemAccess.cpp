@@ -236,7 +236,7 @@ bool AppIsFolder (LPCTSTR path, bool _nothrow)
         return (dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? true : false;
 
     if (!_nothrow)
-        THROW_APP_EXCEPTION("Cannot read folder or file \"" + Common::str(path) + "\".");
+        THROW_APP_EXCEPTION("Cannot read folder or file \"" + Text::str(path) + "\".");
 
     return false;
 }

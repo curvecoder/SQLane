@@ -18,8 +18,8 @@
 
 #include "OpenEditor/MultilineQuotesScanner.h"
 
-#include "Common/AlternativeQuote.h"
 #include "OpenEditor/DelimitersMap.h"
+#include "Text/AlternativeQuote.h"
 
 #include <algorithm>
 #include <climits>
@@ -564,7 +564,7 @@ MultilineQuotesScanner::AlternativeOpeningAt(std::wstring_view line, std::size_t
         return {};
     }
     // 0 for a blank or the quote itself: the construct is rejected rather than left open for ever.
-    const wchar_t closer = Common::q_closer_for(line[offset + prefix + 1]);
+    const wchar_t closer = Text::q_closer_for(line[offset + prefix + 1]);
     if (closer == 0) {
         return {};
     }

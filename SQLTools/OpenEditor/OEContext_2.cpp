@@ -28,14 +28,14 @@
 
 #include "stdafx.h"
 
-#include "Common/MyUtf.h"
-#include "Common/OEString.h"
 #include "OpenEditor/DelimitersMap.h"
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 #include "OpenEditor/TabColumns.h"
 #include "OpenEditor/WordBounds.h"
+#include "Text/MyUtf.h"
+#include "Text/OEString.h"
 
 #include <algorithm>
 #include <cwctype>
@@ -81,7 +81,7 @@ public:
     [[nodiscard]] std::wstring_view View() const { return {m_text.data(), m_text.length()}; }
 
 private:
-    Common::OEStringW m_text;
+    Text::OEStringW m_text;
 };
 
 bool IsBlank(wchar_t ch)
@@ -99,7 +99,7 @@ DelimitersMap DelimitersFor(const EditContext& context, const char* delims)
     if (delims == nullptr) {
         return context.GetDelimiters();
     }
-    return DelimitersMap(Common::wstr(delims));
+    return DelimitersMap(Text::wstr(delims));
 }
 
 Position NonNegative(Position pos)

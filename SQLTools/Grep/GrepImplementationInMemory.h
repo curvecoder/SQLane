@@ -100,7 +100,7 @@ namespace GrepImplementation
         }
         catch (const exception& e)
         {
-            handler(file, Common::wstr(e.what()));
+            handler(file, Text::wstr(e.what()));
         }
 
         return false;

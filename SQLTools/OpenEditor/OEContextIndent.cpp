@@ -26,7 +26,6 @@
 
 #include "stdafx.h"
 
-#include "Common/OEString.h"
 #include "OpenEditor/IndentType.h"
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/OESmartIndent.h"
@@ -35,6 +34,7 @@
 #include "OpenEditor/Square.h"
 #include "OpenEditor/TabColumns.h"
 #include "OpenEditor/WordBounds.h"
+#include "Text/OEString.h"
 
 #include <algorithm>
 #include <array>
@@ -50,7 +50,7 @@ namespace {
 
 std::wstring TextOf(const EditContext& context, int line)
 {
-    Common::OEStringW text;
+    Text::OEStringW text;
     context.GetLineW(line, text);
     return {text.data(), text.length()};
 }

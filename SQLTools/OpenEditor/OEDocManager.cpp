@@ -32,7 +32,7 @@
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OENewFileDlg.h"
 #include <Common/FileSystemAccess.h>
-#include <Common/MyUtf.h>
+#include <Text/MyUtf.h>
 #include "OpenEditor/RecentFileList.h"
 #include "OpenEditor/OEWorkspaceStore.h"
 
@@ -101,7 +101,7 @@ void make_filter (CString& filter, OPENFILENAME& ofn, LPCWSTR def_ext)
 
         string ofn_extensions;
         
-        if (convert_extensions(extensions, ofn_extensions, Common::str(def_ext).c_str()))
+        if (convert_extensions(extensions, ofn_extensions, Text::str(def_ext).c_str()))
             ofn.nFilterIndex = i + 2; // this index is 1 based + 1 for "All files"
 
         filter += name.c_str();
@@ -338,7 +338,7 @@ CDocument* COEMultiDocTemplate::OpenDocumentFile (LPCWSTR lpszPathName, BOOL bMa
 
             bool modified = false;
             GlobalSettingsPtr globalSerringsPtr = COEDocument::GetSettingsCatalog().GetGlobalSettings();
-            string category = Common::str(m_category);
+            string category = Text::str(m_category);
             if (globalSerringsPtr->GetDefaultClass() != category)
             {
                 globalSerringsPtr->SetDefaultClass(category);
@@ -346,7 +346,7 @@ CDocument* COEMultiDocTemplate::OpenDocumentFile (LPCWSTR lpszPathName, BOOL bMa
             }
 
             OpenEditor::ClassSettings& classSettings = COEDocument::GetSettingsCatalog().GetByName(category);
-            string templ = Common::str(dlg.GetTemplate());
+            string templ = Text::str(dlg.GetTemplate());
             if (classSettings.GetFilenameTemplate() != templ)
             {
                 classSettings.SetFilenameTemplate(templ);
@@ -358,7 +358,7 @@ CDocument* COEMultiDocTemplate::OpenDocumentFile (LPCWSTR lpszPathName, BOOL bMa
         }
         else
         {
-            m_category = Common::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetDefaultClass()).c_str();
+            m_category = Text::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetDefaultClass()).c_str();
         }
 
         pDocument = CMultiDocTemplate::OpenDocumentFile(lpszPathName, bMakeVisible);
@@ -395,9 +395,9 @@ void COEMultiDocTemplate::SetDefaultTitle (CDocument* pDocument)
 
         if (COEDocument* pOEDocument = DYNAMIC_DOWNCAST(COEDocument, pDocument))
         {
-            pOEDocument->SetClassSetting(Common::str(m_category).c_str());
+            pOEDocument->SetClassSetting(Text::str(m_category).c_str());
             if (m_filename.IsEmpty())
-                FormatTitle(Common::wstr(pOEDocument->GetSettings().GetFilenameTemplate()).c_str(), m_filename);
+                FormatTitle(Text::wstr(pOEDocument->GetSettings().GetFilenameTemplate()).c_str(), m_filename);
             pOEDocument->SetTitle(m_filename);
         }
         else
@@ -574,8 +574,8 @@ BOOL COEMultiDocTemplate::OnIdle (LONG lCount, CFrameWnd* pFrameWnd)
 void COEMultiDocTemplate::FormatTitle (const wchar_t* format, CString& title) const
 {
     string buffer;
-    Common::FilenameTemplate::Format(Common::str(format).c_str(), buffer, m_nUntitledCount);
-    title = Common::wstr(buffer).c_str();
+    Text::FilenameTemplate::Format(Text::str(format).c_str(), buffer, m_nUntitledCount);
+    title = Text::wstr(buffer).c_str();
 }
 
 void COEMultiDocTemplate::GetWorkspaceState (WorkspaceState& lastState)

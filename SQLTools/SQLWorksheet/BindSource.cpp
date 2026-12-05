@@ -27,7 +27,7 @@
 #include "App/SQLTools.h"
 #include "OCI8/ACursor.h"
 #include "ScriptAnalyser.h"
-#include "Common/StringTransforms.h"
+#include "Text/StringTransforms.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -135,7 +135,7 @@ void BindVarHolder::DoBinds(OCI8::AutoCursor& cursor, const vector<string>& bind
 	for (; bindIt != bindVars.end(); ++bindIt)
 	{
 	    string name;
-		Common::to_upper_str(bindIt->c_str(), name);
+		Text::to_upper_str(bindIt->c_str(), name);
 		BindMap :: iterator it = m_boundFields.find(name);
 
 		if (it != m_boundFields.end())

@@ -1092,7 +1092,7 @@ BOOL CSQLToolsApp::OnOpenQuickWorkspace (UINT nID)
         m_pFavoritesList->GetWorkspaceQuickSaves(list);
         string path = list.at(nIndex);
 
-        OEWorkspaceStore::Get().WorkspaceOpen(wstr(path).c_str(), true);
+        OEWorkspaceStore::Get().WorkspaceOpen(Text::wstr(path).c_str(), true);
 
         m_pFavoritesList->RemoveWorkspaceQuickSave(path);
     }

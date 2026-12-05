@@ -53,8 +53,8 @@
 #include "COMMON/ExceptionHandling.h"
 #include "COMMON/AppGlobal.h"
 #include "COMMON/ClipboardTransfer.h"
-#include "COMMON/Substitutor.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/Substitutor.h"
+#include "Text/StringTransforms.h"
 #include "COMMON/DisplayFormatting.h"
 #include "SQLWorksheetDoc.h"
 #include "Settings/SQLToolsSettings.h"
@@ -257,7 +257,7 @@ void CPLSWorksheetDoc::insertGridSqlValues (const OG2::GridCellRange& range)
             if (!row.empty())
                 row += L", ";
 
-            row += Common::wstr(literal);
+            row += Text::wstr(literal);
         }
 
         if (row.empty())
@@ -273,7 +273,7 @@ void CPLSWorksheetDoc::insertGridSqlValues (const OG2::GridCellRange& range)
         return;
 
     const auto pos = pEditor->GetPosition();
-    Common::OEStringW line;
+    Text::OEStringW line;
     pEditor->GetLineW(pos.line, line);
 
     const int inx = pEditor->PosToInx(pos.line, pos.column);
@@ -509,13 +509,13 @@ void CPLSWorksheetDoc::AdjustCurrentStatementPos (ExecutionMode mode, ExecutionS
         int nlines = m_pEditor->GetLineCount();
         for (; line < nlines && line <= sel.end.line; line++)
         {
-            Common::OEStringW wbuff;
+            Text::OEStringW wbuff;
             m_pEditor->GetLineW(line, wbuff);
 
             int len = wbuff.length();
             if (line == sel.end.line) len = min(len, sel.end.column);
 
-            string utf8buff = Common::str(wbuff.data() + offset, len - offset);
+            string utf8buff = Text::str(wbuff.data() + offset, len - offset);
 
             commandParser.PutLine(utf8buff.c_str(), utf8buff.length());
             offset = 0;
@@ -568,13 +568,13 @@ void CPLSWorksheetDoc::OnSqlExplainPlan()
             int nlines = m_pEditor->GetLineCount();
             for (; line < nlines && line <= sel.end.line; line++)
             {
-                Common::OEStringW wbuff;
+                Text::OEStringW wbuff;
                 m_pEditor->GetLineW(line, wbuff);
 
                 int len = wbuff.length();
                 if (line == sel.end.line) len = min(len, sel.end.column);
 
-                string utf8buff = Common::str(wbuff.data() + offset, len - offset);
+                string utf8buff = Text::str(wbuff.data() + offset, len - offset);
 
                 commandParser.PutLine(utf8buff.c_str(), utf8buff.length());
                 offset = 0;
@@ -604,7 +604,7 @@ void CPLSWorksheetDoc::OnSqlExplainPlan()
         catch (const CommandParserException& x)
         {
             MessageBeep(MB_ICONHAND);
-            AfxMessageBox(Common::wstr(x.what()).c_str(), MB_OK|MB_ICONHAND);
+            AfxMessageBox(Text::wstr(x.what()).c_str(), MB_OK|MB_ICONHAND);
         }
     }
     // any other exceptions are fatal, a bug report is calling here
@@ -673,9 +673,9 @@ void CPLSWorksheetDoc::OnSqlExplainPlan()
             {
                 while (--line > 0)
                 {
-                    Common::OEStringW wbuff;
+                    Text::OEStringW wbuff;
                     pEditor->GetLineW(line, wbuff);
-                    string utf8buff = Common::str(wbuff.data(), wbuff.length());
+                    string utf8buff = Text::str(wbuff.data(), wbuff.length());
 
                     if (is_slash_line(utf8buff.c_str(), utf8buff.length()))
                     {
@@ -689,9 +689,9 @@ void CPLSWorksheetDoc::OnSqlExplainPlan()
             {   
                 while (--line > 0)
                 {
-                    Common::OEStringW wbuff;
+                    Text::OEStringW wbuff;
                     pEditor->GetLineW(line, wbuff);
-                    string utf8buff = Common::str(wbuff.data(), wbuff.length());
+                    string utf8buff = Text::str(wbuff.data(), wbuff.length());
 
                     if (is_blank_line(utf8buff.data(), utf8buff.length()))
                     {
@@ -719,9 +719,9 @@ void CPLSWorksheetDoc::OnSqlExplainPlan()
             {   
                 do 
                 {
-                    Common::OEStringW wbuff;
+                    Text::OEStringW wbuff;
                     pEditor->GetLineW(line, wbuff);
-                    string utf8buff = Common::str(wbuff.data(), wbuff.length());
+                    string utf8buff = Text::str(wbuff.data(), wbuff.length());
 
                     if (is_blank_line(utf8buff.data(), utf8buff.length()))
                         break;
@@ -855,7 +855,7 @@ void CPLSWorksheetDoc::AfterSqlExecute (ExecuteCtx& ctx)
         if (!ctx.userCancel)
         {
             MessageBeep(MB_ICONHAND);
-            AfxMessageBox(Common::wstr(ctx.seriousErrorText).c_str(), MB_OK|MB_ICONHAND);
+            AfxMessageBox(Text::wstr(ctx.seriousErrorText).c_str(), MB_OK|MB_ICONHAND);
         }
     }
 }
@@ -874,7 +874,7 @@ void CPLSWorksheetDoc::SkipToTheNextStatement (int curLine)
 
     for (; line < nlines; line++)
     {
-        Common::OEStringW wbuff;
+        Text::OEStringW wbuff;
         m_pEditor->GetLineW(line, wbuff);
 
         bool empty = true;
@@ -1012,7 +1012,7 @@ void CPLSWorksheetDoc::OnSqlDescribe()
             }
             else
             {
-                std::string buff = Common::str(wbuff);
+                std::string buff = Text::str(wbuff);
 
                 // added performer/parser to expand substitution
                 DummyPerformerImpl performer(DocumentProxy(*this));
@@ -1225,7 +1225,7 @@ void CPLSWorksheetDoc::LoadDDLWithDbmsMetadata (const string& owner, const strin
             if (!m_error.empty())  // too many objects
             {
                 ::MessageBeep(MB_ICONSTOP);
-                AfxMessageBox(Common::wstr(m_error).c_str(), MB_OK|MB_ICONSTOP);
+                AfxMessageBox(Text::wstr(m_error).c_str(), MB_OK|MB_ICONSTOP);
             }
             else
             {
@@ -1281,7 +1281,7 @@ void CPLSWorksheetDoc::DoSqlLoad (bool withDbmsMetadata)
             }
             else
             {
-                std::string buff = Common::str(wbuff);
+                std::string buff = Text::str(wbuff);
 
                 // added performer/parser to expand substitution
                 DummyPerformerImpl performer(DocumentProxy(*this));
@@ -1410,7 +1410,7 @@ void CPLSWorksheetDoc::OnSqlHistoryGet()
 
         if (m_pHistory->GetHistoryEntry(buff))
         {
-            std::wstring text = Common::wstr(buff);
+            std::wstring text = Text::wstr(buff);
 
             switch (settings.GetHistoryAction())
             {
@@ -1639,7 +1639,7 @@ void CPLSWorksheetDoc::OnEditAutocomplete ()
             OpenEditor::Square sqr;
             // Detect if caret is exactly between '.' and ',' (or ';')
             {
-                Common::OEStringW lineBuff;
+                Text::OEStringW lineBuff;
                 if (orgPos.line < m_pEditor->GetLineCount())
                 {
                     int inx = m_pEditor->PosToInx(orgPos.line, orgPos.column, true);
@@ -1919,7 +1919,7 @@ void CPLSWorksheetDoc::DoSqlQuickQuery (const char* query, const char* message) 
             }
             else
             {
-                std::string buff = Common::str(wbuff);
+                std::string buff = Text::str(wbuff);
 
                 // added performer/parser to expand substitution
                 DummyPerformerImpl performer(DocumentProxy(*this));
@@ -1931,7 +1931,7 @@ void CPLSWorksheetDoc::DoSqlQuickQuery (const char* query, const char* message) 
                 table = performer.GetSqlText();
             }
 
-            Common::Substitutor subst;
+            Text::Substitutor subst;
             subst.AddPair("<TABLE>", table);
             subst << query;
             string _query = subst.GetResult();
@@ -1995,7 +1995,7 @@ void CPLSWorksheetDoc::DoSqlQueryInNew (const string& query, const string& title
                 of.Write(query.c_str(), query.size());
                 of.SeekToBegin();
                 ((CDocument*)pDoc)->Serialize(CArchive(&of, CArchive::load));
-                pDoc->SetTitle(Common::wstr(title).c_str());
+                pDoc->SetTitle(Text::wstr(title).c_str());
                 pDoc->SetClassSetting("PL/SQL");
                 pDoc->DefaultFileFormat();
                 

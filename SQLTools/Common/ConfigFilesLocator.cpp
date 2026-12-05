@@ -26,7 +26,7 @@
 #include <vector>
 #include <Common/ConfigFilesLocator.h>
 #include <Common/FileSystemAccess.h>
-#include <Common/StringTransforms.h>
+#include <Text/StringTransforms.h>
 
 using namespace std;
 
@@ -171,7 +171,7 @@ void ConfigFilesLocator::ImportFromOldConfiguration (LPCTSTR oldPrivateSubfolder
                         CString wbuffer;
                         ::MultiByteToWideChar(CP_ACP, 0, buffer.c_str(), buffer.length(), wbuffer.GetBuffer(length+1), length);
                         wbuffer.ReleaseBuffer(length);
-                        out << Common::str(wbuffer) << endl;
+                        out << Text::str(wbuffer) << endl;
                     }
                 }
 
@@ -218,14 +218,14 @@ std::vector<std::wstring> ConfigFilesLocator::CopyConfiguration (const std::wstr
 void ConfigFilesLocator::RegisterExplicitly (LPCTSTR file, LPCTSTR path)
 {
     wstring key;
-    to_upper_str(file, key);
+    Text::to_upper_str(file, key);
     m_filenameMap[key] = path;
 }
 
 bool ConfigFilesLocator::GetFilePath (LPCTSTR file, wstring& path) 
 {
     wstring key;
-    to_upper_str(file, key);
+    Text::to_upper_str(file, key);
 
     auto it = m_filenameMap.find(key);
     

@@ -26,7 +26,7 @@
 #include "stdafx.h"
 #pragma warning ( disable : 4786 )
 #include "COMMON/ExceptionHandling.h"
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
@@ -141,7 +141,7 @@ void Loader::Init ()
 
     if (!m_isOpen)
     {
-        Common::Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("<RULE>",                 (m_connect.GetVersion() < OCI8::esvServer10X)  ? "/*+RULE*/"  : "");
         subst.AddPair("<LOGGING>",              (m_connect.GetVersion() > OCI8::esvServer73X)  ? "logging"   : "'YES'");
         subst.AddPair("<DEF_TAB_COMPRESSION>",  (m_connect.GetVersion() > OCI8::esvServer9X)   ? "def_tab_compression"  : "'DISABLED'");

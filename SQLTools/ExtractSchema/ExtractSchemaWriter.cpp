@@ -20,7 +20,7 @@
 // 03.03.2004 bug fix, export DDL fails if an object name contains on of \/:*?"<>|
 
 #include "stdafx.h"
-#include "Common/StringTransforms.h"
+#include "Text/StringTransforms.h"
 #include "Common/ExceptionHandling.h"
 #include "ExtractSchemaWriter.h"
 
@@ -93,7 +93,7 @@ void FileList::write ()
             if (processed.find(*it) == processed.end())
             {
                 CHECK_WRITE_ERROR(fputs("@@", m_pFile) != EOF);
-                CHECK_WRITE_ERROR(fputs(Common::str((*it)).c_str(), m_pFile) != EOF);
+                CHECK_WRITE_ERROR(fputs(Text::str((*it)).c_str(), m_pFile) != EOF);
                 CHECK_WRITE_ERROR(fputc('\n', m_pFile) != EOF);
                 processed.insert(*it);
             }
@@ -154,7 +154,7 @@ FILE* WriteContext::OpenFile (const std::wstring& _name, FileList::EStage stage,
     if (!m_bSingleStream) {
         std::wstring path, name;
         // 03.03.2004 bug fix, export DDL fails if an object name contains on of \/:*?"<>|
-        Common::make_safe_filename(_name.c_str(), name);
+        Text::make_safe_filename(_name.c_str(), name);
 
         if (m_strSubDir.size()) path += m_strSubDir + L"\\";
         path += name + m_strSuffix + L"." + m_strDefExt;
@@ -205,7 +205,7 @@ void write_object (DbObject& object, void* param)
     _ASSERTE(param);
     WriteContext& context = *reinterpret_cast<WriteContext*>(param);
 
-    FILE* pFile = context.OpenFile(Common::wstr(object.Name()));
+    FILE* pFile = context.OpenFile(Text::wstr(object.Name()));
     TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
     try {
         object.Write(out, context.GetDDLSettings());
@@ -219,7 +219,7 @@ void write_table_definition (DbObject& object, void* param)
     Table& table = static_cast<Table&>(object);
     WriteContext& context = *reinterpret_cast<WriteContext*>(param);
 
-    FILE* pFile = context.OpenFile(Common::wstr(object.Name()));
+    FILE* pFile = context.OpenFile(Text::wstr(object.Name()));
     TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
     try {
         table.WriteDefinition(out, context.GetDDLSettings());
@@ -242,7 +242,7 @@ void write_table_indexes (DbObject& object, void* param)
 
     if (out.GetLength() > 0) 
     {
-        FILE* pFile = context.OpenFile(Common::wstr(object.Name()) + L"~INX");
+        FILE* pFile = context.OpenFile(Text::wstr(object.Name()) + L"~INX");
         CHECK_WRITE_ERROR(static_cast<int>(fwrite(out.GetData(), 1, out.GetLength(), pFile)) >= out.GetLength());
     }
 } 
@@ -261,7 +261,7 @@ void write_table_chk_constraint (DbObject& object, void* param)
 
     if (out.GetLength() > 0) 
     {
-        FILE* pFile = context.OpenFile(Common::wstr(object.Name()) + L"~CHK");
+        FILE* pFile = context.OpenFile(Text::wstr(object.Name()) + L"~CHK");
         CHECK_WRITE_ERROR(static_cast<int>(fwrite(out.GetData(), 1, out.GetLength(), pFile)) >= out.GetLength());
     }
 } 
@@ -284,7 +284,7 @@ void write_table_unq_constraint (DbObject& object, void* param)
 
     if (out.GetLength() > 0) 
     {
-        FILE* pFile = context.OpenFile(Common::wstr(object.Name()) + L"~UNQ");
+        FILE* pFile = context.OpenFile(Text::wstr(object.Name()) + L"~UNQ");
         CHECK_WRITE_ERROR(static_cast<int>(fwrite(out.GetData(), 1, out.GetLength(), pFile)) >= out.GetLength());
     }
 } 
@@ -304,7 +304,7 @@ void write_table_fk_constraint (DbObject& object, void* param)
 
     if (out.GetLength() > 0) 
     {
-        FILE* pFile = context.OpenFile(Common::wstr(object.Name()) + L"~FK");
+        FILE* pFile = context.OpenFile(Text::wstr(object.Name()) + L"~FK");
         CHECK_WRITE_ERROR(static_cast<int>(fwrite(out.GetData(), 1, out.GetLength(), pFile)) >= out.GetLength());
     }
 } 
@@ -314,7 +314,7 @@ void write_grant (const Grant& object, void* param)
     _ASSERTE(param);
     WriteContext& context = *reinterpret_cast<WriteContext*>(param);
 
-    FILE* pFile = context.OpenFile(Common::wstr(object.m_strGrantee));
+    FILE* pFile = context.OpenFile(Text::wstr(object.m_strGrantee));
     TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
     object.Write(out, context.GetDDLSettings());
 } 
@@ -335,7 +335,7 @@ void write_incopmlete_type (OraMetaDict::DbObject& object, void* param)
     _ASSERTE(param);
     WriteContext& context = *reinterpret_cast<WriteContext*>(param);
 
-    FILE* pFile = context.OpenFile(Common::wstr(object.Name()));
+    FILE* pFile = context.OpenFile(Text::wstr(object.Name()));
     TextOutputInFILE out(pFile, context.GetDDLSettings().m_LowerNames ? true : false);
 
     try {

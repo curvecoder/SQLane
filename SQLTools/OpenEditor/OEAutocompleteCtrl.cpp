@@ -30,7 +30,7 @@
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/OEAutocompleteCtrl.h"
 #include "OpenEditor/OEDocument.h"
-#include "COMMON/MyUtf.h"
+#include "Text/MyUtf.h"
 
 
 #ifdef _AFXDLL
@@ -438,7 +438,7 @@ void COEAutocompleteCtrl::Populate ()
     if (!tmpl.get() || !tmpl->GetCount())
     {
         AfxMessageBox(
-            (std::wstring(L"Template \"") + Common::wstr(pEditor->GetSettings().GetName()) + L"\" is empty."
+            (std::wstring(L"Template \"") + Text::wstr(pEditor->GetSettings().GetName()) + L"\" is empty."
                 L"\n\nYou should populate it before using."
                 L"\n\nOn \"Config\" menu, click \"Settings...\" item\t\nand choose \"Templates\" tab.").c_str(), 
             MB_ICONEXCLAMATION);
@@ -455,10 +455,10 @@ void COEAutocompleteCtrl::Populate ()
         HDITEM item;
         memset(&item, 0, sizeof(item));
         item.mask = HDI_TEXT;
-        buffer = Common::wstr(tmpl->GetKeyColumnHeader());
+        buffer = Text::wstr(tmpl->GetKeyColumnHeader());
         item.pszText = const_cast<LPWSTR>(buffer.c_str());
         header->SetItem(0, &item);
-        buffer = Common::wstr(tmpl->GetNameColumnHeader());
+        buffer = Text::wstr(tmpl->GetNameColumnHeader());
         item.pszText = const_cast<LPWSTR>(buffer.c_str());
         header->SetItem(1, &item);
     }
@@ -472,10 +472,10 @@ void COEAutocompleteCtrl::Populate ()
         item.iSubItem = 0;
         item.mask = (m_imageListId != (UINT)-1) ? LVIF_TEXT|LVIF_PARAM|LVIF_IMAGE : LVIF_TEXT|LVIF_PARAM;
         item.iImage = it->image;
-        buffer = Common::wstr(it->keyword);
+        buffer = Text::wstr(it->keyword);
         item.pszText = (LPWSTR)buffer.c_str(); 
         item.iItem = InsertItem(&item);
-        SetItemText(item.iItem, 1, (LPWSTR)Common::wstr(it->name).c_str());
+        SetItemText(item.iItem, 1, (LPWSTR)Text::wstr(it->name).c_str());
     }
 
     if (i > 0)

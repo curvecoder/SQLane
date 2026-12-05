@@ -23,7 +23,6 @@
 
 #pragma once
 
-#include "Common/OEString.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/DelimitersMap.h"
 #include "OpenEditor/EditContextBase.h"
@@ -39,6 +38,7 @@
 #include "OpenEditor/Square.h"
 #include "OpenEditor/StorageString.h"
 #include "OpenEditor/WordBounds.h"
+#include "Text/OEString.h"
 
 #include <array>
 #include <cstddef>
@@ -55,9 +55,6 @@
 
 namespace OpenEditor {
 // The legacy sources of the editor name these without their namespace.
-using Common::OEString;
-using Common::OEStringA;
-using Common::OEStringW;
 using std::deque;
 using std::istream;
 using std::map;
@@ -66,6 +63,9 @@ using std::pair;
 using std::shared_ptr;
 using std::string;
 using std::vector;
+using Text::OEString;
+using Text::OEStringA;
+using Text::OEStringW;
 
 // The code page number of UTF-16 little endian: the document saves in it, the storage never holds it.
 constexpr int CP_UTF16 = 1200;

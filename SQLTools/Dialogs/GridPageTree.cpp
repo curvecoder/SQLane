@@ -22,7 +22,7 @@
 #include "stdafx.h"
 #include "Dialogs/GridPageTree.h"
 #include "Common/PropTreeRows.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 #include <climits>  // INT_MAX, the upper limit of the classic "Row prefetch" DDV
 #include "App/SQLTools.h" // GetSQLToolsSettingsForUpdate
 
@@ -367,19 +367,19 @@ void CGridPageTree::BuildTree ()
 			_T("Date format"),
 			_T("NLS_DATE_FORMAT used for the DATE columns of the grid."),
 			s_dateFormats, _countof(s_dateFormats),
-			Common::wstr(m_settings.GetGridNlsDateFormat()).c_str());
+			Text::wstr(m_settings.GetGridNlsDateFormat()).c_str());
 
 		m_pTimestampFormat = InsertComboText(m_tree, m_pColumnFormatGroup,
 			_T("Timestamp format"),
 			_T("NLS_TIMESTAMP_FORMAT used for the TIMESTAMP columns of the grid."),
 			s_timestampFormats, _countof(s_timestampFormats),
-			Common::wstr(m_settings.GetGridNlsTimestampFormat()).c_str());
+			Text::wstr(m_settings.GetGridNlsTimestampFormat()).c_str());
 
 		m_pTimestampTzFormat = InsertComboText(m_tree, m_pColumnFormatGroup,
 			_T("Timestamp format with TZ"),
 			_T("NLS_TIMESTAMP_TZ_FORMAT used for the TIMESTAMP WITH TIME ZONE columns of the grid."),
 			s_timestampTzFormats, _countof(s_timestampTzFormats),
-			Common::wstr(m_settings.GetGridNlsTimestampTzFormat()).c_str());
+			Text::wstr(m_settings.GetGridNlsTimestampTzFormat()).c_str());
 
 		// One row per Oracle interval type. They cannot share a picture: SqlFormat emits a token it
 		// cannot resolve literally, so a DAY TO SECOND picture renders every YEAR TO MONTH value as
@@ -388,24 +388,24 @@ void CGridPageTree::BuildTree ()
 			_T("Interval YEAR TO MONTH format"),
 			_T("Format picture for the INTERVAL YEAR TO MONTH columns of the grid. Tokens: Y, YY, YYY, YYYY for the years and M, MM for the months; anything else is written out literally, and text in double quotes is always literal. YYYY and MM zero-pad to their width, Y and M do not. Only the tokens you include are rendered, so leaving out Y drops the year count. Leave empty for the default Oracle rendering, +Y-MM. Negative values get a leading minus sign unless the picture has its own sign token."),
 			s_intervalYmFormats, _countof(s_intervalYmFormats),
-			Common::wstr(m_settings.GetGridNlsIntervalYmFormat()).c_str());
+			Text::wstr(m_settings.GetGridNlsIntervalYmFormat()).c_str());
 
 		m_pIntervalDsFormat = InsertComboText(m_tree, m_pColumnFormatGroup,
 			_T("Interval DAY TO SECOND format"),
 			_T("Format picture for the INTERVAL DAY TO SECOND columns of the grid. Tokens: DD, HH, MI, SS and FF1..FF9 for the fractional seconds; anything else is written out literally, and text in double quotes is always literal. Note HH, not HH24 - there is no 24-hour token here. Only the tokens you include are rendered, so leaving out DD drops the day count. Leave empty for the default Oracle rendering, +D HH:MI:SS.FF9. Negative values get a leading minus sign unless the picture has its own sign token."),
 			s_intervalDsFormats, _countof(s_intervalDsFormats),
-			Common::wstr(m_settings.GetGridNlsIntervalDsFormat()).c_str());
+			Text::wstr(m_settings.GetGridNlsIntervalDsFormat()).c_str());
 
 		m_pNumberFormat = InsertComboText(m_tree, m_pColumnFormatGroup,
 			_T("Number format"),
 			_T("NLS_NUMBER_FORMAT used for the numeric columns of the grid."),
 			s_numberFormats, _countof(s_numberFormats),
-			Common::wstr(m_settings.GetGridNlsNumberFormat()).c_str());
+			Text::wstr(m_settings.GetGridNlsNumberFormat()).c_str());
 
 		m_pNullRepresentation = InsertEditText(m_tree, m_pColumnFormatGroup,
 			_T("NULL representation"),
 			_T("Text the grid shows in place of a NULL value."),
-			Common::wstr(m_settings.GetGridNullRepresentation()).c_str(), 255);
+			Text::wstr(m_settings.GetGridNullRepresentation()).c_str(), 255);
 	}
 
 	if (m_bShowExportGroups)
@@ -506,7 +506,7 @@ void CGridPageTree::BuildTree ()
 		m_pExpFilenameTemplate = InsertEditText(m_tree, m_pExportGroup,
 			_T("Filename template"),
 			_T("Name of the file a grid is exported to. Substitutions: &n - document counter; &dd, &mm, &month, &mon, &yyyy, &yy, &hh24, &hh12, &am, &mi, &ss - date and time; &script - name of the script."),
-			Common::wstr(m_settings.GetGridExpFilenameTemplate()).c_str());
+			Text::wstr(m_settings.GetGridExpFilenameTemplate()).c_str());
 
 		m_pExpAnsiLiterals = InsertCheckedStatic(m_tree, m_pExportGroup,
 			_T("ANSI DATE and TIMESTAMP literals"),
@@ -534,32 +534,32 @@ void CGridPageTree::BuildTree ()
 		m_pExpCommaChar = InsertEditText(m_tree, m_pExportCsvXmlGroup,
 			_T("Comma char"),
 			_T("Character that separates the columns of the CSV export. Use a semicolon for the locales whose decimal separator is a comma."),
-			Common::wstr(m_settings.GetGridExpCommaChar()).c_str(), 1);
+			Text::wstr(m_settings.GetGridExpCommaChar()).c_str(), 1);
 
 		m_pExpQuoteChar = InsertEditText(m_tree, m_pExportCsvXmlGroup,
 			_T("Quote char"),
 			_T("Character that encloses a CSV value which needs quoting, i.e. a text value or one containing the separator."),
-			Common::wstr(m_settings.GetGridExpQuoteChar()).c_str(), 1);
+			Text::wstr(m_settings.GetGridExpQuoteChar()).c_str(), 1);
 
 		m_pExpQuoteEscapeChar = InsertEditText(m_tree, m_pExportCsvXmlGroup,
 			_T("Quote escape char"),
 			_T("Character written in front of a quote character inside a quoted CSV value - the quote itself in the standard CSV dialect."),
-			Common::wstr(m_settings.GetGridExpQuoteEscapeChar()).c_str(), 1);
+			Text::wstr(m_settings.GetGridExpQuoteEscapeChar()).c_str(), 1);
 
 		m_pExpPrefixChar = InsertEditText(m_tree, m_pExportCsvXmlGroup,
 			_T("Text prefix char"),
 			_T("Character written in front of a quoted CSV value; the default = makes a spreadsheet read the value as text and keep its leading zeros."),
-			Common::wstr(m_settings.GetGridExpPrefixChar()).c_str(), 1);
+			Text::wstr(m_settings.GetGridExpPrefixChar()).c_str(), 1);
 
 		m_pExpXmlRootElement = InsertEditText(m_tree, m_pExportCsvXmlGroup,
 			_T("Root element"),
 			_T("Name of the element that encloses all records of the XML export. Letters, digits, '.', '-' and '_', the first character a letter or '_'."),
-			Common::wstr(m_settings.GetGridExpXmlRootElement()).c_str());
+			Text::wstr(m_settings.GetGridExpXmlRootElement()).c_str());
 
 		m_pExpXmlRecordElement = InsertEditText(m_tree, m_pExportCsvXmlGroup,
 			_T("Record element"),
 			_T("Name of the element written for every row of the XML export. Letters, digits, '.', '-' and '_', the first character a letter or '_'."),
-			Common::wstr(m_settings.GetGridExpXmlRecordElement()).c_str());
+			Text::wstr(m_settings.GetGridExpXmlRecordElement()).c_str());
 
 		m_pExpXmlFieldElementCase = InsertComboIndex(m_tree, m_pExportCsvXmlGroup,
 			_T("Field element case"),
@@ -664,14 +664,14 @@ BOOL CGridPageTree::ApplyValues ()
 
 	if (m_pColumnFormatGroup)
 	{
-		m_settings.SetGridNlsDateFormat      (Common::str(m_pDateFormat->GetItemValueText()),         false /*notify*/);
-		m_settings.SetGridNlsTimestampFormat (Common::str(m_pTimestampFormat->GetItemValueText()),   false /*notify*/);
-		m_settings.SetGridNlsTimestampTzFormat(Common::str(m_pTimestampTzFormat->GetItemValueText()), false /*notify*/);
-		m_settings.SetGridNlsIntervalYmFormat(Common::str(m_pIntervalYmFormat->GetItemValueText()),  false /*notify*/);
-		m_settings.SetGridNlsIntervalDsFormat(Common::str(m_pIntervalDsFormat->GetItemValueText()),  false /*notify*/);
-		m_settings.SetGridNlsNumberFormat    (Common::str(m_pNumberFormat->GetItemValueText()),      false /*notify*/);
+		m_settings.SetGridNlsDateFormat      (Text::str(m_pDateFormat->GetItemValueText()),         false /*notify*/);
+		m_settings.SetGridNlsTimestampFormat (Text::str(m_pTimestampFormat->GetItemValueText()),   false /*notify*/);
+		m_settings.SetGridNlsTimestampTzFormat(Text::str(m_pTimestampTzFormat->GetItemValueText()), false /*notify*/);
+		m_settings.SetGridNlsIntervalYmFormat(Text::str(m_pIntervalYmFormat->GetItemValueText()),  false /*notify*/);
+		m_settings.SetGridNlsIntervalDsFormat(Text::str(m_pIntervalDsFormat->GetItemValueText()),  false /*notify*/);
+		m_settings.SetGridNlsNumberFormat    (Text::str(m_pNumberFormat->GetItemValueText()),      false /*notify*/);
 
-		m_settings.SetGridNullRepresentation (Common::str(m_pNullRepresentation->GetItemValue()),    false /*notify*/);
+		m_settings.SetGridNullRepresentation (Text::str(m_pNullRepresentation->GetItemValue()),    false /*notify*/);
 	}
 
 	if (m_pExportGroup)
@@ -708,7 +708,7 @@ BOOL CGridPageTree::ApplyValues ()
 			}
 		}
 
-		m_settings.SetGridExpFilenameTemplate(Common::str(m_pExpFilenameTemplate->GetItemValue()), false /*notify*/);
+		m_settings.SetGridExpFilenameTemplate(Text::str(m_pExpFilenameTemplate->GetItemValue()), false /*notify*/);
 
 		m_settings.SetGridExpAnsiLiterals(m_pExpAnsiLiterals->IsChecked() ? true : false, false /*notify*/);
 
@@ -725,13 +725,13 @@ BOOL CGridPageTree::ApplyValues ()
 
 	if (m_pExportCsvXmlGroup)
 	{
-		m_settings.SetGridExpCommaChar      (Common::str(m_pExpCommaChar->GetItemValue()),      false /*notify*/);
-		m_settings.SetGridExpQuoteChar      (Common::str(m_pExpQuoteChar->GetItemValue()),      false /*notify*/);
-		m_settings.SetGridExpQuoteEscapeChar(Common::str(m_pExpQuoteEscapeChar->GetItemValue()), false /*notify*/);
-		m_settings.SetGridExpPrefixChar     (Common::str(m_pExpPrefixChar->GetItemValue()),     false /*notify*/);
+		m_settings.SetGridExpCommaChar      (Text::str(m_pExpCommaChar->GetItemValue()),      false /*notify*/);
+		m_settings.SetGridExpQuoteChar      (Text::str(m_pExpQuoteChar->GetItemValue()),      false /*notify*/);
+		m_settings.SetGridExpQuoteEscapeChar(Text::str(m_pExpQuoteEscapeChar->GetItemValue()), false /*notify*/);
+		m_settings.SetGridExpPrefixChar     (Text::str(m_pExpPrefixChar->GetItemValue()),     false /*notify*/);
 
-		m_settings.SetGridExpXmlRootElement  (Common::str(m_pExpXmlRootElement->GetItemValue()),   false /*notify*/);
-		m_settings.SetGridExpXmlRecordElement(Common::str(m_pExpXmlRecordElement->GetItemValue()), false /*notify*/);
+		m_settings.SetGridExpXmlRootElement  (Text::str(m_pExpXmlRootElement->GetItemValue()),   false /*notify*/);
+		m_settings.SetGridExpXmlRecordElement(Text::str(m_pExpXmlRecordElement->GetItemValue()), false /*notify*/);
 
 		m_settings.SetGridExpXmlFieldElementCase((int)m_pExpXmlFieldElementCase->GetItemValue(), false /*notify*/);
 	}

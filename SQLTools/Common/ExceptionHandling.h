@@ -27,7 +27,7 @@
 #include <exception>
 #include <stdexcept>
 #include <COMMON/SEException.h>
-#include <Common/MyUtf.h>
+#include <Text/MyUtf.h>
 
 // _ASSERTE comes from the MSVC debug CRT. The lexers and the editor helpers that use it are also
 // compiled by GCC and Clang for the tests, where the standard assert carries the same meaning.
@@ -54,8 +54,8 @@ namespace Common
     public:
         explicit AppException (const char* what)          : std::runtime_error(what) {}
         explicit AppException (const std::string& what)   : std::runtime_error(what) {}
-        explicit AppException (const wchar_t* what)       : std::runtime_error(str(what)) {}
-        explicit AppException (const std::wstring& what)  : std::runtime_error(str(what)) {}
+        explicit AppException (const wchar_t* what)       : std::runtime_error(Text::str(what)) {}
+        explicit AppException (const std::wstring& what)  : std::runtime_error(Text::str(what)) {}
     };
 
     typedef void (*AppInfoFn)(std::string& programName, std::string& infoText, std::string& reportPrefix);

@@ -20,7 +20,7 @@
 #include "FilenameTemplate.h"
 #include "Substitutor.h"
 
-namespace Common
+namespace Text
 {
 
     FilenameTemplate FilenameTemplate::m_theOne;
@@ -43,7 +43,7 @@ FilenameTemplate::FilenameTemplate()
 
 void FilenameTemplate::Format (const char* format, std::string& title, int counter)
 {
-    Common::Substitutor subst;
+    Text::Substitutor subst;
 
     CTime tm = CTime::GetCurrentTime();
 
@@ -52,16 +52,16 @@ void FilenameTemplate::Format (const char* format, std::string& title, int count
         if (it->timeFormat)
         {
             CString buff = tm.Format(it->timeFormat);
-            subst.AddPair(it->displayFormat, Common::str(buff));
+            subst.AddPair(it->displayFormat, Text::str(buff));
         }
 
     CString buff;
     buff.Format(L"%d", counter + 1);
-    subst.AddPair("&n", Common::str(buff));
+    subst.AddPair("&n", Text::str(buff));
 
     subst << format;
 
     title = subst.GetResult();
 }
 
-};//Common
+};//Text

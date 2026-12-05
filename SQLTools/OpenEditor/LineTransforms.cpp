@@ -29,7 +29,7 @@ namespace OpenEditor {
 namespace {
 
 constexpr std::wstring_view Blanks = L" \t";
-// Centring trims the characters Common::trim_symmetric trimmed for it.
+// Centring trims the characters Text::trim_symmetric trimmed for it.
 constexpr std::wstring_view CentringTrim = L" \t\n\r";
 
 wchar_t Lower(wchar_t ch)

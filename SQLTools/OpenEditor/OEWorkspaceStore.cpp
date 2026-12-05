@@ -53,7 +53,7 @@ TODO#1:
 #include "Common/OsException.h"
 #include "Common/FileSystemAccess.h"
 #include "Common/clock64.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 #include "Threading/MessageOnlyWindow.h"
 #include "Threading/Singleton.h"
 
@@ -204,7 +204,7 @@ void OEWorkspaceStore::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pD
         {
             CString lastError;
             AppGetLastError(lastError);
-            THROW_APP_EXCEPTION(("Can't create the instance lock file \"" + Common::str(m_sLockFile) + "\"\n\n" + Common::str(lastError)));
+            THROW_APP_EXCEPTION(("Can't create the instance lock file \"" + Text::str(m_sLockFile) + "\"\n\n" + Text::str(lastError)));
         }
 
         if (m_pThread == NULL)
@@ -313,7 +313,7 @@ void OEWorkspaceStore::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pD
                     {
                         MessageBeep((UINT)-1);
                         AfxMessageBox((L"Create Backup folder failed with error: \n\n"
-                            + Common::wstr(x.what()) + L"\n\nAutosave will be disabled!").c_str(), MB_ICONERROR | MB_OK);
+                            + Text::wstr(x.what()) + L"\n\nAutosave will be disabled!").c_str(), MB_ICONERROR | MB_OK);
 
                         autosaveInterval = 0;
                         COEDocument::GetSettingsCatalog().GetGlobalSettings()->SetWorkspaceAutosaveInterval(autosaveInterval);    
@@ -412,7 +412,7 @@ void OEWorkspaceStore::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pD
                             if (ReadFile(hFile, buff.data(), nreadbytes, &nreadbytes, NULL))
                             {
                                 if (nreadbytes > 0)
-                                    workspaceFile = Common::wstr(buff.data(), nreadbytes);
+                                    workspaceFile = Text::wstr(buff.data(), nreadbytes);
                             }
                         }
                         // old way
@@ -603,7 +603,7 @@ UINT OEWorkspaceStore::ThreadProc (LPVOID)
                         // saving the last backup file name in the lock file
                         SetFilePointer(backupNote.hLockFile, 0, NULL, FILE_BEGIN);
                         
-                        std::string utf8buff = Common::str(backupNote.fileName); // save in UTF-8 for compatibility with older versions
+                        std::string utf8buff = Text::str(backupNote.fileName); // save in UTF-8 for compatibility with older versions
                         WriteFile(backupNote.hLockFile, utf8buff.c_str(), utf8buff.size(), &written, 0);
 
                         SetEndOfFile(backupNote.hLockFile);
@@ -863,18 +863,18 @@ void OEWorkspaceStore::DoSave (CFile& file, bool use_relative, const std::wstrin
             doc.LinkEndChild(new TiXmlDeclaration("1,0","0","0"));
 
             TiXmlElement* fileEl = new TiXmlElement("File");
-            fileEl->SetAttribute("title", Common::str(pOEDoc->GetOrgTitle()));
+            fileEl->SetAttribute("title", Text::str(pOEDoc->GetOrgTitle()));
 
             if (saveWorkspace) // ugly way to save workspace path but the original workspace format does not have a commot section so saving into the first file attributes
             {
-                fileEl->SetAttribute("workspace", Common::str(m_workspacePath));
+                fileEl->SetAttribute("workspace", Text::str(m_workspacePath));
                 saveWorkspace = false;
             }
             
             CString path = pOEDoc->GetPathName();
             if (use_relative && !base.IsEmpty() && !path.IsEmpty())
                 path = make_relative_path(base, path);
-            fileEl->SetAttribute("path", Common::str(path));
+            fileEl->SetAttribute("path", Text::str(path));
 
             bool modified = pOEDoc->IsModified();
             fileEl->SetAttribute("modified", modified ? 1 : 0);
@@ -1060,11 +1060,11 @@ void OEWorkspaceStore::DoOpen (CFile& file, const std::wstring& filepath, bool r
             {
                 try
                 {
-                    workspacePath = Common::wstr(workspace);
+                    workspacePath = Text::wstr(workspace);
                 }
                 catch (std::range_error&)
                 {
-                    workspacePath = Common::wstr_from_ansi(workspace);
+                    workspacePath = Text::wstr_from_ansi(workspace);
                 }
             }
 
@@ -1072,11 +1072,11 @@ void OEWorkspaceStore::DoOpen (CFile& file, const std::wstring& filepath, bool r
             
             try
             {
-                path = Common::wstr(fileEl->Attribute("path"));
+                path = Text::wstr(fileEl->Attribute("path"));
             }
             catch (std::range_error&)
             {
-                path = Common::wstr_from_ansi(fileEl->Attribute("path"));
+                path = Text::wstr_from_ansi(fileEl->Attribute("path"));
             }
 
             if (!path.empty() && ::PathIsRelative(path.c_str()))
@@ -1093,11 +1093,11 @@ void OEWorkspaceStore::DoOpen (CFile& file, const std::wstring& filepath, bool r
                     std::wstring title;
                     try
                     {
-                        title = Common::wstr(fileEl->Attribute("title"));
+                        title = Text::wstr(fileEl->Attribute("title"));
                     }
                     catch (std::range_error&)
                     {
-                        title = Common::wstr_from_ansi(fileEl->Attribute("title"));
+                        title = Text::wstr_from_ansi(fileEl->Attribute("title"));
                     }
                     pDoc->SetTitle(title.c_str());
                 }
@@ -1440,7 +1440,7 @@ std::wstring OEWorkspaceStore::GetInstanceFolder () const
 
 std::wstring OEWorkspaceStore::GetBackupFolder (bool* byDefault) const
 {
-    std::wstring backupFolder = Common::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetFileBackupDirectoryV2());
+    std::wstring backupFolder = Text::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetFileBackupDirectoryV2());
 
     if (backupFolder.empty())
     {
@@ -1482,7 +1482,7 @@ std::wstring OEWorkspaceStore::GetBackupFolder (bool* byDefault) const
                 break;
             case EBackupMode::BackupDirectory:
                 {
-                    buffer = Common::wstr(settings->GetFileBackupDirectoryV2());
+                    buffer = Text::wstr(settings->GetFileBackupDirectoryV2());
 
                     if (buffer.empty())
                         buffer = ConfigFilesLocator::GetBaseFolder() + L"\\Backup";
@@ -1626,7 +1626,7 @@ void OEWorkspaceStore::WorkspaceSaveQuick ()
 
     m_pDocTemplate->GetWorkspaceState(m_activeWorkspaceSavedState);
 
-    m_pFavoritesList->AddWorkspaceQuickSave(Common::str(path));
+    m_pFavoritesList->AddWorkspaceQuickSave(Text::str(path));
 }
 
 void OEWorkspaceStore::WorkspaceOpen ()
@@ -1651,7 +1651,7 @@ void OEWorkspaceStore::WorkspaceOpen ()
     
 void OEWorkspaceStore::WorkspaceOpenAutosaved ()
 {
-    std::wstring backupFolder = Common::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetFileBackupDirectoryV2());
+    std::wstring backupFolder = Text::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetFileBackupDirectoryV2());
 
     if (backupFolder.empty())
         backupFolder = ConfigFilesLocator::GetBaseFolder() + L"\\Backup\\";

@@ -23,7 +23,7 @@
 #include <string>
 #include <vector>
 
-namespace Common
+namespace Text
 {
     using std::string;
     using std::vector;
@@ -62,6 +62,6 @@ namespace Common
     void Substitutor::ResetResult ()
         { m_result.erase(); }
 
-} // END namespace Common
+} // END namespace Text
 
 #endif//__Substitutor_h__

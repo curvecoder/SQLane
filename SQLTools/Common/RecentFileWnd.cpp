@@ -3,7 +3,7 @@
 #include "RecentFileWnd.h"
 #include  "FileExplorerWnd.h"
 #include "ClipboardTransfer.h"
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE

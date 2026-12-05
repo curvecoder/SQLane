@@ -664,7 +664,7 @@ static std::wstring ExtractSnippet (const OutlineTextSource& text,
 {
     std::wstring result;
     result.reserve(maxLen + 4);
-    Common::OEStringW buf;
+    Text::OEStringW buf;
 
     // These bounds come from the token stream, where an unterminated statement
     // at EOF ends on a synthetic {column 0, line == GetLineCount()} sentinel —
@@ -1726,7 +1726,7 @@ static bool IsOwnLineComment (const OutlineTextSource& text, const PlSqlParsePro
     if (c.startLine < 0 || c.startLine >= text.GetLineCount())
         return false;
 
-    Common::OEStringW buf;
+    Text::OEStringW buf;
     text.GetLineW(c.startLine, buf);
 
     const int lineLen = static_cast<int>(buf.length());

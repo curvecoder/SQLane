@@ -23,8 +23,8 @@
 #include "App/SQLTools.h"
 #include "DatabaseBrowser/DBBrowserConstraintList.h"
 #include "OCI8/BCursor.h"
-#include "COMMON/Substitutor.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/Substitutor.h"
+#include "Text/StringTransforms.h"
 #include "COMMON/AppGlobal.h"
 #include "Threading/TaskQueue.h"
 #include "App/DbObjectNameFormatter.h" // for DbObjectNameFormatter::GetSafeDatabaseObjectName
@@ -92,7 +92,7 @@ END_MESSAGE_MAP()
 
                 OciCursor cur(connect, 50, 196);
 
-                Common::Substitutor subst;
+                Text::Substitutor subst;
                 OCI8::EServerVersion servVer = connect.GetVersion();
 
                 subst.AddPair("<RULE>", (servVer < OCI8::esvServer10X) ? "/*+RULE*/" : "");
@@ -130,7 +130,7 @@ END_MESSAGE_MAP()
                         && code.search_condition.substr(second_quote_pos) == "\" IS NOT NULL")
                             continue;
                     }
-                    Common::trim_symmetric(code.search_condition);
+                    Text::trim_symmetric(code.search_condition);
 
                     m_data.push_back(code);
                 }
@@ -251,7 +251,7 @@ void DBBrowserConstraintList::Refresh (bool force)
 
                 OciCursor cur(connect, 1, 196);
 
-                Common::Substitutor subst;
+                Text::Substitutor subst;
                 OCI8::EServerVersion servVer = connect.GetVersion();
                 subst.AddPair("<RULE>", (servVer < OCI8::esvServer10X) ? "/*+RULE*/" : "");
                 subst.AddPair("<DEFERRABLE>", (servVer > OCI8::esvServer73X) ? "decode(deferrable,'DEFERRABLE','Y')" : "NULL");
@@ -304,7 +304,7 @@ void DBBrowserConstraintList::RefreshEntry (int entry)
 
 void DBBrowserConstraintList::MakeDropSql (int entry, std::string& sql) const
 {
-    Common::Substitutor subst;
+    Text::Substitutor subst;
     subst.AddPair("<SCHEMA>", GetSchema());
     subst.AddPair("<NAME>", GetObjectName(entry));
     subst.AddPair("<TABLE_NAME>", GetTableName(entry));

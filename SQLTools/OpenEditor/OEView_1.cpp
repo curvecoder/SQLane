@@ -65,9 +65,9 @@
 #include "OpenEditor/OEHighlighter.h" // for a destructor
 #include "OpenEditor/OESortDlg.h"
 #include "OpenEditor/OEInsertNumberDlg.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/StringTransforms.h"
 #include "COMMON/DisplayFormatting.h"
-#include "COMMON/AlternativeQuote.h"
+#include "Text/AlternativeQuote.h"
 #include "COMMON/InputDlg.h"
 #include "COMMON/CustomShellContextMenu.h"
 #include "OpenEditor/IndentType.h"
@@ -1354,7 +1354,7 @@ bool COEditorView::AutoSurroundSelection (wchar_t ch)
 
     // Feature B (§2.4/D7): { or [ produce the Oracle alternative-quoting form q'{...}' /
     // q'[...]' instead of the plain pair, using the typed bracket as the q delimiter and
-    // Common::q_closer_for as the closer - the single bracket table the splitter, highlighter
+    // Text::q_closer_for as the closer - the single bracket table the splitter, highlighter
     // and scanner share. Both fallbacks are decided *before* any edit (§3.12): a q-literal
     // cannot be opened inside a string, nor when the selection itself contains the closing
     // sequence }' / ]' - the construct could never be closed. Either fallback continues down
@@ -1362,7 +1362,7 @@ bool COEditorView::AutoSurroundSelection (wchar_t ch)
     // bypass above was for the q-form only - so the fallback can still end in rule 4.4.
     if (bPlsqlKey && ch != plsqlQuote)
     {
-        const wchar_t qCloser = Common::q_closer_for(ch);
+        const wchar_t qCloser = Text::q_closer_for(ch);
 
         std::wstring text;
         GetBlock(text, &sel);
@@ -1496,7 +1496,7 @@ wchar_t COEditorView::PlsqlQuotingChar ()
         if (!lang || !lang->HasAlternativeQuotes())
             return 0;
 
-        const std::wstring quote = Common::wstr(lang->GetStringPair().first);
+        const std::wstring quote = Text::wstr(lang->GetStringPair().first);
         return quote.empty() ? wchar_t(0) : quote[0];
     }
     catch (const std::logic_error&)   // language not found
@@ -2349,7 +2349,7 @@ void COEditorView::OnUpdate_Pos (CCmdUI* pCmdUI)
                 GetBlock(text);
 
                 if (m_highlightedText != text 
-                && !Common::is_blank_line(text.c_str(), text.size()))
+                && !Text::is_blank_line(text.c_str(), text.size()))
                 {
                     m_highlightedText = text;
                     Invalidate(FALSE);
@@ -3933,7 +3933,7 @@ void COEditorView::DoCommentText (bool comment)
         
         if (lang->GetEndLineComment().empty())
         {
-            AfxMessageBox(Common::wstr(std::string("Line comment string has not been defined for language \"") 
+            AfxMessageBox(Text::wstr(std::string("Line comment string has not been defined for language \"") 
                 + lang->GetName() + "\".").c_str(), MB_OK|MB_ICONSTOP);
             return;
         }
@@ -3956,14 +3956,14 @@ void COEditorView::DoCommentText (bool comment)
     }
     catch (const std::logic_error& x) // language not found
     {
-        AfxMessageBox(Common::wstr(std::string("Cannot comment/uncomment the selection.\n") + x.what()).c_str(), MB_OK|MB_ICONSTOP);
+        AfxMessageBox(Text::wstr(std::string("Cannot comment/uncomment the selection.\n") + x.what()).c_str(), MB_OK|MB_ICONSTOP);
         return;
     }
 }
 
 bool COEditorView::CommentText (const OpenEditor::EditContext& context, std::wstring& str)
 {
-    std::wstring lineComment = Common::wstr(
+    std::wstring lineComment = Text::wstr(
         LanguagesCollection::Find(context.GetSettings().GetLanguage())
             ->GetEndLineComment());
 
@@ -3981,7 +3981,7 @@ bool COEditorView::CommentText (const OpenEditor::EditContext& context, std::wst
 
 bool COEditorView::UncommentText (const OpenEditor::EditContext& context, std::wstring& str)
 {
-    std::wstring lineComment = Common::wstr(
+    std::wstring lineComment = Text::wstr(
         LanguagesCollection::Find(context.GetSettings().GetLanguage())
             ->GetEndLineComment());
 
@@ -4174,7 +4174,7 @@ void COEditorView::OnOpenFileUnderCursor ()
         return;
     
     if(cursor_filename.length() > MAX_PATH) 
-        THROW_APP_EXCEPTION("File name is too long: \"" + Common::str(cursor_filename) + "\"");
+        THROW_APP_EXCEPTION("File name is too long: \"" + Text::str(cursor_filename) + "\"");
 
     // search in the current path directory
     if (GetSettings().GetWorkDirFollowsDocument())
@@ -4250,7 +4250,7 @@ void COEditorView::OnOpenFileUnderCursor ()
     if(file_exists == true) 
         AfxGetApp()->OpenDocumentFile(curr_path);
     else 
-        THROW_APP_EXCEPTION("Cannot find file: \"" + Common::str(cursor_filename) + "\"");
+        THROW_APP_EXCEPTION("Cannot find file: \"" + Text::str(cursor_filename) + "\"");
 }    
 
 void COEditorView::MoveToBottom ()
@@ -4495,7 +4495,7 @@ void COEditorView::OnEditDatetimeStamp()
         if (const tm* lt = localtime(&t)) 
         {
             wchar_t buff[80];
-            wcsftime(buff, sizeof buff, Common::wstr(format).c_str(), lt);
+            wcsftime(buff, sizeof buff, Text::wstr(format).c_str(), lt);
             buff[sizeof(buff)/sizeof(buff[0])-1] = 0;
 
             if (wcslen(buff) > 0)
@@ -4932,7 +4932,7 @@ void COEditorView::OnEditColumnInsertNumber ()
                 int len = 0;
                 const char* str = 0;
                 if (line < lines) GetLineA(line, str, len);
-                if (!str || !len || Common::is_blank_line(str, len))
+                if (!str || !len || Text::is_blank_line(str, len))
                     continue;
             }
 
@@ -4951,7 +4951,7 @@ void COEditorView::OnEditColumnInsertNumber ()
                 int len = 0;
                 const char* str = 0;
                 if (line < lines) GetLineA(line, str, len);
-                if (!str || !len || Common::is_blank_line(str, len))
+                if (!str || !len || Text::is_blank_line(str, len))
                 {
                     out << std::endl;
                     continue;

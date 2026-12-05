@@ -20,7 +20,6 @@
 
 #pragma once
 
-#include "Common/OEString.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/DelimitersMap.h"
 #include "OpenEditor/EditContextBase.h"
@@ -37,6 +36,7 @@
 #include "OpenEditor/Square.h"
 #include "OpenEditor/StorageString.h"
 #include "OpenEditor/TabColumns.h"
+#include "Text/OEString.h"
 
 #include <algorithm>
 #include <cstddef>

@@ -25,7 +25,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "OCI8/BCursor.h"
 
 #ifdef _DEBUG
@@ -78,7 +78,7 @@ void Loader::LoadSnapshotLogs (const char* owner, const char* name, bool useLike
 {
     bool useAll = m_strCurSchema.compare(owner) ? true : false;
 
-    Common::Substitutor subst;
+    Text::Substitutor subst;
     subst.AddPair("<RULE>", m_connect.GetVersion() < OCI8::esvServer10X ? "/*+RULE*/" : "");
     subst.AddPair("<V_SNAPSHOT_LOGS>", 
             useAll ? (m_connect.GetVersion() >= OCI8::esvServer80X ? "sys.all_snapshot_logs" 

@@ -23,7 +23,7 @@
 #include "App/SQLTools.h"
 #include <COMMON/AppGlobal.h>
 #include <COMMON/FileSystemAccess.h>
-#include "COMMON/StringTransforms.h"
+#include "Text/StringTransforms.h"
 #include "COMMON/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "ExtractSchemaDlg.h"
@@ -54,7 +54,7 @@ std::wstring GetFullPath (ExtractDDLSettings& settings)
 std::wstring GetRootFolder (ExtractDDLSettings& settings)
 {
     std::wstring folder = settings.m_strFolder;
-        Common::trim_symmetric(folder);
+        Text::trim_symmetric(folder);
 
     if (folder.size() && (*(folder.rbegin()) == '\\'))
         folder.resize(folder.size() - 1);
@@ -151,7 +151,7 @@ void NextAction (OciConnect* connect, HWND hStatusWnd, char* text)
 
     if (IsWindow(hStatusWnd)) 
     {
-        ::SetWindowText(hStatusWnd, Common::wstr(text).c_str());
+        ::SetWindowText(hStatusWnd, Text::wstr(text).c_str());
         UpdateWindow(hStatusWnd);
     }
 }
@@ -163,42 +163,42 @@ void LoadSchema (OciConnect& connect, Dictionary& dict, HWND hStatusWnd, Extract
 
     if (settings.m_ExtractTables) {
         NextAction(&connect, hStatusWnd, "Loading tables...");
-        loader.LoadTables(Common::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadTables(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
     }
 
     if (settings.m_ExtractViews) {
         NextAction(&connect, hStatusWnd, "Loading views...");
-        loader.LoadViews(Common::str(settings.m_strSchema).c_str(), "%", true/*useLike*/, settings.m_ExtractTables/*skipConstraints*/);
+        loader.LoadViews(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/, settings.m_ExtractTables/*skipConstraints*/);
     }
 
     if (settings.m_ExtractTriggers) {
         NextAction(&connect, hStatusWnd, "Loading triggers...");
-        loader.LoadTriggers(Common::str(settings.m_strSchema).c_str(), "%", false/*byTable*/, true/*useLike*/);
+        loader.LoadTriggers(Text::str(settings.m_strSchema).c_str(), "%", false/*byTable*/, true/*useLike*/);
     }
 
     if (settings.m_ExtractSequences) {
         NextAction(&connect, hStatusWnd, "Loading sequences...");
-        loader.LoadSequences(Common::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadSequences(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
     }
 
     if (settings.m_ExtractCode) {
         NextAction(&connect, hStatusWnd, "Loading types,functions,procedures && packages...");
-        loader.LoadTypes        (Common::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
-        loader.LoadTypeBodies   (Common::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
-        loader.LoadFunctions    (Common::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
-        loader.LoadProcedures   (Common::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
-        loader.LoadPackages     (Common::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
-        loader.LoadPackageBodies(Common::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadTypes        (Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadTypeBodies   (Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadFunctions    (Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadProcedures   (Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadPackages     (Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadPackageBodies(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
     }
 
     if (settings.m_ExtractSynonyms) {
         NextAction(&connect, hStatusWnd, "Loading Synonyms...");
-        loader.LoadSynonyms(Common::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadSynonyms(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
     }
 
     if (settings.m_ExtractGrantsByGrantee) {
         NextAction(&connect, hStatusWnd, "Loading Grants...");
-        loader.LoadGrantByGrantors(Common::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadGrantByGrantors(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
     }
 }
 
@@ -211,13 +211,13 @@ void OverrideTablespace (Dictionary& dict, ExtractDDLSettings& settings)
             TableMapConstIter it, end;
             dict.InitIterators(it, end);
             for (; it != end; it++)
-                it->second->m_strTablespaceName.Set(Common::str(settings.m_strTableTablespace));
+                it->second->m_strTablespaceName.Set(Text::str(settings.m_strTableTablespace));
         }
         {
             ClusterMapConstIter it, end;
             dict.InitIterators(it, end);
             for (; it != end; it++)
-                it->second->m_strTablespaceName.Set(Common::str(settings.m_strTableTablespace));
+                it->second->m_strTablespaceName.Set(Text::str(settings.m_strTableTablespace));
         }
     }
     if (!settings.m_strIndexTablespace.empty())
@@ -227,7 +227,7 @@ void OverrideTablespace (Dictionary& dict, ExtractDDLSettings& settings)
             IndexMapConstIter it, end;
             dict.InitIterators(it, end);
             for (; it != end; it++)
-                it->second->m_strTablespaceName.Set(Common::str(settings.m_strIndexTablespace));
+                it->second->m_strTablespaceName.Set(Text::str(settings.m_strIndexTablespace));
         }
     }
 }
@@ -498,7 +498,7 @@ void OptimizeViewCreationOrder (
             DpdBuilder builder(dict, result);
 
             OciCursor cursor(connect, cszDpdSttm, 256);
-            cursor.Bind(":p_owner", Common::str(settings.m_strSchema).c_str());
+            cursor.Bind(":p_owner", Text::str(settings.m_strSchema).c_str());
 
             cursor.Execute();
             while (cursor.Fetch())

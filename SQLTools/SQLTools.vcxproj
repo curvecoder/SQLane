@@ -566,7 +566,7 @@
     <ClInclude Include="Common\ComboHistory.h" />
     <ClInclude Include="Common\FileSystemAccess.h" />
     <ClInclude Include="Common\ClipboardTransfer.h" />
-    <ClInclude Include="Common\ResourceText.h" />
+    <ClInclude Include="Text\ResourceText.h" />
     <ClInclude Include="Common\clock64.h" />
     <ClInclude Include="Common\ConfigFilesLocator.h" />
     <ClInclude Include="Common\CustomShellContextMenu.h" />
@@ -579,21 +579,21 @@
     <ClInclude Include="Common\FakeRClick.h" />
     <ClInclude Include="Containers\Fastmap.h" />
     <ClInclude Include="Common\FileExplorerWnd.h" />
-    <ClInclude Include="Common\FilenameTemplate.h" />
+    <ClInclude Include="Text\FilenameTemplate.h" />
     <ClInclude Include="Containers\FixedArray.h" />
     <ClInclude Include="Common\GlobalMutex.h" />
     <ClInclude Include="Common\GUICommandDictionary.h" />
     <ClInclude Include="Common\InputDlg.h" />
-    <ClInclude Include="Common\AlternativeQuote.h" />
+    <ClInclude Include="Text\AlternativeQuote.h" />
     <ClInclude Include="Common\TimeZoneOffsetParser.h" />
-    <ClInclude Include="Common\JsonWriter.h" />
+    <ClInclude Include="Text\JsonWriter.h" />
     <ClInclude Include="Common\ListCtrlDataProvider.h" />
     <ClInclude Include="Common\ManagedListCtrl.h" />
     <ClInclude Include="Common\ManagedListCtrlFilterDlg.h" />
     <ClInclude Include="Common\MemoryMappedFile.h" />
-    <ClInclude Include="Common\MyUtf.h" />
+    <ClInclude Include="Text\MyUtf.h" />
     <ClInclude Include="Containers\NVector.h" />
-    <ClInclude Include="Common\OEString.h" />
+    <ClInclude Include="Text\OEString.h" />
     <ClInclude Include="Common\OETabCtrl.h" />
     <ClInclude Include="Common\OsException.h" />
     <ClInclude Include="Common\OsInfo.h" />
@@ -619,9 +619,9 @@
     <ClInclude Include="Common\SqlNumber.h" />
     <ClInclude Include="Common\SqlValue.h" />
     <ClInclude Include="Common\StackTracer.h" />
-    <ClInclude Include="Common\Substitutor.h" />
-    <ClInclude Include="Common\StringTransforms.h" />
-    <ClInclude Include="Common\EscapeSequences.h" />
+    <ClInclude Include="Text\Substitutor.h" />
+    <ClInclude Include="Text\StringTransforms.h" />
+    <ClInclude Include="Text\EscapeSequences.h" />
     <ClInclude Include="Common\DisplayFormatting.h" />
     <ClInclude Include="Common\TempFileTracker.h" />
     <ClInclude Include="Common\ValueDict.h" />
@@ -1158,7 +1158,7 @@
     <ClCompile Include="Common\ComboHistory.cpp" />
     <ClCompile Include="Common\FileSystemAccess.cpp" />
     <ClCompile Include="Common\ClipboardTransfer.cpp" />
-    <ClCompile Include="Common\ResourceText.cpp" />
+    <ClCompile Include="Text\ResourceText.cpp" />
     <ClCompile Include="Common\clock64.cpp" />
     <ClCompile Include="Common\ConfigFilesLocator.cpp" />
     <ClCompile Include="Common\CustomShellContextMenu.cpp" />
@@ -1171,11 +1171,11 @@
     <ClCompile Include="Common\FakeRClick.cpp" />
     <ClCompile Include="Common\FileExplorerWnd.cpp" />
     <ClCompile Include="Common\FileExplorerWnd2.cpp" />
-    <ClCompile Include="Common\FilenameTemplate.cpp" />
+    <ClCompile Include="Text\FilenameTemplate.cpp" />
     <ClCompile Include="Common\GlobalMutex.cpp" />
     <ClCompile Include="Common\GUICommandDictionary.cpp" />
     <ClCompile Include="Common\InputDlg.cpp" />
-    <ClCompile Include="Common\AlternativeQuote.cpp">
+    <ClCompile Include="Text\AlternativeQuote.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
@@ -1187,7 +1187,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Common\JsonWriter.cpp">
+    <ClCompile Include="Text\JsonWriter.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
@@ -1197,7 +1197,7 @@
     <ClCompile Include="Common\ManagedListCtrl.cpp" />
     <ClCompile Include="Common\ManagedListCtrlFilterDlg.cpp" />
     <ClCompile Include="Common\MemoryMappedFile.cpp" />
-    <ClCompile Include="Common\MyUtf.cpp" />
+    <ClCompile Include="Text\MyUtf.cpp" />
     <ClCompile Include="Common\OETabCtrl.cpp" />
     <ClCompile Include="Common\OsException.cpp" />
     <ClCompile Include="Common\OsInfo.cpp" />
@@ -1244,9 +1244,9 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Common\StackTracer.cpp" />
-    <ClCompile Include="Common\Substitutor.cpp" />
-    <ClCompile Include="Common\StringTransforms.cpp" />
-    <ClCompile Include="Common\EscapeSequences.cpp" />
+    <ClCompile Include="Text\Substitutor.cpp" />
+    <ClCompile Include="Text\StringTransforms.cpp" />
+    <ClCompile Include="Text\EscapeSequences.cpp" />
     <ClCompile Include="Common\DisplayFormatting.cpp" />
     <ClCompile Include="Common\TempFileTracker.cpp" />
     <ClCompile Include="Common\ValueDict.cpp">

@@ -20,8 +20,8 @@
 #include "stdafx.h"
 #include "ObjectTree_Builder.h"
 #include "App/SQLTools.h"
-#include "COMMON/Substitutor.h"
-#include "COMMON/StringTransforms.h"
+#include "Text/Substitutor.h"
+#include "Text/StringTransforms.h"
 #include <OCI8/BCursor.h>
 #include "MetaDictionary/MetaObjects.h" // for OraMetaDict::TabColumn
 #include "MetaDictionary/Loader.h"      // for Loader::IsYes
@@ -52,7 +52,7 @@ namespace ObjectTree {
     void prepare_cursor (OciCursor& cur, const char* sttm, Object& obj, bool skip_bind = false)
     {
         OCI8::EServerVersion ver = cur.GetConnect().GetVersion();
-        Common::Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("<RULE>", (ver < OCI8::esvServer10X) ? "/*+RULE*/" : "");
         subst.AddPair("<OBJECT_TYPE_EQ_TABLE>",  (ver ==  OCI8::esvServer81X) ?  "Trim(object_type) = 'TABLE'"  : "object_type = 'TABLE'");
         subst.AddPair("<SUBPART_HIGH_VALUE_DUMMY>"  , 
@@ -373,7 +373,7 @@ void TableBase::Load (OciConnect& connect)
         if (cur.Fetch())
         {
             string comments = cur.ToString(0);
-            trim_symmetric(comments);
+            Text::trim_symmetric(comments);
             SetComments(comments);
         }
     }
@@ -381,7 +381,7 @@ void TableBase::Load (OciConnect& connect)
         OCI8::EServerVersion ver = connect.GetVersion();
         char defCharLengthSemantics = connect.GetNlsLengthSemantics() == "CHAR" ? 'C' : 'B';
 
-        Common::Substitutor subst;
+        Text::Substitutor subst;
         subst.AddPair("<RULE>", (ver < OCI8::esvServer10X) ? "/*+RULE*/" : "");
 
         if (ver >= OCI8::esvServer9X)
@@ -421,7 +421,7 @@ void TableBase::Load (OciConnect& connect)
             // the following two columns might be truncated but that is not really important for our purpose here
             cur.GetString(cn_col_comments, metaColumn.m_strComments);
             cur.GetString(cn_col_data_default, metaColumn.m_strDataDefault);
-            trim_symmetric(metaColumn.m_strDataDefault);
+            Text::trim_symmetric(metaColumn.m_strDataDefault);
 
             Column* column = m_treeNodePool.Create<Column, TableBase>(this);
             column->SetName(metaColumn.m_strColumnName);
@@ -619,7 +619,7 @@ void Constraints::Load (OciConnect& connect)
             constraint.constraint_name	   = cur.ToString(cn_const_name);
             constraint.constraint_type	   = cur.ToString(cn_const_type);
             constraint.search_condition    = cur.ToString(cn_const_search_condition);
-            trim_symmetric(constraint.search_condition);
+            Text::trim_symmetric(constraint.search_condition);
             constraint.status              = cur.ToString(cn_const_status);
             constraint.generated           = cur.ToString(cn_const_generated);
             constraint.ref_schema          = cur.ToString(cn_const_ref_schema);         
@@ -1156,7 +1156,7 @@ void Procedure::Load (OciConnect& connect)
     if (Function* This = dynamic_cast<Function*>(this))
     {
         This->SetReturn(return_type);
-        to_lower_str(return_type.c_str(), return_type);
+        Text::to_lower_str(return_type.c_str(), return_type);
         SetInfo(" (" + arg_list + ") RETURN " + return_type);
     }
     else
@@ -1236,7 +1236,7 @@ void Procedure::Load (OciConnect& connect)
 void Package::Load (OciConnect& connect)
 {
     OCI8::EServerVersion ver = connect.GetVersion();
-    Common::Substitutor subst;
+    Text::Substitutor subst;
     subst.AddPair("<RULE>", (ver < OCI8::esvServer10X) ? "/*+RULE*/" : "");
     subst.AddPair("<SUBPROGRAM_ID>", has_subprogram_id(connect) ? "ap.subprogram_id" : "aa.object_name||'.'||aa.overload");
     subst.AddPair("<SUBPROGRAM_FILTER>", has_subprogram_id(connect) ? "AND ap.subprogram_id > 0 AND Nvl(ap.overload, -1) = Nvl(aa.overload(+), -1) " : "");
@@ -1480,7 +1480,7 @@ void Type::Load (OciConnect& connect)
             // TODO: move this logic in GetLabel
             string type;
             metaColumn.GetSpecString(type, OraMetaDict::WriteSettings());
-            to_lower_str(type.c_str(), type);
+            Text::to_lower_str(type.c_str(), type);
             type = '[' + type + ']';
             column->SetType(type);
             column->SetComplete();
@@ -1528,7 +1528,7 @@ void Type::Load (OciConnect& connect)
 			if (!cur.IsNull(cn_coll_type_upper_bound))
 				coll_type += '(' + cur.ToString(cn_coll_type_upper_bound) + ')';
             type = "[" + coll_type + " of " + type + ']';
-			to_lower_str(type.c_str(), type);
+			Text::to_lower_str(type.c_str(), type);
             SetInfo(type);
 		}
 

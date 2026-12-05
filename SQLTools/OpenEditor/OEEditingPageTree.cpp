@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "OpenEditor/OEEditingPageTree.h"
 #include "Common/PropTreeRows.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 
 	using OpenEditor::GlobalSettings;
 	using namespace Common::PropTreeRows;
@@ -167,7 +167,7 @@ void COEEditingPageTree::BuildTree ()
 		_T("Timestamp format"),
 		_T("Format string used to insert the current timestamp."),
 		timestampFormats, _countof(timestampFormats),
-		Common::wstr(s->GetTimestampFormat()).c_str());
+		Text::wstr(s->GetTimestampFormat()).c_str());
 
 	// ── Auto-closing and auto-surround ────────────────────────────────────
 	m_pAutoCloseGroup = InsertGroup(m_tree, _T("Auto-closing and auto-surround"),
@@ -267,7 +267,7 @@ BOOL COEEditingPageTree::ApplyValues ()
 	settings->SetEOFMark        (m_pEOFMark->IsChecked()       ? true : false, OpenEditor::Notify::No);
 	settings->SetUseSmartHome   (m_pUseSmartHome->IsChecked()  ? true : false, OpenEditor::Notify::No);
 	settings->SetUseSmartEnd    (m_pUseSmartEnd->IsChecked()   ? true : false, OpenEditor::Notify::No);
-	settings->SetTimestampFormat(Common::str(m_pTimestampFormat->GetItemValueText()), OpenEditor::Notify::No);
+	settings->SetTimestampFormat(Text::str(m_pTimestampFormat->GetItemValueText()), OpenEditor::Notify::No);
 
 	// Stored as is, *not* gated by bAutoCloseBrackets: COEditorView::
 	// GetAutoCloser() already returns 0 while auto-close is off, so gating

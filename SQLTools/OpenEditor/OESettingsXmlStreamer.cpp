@@ -22,11 +22,11 @@
 #include "stdafx.h"
 #include <shlwapi.h>
 #include "COMMON/ExceptionHandling.h"
-#include "COMMON/ResourceText.h"
+#include "Text/ResourceText.h"
 #include "OpenEditor/OESettingsXmlStreamer.h"
 #include "TinyXml/TinyXml.h"
 #include "COMMON/VisualAttributes.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 #include "Common/XmlDocumentFile.h"
 #include "OpenEditor/IndentType.h"         // OpenEditor::EIndent (IndentType2 compat protocol)
 
@@ -42,7 +42,7 @@ namespace OpenEditor
 {
     using Common::VisualAttribute;
     using Common::VisualAttributesSet;
-    using Common::AppLoadTextFromResources;
+    using Text::AppLoadTextFromResources;
 
     static const int MAJOR_VERSION = 1; // indicates incompatibility 
     static const int MINOR_VERSION = 1; // any minor changes; not consulted on read - the
@@ -74,14 +74,14 @@ void SettingsXmlStreamer::operator >> (SettingsCatalog& mgr)
     CSingleLock lock(&m_fileAccessMutex);
     BOOL locked = lock.Lock(LOCK_TIMEOUT);
     if (!locked) 
-        THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Common::str(m_filename) + '"');
+        THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Text::str(m_filename) + '"');
 
     TiXmlDocument doc;
 
     if (::PathFileExists(m_filename.c_str()))
     {
         if (!XmlDocumentFile::LoadFile(doc, m_filename.c_str()))
-            THROW_APP_EXCEPTION("Cannot parse \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
+            THROW_APP_EXCEPTION("Cannot parse \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
     }
     else // no problem - will load settings from resources
     {
@@ -101,7 +101,7 @@ void SettingsXmlStreamer::operator >> (SettingsCatalog& mgr)
             if (settingsElem->QueryIntAttribute("MajorVersion", &majorVer) != TIXML_SUCCESS)
                 majorVer = 0;
             if (majorVer != MAJOR_VERSION)
-                THROW_APP_EXCEPTION("Cannot load \""  + Common::str(m_filename) + "\".\nERROR: Unsupported settings version.");
+                THROW_APP_EXCEPTION("Cannot load \""  + Text::str(m_filename) + "\".\nERROR: Unsupported settings version.");
 
             readAwareness(settingsElem, *mgr.GetGlobalSettings());
             if (const TiXmlElement* classesElem = settingsElem->FirstChildElement(CLASSES))
@@ -206,10 +206,10 @@ void SettingsXmlStreamer::operator >> (SettingsCatalog& mgr)
                 }
             }
             else 
-                THROW_APP_EXCEPTION("\"" + Common::str(m_filename) + "\" does not contain any category.");
+                THROW_APP_EXCEPTION("\"" + Text::str(m_filename) + "\" does not contain any category.");
         }
         else 
-            THROW_APP_EXCEPTION("\"" + Common::str(m_filename) + "\" does not contain settings.");
+            THROW_APP_EXCEPTION("\"" + Text::str(m_filename) + "\" does not contain settings.");
     }
 }
 
@@ -348,13 +348,13 @@ void SettingsXmlStreamer::operator << (const SettingsCatalog& mgr)
     CSingleLock lock(&m_fileAccessMutex);
     BOOL locked = lock.Lock(LOCK_TIMEOUT);
     if (!locked) 
-        THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Common::str(m_filename) + '"');
+        THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Text::str(m_filename) + '"');
 
     TiXmlDocument doc;
     if (!::PathFileExists(m_filename.c_str()))
         doc.InsertEndChild(TiXmlDeclaration("1.0", ""/*"Windows-1252"*/, "yes"));
     else if (!XmlDocumentFile::LoadFile(doc, m_filename.c_str()))
-        THROW_APP_EXCEPTION("Cannot read \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
+        THROW_APP_EXCEPTION("Cannot read \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 
     TiXmlNode* rootElem = getNodeSafe(&doc, ROOT_ELEM);
     TiXmlElement* settingsElem = getNodeSafe(rootElem, SETTINGS);
@@ -363,7 +363,7 @@ void SettingsXmlStreamer::operator << (const SettingsCatalog& mgr)
     if (settingsElem->QueryIntAttribute("MajorVersion", &majorVer) != TIXML_SUCCESS)
         majorVer = MAJOR_VERSION;
     if (majorVer != MAJOR_VERSION)
-        THROW_APP_EXCEPTION("Cannot load \""  + Common::str(m_filename) + "\".\nERROR: Unsupported settings version.");
+        THROW_APP_EXCEPTION("Cannot load \""  + Text::str(m_filename) + "\".\nERROR: Unsupported settings version.");
 
     settingsElem->SetAttribute("MajorVersion", MAJOR_VERSION);
     settingsElem->SetAttribute("MinorVersion", MINOR_VERSION);
@@ -403,7 +403,7 @@ void SettingsXmlStreamer::operator << (const SettingsCatalog& mgr)
     }
 
     if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
-        THROW_APP_EXCEPTION("Cannot save \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
+        THROW_APP_EXCEPTION("Cannot save \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 }
 
 //// This is a straightforward implementation of the method write

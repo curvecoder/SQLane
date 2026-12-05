@@ -25,7 +25,7 @@
 #include "stdafx.h"
 #include "OpenEditor/OEHighlighter.h"
 #include "COMMON/VisualAttributes.h"
-#include "COMMON/AlternativeQuote.h"
+#include "Text/AlternativeQuote.h"
 #include <cwctype>
 
 #ifdef _DEBUG
@@ -77,7 +77,7 @@ HighlighterBase::HighlighterBase ()
     inline
     pair<std::wstring, std::wstring> wpair (pair<std::string, std::string> p)
     {
-        return std::pair<std::wstring, std::wstring>(Common::wstr(p.first), Common::wstr(p.second));
+        return std::pair<std::wstring, std::wstring>(Text::wstr(p.first), Text::wstr(p.second));
     }
 
     inline
@@ -85,7 +85,7 @@ HighlighterBase::HighlighterBase ()
     {
         set<std::wstring> wset;
         for (auto it = nset.begin(); it != nset.end(); ++it)
-            wset.insert(Common::wstr(*it));
+            wset.insert(Text::wstr(*it));
         return wset;
     }
 
@@ -113,15 +113,15 @@ KeywordHighlighter::KeywordHighlighter (const char* langName)
     m_keywordGroups      = langPtr->GetKeywordGroups();
     m_caseSensiteve      = langPtr->IsCaseSensitive();
     m_commentPair        = wpair(langPtr->GetCommentPair());
-    m_endLineComment     = Common::wstr(langPtr->GetEndLineComment());
+    m_endLineComment     = Text::wstr(langPtr->GetEndLineComment());
     m_endLineCommentCol  = langPtr->GetEndLineCommentCol();
     m_startLineComment   = wset(langPtr->GetStartLineComment());
-    m_escapeChar         = Common::wstr(langPtr->GetEscapeChar());
+    m_escapeChar         = Text::wstr(langPtr->GetEscapeChar());
     m_stringPair         = wpair(langPtr->GetStringPair());
     m_charPair           = wpair(langPtr->GetCharPair());
     m_alternativeQuotes  = langPtr->HasAlternativeQuotes();
 
-    m_delimiters.Set(Common::wstr(langPtr->GetDelimiters()));
+    m_delimiters.Set(Text::wstr(langPtr->GetDelimiters()));
 
     m_symbolFastMap.erase();
     m_lineCommentFastMap.erase();
@@ -373,7 +373,7 @@ bool KeywordHighlighter::openingOfQSeq (const wchar_t* str, int len)
     if (str[prefix] != quote)
         return false;
 
-    const wchar_t closer = Common::q_closer_for(str[prefix + 1]);
+    const wchar_t closer = Text::q_closer_for(str[prefix + 1]);
     if (closer == 0)
         return false;
 

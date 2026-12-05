@@ -113,10 +113,10 @@ static bool ParseFmtSelection (const std::wstring& spec, int& startLine, int& st
         const size_t colon = text.find(L':');
 
         try {
-            line   = std::stoi(Common::str(text.substr(0, colon))) - 1;
+            line   = std::stoi(Text::str(text.substr(0, colon))) - 1;
             column = (colon == std::wstring::npos)
                    ? 0
-                   : std::stoi(Common::str(text.substr(colon + 1))) - 1;
+                   : std::stoi(Text::str(text.substr(colon + 1))) - 1;
         }
         catch (...) { return false; }
 
@@ -285,7 +285,7 @@ bool SqlFormatterHandler::Execute(const std::wstring& payload, std::wstring& out
 
                     // simple integer parse
                     if (!consumed) try {
-                        int ival = std::stoi(Common::str(val));
+                        int ival = std::stoi(Text::str(val));
                         if (key == L".FmtBrickListEnabled") { fmtBrickListEnabled = ival; consumed = true; }
                         else if (key == L".FmtBrickListMaxLineLen") { fmtBrickListMaxLineLen = ival; consumed = true; }
                         else if (key == L".FmtBrickListMaxLineItems") { fmtBrickListMaxLineItems = ival; consumed = true; }
@@ -343,7 +343,7 @@ bool SqlFormatterHandler::Execute(const std::wstring& payload, std::wstring& out
         return false;
 
     // Use only the SQL part after any parsed header parameters
-    std::string text = Common::str(payload.substr(sqlStartPos));
+    std::string text = Text::str(payload.substr(sqlStartPos));
     pDoc->DefaultFileFormat();
     pDoc->SetText(text.c_str(), text.length());
 

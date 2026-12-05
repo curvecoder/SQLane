@@ -614,7 +614,7 @@ void FileExplorerWnd::OnExplorerTree_EndLabelEdit (NMHDR* pNMHDR, LRESULT* pResu
     if (pNMHDR->code == TVN_ENDLABELEDITW)
         newName = pTVDispInfo->item.pszText;
     else
-        newName = Common::wstr(string((char*)pTVDispInfo->item.pszText)).c_str();
+        newName = Text::wstr(string((char*)pTVDispInfo->item.pszText)).c_str();
 
     
     if (oldName.CompareNoCase(newName)) 

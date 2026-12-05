@@ -26,7 +26,7 @@
 #include <stack>
 #include <algorithm>
 #include <Containers/Fastmap.h>
-#include "COMMON/StringTransforms.h"
+#include "Text/StringTransforms.h"
 #include <COMMON/ExceptionHandling.h>
 #include "OpenEditor/OEPairMatchLanguageSupport.h"
 #include "OpenEditor/OELanguage.h"
@@ -119,12 +119,12 @@ namespace OpenEditor
 
                 if (casesensitive)
                 {
-                    brace = wstr(braceSet[j]);
+                    brace = Text::wstr(braceSet[j]);
                     fastmap.assign(brace[0], true);
                 }
                 else
                 {
-                    to_upper_str(wstr(braceSet[j]).c_str(), brace);
+                    Text::to_upper_str(Text::wstr(braceSet[j]).c_str(), brace);
                     fastmap.assign(towupper(brace[0]), true);
                     fastmap.assign(towlower(brace[0]), true);
                 }
@@ -277,7 +277,7 @@ void PairMatchLanguageSupport::readTokens (int line)
     MultilineQuotesScanner& scanner = m_pStorage->GetMultilineQuotesScanner();
     LineTokenizer tokenizer(false, 1, scanner.GetDelimitersMap());
 
-    OEStringW lineBuff;
+    Text::OEStringW lineBuff;
     m_pStorage->GetLineW(line, lineBuff);
     const wchar_t* lineStr = lineBuff.data(); 
     int lineLength = lineBuff.length();
@@ -314,7 +314,7 @@ void PairMatchLanguageSupport::readTokens (int line)
             wstring brace(str, len);
 
             if (!cxt.casesensitive)
-                to_upper_str(brace.c_str(), brace);
+                Text::to_upper_str(brace.c_str(), brace);
 
             auto it = cxt.fullmap.find(brace);
             if (it != cxt.fullmap.end())

@@ -18,13 +18,13 @@
 
 #include "stdafx.h"
 #include "OsException.h"
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 
 namespace Common
 {
 
 OsException::OsException (int err, const wchar_t* msg) 
-    : m_err(err), std::exception(str(msg).c_str()) 
+    : m_err(err), std::exception(Text::str(msg).c_str()) 
 {
 }
 

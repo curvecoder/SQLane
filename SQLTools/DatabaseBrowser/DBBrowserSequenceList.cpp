@@ -25,7 +25,7 @@
 #include "DatabaseBrowser/DBBrowserSequenceList.h"
 #include "OCI8/BCursor.h"
 #include "Threading/TaskQueue.h"
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include <App/ActivePrimeExecutionNote.h>
 
 using namespace OraMetaDict;
@@ -92,7 +92,7 @@ END_MESSAGE_MAP()
             {
                 ActivePrimeExecutionOnOff onOff;
 
-                Common::Substitutor subst;
+                Text::Substitutor subst;
                 OCI8::EServerVersion servVer = connect.GetVersion();
                 subst.AddPair("<RULE>", (servVer < OCI8::esvServer10X) ? "/*+RULE*/" : "");
                 subst << csz_table_sttm;

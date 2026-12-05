@@ -30,7 +30,6 @@
 
 #include "OpenEditor/OEUndo.h"
 
-#include "Common/OEString.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/DelimitersMap.h"
 #include "OpenEditor/OESettings.h"
@@ -40,6 +39,7 @@
 #include "OpenEditor/Square.h"
 #include "OpenEditor/StorageString.h"
 #include "OpenEditor/WordBounds.h"
+#include "Text/OEString.h"
 
 #include <algorithm>
 #include <climits>
@@ -69,18 +69,18 @@ ELineStatus StatusOnRedo(const UndoContext& context)
     return context.m_aboveSaved ? ELineStatus::Updated : ELineStatus::UpdatedSaved;
 }
 
-int LengthOf(const Common::OEStringW& text)
+int LengthOf(const Text::OEStringW& text)
 {
     return static_cast<int>(text.length());
 }
 
-std::wstring_view ViewOf(const Common::OEStringW& text)
+std::wstring_view ViewOf(const Text::OEStringW& text)
 {
     return {text.data(), text.length()};
 }
 
 // The characters of `text` from `at` on its line.
-IndexSpan SpanOf(Position at, const Common::OEStringW& text)
+IndexSpan SpanOf(Position at, const Text::OEStringW& text)
 {
     return IndexSpan{at.column, at.column + LengthOf(text)};
 }
@@ -386,7 +386,7 @@ void UndoOverwrite::Redo(Storage& storage, UndoContext& context) const
     context.m_position = Position{m_position.column + LengthOf(m_newStr), m_position.line};
 }
 
-UndoConvertLine::UndoConvertLine(int line, Common::OEStringW text, ELineStatus status)
+UndoConvertLine::UndoConvertLine(int line, Text::OEStringW text, ELineStatus status)
     : m_line(line), m_str(std::move(text)), m_status(status)
 {
 }

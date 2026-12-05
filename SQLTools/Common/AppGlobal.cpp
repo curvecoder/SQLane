@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "AppGlobal.h"
 #include "FileSystemAccess.h"
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -42,7 +42,7 @@ HWND SetStatusHwnd (HWND hWnd)
 
 void SetStatusText (const char* text, BOOL update)
 {
-    SetStatusText (Common::wstr(text).c_str(), update);
+    SetStatusText (Text::wstr(text).c_str(), update);
 }
 
 void SetStatusText (const wchar_t* text, BOOL update)

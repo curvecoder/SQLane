@@ -33,10 +33,10 @@
 #include "WorkbookMDIFrame.h"
 #include "GUICommandDictionary.h"
 #include "FileSystemAccess.h"
-#include "StringTransforms.h"
+#include "Text/StringTransforms.h"
 #include "DisplayFormatting.h"
 #include "ShellContextMenu.h"
-#include "MyUtf.h"
+#include "Text/MyUtf.h"
 
 using namespace std;
 
@@ -121,7 +121,7 @@ using namespace AutoIt::Common;
                 std::wstring line;
                 bool cr;
 
-                for (; i < nlines && Common::get_line(wbuff, wlen, position, line, cr); ++i)
+                for (; i < nlines && Text::get_line(wbuff, wlen, position, line, cr); ++i)
                 {
                     if (!preview.IsEmpty()) preview += '\n';
 
@@ -139,7 +139,7 @@ using namespace AutoIt::Common;
                         case '&': preview += L"&amp;"; break;
                         default:  preview += *it;
                         }
-                        if (!Common::is_combining_implementation(*it))
+                        if (!Text::is_combining_implementation(*it))
                             ++displayLength;
                     }
 

@@ -22,7 +22,7 @@
 
 #include <string>
 
-namespace Common
+namespace Text
 {
     using std::string;
     using std::wstring;
@@ -51,6 +51,6 @@ namespace Common
 
     bool get_line (const wchar_t* str, int len, int& position, std::wstring& line, bool& cr);
 
-} // END namespace Common
+} // END namespace Text
 
 #endif//__StringTransforms_h__

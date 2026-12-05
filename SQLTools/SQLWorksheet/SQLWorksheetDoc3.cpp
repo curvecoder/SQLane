@@ -21,7 +21,7 @@
 #include "App/SQLTools.h"
 #include "SQLWorksheetDoc.h"
 #include "COMMON/TempFileTracker.h"
-#include <Common/Substitutor.h>
+#include <Text/Substitutor.h>
 #include "COMMON/AppGlobal.h"
 #include "SQLWorksheet/SqlPlusLaunch.h"
 
@@ -96,7 +96,7 @@ namespace
     check if sqlplus can be found (if not then use the current oracle home as path )
 
     //            SetCurrentDirectory(path);
-    //            Common::Substitutor subst;
+    //            Text::Substitutor subst;
     //            subst.AddPair("$(SQLPLUS)", sqlplus.c_str());
     //            subst << GetSQLToolsSettings().GetSQLPlusExecutable().c_str();
     //            string sqlplusExecutable = subst.GetResult();
@@ -115,7 +115,7 @@ void CPLSWorksheetDoc::OnSqlExecuteInSQLPlus ()
     if (const std::optional<std::string> refusal = SqlPlusLaunch::Refusal(state))
     {
         MessageBeep((UINT)-1);
-        AfxMessageBox(Common::wstr(*refusal).c_str(), MB_OK|MB_ICONSTOP);
+        AfxMessageBox(Text::wstr(*refusal).c_str(), MB_OK|MB_ICONSTOP);
         return;
     }
 
@@ -196,14 +196,14 @@ void CPLSWorksheetDoc::OnSqlExecuteInSQLPlus ()
 //TODO: test!
             for (; line < nlines && line <= sel.end.line; line++)
             {
-                Common::OEStringW wbuff;
+                Text::OEStringW wbuff;
                 m_pEditor->GetLineW(line, wbuff);
 
                 int len = wbuff.length();
                 if (line == sel.end.line)
                     len = min(len, sel.end.column);
 
-                string utf8buff = Common::str(wbuff.data() + offset, len - offset);
+                string utf8buff = Text::str(wbuff.data() + offset, len - offset);
 
                 if (utf8buff.length() > 0)
                     WriteFile(hFile, utf8buff.c_str(), utf8buff.length(), &written, 0);
@@ -231,10 +231,10 @@ void CPLSWorksheetDoc::OnSqlExecuteInSQLPlus ()
         case OCI8::ecmSysDba:  logon.sysPrivs = " AS SYSDBA"; break;
         case OCI8::ecmSysOper: logon.sysPrivs = " AS SYSOPER"; break;
     }
-    logon.fileName = Common::str(sFilename);
+    logon.fileName = Text::str(sFilename);
     logon.hasPassword = !theApp.GetConnectPassword().empty();
 
-    std::wstring sParameter = Common::wstr(SqlPlusLaunch::BuildCommandLine(
+    std::wstring sParameter = Text::wstr(SqlPlusLaunch::BuildCommandLine(
         GetSQLToolsSettings().GetSQLPlusExecutable(), GetSQLToolsSettings().GetSQLPlusCommandLine(), logon));
 
     {
@@ -279,7 +279,7 @@ void CPLSWorksheetDoc::OnSqlExecuteInSQLPlus ()
 
     if (logon.hasPassword)
     {
-        std::wstring password = Common::wstr(theApp.GetConnectPassword());
+        std::wstring password = Text::wstr(theApp.GetConnectPassword());
         const bool typed = TypeIntoConsoleOf(pi.dwProcessId, password);
         SecureZeroMemory(password.data(), password.size() * sizeof(wchar_t));
 

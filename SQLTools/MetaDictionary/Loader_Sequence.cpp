@@ -26,7 +26,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "COMMON/Substitutor.h"
+#include "Text/Substitutor.h"
 #include "OCI8/BCursor.h"
 
 #ifdef _DEBUG
@@ -124,7 +124,7 @@ void Loader::loadSequences (const char* owner, const char* name, bool byTable, b
     if (byTable && m_connect.GetVersion() < OCI8::esvServer12X)
         return; // INDENTITY has been inroduced with 12c
 
-    Common::Substitutor subst;
+    Text::Substitutor subst;
     subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
     subst.AddPair("<RULE>", m_connect.GetVersion() < OCI8::esvServer10X ? "/*+RULE*/" : "");
     subst << (m_connect.GetVersion() < OCI8::esvServer12X 

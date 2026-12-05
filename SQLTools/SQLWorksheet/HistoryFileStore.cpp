@@ -24,8 +24,8 @@
 #include "App/SQLTools.h"
 #include "HistorySource.h"
 #include "HistoryFileStore.h"
-#include "COMMON/StringTransforms.h"
-#include "COMMON/EscapeSequences.h"
+#include "Text/StringTransforms.h"
+#include "Text/EscapeSequences.h"
 #include "COMMON/AppGlobal.h"
 #include "COMMON/FileSystemAccess.h"
 #include "COMMON/ConfigFilesLocator.h"
@@ -189,9 +189,9 @@ std::wstring HistoryFileStore::getHistoryFile (const wchar_t* filename)
                 // append a new entry
                 _ASSERTE(histFilename.length() < FILE_NAME_OFFSET);
 
-                string buffer = Common::str(histFilename);
+                string buffer = Text::str(histFilename);
                 buffer.resize(FILE_NAME_OFFSET, ' ');
-                buffer += Common::str(filename);
+                buffer += Text::str(filename);
                 cataloger << buffer << endl;
                 cataloger.flush();
             }
@@ -227,17 +227,17 @@ bool HistoryFileStore::lookupHistoryFileName (const wchar_t* _filename, std::wst
             string filename = buffer.c_str() + FILE_NAME_OFFSET;
             string histFilename = buffer;
             histFilename.resize(FILE_NAME_OFFSET);
-            trim_symmetric(histFilename);
+            Text::trim_symmetric(histFilename);
 
-            if (_filename == Common::wstr(filename))
+            if (_filename == Text::wstr(filename))
             {
-                _histFilename = Common::wstr(histFilename);
+                _histFilename = Text::wstr(histFilename);
                 return true;
             }
 
             // still executing and collecting all of existing history files
             if (allHistFiles)
-                allHistFiles->insert(Common::wstr(histFilename));
+                allHistFiles->insert(Text::wstr(histFilename));
         }
     }
 
@@ -302,13 +302,13 @@ void HistoryFileStore::Load (HistorySource& src, const wchar_t* filename)
 
             string buffer;
             getline(in, buffer);
-            trim_symmetric(buffer);
+            Text::trim_symmetric(buffer);
 
             if (buffer == "1001")
             {
                 getline(in, buffer);
 
-                _ASSERT(buffer == Common::str(filename));
+                _ASSERT(buffer == Text::str(filename));
 
                 while (getline(in, buffer))
                 {
@@ -316,7 +316,7 @@ void HistoryFileStore::Load (HistorySource& src, const wchar_t* filename)
                     {
                         string time, text;
                         time.assign(buffer.c_str(), SQL_TEXT_OFFSET_1001-1);
-                        to_unprintable_str(buffer.c_str() + SQL_TEXT_OFFSET_1001, text);
+                        Text::to_unprintable_str(buffer.c_str() + SQL_TEXT_OFFSET_1001, text);
                         src.LoadStatement(time, "", "", text, /*atTop=*/true);
                     }
                 }
@@ -325,7 +325,7 @@ void HistoryFileStore::Load (HistorySource& src, const wchar_t* filename)
             {
                 getline(in, buffer);
 
-                _ASSERT(buffer == Common::str(filename));
+                _ASSERT(buffer == Text::str(filename));
 
                 while (getline(in, buffer))
                 {
@@ -335,12 +335,12 @@ void HistoryFileStore::Load (HistorySource& src, const wchar_t* filename)
                         
                         // substr
                         time = buffer.substr(0, CON_DESC_OFFSET_1002-1);
-                        trim_symmetric(time);
+                        Text::trim_symmetric(time);
 
                         conn = buffer.substr(CON_DESC_OFFSET_1002, SQL_TEXT_OFFSET_1002-CON_DESC_OFFSET_1002);
-                        trim_symmetric(conn);
+                        Text::trim_symmetric(conn);
 
-                        to_unprintable_str(buffer.c_str() + SQL_TEXT_OFFSET_1002, text);
+                        Text::to_unprintable_str(buffer.c_str() + SQL_TEXT_OFFSET_1002, text);
 
                         src.LoadStatement(time, "", conn, text);
                     }
@@ -350,7 +350,7 @@ void HistoryFileStore::Load (HistorySource& src, const wchar_t* filename)
             {
                 getline(in, buffer);
 
-                _ASSERT(buffer == Common::str(filename));
+                _ASSERT(buffer == Text::str(filename));
 
                 while (getline(in, buffer))
                 {
@@ -360,15 +360,15 @@ void HistoryFileStore::Load (HistorySource& src, const wchar_t* filename)
                         
                         // substr
                         time = buffer.substr(0, DURATION_OFFSET-1);
-                        trim_symmetric(time);
+                        Text::trim_symmetric(time);
 
                         duration = buffer.substr(DURATION_OFFSET, CON_DESC_OFFSET-DURATION_OFFSET);
-                        trim_symmetric(duration);
+                        Text::trim_symmetric(duration);
 
                         conn = buffer.substr(CON_DESC_OFFSET, SQL_TEXT_OFFSET-CON_DESC_OFFSET);
-                        trim_symmetric(conn);
+                        Text::trim_symmetric(conn);
 
-                        to_unprintable_str(buffer.c_str() + SQL_TEXT_OFFSET, text);
+                        Text::to_unprintable_str(buffer.c_str() + SQL_TEXT_OFFSET, text);
 
                         src.LoadStatement(time, duration, conn, text);
                     }
@@ -450,19 +450,19 @@ void HistoryFileStore::save (HistorySource& src, const wchar_t* filename, std::o
     for (int i = 0; i < ncount; i++)
     {
         string buffer;
-        to_printable_str(src.GetTime(i).c_str(), buffer);
+        Text::to_printable_str(src.GetTime(i).c_str(), buffer);
         buffer.resize(DURATION_OFFSET, ' ');
         out << buffer;
 
-        to_printable_str(src.GetDuration(i).c_str(), buffer);
+        Text::to_printable_str(src.GetDuration(i).c_str(), buffer);
         buffer.resize(CON_DESC_OFFSET-DURATION_OFFSET, ' ');
         out << buffer;
 
-        to_printable_str(src.GetConnectDesc(i).c_str(), buffer);
+        Text::to_printable_str(src.GetConnectDesc(i).c_str(), buffer);
         buffer.resize(SQL_TEXT_OFFSET-CON_DESC_OFFSET, ' ');
         out << buffer;
 
-        to_printable_str(src.GetSqlStatement(i).c_str(), buffer);
+        Text::to_printable_str(src.GetSqlStatement(i).c_str(), buffer);
         out << buffer << endl;
     }
 }
@@ -481,7 +481,7 @@ bool HistoryFileStore::merge (istream& in1, istream& in2, ostream& out)
     for (int i = 0; i < 2; i++)
     {
         getline(*in[i], buffer[i]);
-        trim_symmetric(buffer[i]);
+        Text::trim_symmetric(buffer[i]);
         if (buffer[i] != TheHistoryFileVersion)
             return false;
     }

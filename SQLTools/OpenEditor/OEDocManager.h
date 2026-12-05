@@ -17,7 +17,7 @@
 */
 #pragma once
 #include <Containers/FixedArray.h>
-#include <Common/FilenameTemplate.h>
+#include <Text/FilenameTemplate.h>
 
     class COEDocument;
     class RecentFileList;
@@ -77,8 +77,8 @@ public:
 
     BOOL OnIdle (LONG, CFrameWnd*);
 
-    typedef Common::FilenameTemplateFields FormatFields;
-    const FormatFields& GetFormatFields () const { return Common::FilenameTemplate::GetFormatFields(); }
+    typedef Text::FilenameTemplateFields FormatFields;
+    const FormatFields& GetFormatFields () const { return Text::FilenameTemplate::GetFormatFields(); }
     void FormatTitle (const wchar_t* format, CString& title) const; 
 
     struct EnablePickDocType

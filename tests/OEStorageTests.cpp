@@ -2,7 +2,6 @@
 // refresh, lock), writing it back, the edits of lines and parts of lines with what they record for undo and
 // tell the views, the code page and the line ends, the bookmarks, the views linked to the storage.
 #include "COMMON/ExceptionHandling.h"
-#include "Common/OEString.h"
 #include "OpenEditor/EditContextBase.h"
 #include "OpenEditor/LineId.h"
 #include "OpenEditor/OESettings.h"
@@ -13,6 +12,7 @@
 #include "OpenEditor/StorageString.h"
 #include "OpenEditor/WordBounds.h"
 #include "TestEditor.h"
+#include "Text/OEString.h"
 
 #include <doctest/doctest.h>
 
@@ -81,7 +81,7 @@ std::string TextOf(const Storage& storage)
 
 std::wstring LineOf(const Storage& storage, int line)
 {
-    Common::OEStringW text;
+    Text::OEStringW text;
     storage.GetLineW(line, text);
     return {text.data(), text.length()};
 }
@@ -498,7 +498,7 @@ TEST_CASE("GetLineW_WhenGivenAnotherCodepage_DecodesTheBytesWithIt")
 {
     TestEditor editor("\xC3\xA9");
     const Storage& storage = editor.TextStorage();
-    Common::OEStringW text;
+    Text::OEStringW text;
 
     storage.GetLineW(0, text, CP_ACP);
 

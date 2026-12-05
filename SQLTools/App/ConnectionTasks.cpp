@@ -90,7 +90,7 @@ ETransaction check_open_trasaction (OciConnect& connect)
             if (!connect.IsOpen())
             {
                 MessageBeep(MB_ICONSTOP);
-                AfxMessageBox(Common::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
+                AfxMessageBox(Text::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
                 transaction = etConnectionLost;
             }
             else // most likely connection was lost but it was not detected by some reason
@@ -107,7 +107,7 @@ ETransaction check_open_trasaction (OciConnect& connect)
                     if (!connect.IsOpen())
                     {
                         MessageBeep(MB_ICONSTOP);
-                        AfxMessageBox(Common::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
+                        AfxMessageBox(Text::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
                         transaction = etConnectionLost;
                     }
                 }
@@ -379,11 +379,11 @@ void DoConnect (
             if (!uid.empty() && password.empty())
             {
                 PasswordDlgNote note;
-                note.m_prompt = L"Enter password for \"" + Common::wstr(uid); 
+                note.m_prompt = L"Enter password for \"" + Text::wstr(uid); 
                 if (!direct) 
-                    note.m_prompt += L"@" + Common::wstr(alias);
+                    note.m_prompt += L"@" + Text::wstr(alias);
                 else
-                    note.m_prompt += Common::wstr(host + ':' + port + ':' + sid);
+                    note.m_prompt += Text::wstr(host + ':' + port + ':' + sid);
                 note.m_prompt += L"\":";
 
                 Threading::MessageOnlyWindow::GetWindow().Send(note);
@@ -391,7 +391,7 @@ void DoConnect (
                 if (!note.m_retVal)
                     throw Common::AppException("User canceled conection!");
 
-                password = Common::str(note.m_password);
+                password = Text::str(note.m_password);
             }
 
             if (!direct)
@@ -406,7 +406,7 @@ void DoConnect (
             connect.Close(true);
 
             MessageBeep(MB_ICONSTOP);
-			AfxMessageBox(Common::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
+			AfxMessageBox(Text::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
 
             if (x == 1017) // invalid password
                 password.clear(); // let's try again
@@ -499,7 +499,7 @@ void ConnectTask::ReturnInForeground ()
     if (!m_error.empty())
     {
         MessageBeep((UINT)-1);
-        AfxMessageBox(Common::wstr(m_error).c_str(), MB_OK|MB_ICONSTOP);
+        AfxMessageBox(Text::wstr(m_error).c_str(), MB_OK|MB_ICONSTOP);
         theApp.OnSqlConnect();
     }
     // after_opening_connect will update the app status faster than thru request queue processing
@@ -567,7 +567,7 @@ void SubmitConnectTask (const string& uid, const string& password, const string&
                     connect.Close(true);
 
                     MessageBeep(MB_ICONSTOP);
-                    AfxMessageBox(Common::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
+                    AfxMessageBox(Text::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
                 }
             }
             // call it regardless because connection can be lost earlier
@@ -625,7 +625,7 @@ void SubmitDisconnectTask (bool exit /*= false*/)
                 catch (const OciException& x)
                 {
                     MessageBeep(MB_ICONSTOP);
-                    AfxMessageBox(Common::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
+                    AfxMessageBox(Text::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
                 }
             }
         }

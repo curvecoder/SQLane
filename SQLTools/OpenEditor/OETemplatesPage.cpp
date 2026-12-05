@@ -144,7 +144,7 @@ BOOL COETemplatesPage::OnInitDialog()
         int startIndex = 0;
         for (int index = 0; it != end; ++it, ++index)
         {
-            std::wstring buff = Common::wstr(it->first);
+            std::wstring buff = Text::wstr(it->first);
             SendDlgItemMessage(IDC_OET_CATEGORY, CB_ADDSTRING, 0, 
                 (LPARAM)buff.c_str());
             if (buff.c_str() == m_templateName)
@@ -242,7 +242,7 @@ void COETemplatesPage::OnCbnSelchange_Category()
 
         m_templateList.DeleteAllItems();
         m_currTemplate = m_catalog.GetTemplateCollection()
-            .Find(Common::str(m_templateName));
+            .Find(Text::str(m_templateName));
 
         m_adapter.SetData(m_currTemplate);
         if (!m_templateListInitialized)
@@ -256,7 +256,7 @@ void COETemplatesPage::OnCbnSelchange_Category()
         // the vertical scrollbar, which changes the width available to columns)
         sizeListColumns();
         
-        m_textAttr = m_catalog.FindByName(Common::str(m_templateName))
+        m_textAttr = m_catalog.FindByName(Text::str(m_templateName))
             ->GetVisualAttributesSet().FindByName("Text");
 
         CheckDlgButton(IDC_OET_LIST_IF_ALTERNATIVE, 

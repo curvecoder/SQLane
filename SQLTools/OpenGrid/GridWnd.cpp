@@ -51,7 +51,7 @@
 #include "Dialogs/PropServerScriptPageTree.h"
 #include "OpenEditor/VisualAttributesPageTree.h"
 #include "COMMON/PropertySheetMem.h"
-#include "COMMON/FilenameTemplate.h"
+#include "Text/FilenameTemplate.h"
 
 #include "SQLWorksheet/SQLWorksheetDoc.h" // it's bad because of dependency on CPLSWorksheetDoc
 
@@ -843,8 +843,8 @@ void GridWnd::DoFileSave (const SQLToolsSettings& settings, int _format, bool sh
         std::wstring filename;
         {
             string fn;
-            Common::FilenameTemplate::Format(settings.GetGridExpFilenameTemplate().c_str(), fn, m_uExpFileCounter);
-            filename = Common::wstr(fn);
+            Text::FilenameTemplate::Format(settings.GetGridExpFilenameTemplate().c_str(), fn, m_uExpFileCounter);
+            filename = Text::wstr(fn);
         }
 
         //if (CDocument* doc = GetDocument())

@@ -26,7 +26,7 @@
 #include <string>
 #include <vector>
 #include "OpenEditor/VisualAttributesPageTree.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 #include "Common/PropTreeRows.h"
 #include "Common/PropTreePage.rh"     // IDC_PTP_TREE, the id of the page's tree
 
@@ -729,7 +729,7 @@ void CVisualAttributesPageTree::BuildTree ()
 	{
 		for (size_t s = 0; s < m_vasets.size() && openSet.IsEmpty(); s++)
 			if (m_vasets[s] && m_vasets[s]->GetCount() > 0 &&
-				m_openSet == Common::wstr(m_vasets[s]->GetName()).c_str())
+				m_openSet == Text::wstr(m_vasets[s]->GetName()).c_str())
 				openSet = m_openSet;
 	}
 
@@ -762,7 +762,7 @@ void CVisualAttributesPageTree::BuildTree ()
 		BOOL expanded;
 
 		if (!openSet.IsEmpty())
-			expanded = (openSet == Common::wstr(vaset.GetName()).c_str()) ? TRUE : FALSE;
+			expanded = (openSet == Text::wstr(vaset.GetName()).c_str()) ? TRUE : FALSE;
 		else
 			expanded = (groupIndex < state.size()) ? state[groupIndex] : TRUE;
 
@@ -775,7 +775,7 @@ void CVisualAttributesPageTree::BuildTree ()
 		const CString info  = setGroupInfo(vaset.GetName());
 
 		CPropTreeItem* pGroup = InsertGroup(m_tree,
-			Common::wstr(vaset.GetName()).c_str(), info, expanded);
+			Text::wstr(vaset.GetName()).c_str(), info, expanded);
 
 		m_groups.push_back(pGroup);
 
@@ -815,14 +815,14 @@ void CVisualAttributesPageTree::BuildTree ()
 			{
 				CString subInfo;
 				subInfo.Format(_T("The \"%s\" attribute of this window."),
-					Common::wstr(attr.m_Name).c_str());
+					Text::wstr(attr.m_Name).c_str());
 
 				pGroupSample = new CPropTreeItemFontSample;
 
 				// InsertItem() first, as everywhere: it is what attaches the item to the
 				// tree, and SetLabelText() / SetInfoText() are the steps InsertGroup() takes.
 				pParent = m_tree.InsertItem(pGroupSample, pGroup);
-				pParent->SetLabelText(Common::wstr(attr.m_Name).c_str());
+				pParent->SetLabelText(Text::wstr(attr.m_Name).c_str());
 				pParent->SetInfoText(subInfo);
 
 				// Keeps the name above as the label instead of "Sample (100%)". Has to come
@@ -895,7 +895,7 @@ void CVisualAttributesPageTree::BuildAttributeRows (VisualAttribute& attr,
 		// which is the only one whose mask carries vaoFontName, is the other half of that.
 		pFontName->SetFontList(&fonts);
 
-		pFontName->SetItemValueText(Common::wstr(shown.m_FontName).c_str());
+		pFontName->SetItemValueText(Text::wstr(shown.m_FontName).c_str());
 
 		rows.m_fontName = pFontName;
 	}
@@ -1060,7 +1060,7 @@ void CVisualAttributesPageTree::UpdateSample (AttributeRows& rows)
 	VisualAttribute attr = rows.m_shown;
 
 	if (rows.m_fontName)
-		attr.m_FontName = Common::str(rows.m_fontName->GetItemValueText());
+		attr.m_FontName = Text::str(rows.m_fontName->GetItemValueText());
 
 	if (rows.m_fontSize)
 	{
@@ -1129,7 +1129,7 @@ BOOL CVisualAttributesPageTree::ApplyValues ()
 			const CString fontName = rows.m_fontName->GetItemValueText();
 
 			if (!fontName.IsEmpty())
-				attr.m_FontName = Common::str(fontName);
+				attr.m_FontName = Text::str(fontName);
 		}
 
 		if ((attr.m_Mask & Common::vaoFontSize) && rows.m_fontSize)

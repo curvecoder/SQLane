@@ -54,7 +54,7 @@ void ExtractDDLSettingsXmlStreamer::read  (const TiXmlDocument& doc, void* ctx)
             readAwareness(settingsElem, *settings);
         }
         else 
-            THROW_APP_EXCEPTION("\"" + Common::str(getFilename()) + "\" does not contain settings.");
+            THROW_APP_EXCEPTION("\"" + Text::str(getFilename()) + "\" does not contain settings.");
     }
 }
 

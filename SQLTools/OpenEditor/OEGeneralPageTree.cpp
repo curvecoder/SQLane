@@ -21,7 +21,7 @@
 #include "stdafx.h"
 #include "OpenEditor/OEGeneralPageTree.h"
 #include "Common/PropTreeRows.h"
-#include "Common/MyUtf.h"
+#include "Text/MyUtf.h"
 
 #include <algorithm>
 #include <sstream>
@@ -258,7 +258,7 @@ void COEGeneralPageTree::BuildTree ()
 
 		while (std::getline(in, tok, ';'))
 			if (tok.length())
-				m_keymapLayouts.push_back(CString(Common::wstr(tok).c_str()));
+				m_keymapLayouts.push_back(CString(Text::wstr(tok).c_str()));
 
 		std::sort(m_keymapLayouts.begin(), m_keymapLayouts.end(), CompareLayoutsNoCase);
 	}
@@ -275,7 +275,7 @@ void COEGeneralPageTree::BuildTree ()
 	// The classic page selected the stored layout with CB_FINDSTRINGEXACT and fell back
 	// to the FIRST entry when it was in none of them; that entry is what it wrote back
 	// on Apply, and what this row writes back too.
-	const CString strKeymap(Common::wstr(s->GetKeymapLayout()).c_str());
+	const CString strKeymap(Text::wstr(s->GetKeymapLayout()).c_str());
 	int nKeymap = 0;
 
 	for (size_t i = 0; i < m_keymapLayouts.size(); i++)
@@ -299,7 +299,7 @@ void COEGeneralPageTree::BuildTree ()
 	// empty locale back on Apply. SetNoSelection() below reproduces that, so an unknown
 	// locale survives a trip through this page instead of turning into the first entry
 	// of the list.
-	const CString strLocale(Common::wstr(s->GetLocale()).c_str());
+	const CString strLocale(Text::wstr(s->GetLocale()).c_str());
 	int nLocale = -1;
 
 	for (int i = 0; i < (int)_countof(s_localeList); i++)
@@ -491,11 +491,11 @@ BOOL COEGeneralPageTree::ApplyValues ()
 
 	// Both pick lists store the TEXT of the selected entry, as the classic combos did,
 	// and an unselected "Locale" stores an empty string - see GetListText().
-	// Common::str() is the UTF-8 side of the Common::wstr() that read them in
+	// Text::str() is the UTF-8 side of the Text::wstr() that read them in
 	// BuildTree(); the classic page read both with a plain .c_str(), which went through
 	// the ANSI conversion instead.
-	settings->SetKeymapLayout(Common::str(GetListText(m_pKeymapLayout, m_keymapLayouts)), OpenEditor::Notify::No);
-	settings->SetLocale(Common::str(GetListText(m_pLocale, s_localeList,
+	settings->SetKeymapLayout(Text::str(GetListText(m_pKeymapLayout, m_keymapLayouts)), OpenEditor::Notify::No);
+	settings->SetLocale(Text::str(GetListText(m_pLocale, s_localeList,
 		(int)_countof(s_localeList))), OpenEditor::Notify::No);
 
 	// The encoding row stores the list index, which is the OpenEditor::EFileEncoding

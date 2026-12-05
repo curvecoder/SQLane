@@ -350,7 +350,7 @@ BOOL COEditorView::OnDrop (COleDataObject* pDataObject, DROPEFFECT dropEffect, C
             string utfText;
             thereIsData = Common::AppGetDragAndDroData(utfText, pDataObject, CF_TEXT);
             if (thereIsData)
-                text = Common::wstr(utfText);
+                text = Text::wstr(utfText);
         }
 
         if (thereIsData) 

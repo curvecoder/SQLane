@@ -26,7 +26,7 @@
 #include <string>
 #include <string_view>
 
-namespace Common {
+namespace Text {
 
 namespace {
 
@@ -468,4 +468,4 @@ bool JsonWriter::IsJsonNumber(const std::string& s)
     return ScanInt(text, pos) && ScanFraction(text, pos) && ScanExponent(text, pos) && pos == text.size();
 }
 
-} // namespace Common
+} // namespace Text

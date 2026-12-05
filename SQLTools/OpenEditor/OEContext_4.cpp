@@ -21,10 +21,10 @@
 
 #include "stdafx.h"
 
-#include "Common/OEString.h"
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/Position.h"
 #include "OpenEditor/TabColumns.h"
+#include "Text/OEString.h"
 
 #include <string>
 #include <string_view>
@@ -33,7 +33,7 @@ namespace OpenEditor {
 
 namespace {
 
-std::wstring_view ViewOf(const Common::OEStringW& line)
+std::wstring_view ViewOf(const Text::OEStringW& line)
 {
     return {line.data(), line.length()};
 }
@@ -45,14 +45,14 @@ int EditContext::adjustPosByTab(Position pos, TabSnap snap) const
     if (pos.line >= GetLineCount()) {
         return pos.column;
     }
-    Common::OEStringW lineBuff;
+    Text::OEStringW lineBuff;
     GetLineW(pos.line, lineBuff);
     return TabColumns(GetTabSpacing()).SnapToTab(ViewOf(lineBuff), pos.column, snap);
 }
 
 int EditContext::inx2pos(Position raw) const
 {
-    Common::OEStringW str;
+    Text::OEStringW str;
     GetLineW(raw.line, str);
     return inx2pos(ViewOf(str), raw.column);
 }
@@ -67,7 +67,7 @@ int EditContext::pos2inx(Position pos, bool virtualSpaces) const
     if (pos.line >= linkedStorage().GetLineCount()) {
         return pos.column;
     }
-    Common::OEStringW str;
+    Text::OEStringW str;
     GetLineW(pos.line, str);
     return pos2inx(ViewOf(str), pos.column, virtualSpaces);
 }
@@ -91,7 +91,7 @@ bool EditContext::adjustCursorPosition()
 
 void EditContext::line2buff(int line, ColumnSpan columns, std::wstring& result, SliceFill fill) const
 {
-    Common::OEStringW lineBuff;
+    Text::OEStringW lineBuff;
     if (line < GetLineCount()) {
         GetLineW(line, lineBuff);
     }
