@@ -20,7 +20,7 @@
 #include "OsException.h"
 #include "Text/MyUtf.h"
 
-namespace Common
+namespace Platform
 {
 
 OsException::OsException (int err, const wchar_t* msg) 
@@ -74,4 +74,4 @@ int OsException::GetError (int err, std::wstring& desc)
     return err;
 }
 
-}; // Common
+}; // Platform

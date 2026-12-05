@@ -26,7 +26,7 @@
 #include "OpenEditor/OEStorage.h"
 #include "OpenEditor/OESettings.h"
 #include "OpenEditor/OEFolding.h"
-#include <COMMON/MemoryMappedFile.h>
+#include <Platform/MemoryMappedFile.h>
 #include "FileWatch/FileWatch.h"
 #include "OpenEditor/OEDocManager.h"
 
@@ -130,7 +130,7 @@ private:
     int                    m_foldParseGeneration;
 
     // memory mapped file support
-    Common::MemoryMappedFile m_mmfile;
+    Platform::MemoryMappedFile m_mmfile;
     // allocated memory when file locking is disabled
     LPVOID m_vmdata;
     unsigned long m_vmsize;

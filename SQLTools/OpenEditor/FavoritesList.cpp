@@ -20,12 +20,12 @@
 #include <fstream>
 #include <algorithm> 
 #include "FavoritesList.h"
-#include "Common/OsException.h"
+#include "Platform/OsException.h"
 #include "OpenEditor/OEDocument.h"
 #include <tinyxml/tinyxml.h>
-#include "COMMON/AppGlobal.h"
+#include "Platform/AppGlobal.h"
 #include "Text/MyUtf.h"
-#include "Common/XmlDocumentFile.h"
+#include "Platform/XmlDocumentFile.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

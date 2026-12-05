@@ -19,9 +19,9 @@
 
 #include "stdafx.h"
 #include "TinyXml/TinyXml.h"
-#include "Common/XmlStreamerBase.h"
+#include "Platform/XmlStreamerBase.h"
 #include "Text/ResourceText.h"
-#include "Common/ConfigFilesLocator.h"
+#include "Platform/ConfigFilesLocator.h"
 #include "Common/VisualAttributes.h"
 #include "XmlDocumentFile.h"
 
@@ -32,7 +32,7 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 using namespace std;
-using Common::ConfigFilesLocator;
+using Platform::ConfigFilesLocator;
 using Common::VisualAttributesSet;
 using Common::VisualAttribute;
 using Text::AppLoadTextFromResources;

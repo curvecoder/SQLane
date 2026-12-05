@@ -22,7 +22,7 @@
 
 #include "stdafx.h"
 #include <map>
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 #include "OpenEditor/OEContext.h"
 #include "OpenEditor/OEPlsSqlParser.h"
 

@@ -21,7 +21,7 @@
 
 #include "stdafx.h"
 #include "Common/ScaledImageList.h"
-#include <COMMON/AppGlobal.h>
+#include <Platform/AppGlobal.h>
 #include "Text/ResourceText.h"
 #include "resource.h"
 #include "Settings/SQLToolsSettings.h"

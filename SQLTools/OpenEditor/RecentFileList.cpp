@@ -22,10 +22,10 @@
 #include <fstream>
 #include <algorithm> 
 #include "RecentFileList.h"
-#include "Common/OsException.h"
+#include "Platform/OsException.h"
 #include "OpenEditor/OEDocument.h"
 #include <tinyxml/tinyxml.h>
-#include "Common/XmlDocumentFile.h"
+#include "Platform/XmlDocumentFile.h"
 
     using namespace OpenEditor;
 

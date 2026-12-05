@@ -21,7 +21,7 @@
 // 2026-09-25 replaces COEBackupPage, see the header
 
 #include "stdafx.h"
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 #include <Text/MyUtf.h>
 #include "OpenEditor/OEBackupPageTree.h"
 #include "Common/PropTreeRows.h"

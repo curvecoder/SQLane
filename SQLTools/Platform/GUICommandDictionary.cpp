@@ -36,7 +36,7 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-namespace Common
+namespace Platform
 {
     using namespace std;
 
@@ -654,4 +654,4 @@ void GUICommandDictionary::GetDblKeyCommnds (int dblKeyAccelInx, std::vector<std
     }
 }
 
-};//namespace Common
+};//namespace Platform

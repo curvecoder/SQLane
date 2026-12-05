@@ -30,7 +30,7 @@
 
 #define MAX_NAME_LENGTH 1024
 
-namespace Common {
+namespace Platform {
 
     using namespace std;
 
@@ -190,4 +190,4 @@ void StackTracer::Trace (string& result, EXCEPTION_POINTERS* exInfo)
 }
 #endif // !defined(_WIN64)
 
-}//namespace Common
+}//namespace Platform

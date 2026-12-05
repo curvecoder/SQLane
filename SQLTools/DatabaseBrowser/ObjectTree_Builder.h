@@ -823,8 +823,8 @@ namespace ObjectTree {
         OT_CLONEABLE_COPYABLE(Unknown)
     };
 
-    class FindObjectException : public Common::AppException {
-        public: FindObjectException (const std::string& what) : Common::AppException (what) {}
+    class FindObjectException : public Platform::AppException {
+        public: FindObjectException (const std::string& what) : Platform::AppException (what) {}
     };
 
     void FindObjects (OciConnect&, const std::string& name, std::vector<ObjectDescriptor>&);

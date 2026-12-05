@@ -1,6 +1,6 @@
-#include "Common/ExceptionHandling.h"
 #include "OpenEditor/DelimitersMap.h"
 #include "OpenEditor/Searcher.h"
+#include "Platform/ExceptionHandling.h"
 
 #include <doctest/doctest.h>
 
@@ -175,12 +175,12 @@ std::string FindBackward(const Searcher& searcher, FindCtx ctx)
     return Describe(found, ctx);
 }
 
-// The message of the Common::AppException the search throws, empty when it throws none.
+// The message of the Platform::AppException the search throws, empty when it throws none.
 std::string ErrorOf(const Searcher& searcher, FindCtx ctx)
 {
     try {
         searcher.Find(ctx);
-    } catch (const Common::AppException& error) {
+    } catch (const Platform::AppException& error) {
         return error.what();
     }
     return {};
@@ -436,9 +436,9 @@ TEST_CASE("Replace_WhenTheReplacementHasALineBreak_Throws")
 
     FindCtx ctx = At(text, {0, 0, 3});
     ctx.m_text = L"a\nb";
-    CHECK_THROWS_AS(searcher.Replace(ctx), Common::AppException);
+    CHECK_THROWS_AS(searcher.Replace(ctx), Platform::AppException);
     ctx.m_text = L"a\rb";
-    CHECK_THROWS_AS(searcher.Replace(ctx), Common::AppException);
+    CHECK_THROWS_AS(searcher.Replace(ctx), Platform::AppException);
 }
 
 TEST_CASE("Replace_WhenRegExprIsOn_SubstitutesTheGroups")
@@ -579,8 +579,8 @@ TEST_CASE("DoBatch_WhenTheExpressionIsInvalid_ThrowsAndLeavesTheTextAsItWas")
     Searcher searcher;
     Configure(searcher, L"a(", SearchOptions{false, false, true, false});
 
-    CHECK_THROWS_AS(RunBatch(searcher, text, L"c", ReplaceMode), Common::AppException);
-    CHECK_THROWS_AS(RunBatch(searcher, text, L"c", ReplaceMode), Common::AppException);
+    CHECK_THROWS_AS(RunBatch(searcher, text, L"c", ReplaceMode), Platform::AppException);
+    CHECK_THROWS_AS(RunBatch(searcher, text, L"c", ReplaceMode), Platform::AppException);
 
     CHECK(text.Lines() == std::vector<std::wstring>{L"a(", L"xyz"});
     CHECK_FALSE(journal.HasOpenScope());

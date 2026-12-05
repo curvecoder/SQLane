@@ -562,27 +562,27 @@
     <ClInclude Include="ThirdParty\PropTree\PropTreeItemStatic.h" />
     <ClInclude Include="ThirdParty\PropTree\PropTreeList.h" />
     <ClInclude Include="ThirdParty\TextEncodingDetect\text_encoding_detect.h" />
-    <ClInclude Include="Common\AppGlobal.h" />
+    <ClInclude Include="Platform\AppGlobal.h" />
     <ClInclude Include="Common\ComboHistory.h" />
-    <ClInclude Include="Common\FileSystemAccess.h" />
-    <ClInclude Include="Common\ClipboardTransfer.h" />
+    <ClInclude Include="Platform\FileSystemAccess.h" />
+    <ClInclude Include="Platform\ClipboardTransfer.h" />
     <ClInclude Include="Text\ResourceText.h" />
-    <ClInclude Include="Common\clock64.h" />
-    <ClInclude Include="Common\ConfigFilesLocator.h" />
+    <ClInclude Include="Platform\clock64.h" />
+    <ClInclude Include="Platform\ConfigFilesLocator.h" />
     <ClInclude Include="Common\CustomShellContextMenu.h" />
     <ClInclude Include="Common\DirSelectDlg.h" />
     <ClInclude Include="Common\DlgDataExt.h" />
     <ClInclude Include="Common\DockableContainer.h" />
     <ClInclude Include="Common\EditWithSelPos.h" />
     <ClInclude Include="Common\ErrorDlg.h" />
-    <ClInclude Include="Common\ExceptionHandling.h" />
+    <ClInclude Include="Platform\ExceptionHandling.h" />
     <ClInclude Include="Common\FakeRClick.h" />
     <ClInclude Include="Containers\Fastmap.h" />
     <ClInclude Include="Common\FileExplorerWnd.h" />
     <ClInclude Include="Text\FilenameTemplate.h" />
     <ClInclude Include="Containers\FixedArray.h" />
-    <ClInclude Include="Common\GlobalMutex.h" />
-    <ClInclude Include="Common\GUICommandDictionary.h" />
+    <ClInclude Include="Platform\GlobalMutex.h" />
+    <ClInclude Include="Platform\GUICommandDictionary.h" />
     <ClInclude Include="Common\InputDlg.h" />
     <ClInclude Include="Text\AlternativeQuote.h" />
     <ClInclude Include="Common\TimeZoneOffsetParser.h" />
@@ -590,16 +590,16 @@
     <ClInclude Include="Common\ListCtrlDataProvider.h" />
     <ClInclude Include="Common\ManagedListCtrl.h" />
     <ClInclude Include="Common\ManagedListCtrlFilterDlg.h" />
-    <ClInclude Include="Common\MemoryMappedFile.h" />
+    <ClInclude Include="Platform\MemoryMappedFile.h" />
     <ClInclude Include="Text\MyUtf.h" />
     <ClInclude Include="Containers\NVector.h" />
     <ClInclude Include="Text\OEString.h" />
     <ClInclude Include="Common\OETabCtrl.h" />
-    <ClInclude Include="Common\OsException.h" />
-    <ClInclude Include="Common\OsInfo.h" />
+    <ClInclude Include="Platform\OsException.h" />
+    <ClInclude Include="Platform\OsInfo.h" />
     <ClInclude Include="Common\PlSqlParser.h" />
     <ClInclude Include="Common\PlSqlParserEx.h" />
-    <ClInclude Include="Common\Properties.h" />
+    <ClInclude Include="Platform\Properties.h" />
     <ClInclude Include="Common\PropertySheetMem.h" />
     <ClInclude Include="Common\PropTreeItemFolder.h" />
     <ClInclude Include="Common\PropTreeItemComboOnSelect.h" />
@@ -611,19 +611,19 @@
     <ClInclude Include="Containers\QuickArray.h" />
     <ClInclude Include="Common\RecentFilesListCtrl.h" />
     <ClInclude Include="Common\RecentFileWnd.h" />
-    <ClInclude Include="Common\SEException.h" />
+    <ClInclude Include="Platform\SEException.h" />
     <ClInclude Include="Common\SimpleDragDataSource.h" />
     <ClInclude Include="Common\SnippetListWnd.h" />
     <ClInclude Include="Common\SqlArena.h" />
     <ClInclude Include="Common\SqlFormat.h" />
     <ClInclude Include="Common\SqlNumber.h" />
     <ClInclude Include="Common\SqlValue.h" />
-    <ClInclude Include="Common\StackTracer.h" />
+    <ClInclude Include="Platform\StackTracer.h" />
     <ClInclude Include="Text\Substitutor.h" />
     <ClInclude Include="Text\StringTransforms.h" />
     <ClInclude Include="Text\EscapeSequences.h" />
     <ClInclude Include="Common\DisplayFormatting.h" />
-    <ClInclude Include="Common\TempFileTracker.h" />
+    <ClInclude Include="Platform\TempFileTracker.h" />
     <ClInclude Include="Common\ValueDict.h" />
     <ClInclude Include="Common\VisualAttributes.h" />
     <ClInclude Include="Common\VisualAttributesPage.h" />
@@ -639,7 +639,7 @@
     <ClInclude Include="OpenEditor\OESqlFormatPageTree.h" />
     <ClInclude Include="OpenEditor\OEWorkspaceStore.h" />
     <ClInclude Include="OpenEditor\RecentFileList.h" />
-    <ClInclude Include="Common\XmlDocumentFile.h" />
+    <ClInclude Include="Platform\XmlDocumentFile.h" />
     <ClInclude Include="OpenEditor\WindowsCodepage.h" />
     <ClInclude Include="Threading\MessageOnlyWindow.h" />
     <ClInclude Include="Threading\Singleton.h" />
@@ -897,7 +897,7 @@
     <ClInclude Include="StdAfx.h" />
     <ClInclude Include="Settings\SQLToolsSettings.h" />
     <ClInclude Include="Settings\SQLToolsSettingsXmlStreamer.h" />
-    <ClInclude Include="Common\XmlStreamerBase.h" />
+    <ClInclude Include="Platform\XmlStreamerBase.h" />
     <ClInclude Include="ConnectData\Base64Text.h" />
     <ClInclude Include="ConnectData\DpapiCipher.h" />
     <ClInclude Include="ConnectData\MasterKeyCipher.h" />
@@ -1154,26 +1154,26 @@
     <ClCompile Include="ThirdParty\CppToolTip\PPDrawManager.cpp" />
     <ClCompile Include="ThirdParty\CppToolTip\PPHtmlDrawer.cpp" />
     <ClCompile Include="ThirdParty\CppToolTip\PPTooltip.cpp" />
-    <ClCompile Include="Common\AppGlobal.cpp" />
+    <ClCompile Include="Platform\AppGlobal.cpp" />
     <ClCompile Include="Common\ComboHistory.cpp" />
-    <ClCompile Include="Common\FileSystemAccess.cpp" />
-    <ClCompile Include="Common\ClipboardTransfer.cpp" />
+    <ClCompile Include="Platform\FileSystemAccess.cpp" />
+    <ClCompile Include="Platform\ClipboardTransfer.cpp" />
     <ClCompile Include="Text\ResourceText.cpp" />
-    <ClCompile Include="Common\clock64.cpp" />
-    <ClCompile Include="Common\ConfigFilesLocator.cpp" />
+    <ClCompile Include="Platform\clock64.cpp" />
+    <ClCompile Include="Platform\ConfigFilesLocator.cpp" />
     <ClCompile Include="Common\CustomShellContextMenu.cpp" />
     <ClCompile Include="Common\DirSelectDlg.cpp" />
     <ClCompile Include="Common\DlgDataExt.cpp" />
     <ClCompile Include="Common\DockableContainer.cpp" />
     <ClCompile Include="Common\EditWithSelPos.cpp" />
     <ClCompile Include="Common\ErrorDlg.cpp" />
-    <ClCompile Include="Common\ExceptionHandling.cpp" />
+    <ClCompile Include="Platform\ExceptionHandling.cpp" />
     <ClCompile Include="Common\FakeRClick.cpp" />
     <ClCompile Include="Common\FileExplorerWnd.cpp" />
     <ClCompile Include="Common\FileExplorerWnd2.cpp" />
     <ClCompile Include="Text\FilenameTemplate.cpp" />
-    <ClCompile Include="Common\GlobalMutex.cpp" />
-    <ClCompile Include="Common\GUICommandDictionary.cpp" />
+    <ClCompile Include="Platform\GlobalMutex.cpp" />
+    <ClCompile Include="Platform\GUICommandDictionary.cpp" />
     <ClCompile Include="Common\InputDlg.cpp" />
     <ClCompile Include="Text\AlternativeQuote.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
@@ -1196,11 +1196,11 @@
     <ClCompile Include="Common\ListCtrlDataProvider.cpp" />
     <ClCompile Include="Common\ManagedListCtrl.cpp" />
     <ClCompile Include="Common\ManagedListCtrlFilterDlg.cpp" />
-    <ClCompile Include="Common\MemoryMappedFile.cpp" />
+    <ClCompile Include="Platform\MemoryMappedFile.cpp" />
     <ClCompile Include="Text\MyUtf.cpp" />
     <ClCompile Include="Common\OETabCtrl.cpp" />
-    <ClCompile Include="Common\OsException.cpp" />
-    <ClCompile Include="Common\OsInfo.cpp" />
+    <ClCompile Include="Platform\OsException.cpp" />
+    <ClCompile Include="Platform\OsInfo.cpp" />
     <ClCompile Include="Common\PlSqlParserEx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
@@ -1216,7 +1216,7 @@
     <ClCompile Include="Common\ScreenScale.cpp" />
     <ClCompile Include="Common\RecentFilesListCtrl.cpp" />
     <ClCompile Include="Common\RecentFileWnd.cpp" />
-    <ClCompile Include="Common\SEException.cpp" />
+    <ClCompile Include="Platform\SEException.cpp" />
     <ClCompile Include="Common\SimpleDragDataSource.cpp" />
     <ClCompile Include="Common\SnippetListWnd.cpp" />
     <ClCompile Include="Common\SqlArena.cpp">
@@ -1243,12 +1243,12 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Common\StackTracer.cpp" />
+    <ClCompile Include="Platform\StackTracer.cpp" />
     <ClCompile Include="Text\Substitutor.cpp" />
     <ClCompile Include="Text\StringTransforms.cpp" />
     <ClCompile Include="Text\EscapeSequences.cpp" />
     <ClCompile Include="Common\DisplayFormatting.cpp" />
-    <ClCompile Include="Common\TempFileTracker.cpp" />
+    <ClCompile Include="Platform\TempFileTracker.cpp" />
     <ClCompile Include="Common\ValueDict.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
@@ -1397,7 +1397,7 @@
     <ClCompile Include="OpenEditor\OEView_7.cpp" />
     <ClCompile Include="OpenEditor\OEWorkspaceStore.cpp" />
     <ClCompile Include="OpenEditor\RecentFileList.cpp" />
-    <ClCompile Include="Common\XmlDocumentFile.cpp" />
+    <ClCompile Include="Platform\XmlDocumentFile.cpp" />
     <ClCompile Include="OpenEditor\WindowsCodepage.cpp" />
     <ClCompile Include="Threading\MessageOnlyWindow.cpp" />
     <ClCompile Include="AutomatedTesting\handlers\EditorScriptHandler.cpp" />
@@ -1653,7 +1653,7 @@
     </ClCompile>
     <ClCompile Include="Settings\SQLToolsSettings.cpp" />
     <ClCompile Include="Settings\SQLToolsSettingsXmlStreamer.cpp" />
-    <ClCompile Include="Common\XmlStreamerBase.cpp" />
+    <ClCompile Include="Platform\XmlStreamerBase.cpp" />
     <ClCompile Include="ConnectData\Base64Text.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>

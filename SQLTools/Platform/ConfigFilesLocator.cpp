@@ -24,13 +24,13 @@
 #include <filesystem>
 #include <system_error>
 #include <vector>
-#include <Common/ConfigFilesLocator.h>
-#include <Common/FileSystemAccess.h>
+#include <Platform/ConfigFilesLocator.h>
+#include <Platform/FileSystemAccess.h>
 #include <Text/StringTransforms.h>
 
 using namespace std;
 
-namespace Common
+namespace Platform
 {
     std::wstring                        ConfigFilesLocator::m_baseFolder;
     std::map<std::wstring, std::wstring> ConfigFilesLocator::m_filenameMap;
@@ -246,4 +246,4 @@ bool ConfigFilesLocator::GetFilePath (LPCTSTR file, wstring& path)
     return ::PathFileExists(path.c_str()) ? true : false;
 }
 
-};//namespace Common
+};//namespace Platform

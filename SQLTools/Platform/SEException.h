@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2005 Aleksey Kochetov
+    Copyright (C) 2004 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,23 +17,21 @@
 */
 
 #pragma once
-#include <exception>
+#include <stdexcept>
+#include <string>
 
-namespace Common
+namespace Platform
 {
 
-class OsException : public std::exception
+class SEException : public std::runtime_error
 {
-    int m_err;
 public:
-    OsException (int err, const wchar_t* msg);
+    explicit SEException (unsigned int);
 
-    int GetErrCode () const { return m_err; }
-
-    static void CheckLastError () /* throw OsException */;
-    
-    static int GetLastError (std::wstring&);
-    static int GetError (int, std::wstring&);
+    static void InstallSETranslator ();
+    static void UninstallSETranslator ();
+    static const char* GetLastStackDump ();
+    static std::string GetSEName (unsigned int code);
 };
 
-}; // Common
+};//namespace Platform

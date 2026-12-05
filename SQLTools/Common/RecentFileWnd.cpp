@@ -2,7 +2,7 @@
 #include "Resource.h"
 #include "RecentFileWnd.h"
 #include  "FileExplorerWnd.h"
-#include "ClipboardTransfer.h"
+#include "Platform/ClipboardTransfer.h"
 #include "Text/MyUtf.h"
 
 #ifdef _DEBUG
@@ -210,7 +210,7 @@ void RecentFileWnd::OnRecentFilesListCtrl_RClick (NMHDR* pNMHDR, LRESULT* pResul
             }
             break;
         case ID_FILE_COPY_LOCATION:
-            Common::AppCopyTextToClipboard(path);
+            Platform::AppCopyTextToClipboard(path);
             break;
         default:
             ;

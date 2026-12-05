@@ -27,7 +27,7 @@
 #include "App/SQLTools.h"
 
 /*
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 #include <OCI8/ACursor.h>
 */
 #include "OpenGrid/GridController.h"

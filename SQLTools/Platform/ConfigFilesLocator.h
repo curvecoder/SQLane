@@ -20,7 +20,7 @@
 #pragma once
 
 // TODO: use FileLock instead of CMutex for locking any config file
-namespace Common
+namespace Platform
 {
 
 // all members are static - only one global configurator
@@ -58,4 +58,4 @@ private:
     static std::map<std::wstring, std::wstring> m_filenameMap;
 };
 
-};//namespace Common
+};//namespace Platform

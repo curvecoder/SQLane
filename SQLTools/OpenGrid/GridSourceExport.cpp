@@ -39,7 +39,7 @@
 #include <Text/StringTransforms.h>
 #include <Text/JsonWriter.h>
 #include <COMMON/SqlNumber.h>
-#include <COMMON/AppGlobal.h> // Global::SetStatusText, so a streamer can refuse without a modal box (B15)
+#include <Platform/AppGlobal.h> // Global::SetStatusText, so a streamer can refuse without a modal box (B15)
 #include <cmath>
 #include <limits>
 #include <set>

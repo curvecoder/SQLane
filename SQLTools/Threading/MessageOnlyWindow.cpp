@@ -50,7 +50,7 @@ void MessageOnlyWindow::Send (Note& note, unsigned timeout /*= 10000*/, bool not
 
     if (!::SendMessageTimeout(m_hWnd, UM_NOTE, 0xFFFFFFFF ^ reinterpret_cast<WPARAM>(ptr), reinterpret_cast<LPARAM>(ptr), SMTO_NOTIMEOUTIFNOTHUNG, timeout, 0)
     && !nothrow)
-        throw Common::AppException(string("MessageOnlyWindow::Send timeout exceeded,\n delivering ") + typeid(note).name());
+        throw Platform::AppException(string("MessageOnlyWindow::Send timeout exceeded,\n delivering ") + typeid(note).name());
 }
 
 // MessageOnlyWindow message handlers

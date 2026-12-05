@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2004 Aleksey Kochetov
+    Copyright (C) 2005 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,23 +16,24 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
-#include "StdAfx.h"
-#include "GlobalMutex.h"
+#pragma once
+#include <exception>
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#endif
-
-namespace Common
+namespace Platform
 {
-    // we ignore resource leak and never destroy this object
-    CMutex* g_GlobalMutex = 0;
 
-    CMutex* GetGlobalMutex ()
-    {
-        if (!g_GlobalMutex)
-            g_GlobalMutex = new CMutex;
+class OsException : public std::exception
+{
+    int m_err;
+public:
+    OsException (int err, const wchar_t* msg);
 
-        return g_GlobalMutex;
-    }
-}
+    int GetErrCode () const { return m_err; }
+
+    static void CheckLastError () /* throw OsException */;
+    
+    static int GetLastError (std::wstring&);
+    static int GetError (int, std::wstring&);
+};
+
+}; // Platform

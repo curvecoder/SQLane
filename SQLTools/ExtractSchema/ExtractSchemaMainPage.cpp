@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "COMMON/ComboHistory.h"
-#include "COMMON/ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 #include "COMMON/DirSelectDlg.h"
 #include <COMMON/DlgDataExt.h>
 #include "ExtractSchemaDlg.h"

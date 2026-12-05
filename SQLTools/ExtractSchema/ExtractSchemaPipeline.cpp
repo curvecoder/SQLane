@@ -21,10 +21,10 @@
 #include <set>
 #include <string>
 #include "App/SQLTools.h"
-#include <COMMON/AppGlobal.h>
-#include <COMMON/FileSystemAccess.h>
+#include <Platform/AppGlobal.h>
+#include <Platform/FileSystemAccess.h>
 #include "Text/StringTransforms.h"
-#include "COMMON/ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "ExtractSchemaDlg.h"
 #include "ExtractSchemaWriter.h"
@@ -121,7 +121,7 @@ void MakeFolders (std::wstring& path, ExtractDDLSettings& settings)
             AfxThrowUserException();
 
 //        m_MainPage.SetStatusText("Removing folders...");
-        _CHECK_AND_THROW_(AppDeleteDirectory(path.c_str()), "Can't remove folder!");
+        _CHECK_AND_THROW_(Platform::AppDeleteDirectory(path.c_str()), "Can't remove folder!");
     }
 
     _CHECK_AND_THROW_(CreateDirectory(path.c_str(), NULL), "Can't create folder!");

@@ -29,7 +29,7 @@ namespace MyMemDC
 
 #include "Common/SnippetListWnd.h"
 
-#include <COMMON/ClipboardTransfer.h>    // AppSetClipboardText
+#include <Platform/ClipboardTransfer.h>    // Platform::AppSetClipboardText
 
 #include <afxole.h>                 // COleDataSource
 #include <algorithm>
@@ -1704,7 +1704,7 @@ bool CSnippetListWnd::CopySelected ()
     if (text.empty())
         return false;
 
-    // OpenClipboard / EmptyClipboard / CloseClipboard around AppSetClipboardText,
+    // OpenClipboard / EmptyClipboard / CloseClipboard around Platform::AppSetClipboardText,
     // which is the sequence CTreeViewer::OnEditCopy uses (TreeViewer.cpp:1051).
     // That helper only calls SetClipboardData, and SetClipboardData fails outright on
     // a clipboard nobody has opened - so calling it "directly", as several places in
@@ -1719,13 +1719,13 @@ bool CSnippetListWnd::CopySelected ()
         // CF_UNICODETEXT and not CF_TEXT: the editor's paste path handles either, but
         // only Unicode survives a non-ASCII identifier, and only Unicode makes the
         // paste not depend on the clipboard synthesising the other format.
-        ok = Common::AppSetClipboardText(text.c_str(), (int)text.length(), CF_UNICODETEXT);
+        ok = Platform::AppSetClipboardText(text.c_str(), (int)text.length(), CF_UNICODETEXT);
 
         // The marker that tells the editor to re-indent what it was given. Length is
         // strlen("{code}") == 6: the call sites elsewhere pass sizeof, which counts the
         // terminator and over-reads the literal by one byte.
         if (ok)
-            ok = Common::AppSetClipboardText("{code}", CODE_MARKER_LEN, CF_PRIVATEFIRST);
+            ok = Platform::AppSetClipboardText("{code}", CODE_MARKER_LEN, CF_PRIVATEFIRST);
     }
 
     CloseClipboard();

@@ -25,7 +25,7 @@
 
 #include "stdafx.h"
 #pragma warning ( disable : 4786 )
-#include "COMMON/ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 #include "Text/Substitutor.h"
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"

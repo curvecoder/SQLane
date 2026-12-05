@@ -40,10 +40,10 @@
 #include "GridSourceBase.h"
 #include "GridExportSlots.h" // the per-destination export funnel: slot enum, load and store
 #include "XlsxCellMap.h" // OG2::FileBaseName, for the worksheet name an XLSX export gives its sheet
-#include "COMMON/TempFileTracker.h"
-#include "COMMON/FileSystemAccess.h"
-#include <COMMON/AppGlobal.h> // Global::SetStatusText, for the JD9 truncation warning on export
-//#include "COMMON/GUICommandDictionary.h"
+#include "Platform/TempFileTracker.h"
+#include "Platform/FileSystemAccess.h"
+#include <Platform/AppGlobal.h> // Global::SetStatusText, for the JD9 truncation warning on export
+//#include "Platform/GUICommandDictionary.h"
 #include "PopupViewer.h"
 
 // the following section is included only for OnGridSettings
@@ -650,7 +650,7 @@ void GridWnd::OnContextMenu (CWnd*, CPoint pos)
         VERIFY(menu.LoadMenu(m_uPopupMenuId));
         CMenu* pPopup = menu.GetSubMenu(0);
         ASSERT(pPopup != NULL);
-        //Common::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
+        //Platform::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
         pPopup->TrackPopupMenu(TPM_LEFTALIGN | TPM_RIGHTBUTTON, pos.x, pos.y, this);
     }
 }
@@ -953,7 +953,7 @@ void GridWnd::DoFileSave (const SQLToolsSettings& settings, int _format, bool sh
                 // Only a file with something in it goes to the shell. What is left is a text
                 // export that wrote nothing with a good stream - ExportText catching a fetch failure.
                 if (written > 0)
-                    Common::AppShellOpenFile(path);
+                    Platform::AppShellOpenFile(path);
                 else
                     Global::SetStatusText("Export wrote nothing - the file was not opened");
             }
@@ -1412,7 +1412,7 @@ void GridWnd::DoOpen (ETextFormat frm, const wchar_t* ext)
 
             // A failed export must not hand the shell an empty file.
             if (!of.fail())
-                Common::AppShellOpenFile(file.c_str());
+                Platform::AppShellOpenFile(file.c_str());
             else
                 Global::SetStatusText("Export failed - the file was not opened");
         }

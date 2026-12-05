@@ -135,10 +135,10 @@ public:
     // conversion_plan.md, step 3.2).
     [[nodiscard]] bool IsSearchAll() const;
 
-    // An invalid expression throws Common::AppException, at every search.
+    // An invalid expression throws Platform::AppException, at every search.
     bool Find(FindCtx& ctx) const;
     // Replaces the selection when it is a match. A replacement holding a line break throws
-    // Common::AppException.
+    // Platform::AppException.
     bool Replace(FindCtx& ctx) const;
     // Every match from the top of `target`, and of the other texts with "search all". A replacement batch
     // is undone in one step per text.

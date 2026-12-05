@@ -21,7 +21,7 @@
 #include "SEException.h"
 
 
-namespace Common
+namespace Platform
 {
     using namespace std;
 
@@ -98,4 +98,4 @@ void se_translator_function (unsigned int code, EXCEPTION_POINTERS* p)
     throw SEException(code);
 }
 
-};//namespace Common
+};//namespace Platform

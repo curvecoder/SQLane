@@ -30,7 +30,7 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-namespace Common
+namespace Platform
 {
 
 #define CHECK_FILE_OPERATION(r) if(!(r)) OsException::CheckLastError();
@@ -130,7 +130,7 @@ void MemoryMappedFile::Open (const wchar_t* filename, unsigned options, unsigned
         catch (...)
         {
             // The open error rethrown below is the one to report; a failure to release what was half
-            // opened (a structured exception under /EHa, Common/SEException.cpp) would replace it.
+            // opened (a structured exception under /EHa, Platform/SEException.cpp) would replace it.
         }
         throw;
     }

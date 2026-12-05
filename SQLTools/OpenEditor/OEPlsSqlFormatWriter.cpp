@@ -18,7 +18,7 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEPlsSqlFormatWriter.h"
-#include "Common/StackTracer.h"
+#include "Platform/StackTracer.h"
 
 // FormatWriter is currently fully inline (see OEPlsSqlFormatWriter.h).
 // This translation unit exists so the header has a home .cpp to grow into
@@ -587,7 +587,7 @@ namespace OpenEditor {
 			// the fact. Debug-only diagnostics path, so the symbol-walk cost is
 			// irrelevant here.
 			std::string stack;
-			Common::StackTracer::Trace(stack);
+			Platform::StackTracer::Trace(stack);
 			if (!stack.empty())
 			{
 				rep += L"[STACK TRACE at violation point]\n";

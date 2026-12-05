@@ -107,7 +107,7 @@ void parseInput (const std::string& input, std::vector<std::pair<std::string, bo
                 eof = true;
                 break;
             case EToken::etAT_SIGN:
-                throw Common::AppException("Find object: DB link not allowed!");
+                throw Platform::AppException("Find object: DB link not allowed!");
             }
             if (dot || eof) break;
         }

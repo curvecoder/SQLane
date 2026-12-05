@@ -24,7 +24,7 @@
 #include "OpenEditor/OEStorage.h"
 #include "OpenEditor/OEPlsSqlSupport.h"
 #include "OpenEditor/OEView.h"
-#include <COMMON/ClipboardTransfer.h>
+#include <Platform/ClipboardTransfer.h>
 #include "OpenEditorInc.rh"
 #ifndef OE_NO_HELP
 #include "Help/HTMLDefines.h"
@@ -842,8 +842,8 @@ void CodeOutlineWnd::OnContextMenu (CWnd* /*pWnd*/, CPoint point)
 			{
 				if (EmptyClipboard())
 				{
-					Common::AppSetClipboardText(pItem->label.c_str(), pItem->label.length(), CF_TEXT);
-					Common::AppSetClipboardText("{code}", sizeof("{code}"), CF_PRIVATEFIRST);
+					Platform::AppSetClipboardText(pItem->label.c_str(), pItem->label.length(), CF_TEXT);
+					Platform::AppSetClipboardText("{code}", sizeof("{code}"), CF_PRIVATEFIRST);
 				}
 				CloseClipboard();
 			}

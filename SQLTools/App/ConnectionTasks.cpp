@@ -25,7 +25,7 @@
 #include "Threading/MessageOnlyWindow.h"
 #include "Threading/TaskQueue.h"
 #include <COMMON/InputDlg.h>
-#include <Common/AppGlobal.h>
+#include <Platform/AppGlobal.h>
 #include <App/ActivePrimeExecutionNote.h>
 
 //TODO#2: decide if AfxMessageBox if safe to use from background thread
@@ -365,7 +365,7 @@ void DoConnect (
 )
 {
     if (!before_closing_connect(connect, autocommit, commitOnDisconnect))
-        throw Common::AppException("User canceled conection!");
+        throw Platform::AppException("User canceled conection!");
 
     connect.Close();
     AfterClosingConnection();
@@ -389,7 +389,7 @@ void DoConnect (
                 Threading::MessageOnlyWindow::GetWindow().Send(note);
 
                 if (!note.m_retVal)
-                    throw Common::AppException("User canceled conection!");
+                    throw Platform::AppException("User canceled conection!");
 
                 password = Text::str(note.m_password);
             }
@@ -488,7 +488,7 @@ void ConnectTask::DoInBackground (OciConnect& connect)
     {
         m_error = x.what();
     }
-    catch (Common::AppException& x)
+    catch (Platform::AppException& x)
     {
         m_error = x.what();
     }

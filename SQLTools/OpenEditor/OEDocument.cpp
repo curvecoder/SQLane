@@ -38,18 +38,18 @@
 #include "stdafx.h"
 #include <fstream>
 #include "Shlwapi.h"
-#include "COMMON/FileSystemAccess.h"
-#include "COMMON/ClipboardTransfer.h"
+#include "Platform/FileSystemAccess.h"
+#include "Platform/ClipboardTransfer.h"
 #include "Text/ResourceText.h"
-#include "COMMON/AppGlobal.h"
-#include <COMMON/ExceptionHandling.h>
+#include "Platform/AppGlobal.h"
+#include <Platform/ExceptionHandling.h>
 #include "Text/Substitutor.h"
 #include "Text/StringTransforms.h"
 #include "COMMON/DisplayFormatting.h"
 //#include "COMMON/VisualAttributesPage.h" // replaced by the CPropTree based page below
 #include "OpenEditor/VisualAttributesPageTree.h"
 #include "COMMON/PropertySheetMem.h"
-#include "Common/OsException.h"
+#include "Platform/OsException.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEPlsSqlSupport.h"
 #include "Common/InputDlg.h"
@@ -71,7 +71,7 @@
 #include "OpenEditor/OETemplatesPage.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEOverwriteFileDlg.h"
-#include "Common/ConfigFilesLocator.h"
+#include "Platform/ConfigFilesLocator.h"
 #include "OpenEditor/RecentFileList.h"
 #include "Text/MyUtf.h"
 #include "WindowsCodepage.h"
@@ -91,7 +91,7 @@ using namespace std;
 using namespace Common;
 using namespace OpenEditor;
 
-#define CHECK_FILE_OPERATION(r) if(!(r)) OsException::CheckLastError();
+#define CHECK_FILE_OPERATION(r) if(!(r)) Platform::OsException::CheckLastError();
 
 SettingsCatalog*COEDocument::m_pSettingsCatalog = NULL;
 Searcher        COEDocument::m_searcher;
@@ -805,7 +805,7 @@ static COEDocument::Encoding detect_encoding (void* data, unsigned long length, 
     return encoding;
 }
 
-static void to_utf8 (MemoryMappedFile& mmfile, COEDocument::Encoding encoding, LPVOID& vmdata, unsigned long& vmlen)
+static void to_utf8 (Platform::MemoryMappedFile& mmfile, COEDocument::Encoding encoding, LPVOID& vmdata, unsigned long& vmlen)
 {
     unsigned long length = mmfile.GetDataLength();
     const wchar_t* wbuff = ((const wchar_t*)mmfile.GetData()) + encoding.bom / sizeof(wchar_t);
@@ -813,7 +813,7 @@ static void to_utf8 (MemoryMappedFile& mmfile, COEDocument::Encoding encoding, L
     vmlen = WideCharToMultiByte(CP_UTF8, 0, wbuff, wlen, NULL, 0, NULL, NULL);
     vmdata = VirtualAlloc(NULL, vmlen, MEM_COMMIT, PAGE_READWRITE);
     if (WideCharToMultiByte(CP_UTF8, 0, wbuff, wlen, (char*)vmdata, vmlen, NULL, NULL) != (int)vmlen)
-        throw OsException(0, L"UTF-16 to UTF-8 conversion error!");
+        throw Platform::OsException(0, L"UTF-16 to UTF-8 conversion error!");
 }
 
 // 28.03.2005 bug fix, (ak) if file are locked, an unrecoverable error occurs on "Reload"
@@ -868,20 +868,20 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
         {
             DWORD attrs;
             __int64 fileSize;
-            if (Common::AppGetFileAttrs(path, &attrs, &fileSize) 
+            if (Platform::AppGetFileAttrs(path, &attrs, &fileSize) 
             && fileSize > __int64(m_settings.GetFileMemMapThreshold()) * (1024 * 1024))
             {
                 locking = true;
             }
         }
 
-        MemoryMappedFile mmfile;
+        Platform::MemoryMappedFile mmfile;
         try // open a file 
         {
-            unsigned options = locking ? emmoRead|emmoWrite|emmoShareRead : emmoRead|emmoShareRead|emmoShareWrite;
+            unsigned options = locking ? Platform::emmoRead|Platform::emmoWrite|Platform::emmoShareRead : Platform::emmoRead|Platform::emmoShareRead|Platform::emmoShareWrite;
             mmfile.Open(path, options, 0);
         }
-        catch (const OsException& x)
+        catch (const Platform::OsException& x)
         {
             if (locking 
             && (x.GetErrCode() == ERROR_ACCESS_DENIED || x.GetErrCode() == ERROR_SHARING_VIOLATION))
@@ -897,7 +897,7 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
                 if (AfxMessageBox(buffer, MB_YESNO|MB_ICONEXCLAMATION) == IDYES)
                 {
                     locking = false;
-                    unsigned options = emmoRead|emmoShareRead|emmoShareWrite;
+                    unsigned options = Platform::emmoRead|Platform::emmoShareRead|Platform::emmoShareWrite;
                     mmfile.Open(path, options, 0);
                 }
                 else
@@ -919,7 +919,7 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
         if (locking) // it's equal to using of mm
         {
             irrecoverable = true;
-            MemoryMappedFile::Swap(mmfile, m_mmfile);
+            Platform::MemoryMappedFile::Swap(mmfile, m_mmfile);
 
             if (m_openEncoding.codepage != CP_UTF16)
             {
@@ -1021,7 +1021,7 @@ BOOL COEDocument::OnOpenDocument (LPCWSTR lpszPathName)
 
         DWORD dummy;
         if (m_enableOpenUnexisting 
-        && !AppGetFileAttrs(lpszPathName, &dummy))
+        && !Platform::AppGetFileAttrs(lpszPathName, &dummy))
         {
             if (COEDocument::OnNewDocument())
             {
@@ -1118,7 +1118,7 @@ BOOL COEDocument::OnSaveDocument (LPCWSTR lpszPathName)
             {
                 MessageBeep(MB_ICONERROR);
                 if (AfxMessageBox(error, MB_ICONERROR | MB_YESNO) != IDYES)
-                    throw OsException(0, L"File backup error!");
+                    throw Platform::OsException(0, L"File backup error!");
 
                 skip_backup = true;
             }
@@ -1139,7 +1139,7 @@ BOOL COEDocument::OnSaveDocument (LPCWSTR lpszPathName)
         unsigned long length = static_cast<unsigned long>(textLength + m_saveEncoding.bom);
         
         // create mm file and copy data
-        MemoryMappedFile outfile;
+        Platform::MemoryMappedFile outfile;
 
         // if we using mm file then we have to use an intermediate file for file saving
         if (m_mmfile.IsOpen())
@@ -1151,7 +1151,7 @@ BOOL COEDocument::OnSaveDocument (LPCWSTR lpszPathName)
             // get a temporary name for the intermediate file
             CHECK_FILE_OPERATION(::GetTempFileName(path, L"OE~", 0, tmpname));
             // open output mm file
-            outfile.Open(tmpname, emmoCreateAlways|emmoWrite|emmoShareRead, length);
+            outfile.Open(tmpname, Platform::emmoCreateAlways|Platform::emmoWrite|Platform::emmoShareRead, length);
             filepath = tmpname;
         }
         else
@@ -1159,7 +1159,7 @@ BOOL COEDocument::OnSaveDocument (LPCWSTR lpszPathName)
             // suspend file watching
             CFileWatchClient::StopWatching();
             // open output mm file
-            outfile.Open(lpszPathName, emmoCreateAlways|emmoWrite|emmoShareRead, length);
+            outfile.Open(lpszPathName, Platform::emmoCreateAlways|Platform::emmoWrite|Platform::emmoShareRead, length);
             filepath = lpszPathName;
         }
 
@@ -1202,7 +1202,7 @@ BOOL COEDocument::OnSaveDocument (LPCWSTR lpszPathName)
             if (!::MoveFile(tmpname, lpszPathName))
             { 
                 std::wstring err_desc;
-                OsException::GetError(del_err ? del_err : ::GetLastError(), err_desc);
+                Platform::OsException::GetError(del_err ? del_err : ::GetLastError(), err_desc);
 
                 loadFile(tmpname, true/*reload*/, false /*external*/, true/*modified*/);
                 CFileWatchClient::StartWatching(tmpname);
@@ -1222,7 +1222,7 @@ BOOL COEDocument::OnSaveDocument (LPCWSTR lpszPathName)
         // resume file watching
         CFileWatchClient::StartWatching(lpszPathName);
     }
-    catch (const OsException& x)   
+    catch (const Platform::OsException& x)   
     { 
         if (storage_invalidated) m_storage.Clear(true);
         CString message = L"Cannot save file \"";
@@ -1406,12 +1406,12 @@ void COEDocument::backupFile (LPCWSTR lpszPathName)
 
                 if (path.IsEmpty())
                 {
-                    ::PathCombine(path.GetBuffer(MAX_PATH), ConfigFilesLocator::GetBaseFolder().c_str(), L"Backup");
+                    ::PathCombine(path.GetBuffer(MAX_PATH), Platform::ConfigFilesLocator::GetBaseFolder().c_str(), L"Backup");
                     path.ReleaseBuffer();
                 }
 
                 if (!::PathFileExists(path))
-                    AppCreateFolderHierarchy(path);
+                    Platform::AppCreateFolderHierarchy(path);
 
                 ::PathCombine(backupPath.GetBuffer(MAX_PATH), path, ::PathFindFileName(lpszPathName));
                 backupPath.ReleaseBuffer();
@@ -1426,7 +1426,7 @@ void COEDocument::backupFile (LPCWSTR lpszPathName)
             if(::CopyFile(lpszPathName, backupPath, FALSE) == 0) 
             {
                 std::wstring os_error, err_desc;
-                OsException::GetLastError(os_error);
+                Platform::OsException::GetLastError(os_error);
                 err_desc = L"FROM: \"";
                 err_desc += lpszPathName;
                 err_desc += L"\"\nTO: \"" + backupPath;
@@ -1509,7 +1509,7 @@ void COEDocument::SetText (const char* text, unsigned long length)
 #include "OpenEditor/OESettingsXmlStreamer.h"
 #include "OpenEditor/OELanguageXmlStreamer.h"
 #include "OpenEditor/OETemplateXmlStreamer.h"
-#include "Common/ConfigFilesLocator.h"
+#include "Platform/ConfigFilesLocator.h"
 
     class TemplateFileWatcher : public CFileWatchClient
     {
@@ -1534,22 +1534,22 @@ void COEDocument::LoadSettingsCatalog ()
 {
     std::wstring path;
     
-    bool exists = ConfigFilesLocator::GetFilePath(L"languages.xml", path); 
+    bool exists = Platform::ConfigFilesLocator::GetFilePath(L"languages.xml", path); 
     LanguageXmlStreamer(path) >> LanguagesCollection();
     if (!exists) LanguageXmlStreamer(path) << LanguagesCollection();
 
-    exists = ConfigFilesLocator::GetFilePath(L"templates.xml", path); 
+    exists = Platform::ConfigFilesLocator::GetFilePath(L"templates.xml", path); 
     getTemplateFileWatcher().StopWatching();
     TemplateXmlStreamer(path) >> getSettingsCatalog(); // that can upgrade the existing file
     getTemplateFileWatcher().UpdateWatchInfo();
     getTemplateFileWatcher().StartWatching(path.c_str());
 
 
-    exists = ConfigFilesLocator::GetFilePath(L"settings.xml", path); 
+    exists = Platform::ConfigFilesLocator::GetFilePath(L"settings.xml", path); 
     SettingsXmlStreamer(path) >> getSettingsCatalog();
     if (!exists) SettingsXmlStreamer(path) << getSettingsCatalog();
 
-    exists = ConfigFilesLocator::GetFilePath(L"custom.keymap", path); 
+    exists = Platform::ConfigFilesLocator::GetFilePath(L"custom.keymap", path); 
     if (!exists)
     {
         string text;
@@ -1561,7 +1561,7 @@ void COEDocument::LoadSettingsCatalog ()
 void COEDocument::ReloadTemplates ()
 {
     std::wstring path;
-    ConfigFilesLocator::GetFilePath(L"templates.xml", path); 
+    Platform::ConfigFilesLocator::GetFilePath(L"templates.xml", path); 
     getTemplateFileWatcher().StopWatching();
     TemplateXmlStreamer(path) >> getSettingsCatalog(); // that can upgrade the existing file
     getTemplateFileWatcher().UpdateWatchInfo();
@@ -1582,11 +1582,11 @@ void COEDocument::SaveSettingsCatalog ()
 {
     std::wstring path;
     
-    ConfigFilesLocator::GetFilePath(L"settings.xml", path); 
+    Platform::ConfigFilesLocator::GetFilePath(L"settings.xml", path); 
     if (!g_isBackupDone) backup_file(path);
     SettingsXmlStreamer(path) << getSettingsCatalog();
 
-    ConfigFilesLocator::GetFilePath(L"templates.xml", path); 
+    Platform::ConfigFilesLocator::GetFilePath(L"templates.xml", path); 
     if (!g_isBackupDone) backup_file(path);
     getTemplateFileWatcher().StopWatching();
     TemplateXmlStreamer(path) << getSettingsCatalog();
@@ -2063,7 +2063,7 @@ void COEDocument::OnFileRename ()
                 if (!::DeleteFile(path))
                 {
                     std::wstring os_error;
-                    OsException::GetLastError(os_error);
+                    Platform::OsException::GetLastError(os_error);
 
                     MessageBeep(MB_ICONERROR);
                     AfxMessageBox((L"Cannot delete the original file!\n\nERROR: " + os_error).c_str(), MB_ICONERROR | MB_OK);
@@ -2076,7 +2076,7 @@ void COEDocument::OnFileRename ()
 void COEDocument::OnFileCopyLocation ()
 {
     try { EXCEPTION_FRAME;
-        Common::AppCopyTextToClipboard((LPCWSTR)GetPathName());
+        Platform::AppCopyTextToClipboard((LPCWSTR)GetPathName());
     }
     _OE_DEFAULT_HANDLER_
 }
@@ -2097,7 +2097,7 @@ void COEDocument::OnFileCopyName ()
             buff.TrimRight(L" *");
         }
 
-        Common::AppCopyTextToClipboard(buff);
+        Platform::AppCopyTextToClipboard(buff);
     }
     _OE_DEFAULT_HANDLER_
 }

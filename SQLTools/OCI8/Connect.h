@@ -25,7 +25,7 @@
 #include <map>
 #include <set>
 #include <string>
-#include <COMMON/clock64.h>
+#include <Platform/clock64.h>
 
 namespace OCI8
 {

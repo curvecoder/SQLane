@@ -23,7 +23,7 @@
 #include <string>
 #include <vector>
 #include <set>
-#include <Common/Properties.h>
+#include <Platform/Properties.h>
 
 class CFont;
 

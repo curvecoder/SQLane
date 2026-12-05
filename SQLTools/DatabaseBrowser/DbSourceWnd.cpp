@@ -47,7 +47,7 @@
 #include "DatabaseBrowser/DBBrowserClusterList.h"
 #include "DatabaseBrowser/DBBrowserRecyclebinList.h"
 #include "DatabaseBrowser/DBBrowserInvalidObjectList.h"
-#include "COMMON/GUICommandDictionary.h"
+#include "Platform/GUICommandDictionary.h"
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>
 #include "Dialogs/ObjectViewerPageTree.h"
@@ -300,7 +300,7 @@ BOOL CDbSourceWnd::OnInitDialog()
         menu.AppendMenu(MF_STRING, ID_VIEW_FILE_PANEL,       L"dummy");
         menu.AppendMenu(MF_STRING, ID_VIEW_OPEN_FILES,       L"dummy");
         menu.AppendMenu(MF_STRING, ID_VIEW_HISTORY,          L"dummy");
-        m_accelTable = Common::GUICommandDictionary::GetMenuAccelTable(menu.m_hMenu);
+        m_accelTable = Platform::GUICommandDictionary::GetMenuAccelTable(menu.m_hMenu);
 	}
 
     return TRUE;

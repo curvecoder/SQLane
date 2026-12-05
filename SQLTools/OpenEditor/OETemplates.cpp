@@ -25,7 +25,7 @@
 #include <cstdio>
 #include <random>
 #endif
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 #include "OpenEditor/OETemplates.h"
 
 #ifdef _AFX

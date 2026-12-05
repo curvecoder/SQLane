@@ -34,9 +34,9 @@
 
 #include "stdafx.h"
 #include <algorithm>
-#include <COMMON/AppGlobal.h>
+#include <Platform/AppGlobal.h>
 #include <COMMON/ComboHistory.h>
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 #include <Text/EscapeSequences.h>
 #include "OpenEditor/OEFindReplaceDlg.h"
 #include "OpenEditor/OEView.h"

@@ -42,7 +42,6 @@
 
 #include "OpenEditor/OEStorage.h"
 
-#include "COMMON/ExceptionHandling.h"
 #include "Containers/QuickArray.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/EditContextBase.h"
@@ -54,6 +53,7 @@
 #include "OpenEditor/Square.h"
 #include "OpenEditor/StorageString.h"
 #include "OpenEditor/WordBounds.h"
+#include "Platform/ExceptionHandling.h"
 #include "Text/MyUtf.h"
 
 #include <algorithm>
@@ -184,7 +184,7 @@ void Storage::partialClear()
 void Storage::throwIfLocked() const
 {
     if (m_locked) {
-        throw Common::AppException("The content is locked and cannot be modified!");
+        throw Platform::AppException("The content is locked and cannot be modified!");
     }
 }
 

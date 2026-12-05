@@ -5,7 +5,7 @@
 #include "OpenEditor/OEPlsSqlFormatter.h"
 #include "OpenEditor/OEPlsSqlFormatWriter.h"
 #include "App/SQLTools.h"
-#include "Common/StackTracer.h"
+#include "Platform/StackTracer.h"
 #include <memory>
 #include <stdexcept>
 #include <exception>
@@ -386,7 +386,7 @@ bool SqlFormatterHandler::Execute(const std::wstring& payload, std::wstring& out
         auto recordFormatterException = [&diagnostics](const std::exception* e)
         {
             std::string trace;
-            Common::StackTracer::Trace(trace);  // local PDBs only, no symbol server
+            Platform::StackTracer::Trace(trace);  // local PDBs only, no symbol server
 
             diagnostics += L"[EXCEPTION] ";
             if (e)

@@ -36,12 +36,12 @@ TODO#2: remove shared code from NotifyDisplayTooltip  / OnRecentFilesListCtrl_No
 #include "resource.h"
 #include <Shlwapi.h>
 #include <string>
-#include "FileSystemAccess.h"
-#include "ExceptionHandling.h"
+#include "Platform/FileSystemAccess.h"
+#include "Platform/ExceptionHandling.h"
 #include <WinException/WinException.h>
 #include "FileExplorerWnd.h"
 #include "WorkbookMDIFrame.h"
-#include "GUICommandDictionary.h"
+#include "Platform/GUICommandDictionary.h"
 #include "CustomShellContextMenu.h"
 
 // FilePanelWnd
@@ -112,7 +112,7 @@ static LPCWSTR cszDrive   = L"CurrentDrive";
     inline
     static bool IsFolder (const CString& path)
     {
-        return Common::AppIsFolder(path, false/*nothrow*/);
+        return Platform::AppIsFolder(path, false/*nothrow*/);
     }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -357,7 +357,7 @@ int FileExplorerWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
     if (drivePath.IsEmpty())
     {
         CString path;
-        Common::AppGetPath(path);
+        Platform::AppGetPath(path);
         PathBuildRoot(drivePath.GetBuffer(MAX_PATH), PathGetDriveNumber(path));
         drivePath.ReleaseBuffer();
     }
@@ -661,7 +661,7 @@ void FileExplorerWnd::OnFpwDelete ()
 
         if (!SHFileOperation(&fo) 
         && !fo.fAnyOperationsAborted 
-        && !Common::AppGetFileAttrs(fo.pFrom, &dummy)) 
+        && !Platform::AppGetFileAttrs(fo.pFrom, &dummy)) 
         {
             HTREEITEM hParent = m_explorerTree.GetParentItem(hCurSel);
             m_explorerTree.SelectItem(hParent);

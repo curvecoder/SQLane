@@ -29,7 +29,7 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-namespace Common
+namespace Platform
 {
 
 void AppCopyTextToClipboard (const CString& theText)
@@ -149,4 +149,4 @@ bool AppGetDragAndDroData (CString& buffer, COleDataObject* pDataObject, CLIPFOR
     return false;
 }
 
-}//namespace Common
+}//namespace Platform

@@ -25,8 +25,8 @@
 
 #include "OpenEditor/Searcher.h"
 
-#include "Common/ExceptionHandling.h"
 #include "OpenEditor/DelimitersMap.h"
+#include "Platform/ExceptionHandling.h"
 
 #include <algorithm>
 #include <array>
@@ -453,7 +453,7 @@ const SearchPattern& Searcher::Pattern() const
     // Not kept, so that every search reports the error again: kept, it would select whole lines, and Replace
     // All would rewrite every line of the text (anomaly n° 32).
     if (pattern->Failed()) {
-        throw Common::AppException("Regular expression error:\n" + pattern->Message());
+        throw Platform::AppException("Regular expression error:\n" + pattern->Message());
     }
     m_pattern = std::move(pattern);
     return *m_pattern;
@@ -499,7 +499,7 @@ bool Searcher::Find(FindCtx& ctx) const
 bool Searcher::Replace(FindCtx& ctx) const
 {
     if (ctx.m_text.find_first_of(L"\n\r") != std::wstring::npos) {
-        throw Common::AppException("Replace error: replace string with <Carriage return> not supporded!");
+        throw Platform::AppException("Replace error: replace string with <Carriage return> not supporded!");
     }
     if (ctx.m_line >= ctx.m_storage->LineCount()) {
         return false;

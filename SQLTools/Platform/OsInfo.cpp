@@ -22,7 +22,7 @@
 #include "osinfo.h"
 #include "Text/MyUtf.h"
 
-namespace Common
+namespace Platform
 {
     using namespace std;
 
@@ -206,4 +206,4 @@ namespace Common
         return "Not found";
     }
 
-};//namespace Common
+};//namespace Platform

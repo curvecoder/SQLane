@@ -21,7 +21,7 @@
 
 #include "stdafx.h"
 #include "Text/StringTransforms.h"
-#include "Common/ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 #include "ExtractSchemaWriter.h"
 
 

@@ -22,7 +22,7 @@
 
 
 #include "stdafx.h"
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 #include "OpenEditor/OEPropPage.h"
 #include "OpenEditor/IndentType.h"        // OpenEditor::EIndent
 #include "OpenEditor/OELanguageSupportFactory.h"  // LanguageSupportFactory::GetSmartIndent

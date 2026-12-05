@@ -23,7 +23,7 @@
 #include "ExceptionHandling.h"
 
 
-namespace Common
+namespace Platform
 {
 
     enum EMemoryMappedOptions {
@@ -60,6 +60,6 @@ private:
     unsigned long m_length;
 };
 
-}; // Common
+}; // Platform
 
 #endif//__MemoryMappedFile_h__

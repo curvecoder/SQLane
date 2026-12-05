@@ -26,8 +26,8 @@
 
 #include "OpenEditor/OESettings.h"
 
-#include "COMMON/ExceptionHandling.h"
 #include "OpenEditor/OETemplates.h"
+#include "Platform/ExceptionHandling.h"
 
 #include <algorithm>
 #include <array>
@@ -494,7 +494,7 @@ SettingsCatalog& SettingsCatalog::operator=(const SettingsCatalog& other)
     }
     if (!m_classSettingsVector.empty() &&
         m_classSettingsVector.size() != other.m_classSettingsVector.size()) {
-        throw Common::AppException("SettingsCatalog: illegal assigment.");
+        throw Platform::AppException("SettingsCatalog: illegal assigment.");
     }
 
     *m_globalSettings = *other.m_globalSettings;
@@ -517,7 +517,7 @@ SettingsCatalog& SettingsCatalog::operator=(const SettingsCatalog& other)
 ClassSettings& SettingsCatalog::CreateClass(const std::string& name)
 {
     if (FindClass(name)) {
-        throw Common::AppException("class with name " + name + " already exists.");
+        throw Platform::AppException("class with name " + name + " already exists.");
     }
     auto settings = std::make_shared<ClassSettings>();
     settings->SetName(name, Notify::No);
@@ -539,7 +539,7 @@ ClassSettingsPtr SettingsCatalog::FindByExt(const std::string& ext, bool useDefa
         return *found;
     }
     if (!useDefault) {
-        throw Common::AppException("class for extension " + ext + " not found.");
+        throw Platform::AppException("class for extension " + ext + " not found.");
     }
     return m_classSettingsVector.at(0);
 }
@@ -548,7 +548,7 @@ ClassSettingsPtr SettingsCatalog::FindByName(const std::string& name) const
 {
     ClassSettingsPtr settings = FindClass(name);
     if (!settings) {
-        throw Common::AppException("class with name " + name + " not found.");
+        throw Platform::AppException("class with name " + name + " not found.");
     }
     return settings;
 }
@@ -582,7 +582,7 @@ TemplatePtr SettingsCatalog::GetTemplateByName(const std::string& name) const
 {
     try {
         return GetTemplateCollection().Find(name);
-    } catch (const Common::AppException&) {
+    } catch (const Platform::AppException&) {
         // Find reports an unknown name by throwing: the empty pointer returned tells the caller that no
         // template has this name.
         return {};

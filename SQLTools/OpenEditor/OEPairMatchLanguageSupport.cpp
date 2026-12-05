@@ -27,7 +27,7 @@
 #include <algorithm>
 #include <Containers/Fastmap.h>
 #include "Text/StringTransforms.h"
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 #include "OpenEditor/OEPairMatchLanguageSupport.h"
 #include "OpenEditor/OELanguage.h"
 #include "OpenEditor/OEStorage.h"

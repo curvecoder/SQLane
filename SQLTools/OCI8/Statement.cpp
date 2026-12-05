@@ -25,7 +25,7 @@
 // 28.09.2006 (ak) bXXXXXXX: poor fetch performance because prefetch rows disabled
 
 #ifdef OCI_TRACE_STACK_ON_THROW
-#define OCI_RAISE(x)	 do { Common::TraceStackOnThrow(); throw (x); } while(false)
+#define OCI_RAISE(x)	 do { Platform::TraceStackOnThrow(); throw (x); } while(false)
 #else
 #define OCI_RAISE(x)	 do { throw (x); } while(false)
 #endif

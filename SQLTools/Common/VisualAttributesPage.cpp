@@ -24,7 +24,7 @@
 
 #include "stdafx.h"
 #include "resource.h"
-#include "ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 #include "VisualAttributesPage.h"
 #include "Text/MyUtf.h"
 

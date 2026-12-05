@@ -41,7 +41,7 @@
 #define TRACE0(text) ((void)0)
 #define TRACE1(format, argument) ((void)0)
 
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 
 using boost::noncopyable;
 using std::endl;

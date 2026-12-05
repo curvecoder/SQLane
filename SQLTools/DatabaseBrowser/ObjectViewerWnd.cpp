@@ -24,12 +24,12 @@
 
 #include "stdafx.h"
 #include "App/SQLTools.h"
-#include "COMMON/AppGlobal.h"
+#include "Platform/AppGlobal.h"
 #include <COMMON/DlgDataExt.h>
 #include "DatabaseBrowser/ObjectViewerWnd.h"
 #include "SQLWorksheet/PlsSqlParser.h"
 #include "ObjectTree_Builder.h"
-#include "COMMON/GUICommandDictionary.h"
+#include "Platform/GUICommandDictionary.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h" // for LoadDDL
 
 #include "ObjectTree_Builder.h"
@@ -144,7 +144,7 @@ BOOL CObjectViewerWnd::OnInitDialog()
         menu.AppendMenu(MF_STRING, ID_VIEW_HISTORY,          L"dummy");
 
         //menu.AppendMenu(MF_STRING, ID_EDIT_COPY, L"dummy");
-		m_accelTable = Common::GUICommandDictionary::GetMenuAccelTable(menu.m_hMenu);
+		m_accelTable = Platform::GUICommandDictionary::GetMenuAccelTable(menu.m_hMenu);
 	}
 
     return TRUE;  // return TRUE unless you set the focus to a control
@@ -261,10 +261,10 @@ void CObjectViewerWnd::DoOK (const std::string& alias, const std::string& column
         // Check existence of an open DB connection.
         // B#1191428 - % in disconnected 'Object viewer'
         if (!theApp.GetConnectOpen()) {
-            throw Common::AppException("Find object: not connected to database!");
+            throw Platform::AppException("Find object: not connected to database!");
         }
         if (!theApp.GetDatabaseOpen()) {
-            throw Common::AppException("Find object: database is not open!");
+            throw Platform::AppException("Find object: database is not open!");
         }
 
         if (UpdateData())

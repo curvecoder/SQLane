@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/LineSplitter.h"
-#include <COMMON/AppGlobal.h>
+#include <Platform/AppGlobal.h>
 #include <COMMON/ErrorDlg.h>
 #include <afxtaskdialog.h>
 #include "OpenEditor/OEPlsSqlParser.h"

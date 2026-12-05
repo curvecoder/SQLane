@@ -19,10 +19,10 @@
 
 #include "stdafx.h"
 #include "App/SQLTools.h"
-#include "COMMON/AppGlobal.h"
+#include "Platform/AppGlobal.h"
 #include "Text/ResourceText.h"
-#include "COMMON/GUICommandDictionary.h"
-#include <COMMON/ConfigFilesLocator.h>
+#include "Platform/GUICommandDictionary.h"
+#include <Platform/ConfigFilesLocator.h>
 #include "OpenEditor/OEDocument.h"
 #include "App/MainFrm.h"
 #include "App/CommandLineParser.h"
@@ -66,250 +66,250 @@ void CSQLToolsApp::InitGUICommand ()
 #pragma error("Check ID_APP_DBLKEYACCEL_FIRST or ID_APP_DBLKEYACCEL_LAST definition")
 #endif
 
-    if (!GUICommandDictionary::m_firstDblKeyAccelCommandId)
+    if (!Platform::GUICommandDictionary::m_firstDblKeyAccelCommandId)
     {
-    GUICommandDictionary::m_firstDblKeyAccelCommandId = ID_APP_DBLKEYACCEL_FIRST;
+    Platform::GUICommandDictionary::m_firstDblKeyAccelCommandId = ID_APP_DBLKEYACCEL_FIRST;
 
 //File
-    GUICommandDictionary::InsertCommand("File.New",                        ID_FILE_NEW);
-    GUICommandDictionary::InsertCommand("File.NewExtended",                ID_FILE_NEW_EXT);
-    GUICommandDictionary::InsertCommand("File.Open",                       ID_FILE_OPEN);
-    GUICommandDictionary::InsertCommand("File.Reload",                     ID_FILE_RELOAD);
-    GUICommandDictionary::InsertCommand("File.Close",                      ID_FILE_CLOSE);
-    GUICommandDictionary::InsertCommand("File.CloseAll",                   ID_FILE_CLOSE_ALL);
-    GUICommandDictionary::InsertCommand("File.Save",                       ID_FILE_SAVE);
-    GUICommandDictionary::InsertCommand("File.SaveAs",                     ID_FILE_SAVE_AS);
-    GUICommandDictionary::InsertCommand("File.SaveAll",                    ID_FILE_SAVE_ALL);
-    GUICommandDictionary::InsertCommand("File.ShowFileLocation",           ID_FILE_SYNC_LOCATION);
-    GUICommandDictionary::InsertCommand("File.CopyFileLocation",           ID_FILE_COPY_LOCATION);
-    GUICommandDictionary::InsertCommand("File.PageSetup",                  ID_EDIT_PRINT_PAGE_SETUP);
-    GUICommandDictionary::InsertCommand("File.PrintSetup",                 ID_FILE_PRINT_SETUP);
-    GUICommandDictionary::InsertCommand("File.PrintPreview",               ID_FILE_PRINT_PREVIEW);
-    GUICommandDictionary::InsertCommand("File.Print",                      ID_FILE_PRINT);
-    GUICommandDictionary::InsertCommand("File.Exit",                       ID_APP_EXIT);
+    Platform::GUICommandDictionary::InsertCommand("File.New",                        ID_FILE_NEW);
+    Platform::GUICommandDictionary::InsertCommand("File.NewExtended",                ID_FILE_NEW_EXT);
+    Platform::GUICommandDictionary::InsertCommand("File.Open",                       ID_FILE_OPEN);
+    Platform::GUICommandDictionary::InsertCommand("File.Reload",                     ID_FILE_RELOAD);
+    Platform::GUICommandDictionary::InsertCommand("File.Close",                      ID_FILE_CLOSE);
+    Platform::GUICommandDictionary::InsertCommand("File.CloseAll",                   ID_FILE_CLOSE_ALL);
+    Platform::GUICommandDictionary::InsertCommand("File.Save",                       ID_FILE_SAVE);
+    Platform::GUICommandDictionary::InsertCommand("File.SaveAs",                     ID_FILE_SAVE_AS);
+    Platform::GUICommandDictionary::InsertCommand("File.SaveAll",                    ID_FILE_SAVE_ALL);
+    Platform::GUICommandDictionary::InsertCommand("File.ShowFileLocation",           ID_FILE_SYNC_LOCATION);
+    Platform::GUICommandDictionary::InsertCommand("File.CopyFileLocation",           ID_FILE_COPY_LOCATION);
+    Platform::GUICommandDictionary::InsertCommand("File.PageSetup",                  ID_EDIT_PRINT_PAGE_SETUP);
+    Platform::GUICommandDictionary::InsertCommand("File.PrintSetup",                 ID_FILE_PRINT_SETUP);
+    Platform::GUICommandDictionary::InsertCommand("File.PrintPreview",               ID_FILE_PRINT_PREVIEW);
+    Platform::GUICommandDictionary::InsertCommand("File.Print",                      ID_FILE_PRINT);
+    Platform::GUICommandDictionary::InsertCommand("File.Exit",                       ID_APP_EXIT);
 //Edit
-    GUICommandDictionary::InsertCommand("Edit.Undo",                       ID_EDIT_UNDO);
-    GUICommandDictionary::InsertCommand("Edit.Undo",                       ID_EDIT_UNDO);
-    GUICommandDictionary::InsertCommand("Edit.Redo",                       ID_EDIT_REDO);
-    GUICommandDictionary::InsertCommand("Edit.Cut",                        ID_EDIT_CUT);
-    GUICommandDictionary::InsertCommand("Edit.Cut",                        ID_EDIT_CUT);
-    GUICommandDictionary::InsertCommand("Edit.Copy",                       ID_EDIT_COPY);
-    GUICommandDictionary::InsertCommand("Edit.Copy",                       ID_EDIT_COPY);
-    GUICommandDictionary::InsertCommand("Edit.Paste",                      ID_EDIT_PASTE);
-    GUICommandDictionary::InsertCommand("Edit.Paste",                      ID_EDIT_PASTE);
-    GUICommandDictionary::InsertCommand("Edit.CutAppend",                  ID_EDIT_CUT_N_APPEND);
-    GUICommandDictionary::InsertCommand("Edit.CutAppend",                  ID_EDIT_CUT_N_APPEND);
-    GUICommandDictionary::InsertCommand("Edit.CutBookmarkedLines",         ID_EDIT_CUT_BOOKMARKED);
-    GUICommandDictionary::InsertCommand("Edit.CopyAppend",                 ID_EDIT_COPY_N_APPEND);
-    GUICommandDictionary::InsertCommand("Edit.CopyAppend",                 ID_EDIT_COPY_N_APPEND);
-    GUICommandDictionary::InsertCommand("Edit.CopyBookmarkedLines",        ID_EDIT_COPY_BOOKMARKED);
-    GUICommandDictionary::InsertCommand("Edit.Delete",                     ID_EDIT_DELETE);
-    GUICommandDictionary::InsertCommand("Edit.DeletetoEndOfWord",          ID_EDIT_DELETE_WORD_TO_RIGHT);
-    GUICommandDictionary::InsertCommand("Edit.DeleteWordBack",             ID_EDIT_DELETE_WORD_TO_LEFT);
-    GUICommandDictionary::InsertCommand("Edit.DeleteLine",                 ID_EDIT_DELETE_LINE);
-    GUICommandDictionary::InsertCommand("Edit.DeleteBookmarkedLines",      ID_EDIT_DELETE_BOOKMARKED);
-    GUICommandDictionary::InsertCommand("Edit.SelectWord",                 ID_EDIT_SELECT_WORD);
-    GUICommandDictionary::InsertCommand("Edit.SelectLine",                 ID_EDIT_SELECT_LINE);
-    GUICommandDictionary::InsertCommand("Edit.SelectAll",                  ID_EDIT_SELECT_ALL);
-    GUICommandDictionary::InsertCommand("Edit.ScrollUp",                   ID_EDIT_SCROLL_UP);
-    GUICommandDictionary::InsertCommand("Edit.ScrollToCenter",             ID_EDIT_SCROLL_CENTER);
-    GUICommandDictionary::InsertCommand("Edit.ScrollToCenter",             ID_EDIT_SCROLL_CENTER);
-    GUICommandDictionary::InsertCommand("Edit.ScrollDown",                 ID_EDIT_SCROLL_DOWN);
-    GUICommandDictionary::InsertCommand("Edit.DupLineOrSelection",         ID_EDIT_DUP_LINE_OR_SELECTION);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Undo",                       ID_EDIT_UNDO);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Undo",                       ID_EDIT_UNDO);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Redo",                       ID_EDIT_REDO);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Cut",                        ID_EDIT_CUT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Cut",                        ID_EDIT_CUT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Copy",                       ID_EDIT_COPY);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Copy",                       ID_EDIT_COPY);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Paste",                      ID_EDIT_PASTE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Paste",                      ID_EDIT_PASTE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CutAppend",                  ID_EDIT_CUT_N_APPEND);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CutAppend",                  ID_EDIT_CUT_N_APPEND);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CutBookmarkedLines",         ID_EDIT_CUT_BOOKMARKED);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CopyAppend",                 ID_EDIT_COPY_N_APPEND);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CopyAppend",                 ID_EDIT_COPY_N_APPEND);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CopyBookmarkedLines",        ID_EDIT_COPY_BOOKMARKED);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Delete",                     ID_EDIT_DELETE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.DeletetoEndOfWord",          ID_EDIT_DELETE_WORD_TO_RIGHT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.DeleteWordBack",             ID_EDIT_DELETE_WORD_TO_LEFT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.DeleteLine",                 ID_EDIT_DELETE_LINE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.DeleteBookmarkedLines",      ID_EDIT_DELETE_BOOKMARKED);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SelectWord",                 ID_EDIT_SELECT_WORD);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SelectLine",                 ID_EDIT_SELECT_LINE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SelectAll",                  ID_EDIT_SELECT_ALL);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ScrollUp",                   ID_EDIT_SCROLL_UP);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ScrollToCenter",             ID_EDIT_SCROLL_CENTER);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ScrollToCenter",             ID_EDIT_SCROLL_CENTER);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ScrollDown",                 ID_EDIT_SCROLL_DOWN);
+    Platform::GUICommandDictionary::InsertCommand("Edit.DupLineOrSelection",         ID_EDIT_DUP_LINE_OR_SELECTION);
 //Search
-    GUICommandDictionary::InsertCommand("Edit.Find",                       ID_EDIT_FIND);
-    GUICommandDictionary::InsertCommand("Edit.Replace",                    ID_EDIT_REPLACE);
-    GUICommandDictionary::InsertCommand("Edit.FindNext",                   ID_EDIT_FIND_NEXT);
-    GUICommandDictionary::InsertCommand("Edit.FindPrevious",               ID_EDIT_FIND_PREVIOUS);
-    GUICommandDictionary::InsertCommand("Edit.FindSelectedNext",           ID_EDIT_FIND_SELECTED_NEXT    );
-    GUICommandDictionary::InsertCommand("Edit.FindSelectedPrevious",       ID_EDIT_FIND_SELECTED_PREVIOUS);
-    GUICommandDictionary::InsertCommand("Edit.GoTo",                       ID_EDIT_GOTO);
-    GUICommandDictionary::InsertCommand("Edit.JumpNext",                   ID_EDIT_NEXT);
-    GUICommandDictionary::InsertCommand("Edit.JumpPrevious",               ID_EDIT_PREVIOUS);
-    GUICommandDictionary::InsertCommand("Edit.ToggleBookmark",             ID_EDIT_BKM_TOGGLE);
-    GUICommandDictionary::InsertCommand("Edit.NextBookmark",               ID_EDIT_BKM_NEXT);
-    GUICommandDictionary::InsertCommand("Edit.PreviousBookmark",           ID_EDIT_BKM_PREV);
-    GUICommandDictionary::InsertCommand("Edit.RemoveallBookmarks",         ID_EDIT_BKM_REMOVE_ALL);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Find",                       ID_EDIT_FIND);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Replace",                    ID_EDIT_REPLACE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.FindNext",                   ID_EDIT_FIND_NEXT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.FindPrevious",               ID_EDIT_FIND_PREVIOUS);
+    Platform::GUICommandDictionary::InsertCommand("Edit.FindSelectedNext",           ID_EDIT_FIND_SELECTED_NEXT    );
+    Platform::GUICommandDictionary::InsertCommand("Edit.FindSelectedPrevious",       ID_EDIT_FIND_SELECTED_PREVIOUS);
+    Platform::GUICommandDictionary::InsertCommand("Edit.GoTo",                       ID_EDIT_GOTO);
+    Platform::GUICommandDictionary::InsertCommand("Edit.JumpNext",                   ID_EDIT_NEXT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.JumpPrevious",               ID_EDIT_PREVIOUS);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ToggleBookmark",             ID_EDIT_BKM_TOGGLE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.NextBookmark",               ID_EDIT_BKM_NEXT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.PreviousBookmark",           ID_EDIT_BKM_PREV);
+    Platform::GUICommandDictionary::InsertCommand("Edit.RemoveallBookmarks",         ID_EDIT_BKM_REMOVE_ALL);
 //SetRandomBookmark
-    GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.0",        ID_EDIT_BKM_SET_0);
-    GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.1",        ID_EDIT_BKM_SET_1);
-    GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.2",        ID_EDIT_BKM_SET_2);
-    GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.3",        ID_EDIT_BKM_SET_3);
-    GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.4",        ID_EDIT_BKM_SET_4);
-    GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.5",        ID_EDIT_BKM_SET_5);
-    GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.6",        ID_EDIT_BKM_SET_6);
-    GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.7",        ID_EDIT_BKM_SET_7);
-    GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.8",        ID_EDIT_BKM_SET_8);
-    GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.9",        ID_EDIT_BKM_SET_9);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.0",        ID_EDIT_BKM_SET_0);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.1",        ID_EDIT_BKM_SET_1);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.2",        ID_EDIT_BKM_SET_2);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.3",        ID_EDIT_BKM_SET_3);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.4",        ID_EDIT_BKM_SET_4);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.5",        ID_EDIT_BKM_SET_5);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.6",        ID_EDIT_BKM_SET_6);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.7",        ID_EDIT_BKM_SET_7);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.8",        ID_EDIT_BKM_SET_8);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SetRandomBookmark.9",        ID_EDIT_BKM_SET_9);
 //GetRandomBookmark
-    GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.0",        ID_EDIT_BKM_GET_0);
-    GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.1",        ID_EDIT_BKM_GET_1);
-    GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.2",        ID_EDIT_BKM_GET_2);
-    GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.3",        ID_EDIT_BKM_GET_3);
-    GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.4",        ID_EDIT_BKM_GET_4);
-    GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.5",        ID_EDIT_BKM_GET_5);
-    GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.6",        ID_EDIT_BKM_GET_6);
-    GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.7",        ID_EDIT_BKM_GET_7);
-    GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.8",        ID_EDIT_BKM_GET_8);
-    GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.9",        ID_EDIT_BKM_GET_9);
-    GUICommandDictionary::InsertCommand("Edit.FindMatch",                  ID_EDIT_FIND_MATCH);
-    GUICommandDictionary::InsertCommand("Edit.FindMatchSelect",            ID_EDIT_FIND_MATCH_N_SELECT);
-    GUICommandDictionary::InsertCommand("Edit.FindInFile",                 ID_FILE_FIND_IN_FILE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.0",        ID_EDIT_BKM_GET_0);
+    Platform::GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.1",        ID_EDIT_BKM_GET_1);
+    Platform::GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.2",        ID_EDIT_BKM_GET_2);
+    Platform::GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.3",        ID_EDIT_BKM_GET_3);
+    Platform::GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.4",        ID_EDIT_BKM_GET_4);
+    Platform::GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.5",        ID_EDIT_BKM_GET_5);
+    Platform::GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.6",        ID_EDIT_BKM_GET_6);
+    Platform::GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.7",        ID_EDIT_BKM_GET_7);
+    Platform::GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.8",        ID_EDIT_BKM_GET_8);
+    Platform::GUICommandDictionary::InsertCommand("Edit.GetRandomBookmark.9",        ID_EDIT_BKM_GET_9);
+    Platform::GUICommandDictionary::InsertCommand("Edit.FindMatch",                  ID_EDIT_FIND_MATCH);
+    Platform::GUICommandDictionary::InsertCommand("Edit.FindMatchSelect",            ID_EDIT_FIND_MATCH_N_SELECT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.FindInFile",                 ID_FILE_FIND_IN_FILE);
 //Format
-    GUICommandDictionary::InsertCommand("Edit.Sort",                       ID_EDIT_SORT);
-    GUICommandDictionary::InsertCommand("Edit.IndentSelection",            ID_EDIT_INDENT);
-    GUICommandDictionary::InsertCommand("Edit.UndentSelection",            ID_EDIT_UNDENT);
-    GUICommandDictionary::InsertCommand("Edit.UntabifySelection",          ID_EDIT_UNTABIFY);
-    GUICommandDictionary::InsertCommand("Edit.TabifySelectionAll",         ID_EDIT_TABIFY);
-    GUICommandDictionary::InsertCommand("Edit.TabifySelectionLeading",     ID_EDIT_TABIFY_LEADING);
-    GUICommandDictionary::InsertCommand("Edit.NormalizeKeyword",           ID_EDIT_NORMALIZE_TEXT);
-    GUICommandDictionary::InsertCommand("Edit.Lowercase",                  ID_EDIT_LOWER);
-    GUICommandDictionary::InsertCommand("Edit.Uppercase",                  ID_EDIT_UPPER);
-    GUICommandDictionary::InsertCommand("Edit.Capitalize",                 ID_EDIT_CAPITALIZE);
-    GUICommandDictionary::InsertCommand("Edit.InvertCase",                 ID_EDIT_INVERT_CASE);
-    GUICommandDictionary::InsertCommand("Edit.CommentLine",                ID_EDIT_COMMENT);
-    GUICommandDictionary::InsertCommand("Edit.UncommentLine",              ID_EDIT_UNCOMMENT);
-    GUICommandDictionary::InsertCommand("Edit.ExpandTemplate",             ID_EDIT_EXPAND_TEMPLATE);
-    GUICommandDictionary::InsertCommand("Edit.CreateTemplate",             ID_EDIT_CREATE_TEMPLATE);
-    GUICommandDictionary::InsertCommand("Edit.Autocomplete",               ID_EDIT_AUTOCOMPLETE);
-    GUICommandDictionary::InsertCommand("Edit.DatetimeStamp",              ID_EDIT_DATETIME_STAMP);
-    GUICommandDictionary::InsertCommand("Edit.OpenFileUnderCursor",        ID_EDIT_OPENFILEUNDERCURSOR);
-    GUICommandDictionary::InsertCommand("Edit.FormatSQL",                  ID_EDIT_FORMAT_SQL);
-    GUICommandDictionary::InsertCommand("Edit.FormatSQLwithSettings",      ID_EDIT_FORMAT_SQL_WITH_SETTINGS);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Sort",                       ID_EDIT_SORT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.IndentSelection",            ID_EDIT_INDENT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.UndentSelection",            ID_EDIT_UNDENT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.UntabifySelection",          ID_EDIT_UNTABIFY);
+    Platform::GUICommandDictionary::InsertCommand("Edit.TabifySelectionAll",         ID_EDIT_TABIFY);
+    Platform::GUICommandDictionary::InsertCommand("Edit.TabifySelectionLeading",     ID_EDIT_TABIFY_LEADING);
+    Platform::GUICommandDictionary::InsertCommand("Edit.NormalizeKeyword",           ID_EDIT_NORMALIZE_TEXT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Lowercase",                  ID_EDIT_LOWER);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Uppercase",                  ID_EDIT_UPPER);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Capitalize",                 ID_EDIT_CAPITALIZE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.InvertCase",                 ID_EDIT_INVERT_CASE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CommentLine",                ID_EDIT_COMMENT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.UncommentLine",              ID_EDIT_UNCOMMENT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ExpandTemplate",             ID_EDIT_EXPAND_TEMPLATE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CreateTemplate",             ID_EDIT_CREATE_TEMPLATE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Autocomplete",               ID_EDIT_AUTOCOMPLETE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.DatetimeStamp",              ID_EDIT_DATETIME_STAMP);
+    Platform::GUICommandDictionary::InsertCommand("Edit.OpenFileUnderCursor",        ID_EDIT_OPENFILEUNDERCURSOR);
+    Platform::GUICommandDictionary::InsertCommand("Edit.FormatSQL",                  ID_EDIT_FORMAT_SQL);
+    Platform::GUICommandDictionary::InsertCommand("Edit.FormatSQLwithSettings",      ID_EDIT_FORMAT_SQL_WITH_SETTINGS);
 //Outlining (md/CodeFolding.md stage 7). Ctrl+M is the chord prefix; second keys
 //are plain (Ctrl+M,S), matching how the dictionary parses multi-key accelerators.
-    GUICommandDictionary::InsertCommand("Edit.CollapseCurrentRegion",      ID_EDIT_FOLD_COLLAPSE_CURRENT);
-    GUICommandDictionary::InsertCommand("Edit.ExpandCurrentRegion",        ID_EDIT_FOLD_EXPAND_CURRENT);
-    GUICommandDictionary::InsertCommand("Edit.ToggleCurrentRegion",        ID_EDIT_FOLD_TOGGLE_CURRENT);
-    GUICommandDictionary::InsertCommand("Edit.ExpandCurrentSubtree",       ID_EDIT_FOLD_EXPAND_SUBTREE);
-    GUICommandDictionary::InsertCommand("Edit.CollapseAllFolds",           ID_EDIT_FOLD_COLLAPSE_ALL);
-    GUICommandDictionary::InsertCommand("Edit.ExpandAllFolds",             ID_EDIT_FOLD_EXPAND_ALL);
-    GUICommandDictionary::InsertCommand("Edit.ToggleAllFolds",             ID_EDIT_FOLD_TOGGLE_ALL);
-    GUICommandDictionary::InsertCommand("Edit.CollapseToLevel1",           ID_EDIT_FOLD_COLLAPSE_LEVEL1);
-    GUICommandDictionary::InsertCommand("Edit.CollapseToLevel2",           ID_EDIT_FOLD_COLLAPSE_LEVEL2);
-    GUICommandDictionary::InsertCommand("Edit.CollapseToLevel3",           ID_EDIT_FOLD_COLLAPSE_LEVEL3);
-    GUICommandDictionary::InsertCommand("Edit.ToggleFoldingEnabled",       ID_EDIT_FOLD_TOGGLE_ENABLED);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CollapseCurrentRegion",      ID_EDIT_FOLD_COLLAPSE_CURRENT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ExpandCurrentRegion",        ID_EDIT_FOLD_EXPAND_CURRENT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ToggleCurrentRegion",        ID_EDIT_FOLD_TOGGLE_CURRENT);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ExpandCurrentSubtree",       ID_EDIT_FOLD_EXPAND_SUBTREE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CollapseAllFolds",           ID_EDIT_FOLD_COLLAPSE_ALL);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ExpandAllFolds",             ID_EDIT_FOLD_EXPAND_ALL);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ToggleAllFolds",             ID_EDIT_FOLD_TOGGLE_ALL);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CollapseToLevel1",           ID_EDIT_FOLD_COLLAPSE_LEVEL1);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CollapseToLevel2",           ID_EDIT_FOLD_COLLAPSE_LEVEL2);
+    Platform::GUICommandDictionary::InsertCommand("Edit.CollapseToLevel3",           ID_EDIT_FOLD_COLLAPSE_LEVEL3);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ToggleFoldingEnabled",       ID_EDIT_FOLD_TOGGLE_ENABLED);
 //Text/Format
-    GUICommandDictionary::InsertCommand("Edit.JoinLines",                  ID_EDIT_FORMAT_JOIN_LINES);
-    GUICommandDictionary::InsertCommand("Edit.SplitLine",                  ID_EDIT_FORMAT_SPLIT_LINES);
-    GUICommandDictionary::InsertCommand("Edit.RemoveBlankLines",           ID_EDIT_FORMAT_REMOVE_BLANK);
-    GUICommandDictionary::InsertCommand("Edit.RemoveExcessiveBlankLines",  ID_EDIT_FORMAT_REMOVE_EXCESSIVE_BLANK);
-    GUICommandDictionary::InsertCommand("Edit.TrimLeadingSpaces",          ID_EDIT_FORMAT_TRIM_LEADING_SPACES);
-    GUICommandDictionary::InsertCommand("Edit.TrimExcessiveSpaces",        ID_EDIT_FORMAT_TRIM_EXCESSIVE_SPACES);
-    GUICommandDictionary::InsertCommand("Edit.TrimTrailingSpaces",         ID_EDIT_FORMAT_TRIM_TRAILING_SPACES);
+    Platform::GUICommandDictionary::InsertCommand("Edit.JoinLines",                  ID_EDIT_FORMAT_JOIN_LINES);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SplitLine",                  ID_EDIT_FORMAT_SPLIT_LINES);
+    Platform::GUICommandDictionary::InsertCommand("Edit.RemoveBlankLines",           ID_EDIT_FORMAT_REMOVE_BLANK);
+    Platform::GUICommandDictionary::InsertCommand("Edit.RemoveExcessiveBlankLines",  ID_EDIT_FORMAT_REMOVE_EXCESSIVE_BLANK);
+    Platform::GUICommandDictionary::InsertCommand("Edit.TrimLeadingSpaces",          ID_EDIT_FORMAT_TRIM_LEADING_SPACES);
+    Platform::GUICommandDictionary::InsertCommand("Edit.TrimExcessiveSpaces",        ID_EDIT_FORMAT_TRIM_EXCESSIVE_SPACES);
+    Platform::GUICommandDictionary::InsertCommand("Edit.TrimTrailingSpaces",         ID_EDIT_FORMAT_TRIM_TRAILING_SPACES);
 
-    GUICommandDictionary::InsertCommand("Edit.ColumnInsert",               ID_EDIT_COLUMN_INSERT_FILL);     
-    GUICommandDictionary::InsertCommand("Edit.ColumnInsertNumber",         ID_EDIT_COLUMN_INSERT_NUMBER);   
-    GUICommandDictionary::InsertCommand("Edit.ColumnLeftJustify",          ID_EDIT_COLUMN_LEFT_JUSTIFY);    
-    GUICommandDictionary::InsertCommand("Edit.ColumnCenterJustify",        ID_EDIT_COLUMN_CENTER_JUSTIFY);  
-    GUICommandDictionary::InsertCommand("Edit.ColumnRightJustify",         ID_EDIT_COLUMN_RIGT_JUSTIFY);    
+    Platform::GUICommandDictionary::InsertCommand("Edit.ColumnInsert",               ID_EDIT_COLUMN_INSERT_FILL);     
+    Platform::GUICommandDictionary::InsertCommand("Edit.ColumnInsertNumber",         ID_EDIT_COLUMN_INSERT_NUMBER);   
+    Platform::GUICommandDictionary::InsertCommand("Edit.ColumnLeftJustify",          ID_EDIT_COLUMN_LEFT_JUSTIFY);    
+    Platform::GUICommandDictionary::InsertCommand("Edit.ColumnCenterJustify",        ID_EDIT_COLUMN_CENTER_JUSTIFY);  
+    Platform::GUICommandDictionary::InsertCommand("Edit.ColumnRightJustify",         ID_EDIT_COLUMN_RIGT_JUSTIFY);    
 
-    GUICommandDictionary::InsertCommand("Edit.FileFormat_Winows",          ID_EDIT_FILE_FORMAT_WINOWS);
-    GUICommandDictionary::InsertCommand("Edit.FileFormat_Unix"  ,          ID_EDIT_FILE_FORMAT_UNIX  );
-    GUICommandDictionary::InsertCommand("Edit.FileFormat_Mac"   ,          ID_EDIT_FILE_FORMAT_MAC   );
+    Platform::GUICommandDictionary::InsertCommand("Edit.FileFormat_Winows",          ID_EDIT_FILE_FORMAT_WINOWS);
+    Platform::GUICommandDictionary::InsertCommand("Edit.FileFormat_Unix"  ,          ID_EDIT_FILE_FORMAT_UNIX  );
+    Platform::GUICommandDictionary::InsertCommand("Edit.FileFormat_Mac"   ,          ID_EDIT_FILE_FORMAT_MAC   );
 //Text
-    GUICommandDictionary::InsertCommand("Edit.StreamSelection",            ID_EDIT_STREAM_SEL);
-    GUICommandDictionary::InsertCommand("Edit.ColumnSelection",            ID_EDIT_COLUMN_SEL);
-    GUICommandDictionary::InsertCommand("Edit.ToggleSelectionMode",        ID_EDIT_TOGGLES_SEL);
-    GUICommandDictionary::InsertCommand("Edit.VisibleSpaces",              ID_EDIT_VIEW_WHITE_SPACE);
-    GUICommandDictionary::InsertCommand("Edit.LineNumbers",                ID_EDIT_VIEW_LINE_NUMBERS);
-    GUICommandDictionary::InsertCommand("Edit.SyntaxGutter",               ID_EDIT_VIEW_SYNTAX_GUTTER);
-    GUICommandDictionary::InsertCommand("Edit.Ruler",                      ID_EDIT_VIEW_RULER);
-    GUICommandDictionary::InsertCommand("Edit.FileSettings",               ID_EDIT_FILE_SETTINGS);
-    GUICommandDictionary::InsertCommand("Edit.PermanentSettings",          ID_APP_SETTINGS); //ID_EDIT_PERMANENT_SETTINGS
-    GUICommandDictionary::InsertCommand("Edit.ColumnMarkers",              ID_EDIT_VIEW_COLUMN_MARKERS);
-    GUICommandDictionary::InsertCommand("Edit.IndentGuide",                ID_EDIT_VIEW_INDENT_GUIDE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.StreamSelection",            ID_EDIT_STREAM_SEL);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ColumnSelection",            ID_EDIT_COLUMN_SEL);
+    Platform::GUICommandDictionary::InsertCommand("Edit.ToggleSelectionMode",        ID_EDIT_TOGGLES_SEL);
+    Platform::GUICommandDictionary::InsertCommand("Edit.VisibleSpaces",              ID_EDIT_VIEW_WHITE_SPACE);
+    Platform::GUICommandDictionary::InsertCommand("Edit.LineNumbers",                ID_EDIT_VIEW_LINE_NUMBERS);
+    Platform::GUICommandDictionary::InsertCommand("Edit.SyntaxGutter",               ID_EDIT_VIEW_SYNTAX_GUTTER);
+    Platform::GUICommandDictionary::InsertCommand("Edit.Ruler",                      ID_EDIT_VIEW_RULER);
+    Platform::GUICommandDictionary::InsertCommand("Edit.FileSettings",               ID_EDIT_FILE_SETTINGS);
+    Platform::GUICommandDictionary::InsertCommand("Edit.PermanentSettings",          ID_APP_SETTINGS); //ID_EDIT_PERMANENT_SETTINGS
+    Platform::GUICommandDictionary::InsertCommand("Edit.ColumnMarkers",              ID_EDIT_VIEW_COLUMN_MARKERS);
+    Platform::GUICommandDictionary::InsertCommand("Edit.IndentGuide",                ID_EDIT_VIEW_INDENT_GUIDE);
 //View
-    GUICommandDictionary::InsertCommand("View.Toolbar",                    ID_VIEW_TOOLBAR);
-    GUICommandDictionary::InsertCommand("View.StatusBar",                  ID_VIEW_STATUS_BAR);
-    GUICommandDictionary::InsertCommand("View.FilePanel",                  ID_VIEW_FILE_PANEL);
-    GUICommandDictionary::InsertCommand("View.History",                    ID_VIEW_HISTORY); // FRM
-    GUICommandDictionary::InsertCommand("View.Snippets",                   ID_VIEW_SNIPPETS);
-    GUICommandDictionary::InsertCommand("View.NextPane",                   ID_CUSTOM_NEXT_PANE); // there is a big difference
-    GUICommandDictionary::InsertCommand("View.PrevPane",                   ID_CUSTOM_PREV_PANE); // between ID_NEXT_PANE and ID_CUSTOM_NEXT_PANE
+    Platform::GUICommandDictionary::InsertCommand("View.Toolbar",                    ID_VIEW_TOOLBAR);
+    Platform::GUICommandDictionary::InsertCommand("View.StatusBar",                  ID_VIEW_STATUS_BAR);
+    Platform::GUICommandDictionary::InsertCommand("View.FilePanel",                  ID_VIEW_FILE_PANEL);
+    Platform::GUICommandDictionary::InsertCommand("View.History",                    ID_VIEW_HISTORY); // FRM
+    Platform::GUICommandDictionary::InsertCommand("View.Snippets",                   ID_VIEW_SNIPPETS);
+    Platform::GUICommandDictionary::InsertCommand("View.NextPane",                   ID_CUSTOM_NEXT_PANE); // there is a big difference
+    Platform::GUICommandDictionary::InsertCommand("View.PrevPane",                   ID_CUSTOM_PREV_PANE); // between ID_NEXT_PANE and ID_CUSTOM_NEXT_PANE
 //Window
-    GUICommandDictionary::InsertCommand("Window.NewWindow",                ID_WINDOW_NEW);
-    GUICommandDictionary::InsertCommand("Window.Cascade",                  ID_WINDOW_CASCADE);
-    GUICommandDictionary::InsertCommand("Window.TileHorizontally",         ID_WINDOW_TILE_HORZ);
-    GUICommandDictionary::InsertCommand("Window.TileVertically",           ID_WINDOW_TILE_VERT);
-    GUICommandDictionary::InsertCommand("Window.ArrangeIcons",             ID_WINDOW_ARRANGE);
-    GUICommandDictionary::InsertCommand("Window.LastWindow",               ID_WINDOW_LAST);
+    Platform::GUICommandDictionary::InsertCommand("Window.NewWindow",                ID_WINDOW_NEW);
+    Platform::GUICommandDictionary::InsertCommand("Window.Cascade",                  ID_WINDOW_CASCADE);
+    Platform::GUICommandDictionary::InsertCommand("Window.TileHorizontally",         ID_WINDOW_TILE_HORZ);
+    Platform::GUICommandDictionary::InsertCommand("Window.TileVertically",           ID_WINDOW_TILE_VERT);
+    Platform::GUICommandDictionary::InsertCommand("Window.ArrangeIcons",             ID_WINDOW_ARRANGE);
+    Platform::GUICommandDictionary::InsertCommand("Window.LastWindow",               ID_WINDOW_LAST);
 //Help
-    GUICommandDictionary::InsertCommand("Help.AboutOpenEditor",            ID_APP_ABOUT);
+    Platform::GUICommandDictionary::InsertCommand("Help.AboutOpenEditor",            ID_APP_ABOUT);
 //Workspace
-    GUICommandDictionary::InsertCommand("Workspace.Copy",                  ID_WORKSPACE_COPY);
-    GUICommandDictionary::InsertCommand("Workspace.Paste",                 ID_WORKSPACE_PASTE);
-    GUICommandDictionary::InsertCommand("Workspace.Save",                  ID_WORKSPACE_SAVE); 
-    GUICommandDictionary::InsertCommand("Workspace.SaveAs",                ID_WORKSPACE_SAVE_AS);
-    GUICommandDictionary::InsertCommand("Workspace.SaveQuick",             ID_WORKSPACE_SAVE_QUICK); 
-    GUICommandDictionary::InsertCommand("Workspace.Open",                  ID_WORKSPACE_OPEN);
-    GUICommandDictionary::InsertCommand("Workspace.OpenQuick",             ID_WORKSPACE_OPEN_QUICK); 
-    GUICommandDictionary::InsertCommand("Workspace.OpenAutosaved",         ID_WORKSPACE_OPEN_AUTOSAVED);
-    GUICommandDictionary::InsertCommand("Workspace.OpenClose",             ID_WORKSPACE_CLOSE);         
+    Platform::GUICommandDictionary::InsertCommand("Workspace.Copy",                  ID_WORKSPACE_COPY);
+    Platform::GUICommandDictionary::InsertCommand("Workspace.Paste",                 ID_WORKSPACE_PASTE);
+    Platform::GUICommandDictionary::InsertCommand("Workspace.Save",                  ID_WORKSPACE_SAVE); 
+    Platform::GUICommandDictionary::InsertCommand("Workspace.SaveAs",                ID_WORKSPACE_SAVE_AS);
+    Platform::GUICommandDictionary::InsertCommand("Workspace.SaveQuick",             ID_WORKSPACE_SAVE_QUICK); 
+    Platform::GUICommandDictionary::InsertCommand("Workspace.Open",                  ID_WORKSPACE_OPEN);
+    Platform::GUICommandDictionary::InsertCommand("Workspace.OpenQuick",             ID_WORKSPACE_OPEN_QUICK); 
+    Platform::GUICommandDictionary::InsertCommand("Workspace.OpenAutosaved",         ID_WORKSPACE_OPEN_AUTOSAVED);
+    Platform::GUICommandDictionary::InsertCommand("Workspace.OpenClose",             ID_WORKSPACE_CLOSE);         
 
 
 //SQLTools command set
 //View
-    GUICommandDictionary::InsertCommand("View.OpenFiles",                  ID_VIEW_OPEN_FILES);
-    GUICommandDictionary::InsertCommand("View.ObjectTree",                 ID_SQL_OBJ_VIEWER);
-    GUICommandDictionary::InsertCommand("View.ObjectTreeSetFocus",         ID_SQL_OBJ_VIEWER_SETFOCUS);
-    GUICommandDictionary::InsertCommand("View.Properties",                 ID_VIEW_PROPERTIES);
-    GUICommandDictionary::InsertCommand("View.ExplainPlan",                ID_SQL_PLAN_VIEWER);
-    GUICommandDictionary::InsertCommand("View.ObjectList",                 ID_SQL_DB_SOURCE);
-    GUICommandDictionary::InsertCommand("View.CodeOutline",                ID_VIEW_CODE_OUTLINE);
-    GUICommandDictionary::InsertCommand("View.FindInFiles",                ID_FILE_SHOW_GREP_OUTPUT);
+    Platform::GUICommandDictionary::InsertCommand("View.OpenFiles",                  ID_VIEW_OPEN_FILES);
+    Platform::GUICommandDictionary::InsertCommand("View.ObjectTree",                 ID_SQL_OBJ_VIEWER);
+    Platform::GUICommandDictionary::InsertCommand("View.ObjectTreeSetFocus",         ID_SQL_OBJ_VIEWER_SETFOCUS);
+    Platform::GUICommandDictionary::InsertCommand("View.Properties",                 ID_VIEW_PROPERTIES);
+    Platform::GUICommandDictionary::InsertCommand("View.ExplainPlan",                ID_SQL_PLAN_VIEWER);
+    Platform::GUICommandDictionary::InsertCommand("View.ObjectList",                 ID_SQL_DB_SOURCE);
+    Platform::GUICommandDictionary::InsertCommand("View.CodeOutline",                ID_VIEW_CODE_OUTLINE);
+    Platform::GUICommandDictionary::InsertCommand("View.FindInFiles",                ID_FILE_SHOW_GREP_OUTPUT);
 //Session
-    GUICommandDictionary::InsertCommand("Session.Connect",                 ID_SQL_CONNECT);
-    GUICommandDictionary::InsertCommand("Session.Disconnect",              ID_SQL_DISCONNECT);
-    GUICommandDictionary::InsertCommand("Session.Reconnect",               ID_SQL_RECONNECT);
-    GUICommandDictionary::InsertCommand("Session.Cancel",                  ID_SQL_CANCEL);
-    GUICommandDictionary::InsertCommand("Session.Commit",                  ID_SQL_COMMIT);
-    GUICommandDictionary::InsertCommand("Session.Rollback",                ID_SQL_ROLLBACK);
-    GUICommandDictionary::InsertCommand("Session.EnableDbmsOutput",        ID_SQL_DBMS_OUTPUT);
-    GUICommandDictionary::InsertCommand("Session.EnableSessionStatistics", ID_SQL_SESSION_STATISTICS);
-    GUICommandDictionary::InsertCommand("Session.RefreshObjectCache",      ID_SQL_REFRESH_OBJECT_CACHE);
-    GUICommandDictionary::InsertCommand("Session.ToggleReadOnly",          ID_SQL_READ_ONLY);
+    Platform::GUICommandDictionary::InsertCommand("Session.Connect",                 ID_SQL_CONNECT);
+    Platform::GUICommandDictionary::InsertCommand("Session.Disconnect",              ID_SQL_DISCONNECT);
+    Platform::GUICommandDictionary::InsertCommand("Session.Reconnect",               ID_SQL_RECONNECT);
+    Platform::GUICommandDictionary::InsertCommand("Session.Cancel",                  ID_SQL_CANCEL);
+    Platform::GUICommandDictionary::InsertCommand("Session.Commit",                  ID_SQL_COMMIT);
+    Platform::GUICommandDictionary::InsertCommand("Session.Rollback",                ID_SQL_ROLLBACK);
+    Platform::GUICommandDictionary::InsertCommand("Session.EnableDbmsOutput",        ID_SQL_DBMS_OUTPUT);
+    Platform::GUICommandDictionary::InsertCommand("Session.EnableSessionStatistics", ID_SQL_SESSION_STATISTICS);
+    Platform::GUICommandDictionary::InsertCommand("Session.RefreshObjectCache",      ID_SQL_REFRESH_OBJECT_CACHE);
+    Platform::GUICommandDictionary::InsertCommand("Session.ToggleReadOnly",          ID_SQL_READ_ONLY);
 //Script
-    GUICommandDictionary::InsertCommand("Script.Execute",                  ID_SQL_EXECUTE);
-    GUICommandDictionary::InsertCommand("Script.ExecuteFromCursor",        ID_SQL_EXECUTE_FROM_CURSOR);
-    GUICommandDictionary::InsertCommand("Script.HaltOnError",              ID_SQL_HALT_ON_ERROR);
-    GUICommandDictionary::InsertCommand("Script.ExecuteCurrent",           ID_SQL_EXECUTE_CURRENT);
-    GUICommandDictionary::InsertCommand("Script.ExecuteCurrentAlt",        ID_SQL_EXECUTE_CURRENT_ALT);
-    GUICommandDictionary::InsertCommand("Script.ExecuteCurrentAndStep",    ID_SQL_EXECUTE_CURRENT_AND_STEP);
-    GUICommandDictionary::InsertCommand("Script.ExecuteInSQLPlus",         ID_SQL_EXECUTE_IN_SQLPLUS);
-    GUICommandDictionary::InsertCommand("Script.NextError",                ID_SQL_NEXT_ERROR);
-    GUICommandDictionary::InsertCommand("Script.PreviousError",            ID_SQL_PREV_ERROR);
-    GUICommandDictionary::InsertCommand("Script.GetHistoryAndStepBack",    ID_SQL_HISTORY_GET_AND_STEPBACK);
-    GUICommandDictionary::InsertCommand("Script.StepForwardAndGetHistory", ID_SQL_HISTORY_STEPFORWARD_AND_GET);
-    GUICommandDictionary::InsertCommand("Script.FindObject",               ID_SQL_DESCRIBE);
-    GUICommandDictionary::InsertCommand("Script.QuickQuery",               ID_SQL_QUICK_QUERY);
-    GUICommandDictionary::InsertCommand("Script.QuickCount",               ID_SQL_QUICK_COUNT);
-    GUICommandDictionary::InsertCommand("Script.LoadDDL",                  ID_SQL_LOAD);
-    GUICommandDictionary::InsertCommand("Script.LoadDDLWithDbmsMetadata",  ID_SQL_LOAD_WITH_DBMS_METADATA);
-    GUICommandDictionary::InsertCommand("Script.ExplainPlan",              ID_SQL_EXPLAIN_PLAN);
-    GUICommandDictionary::InsertCommand("Script.SubstitutionVariables",    ID_SQL_SUBSTITUTION_VARIABLES);
+    Platform::GUICommandDictionary::InsertCommand("Script.Execute",                  ID_SQL_EXECUTE);
+    Platform::GUICommandDictionary::InsertCommand("Script.ExecuteFromCursor",        ID_SQL_EXECUTE_FROM_CURSOR);
+    Platform::GUICommandDictionary::InsertCommand("Script.HaltOnError",              ID_SQL_HALT_ON_ERROR);
+    Platform::GUICommandDictionary::InsertCommand("Script.ExecuteCurrent",           ID_SQL_EXECUTE_CURRENT);
+    Platform::GUICommandDictionary::InsertCommand("Script.ExecuteCurrentAlt",        ID_SQL_EXECUTE_CURRENT_ALT);
+    Platform::GUICommandDictionary::InsertCommand("Script.ExecuteCurrentAndStep",    ID_SQL_EXECUTE_CURRENT_AND_STEP);
+    Platform::GUICommandDictionary::InsertCommand("Script.ExecuteInSQLPlus",         ID_SQL_EXECUTE_IN_SQLPLUS);
+    Platform::GUICommandDictionary::InsertCommand("Script.NextError",                ID_SQL_NEXT_ERROR);
+    Platform::GUICommandDictionary::InsertCommand("Script.PreviousError",            ID_SQL_PREV_ERROR);
+    Platform::GUICommandDictionary::InsertCommand("Script.GetHistoryAndStepBack",    ID_SQL_HISTORY_GET_AND_STEPBACK);
+    Platform::GUICommandDictionary::InsertCommand("Script.StepForwardAndGetHistory", ID_SQL_HISTORY_STEPFORWARD_AND_GET);
+    Platform::GUICommandDictionary::InsertCommand("Script.FindObject",               ID_SQL_DESCRIBE);
+    Platform::GUICommandDictionary::InsertCommand("Script.QuickQuery",               ID_SQL_QUICK_QUERY);
+    Platform::GUICommandDictionary::InsertCommand("Script.QuickCount",               ID_SQL_QUICK_COUNT);
+    Platform::GUICommandDictionary::InsertCommand("Script.LoadDDL",                  ID_SQL_LOAD);
+    Platform::GUICommandDictionary::InsertCommand("Script.LoadDDLWithDbmsMetadata",  ID_SQL_LOAD_WITH_DBMS_METADATA);
+    Platform::GUICommandDictionary::InsertCommand("Script.ExplainPlan",              ID_SQL_EXPLAIN_PLAN);
+    Platform::GUICommandDictionary::InsertCommand("Script.SubstitutionVariables",    ID_SQL_SUBSTITUTION_VARIABLES);
 //Grid
-    GUICommandDictionary::InsertCommand("Grid.ShowPopupViewer",            ID_GRID_POPUP);
+    Platform::GUICommandDictionary::InsertCommand("Grid.ShowPopupViewer",            ID_GRID_POPUP);
 //Tools
-    GUICommandDictionary::InsertCommand("Tools.ExtractSchemaDDL",          ID_SQL_EXTRACT_SCHEMA);
-    GUICommandDictionary::InsertCommand("Tools.TableTransformationHelper", ID_SQL_TABLE_TRANSFORMER);
-    GUICommandDictionary::InsertCommand("Tools.SessionDdlGridSettings",    ID_APP_SETTINGS);
+    Platform::GUICommandDictionary::InsertCommand("Tools.ExtractSchemaDDL",          ID_SQL_EXTRACT_SCHEMA);
+    Platform::GUICommandDictionary::InsertCommand("Tools.TableTransformationHelper", ID_SQL_TABLE_TRANSFORMER);
+    Platform::GUICommandDictionary::InsertCommand("Tools.SessionDdlGridSettings",    ID_APP_SETTINGS);
 //Window
-    GUICommandDictionary::InsertCommand("Window.NextPane",                 ID_CUSTOM_NEXT_PANE);
-    GUICommandDictionary::InsertCommand("Window.PreviousPane",             ID_CUSTOM_PREV_PANE);
-    GUICommandDictionary::InsertCommand("Window.NextTab",                  ID_CUSTOM_NEXT_TAB);
-    GUICommandDictionary::InsertCommand("Window.PreviousTab",              ID_CUSTOM_PREV_TAB);
-    GUICommandDictionary::InsertCommand("Window.ActivateSplitter",         ID_WINDOW_SPLIT);
-    GUICommandDictionary::InsertCommand("Window.SplitterDown",             ID_CUSTOM_SPLITTER_DOWN);
-    GUICommandDictionary::InsertCommand("Window.SplitterUp",               ID_CUSTOM_SPLITTER_UP);
-    GUICommandDictionary::InsertCommand("Window.PrevWindow",               ID_WINDOW_PREV);
-    GUICommandDictionary::InsertCommand("Window.NextWindow",               ID_WINDOW_NEXT);
+    Platform::GUICommandDictionary::InsertCommand("Window.NextPane",                 ID_CUSTOM_NEXT_PANE);
+    Platform::GUICommandDictionary::InsertCommand("Window.PreviousPane",             ID_CUSTOM_PREV_PANE);
+    Platform::GUICommandDictionary::InsertCommand("Window.NextTab",                  ID_CUSTOM_NEXT_TAB);
+    Platform::GUICommandDictionary::InsertCommand("Window.PreviousTab",              ID_CUSTOM_PREV_TAB);
+    Platform::GUICommandDictionary::InsertCommand("Window.ActivateSplitter",         ID_WINDOW_SPLIT);
+    Platform::GUICommandDictionary::InsertCommand("Window.SplitterDown",             ID_CUSTOM_SPLITTER_DOWN);
+    Platform::GUICommandDictionary::InsertCommand("Window.SplitterUp",               ID_CUSTOM_SPLITTER_UP);
+    Platform::GUICommandDictionary::InsertCommand("Window.PrevWindow",               ID_WINDOW_PREV);
+    Platform::GUICommandDictionary::InsertCommand("Window.NextWindow",               ID_WINDOW_NEXT);
 //Help
-    GUICommandDictionary::InsertCommand("Help.Help",                       ID_HELP);
-    GUICommandDictionary::InsertCommand("Help.SqlHelp",                    ID_SQL_HELP);
-    GUICommandDictionary::InsertCommand("Help.ContextHelp",                ID_CONTEXT_HELP);
+    Platform::GUICommandDictionary::InsertCommand("Help.Help",                       ID_HELP);
+    Platform::GUICommandDictionary::InsertCommand("Help.SqlHelp",                    ID_SQL_HELP);
+    Platform::GUICommandDictionary::InsertCommand("Help.ContextHelp",                ID_CONTEXT_HELP);
 
-    GUICommandDictionary::InsertCommand("Test",                            ID_TEST);
+    Platform::GUICommandDictionary::InsertCommand("Test",                            ID_TEST);
     }
 
     // only a keymap "custom" is loading from a file and can be changed by a user, 
@@ -323,7 +323,7 @@ void CSQLToolsApp::InitGUICommand ()
     bool custom = !stricmp(keymap.c_str(), "custom");
     keymap += ".keymap";
 
-    if (custom && ConfigFilesLocator::GetFilePath(Text::wstr(keymap).c_str(), path))
+    if (custom && Platform::ConfigFilesLocator::GetFilePath(Text::wstr(keymap).c_str(), path))
         is.reset(new std::ifstream(path.c_str()));
     else
     {
@@ -339,7 +339,7 @@ void CSQLToolsApp::InitGUICommand ()
             THROW_APP_EXCEPTION("Cannot load \"" +  keymap + "\" from the application resources.");
     }
 
-    GUICommandDictionary::BuildAcceleratorTable(*is.get(), m_accelTable);
+    Platform::GUICommandDictionary::BuildAcceleratorTable(*is.get(), m_accelTable);
 }
 
 void CSQLToolsApp::UpdateAccelAndMenu ()
@@ -352,14 +352,14 @@ void CSQLToolsApp::UpdateAccelAndMenu ()
             if (pTemplate && pTemplate->IsKindOf(RUNTIME_CLASS(CMultiDocTemplate)))
             {
                 ((CMultiDocTemplate*)pTemplate)->m_hAccelTable = m_accelTable;
-                GUICommandDictionary::AddAccelDescriptionToMenu(((CMultiDocTemplate*)pTemplate)->m_hMenuShared);
+                Platform::GUICommandDictionary::AddAccelDescriptionToMenu(((CMultiDocTemplate*)pTemplate)->m_hMenuShared);
             }
         }
 
         if (m_pMainWnd->IsKindOf(RUNTIME_CLASS(CFrameWnd)))
         {
             ((CFrameWnd*)m_pMainWnd)->m_hAccelTable = m_accelTable;
-            GUICommandDictionary::AddAccelDescriptionToMenu(((CFrameWnd*)m_pMainWnd)->m_hMenuDefault);
+            Platform::GUICommandDictionary::AddAccelDescriptionToMenu(((CFrameWnd*)m_pMainWnd)->m_hMenuDefault);
         }
 
     }
@@ -386,13 +386,13 @@ void CSQLToolsApp::UpdateAccelAndMenu ()
             int dblKeyAccelInx = theApp.GetDblKeyAccelInx();
             theApp.CancelWaitingForSecondAccelKey();
 
-            std::vector<std::pair<Command,string> > commands;
-            GUICommandDictionary::GetDblKeyCommnds(dblKeyAccelInx, commands);
+            std::vector<std::pair<Platform::Command,string> > commands;
+            Platform::GUICommandDictionary::GetDblKeyCommnds(dblKeyAccelInx, commands);
 
             CMenu menu;
             menu.CreatePopupMenu();
 
-            std::vector<std::pair<Command,string> >::const_iterator it = commands.begin();
+            std::vector<std::pair<Platform::Command,string> >::const_iterator it = commands.begin();
 
             for (; it != commands.end(); ++it)
                 menu.AppendMenu(MF_STRING|MF_ENABLED, it->first, Text::wstr(it->second).c_str());
@@ -400,7 +400,7 @@ void CSQLToolsApp::UpdateAccelAndMenu ()
             CRect rect;
             AfxGetMainWnd()->GetWindowRect(rect);
 
-            //Common::GUICommandDictionary::AddAccelDescriptionToMenu(menu.m_hMenu);
+            //Platform::GUICommandDictionary::AddAccelDescriptionToMenu(menu.m_hMenu);
             menu.TrackPopupMenu(TPM_CENTERALIGN|TPM_VCENTERALIGN|TPM_RIGHTBUTTON,
                 rect.left + rect.Width()/2, rect.top + rect.Height()/2, AfxGetMainWnd());
         }
@@ -411,7 +411,7 @@ void CSQLToolsApp::OnDblKeyAccel (UINT nID)
 {
     string desc;
     m_dblKeyAccelInx = nID - ID_APP_DBLKEYACCEL_FIRST;
-    if (GUICommandDictionary::GetDblKeyDescription(m_dblKeyAccelInx, desc))
+    if (Platform::GUICommandDictionary::GetDblKeyDescription(m_dblKeyAccelInx, desc))
     {
         desc +=  " was pressed. Waiting for second key of chord...";
         Global::SetStatusText(desc.c_str(), TRUE);
@@ -424,11 +424,11 @@ BOOL CSQLToolsApp::PreTranslateMessage (MSG* pMsg)
 {
     if (m_dblKeyAccelInx != -1)
     {
-        Common::Command commandId;
-        Common::VKey vkey = static_cast<Common::VKey>(pMsg->wParam);
+        Platform::Command commandId;
+        Platform::VKey vkey = static_cast<Platform::VKey>(pMsg->wParam);
 
         if (pMsg->message == WM_KEYDOWN
-        && GUICommandDictionary::GetDblKeyAccelCmdId(m_dblKeyAccelInx, vkey, commandId))
+        && Platform::GUICommandDictionary::GetDblKeyAccelCmdId(m_dblKeyAccelInx, vkey, commandId))
         {
             pMsg->message = WM_NULL;
             m_dblKeyAccelInx = -1;
@@ -442,7 +442,7 @@ BOOL CSQLToolsApp::PreTranslateMessage (MSG* pMsg)
             || (pMsg->message > WM_MOUSEFIRST && pMsg->message <= WM_MOUSELAST))
         {
             string desc;
-            GUICommandDictionary::GetDblKeyDescription(m_dblKeyAccelInx, desc, vkey);
+            Platform::GUICommandDictionary::GetDblKeyDescription(m_dblKeyAccelInx, desc, vkey);
             desc +=  "   is not an acceleration sequence.";
             Global::SetStatusText(desc.c_str(), TRUE);
             pMsg->message = WM_NULL;

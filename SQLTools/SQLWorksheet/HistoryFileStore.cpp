@@ -26,10 +26,10 @@
 #include "HistoryFileStore.h"
 #include "Text/StringTransforms.h"
 #include "Text/EscapeSequences.h"
-#include "COMMON/AppGlobal.h"
-#include "COMMON/FileSystemAccess.h"
-#include "COMMON/ConfigFilesLocator.h"
-#include "COMMON/ExceptionHandling.h"
+#include "Platform/AppGlobal.h"
+#include "Platform/FileSystemAccess.h"
+#include "Platform/ConfigFilesLocator.h"
+#include "Platform/ExceptionHandling.h"
 
 //TODO: test ALL!!
 
@@ -60,7 +60,7 @@
 
     bool file_exists (const wchar_t* filename)
     {
-        return AppGetFileAttrs(filename, (DWORD*)0);
+        return Platform::AppGetFileAttrs(filename, (DWORD*)0);
     }
 
     class FileLock
@@ -127,8 +127,8 @@ HistoryFileStore& HistoryFileStore::GetInstance ()
 {
     if (theInstance.m_folder.empty())
     {
-        ASSERT(!Common::ConfigFilesLocator::GetBaseFolder().empty());
-        theInstance.SetFolder((Common::ConfigFilesLocator::GetBaseFolder() + L"\\SqlHistory").c_str());
+        ASSERT(!Platform::ConfigFilesLocator::GetBaseFolder().empty());
+        theInstance.SetFolder((Platform::ConfigFilesLocator::GetBaseFolder() + L"\\SqlHistory").c_str());
     }
 
     return theInstance;
@@ -297,7 +297,7 @@ void HistoryFileStore::Load (HistorySource& src, const wchar_t* filename)
         if (in.is_open())
         {
             __int64 lastWriteTime;
-            VERIFY(AppGetFileAttrs(histFilename.c_str(), 0, 0, 0, &lastWriteTime));
+            VERIFY(Platform::AppGetFileAttrs(histFilename.c_str(), 0, 0, 0, &lastWriteTime));
             src.SetHistoryFileTime(lastWriteTime);
 
             string buffer;
@@ -401,7 +401,7 @@ void HistoryFileStore::Save (HistorySource& src, const wchar_t* filename)
             if (::PathFileExists(histFilename.c_str()))
             {
                 __int64 lastWriteTime;
-                VERIFY(AppGetFileAttrs(histFilename.c_str(), 0, 0, 0, &lastWriteTime));
+                VERIFY(Platform::AppGetFileAttrs(histFilename.c_str(), 0, 0, 0, &lastWriteTime));
            
                 if (src.GetHistoryFileTime() != lastWriteTime) // merging
                 {

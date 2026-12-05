@@ -59,6 +59,9 @@
     <Filter Include="Text">
       <UniqueIdentifier>{2a71cf57-84b5-4d80-8d51-efaa9226b95a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Platform">
+      <UniqueIdentifier>{b101fc23-8737-423f-a877-7e46de789152}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Common">
       <UniqueIdentifier>{b59f6292-a0cf-4483-994e-7d057604294c}</UniqueIdentifier>
       <Extensions>*.*</Extensions>
@@ -926,8 +929,8 @@
     <ClInclude Include="Settings\SQLToolsSettingsXmlStreamer.h">
       <Filter>Settings</Filter>
     </ClInclude>
-    <ClInclude Include="Common\XmlStreamerBase.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\XmlStreamerBase.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="ConnectData\Base64Text.h">
       <Filter>ConnectData</Filter>
@@ -1121,26 +1124,26 @@
     <ClInclude Include="OpenGrid\PopupViewer.h">
       <Filter>OpenGrid</Filter>
     </ClInclude>
-    <ClInclude Include="Common\AppGlobal.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\AppGlobal.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="Common\ComboHistory.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\FileSystemAccess.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\FileSystemAccess.h">
+      <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ClipboardTransfer.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\ClipboardTransfer.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="Text\ResourceText.h">
       <Filter>Text</Filter>
     </ClInclude>
-    <ClInclude Include="Common\clock64.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\clock64.h">
+      <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ConfigFilesLocator.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\ConfigFilesLocator.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="Common\CustomShellContextMenu.h">
       <Filter>Common</Filter>
@@ -1157,8 +1160,8 @@
     <ClInclude Include="Common\ErrorDlg.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\ExceptionHandling.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\ExceptionHandling.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="Common\FakeRClick.h">
       <Filter>Common</Filter>
@@ -1175,11 +1178,11 @@
     <ClInclude Include="Containers\FixedArray.h">
       <Filter>Containers</Filter>
     </ClInclude>
-    <ClInclude Include="Common\GlobalMutex.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\GlobalMutex.h">
+      <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\GUICommandDictionary.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\GUICommandDictionary.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="Common\InputDlg.h">
       <Filter>Common</Filter>
@@ -1193,8 +1196,8 @@
     <ClInclude Include="Common\ManagedListCtrlFilterDlg.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\MemoryMappedFile.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\MemoryMappedFile.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="Text\MyUtf.h">
       <Filter>Text</Filter>
@@ -1208,17 +1211,17 @@
     <ClInclude Include="Common\OETabCtrl.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\OsException.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\OsException.h">
+      <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\OsInfo.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\OsInfo.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="Common\PlSqlParser.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\Properties.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\Properties.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="Common\PropertySheetMem.h">
       <Filter>Common</Filter>
@@ -1253,8 +1256,8 @@
     <ClInclude Include="Common\RecentFileWnd.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\SEException.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\SEException.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="Common\SimpleDragDataSource.h">
       <Filter>Common</Filter>
@@ -1262,8 +1265,8 @@
     <ClInclude Include="Common\SnippetListWnd.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\StackTracer.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\StackTracer.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="Text\AlternativeQuote.h">
       <Filter>Text</Filter>
@@ -1283,8 +1286,8 @@
     <ClInclude Include="Common\DisplayFormatting.h">
       <Filter>Common</Filter>
     </ClInclude>
-    <ClInclude Include="Common\TempFileTracker.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\TempFileTracker.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="Common\VisualAttributes.h">
       <Filter>Common</Filter>
@@ -1298,8 +1301,8 @@
     <ClInclude Include="ThirdParty\TextEncodingDetect\text_encoding_detect.h">
       <Filter>ThirdParty\TextEncodingDetect</Filter>
     </ClInclude>
-    <ClInclude Include="Common\XmlDocumentFile.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="Platform\XmlDocumentFile.h">
+      <Filter>Platform</Filter>
     </ClInclude>
     <ClInclude Include="OpenEditor\WindowsCodepage.h">
       <Filter>OpenEditor</Filter>
@@ -2186,8 +2189,8 @@
     <ClCompile Include="Settings\SQLToolsSettingsXmlStreamer.cpp">
       <Filter>Settings</Filter>
     </ClCompile>
-    <ClCompile Include="Common\XmlStreamerBase.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\XmlStreamerBase.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\ConnectData.cpp">
       <Filter>ConnectData</Filter>
@@ -2384,26 +2387,26 @@
     <ClCompile Include="OpenEditor\OEView_7.cpp">
       <Filter>OpenEditor</Filter>
     </ClCompile>
-    <ClCompile Include="Common\AppGlobal.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\AppGlobal.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="Common\ComboHistory.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\FileSystemAccess.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\FileSystemAccess.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ClipboardTransfer.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\ClipboardTransfer.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="Text\ResourceText.cpp">
       <Filter>Text</Filter>
     </ClCompile>
-    <ClCompile Include="Common\clock64.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\clock64.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ConfigFilesLocator.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\ConfigFilesLocator.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="Common\CustomShellContextMenu.cpp">
       <Filter>Common</Filter>
@@ -2420,8 +2423,8 @@
     <ClCompile Include="Common\ErrorDlg.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\ExceptionHandling.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\ExceptionHandling.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="Common\FakeRClick.cpp">
       <Filter>Common</Filter>
@@ -2435,11 +2438,11 @@
     <ClCompile Include="Text\FilenameTemplate.cpp">
       <Filter>Text</Filter>
     </ClCompile>
-    <ClCompile Include="Common\GlobalMutex.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\GlobalMutex.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
-    <ClCompile Include="Common\GUICommandDictionary.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\GUICommandDictionary.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="Common\InputDlg.cpp">
       <Filter>Common</Filter>
@@ -2453,8 +2456,8 @@
     <ClCompile Include="Common\ManagedListCtrlFilterDlg.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\MemoryMappedFile.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\MemoryMappedFile.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="Text\MyUtf.cpp">
       <Filter>Text</Filter>
@@ -2462,11 +2465,11 @@
     <ClCompile Include="Common\OETabCtrl.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\OsException.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\OsException.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
-    <ClCompile Include="Common\OsInfo.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\OsInfo.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="Common\PropertySheetMem.cpp">
       <Filter>Common</Filter>
@@ -2495,8 +2498,8 @@
     <ClCompile Include="Common\RecentFileWnd.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\SEException.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\SEException.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="Common\SimpleDragDataSource.cpp">
       <Filter>Common</Filter>
@@ -2504,8 +2507,8 @@
     <ClCompile Include="Common\SnippetListWnd.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\StackTracer.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\StackTracer.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="Text\AlternativeQuote.cpp">
       <Filter>Text</Filter>
@@ -2525,8 +2528,8 @@
     <ClCompile Include="Common\DisplayFormatting.cpp">
       <Filter>Common</Filter>
     </ClCompile>
-    <ClCompile Include="Common\TempFileTracker.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\TempFileTracker.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="Common\VisualAttributes.cpp">
       <Filter>Common</Filter>
@@ -2540,8 +2543,8 @@
     <ClCompile Include="ThirdParty\TextEncodingDetect\text_encoding_detect.cpp">
       <Filter>ThirdParty\TextEncodingDetect</Filter>
     </ClCompile>
-    <ClCompile Include="Common\XmlDocumentFile.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="Platform\XmlDocumentFile.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\WindowsCodepage.cpp">
       <Filter>OpenEditor</Filter>

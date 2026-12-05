@@ -24,7 +24,7 @@
 #include <signal.h>
 #include "ExceptionHandling.h"
 #include "StackTracer.h"
-#include "ErrorDlg.h"
+#include "Common/ErrorDlg.h"
 #include "OsInfo.h"
 #include "Text/MyUtf.h"
 
@@ -46,7 +46,7 @@ static const char* REPORT_TITLE =
     "";
 #endif
 
-namespace Common
+namespace Platform
 {
     using namespace std;
 

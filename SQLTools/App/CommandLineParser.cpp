@@ -23,7 +23,7 @@
 // 09.01.2005 (ak) bug fix: GetConnectionInfo does not handle "/@alias..."
 
 #include "StdAfx.h"
-#include "COMMON/FileSystemAccess.h"
+#include "Platform/FileSystemAccess.h"
 #include "OpenEditor/OEDocument.h"
 #include "CommandLineparser.h"
 
@@ -241,7 +241,7 @@ void CCommandLineParser::Pack (CString& data) const
         CString path;
 
         if (!it->empty())
-            Common::AppGetFullPathName(it->c_str(), path);
+            Platform::AppGetFullPathName(it->c_str(), path);
 
         out << (LPCTSTR)path << std::endl;
     }

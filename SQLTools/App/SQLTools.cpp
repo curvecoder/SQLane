@@ -25,9 +25,9 @@
 using namespace Gdiplus;
 
 #include "App/SQLTools.h"
-#include "COMMON/AppGlobal.h"
-#include "COMMON/FileSystemAccess.h"
-#include "COMMON/ExceptionHandling.h"
+#include "Platform/AppGlobal.h"
+#include "Platform/FileSystemAccess.h"
+#include "Platform/ExceptionHandling.h"
 #include "FileWatch/FileWatch.h"
 #include "App/MainFrm.h"
 #include "App/ChildFrm.h"
@@ -36,10 +36,10 @@ using namespace Gdiplus;
 #include "OpenEditor/OESettings.h"   // OpenEditor::SetKeymapLayoutList
 #include "CommandLineparser.h"
 #include "VersionInfo.rh"
-#include <COMMON/OsInfo.h>
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/OsInfo.h>
+#include <Platform/ExceptionHandling.h>
 #include "Containers/NVector.h"
-#include <COMMON/ConfigFilesLocator.h>
+#include <Platform/ConfigFilesLocator.h>
 #include "DatabaseBrowser/ObjectTree_Builder.h"
 #include "Threading/Thread.h"
 #include "Threading/TaskQueue.h"
@@ -236,7 +236,7 @@ CSQLToolsApp theApp;
     static void app_info (std::string& name, std::string& info, std::string& filePrefix)
     {
         name = SQLTOOLS_VERSION;
-        info = string("OCI.DLL: ") + getDllVersionProperty("OCI.DLL", "FileVersion");
+        info = string("OCI.DLL: ") + Platform::getDllVersionProperty("OCI.DLL", "FileVersion");
 
         if (const char* oracle_home = getenv("ORACLE_HOME"))
         {
@@ -289,10 +289,10 @@ CSQLToolsApp theApp;
     // for import; its Instances folder holds the open editors of its own sessions and stays there.
     static void import_sqltools_settings ()
     {
-        const std::wstring sqltoolsFolder = Common::ConfigFilesLocator::LocateConfiguration(L"GNU\\SQLToolsU", L"SharedDataU", L"settings.xml");
+        const std::wstring sqltoolsFolder = Platform::ConfigFilesLocator::LocateConfiguration(L"GNU\\SQLToolsU", L"SharedDataU", L"settings.xml");
         if (sqltoolsFolder.empty())
         {
-            Common::ConfigFilesLocator::ImportFromOldConfiguration (L"GNU\\SQLTools", L"SharedData", L"settings.xml",
+            Platform::ConfigFilesLocator::ImportFromOldConfiguration (L"GNU\\SQLTools", L"SharedData", L"settings.xml",
                 L"connections.xml,custom.keymap,favorites.xml,history.xml,languages.xml,schemaddl.xml,settings.xml,sqltools.xml,SQLToolsApp.ini,templates.xml");
             return;
         }
@@ -302,7 +302,7 @@ CSQLToolsApp theApp;
         if (::MessageBox(NULL, question.c_str(), L"SQLane Setup", MB_ICONQUESTION|MB_YESNO) != IDYES)
             return;
 
-        std::vector<std::wstring> failed = Common::ConfigFilesLocator::CopyConfiguration(sqltoolsFolder, L"Instances");
+        std::vector<std::wstring> failed = Platform::ConfigFilesLocator::CopyConfiguration(sqltoolsFolder, L"Instances");
         if (!copy_sqltools_workspace())
             failed.push_back(L"window layout (registry key HKCU\\Software\\KochWare\\SQLToolsU)");
         if (failed.empty())
@@ -334,9 +334,9 @@ BOOL CSQLToolsApp::InitInstance()
         m_pFavoritesList = shared_ptr<FavoritesList>(new FavoritesList);
 
         InitCommonControls();
-        Common::SetAppInfoFn(app_info);
-        SEException::InstallSETranslator();
-        set_terminate(Common::terminate);
+        Platform::SetAppInfoFn(app_info);
+        Platform::SEException::InstallSETranslator();
+        set_terminate(Platform::terminate);
 
         if (!AfxOleInit()) { AfxMessageBox(L"OLE Initialization failed!"); return FALSE; }
 
@@ -347,7 +347,7 @@ BOOL CSQLToolsApp::InitInstance()
 
         getSettings().AddSubscriber(this);
         
-        if (Common::ConfigFilesLocator::Initialize(L"SQLane", L"SharedDataU", L"settings.xml"))
+        if (Platform::ConfigFilesLocator::Initialize(L"SQLane", L"SharedDataU", L"settings.xml"))
             import_sqltools_settings();
         LoadSettings();
         COEDocument::LoadSettingsCatalog(); // Load editor settings
@@ -362,9 +362,9 @@ BOOL CSQLToolsApp::InitInstance()
         // blocks the message loop - the harness then sees only a COM timeout and
         // the report is lost with the process it has to kill. Capture routes it to
         // the command's reply instead, so it lands in the suite's *.out transcript
-        // (Common::SetExceptionCapture, drained by TestController::Handle).
+        // (Platform::SetExceptionCapture, drained by TestController::Handle).
         // An interactive run keeps the dialog: there somebody is watching.
-        Common::SetExceptionCapture(m_commandLineParser.GetAutomatedTesting());
+        Platform::SetExceptionCapture(m_commandLineParser.GetAutomatedTesting());
 
         // Must happen before AllowThisInstance(): that single-instance probe
         // looks up a window by CMDIMainFrame::m_cszClassName, and so does
@@ -389,8 +389,8 @@ BOOL CSQLToolsApp::InitInstance()
         if (!AllowThisInstance())
             return FALSE;
 
-        m_pRecentFileList->Open(Common::ConfigFilesLocator::GetBaseFolder() + L"\\history.xml");
-        m_pFavoritesList->Open(Common::ConfigFilesLocator::GetBaseFolder() + L"\\favorites.xml");
+        m_pRecentFileList->Open(Platform::ConfigFilesLocator::GetBaseFolder() + L"\\history.xml");
+        m_pFavoritesList->Open(Platform::ConfigFilesLocator::GetBaseFolder() + L"\\favorites.xml");
 
         InitContextMenuManager(); // FRM
         m_commandLineParser.SetStartingDefaults();
@@ -552,7 +552,7 @@ int CSQLToolsApp::ExitInstance()
     else
         OpenEditor::ParseQueue::Destroy();
 
-    SEException::UninstallSETranslator();
+    Platform::SEException::UninstallSETranslator();
 
     return retVal;
 }
@@ -624,7 +624,7 @@ void CSQLToolsApp::OnEditPermanetSettings()
 void CSQLToolsApp::OnSqlHelp()
 {
     CString path;
-    AppGetPath(path);
+    Platform::AppGetPath(path);
     ::HtmlHelp(*AfxGetMainWnd(), path + L"\\sqlqkref.chm", HH_DISPLAY_TOPIC, 0);
 }
 
@@ -641,7 +641,7 @@ void CSQLToolsApp::OnSQLToolsOnTheWeb()
 
 void CSQLToolsApp::OnAppSettingsFoder()
 {
-    HINSTANCE result = ShellExecute( NULL, L"open", Common::ConfigFilesLocator::GetBaseFolder().c_str(), NULL, NULL, SW_SHOW);
+    HINSTANCE result = ShellExecute( NULL, L"open", Platform::ConfigFilesLocator::GetBaseFolder().c_str(), NULL, NULL, SW_SHOW);
 
     if((INT_PTR)result <= HINSTANCE_ERROR)
     {

@@ -23,7 +23,7 @@
 #include "OCI8/BCursor.h"
 #include "Text/Substitutor.h"
 #include "Text/StringTransforms.h"
-#include "COMMON/AppGlobal.h"
+#include "Platform/AppGlobal.h"
 #include "COMMON/InputDlg.h"
 #include "Dialogs/ConfirmationDlg.h"
 #include "Threading/TaskQueue.h"

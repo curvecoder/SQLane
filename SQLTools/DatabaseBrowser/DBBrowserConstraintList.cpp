@@ -25,7 +25,7 @@
 #include "OCI8/BCursor.h"
 #include "Text/Substitutor.h"
 #include "Text/StringTransforms.h"
-#include "COMMON/AppGlobal.h"
+#include "Platform/AppGlobal.h"
 #include "Threading/TaskQueue.h"
 #include "App/DbObjectNameFormatter.h" // for DbObjectNameFormatter::GetSafeDatabaseObjectName
 #include <App/ActivePrimeExecutionNote.h>

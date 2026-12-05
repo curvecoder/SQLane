@@ -31,7 +31,7 @@ static char THIS_FILE[] = __FILE__;
 
 using namespace std;
 
-namespace Common
+namespace Platform
 {
 
 void AppWalkDir (LPCTSTR szPath, LPCTSTR szFileMask,
@@ -191,7 +191,7 @@ bool AppGetFileAttrs (LPCTSTR szPath, BY_HANDLE_FILE_INFORMATION* pInfo)
         ::CloseHandle(hFile);
     }
 
-    TRACE("Common::AppGetFileAttrs failed for %s", szPath);
+    TRACE("Platform::AppGetFileAttrs failed for %s", szPath);
     return false;
 }
 
@@ -284,4 +284,4 @@ void AppGetLastError (CString& lastError)
         lastError.Format(L"Unknown system error - %d", dwErrCode);
 }
 
-}//namespace Common
+}//namespace Platform

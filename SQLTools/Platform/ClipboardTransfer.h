@@ -24,7 +24,7 @@
 
 #include <string>
 
-namespace Common
+namespace Platform
 {
     void AppCopyTextToClipboard (const CString& theText);
 
@@ -35,6 +35,6 @@ namespace Common
     bool AppGetDragAndDroData (std::string&, COleDataObject*, CLIPFORMAT = CF_TEXT);
     bool AppGetDragAndDroData (std::wstring&, COleDataObject*, CLIPFORMAT = CF_UNICODETEXT);
     bool AppGetDragAndDroData (CString&, COleDataObject*, CLIPFORMAT = CF_UNICODETEXT);
-}//namespace Common
+}//namespace Platform
 
 #endif//__ClipboardTransfer_h__

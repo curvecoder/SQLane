@@ -23,7 +23,7 @@
 #include "App/SQLTools.h"
 #include "DatabaseBrowser/DBBrowserViewList.h"
 #include "OCI8/BCursor.h"
-#include "COMMON/AppGlobal.h"
+#include "Platform/AppGlobal.h"
 #include "Text/Substitutor.h"
 #include "Text/StringTransforms.h"
 #include "SQLWorksheet/SqlDocCreater.h"

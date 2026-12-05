@@ -20,9 +20,9 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "SQLWorksheetDoc.h"
-#include "COMMON/TempFileTracker.h"
+#include "Platform/TempFileTracker.h"
 #include <Text/Substitutor.h>
-#include "COMMON/AppGlobal.h"
+#include "Platform/AppGlobal.h"
 #include "SQLWorksheet/SqlPlusLaunch.h"
 
 #ifdef _DEBUG

@@ -20,7 +20,7 @@
 #include "stdafx.h"
 #include <iostream>
 #include "OCI8/Connect.h"
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 
 void default_oci_handler (const OciException& x, const char* file, int line)
 {
@@ -64,7 +64,7 @@ void default_oci_handler (const OciException& x, const char* file, int line)
 #endif//_AFX
         break;
     default:
-        //Common::DefaultHandler(x, file, line);
+        //Platform::DefaultHandler(x, file, line);
         TRACE("OCI exception: %s at %s.%d", x.what(), file, line);
 #ifdef _AFX
         MessageBeep(MB_ICONSTOP);

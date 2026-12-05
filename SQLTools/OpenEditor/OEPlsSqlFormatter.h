@@ -39,7 +39,7 @@
 // Rationale: a stale srcIdx or an off-by-one used to read out of bounds and
 // crash SQLTools outright (corpus stress run, 2026-09); .at() converts that
 // into a catchable std::out_of_range, which SqlFormatterHandler::Execute
-// reports (what() + Common::StackTracer trace) instead of a dead UI process.
+// reports (what() + Platform::StackTracer trace) instead of a dead UI process.
 // ---------------------------------------------------------------------------
 
 namespace OpenEditor {

@@ -18,7 +18,7 @@
 #include <cwctype>
 #include "OpenEditor/OEPlsSqlSupport.h"
 #include "Text/MyUtf.h"
-#include "Common/ClipboardTransfer.h"
+#include "Platform/ClipboardTransfer.h"
 #include "App/SQLTools.h"
 
 #include <cstdio>
@@ -757,7 +757,7 @@ namespace
             return eClipboardReadFailed;
 
         CString text;
-        const bool ok = Common::AppGetClipboardText(text, CF_UNICODETEXT);
+        const bool ok = Platform::AppGetClipboardText(text, CF_UNICODETEXT);
 
         ::CloseClipboard();
 
@@ -776,7 +776,7 @@ namespace
 
         std::string info;
 
-        const bool ok = Common::AppGetClipboardText(info, CF_PRIVATEFIRST)
+        const bool ok = Platform::AppGetClipboardText(info, CF_PRIVATEFIRST)
                      && info == "{code}";
 
         ::CloseClipboard();

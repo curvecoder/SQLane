@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "Common/ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 #include "SQLWorksheet/BindVariableTypes.h"
 #include "SQLWorksheet/PlSqlAnalyser.h"
 #include "SQLWorksheet/PlsSqlParser.h"
@@ -177,7 +177,7 @@ private:
     int m_lastExecutedLines = 0;
 };
 
-class CommandParserException : public Common::AppException {
+class CommandParserException : public Platform::AppException {
 public:
-    explicit CommandParserException(const std::string& text) : Common::AppException(text) {}
+    explicit CommandParserException(const std::string& text) : Platform::AppException(text) {}
 };

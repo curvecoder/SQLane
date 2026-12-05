@@ -28,7 +28,7 @@ extern "C" {
 
 #include "OCI8/Datatypes.h"
 #include "OCI8/Statement.h"
-#include "COMMON/ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 
 #if !(OCI_DTYPE_LAST < SHRT_MAX)
 #error("\tERROR: assumption OCI_DTYPE_LAST < SHORT_MAX is wrong!\n") 

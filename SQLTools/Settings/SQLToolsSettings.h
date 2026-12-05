@@ -27,7 +27,7 @@
 #include <vector>
 #include <MetaDictionary/MetaSettings.h>
 #include <OpenEditor/OESettings.h>
-#include <Common/Properties.h>
+#include <Platform/Properties.h>
 
 // The properties of SQLToolsSettings: streamed by name through the property binder, notifying the subscribers
 // when set unless told not to.

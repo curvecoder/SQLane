@@ -14,8 +14,8 @@
 
 #include "stdafx.h"
 #include "FileWatch.h"
-#include <COMMON/SEException.h>
-#include <COMMON/FileSystemAccess.h>
+#include <Platform/SEException.h>
+#include <Platform/FileSystemAccess.h>
 #include <Threading\MessageOnlyWindow.h>
 using namespace Threading;
 
@@ -30,7 +30,7 @@ bool getFileAttrs (const std::wstring& fileName, __int64 &lastWriteTime, __int64
 {
     DWORD attrs;
     __int64 creationTime;
-    return Common::AppGetFileAttrs(fileName.c_str(), &attrs, &fileSize, &creationTime, &lastWriteTime);
+    return Platform::AppGetFileAttrs(fileName.c_str(), &attrs, &fileSize, &creationTime, &lastWriteTime);
 }
 
 static
@@ -280,8 +280,8 @@ UINT CFileWatch::Watch (LPVOID)
     // I cannot use the application's exception handling 
     // because it hangs on dialog box - it must be fixed
 
-    //Common::SEException::InstallSETranslator();
-    //set_terminate(Common::terminate);
+    //Platform::SEException::InstallSETranslator();
+    //set_terminate(Platform::terminate);
 
     //try { EXCEPTION_FRAME;
 

@@ -21,13 +21,13 @@
 
 #include "stdafx.h"
 #include <shlwapi.h>
-#include "COMMON/ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 #include "Text/ResourceText.h"
 #include "OpenEditor/OESettingsXmlStreamer.h"
 #include "TinyXml/TinyXml.h"
 #include "COMMON/VisualAttributes.h"
 #include "Text/MyUtf.h"
-#include "Common/XmlDocumentFile.h"
+#include "Platform/XmlDocumentFile.h"
 #include "OpenEditor/IndentType.h"         // OpenEditor::EIndent (IndentType2 compat protocol)
 
 #ifdef _AFX

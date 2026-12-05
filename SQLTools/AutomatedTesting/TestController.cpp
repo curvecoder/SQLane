@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "TestController.h"
 #include <utility>
-#include "COMMON/ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 
 // forward declare built-in handlers registration
 namespace TestingHandlers { void RegisterAll(TestController& ctl); }
@@ -50,7 +50,7 @@ bool TestController::Handle(unsigned cmd, const std::wstring& payload, std::wstr
 #ifdef _AFX
     catch (CException* x)
     {
-        // Common::DefaultHandler(CException*) rethrows by design, so this one is
+        // Platform::DefaultHandler(CException*) rethrows by design, so this one is
         // reported inline. MFC requires whoever catches an exception to delete it.
         if (x)
         {
@@ -67,23 +67,23 @@ bool TestController::Handle(unsigned cmd, const std::wstring& payload, std::wstr
     catch (const std::exception& x)
     {
         // Captured rather than shown, because capture is on for the whole
-        // /AutomatedTesting session - see Common::SetExceptionCapture.
-        Common::DefaultHandler(x, __FILE__, __LINE__);
+        // /AutomatedTesting session - see Platform::SetExceptionCapture.
+        Platform::DefaultHandler(x, __FILE__, __LINE__);
         ok = false;
     }
     catch (...)
     {
-        Common::DefaultHandler(__FILE__, __LINE__);
+        Platform::DefaultHandler(__FILE__, __LINE__);
         ok = false;
     }
 
     // Drain whatever the run captured. That includes a report from an exception
-    // thrown asynchronously - idle, paint - which reached Common::DefaultHandler
+    // thrown asynchronously - idle, paint - which reached Platform::DefaultHandler
     // through a frame handler rather than through Execute above, and which is
     // exactly the kind of failure a command cannot otherwise be blamed for.
     std::string report;
 
-    if (Common::TakeCapturedExceptions(report))
+    if (Platform::TakeCapturedExceptions(report))
     {
         out += L"\n*** UNHANDLED EXCEPTION DURING THIS COMMAND ***\n";
         out += Text::wstr(report);

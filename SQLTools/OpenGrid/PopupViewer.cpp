@@ -25,7 +25,7 @@
 #include "resource.h"
 #include "PopupViewer.h"
 #include "COMMON/VisualAttributes.h"
-#include "COMMON/GUICommandDictionary.h"
+#include "Platform/GUICommandDictionary.h"
 #include "GridView.h"
 #include "App/ToolbarImageList.h"
 #include <array>
@@ -123,9 +123,9 @@ int GridPopupEdit::OnCreate (LPCREATESTRUCT lpCreateStruct)
     VERIFY(menu.LoadMenu(IDR_GRIDPOPUP_OPTIONS));
     CMenu* pPopup = menu.GetSubMenu(0);
     ASSERT(pPopup != NULL);
-    Common::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
+    Platform::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
 
-	m_accelTable = Common::GUICommandDictionary::GetMenuAccelTable(pPopup->m_hMenu);
+	m_accelTable = Platform::GUICommandDictionary::GetMenuAccelTable(pPopup->m_hMenu);
 
     return retval;
 }
@@ -170,7 +170,7 @@ void GridPopupEdit::OnContextMenu (CWnd* , CPoint pos)
     VERIFY(menu.LoadMenu(IDR_GRIDPOPUP_OPTIONS));
     CMenu* pPopup = menu.GetSubMenu(0);
     ASSERT(pPopup != NULL);
-    Common::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
+    Platform::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
 
     const int MENU_ITEM_TEXT_SIZE   = 80;
 

@@ -20,8 +20,8 @@
 #include "stdafx.h"
 #include "OCI8/Connect.h"
 #include "OCI8/BCursor.h"
-#include <COMMON/ExceptionHandling.h>
-#include <COMMON/OsInfo.h>
+#include <Platform/ExceptionHandling.h>
+#include <Platform/OsInfo.h>
 
 // 23.06.2003 bug fix, 8.0.5 compatibility
 // 26.10.2003 bug fix, any sql statement which is executed after cancelation will be also canceled
@@ -44,7 +44,7 @@
 #endif//_AFX
 
 #ifdef OCI_TRACE_STACK_ON_THROW
-#define OCI_RAISE(x)	 do { Common::TraceStackOnThrow(); throw (x); } while(false)
+#define OCI_RAISE(x)	 do { Platform::TraceStackOnThrow(); throw (x); } while(false)
 #else
 #define OCI_RAISE(x)	 do { throw (x); } while(false)
 #endif
@@ -70,7 +70,7 @@ void Exception::CHECK (ConnectBase* conn, sword status, const char* text)
     if (status != OCI_SUCCESS)
     {
 #ifdef OCI_TRACE_STACK_ON_THROW
-        Common::TraceStackOnThrow();
+        Platform::TraceStackOnThrow();
 #endif
         // The environment is UTF-16, but OCIErrorGet takes the buffer size in bytes: a size in characters
         // halved the room and cut long messages (a PL/SQL error stack) at 255 characters.
@@ -261,7 +261,7 @@ ConnectBase::ConnectBase (unsigned mode)
             OCI_INIT_PROC(OCIIntervalGetDaySecond);
             OCI_INIT_PROC(OCIIntervalGetYearMonth);
         
-            string version = Common::getDllVersionProperty("OCI.DLL", "FileVersion");
+            string version = Platform::getDllVersionProperty("OCI.DLL", "FileVersion");
 
             if (!version.empty())
             {

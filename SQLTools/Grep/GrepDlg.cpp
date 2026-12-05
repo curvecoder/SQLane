@@ -30,7 +30,7 @@
 #include "Text/EscapeSequences.h"
 #include "OpenEditor/OEWorkspaceStore.h"
 #include "OpenEditor/OEDocument.h"
-#include "Common/ConfigFilesLocator.h"
+#include "Platform/ConfigFilesLocator.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -82,7 +82,7 @@ CGrepDlg::CGrepDlg (CWnd* pParent, CGrepView* pResultView, COEditorView* pEditor
     if (m_backupFolder.empty())
     {
         CString path;
-        ::PathCombine(path.GetBuffer(MAX_PATH), ConfigFilesLocator::GetBaseFolder().c_str(), L"Backup");
+        ::PathCombine(path.GetBuffer(MAX_PATH), Platform::ConfigFilesLocator::GetBaseFolder().c_str(), L"Backup");
         path.ReleaseBuffer();
         m_backupFolder = path;
     }

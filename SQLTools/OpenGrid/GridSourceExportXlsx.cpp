@@ -30,7 +30,7 @@
 #include <string>
 #include <vector>
 
-#include <COMMON/AppGlobal.h>
+#include <Platform/AppGlobal.h>
 #include <Text/MyUtf.h>
 
 #include "xlsxwriter.h"

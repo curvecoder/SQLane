@@ -18,12 +18,14 @@
 
 #pragma once
 #include <string>
+#include "GlobalMutex.h"
 
-namespace Common
+namespace Platform {
+
+class StackTracer
 {
-    std::string getOsInfo ();
-    std::string getShellInfo ();
-    std::string getDllVersion (LPCSTR dllName);
-    std::string getDllVersionProperty (LPCSTR dllName, LPCSTR propName);
+public:
+    static void Trace (std::string& result, EXCEPTION_POINTERS* exInfo = 0);
+};
 
-};//namespace Common
+}//namespace Platform

@@ -26,8 +26,8 @@
 #include "Common/ScaledImageList.h"
 #include "App/SQLTools.h"
 #include "TreeViewer.h"
-#include <COMMON/ClipboardTransfer.h>
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ClipboardTransfer.h>
+#include <Platform/ExceptionHandling.h>
 #include "App/MainFrm.h"
 #include "OpenEditor/OEView.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h"
@@ -36,7 +36,7 @@
 #include "COMMON/PropertySheetMem.h"
 #include "Dialogs/ObjectViewerPageTree.h"
 #include "App/SessionCache.h"
-#include "COMMON/GUICommandDictionary.h"
+#include "Platform/GUICommandDictionary.h"
 #include "App/DbObjectNameFormatter.h"
 #include "Threading/TaskQueue.h"
 #include "App/ConnectionTasks.h"
@@ -141,7 +141,7 @@ void CTreeViewer::OnInit ()
         menu.AppendMenu(MF_STRING, ID_OV_PURGE_CACHE,  L"dummy");
         menu.AppendMenu(MF_STRING, ID_OV_SETTING,  L"dummy");
 
-		m_accelTable = Common::GUICommandDictionary::GetMenuAccelTable(menu.m_hMenu);
+		m_accelTable = Platform::GUICommandDictionary::GetMenuAccelTable(menu.m_hMenu);
 	}
 
     ModifyStyleEx(0, 0x0004/*TVS_EX_DOUBLEBUFFER*/);
@@ -746,7 +746,7 @@ void CTreeViewer::BuildContexMenu (CMenu& menu, HTREEITEM hItem)
     menu.AppendMenu(MF_SEPARATOR);
     menu.AppendMenu(MF_STRING, ID_OV_SETTING, L"&Settings...");
 
-    Common::GUICommandDictionary::AddAccelDescriptionToMenu(menu.m_hMenu);
+    Platform::GUICommandDictionary::AddAccelDescriptionToMenu(menu.m_hMenu);
 
     // have to reapply accel hint
     menu.ModifyMenu(ID_SQL_OBJ_VIEWER_INSERT_AT_CUR, node ? MF_BYCOMMAND : MF_BYCOMMAND | MF_GRAYED, ID_SQL_OBJ_VIEWER_INSERT_AT_CUR, cszINSERT_AT_CURSOR);
@@ -1056,8 +1056,8 @@ void CTreeViewer::OnEditCopy ()
                         (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0,
                         (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0
                 );
-            Common::AppSetClipboardText(text.c_str(), text.length(), CF_TEXT);
-            Common::AppSetClipboardText("{code}", sizeof("{code}"), CF_PRIVATEFIRST);
+            Platform::AppSetClipboardText(text.c_str(), text.length(), CF_TEXT);
+            Platform::AppSetClipboardText("{code}", sizeof("{code}"), CF_PRIVATEFIRST);
         }
         CloseClipboard();
     }
@@ -1698,8 +1698,8 @@ void CTreeViewer::InsertSelected ()
             {
                 if (EmptyClipboard())
                 {
-                    Common::AppSetClipboardText(result.c_str(), result.length(), CF_TEXT);
-                    Common::AppSetClipboardText("{code}", sizeof("{code}"), CF_PRIVATEFIRST);
+                    Platform::AppSetClipboardText(result.c_str(), result.length(), CF_TEXT);
+                    Platform::AppSetClipboardText("{code}", sizeof("{code}"), CF_PRIVATEFIRST);
                 }
                 CloseClipboard();
                 editor->SendMessage(WM_COMMAND, ID_EDIT_PASTE);
@@ -1813,8 +1813,8 @@ old_logic:
                 {
                     if (EmptyClipboard())
                     {
-                        Common::AppSetClipboardText(text.c_str(), text.length(), CF_TEXT);
-                        Common::AppSetClipboardText("{code}", sizeof("{code}"), CF_PRIVATEFIRST);
+                        Platform::AppSetClipboardText(text.c_str(), text.length(), CF_TEXT);
+                        Platform::AppSetClipboardText("{code}", sizeof("{code}"), CF_PRIVATEFIRST);
                     }
                     CloseClipboard();
                     editor->SendMessage(WM_COMMAND, ID_EDIT_PASTE);

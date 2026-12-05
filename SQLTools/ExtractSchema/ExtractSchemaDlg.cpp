@@ -21,8 +21,8 @@
 #include <set>
 #include <string>
 #include "App/SQLTools.h"
-#include <COMMON/AppGlobal.h>
-#include "COMMON/ExceptionHandling.h"
+#include <Platform/AppGlobal.h>
+#include "Platform/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
 #include "ExtractSchemaDlg.h"
 #include "ExtractSchemaWriter.h"

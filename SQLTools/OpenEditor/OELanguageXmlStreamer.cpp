@@ -23,11 +23,11 @@
 #include <algorithm>
 #include "TinyXml/TinyXml.h"
 #include "Text/StringTransforms.h"
-#include "COMMON/ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 #include "Text/ResourceText.h"
 #include "OpenEditor/OELanguageXmlStreamer.h"
 #include "Text/MyUtf.h"
-#include "Common/XmlDocumentFile.h"
+#include "Platform/XmlDocumentFile.h"
 
 #ifdef _AFX
 #ifdef _DEBUG
@@ -39,7 +39,6 @@ static char THIS_FILE[] = __FILE__;
 
 namespace OpenEditor
 {
-    using namespace Common;
 
     static const int MAJOR_VERSION = 1; // indicates incompatibility 
     static const int MINOR_VERSION = 2; // any minor changes
@@ -116,7 +115,7 @@ void LanguageXmlStreamer::operator << (const LanguagesCollection&)
     doc.LinkEndChild(rootElem.release());
 
     if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
-        throw Common::AppException("Cannot save \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
+        throw Platform::AppException("Cannot save \"" + Text::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 }
 
 void LanguageXmlStreamer::write (const Language& lang, TiXmlElement* langElem)
@@ -212,7 +211,7 @@ void LanguageXmlStreamer::operator >> (LanguagesCollection&)
             int majorVer = -1;
             readXml(langsElem, "MajorVersion", majorVer);
             if (majorVer != MAJOR_VERSION)
-                throw Common::AppException("Cannot load \""  + Text::str(m_filename) + "\".\nERROR: Unsupported languages version.");
+                throw Platform::AppException("Cannot load \""  + Text::str(m_filename) + "\".\nERROR: Unsupported languages version.");
 
             // readXml yields 0 when the attribute is missing, so a file old enough not
             // to carry MinorVersion at all is treated as the oldest version too.

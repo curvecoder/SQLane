@@ -29,7 +29,7 @@
 #include <istream>
 
 
-namespace Common
+namespace Platform
 {
     using std::string;
     using std::map;
@@ -56,6 +56,6 @@ public:
 	static HACCEL GetMenuAccelTable (HMENU& hMenu);
 };
 
-};//namespace Common
+};//namespace Platform
 
 #endif//__GUICommandDictionary_h__

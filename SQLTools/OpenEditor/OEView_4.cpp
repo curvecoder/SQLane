@@ -27,8 +27,8 @@
 #include "stdafx.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEView.h"
-#include "Common/ClipboardTransfer.h"
-#include <COMMON/AppGlobal.h>
+#include "Platform/ClipboardTransfer.h"
+#include <Platform/AppGlobal.h>
 
 
 #ifdef _DEBUG
@@ -343,19 +343,19 @@ BOOL COEditorView::OnDrop (COleDataObject* pDataObject, DROPEFFECT dropEffect, C
         std::wstring text;
         std::string info;
 
-        bool thereIsData = Common::AppGetDragAndDroData(text, pDataObject, CF_UNICODETEXT);
+        bool thereIsData = Platform::AppGetDragAndDroData(text, pDataObject, CF_UNICODETEXT);
 
         if (!thereIsData)
         {
             string utfText;
-            thereIsData = Common::AppGetDragAndDroData(utfText, pDataObject, CF_TEXT);
+            thereIsData = Platform::AppGetDragAndDroData(utfText, pDataObject, CF_TEXT);
             if (thereIsData)
                 text = Text::wstr(utfText);
         }
 
         if (thereIsData) 
         {
-            Common::AppGetDragAndDroData(info, pDataObject, CF_PRIVATEFIRST);
+            Platform::AppGetDragAndDroData(info, pDataObject, CF_PRIVATEFIRST);
            
             m_DragAndDropData.pDstWnd = this;
 
@@ -415,7 +415,7 @@ BOOL COEditorView::OnDrop (COleDataObject* pDataObject, DROPEFFECT dropEffect, C
             if (!text.empty()) 
             {
                 string dummy;
-                bool isAltColumnarText = Common::AppGetDragAndDroData(dummy, pDataObject, (CLIPFORMAT)m_AltColumnarTextFormat);
+                bool isAltColumnarText = Platform::AppGetDragAndDroData(dummy, pDataObject, (CLIPFORMAT)m_AltColumnarTextFormat);
 
                 if (isAltColumnarText && GetBlockMode() != EBlockMode::Column)
                     SetBlockMode(EBlockMode::Column, true); 

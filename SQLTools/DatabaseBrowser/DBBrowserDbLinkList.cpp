@@ -24,7 +24,7 @@
 #include "DatabaseBrowser/DBBrowserDbLinkList.h"
 #include "OCI8/BCursor.h"
 #include "Text/Substitutor.h"
-#include "COMMON/AppGlobal.h"
+#include "Platform/AppGlobal.h"
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>
 

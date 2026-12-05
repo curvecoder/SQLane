@@ -614,24 +614,24 @@ public:
     SettingsCatalog() = default;
     SettingsCatalog(const SettingsCatalog& other);
     // Copies into an empty catalog, or back into the catalog a copy was made from (same number of classes);
-    // throws Common::AppException otherwise. Notifies the subscribers of every class, not those of the global
-    // settings: the documents are told through their class.
+    // throws Platform::AppException otherwise. Notifies the subscribers of every class, not those of the
+    // global settings: the documents are told through their class.
     SettingsCatalog& operator=(const SettingsCatalog& other);
     SettingsCatalog(SettingsCatalog&&) = delete;
     SettingsCatalog& operator=(SettingsCatalog&&) = delete;
     ~SettingsCatalog() = default;
 
-    // Appends a class with the default settings; throws Common::AppException when the name is taken.
+    // Appends a class with the default settings; throws Platform::AppException when the name is taken.
     ClassSettings& CreateClass(const std::string& name);
-    // Throws Common::AppException when no class has this name.
+    // Throws Platform::AppException when no class has this name.
     [[nodiscard]] ClassSettings& GetByName(const std::string& name) const;
 
     [[nodiscard]] GlobalSettingsPtr GetGlobalSettings() const { return m_globalSettings; }
 
     // The first class whose extensions list `ext`, whatever the case; without one, the default class, or
-    // Common::AppException when `useDefault` is false.
+    // Platform::AppException when `useDefault` is false.
     [[nodiscard]] ClassSettingsPtr FindByExt(const std::string& ext, bool useDefault) const;
-    // Throws Common::AppException when no class has this name.
+    // Throws Platform::AppException when no class has this name.
     [[nodiscard]] ClassSettingsPtr FindByName(const std::string& name) const;
     // The first class; throws std::out_of_range when there is none.
     [[nodiscard]] ClassSettingsPtr GetDefaults() const { return GetClassByPos(0); }

@@ -23,7 +23,7 @@
 #include "App/SQLTools.h"
 #include "PropTreeCtrl/PropTreeCtrl2.h"
 #include "OpenGrid/GridSourceBase.h"
-#include "COMMON/GUICommandDictionary.h"
+#include "Platform/GUICommandDictionary.h"
 
 
 PropTreeCtrl2::PropTreeCtrl2()
@@ -118,7 +118,7 @@ END_MESSAGE_MAP()
 //        menu.AppendMenu(MF_STRING, ID_VIEW_PROPERTIES, "dummy");
 //
 //        //menu.AppendMenu(MF_STRING, ID_EDIT_COPY, "dummy");
-//		m_accelTable = Common::GUICommandDictionary::GetMenuAccelTable(menu.m_hMenu);
+//		m_accelTable = Platform::GUICommandDictionary::GetMenuAccelTable(menu.m_hMenu);
 //	}
 //
 //    return 0;

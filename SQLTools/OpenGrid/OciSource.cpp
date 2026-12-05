@@ -30,7 +30,7 @@
 #include "OciGridView.h"
 #include "GridRowIdEdit.h"
 #include "OCI8/ACursor.h"
-#include <COMMON/AppGlobal.h>
+#include <Platform/AppGlobal.h>
 #include "COMMON/DisplayFormatting.h" // for print_time
 
 #include "App/SQLTools.h"

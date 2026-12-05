@@ -30,9 +30,9 @@
 #include "stdafx.h"
 #include "resource.h"
 #include <Shlwapi.h>
-#include "ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 #include "WorkbookMDIFrame.h"
-#include "GUICommandDictionary.h"
+#include "Platform/GUICommandDictionary.h"
 #include "COMMON/CustomShellContextMenu.h"
 
 using namespace Common;
@@ -398,7 +398,7 @@ BOOL CWorkbookMDIFrame::OnToolTipText (UINT, NMHDR* pNMHDR, LRESULT* pResult)
         AfxExtractSubString(strTipText, szFullText, 1, '\n');
 
         std::string accLabel;
-        if (Common::GUICommandDictionary::GetCommandAccelLabel(static_cast<Common::Command>(nID), accLabel))
+        if (Platform::GUICommandDictionary::GetCommandAccelLabel(static_cast<Platform::Command>(nID), accLabel))
         {
             strTipText += " (";
             strTipText += accLabel.c_str();
@@ -553,7 +553,7 @@ BOOL CWorkbookMDIFrame::OnShowMDITabContextMenu (CPoint point, DWORD dwAllowedIt
             CMenu* pPopup = menu.GetSubMenu(0);
 
             ASSERT(pPopup != NULL);
-            Common::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
+            Platform::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
 
             if ((m_ctxmenuFileProperties || m_ctxmenuTortoiseGit || m_ctxmenuTortoiseSvn) && 0xFF00 & GetKeyState(VK_SHIFT))
             {

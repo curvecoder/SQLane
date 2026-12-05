@@ -18,9 +18,9 @@
 */
 
 #include "stdafx.h"
-#include "COMMON/AppGlobal.h"
-#include "COMMON/ExceptionHandling.h"
-#include "COMMON/GUICommandDictionary.h"
+#include "Platform/AppGlobal.h"
+#include "Platform/ExceptionHandling.h"
+#include "Platform/GUICommandDictionary.h"
 #include "App/SQLTools.h"
 #include "App/MainFrm.h"
 #include "App/FlatVisualStyle.h"
@@ -748,7 +748,7 @@ void CMDIMainFrame::OnActivateApp(BOOL bActive, DWORD dwThreadID)
             orgTitle = orgTitle.Left(inx);
 
         std::string label;
-        if (Common::GUICommandDictionary::GetCommandAccelLabel(static_cast<Common::Command>(command), label))
+        if (Platform::GUICommandDictionary::GetCommandAccelLabel(static_cast<Platform::Command>(command), label))
             ctrlBar.SetWindowText(orgTitle + L" (" + Text::wstr(label).c_str() + L")");
     }
 

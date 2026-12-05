@@ -22,7 +22,7 @@
 #ifndef __FileSystemAccess_h__
 #define __FileSystemAccess_h__
 
-namespace Common
+namespace Platform
 {
     void AppWalkDir (LPCTSTR szPath, LPCTSTR szFileMask,
                      CStringList& fileList, BOOL bSortFiles = TRUE, CStringList* folderList = 0);
@@ -41,6 +41,6 @@ namespace Common
     bool AppIsFolder (LPCTSTR path, bool nothrow);
     void AppCreateFolderHierarchy (LPCTSTR path);
     void AppGetLastError (CString&);
-}//namespace Common
+}//namespace Platform
 
 #endif//__FileSystemAccess_h__

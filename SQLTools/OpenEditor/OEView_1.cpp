@@ -54,10 +54,10 @@
 #include <fstream>
 #include <direct.h>
 #include <io.h>
-#include <COMMON/AppGlobal.h>
-#include <Common/ClipboardTransfer.h>
-#include <COMMON/ExceptionHandling.h>
-#include "COMMON/GUICommandDictionary.h"
+#include <Platform/AppGlobal.h>
+#include <Platform/ClipboardTransfer.h>
+#include <Platform/ExceptionHandling.h>
+#include "Platform/GUICommandDictionary.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/OEFindReplaceDlg.h"
@@ -2555,7 +2555,7 @@ void COEditorView::DoEditCopy (const std::wstring& buff, bool append)
         if (IsAltColumnarMode()) // it is just a tag
         {
             string dummy("dummy");
-            Common::AppSetClipboardText(dummy.c_str(), dummy.size(), m_AltColumnarTextFormat);
+            Platform::AppSetClipboardText(dummy.c_str(), dummy.size(), m_AltColumnarTextFormat);
         }
 
         ::CloseClipboard();
@@ -2677,7 +2677,7 @@ void COEditorView::OnEditPaste()
                     SetBlockMode(EBlockMode::Column, true);
 
                 std::string info;
-                Common::AppGetClipboardText(info, CF_PRIVATEFIRST);
+                Platform::AppGetClipboardText(info, CF_PRIVATEFIRST);
                 if (info == "{code}")
                 {
                     std::wstring text;
@@ -3581,7 +3581,7 @@ void COEditorView::OnContextMenu (CWnd*, CPoint point)
 
     ASSERT(pPopup != NULL);
     ASSERT_KINDOF(CFrameWnd, AfxGetMainWnd());
-    Common::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
+    Platform::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
 
     CString path = GetDocument()->GetPathName();
 
@@ -3626,7 +3626,7 @@ void COEditorView::TrackFoldGutterMenu (const CPoint& screenPoint)
         cmdUI.DoUpdate(this, FALSE);
     }
 
-    Common::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
+    Platform::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
 
     pPopup->TrackPopupMenu(TPM_LEFTALIGN | TPM_RIGHTBUTTON, screenPoint.x, screenPoint.y, this);
 }

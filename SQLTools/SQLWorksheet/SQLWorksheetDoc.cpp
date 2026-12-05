@@ -50,9 +50,9 @@
 #include "stdafx.h"
 #include <sstream>
 #include <iomanip>
-#include "COMMON/ExceptionHandling.h"
-#include "COMMON/AppGlobal.h"
-#include "COMMON/ClipboardTransfer.h"
+#include "Platform/ExceptionHandling.h"
+#include "Platform/AppGlobal.h"
+#include "Platform/ClipboardTransfer.h"
 #include "Text/Substitutor.h"
 #include "Text/StringTransforms.h"
 #include "COMMON/DisplayFormatting.h"
@@ -1415,7 +1415,7 @@ void CPLSWorksheetDoc::OnSqlHistoryGet()
             switch (settings.GetHistoryAction())
             {
             case SQLToolsSettings::Copy:
-                Common::AppSetClipboardText(text.c_str(), text.length(), CF_UNICODETEXT);
+                Platform::AppSetClipboardText(text.c_str(), text.length(), CF_UNICODETEXT);
                 break;
             case SQLToolsSettings::Paste:
                 if (!m_pEditor->IsSelectionEmpty())

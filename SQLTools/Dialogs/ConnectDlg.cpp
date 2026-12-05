@@ -39,8 +39,8 @@
 #include "ConnectData/ConnectDataXmlStreamer.h"
 #include <COMMON/InputDlg.h>
 #include <Text/MyUtf.h>
-#include <COMMON/ClipboardTransfer.h>
-#include "Common/ConfigFilesLocator.h"
+#include <Platform/ClipboardTransfer.h>
+#include "Platform/ConfigFilesLocator.h"
 
     using namespace std;
 
@@ -321,7 +321,7 @@ void CConnectDlg::readProfiles ()
 void CConnectDlg::keepLegacyFile ()
 {
     std::wstring path;
-    if (!Common::ConfigFilesLocator::GetFilePath(FILE_NAME, path))
+    if (!Platform::ConfigFilesLocator::GetFilePath(FILE_NAME, path))
         return;
 
     const std::wstring copy = path + LEGACY_COPY_SUFFIX;
@@ -1023,7 +1023,7 @@ try { EXCEPTION_FRAME;
             str += L"@" + m_current.m_Alias;
 
         if (!str.empty())
-            Common::AppSetClipboardText(str.c_str(), str.length());
+            Platform::AppSetClipboardText(str.c_str(), str.length());
 
         CloseClipboard();
     }
@@ -1047,7 +1047,7 @@ try { EXCEPTION_FRAME;
             str += L"@" + m_current.m_Alias;
 
         if (!str.empty())
-            Common::AppSetClipboardText(str.c_str(), str.length());
+            Platform::AppSetClipboardText(str.c_str(), str.length());
 
         CloseClipboard();
     }
@@ -1074,7 +1074,7 @@ try { EXCEPTION_FRAME;
         if (!str.empty())
         {
             std::wstring wstr = Text::wstr(str);
-            Common::AppSetClipboardText(wstr.c_str(), wstr.length());
+            Platform::AppSetClipboardText(wstr.c_str(), wstr.length());
         }
 
         CloseClipboard();
@@ -1171,7 +1171,7 @@ try {
 
         if (OpenClipboard() && EmptyClipboard())
         {
-            Common::AppSetClipboardText(str.c_str(), str.length());
+            Platform::AppSetClipboardText(str.c_str(), str.length());
             CloseClipboard();
         }
 

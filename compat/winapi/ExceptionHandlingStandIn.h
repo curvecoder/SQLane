@@ -3,7 +3,7 @@
 
 namespace compat
 {
-// Number of exceptions that reached Common::DefaultHandler since the start of the program: the legacy
+// Number of exceptions that reached Platform::DefaultHandler since the start of the program: the legacy
 // sources catch and report them instead of letting them through.
 int HandledExceptionCount();
 } // namespace compat

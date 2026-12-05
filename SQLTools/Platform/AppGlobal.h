@@ -41,6 +41,6 @@ namespace Global
     inline
     void SetStatusText (const std::wstring& text, bool update)
         { SetStatusText (text.c_str(), update ? TRUE : FALSE); }
-};//namespace Common
+};//namespace Global
 
 #endif//__AppGlobal_h__

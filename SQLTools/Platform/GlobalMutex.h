@@ -19,7 +19,7 @@
 #pragma once
 #include "afxmt.h"
 
-namespace Common
+namespace Platform
 {
     CMutex* GetGlobalMutex ();
 }

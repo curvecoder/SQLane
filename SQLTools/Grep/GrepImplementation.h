@@ -28,8 +28,8 @@
 #include <windows.h>
 #include <lmerr.h>
 
-#include "Common/MemoryMappedFile.h"
-#include "Common/OsException.h"
+#include "Platform/MemoryMappedFile.h"
+#include "Platform/OsException.h"
 using namespace Common;
 #include "TextEncodingDetect/text_encoding_detect.h"
 using namespace AutoIt::Common;
@@ -276,8 +276,8 @@ void for_each_file (const wstring& file, FuncType func, ErrorHandler handler)
 {
     try // open a file 
     {
-        Common::MemoryMappedFile mmfile;
-        mmfile.Open(file.c_str(), emmoRead|emmoShareRead|emmoShareWrite, 0);
+        Platform::MemoryMappedFile mmfile;
+        mmfile.Open(file.c_str(), Platform::emmoRead|Platform::emmoShareRead|Platform::emmoShareWrite, 0);
         
         unsigned long length = mmfile.GetDataLength();
         void* data = mmfile.GetData();
@@ -313,7 +313,7 @@ void for_each_file (const wstring& file, FuncType func, ErrorHandler handler)
         else // wide characters
             for_each_line((const wchar_t*)((const char*)data + bom), (length - bom)/2, codepage, func);
     }
-    catch (const OsException& e)
+    catch (const Platform::OsException& e)
     {
         //wcerr << L"Error while processing the file " << file << endl << e.what() << endl;
         handler(file, Text::wstr(e.what()));

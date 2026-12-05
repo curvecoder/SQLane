@@ -22,7 +22,7 @@
 #include <sstream>
 #include "ErrorDlg.h"
 #include "Text/MyUtf.h"
-#include "ClipboardTransfer.h"
+#include "Platform/ClipboardTransfer.h"
 
 // from Winuser.h
 #define OIC_HAND 32513
@@ -163,7 +163,7 @@ void CErrorDlg::OnBnClicked_ErrCopy()
         ::EmptyClipboard();
 
         if (!m_text.IsEmpty())
-            Common::AppSetClipboardText(m_text, m_text.GetLength());
+            Platform::AppSetClipboardText(m_text, m_text.GetLength());
 
         ::CloseClipboard();
     }

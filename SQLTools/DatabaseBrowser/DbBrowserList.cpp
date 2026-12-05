@@ -24,15 +24,15 @@
 #include "MetaDictionary/MetaDictionary.h"
 #include "MetaDictionary/Loader.h"
 #include "SQLWorksheet/SqlDocCreater.h"
-#include "COMMON/AppGlobal.h"
-#include "COMMON/ClipboardTransfer.h"
+#include "Platform/AppGlobal.h"
+#include "Platform/ClipboardTransfer.h"
 #include "Text/Substitutor.h"
 #include "Dialogs/ConfirmationDlg.h"
 #include "MetaDictionary/TextOutput.h"
 #include "COMMON/SimpleDragDataSource.h"
 #include "App/MainFrm.h"
 #include "DatabaseBrowser/ObjectViewerWnd.h"
-#include "COMMON/GUICommandDictionary.h"
+#include "Platform/GUICommandDictionary.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h"
 #include "Threading/TaskQueue.h"
 #include "ObjectTree_Builder.h" // for ObjectTree::ObjectDescriptor
@@ -405,8 +405,8 @@ int DbBrowserList::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		CMenu menu;
         menu.CreatePopupMenu();
         BuildContexMenu(&menu);
-		//Common::GUICommandDictionary::AddAccelDescriptionToMenu(menu.m_hMenu);
-		m_accelTable = Common::GUICommandDictionary::GetMenuAccelTable(menu.m_hMenu);
+		//Platform::GUICommandDictionary::AddAccelDescriptionToMenu(menu.m_hMenu);
+		m_accelTable = Platform::GUICommandDictionary::GetMenuAccelTable(menu.m_hMenu);
 	}
 
     return 0;
@@ -468,7 +468,7 @@ void DbBrowserList::BuildContexMenu (CMenu* pMenu)
     pMenu->AppendMenu(MF_STRING,        ID_DS_SETTINGS,        L"&Setting...");                      
 
     pMenu->SetDefaultItem(GetDefaultContextCommand(false));
-    Common::GUICommandDictionary::AddAccelDescriptionToMenu(pMenu->m_hMenu, 4);
+    Platform::GUICommandDictionary::AddAccelDescriptionToMenu(pMenu->m_hMenu, 4);
 }
 
 void DbBrowserList::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
@@ -646,7 +646,7 @@ void DbBrowserList::OnCopy ()
     {
         CString text;
         GetListSelectionAsText(text);
-		Common::AppCopyTextToClipboard(text);
+		Platform::AppCopyTextToClipboard(text);
 		Global::SetStatusText(L"Copied to clipboard: " + text);
     }
 }

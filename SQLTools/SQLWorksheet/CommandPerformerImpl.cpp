@@ -330,7 +330,7 @@ void CommandPerformerImpl::CheckConnect ()
 	if (!m_connect.IsOpen())
     {
         ASSERT_EXCEPTION_FRAME;
-		throw Common::AppException("SQL command: not connected to database!");
+		throw Platform::AppException("SQL command: not connected to database!");
     }
 }
 

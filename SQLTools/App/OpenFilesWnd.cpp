@@ -2,7 +2,7 @@
 #include "resource.h"
 #include "App/OpenFilesWnd.h"
 #include "App/MainFrm.h"
-#include "COMMON/GUICommandDictionary.h"
+#include "Platform/GUICommandDictionary.h"
 #include "COMMON/CustomShellContextMenu.h"
 
 #define ACTIVATE_FILE_TIMER 777
@@ -163,7 +163,7 @@ void OpenFilesWnd::OnNMRClick (NMHDR *pNMHDR, LRESULT *pResult)
 
         ASSERT(pPopup != NULL);
         ASSERT_KINDOF(CFrameWnd, AfxGetMainWnd());
-        Common::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
+        Platform::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
 
         CString path;
         if ((m_ctxmenuFileProperties || m_ctxmenuTortoiseGit || m_ctxmenuTortoiseSvn) && GetActiveDocumentPath(pItem, path) && PathFileExists(path))

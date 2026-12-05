@@ -28,14 +28,14 @@
 
 #include "App/SQLTools.h"
 
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 #include <OCI8/ACursor.h>
 #include "GridController.h"
 #include "OciSource.h"
 #include "OciGridView.h"
 #include "Threading/TaskQueue.h"
 #include "Threading/MessageOnlyWindow.h"
-#include "COMMON/AppGlobal.h"
+#include "Platform/AppGlobal.h"
 #include <climits>
 
 using namespace Threading;

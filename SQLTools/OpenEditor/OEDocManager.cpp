@@ -31,7 +31,7 @@
 #include "OpenEditor/OESaveModifiedDlg.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OENewFileDlg.h"
-#include <Common/FileSystemAccess.h>
+#include <Platform/FileSystemAccess.h>
 #include <Text/MyUtf.h>
 #include "OpenEditor/RecentFileList.h"
 #include "OpenEditor/OEWorkspaceStore.h"
@@ -223,7 +223,7 @@ CDocument* COEDocManager::OpenDocumentFile (LPCWSTR lpszPath)
         return NULL;
 
     if (lpszPath
-    && !Common::AppIsFolder(lpszPath, false))
+    && !Platform::AppIsFolder(lpszPath, false))
     {
         if (LPCWSTR ext = ::PathFindExtension(lpszPath))
         {

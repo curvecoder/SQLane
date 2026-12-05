@@ -17,21 +17,13 @@
 */
 
 #pragma once
-#include <stdexcept>
 #include <string>
 
-namespace Common
+namespace Platform
 {
+    std::string getOsInfo ();
+    std::string getShellInfo ();
+    std::string getDllVersion (LPCSTR dllName);
+    std::string getDllVersionProperty (LPCSTR dllName, LPCSTR propName);
 
-class SEException : public std::runtime_error
-{
-public:
-    explicit SEException (unsigned int);
-
-    static void InstallSETranslator ();
-    static void UninstallSETranslator ();
-    static const char* GetLastStackDump ();
-    static std::string GetSEName (unsigned int code);
-};
-
-};//namespace Common
+};//namespace Platform

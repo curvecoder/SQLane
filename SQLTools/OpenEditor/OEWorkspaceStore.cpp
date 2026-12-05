@@ -49,10 +49,10 @@ TODO#1:
 #include "OpenEditor/OEView.h"
 #include "OpenEditor/RecentFileList.h"
 #include "OpenEditor/FavoritesList.h"
-#include "Common/ConfigFilesLocator.h"
-#include "Common/OsException.h"
-#include "Common/FileSystemAccess.h"
-#include "Common/clock64.h"
+#include "Platform/ConfigFilesLocator.h"
+#include "Platform/OsException.h"
+#include "Platform/FileSystemAccess.h"
+#include "Platform/clock64.h"
 #include "Text/MyUtf.h"
 #include "Threading/MessageOnlyWindow.h"
 #include "Threading/Singleton.h"
@@ -63,7 +63,7 @@ TODO#1:
     using namespace OpenEditor;
     using namespace Threading;
 
-    #define CHECK_FILE_OPERATION(r) if(!(r)) OsException::CheckLastError();
+    #define CHECK_FILE_OPERATION(r) if(!(r)) Platform::OsException::CheckLastError();
 
 
     typedef Threading::Singleton<OEWorkspaceStore, 1> OEWorkspaceStoreSingleton;
@@ -195,7 +195,7 @@ void OEWorkspaceStore::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pD
 
         m_sLockFile = GetInstanceFolder();
         if (!::PathFileExists(m_sLockFile.c_str()))
-            AppCreateFolderHierarchy(m_sLockFile.c_str());
+            Platform::AppCreateFolderHierarchy(m_sLockFile.c_str());
 
         m_sLockFile += L"\\" + m_sUuid;
         m_hLockFile = CreateFile(m_sLockFile.c_str(), FILE_GENERIC_WRITE|FILE_GENERIC_READ, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -203,7 +203,7 @@ void OEWorkspaceStore::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pD
         if (m_hLockFile == INVALID_HANDLE_VALUE)
         {
             CString lastError;
-            AppGetLastError(lastError);
+            Platform::AppGetLastError(lastError);
             THROW_APP_EXCEPTION(("Can't create the instance lock file \"" + Text::str(m_sLockFile) + "\"\n\n" + Text::str(lastError)));
         }
 
@@ -307,7 +307,7 @@ void OEWorkspaceStore::Init (COEDocManager* pDocManager, COEMultiDocTemplate* pD
                     try
                     {
                         if (!folderExists)
-                            AppCreateFolderHierarchy(backupFolder.c_str());
+                            Platform::AppCreateFolderHierarchy(backupFolder.c_str());
                     }
                     catch (std::exception& x)
                     {
@@ -1435,7 +1435,7 @@ CString OEWorkspaceStore::GetBackupFilename () const
 
 std::wstring OEWorkspaceStore::GetInstanceFolder () const
 {
-    return ConfigFilesLocator::GetBaseFolder() + L"\\Instances";
+    return Platform::ConfigFilesLocator::GetBaseFolder() + L"\\Instances";
 }
 
 std::wstring OEWorkspaceStore::GetBackupFolder (bool* byDefault) const
@@ -1444,7 +1444,7 @@ std::wstring OEWorkspaceStore::GetBackupFolder (bool* byDefault) const
 
     if (backupFolder.empty())
     {
-        backupFolder = ConfigFilesLocator::GetBaseFolder() + L"\\Backup";
+        backupFolder = Platform::ConfigFilesLocator::GetBaseFolder() + L"\\Backup";
         if (byDefault) *byDefault = true;
     }
     else
@@ -1485,10 +1485,10 @@ std::wstring OEWorkspaceStore::GetBackupFolder (bool* byDefault) const
                     buffer = Text::wstr(settings->GetFileBackupDirectoryV2());
 
                     if (buffer.empty())
-                        buffer = ConfigFilesLocator::GetBaseFolder() + L"\\Backup";
+                        buffer = Platform::ConfigFilesLocator::GetBaseFolder() + L"\\Backup";
 
                     if (!::PathFileExists(buffer.c_str()))
-                        AppCreateFolderHierarchy(buffer.c_str());
+                        Platform::AppCreateFolderHierarchy(buffer.c_str());
 
                     if (buffer.rbegin() != buffer.rend() && *buffer.rbegin() != '\\')
                         buffer += '\\';
@@ -1514,7 +1514,7 @@ std::wstring OEWorkspaceStore::GetBackupFolder (bool* byDefault) const
                 //TODO#2: offer ignore backup error while saving a file
                 // get from the system information about error
                 std::wstring err_desc;
-                OsException::GetLastError(err_desc);
+                Platform::OsException::GetLastError(err_desc);
                 std::wstring error = L"Cannot create backup file: \"" + backupFname + L"\",\n\n"+ err_desc;
                 THROW_APP_EXCEPTION(error);
             }
@@ -1654,7 +1654,7 @@ void OEWorkspaceStore::WorkspaceOpenAutosaved ()
     std::wstring backupFolder = Text::wstr(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetFileBackupDirectoryV2());
 
     if (backupFolder.empty())
-        backupFolder = ConfigFilesLocator::GetBaseFolder() + L"\\Backup\\";
+        backupFolder = Platform::ConfigFilesLocator::GetBaseFolder() + L"\\Backup\\";
     else
     {
         if (*backupFolder.rbegin() != '\\')

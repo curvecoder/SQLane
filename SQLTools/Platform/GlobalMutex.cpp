@@ -16,16 +16,23 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
-#pragma once
-#include <string>
+#include "StdAfx.h"
 #include "GlobalMutex.h"
 
-namespace Common {
+#ifdef _DEBUG
+#define new DEBUG_NEW
+#endif
 
-class StackTracer
+namespace Platform
 {
-public:
-    static void Trace (std::string& result, EXCEPTION_POINTERS* exInfo = 0);
-};
+    // we ignore resource leak and never destroy this object
+    CMutex* g_GlobalMutex = 0;
 
-}//namespace Common
+    CMutex* GetGlobalMutex ()
+    {
+        if (!g_GlobalMutex)
+            g_GlobalMutex = new CMutex;
+
+        return g_GlobalMutex;
+    }
+}

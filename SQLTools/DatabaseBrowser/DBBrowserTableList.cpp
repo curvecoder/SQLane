@@ -27,7 +27,7 @@
 #include "OCI8/BCursor.h"
 #include "Text/Substitutor.h"
 #include "Text/StringTransforms.h"
-#include "COMMON/AppGlobal.h"
+#include "Platform/AppGlobal.h"
 #include "MetaDictionary/TextOutput.h"
 #include "SQLWorksheet/SqlDocCreater.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h"

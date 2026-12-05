@@ -26,7 +26,7 @@
 #include <string>
 #include <exception>
 #include <stdexcept>
-#include <COMMON/SEException.h>
+#include <Platform/SEException.h>
 #include <Text/MyUtf.h>
 
 // _ASSERTE comes from the MSVC debug CRT. The lexers and the editor helpers that use it are also
@@ -39,7 +39,7 @@
 #endif
 
 
-namespace Common
+namespace Platform
 {
     // AppException is an untraceable exception,
     // it means that
@@ -74,7 +74,7 @@ namespace Common
     //
     // Capture covers both ways an exception can surface during a run: one thrown
     // inside a command (caught by TestController::Handle directly) and one thrown
-    // asynchronously from idle or paint, which reaches Common::DefaultHandler
+    // asynchronously from idle or paint, which reaches Platform::DefaultHandler
     // through a top-level frame handler and would otherwise be attributed to
     // whatever command happened to run next.
     //
@@ -120,14 +120,14 @@ namespace Common
 }
 #define STACK_OVERFLOW_GUARD(limit) \
     static int __LINE__##counter; \
-    Common::StackOverflowGuard __LINE__##StackOverflowGuard(__LINE__##counter, limit, __FILE__, __LINE__);
+    Platform::StackOverflowGuard __LINE__##StackOverflowGuard(__LINE__##counter, limit, __FILE__, __LINE__);
 
-#define THROW_APP_EXCEPTION(msg)    do { ASSERT_EXCEPTION_FRAME; throw Common::AppException((msg)); } while(false)
+#define THROW_APP_EXCEPTION(msg)    do { ASSERT_EXCEPTION_FRAME; throw Platform::AppException((msg)); } while(false)
 #define THROW_STD_EXCEPTION(msg)    do { ASSERT_EXCEPTION_FRAME; throw std::runtime_error((msg)); } while(false)
 #define _CHECK_AND_THROW_(x, msg)   { ASSERT_EXCEPTION_FRAME; if (!(x)) { _ASSERTE(0); throw std::runtime_error((msg)); } }
 
-#define DEFAULT_HANDLER(x)          Common::DefaultHandler(x, __FILE__, __LINE__);
-#define DEFAULT_HANDLER_ALL         Common::DefaultHandler(__FILE__, __LINE__);
+#define DEFAULT_HANDLER(x)          Platform::DefaultHandler(x, __FILE__, __LINE__);
+#define DEFAULT_HANDLER_ALL         Platform::DefaultHandler(__FILE__, __LINE__);
 
 #ifdef _AFX
 #define _COMMON_DEFAULT_HANDLER_ \
@@ -143,12 +143,12 @@ namespace Common
 // Closes the try block of a destructor. An exception leaving a destructor ends the program (destructors
 // are noexcept), or, during stack unwinding, would meet another one in flight. What a destructor releases
 // (a handle, memory, a temporary file) has no caller left to report to, so the failure is dropped and the
-// object is gone either way; under /EHa this also covers structured exceptions (Common/SEException.cpp).
+// object is gone either way; under /EHa this also covers structured exceptions (Platform/SEException.cpp).
 #define _DESTRUCTOR_HANDLER_ catch (...) { /* see the comment above the macro */ }
 
 #if !defined(NDEBUG) && !defined(_CONSOLE)
-#define EXCEPTION_FRAME Common::ExceptionFrame frame##__LINE__
-#define ASSERT_EXCEPTION_FRAME Common::CheckExceptionFrame(__FILE__, __LINE__)
+#define EXCEPTION_FRAME Platform::ExceptionFrame frame##__LINE__
+#define ASSERT_EXCEPTION_FRAME Platform::CheckExceptionFrame(__FILE__, __LINE__)
 #else
 #define EXCEPTION_FRAME
 #define ASSERT_EXCEPTION_FRAME

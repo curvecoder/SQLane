@@ -26,13 +26,13 @@
 #include <fstream>
 #include <sstream>
 
-#include "ExceptionHandling.h"
+#include "Platform/ExceptionHandling.h"
 #include <WinException/WinException.h>
 #include "FileExplorerWnd.h"
 #include "RecentFileWnd.h"
 #include "WorkbookMDIFrame.h"
-#include "GUICommandDictionary.h"
-#include "FileSystemAccess.h"
+#include "Platform/GUICommandDictionary.h"
+#include "Platform/FileSystemAccess.h"
 #include "Text/StringTransforms.h"
 #include "DisplayFormatting.h"
 #include "ShellContextMenu.h"
@@ -162,10 +162,10 @@ using namespace AutoIt::Common;
         {
             CString fileSize, creationTime, lastModifiedTime;
 
-            if (!Common::AppIsFolder(path, true/*nothrow*/))
+            if (!Platform::AppIsFolder(path, true/*nothrow*/))
             {
                 BY_HANDLE_FILE_INFORMATION fileInformation;
-                if (Common::AppGetFileAttrs(path, &fileInformation))
+                if (Platform::AppGetFileAttrs(path, &fileInformation))
                 {
                     if (!fileInformation.nFileSizeHigh)
                         Common::format_number(fileSize, fileInformation.nFileSizeLow, L" bytes", false);
@@ -179,7 +179,7 @@ using namespace AutoIt::Common;
             tooltipText += PathFindFileName(path); 
             tooltipText += L"</b>";
 
-            if (!Common::AppIsFolder(path, true/*nothrow*/))
+            if (!Platform::AppIsFolder(path, true/*nothrow*/))
             {
                 if (!creationTime.IsEmpty())
                 {

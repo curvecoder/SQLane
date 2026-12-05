@@ -1,5 +1,5 @@
 #pragma once
-#include "Common/XmlStreamerBase.h"
+#include "Platform/XmlStreamerBase.h"
 
 class ConnectData;
 

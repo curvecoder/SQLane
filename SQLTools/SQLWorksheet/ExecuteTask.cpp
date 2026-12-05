@@ -129,7 +129,7 @@ void BackgroundTask_Execute::DoInBackground (OciConnect& connect)
     }
     // currently we break script execution on substitution exception,
     // but probably we should ask a user
-    catch (const Common::AppException& x)
+    catch (const Platform::AppException& x)
     {
         endTime = clock64();
         m_ctx.seriousError = true;

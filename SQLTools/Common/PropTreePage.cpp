@@ -1,5 +1,5 @@
 #include "stdafx.h"
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 #include "Common/PropTreePage.h"
 #include "Common/PropTreePage.rh"
 

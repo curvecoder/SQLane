@@ -1,7 +1,6 @@
 // Storage, OEStorage.cpp: the text of a document as lines of bytes in a code page. Loading a text (line ends,
 // refresh, lock), writing it back, the edits of lines and parts of lines with what they record for undo and
 // tell the views, the code page and the line ends, the bookmarks, the views linked to the storage.
-#include "COMMON/ExceptionHandling.h"
 #include "OpenEditor/EditContextBase.h"
 #include "OpenEditor/LineId.h"
 #include "OpenEditor/OESettings.h"
@@ -11,6 +10,7 @@
 #include "OpenEditor/RandomBookmark.h"
 #include "OpenEditor/StorageString.h"
 #include "OpenEditor/WordBounds.h"
+#include "Platform/ExceptionHandling.h"
 #include "TestEditor.h"
 #include "Text/OEString.h"
 
@@ -334,7 +334,7 @@ TEST_CASE("SetText_WhenTheStorageIsLocked_ThrowsAndKeepsTheText")
     Storage& storage = editor.TextStorage();
     storage.Lock(true);
 
-    CHECK_THROWS_AS(Load(storage, "b"), Common::AppException);
+    CHECK_THROWS_AS(Load(storage, "b"), Platform::AppException);
     CHECK(TextOf(storage) == "a");
 }
 
@@ -545,7 +545,7 @@ TEST_CASE("Insert_WhenTheStorageIsLocked_ThrowsAndKeepsTheText")
     Storage& storage = editor.TextStorage();
     storage.Lock(true);
 
-    CHECK_THROWS_AS(storage.Insert(L'x', 0, 0), Common::AppException);
+    CHECK_THROWS_AS(storage.Insert(L'x', 0, 0), Platform::AppException);
     CHECK(TextOf(storage) == "ab");
 }
 
@@ -954,7 +954,7 @@ TEST_CASE("TruncateSpaces_WhenTheStorageIsLocked_Throws")
     Storage& storage = editor.TextStorage();
     storage.Lock(true);
 
-    CHECK_THROWS_AS(storage.TruncateSpaces(true), Common::AppException);
+    CHECK_THROWS_AS(storage.TruncateSpaces(true), Platform::AppException);
 }
 
 TEST_CASE("Clear_WhenTheStorageIsLocked_ThrowsUnlessTheStorageIsDestroyed")
@@ -963,7 +963,7 @@ TEST_CASE("Clear_WhenTheStorageIsLocked_ThrowsUnlessTheStorageIsDestroyed")
     Storage& storage = editor.TextStorage();
     storage.Lock(true);
 
-    CHECK_THROWS_AS(storage.Clear(false), Common::AppException);
+    CHECK_THROWS_AS(storage.Clear(false), Platform::AppException);
     storage.Clear(true);
     CHECK(storage.GetLineCount() == 0);
 }

@@ -64,7 +64,7 @@ void GetHelpPath (CString& path)
     path = AfxGetApp()->GetProfileString(_T("Roots"), _T("Help"));
     
     if (path.IsEmpty())
-        Common::AppGetPath(path);
+        Platform::AppGetPath(path);
 }
 
 void GetHistoryPath (CString& path)
@@ -73,7 +73,7 @@ void GetHistoryPath (CString& path)
     
     if (path.IsEmpty())
     {
-        Common::AppGetPath(path);
+        Platform::AppGetPath(path);
         path += L"\\sql-history";
     }
 }
@@ -84,9 +84,9 @@ void GetSettingsPath (CString& path)
     
     if (path.IsEmpty()) 
     {
-        Common::AppGetPath(path);
+        Platform::AppGetPath(path);
         path += L"\\data";
     }
 }
 
-}//namespace Common
+}//namespace Global

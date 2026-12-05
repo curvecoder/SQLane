@@ -3,8 +3,8 @@
 // settings built from the global settings and from a class of files (with its own overrides), and the classes
 // of files and the templates a settings catalog holds, found by name and by extension, copied and assigned
 // back as the settings dialogs do.
-#include "COMMON/ExceptionHandling.h"
 #include "OpenEditor/OESettings.h"
+#include "Platform/ExceptionHandling.h"
 
 #include <doctest/doctest.h>
 
@@ -650,7 +650,7 @@ TEST_CASE("SetClassSettingsByLang_WhenTheClassIsUnknown_ThrowsAndKeepsTheClass")
     ManagerFixture fixture;
     Settings settings(fixture.Catalog());
 
-    CHECK_THROWS_AS(fixture.Catalog().SetClassSettingsByLang("Cobol", settings), Common::AppException);
+    CHECK_THROWS_AS(fixture.Catalog().SetClassSettingsByLang("Cobol", settings), Platform::AppException);
     CHECK(settings.GetName() == "Text");
 }
 
@@ -701,14 +701,14 @@ TEST_CASE("FindByExt_WhenTheExtensionIsEmpty_FindsNoClass")
     ManagerFixture fixture;
 
     CHECK(fixture.Catalog().FindByExt("", true)->GetName() == "Text");
-    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().FindByExt("", false)), Common::AppException);
+    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().FindByExt("", false)), Platform::AppException);
 }
 
 TEST_CASE("FindByExt_WhenNoClassListsTheExtensionAndNoDefaultIsWanted_Throws")
 {
     ManagerFixture fixture;
 
-    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().FindByExt("xyz", false)), Common::AppException);
+    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().FindByExt("xyz", false)), Platform::AppException);
 }
 
 TEST_CASE("FindByExt_WhenTwoClassesListTheExtension_FindsTheFirst")
@@ -724,8 +724,8 @@ TEST_CASE("FindByName_WhenTheClassIsUnknown_Throws")
     ManagerFixture fixture;
 
     CHECK(fixture.Catalog().FindByName("C++")->GetLanguage() == "C++");
-    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().FindByName("c++")), Common::AppException);
-    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().GetByName("Cobol")), Common::AppException);
+    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().FindByName("c++")), Platform::AppException);
+    CHECK_THROWS_AS(static_cast<void>(fixture.Catalog().GetByName("Cobol")), Platform::AppException);
 }
 
 TEST_CASE("CreateClass_WhenTheNameIsNew_AppendsAClassWithTheDefaults")
@@ -745,7 +745,7 @@ TEST_CASE("CreateClass_WhenTheNameIsTaken_ThrowsAndAddsNothing")
 {
     ManagerFixture fixture;
 
-    CHECK_THROWS_AS(fixture.Catalog().CreateClass("PL/SQL"), Common::AppException);
+    CHECK_THROWS_AS(fixture.Catalog().CreateClass("PL/SQL"), Platform::AppException);
     CHECK(fixture.Catalog().GetClassCount() == 3);
 }
 
@@ -801,7 +801,7 @@ TEST_CASE("CopyAssignment_WhenTheClassCountsDiffer_Throws")
     SettingsCatalog other;
     other.CreateClass("Text");
 
-    CHECK_THROWS_AS(fixture.Catalog() = other, Common::AppException);
+    CHECK_THROWS_AS(fixture.Catalog() = other, Platform::AppException);
 }
 
 TEST_CASE("CopyAssignment_WhenTheDocumentSettingsAreAssigned_TakeTheClassAndTheOverrides")

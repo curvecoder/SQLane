@@ -26,7 +26,7 @@
 #include "OpenEditor/OESettings.h"
 #include "OpenEditor/OETemplatesDlg.h"
 #include "OpenEditor/OETemplatesPage.h"
-#include <COMMON/ClipboardTransfer.h>
+#include <Platform/ClipboardTransfer.h>
 #include <COMMON/PropertySheetMem.h>
 #include "OpenEditorInc.rh"
 #ifndef OE_NO_HELP
@@ -653,12 +653,12 @@ void OESnippetsWnd::CopyName ()
 	if (name.empty())
 		return;
 
-	// The same open/empty/close sequence the list uses, because AppSetClipboardText only
+	// The same open/empty/close sequence the list uses, because Platform::AppSetClipboardText only
 	// calls SetClipboardData, which fails on a clipboard nobody has opened.
 	if (OpenClipboard())
 	{
 		if (EmptyClipboard())
-			AppSetClipboardText(name.c_str(), (int)name.length(), CF_UNICODETEXT);
+			Platform::AppSetClipboardText(name.c_str(), (int)name.length(), CF_UNICODETEXT);
 
 		CloseClipboard();
 	}

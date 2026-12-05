@@ -200,7 +200,7 @@ protected:
 
     // The frame every handler runs inside: messages arrive through WindowProc, and
     // commands and UI updates through OnCmdMsg, so no handler below needs its own
-    // try block and Common::CheckExceptionFrame stays satisfied. CodeOutlineWnd does
+    // try block and Platform::CheckExceptionFrame stays satisfied. CodeOutlineWnd does
     // the same.
     virtual LRESULT WindowProc (UINT message, WPARAM wParam, LPARAM lParam);
     virtual BOOL OnCmdMsg (UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo);

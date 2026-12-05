@@ -20,13 +20,13 @@
 
 
 #include "stdafx.h"
-#include <COMMON/ExceptionHandling.h>
+#include <Platform/ExceptionHandling.h>
 #include "Text/ResourceText.h"
 #include "OpenEditor/OETemplateXmlStreamer.h"
 #include "OpenEditor/OESettings.h"
 #include "TinyXml/TinyXml.h"
 #include "Text/MyUtf.h"
-#include "Common/XmlDocumentFile.h"
+#include "Platform/XmlDocumentFile.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "AboutDlg.h"
 #include "VersionInfo.rh"
-#include <COMMON/OsInfo.h>
+#include <Platform/OsInfo.h>
 #include <App/SQLTools.h>
 
 // CAboutDlg dialog
@@ -62,10 +62,10 @@ CAboutDlg::CAboutDlg(CWnd* pParent /*=NULL*/)
     ;
 
     m_license += "\r\n\r\nOS version: ";
-    m_license += Common::getOsInfo().c_str();
+    m_license += Platform::getOsInfo().c_str();
 
     m_license += "\r\nOCI version: ";
-    m_license += Common::getDllVersionProperty("OCI.DLL", "FileVersion").c_str();
+    m_license += Platform::getDllVersionProperty("OCI.DLL", "FileVersion").c_str();
 
     if (HMODULE hModule = ::GetModuleHandle(L"OCI.DLL"))
     {
