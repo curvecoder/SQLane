@@ -27,7 +27,7 @@
 #include "COMMON/ResourceText.h"
 #include "OpenEditor/OELanguageXmlStreamer.h"
 #include "Common/MyUtf.h"
-#include "Common/TiXmlUtils.h"
+#include "Common/XmlDocumentFile.h"
 
 #ifdef _AFX
 #ifdef _DEBUG
@@ -115,7 +115,7 @@ void LanguageXmlStreamer::operator << (const LanguagesCollection&)
     rootElem->LinkEndChild(langsElem.release());
     doc.LinkEndChild(rootElem.release());
 
-    if (!TiXmlUtils::SaveFile(doc, m_filename.c_str()))
+    if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
         throw Common::AppException("Cannot save \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 }
 
@@ -192,7 +192,7 @@ void LanguageXmlStreamer::operator >> (LanguagesCollection&)
 
     if (fileExisted)
     {
-        if (!TiXmlUtils::LoadFile(doc, m_filename.c_str()))
+        if (!XmlDocumentFile::LoadFile(doc, m_filename.c_str()))
             THROW_APP_EXCEPTION("Cannot parse \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
     }
     else // no problem - will load settings from resources
@@ -248,7 +248,7 @@ void LanguageXmlStreamer::operator >> (LanguagesCollection&)
                 writeXml(langsElem, "MajorVersion", MAJOR_VERSION);
                 writeXml(langsElem, "MinorVersion", MINOR_VERSION);
 
-                if (!TiXmlUtils::SaveFile(doc, m_filename.c_str()))
+                if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
                     THROW_APP_EXCEPTION("Cannot save \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
             }
         }

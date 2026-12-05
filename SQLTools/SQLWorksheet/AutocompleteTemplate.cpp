@@ -23,7 +23,7 @@
 #include "DatabaseBrowser/ObjectTree_Builder.h"
 #include "DatabaseBrowser/FindObjectsTask.h"
 #include <App/ActivePrimeExecutionNote.h>
-#include "App/SQLUtilities.h"
+#include "App/DbObjectNameFormatter.h"
 #include "App/SessionCache.h"
 
 using namespace OpenEditor;
@@ -446,7 +446,7 @@ AutocompleteColumnsTemplate::AutocompleteColumnsTemplate (const std::vector<std:
     {
         Entry e;
         e.keyword = 
-        e.text = SQLUtilities::GetSafeDatabaseObjectName(col);
+        e.text = DbObjectNameFormatter::GetSafeDatabaseObjectName(col);
         e.name = "COLUMN";
         e.image = -1; // no image
         e.curPos = (int)e.text.size();

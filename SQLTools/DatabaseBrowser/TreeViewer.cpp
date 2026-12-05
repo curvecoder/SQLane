@@ -37,7 +37,7 @@
 #include "Dialogs/ObjectViewerPageTree.h"
 #include "App/SessionCache.h"
 #include "COMMON/GUICommandDictionary.h"
-#include "App/SQLUtilities.h"
+#include "App/DbObjectNameFormatter.h"
 #include "Threading/TaskQueue.h"
 #include "App/ConnectionTasks.h"
 #include "App/ActivePrimeExecutionNote.h"
@@ -1247,7 +1247,7 @@ void CTreeViewer::OnSqlQuickQuery()
             {
                 for (vector<Column*>::const_iterator it = columns.begin(); it != columns.end(); ++it)
                 {
-                    sql += SQLUtilities::GetSafeDatabaseObjectName((*it)->GetName());
+                    sql += DbObjectNameFormatter::GetSafeDatabaseObjectName((*it)->GetName());
                     sql += ", ";
                 }
                 sql.resize(sql.size() - 2);
@@ -1260,16 +1260,16 @@ void CTreeViewer::OnSqlQuickQuery()
             string from;
             if (schema != parent->GetSchema())
             {
-                from += SQLUtilities::GetSafeDatabaseObjectName(parent->GetSchema());
+                from += DbObjectNameFormatter::GetSafeDatabaseObjectName(parent->GetSchema());
                 from += '.';
             }
-            from += SQLUtilities::GetSafeDatabaseObjectName(parent->GetName());
+            from += DbObjectNameFormatter::GetSafeDatabaseObjectName(parent->GetName());
             
             if (partitions.size() == 1)
             {
                 Partition* partition = *partitions.begin();
                 from += dynamic_cast<Partition*>(partition->GetParent()) ? " SUBPARTITION (" : " PARTITION (";
-                from += SQLUtilities::GetSafeDatabaseObjectName(partition->GetName());
+                from += DbObjectNameFormatter::GetSafeDatabaseObjectName(partition->GetName());
                 from += ")";
             }
             
@@ -1338,7 +1338,7 @@ void CTreeViewer::OnSqlQuickCount()
             string list;
             for (vector<Column*>::const_iterator it = columns.begin(); it != columns.end(); ++it)
             {
-                list += SQLUtilities::GetSafeDatabaseObjectName((*it)->GetName());
+                list += DbObjectNameFormatter::GetSafeDatabaseObjectName((*it)->GetName());
                 list += ", ";
             }
             sql += list; 
@@ -1351,16 +1351,16 @@ void CTreeViewer::OnSqlQuickCount()
             string from;
             if (schema != parent->GetSchema())
             {
-                from += SQLUtilities::GetSafeDatabaseObjectName(parent->GetSchema());
+                from += DbObjectNameFormatter::GetSafeDatabaseObjectName(parent->GetSchema());
                 from += '.';
             }
-            from += SQLUtilities::GetSafeDatabaseObjectName(parent->GetName());
+            from += DbObjectNameFormatter::GetSafeDatabaseObjectName(parent->GetName());
             
             if (partitions.size() == 1)
             {
                 Partition* partition = *partitions.begin();
                 from += dynamic_cast<Partition*>(partition->GetParent()) ? " SUBPARTITION (" : " PARTITION (";
-                from += SQLUtilities::GetSafeDatabaseObjectName(partition->GetName());
+                from += DbObjectNameFormatter::GetSafeDatabaseObjectName(partition->GetName());
                 from += ")";
             }
             

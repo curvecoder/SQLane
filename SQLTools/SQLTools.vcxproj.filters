@@ -953,7 +953,7 @@
     <ClInclude Include="Dialogs\ConnectSettingsDlg.h">
       <Filter>ConnectData</Filter>
     </ClInclude>
-    <ClInclude Include="App\SQLUtilities.h">
+    <ClInclude Include="App\DbObjectNameFormatter.h">
       <Filter>App</Filter>
     </ClInclude>
     <ClInclude Include="SQLWorksheet\AutocompleteTemplate.h">
@@ -1292,7 +1292,7 @@
     <ClInclude Include="ThirdParty\TextEncodingDetect\text_encoding_detect.h">
       <Filter>ThirdParty\TextEncodingDetect</Filter>
     </ClInclude>
-    <ClInclude Include="Common\TiXmlUtils.h">
+    <ClInclude Include="Common\XmlDocumentFile.h">
       <Filter>Common</Filter>
     </ClInclude>
     <ClInclude Include="OpenEditor\WindowsCodepage.h">
@@ -2210,7 +2210,7 @@
     <ClCompile Include="Dialogs\ConnectSettingsDlg.cpp">
       <Filter>ConnectData</Filter>
     </ClCompile>
-    <ClCompile Include="App\SQLUtilities.cpp">
+    <ClCompile Include="App\DbObjectNameFormatter.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="SQLWorksheet\AutocompleteTemplate.cpp">
@@ -2534,7 +2534,7 @@
     <ClCompile Include="ThirdParty\TextEncodingDetect\text_encoding_detect.cpp">
       <Filter>ThirdParty\TextEncodingDetect</Filter>
     </ClCompile>
-    <ClCompile Include="Common\TiXmlUtils.cpp">
+    <ClCompile Include="Common\XmlDocumentFile.cpp">
       <Filter>Common</Filter>
     </ClCompile>
     <ClCompile Include="OpenEditor\WindowsCodepage.cpp">

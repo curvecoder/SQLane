@@ -25,7 +25,7 @@
 #include <tinyxml/tinyxml.h>
 #include "COMMON/AppGlobal.h"
 #include "COMMON/MyUtf.h"
-#include "Common/TiXmlUtils.h"
+#include "Common/XmlDocumentFile.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -60,7 +60,7 @@ void FavoritesList::Open (const std::wstring& path)
     if (::PathFileExists(m_path.c_str()))
     {
         m_favorites.reset(new TiXmlDocument);
-        TiXmlUtils::LoadFile(*m_favorites, m_path.c_str());
+        XmlDocumentFile::LoadFile(*m_favorites, m_path.c_str());
 
         if (m_favorites->Error())
         {
@@ -100,7 +100,7 @@ void FavoritesList::Save ()
         if (!locked) 
             THROW_APP_EXCEPTION("Cannot get exclusive access to \"" + Common::str(m_path) + "\"!");
 
-        TiXmlUtils::SaveFile(*m_favorites, m_path.c_str());
+        XmlDocumentFile::SaveFile(*m_favorites, m_path.c_str());
         m_modified = false;
 
         // resume file watching

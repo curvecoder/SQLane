@@ -19,7 +19,7 @@
 
 #include <tinyxml/tinyxml.h>
 
-namespace TiXmlUtils
+namespace XmlDocumentFile
 {
     bool LoadFile (TiXmlDocument& doc, const wchar_t* filename, TiXmlEncoding encoding = TIXML_DEFAULT_ENCODING);
     bool SaveFile (const TiXmlDocument& doc, const wchar_t* filename );

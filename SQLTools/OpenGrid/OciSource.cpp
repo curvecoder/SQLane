@@ -34,7 +34,7 @@
 #include "COMMON/DisplayFormatting.h" // for print_time
 
 #include "App/SQLTools.h"
-#include "App/SQLUtilities.h"
+#include "App/DbObjectNameFormatter.h"
 #include "App/ActivePrimeExecutionNote.h"
 #include "Threading/TaskQueue.h"
 #include "Threading/MessageOnlyWindow.h"
@@ -277,7 +277,7 @@ OciGridSource::~OciGridSource ()
                 for (int i = 0; i < ncols; i++)
                 {
                     if (m_source.m_headersInLowerCase)
-                        m_source.SetColHeader(i, SQLUtilities::GetSafeDatabaseObjectName(m_headers.at(i), true).c_str());
+                        m_source.SetColHeader(i, DbObjectNameFormatter::GetSafeDatabaseObjectName(m_headers.at(i), true).c_str());
                     else
                         m_source.SetColHeader(i, m_headers.at(i));
 
@@ -1403,7 +1403,7 @@ void OciGridSource::CopyColumnNames (std::string& buff, int from, int to) const
         int nCols = m_ColumnInfo.size();
         for (int i = from; i < nCols && i <= to; i++)
         {
-            buff += SQLUtilities::GetSafeDatabaseObjectName(GetColHeader(i));
+            buff += DbObjectNameFormatter::GetSafeDatabaseObjectName(GetColHeader(i));
             if (i != nCols - 1 && i != to)
                 buff += ", ";
         }

@@ -25,7 +25,7 @@
 #include <OCI8/BCursor.h>
 #include "MetaDictionary/MetaObjects.h" // for OraMetaDict::TabColumn
 #include "MetaDictionary/Loader.h"      // for Loader::IsYes
-#include "App/SQLUtilities.h"
+#include "App/DbObjectNameFormatter.h"
 
 using namespace std;
 using namespace Common;
@@ -1137,7 +1137,7 @@ void Procedure::Load (OciConnect& connect)
             if (!arg_list.empty())
                 arg_list += ", ";
 
-            arg_list += SQLUtilities::GetSafeDatabaseObjectName(argument_name);
+            arg_list += DbObjectNameFormatter::GetSafeDatabaseObjectName(argument_name);
             arguments.push_back(Argument(argument_name, arg_type, in_out, false));
 
             if (in_out != "IN")
@@ -1306,7 +1306,7 @@ void Package::Load (OciConnect& connect)
                 if (!arg_list.empty())
                     arg_list += ", ";
 
-                arg_list += SQLUtilities::GetSafeDatabaseObjectName(argument_name);
+                arg_list += DbObjectNameFormatter::GetSafeDatabaseObjectName(argument_name);
                 arguments.push_back(Argument(argument_name, arg_type, in_out, false));
 
                 if (in_out != "IN")

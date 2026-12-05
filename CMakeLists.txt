@@ -86,7 +86,7 @@ if(NOT MSVC)
         SQLTools/Common/MyUtf.cpp
         SQLTools/Common/StringTransforms.cpp
         SQLTools/Common/Substitutor.cpp
-        SQLTools/Common/TiXmlUtils.cpp
+        SQLTools/Common/XmlDocumentFile.cpp
         SQLTools/Common/VisualAttributes.cpp
         SQLTools/OpenEditor/OECommonLanguageSupport.cpp
         SQLTools/OpenEditor/OEHighlighter.cpp

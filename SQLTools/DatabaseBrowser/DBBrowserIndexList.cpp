@@ -25,7 +25,7 @@
 #include "OCI8/BCursor.h"
 #include "COMMON/Substitutor.h"
 #include "Threading/TaskQueue.h"
-#include "App/SQLUtilities.h" // for SQLUtilities::GetSafeDatabaseObjectName
+#include "App/DbObjectNameFormatter.h" // for DbObjectNameFormatter::GetSafeDatabaseObjectName
 #include <App/ActivePrimeExecutionNote.h>
 
 using namespace OraMetaDict;
@@ -172,7 +172,7 @@ END_MESSAGE_MAP()
                 while (cur.Fetch())
                 {
                     string index_name = cur.ToString(cn_col_index_name);
-                    string column_name = SQLUtilities::GetSafeDatabaseObjectName(cur.ToString(cn_col_column_name));
+                    string column_name = DbObjectNameFormatter::GetSafeDatabaseObjectName(cur.ToString(cn_col_column_name));
 
                     std::map<string, string>::iterator it = m_indColLists.find(index_name);
                     if (it == m_indColLists.end())

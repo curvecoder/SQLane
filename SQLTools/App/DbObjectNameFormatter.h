@@ -19,7 +19,7 @@
 
 #pragma once
 
-namespace SQLUtilities
+namespace DbObjectNameFormatter
 {
 
     string GetSafeDatabaseObjectName (const string& name, bool forceLower = false);

@@ -639,7 +639,7 @@
     <ClInclude Include="OpenEditor\OESqlFormatPageTree.h" />
     <ClInclude Include="OpenEditor\OEWorkspaceManager.h" />
     <ClInclude Include="OpenEditor\RecentFileList.h" />
-    <ClInclude Include="Common\TiXmlUtils.h" />
+    <ClInclude Include="Common\XmlDocumentFile.h" />
     <ClInclude Include="OpenEditor\WindowsCodepage.h" />
     <ClInclude Include="Threading\MessageOnlyWindow.h" />
     <ClInclude Include="Threading\Singleton.h" />
@@ -824,7 +824,7 @@
     <ClInclude Include="Threading\Thread.h" />
     <ClInclude Include="Threading\TaskQueue.h" />
     <ClInclude Include="App\SessionCache.h" />
-    <ClInclude Include="App\SQLUtilities.h" />
+    <ClInclude Include="App\DbObjectNameFormatter.h" />
     <ClInclude Include="SQLWorksheet\2PaneSplitter.h" />
     <ClInclude Include="SQLWorksheet\AutocompleteTemplate.h" />
     <ClInclude Include="SQLWorksheet\BindGridView.h" />
@@ -1397,7 +1397,7 @@
     <ClCompile Include="OpenEditor\OEView_7.cpp" />
     <ClCompile Include="OpenEditor\OEWorkspaceManager.cpp" />
     <ClCompile Include="OpenEditor\RecentFileList.cpp" />
-    <ClCompile Include="Common\TiXmlUtils.cpp" />
+    <ClCompile Include="Common\XmlDocumentFile.cpp" />
     <ClCompile Include="OpenEditor\WindowsCodepage.cpp" />
     <ClCompile Include="Threading\MessageOnlyWindow.cpp" />
     <ClCompile Include="AutomatedTesting\handlers\EditorScriptHandler.cpp" />
@@ -1556,7 +1556,7 @@
     <ClCompile Include="Threading\Thread.cpp" />
     <ClCompile Include="Threading\TaskQueue.cpp" />
     <ClCompile Include="App\SessionCache.cpp" />
-    <ClCompile Include="App\SQLUtilities.cpp" />
+    <ClCompile Include="App\DbObjectNameFormatter.cpp" />
     <ClCompile Include="SQLWorksheet\2PaneSplitter.cpp" />
     <ClCompile Include="SQLWorksheet\AutocompleteTemplate.cpp" />
     <ClCompile Include="SQLWorksheet\BindGridView.cpp" />

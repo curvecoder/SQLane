@@ -6,7 +6,7 @@
 #include <atlbase.h>
 #include <App/SessionCache.h>
 #include "App/SQLTools.h"
-#include <App/SQLUtilities.h>
+#include <App/DbObjectNameFormatter.h>
 #include <SQLWorksheet/AutocompleteTemplate.h>
 
 
@@ -91,7 +91,7 @@ bool ColumnAutocompleteHandler::Execute(const std::wstring& payload, std::wstrin
                 {
                     for (auto& col : columns)
                     {
-                        col = SQLUtilities::GetSafeDatabaseObjectName(col);
+                        col = DbObjectNameFormatter::GetSafeDatabaseObjectName(col);
                         if (col == column)
                             found = true;
                         if (!columnList.empty())

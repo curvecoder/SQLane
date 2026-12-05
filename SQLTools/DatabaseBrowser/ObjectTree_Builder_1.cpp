@@ -22,7 +22,7 @@
 #include "App/SQLTools.h"
 #include "COMMON/StringTransforms.h"
 #include <OCI8/BCursor.h>
-#include "App/SQLUtilities.h"
+#include "App/DbObjectNameFormatter.h"
 #include <OpenEditor/OELanguage.h> // for SQL keywords
 #include "OpenEditor/OEDocument.h" // for OpenEditor::SettingsManager
 
@@ -51,7 +51,7 @@ TODO:
 
 namespace ObjectTree {
 
-    using SQLUtilities::GetSafeDatabaseObjectName;
+    using DbObjectNameFormatter::GetSafeDatabaseObjectName;
 
     const int MAX_COMMENTS_LENGTH = 80;
 
@@ -693,13 +693,13 @@ void Package::SortChildren (Order order)
     inline 
     string get_safe_name (const string& name)
     {
-        return SQLUtilities::GetSafeDatabaseObjectName(name);
+        return DbObjectNameFormatter::GetSafeDatabaseObjectName(name);
     }
 
     static
     std::string get_full_name (const string& schema, const string& name)
     {
-        return SQLUtilities::GetSafeDatabaseObjectFullName(schema, name);
+        return DbObjectNameFormatter::GetSafeDatabaseObjectFullName(schema, name);
     }
 
 TextCtx::TextCtx () 

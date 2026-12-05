@@ -25,7 +25,7 @@
 #include "Common/OsException.h"
 #include "OpenEditor/OEDocument.h"
 #include <tinyxml/tinyxml.h>
-#include "Common/TiXmlUtils.h"
+#include "Common/XmlDocumentFile.h"
 
     using namespace OpenEditor;
 
@@ -69,7 +69,7 @@ void RecentFileList::DoOpen (const std::wstring& path, std::deque<file_info>& li
 
     TiXmlDocument doc;
 
-    TiXmlUtils::LoadFile(doc, path.c_str());
+    XmlDocumentFile::LoadFile(doc, path.c_str());
 
     if (doc.Error())
     {
@@ -424,7 +424,7 @@ void RecentFileList::DoSave (const std::wstring& path, const std::deque<file_inf
         doc.LinkEndChild(rootEl);
     }
 
-    TiXmlUtils::SaveFile(doc, path.c_str());
+    XmlDocumentFile::SaveFile(doc, path.c_str());
 }
 
 RecentFileList::file_info& RecentFileList::find (const std::wstring& path)

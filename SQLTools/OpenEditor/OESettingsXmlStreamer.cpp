@@ -27,7 +27,7 @@
 #include "TinyXml/TinyXml.h"
 #include "COMMON/VisualAttributes.h"
 #include "Common/MyUtf.h"
-#include "Common/TiXmlUtils.h"
+#include "Common/XmlDocumentFile.h"
 #include "OpenEditor/IndentType.h"         // OpenEditor::EIndent (IndentType2 compat protocol)
 
 #ifdef _AFX
@@ -80,7 +80,7 @@ void SettingsXmlStreamer::operator >> (SettingsManager& mgr)
 
     if (::PathFileExists(m_filename.c_str()))
     {
-        if (!TiXmlUtils::LoadFile(doc, m_filename.c_str()))
+        if (!XmlDocumentFile::LoadFile(doc, m_filename.c_str()))
             THROW_APP_EXCEPTION("Cannot parse \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
     }
     else // no problem - will load settings from resources
@@ -295,7 +295,7 @@ void SettingsXmlStreamer::read (const TiXmlElement* parentElem, const char* elem
 //    rootElem->LinkEndChild(settingsElem.release());
 //    doc.LinkEndChild(rootElem.release());
 //
-//    if (!TiXmlUtils::SaveFile(doc, m_filename.c_str()))
+//    if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
 //        THROW_APP_EXCEPTION("Cannot save \"" + m_filename + "\"\nERROR: " + doc.ErrorDesc());
 //}
 
@@ -353,7 +353,7 @@ void SettingsXmlStreamer::operator << (const SettingsManager& mgr)
     TiXmlDocument doc;
     if (!::PathFileExists(m_filename.c_str()))
         doc.InsertEndChild(TiXmlDeclaration("1.0", ""/*"Windows-1252"*/, "yes"));
-    else if (!TiXmlUtils::LoadFile(doc, m_filename.c_str()))
+    else if (!XmlDocumentFile::LoadFile(doc, m_filename.c_str()))
         THROW_APP_EXCEPTION("Cannot read \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 
     TiXmlNode* rootElem = getNodeSafe(&doc, ROOT_ELEM);
@@ -402,7 +402,7 @@ void SettingsXmlStreamer::operator << (const SettingsManager& mgr)
         write(classPtr->GetColumnMarkersSet(), markersElem, COLUMN_MARKER);
     }
 
-    if (!TiXmlUtils::SaveFile(doc, m_filename.c_str()))
+    if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
         THROW_APP_EXCEPTION("Cannot save \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 }
 

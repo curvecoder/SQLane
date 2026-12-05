@@ -27,7 +27,7 @@
 #include "OCI8/Connect.h"
 #include "OCI8/BCursor.h"
 #include "App/SQLTools.h"
-#include "App/SQLUtilities.h"
+#include "App/DbObjectNameFormatter.h"
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>
 
@@ -253,7 +253,7 @@
                     && m_typeFilter.IsEnabled(entry.name))
                     {
                         cursor.GetString(0, entry.keyword);
-                        entry.keyword = SQLUtilities::GetSafeDatabaseObjectName(entry.keyword);
+                        entry.keyword = DbObjectNameFormatter::GetSafeDatabaseObjectName(entry.keyword);
                         entry.text = entry.keyword;
                         entry.curPos = entry.text.length();
                         entry.minLength = entry.curPos + 1; // to handle names like TEST TEST_PKG 
@@ -532,7 +532,7 @@ SessionCache::GetAutocompleteSubobjectTemplate (const string& object, const stri
                     && m_typeFilter.IsEnabled(entry.name))
                     {
                         cursor.GetString(0, entry.keyword);
-                        entry.keyword = SQLUtilities::GetSafeDatabaseObjectName(entry.keyword);
+                        entry.keyword = DbObjectNameFormatter::GetSafeDatabaseObjectName(entry.keyword);
                         entry.text = entry.keyword;
                         entry.curPos = (int)entry.text.length();
                         entry.minLength = entry.curPos + 1;

@@ -18,14 +18,14 @@
 */
 
 #include "stdafx.h"
-#include "App/SQLUtilities.h"
+#include "App/DbObjectNameFormatter.h"
 #include "App/SQLTools.h"
 #include <OpenEditor/OELanguage.h> // for SQL keywords
 #include "OpenEditor/OEDocument.h" // for OpenEditor::SettingsManager
 
 using namespace OpenEditor;
 
-namespace SQLUtilities
+namespace DbObjectNameFormatter
 {
 
     string GetSafeDatabaseObjectName (const string& name, bool forceLower)

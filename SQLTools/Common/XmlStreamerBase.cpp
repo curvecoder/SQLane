@@ -23,7 +23,7 @@
 #include "COMMON/ResourceText.h"
 #include "Common/ConfigFilesLocator.h"
 #include "Common/VisualAttributes.h"
-#include "TiXmlUtils.h"
+#include "XmlDocumentFile.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -71,7 +71,7 @@ void XmlStreamerBase::read (void* ctx)
 
     if (exists)
     {
-        if (!TiXmlUtils::LoadFile(doc, path.c_str()))
+        if (!XmlDocumentFile::LoadFile(doc, path.c_str()))
             THROW_APP_EXCEPTION(L"Cannot parse \"" + path + L"\"\nERROR: " + Common::wstr(doc.ErrorDesc()));
     }
     else // no problem - will load settings from resources
@@ -94,7 +94,7 @@ void XmlStreamerBase::read (void* ctx)
     }
 
     // create a settings file
-    if (!exists && !TiXmlUtils::SaveFile(doc, path.c_str()))
+    if (!exists && !XmlDocumentFile::SaveFile(doc, path.c_str()))
         THROW_APP_EXCEPTION(L"Cannot save \"" + path + L"\"\nERROR: " + Common::wstr(doc.ErrorDesc()));
 }
 
@@ -113,7 +113,7 @@ void XmlStreamerBase::write (const void* ctx)
 
     if (!exists)
         doc.InsertEndChild(TiXmlDeclaration("1.0", ""/*"Windows-1252"*/, "yes"));
-    else if (!TiXmlUtils::LoadFile(doc, path.c_str()))
+    else if (!XmlDocumentFile::LoadFile(doc, path.c_str()))
         THROW_APP_EXCEPTION(L"Cannot read \"" + path + L"\"\nERROR: " + Common::wstr(doc.ErrorDesc()));
 
     if (exists && m_backup)
@@ -122,7 +122,7 @@ void XmlStreamerBase::write (const void* ctx)
 
     write(doc, !exists, ctx);
 
-    if (!TiXmlUtils::SaveFile(doc, path.c_str()))
+    if (!XmlDocumentFile::SaveFile(doc, path.c_str()))
         THROW_APP_EXCEPTION(L"Cannot save \"" + path + L"\"\nERROR: " + Common::wstr(doc.ErrorDesc()));
 }
 

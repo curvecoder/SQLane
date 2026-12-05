@@ -26,7 +26,7 @@
 #include "OpenEditor/OESettings.h"
 #include "TinyXml/TinyXml.h"
 #include "COMMON/MyUtf.h"
-#include "Common/TiXmlUtils.h"
+#include "Common/XmlDocumentFile.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -134,7 +134,7 @@ void TemplateXmlStreamer::operator << (const SettingsManager& mgr)
     TiXmlDocument doc;
     if (!::PathFileExists(m_filename.c_str()))
         doc.InsertEndChild(TiXmlDeclaration("1.0", ""/*"Windows-1252"*/, "yes"));
-    else if (!TiXmlUtils::LoadFile(doc, m_filename.c_str()))
+    else if (!XmlDocumentFile::LoadFile(doc, m_filename.c_str()))
         THROW_APP_EXCEPTION("Cannot read \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 
     TiXmlNode* rootElem = getNodeSafe(&doc, "OpenEditor");
@@ -200,7 +200,7 @@ void TemplateXmlStreamer::operator << (const SettingsManager& mgr)
             }
         }
 
-        if (!TiXmlUtils::SaveFile(doc, m_filename.c_str()))
+        if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
             THROW_APP_EXCEPTION("Cannot save \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 
         mgr.m_templateCollection.ClearModified();
@@ -219,7 +219,7 @@ void TemplateXmlStreamer::operator >> (SettingsManager& mgr)
     TiXmlDocument doc;
     if (::PathFileExists(m_filename.c_str()))
     {
-        if (!TiXmlUtils::LoadFile(doc, m_filename.c_str()))
+        if (!XmlDocumentFile::LoadFile(doc, m_filename.c_str()))
             THROW_APP_EXCEPTION("Cannot parse \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
     }
     else // no problem - will load settings from resources
@@ -292,7 +292,7 @@ void TemplateXmlStreamer::operator >> (SettingsManager& mgr)
     }
 
     if (fileModified)
-        if (!TiXmlUtils::SaveFile(doc, m_filename.c_str()))
+        if (!XmlDocumentFile::SaveFile(doc, m_filename.c_str()))
             THROW_APP_EXCEPTION("Cannot save \"" + Common::str(m_filename) + "\"\nERROR: " + doc.ErrorDesc());
 }
 

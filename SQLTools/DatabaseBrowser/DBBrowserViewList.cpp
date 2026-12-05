@@ -29,7 +29,7 @@
 #include "SQLWorksheet/SqlDocCreater.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h"
 #include "SQLWorksheet/2PaneSplitter.h"
-#include "App/SQLUtilities.h"
+#include "App/DbObjectNameFormatter.h"
 #include "Threading/TaskQueue.h"
 #include "App/ConnectionTasks.h"
 #include <App/ActivePrimeExecutionNote.h>
@@ -263,10 +263,10 @@ void DBBrowserViewList::OnQuery ()
 
             if (schema != GetSchema())
             {
-                sql += SQLUtilities::GetSafeDatabaseObjectName(GetSchema());
+                sql += DbObjectNameFormatter::GetSafeDatabaseObjectName(GetSchema());
                 sql += '.';
             }
-            sql += SQLUtilities::GetSafeDatabaseObjectName(GetObjectName(*it));
+            sql += DbObjectNameFormatter::GetSafeDatabaseObjectName(GetObjectName(*it));
             sql += ';';
             
             string title = GetSchema();

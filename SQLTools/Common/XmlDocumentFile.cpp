@@ -17,9 +17,9 @@
 */
 
 #include "stdafx.h"
-#include "TiXmlUtils.h"
+#include "XmlDocumentFile.h"
 
-namespace TiXmlUtils
+namespace XmlDocumentFile
 {
     bool LoadFile (TiXmlDocument& doc, const wchar_t* filename, TiXmlEncoding encoding)
     {

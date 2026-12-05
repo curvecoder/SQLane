@@ -27,7 +27,7 @@
 #include "COMMON/StringTransforms.h"
 #include "COMMON/AppGlobal.h"
 #include "Threading/TaskQueue.h"
-#include "App/SQLUtilities.h" // for SQLUtilities::GetSafeDatabaseObjectName
+#include "App/DbObjectNameFormatter.h" // for DbObjectNameFormatter::GetSafeDatabaseObjectName
 #include <App/ActivePrimeExecutionNote.h>
 
 using std::map;
@@ -181,7 +181,7 @@ END_MESSAGE_MAP()
                 while (cur.Fetch())
                 {
                     string const_name = cur.ToString(cn_con_const_name);
-                    string column_name = SQLUtilities::GetSafeDatabaseObjectName(cur.ToString(cn_con_column_name));
+                    string column_name = DbObjectNameFormatter::GetSafeDatabaseObjectName(cur.ToString(cn_con_column_name));
 
                     map<string, string>::iterator it = m_conColLists.find(const_name);
                     if (it == m_conColLists.end())
