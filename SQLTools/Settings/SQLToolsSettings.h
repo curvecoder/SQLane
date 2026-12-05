@@ -27,6 +27,16 @@
 #include <vector>
 #include <MetaDictionary/MetaSettings.h>
 #include <OpenEditor/OESettings.h>
+#include <Common/Properties.h>
+
+// The properties of SQLToolsSettings: streamed by name through the property binder, notifying the subscribers
+// when set unless told not to.
+#define OES_DECL_STREAMABLE_PROPERTY(T,N) \
+    CMN_DECL_PRIVATE_PROPERTY(T,N) \
+    public: \
+        const T& Get##N () const { return m_##N; }; \
+        void  Set##N (const T& val, bool notify = true) \
+            { m_##N = val; if (notify) NotifySettingsChanged(); }
 
     using std::string;
     using Common::VisualAttribute;

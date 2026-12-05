@@ -34,9 +34,9 @@ static char THIS_FILE[] = __FILE__;
 #define OEPP_GET_STR_PROPERTY(N) \
     m_##N = settings->GetPrint##N().c_str();
 #define OEPP_SET_PROPERTY(N) \
-    settings->SetPrint##N(m_##N, false);
+    settings->SetPrint##N(m_##N, OpenEditor::Notify::No);
 #define OEPP_SET_STR_PROPERTY(N) \
-    settings->SetPrint##N((const char*)m_##N.c_str(), false);
+    settings->SetPrint##N((const char*)m_##N.c_str(), OpenEditor::Notify::No);
 
 
 /////////////////////////////////////////////////////////////////////////////

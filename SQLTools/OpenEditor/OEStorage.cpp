@@ -275,8 +275,8 @@ void Storage::OnSettingsChanged()
         context->OnSettingsChanged();
     }
 
-    if (m_fileFormat == effDefault) {
-        m_fileFormat = static_cast<EFileFormat>(settings.GetFileCreateAs());
+    if (m_fileFormat == EFileFormat::Default) {
+        m_fileFormat = settings.GetFileCreateAs();
     }
 }
 

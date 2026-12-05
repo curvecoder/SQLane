@@ -325,7 +325,7 @@ BOOL COEFileManagerPageTree::ApplyValues ()
 	// classic OnApply() used - nothing here is re-read by another setter, and
 	// SQLTools_4.cpp pushes the values out to the windows once, from
 	// OnSettingsChanged() after the sheet closed.
-	settings->SetFileManagerTooltips         (m_pTooltips->IsChecked() ? true : false, false /*notify*/);
+	settings->SetFileManagerTooltips         (m_pTooltips->IsChecked() ? true : false, OpenEditor::Notify::No);
 
 	// Both halves of the one row. Read the number through the clamping
 	// GetItemValue() overload rather than straight out: SetItemLimit() clamps what
@@ -334,17 +334,17 @@ BOOL COEFileManagerPageTree::ApplyValues ()
 	// page's DDV_MinMaxUInt did, at the same distance from the setting. Written
 	// even while the row is read only, exactly as the classic DDX_Text exchanged
 	// the value of a disabled edit box.
-	settings->SetFileManagerPreviewInTooltips(m_pPreviewInTooltips->IsChecked() ? true : false, false /*notify*/);
+	settings->SetFileManagerPreviewInTooltips(m_pPreviewInTooltips->IsChecked() ? true : false, OpenEditor::Notify::No);
 
 	int previewLines = 0;
 	m_pPreviewInTooltips->GetItemValue(previewLines);
-	settings->SetFileManagerPreviewLines     (ClampPreviewLines(previewLines), false /*notify*/);
+	settings->SetFileManagerPreviewLines     (ClampPreviewLines(previewLines), OpenEditor::Notify::No);
 
-	settings->SetFileManagerShellContexMenuProperties (m_pFileProperties->IsChecked() ? true : false, false /*notify*/);
-	settings->SetFileManagerShellContexMenuTortoiseGIT(m_pTortoiseGit->IsChecked()    ? true : false, false /*notify*/);
-	settings->SetFileManagerShellContexMenuTortoiseSVN(m_pTortoiseSvn->IsChecked()    ? true : false, false /*notify*/);
+	settings->SetFileManagerShellContexMenuProperties (m_pFileProperties->IsChecked() ? true : false, OpenEditor::Notify::No);
+	settings->SetFileManagerShellContexMenuTortoiseGIT(m_pTortoiseGit->IsChecked()    ? true : false, OpenEditor::Notify::No);
+	settings->SetFileManagerShellContexMenuTortoiseSVN(m_pTortoiseSvn->IsChecked()    ? true : false, OpenEditor::Notify::No);
 
-	settings->SetHistoryRestoreEditorState(m_pRestoreEditorState->IsChecked(), false /*notify*/);
+	settings->SetHistoryRestoreEditorState(m_pRestoreEditorState->IsChecked(), OpenEditor::Notify::No);
 
 	// The five InsertNumberEdit() rows. GetItemValue(int&) already clamps to the
 	// item limit InsertNumberEdit() installed from the classic DDV_MinMaxUInt
@@ -355,22 +355,22 @@ BOOL COEFileManagerPageTree::ApplyValues ()
 	int nValue = 0;
 
 	m_pHistoryFiles->GetItemValue(nValue);
-	settings->SetHistoryFiles(nValue, false /*notify*/);
+	settings->SetHistoryFiles(nValue, OpenEditor::Notify::No);
 
 	m_pHistoryWorkspaces->GetItemValue(nValue);
-	settings->SetHistoryWorkspaces(nValue, false /*notify*/);
+	settings->SetHistoryWorkspaces(nValue, OpenEditor::Notify::No);
 
 	m_pRecentFilesInMenu->GetItemValue(nValue);
-	settings->SetHistoryFilesInRecentMenu(nValue, false /*notify*/);
+	settings->SetHistoryFilesInRecentMenu(nValue, OpenEditor::Notify::No);
 
 	m_pRecentWorkspacesInMenu->GetItemValue(nValue);
-	settings->SetHistoryWorkspacesInRecentMenu(nValue, false /*notify*/);
+	settings->SetHistoryWorkspacesInRecentMenu(nValue, OpenEditor::Notify::No);
 
 	m_pRecentQSWorkspacesInMenu->GetItemValue(nValue);
-	settings->SetHistoryQSWorkspacesInRecentMenu(nValue, false /*notify*/);
+	settings->SetHistoryQSWorkspacesInRecentMenu(nValue, OpenEditor::Notify::No);
 
-	settings->SetHistoryOnlyFileNameInRecentMenu     (m_pOnlyFileNameInMenu->IsChecked(),      false /*notify*/);
-	settings->SetHistoryOnlyWorkspaceNameInRecentMenu(m_pOnlyWorkspaceNameInMenu->IsChecked(), false /*notify*/);
+	settings->SetHistoryOnlyFileNameInRecentMenu     (m_pOnlyFileNameInMenu->IsChecked(),      OpenEditor::Notify::No);
+	settings->SetHistoryOnlyWorkspaceNameInRecentMenu(m_pOnlyWorkspaceNameInMenu->IsChecked(), OpenEditor::Notify::No);
 
 	return TRUE;
 }

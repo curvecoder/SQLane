@@ -33,7 +33,7 @@ using namespace Gdiplus;
 #include "App/ChildFrm.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h"
 #include "Dialogs/AboutDlg.h"
-#include "OpenEditor/OESettings.h"   // OpenEditor::KeymapLayoutList
+#include "OpenEditor/OESettings.h"   // OpenEditor::SetKeymapLayoutList
 #include "CommandLineparser.h"
 #include "VersionInfo.rh"
 #include <COMMON/OsInfo.h>
@@ -195,7 +195,7 @@ CSQLToolsApp::CSQLToolsApp()
 
     EnableHtmlHelp();
 
-    OpenEditor::KeymapLayoutList = "Custom;Default;Default(MS);";
+    OpenEditor::SetKeymapLayoutList("Custom;Default;Default(MS);");
 
     m_displayConnectionString = m_displayNotConnected;
 

@@ -82,11 +82,11 @@
 // THREE CONVERSION DETAILS, each a value the classic page could hold that a naive
 // row would have silently rewritten:
 //
-//   * "Create a new file as" is an OpenEditor::EFileFormat, in which effDefault is
+//   * "Create a new file as" is an OpenEditor::EFileFormat, in which EFileFormat::Default is
 //     -1 and NOT the first entry of a list. The classic combo held only Dos, Unix and
 //     Mac, so a stored -1 showed as a BLANK combo box and CB_GETCURSEL handed -1
 //     back - correct, but invisible. InsertComboIndex() clamps an out of range value
-//     to entry 0, which would have turned effDefault into effDos. This page uses the
+//     to entry 0, which would have turned EFileFormat::Default into EFileFormat::Dos. This page uses the
 //     four entry list the sibling COEPropPage already shows - "Default" first, index
 //     == value + 1 - so -1 round-trips and is a choice the user can see and pick.
 //

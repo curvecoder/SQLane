@@ -44,7 +44,7 @@ static std::vector<BOOL> s_groupExpanded;
 // "Create a new file as" - an OpenEditor::EFileFormat. The list is in the order the
 // classic combo box was filled in OnInitDialog() - "Dos (LF/CR)", "Unix (LF)",
 // "Mac (CR/LF)" - with the "Default" entry of the sibling COEPropPage put in front of
-// it, so that index == value + 1 and effDefault (-1) has an entry of its own instead
+// it, so that index == value + 1 and EFileFormat::Default (-1) has an entry of its own instead
 // of the blank combo box the classic page showed for it. See the header.
 //
 // The lists must never be sorted (InsertComboIndex() passes no CBS_SORT): the index IS
@@ -253,12 +253,12 @@ void COEClassPageTree::BuildCategoryRows (CategoryRows& rows)
 		Common::wstr(s->GetExtensions()).c_str());
 
 	// EFileFormat, index == value + s_fileCreateAsOffset - the "Default" entry in front of
-	// the classic three is what gives effDefault (-1) a row of its own. See the header.
+	// the classic three is what gives EFileFormat::Default (-1) a row of its own. See the header.
 	rows.m_pFileCreateAs = InsertComboIndex(m_tree, pGroup,
 		_T("Create a new file as"),
 		_T("The line ending a NEW file of this category is created with. \"Default\" keeps whatever the editor already uses, and an existing file always keeps the ending it was read with."),
 		s_fileCreateAs, (int)_countof(s_fileCreateAs),
-		s->GetFileCreateAs() + s_fileCreateAsOffset);
+		static_cast<int>(s->GetFileCreateAs()) + s_fileCreateAsOffset);
 
 	// Stored the way the classic page stored it - Common::to_unprintable_str() of what the
 	// row shows, so a tab is the two characters \t in the settings file - and shown the way
@@ -410,10 +410,10 @@ BOOL COEClassPageTree::ApplyValues ()
 		std::string delimiters;
 		Common::to_unprintable_str(Common::str(rows.m_pDelimiters->GetItemValue()).c_str(), delimiters);
 
-		s->SetDelimiters(delimiters, false /*notify*/);
-		s->SetExtensions(Common::str(rows.m_pExtensions->GetItemValue()), false /*notify*/);
-		s->SetIndentSpacing(_wtoi(rows.m_pIndentSize->GetItemValue()), false /*notify*/);
-		s->SetTabSpacing(_wtoi(rows.m_pTabSize->GetItemValue()), false /*notify*/);
+		s->SetDelimiters(delimiters, OpenEditor::Notify::No);
+		s->SetExtensions(Common::str(rows.m_pExtensions->GetItemValue()), OpenEditor::Notify::No);
+		s->SetIndentSpacing(_wtoi(rows.m_pIndentSize->GetItemValue()), OpenEditor::Notify::No);
+		s->SetTabSpacing(_wtoi(rows.m_pTabSize->GetItemValue()), OpenEditor::Notify::No);
 
 		// Index == value for all four lists - see s_indentType / s_PlSqlIndentType and
 		// s_tabExpand. Nothing out of range can arrive: InsertComboIndex() clamped what was
@@ -422,13 +422,13 @@ BOOL COEClassPageTree::ApplyValues ()
 		// SetIndentType(1); else SetIndentType(0);` and
 		// `SetIndentType(0)` / `SetTabExpand(IsDlgButtonChecked(IDC_OEC_INSERT_SPACES))`,
 		// written the way round the lists read.
-		s->SetIndentType((int)rows.m_pIndentType->GetItemValue(), false /*notify*/);
-		s->SetTabExpand((int)rows.m_pTabExpand->GetItemValue() == 0, false /*notify*/);
+		s->SetIndentType((int)rows.m_pIndentType->GetItemValue(), OpenEditor::Notify::No);
+		s->SetTabExpand((int)rows.m_pTabExpand->GetItemValue() == 0, OpenEditor::Notify::No);
 
 		// The "Default" entry in front of the classic three, so index - 1 is the
-		// EFileFormat - effDefault (-1) included. See s_fileCreateAs.
-		s->SetFileCreateAs((int)rows.m_pFileCreateAs->GetItemValue() - s_fileCreateAsOffset, false /*notify*/);
-		s->SetNormalizeKeywords(rows.m_pNormalizeKeywords->IsChecked() ? true : false, false /*notify*/);
+		// EFileFormat - EFileFormat::Default (-1) included. See s_fileCreateAs.
+		s->SetFileCreateAs(static_cast<OpenEditor::EFileFormat>((int)rows.m_pFileCreateAs->GetItemValue() - s_fileCreateAsOffset), OpenEditor::Notify::No);
+		s->SetNormalizeKeywords(rows.m_pNormalizeKeywords->IsChecked() ? true : false, OpenEditor::Notify::No);
 
 		s->SetColumnMarkersSet(markers[i]);
 	}

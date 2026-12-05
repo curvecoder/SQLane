@@ -39,9 +39,9 @@ namespace {
 std::string_view LineEndOf(EFileFormat format)
 {
     switch (format) {
-    case effUnix:
+    case EFileFormat::Unix:
         return "\n";
-    case effMac:
+    case EFileFormat::Mac:
         return "\n\r";
     default:
         return "\r\n";
@@ -123,7 +123,7 @@ void Storage::SetText(std::string_view text, TextLoad load)
 // end that is a lone '\r' reads as Dos, and the format of the storage stays.
 void Storage::detectFormat(std::string_view text)
 {
-    m_loadedFormat = effDos;
+    m_loadedFormat = EFileFormat::Dos;
 
     const std::size_t end = text.find_first_of("\r\n");
     if (end == std::string_view::npos) {
@@ -131,10 +131,10 @@ void Storage::detectFormat(std::string_view text)
     }
     const bool hasNext = end + 1 < text.size();
     if (text[end] == '\n') {
-        m_loadedFormat = hasNext && text[end + 1] == '\r' ? effMac : effUnix;
+        m_loadedFormat = hasNext && text[end + 1] == '\r' ? EFileFormat::Mac : EFileFormat::Unix;
         m_fileFormat = m_loadedFormat;
     } else if (hasNext && text[end + 1] == '\n') {
-        m_fileFormat = effDos;
+        m_fileFormat = EFileFormat::Dos;
     }
 }
 
@@ -188,10 +188,11 @@ void Storage::storeLoadedLine(const LoadedLine& loaded, TextLoad load, std::size
 
 EFileFormat Storage::effectiveFormat() const
 {
-    if (m_fileFormat == effDefault) {
-        return m_loadedFormat == effDefault ? effDos : m_loadedFormat;
+    if (m_fileFormat == EFileFormat::Default) {
+        return m_loadedFormat == EFileFormat::Default ? EFileFormat::Dos : m_loadedFormat;
     }
-    return m_fileFormat == effUnix || m_fileFormat == effMac ? m_fileFormat : effDos;
+    return m_fileFormat == EFileFormat::Unix || m_fileFormat == EFileFormat::Mac ? m_fileFormat
+                                                                                 : EFileFormat::Dos;
 }
 
 std::string_view Storage::lineEnd() const
@@ -202,9 +203,9 @@ std::string_view Storage::lineEnd() const
 const wchar_t* Storage::GetFileFormatName() const
 {
     switch (effectiveFormat()) {
-    case effUnix:
+    case EFileFormat::Unix:
         return L" Unix ";
-    case effMac:
+    case EFileFormat::Mac:
         return L" Mac ";
     default:
         return L" Dos ";

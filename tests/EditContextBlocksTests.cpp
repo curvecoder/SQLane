@@ -1,7 +1,6 @@
 // EditContext, OEContextBlocks.cpp: the block of the selection, copied, pasted and deleted in stream and in
 // column mode, with what Undo and Redo bring back.
 #include "OpenEditor/BlockMode.h"
-#include "OpenEditor/OEContext.h"
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 #include "TestEditor.h"

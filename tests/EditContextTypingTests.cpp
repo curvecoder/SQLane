@@ -1,7 +1,6 @@
 // EditContext, OEContextTyping.cpp: typing a character in insert and overwrite modes, Backspace and Delete,
 // the removal of a line or of a word, and the blanks that fill the virtual space up to the cursor.
 #include "OpenEditor/BlockMode.h"
-#include "OpenEditor/OEContext.h"
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 #include "TestEditor.h"

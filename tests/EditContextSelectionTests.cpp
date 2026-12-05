@@ -2,7 +2,6 @@
 // itself (set, clear, whole lines, the whole text, a line, extended by the cursor) with the repaints it asks
 // of the view.
 #include "OpenEditor/BlockMode.h"
-#include "OpenEditor/OEContext.h"
 #include "OpenEditor/Position.h"
 #include "OpenEditor/Square.h"
 #include "TestEditor.h"

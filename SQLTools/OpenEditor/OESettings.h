@@ -1,4 +1,4 @@
-/* 
+/*
     Copyright (C) 2002,2005 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -13,659 +13,654 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
-
-#if _MSC_VER > 1000
-#pragma once
-#endif // _MSC_VER > 1000
-
-#ifndef __OESettings_h__
-#define __OESettings_h__
 
 /*
     28.06.02 new properties have been added
     01.10.02 new properties have been added
     10.01.03 new properties have been added
-    29.06.2003 improvement, "Restrict cursor" has been replaced with "Cursor beyond EOL" and "Cursor beyond EOF"
-    17.01.2005 (ak) simplified settings class hierarchy 
+    29.06.2003 improvement, "Restrict cursor" has been replaced with "Cursor beyond EOL"
+               and "Cursor beyond EOF"
+    17.01.2005 (ak) simplified settings class hierarchy
     2014.05.09 bug fix, template changes are not available in already open files
 */
 
-#include <string>
-#include <vector>
-#include <set>
-#include <boost/noncopyable.hpp>
-#include "COMMON/Properties.h"
+#pragma once
+
 #include "COMMON/VisualAttributes.h"
 #include "OpenEditor/OETemplates.h"
 
-
-#define OES_DECLARE_PROPERTY(T,N) \
-    protected: \
-        T m_##N; \
-    public: \
-        const T& Get##N () const { return m_##N; }; \
-        void  Set##N (const T& val, bool notify = true) \
-            { m_##N = val; if (notify) NotifySettingsChanged(); }
-
-#define OES_DECL_STREAMABLE_PROPERTY(T,N) \
-    CMN_DECL_PRIVATE_PROPERTY(T,N) \
-    public: \
-        const T& Get##N () const { return m_##N; }; \
-        void  Set##N (const T& val, bool notify = true) \
-            { m_##N = val; if (notify) NotifySettingsChanged(); }
-
-
-#define OES_AGGREGATE_GLOBAL_PROPERTY(T,N) \
-    public: \
-        const T& Get##N () const {  _ASSERTE(m_globalSettings.get()); return m_globalSettings->Get##N(); }; \
-
-#define OES_AGGREGATE_CLASS_PROPERTY(T,N) \
-    public: \
-        const T& Get##N () const {  _ASSERTE(m_classSettings.get()); return m_classSettings->Get##N(); }; \
-
-#define OES_OVERRIDE_CLASS_PROPERTY(T,N) \
-    protected: \
-        T m_##N; \
-        bool m_overriden##N; \
-    public: \
-        const T& Get##N () const \
-            { _ASSERTE(m_classSettings.get()); \
-              return (m_overriden##N) ? m_##N : m_classSettings->Get##N(); }; \
-        void  Set##N (const T& val, bool notify = true) \
-            { _ASSERTE(m_classSettings.get()); \
-              m_##N = val; m_overriden##N = true; if (notify) NotifySettingsChanged(); }
-
-
-
-namespace OpenEditor
-{
-    using std::string;
-    using std::vector;
-    using std::set;
-    using std::shared_ptr;
-
-    using Common::VisualAttribute;
-    using Common::VisualAttributesSet;
-    using Common::VisualAttributeOption;
-
-    class SyntaxAnalizer;
-    class Highlighter;
-    class Language;
-
-    class SettingsSubscriber;
-    class BaseSettings;
-    class GlobalSettings;
-    class ClassSettings;
-    class Settings;
-    class SettingsManager;
-    class SettingsManagerReader;
-    class SettingsManagerWriter;
-    class SettingsReader;
-
-    typedef shared_ptr<GlobalSettings> GlobalSettingsPtr;
-    typedef shared_ptr<ClassSettings> ClassSettingsPtr;
-    typedef std::vector<ClassSettingsPtr> ClassSettingsVector;
-
-    enum EFileEncoding { feANSI, feUTF8, feUTF8BOM, feUTF16BOM };
-    enum EFileFormat : int { effDefault = -1, effDos = 0, effUnix = 1, effMac = 2 };
-    enum EBackupMode { ebmNone = 0, ebmCurrentDirectory = 1, ebmBackupDirectory = 2 };
-
-    // The semicolon delimited list of keymap layouts the "Editor::General" settings page
-    // offers in its "Keymap layout" drop down. A variable and not a constant because the
-    // application replaces it at startup with the layouts that build actually ships: the
-    // editor library defaults to the full set (see the definition in OESettings.cpp),
-    // SQLTools to the three it installs (CSQLToolsApp::InitInstance). It lives here, and
-    // not on the settings page that shows it, so that page and the code that sets the list
-    // do not have to know each other.
-    extern const char* KeymapLayoutList;
-
-    ///////////////////////////////////////////////////////////////////////////
-    // 	SettingsSubscriber
-    class SettingsSubscriber
-    {
-        friend class BaseSettings;
-    protected:
-        virtual ~SettingsSubscriber () {};
-    private:
-        virtual void OnSettingsChanged () = 0;
-    };
-
-
-    ///////////////////////////////////////////////////////////////////////////
-    // 	BaseSettings
-    class BaseSettings : private boost::noncopyable
-    {
-    public:
-        virtual void AddSubscriber (SettingsSubscriber*) const;
-        virtual void RemoveSubscriber (SettingsSubscriber*) const;
-        virtual void NotifySettingsChanged ();
-
-        // dont copy subscribers
-        BaseSettings () {} 
-        BaseSettings (const BaseSettings&) {}
-        BaseSettings& operator = (const BaseSettings&) { return *this; }
-
-        virtual ~BaseSettings () {};
-    private:
-        mutable set<SettingsSubscriber*> m_subscribers;
-    };
-
-
-    ///////////////////////////////////////////////////////////////////////////
-    // 	GlobalSettings is a global part of a settings implementation
-    class GlobalSettings : public BaseSettings
-    {
-        friend class SettingsManagerReader;
-        friend class SettingsManagerWriter;
-    public:
-        GlobalSettings ();
-        static int GetSysPrintMeasuremnt ();  // TODO: can we use inches?
-
-        CMN_DECL_PROPERTY_BINDER(GlobalSettings);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   PrintBlackAndWhite);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   PrintLineNumbers);
-        OES_DECL_STREAMABLE_PROPERTY(string, PrintHeader);
-        OES_DECL_STREAMABLE_PROPERTY(string, PrintFooter);
-        OES_DECL_STREAMABLE_PROPERTY(int,    PrintMarginMeasurement);
-        OES_DECL_STREAMABLE_PROPERTY(double, PrintLeftMargin);
-        OES_DECL_STREAMABLE_PROPERTY(double, PrintRightMargin);
-        OES_DECL_STREAMABLE_PROPERTY(double, PrintTopMargin);
-        OES_DECL_STREAMABLE_PROPERTY(double, PrintBottomMargin);
-
-        OES_DECL_STREAMABLE_PROPERTY(int,    UndoLimit);
-        OES_DECL_STREAMABLE_PROPERTY(int,    UndoMemLimit); //kb
-        OES_DECL_STREAMABLE_PROPERTY(bool,   UndoAfterSaving);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   TruncateSpaces);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   CursorBeyondEOL);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   CursorBeyondEOF);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   LineNumbers);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   VisibleSpaces);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   Ruler);
-        OES_DECL_STREAMABLE_PROPERTY(string, TimestampFormat);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   EOFMark);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   UseSmartHome);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   UseSmartEnd);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   ColumnMarkers);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   IndentGuide);
-
-        OES_DECL_STREAMABLE_PROPERTY(bool,   BlockKeepMarking);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   BlockKeepMarkingAfterDragAndDrop);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   BlockDelAndBSDelete);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   BlockTypingOverwrite);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   BlockTabIndent);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   ColBlockDeleteSpaceAfterMove);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   ColBlockCursorToStartAfterPaste);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   ColBlockEditMode);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   ColInsertRevealLine);
-        OES_DECL_STREAMABLE_PROPERTY(string, MouseSelectionDelimiters);
-
-        OES_DECL_STREAMABLE_PROPERTY(bool,   AutoCloseBrackets);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   AutoCloseBeforeWhitespaceOnly);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   AutoSurroundQuotes);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   AutoSurroundBrackets);
-        // PL/SQL-aware stream surround (spec "Editor Auto-closing and Auto-surround",
-        // §2.4 / §3.12, D7). Independent of the two above: when on, it *replaces*
-        // their gate for the ' / { / [ keys in languages with AlternativeQuotes.
-        OES_DECL_STREAMABLE_PROPERTY(bool,   AutoSurroundPlsqlQuoting);
-
-        OES_DECL_STREAMABLE_PROPERTY(int,    Encoding);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   AsciiAsUtf8);
-
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileLocking);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileMemMapForBig);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FileMemMapThreshold);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileSaveOnSwith);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileDetectChanges);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileReloadChanges);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileAutoscrollAfterReload);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileOverwriteReadonly);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FileBackupV2);
-        OES_DECL_STREAMABLE_PROPERTY(string, FileBackupName);
-        OES_DECL_STREAMABLE_PROPERTY(string, FileBackupDirectoryV2);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileBackupSpaceManagment);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FileBackupKeepDays);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FileBackupFolderMaxSize);
-        OES_DECL_STREAMABLE_PROPERTY(int,    WorkspaceAutosaveInterval);
-        OES_DECL_STREAMABLE_PROPERTY(int,    WorkspaceAutosaveFileLimit);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   WorkspaceAutosaveDeleteOnExit);
-
-        OES_DECL_STREAMABLE_PROPERTY(bool,   AllowMultipleInstances);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   NewDocOnStartup);
-        //OES_DECL_STREAMABLE_PROPERTY(bool,   MaximizeFirstDocument); // FRM: cannot be used anymore
-        OES_DECL_STREAMABLE_PROPERTY(bool,   WorkDirFollowsDocument);
-        //OES_DECL_STREAMABLE_PROPERTY(bool,   SaveCurPosAndBookmarks); // replaced with GetHistoryRestoreEditorState
-        OES_DECL_STREAMABLE_PROPERTY(bool,   SaveMainWinPosition);
-        //OES_DECL_STREAMABLE_PROPERTY(bool,   DoubleClickCloseTab); // FRM: cannot be used anymore 
-        OES_DECL_STREAMABLE_PROPERTY(string, Locale);
-        OES_DECL_STREAMABLE_PROPERTY(string, KeymapLayout);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   MDITabsOnTop)
-        OES_DECL_STREAMABLE_PROPERTY(bool,   MDITabsAutoColor)
-        OES_DECL_STREAMABLE_PROPERTY(bool,   MDITabsDocumentMenuButton)
-        OES_DECL_STREAMABLE_PROPERTY(bool,   MDITabsActiveTabCloseButton)
-        OES_DECL_STREAMABLE_PROPERTY(bool,   MDITabsRectangularLook)
-        OES_DECL_STREAMABLE_PROPERTY(bool,   MDITabsCtrlTabSwitchesToPrevActive)
-
-        OES_DECL_STREAMABLE_PROPERTY(string, DefaultClass);
-        //OES_DECL_STREAMABLE_PROPERTY(bool,   UseIniFile); // FRM: cannot be used anymore
-
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileManagerTooltips);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileManagerPreviewInTooltips);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FileManagerPreviewLines);
-        
-        //OES_DECL_STREAMABLE_PROPERTY(bool,   FileManagerShellContexMenu);
-        //OES_DECL_STREAMABLE_PROPERTY(string, FileManagerShellContexMenuFilter);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileManagerShellContexMenuProperties);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileManagerShellContexMenuTortoiseGIT);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FileManagerShellContexMenuTortoiseSVN);
-
-        OES_DECL_STREAMABLE_PROPERTY(bool,   WorkspaceFileSaveInActiveOnExit);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   WorkspaceDetectChangesOnOpen);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   WorkspaceUseRelativePath);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   WorkspaceShowNameInTitleBar);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   WorkspaceShowNameInStatusBar);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   WorkspaceDoNotCloseFilesOnOpen);
-
-        OES_DECL_STREAMABLE_PROPERTY(bool,   HistoryRestoreEditorState);
-        OES_DECL_STREAMABLE_PROPERTY(int,    HistoryFiles);
-        OES_DECL_STREAMABLE_PROPERTY(int,    HistoryWorkspaces);
-        OES_DECL_STREAMABLE_PROPERTY(int,    HistoryFilesInRecentMenu);
-        OES_DECL_STREAMABLE_PROPERTY(int,    HistoryWorkspacesInRecentMenu);
-        OES_DECL_STREAMABLE_PROPERTY(int,    HistoryQSWorkspacesInRecentMenu);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   HistoryOnlyFileNameInRecentMenu);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   HistoryOnlyWorkspaceNameInRecentMenu);
-
-        OES_DECL_STREAMABLE_PROPERTY(bool,   SyntaxGutter);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   UnsupportedAsianChars);
-
-        // Find/Replace dialog behaviour (md/editor_search_modeless_conversion_plan.md
-        // section 8): both default to false, which is the modern modeless behaviour -
-        // the dialog survives losing the focus, and typing runs live search previews.
-        // FindCloseOnDeactivate brings back the classic close-on-deactivate,
-        // FindDisableLivePreview the pre-3.1 search-only-on-command dialog. Shown on
-        // the "Editor::General" settings page.
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FindCloseOnDeactivate);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FindDisableLivePreview);
-
-        // SQL formatter settings
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtSimpleStmtEnabled);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtSimpleStmtMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtSelectShortListEnabled);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtSelectShortListMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtFromShortListEnabled);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtFromShortListMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtAlignColumnAliases);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtBlockShortMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtSelectStmtEnabled);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtSelectStmtMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtGroupByShortListEnabled);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtGroupByShortListMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtOrderByShortListEnabled);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtOrderByShortListMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtSetOpBlankLine);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtCaseWhenShortMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtReturningMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtReturningMaxItems);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtLogErrorsMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtAlignSetAssignments);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtAlignCaseInSet);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtBrickListEnabled);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtBrickListMaxLineLen);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtBrickListMaxLineItems);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtBrickListMinItems);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtBrickListLinkedInsert);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtBrickListLinkedSetOp);
-
-        // PL/SQL formatter settings
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtPlsqlDeclBlankLineSeparator);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtPlsqlBlankLineAroundFlowStmts);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtPlsqlBlankLineAroundSubprograms);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtPlsqlBlankLineAfterUnitHeader);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtPlsqlDmlBlankLineSeparator);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtPlsqlBlankLineBeforeComment);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtPlsqlIsOnNewLine);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtPlsqlExpressionMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtPlsqlParamListMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtPlsqlParamListAlignParen);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtPlsqlConcatMaxLen);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtPlsqlConcatKeepMixedPairTogether);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtPlsqlConcatBreakBetweenLiterals);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   FmtPlsqlEndLineCommentKeepTrailing);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FmtPlsqlEndLineCommentMaxCol);
-
-        // PlSql outline settings
-        OES_DECL_STREAMABLE_PROPERTY(bool,   PlSqlKeywordNavigation   );
-        OES_DECL_STREAMABLE_PROPERTY(int,    PlSqlFileMaxTokens       );
-        OES_DECL_STREAMABLE_PROPERTY(int,    PlSqlFileMaxLines        );
-        OES_DECL_STREAMABLE_PROPERTY(bool,   PlSqlOutlineEnabled      );
-        OES_DECL_STREAMABLE_PROPERTY(bool,   PlSqlOutlineSelectEnabled);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   PlSqlOutlineSelectOnly   );     // enabled only select w/o from and where
-        OES_DECL_STREAMABLE_PROPERTY(int,    PlSqlOutlineMaxTopItems  );
-        OES_DECL_STREAMABLE_PROPERTY(bool,   PlSqlOutlineFoldingEnabled);    // in-editor code folding (md/CodeFolding.md)
-        OES_DECL_STREAMABLE_PROPERTY(bool,   PlSqlOutlineFoldingHighlightCurrentRegion); // gutter tint of the region the caret sits in - paint only, never gates folding itself
-    };
-
-
-    ///////////////////////////////////////////////////////////////////////////
-    // 	ClassSettings is class document settings
-    class ClassSettings : public BaseSettings
-    {
-        friend class SettingsManagerReader;
-        friend class SettingsManagerWriter;
-    public:
-        // class properties
-        CMN_DECL_PROPERTY_BINDER(ClassSettings);
-        OES_DECL_STREAMABLE_PROPERTY(string, Name);
-        OES_DECL_STREAMABLE_PROPERTY(string, Extensions);
-        OES_DECL_STREAMABLE_PROPERTY(string, Language);
-        OES_DECL_STREAMABLE_PROPERTY(string, Delimiters);
-        OES_DECL_STREAMABLE_PROPERTY(int,    TabSpacing);
-        OES_DECL_STREAMABLE_PROPERTY(int,    IndentSpacing);
-        OES_DECL_STREAMABLE_PROPERTY(int,    IndentType);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   TabExpand);
-        OES_DECL_STREAMABLE_PROPERTY(bool,   NormalizeKeywords);
-        OES_DECL_STREAMABLE_PROPERTY(int,    FileCreateAs);
-        OES_DECL_STREAMABLE_PROPERTY(string, FilenameTemplate);
-        
-        // the following properties have to be streamed manually
-        OES_DECLARE_PROPERTY(vector<int>, ColumnMarkersSet);
-        OES_DECLARE_PROPERTY(VisualAttributesSet, VisualAttributesSet);
-        
-        vector<int>& GetColumnMarkersSet () { return m_ColumnMarkersSet; }
-        VisualAttributesSet& GetVisualAttributesSet () { return m_VisualAttributesSet; }
-
-    public:
-        //// constructors, destructor
-        //ClassSettings () {}
-        //ClassSettings (const ClassSettings&);
-        //// assign operator
-        //ClassSettings& operator = (const ClassSettings&);
-    };
-
-
-    ///////////////////////////////////////////////////////////////////////////
-    // 	Settings is text document settings
-    class Settings : public SettingsSubscriber, public BaseSettings
-    {
-        friend class SettingsManager;
-        friend class SettingsManagerReader;
-        friend class SettingsManagerWriter;
-    public:
-        // class properties
-        OES_AGGREGATE_CLASS_PROPERTY(string, Name);
-        OES_AGGREGATE_CLASS_PROPERTY(string, Extensions);
-        OES_AGGREGATE_CLASS_PROPERTY(string, Language);
-        OES_AGGREGATE_CLASS_PROPERTY(string, Delimiters);
-        OES_AGGREGATE_CLASS_PROPERTY(bool, NormalizeKeywords);
-        OES_AGGREGATE_CLASS_PROPERTY(vector<int>, ColumnMarkersSet);
-        OES_AGGREGATE_CLASS_PROPERTY(VisualAttributesSet, VisualAttributesSet);
-        OES_AGGREGATE_CLASS_PROPERTY(string, FilenameTemplate);
-        OES_AGGREGATE_CLASS_PROPERTY(int, FileCreateAs); // Dos, Unix, Mac
-
-        // overridden class properties
-        OES_OVERRIDE_CLASS_PROPERTY(int,     TabSpacing);
-        OES_OVERRIDE_CLASS_PROPERTY(int,     IndentSpacing);
-        OES_OVERRIDE_CLASS_PROPERTY(int,     IndentType);
-        OES_OVERRIDE_CLASS_PROPERTY(bool,    TabExpand);
-
-        // global properties
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   PrintBlackAndWhite);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   PrintLineNumbers);
-        OES_AGGREGATE_GLOBAL_PROPERTY(string, PrintHeader);
-        OES_AGGREGATE_GLOBAL_PROPERTY(string, PrintFooter);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    PrintMarginMeasurement);
-        OES_AGGREGATE_GLOBAL_PROPERTY(double, PrintLeftMargin);
-        OES_AGGREGATE_GLOBAL_PROPERTY(double, PrintRightMargin);
-        OES_AGGREGATE_GLOBAL_PROPERTY(double, PrintTopMargin);
-        OES_AGGREGATE_GLOBAL_PROPERTY(double, PrintBottomMargin);
-
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    UndoLimit);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    UndoMemLimit);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   UndoAfterSaving);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   TruncateSpaces);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   CursorBeyondEOL);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   CursorBeyondEOF);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   LineNumbers);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   VisibleSpaces);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   Ruler);
-        OES_AGGREGATE_GLOBAL_PROPERTY(string, TimestampFormat);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   EOFMark);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   UseSmartHome);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   UseSmartEnd);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   ColumnMarkers);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   IndentGuide);
-
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   BlockKeepMarking);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   BlockKeepMarkingAfterDragAndDrop);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   BlockDelAndBSDelete);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   BlockTypingOverwrite);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   BlockTabIndent);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   ColBlockDeleteSpaceAfterMove);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   ColBlockCursorToStartAfterPaste);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   ColBlockEditMode);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   ColInsertRevealLine);
-        OES_AGGREGATE_GLOBAL_PROPERTY(string, MouseSelectionDelimiters);
-
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   AutoCloseBrackets);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   AutoCloseBeforeWhitespaceOnly);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   AutoSurroundQuotes);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   AutoSurroundBrackets);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   AutoSurroundPlsqlQuoting);
-
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    Encoding);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   AsciiAsUtf8);
-
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FileLocking);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FileMemMapForBig);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FileMemMapThreshold);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FileSaveOnSwith);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FileDetectChanges);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FileReloadChanges);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FileAutoscrollAfterReload);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FileOverwriteReadonly);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FileBackupV2);
-        OES_AGGREGATE_GLOBAL_PROPERTY(string, FileBackupName);
-        OES_AGGREGATE_GLOBAL_PROPERTY(string, FileBackupDirectoryV2);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FileBackupKeepDays);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FileBackupFolderMaxSize);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    WorkspaceAutosaveInterval);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    WorkspaceAutosaveFileLimit);
-
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   AllowMultipleInstances);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   NewDocOnStartup);
-        //OES_AGGREGATE_GLOBAL_PROPERTY(bool,   MaximizeFirstDocument);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   WorkDirFollowsDocument);
-        //OES_AGGREGATE_GLOBAL_PROPERTY(bool,   SaveCurPosAndBookmarks);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   SaveMainWinPosition);
-        //OES_AGGREGATE_GLOBAL_PROPERTY(bool,   DoubleClickCloseTab);
-        OES_AGGREGATE_GLOBAL_PROPERTY(string, Locale);
-        OES_AGGREGATE_GLOBAL_PROPERTY(string, KeymapLayout);
-
-        //OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FileManagerShellContexMenu);
-        //OES_AGGREGATE_GLOBAL_PROPERTY(string, FileManagerShellContexMenuFilter);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool, FileManagerShellContexMenuProperties);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool, FileManagerShellContexMenuTortoiseGIT);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool, FileManagerShellContexMenuTortoiseSVN);
-
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   SyntaxGutter);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   UnsupportedAsianChars);
-
-        // Find/Replace dialog behaviour (see GlobalSettings)
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FindCloseOnDeactivate);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FindDisableLivePreview);
-
-        // SQL formatter settings
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtSimpleStmtEnabled);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtSimpleStmtMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtSelectShortListEnabled);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtSelectShortListMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtFromShortListEnabled);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtFromShortListMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtAlignColumnAliases);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtBlockShortMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtSelectStmtEnabled);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtSelectStmtMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtGroupByShortListEnabled);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtGroupByShortListMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtOrderByShortListEnabled);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtOrderByShortListMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtSetOpBlankLine);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtCaseWhenShortMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtReturningMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtReturningMaxItems);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtLogErrorsMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtAlignSetAssignments);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtAlignCaseInSet);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtBrickListEnabled);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtBrickListMaxLineLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtBrickListMaxLineItems);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtBrickListMinItems);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtBrickListLinkedInsert);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtBrickListLinkedSetOp);
-
-        // PL/SQL formatter settings
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtPlsqlDeclBlankLineSeparator);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtPlsqlBlankLineAroundFlowStmts);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtPlsqlBlankLineAroundSubprograms);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtPlsqlBlankLineAfterUnitHeader);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtPlsqlDmlBlankLineSeparator);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtPlsqlBlankLineBeforeComment);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtPlsqlIsOnNewLine);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtPlsqlExpressionMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtPlsqlParamListMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtPlsqlParamListAlignParen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtPlsqlConcatMaxLen);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtPlsqlConcatKeepMixedPairTogether);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtPlsqlConcatBreakBetweenLiterals);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   FmtPlsqlEndLineCommentKeepTrailing);
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    FmtPlsqlEndLineCommentMaxCol);
-
-        // PlSql navigation and outline settings
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   PlSqlKeywordNavigation   ); // navigation between SELECT/FROM/WHERE and IF/ESLSE/END IF, also required for PlSql Outline
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    PlSqlFileMaxTokens       );
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    PlSqlFileMaxLines        );
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   PlSqlOutlineEnabled      );
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   PlSqlOutlineSelectEnabled);
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   PlSqlOutlineSelectOnly   );
-        OES_AGGREGATE_GLOBAL_PROPERTY(int,    PlSqlOutlineMaxTopItems  );
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   PlSqlOutlineFoldingEnabled); // in-editor code folding, requires PlSqlKeywordNavigation + PlSqlOutlineEnabled
-        OES_AGGREGATE_GLOBAL_PROPERTY(bool,   PlSqlOutlineFoldingHighlightCurrentRegion); // the gutter's current-region tint, paint only
-
-    public:
-        // constructors, destructor
-        explicit Settings (const SettingsManager&);
-        ~Settings () override;
-
-        // assign operator
-        Settings& operator = (const Settings&);
-
-    private:
-        GlobalSettingsPtr m_globalSettings;
-        ClassSettingsPtr  m_classSettings;
-
-        // forwading notification from m_globalSettings and m_classSettings
-        void OnSettingsChanged () override { NotifySettingsChanged(); };
-
-        void SetClassSetting (ClassSettingsPtr, bool notify = true);
-
-        Settings ();
-        Settings (const Settings& other);
-    };
-
-
-    ///////////////////////////////////////////////////////////////////////////
-    // 	SettingsManager
-    //
-    //  A document has a pointer to a ClassSettings instance
-    //  so we will support removing only if a reference counter is equal 0.
-    //  For GUI edit operations we will create a copy of SettingsManager
-    //  and copy state to an original object after a successful validation.
-    //
-    class SettingsManager
-    {
-        friend class SettingsManagerReader;
-        friend class SettingsManagerWriter;
-        friend class TemplateCollectionReader;
-        friend class TemplateCollectionWriter;
-        friend class SettingsXmlStreamer;
-        friend class TemplateXmlStreamer;
-    public:
-        // constructors, destructor
-        SettingsManager ();
-        SettingsManager (const SettingsManager& other);
-        ~SettingsManager ();
-
-        // assign operator
-        SettingsManager& operator = (const SettingsManager&);
-
-        // create, destroy a class (for GUI)
-        ClassSettings& CreateClass (const std::string& name);
-        ClassSettings& GetByName (const std::string& name) const;
-        void DestroyClass (const std::string& name);
-
-        // global settings
-        GlobalSettingsPtr GetGlobalSettings () const { return m_globalSettings; }
-
-        // find methods
-        ClassSettingsPtr FindByExt (const std::string&, bool _default) const;
-        ClassSettingsPtr FindByName (const std::string&) const;
-        ClassSettingsPtr GetDefaults () const;
-
-        // enumeration
-        int GetClassCount () const;
-        ClassSettingsPtr GetClassByPos (int i) const;
-
-        // class/language template support
-        const TemplateCollection& GetTemplateCollection () const;
-        TemplatePtr GetTemplateByName (const string& name) const;
-        TemplatePtr Add (const string& name);
-
-        void InitializeSettings (Settings&) const;
-        // set class settings and template for settings by language name
-        void SetClassSettingsByLang (const std::string& name, Settings&) const;
-        void SetClassSettingsByExt (const std::string& ext, Settings&) const;
-
-    private:
-        GlobalSettingsPtr   m_globalSettings;
-        ClassSettingsVector m_classSettingsVector;
-        TemplateCollection  m_templateCollection;
-    };
-
-
-    ///////////////////////////////////////////////////////////////////////////
-    // 	SettingsManager
-    inline
-    int SettingsManager::GetClassCount () const
-    {
-        return static_cast<int>(m_classSettingsVector.size());
+#include <cstdint>
+#include <memory>
+#include <set>
+#include <string>
+#include <string_view>
+#include <vector>
+
+// The accessors of a property of the settings. Set notifies the subscribers unless told not to, which lets a
+// settings page change several properties and notify once.
+#define OES_PROPERTY_ACCESSORS(T, N)                                                                         \
+public:                                                                                                      \
+    [[nodiscard]] const T& Get##N() const                                                                    \
+    {                                                                                                        \
+        return m_##N;                                                                                        \
+    }                                                                                                        \
+    void Set##N(const T& value, Notify notify = Notify::Yes)                                                 \
+    {                                                                                                        \
+        m_##N = value;                                                                                       \
+        if (notify == Notify::Yes) {                                                                         \
+            NotifySettingsChanged();                                                                         \
+        }                                                                                                    \
     }
 
-    inline
-    ClassSettingsPtr SettingsManager::GetDefaults () const
-    {
-        return GetClassByPos(0);
+// A property of the settings, initialized with its default.
+#define OES_PROPERTY(T, N, D)                                                                                \
+private:                                                                                                     \
+    T m_##N{D};                                                                                              \
+    OES_PROPERTY_ACCESSORS(T, N)
+
+// A property of the settings whose default is the default constructed object (an empty text or list).
+#define OES_OBJECT_PROPERTY(T, N)                                                                            \
+private:                                                                                                     \
+    T m_##N;                                                                                                 \
+    OES_PROPERTY_ACCESSORS(T, N)
+
+// A property of the global settings, read by a document through its settings.
+#define OES_GLOBAL_PROPERTY(T, N)                                                                            \
+    [[nodiscard]] const T& Get##N() const                                                                    \
+    {                                                                                                        \
+        return m_globalSettings->Get##N();                                                                   \
     }
 
-    inline
-    ClassSettingsPtr SettingsManager::GetClassByPos (int i) const
+// A property of the class of a document, read by the document through its settings.
+#define OES_CLASS_PROPERTY(T, N)                                                                             \
+    [[nodiscard]] const T& Get##N() const                                                                    \
+    {                                                                                                        \
+        return m_classSettings->Get##N();                                                                    \
+    }
+
+// A property of the class of a document that the document can override: once set, the document keeps its
+// own value whatever its class says.
+#define OES_OVERRIDABLE_CLASS_PROPERTY(T, N)                                                                 \
+private:                                                                                                     \
+    T m_##N{};                                                                                               \
+    bool m_overridden##N{false};                                                                             \
+                                                                                                             \
+public:                                                                                                      \
+    [[nodiscard]] const T& Get##N() const                                                                    \
+    {                                                                                                        \
+        return m_overridden##N ? m_##N : m_classSettings->Get##N();                                          \
+    }                                                                                                        \
+    void Set##N(const T& value, Notify notify = Notify::Yes)                                                 \
+    {                                                                                                        \
+        m_##N = value;                                                                                       \
+        m_overridden##N = true;                                                                              \
+        if (notify == Notify::Yes) {                                                                         \
+            NotifySettingsChanged();                                                                         \
+        }                                                                                                    \
+    }
+
+namespace OpenEditor {
+// The legacy sources of the editor name these without their namespace.
+using Common::VisualAttribute;
+using Common::VisualAttributeOption;
+using Common::VisualAttributesSet;
+using std::set;
+using std::shared_ptr;
+using std::string;
+using std::vector;
+
+class GlobalSettings;
+class ClassSettings;
+class SettingsManager;
+
+using GlobalSettingsPtr = std::shared_ptr<GlobalSettings>;
+using ClassSettingsPtr = std::shared_ptr<ClassSettings>;
+using ClassSettingsVector = std::vector<ClassSettingsPtr>;
+
+// The values are those the settings files hold: they must not change.
+enum class EFileEncoding : std::uint8_t { ANSI = 0, UTF8 = 1, UTF8BOM = 2, UTF16BOM = 3 };
+// Default leaves the line ends of a file as they were read; a new file then takes the format of its class.
+enum class EFileFormat : std::int8_t { Default = -1, Dos = 0, Unix = 1, Mac = 2 };
+enum class EBackupMode : std::uint8_t { None = 0, CurrentDirectory = 1, BackupDirectory = 2 };
+
+// Whether a setter tells the subscribers of the settings. A settings page sets every property with No, then
+// notifies once.
+enum class Notify : std::uint8_t { No, Yes };
+
+// The semicolon delimited list of keymap layouts the "Editor::General" settings page offers in its "Keymap
+// layout" drop down. The editor library defaults to its full set; the application replaces it at startup with
+// the layouts it ships (CSQLToolsApp::InitInstance). It lives here, and not on the settings page that shows
+// it, so that the page and the code that sets the list do not have to know each other.
+[[nodiscard]] std::string KeymapLayoutList();
+void SetKeymapLayoutList(std::string_view layouts);
+
+// Told by the settings it subscribed to when they change.
+class SettingsSubscriber {
+    friend class BaseSettings;
+
+protected:
+    SettingsSubscriber() = default;
+    SettingsSubscriber(const SettingsSubscriber&) = default;
+    SettingsSubscriber& operator=(const SettingsSubscriber&) = default;
+    SettingsSubscriber(SettingsSubscriber&&) = default;
+    SettingsSubscriber& operator=(SettingsSubscriber&&) = default;
+    ~SettingsSubscriber() = default;
+
+private:
+    virtual void OnSettingsChanged() = 0;
+};
+
+// Settings that tell their subscribers when they change. A copy takes the values, not the subscribers: they
+// subscribed to the original. The settings are not moved: the subscribers hold the address of the original.
+class BaseSettings {
+public:
+    BaseSettings() = default;
+    BaseSettings(const BaseSettings& /*other*/) {}
+    BaseSettings& operator=(const BaseSettings& other)
+    {
+        if (this != &other) {
+            // The subscribers stay: they follow this object, not `other`.
+        }
+        return *this;
+    }
+    BaseSettings(BaseSettings&&) = delete;
+    BaseSettings& operator=(BaseSettings&&) = delete;
+    virtual ~BaseSettings() = default;
+
+    // A subscriber added twice is told once; a null subscriber is ignored.
+    void AddSubscriber(SettingsSubscriber* subscriber) const;
+    void RemoveSubscriber(SettingsSubscriber* subscriber) const noexcept;
+    void NotifySettingsChanged();
+
+private:
+    // Mutable: a document subscribes to settings it only reads.
+    mutable std::set<SettingsSubscriber*> m_subscribers;
+};
+
+// One property of a settings object, read and written by its name in the settings files. The method names are
+// those SettingsXmlStreamer::readAwareness and writeAwareness call on every element of GetAwareCollection().
+template <class Owner> class SettingAware {
+public:
+    using Writer = void (*)(const Owner&, std::string&);
+    using Reader = void (*)(Owner&, const char*);
+    using Resetter = void (*)(Owner&);
+
+    constexpr SettingAware(std::string_view name, Writer write, Reader read, Resetter reset) noexcept
+        : m_name(name), m_write(write), m_read(read), m_reset(reset)
+    {
+    }
+
+    [[nodiscard]] std::string getName() const { return std::string(m_name); }
+    // Gives the property its default, when the settings file does not have it. Notifies no subscriber.
+    void initialize(Owner& settings) const { m_reset(settings); }
+    void getAsString(const Owner& settings, std::string& text) const { m_write(settings, text); }
+    // Notifies no subscriber: the settings are read before anybody follows them.
+    void setAsString(Owner& settings, const char* text) const { m_read(settings, text); }
+
+private:
+    std::string_view m_name;
+    Writer m_write;
+    Reader m_read;
+    Resetter m_reset;
+};
+
+// The settings shared by every document.
+class GlobalSettings : public BaseSettings {
+public:
+    using AwareCollection = const std::vector<const SettingAware<GlobalSettings>*>;
+    using AwareCollectionIterator = AwareCollection::const_iterator;
+
+    // Every streamed property, in the order of the attributes of the settings files.
+    static AwareCollection& GetAwareCollection();
+
+    OES_PROPERTY(bool, PrintBlackAndWhite, false)
+    OES_PROPERTY(bool, PrintLineNumbers, true)
+    OES_PROPERTY(std::string, PrintHeader, "&F&b&b&D")
+    OES_PROPERTY(std::string, PrintFooter, "&bPage &p of &P")
+    OES_PROPERTY(int, PrintMarginMeasurement, 0)
+    OES_PROPERTY(double, PrintLeftMargin, 20.0)
+    OES_PROPERTY(double, PrintRightMargin, 10.0)
+    OES_PROPERTY(double, PrintTopMargin, 10.0)
+    OES_PROPERTY(double, PrintBottomMargin, 10.0)
+
+    OES_PROPERTY(int, UndoLimit, 1000)
+    OES_PROPERTY(int, UndoMemLimit, 1000) // kb
+    OES_PROPERTY(bool, UndoAfterSaving, true)
+    OES_PROPERTY(bool, TruncateSpaces, true)
+    OES_PROPERTY(bool, CursorBeyondEOL, false)
+    OES_PROPERTY(bool, CursorBeyondEOF, false)
+    OES_PROPERTY(bool, LineNumbers, true)
+    OES_PROPERTY(bool, VisibleSpaces, false)
+    OES_PROPERTY(bool, Ruler, true)
+    OES_PROPERTY(std::string, TimestampFormat, "yyyy-mm-dd hh24:mi")
+    OES_PROPERTY(bool, EOFMark, true)
+    OES_PROPERTY(bool, UseSmartHome, true)
+    OES_PROPERTY(bool, UseSmartEnd, true)
+    OES_PROPERTY(bool, ColumnMarkers, true)
+    OES_PROPERTY(bool, IndentGuide, true)
+
+    OES_PROPERTY(bool, BlockKeepMarking, false)
+    OES_PROPERTY(bool, BlockKeepMarkingAfterDragAndDrop, true)
+    OES_PROPERTY(bool, BlockDelAndBSDelete, true)
+    OES_PROPERTY(bool, BlockTypingOverwrite, true)
+    OES_PROPERTY(bool, BlockTabIndent, true)
+    OES_PROPERTY(bool, ColBlockDeleteSpaceAfterMove, true)
+    OES_PROPERTY(bool, ColBlockCursorToStartAfterPaste, true)
+    OES_PROPERTY(bool, ColBlockEditMode, true)
+    OES_PROPERTY(bool, ColInsertRevealLine, true)
+    OES_OBJECT_PROPERTY(std::string, MouseSelectionDelimiters)
+
+    OES_PROPERTY(bool, AutoCloseBrackets, true)
+    OES_PROPERTY(bool, AutoCloseBeforeWhitespaceOnly, false)
+    OES_PROPERTY(bool, AutoSurroundQuotes, true)
+    OES_PROPERTY(bool, AutoSurroundBrackets, true)
+    // PL/SQL-aware stream surround (spec "Editor Auto-closing and Auto-surround", §2.4 / §3.12, D7).
+    // Independent of the two above: when on, it *replaces* their gate for the ' / { / [ keys in languages
+    // with AlternativeQuotes.
+    OES_PROPERTY(bool, AutoSurroundPlsqlQuoting, true)
+
+    OES_PROPERTY(EFileEncoding, Encoding, EFileEncoding::ANSI)
+    OES_PROPERTY(bool, AsciiAsUtf8, true)
+
+    OES_PROPERTY(bool, FileLocking, true)
+    OES_PROPERTY(bool, FileMemMapForBig, true)
+    OES_PROPERTY(int, FileMemMapThreshold, 2)
+    OES_PROPERTY(bool, FileSaveOnSwith, false)
+    OES_PROPERTY(bool, FileDetectChanges, true)
+    OES_PROPERTY(bool, FileReloadChanges, false)
+    OES_PROPERTY(bool, FileAutoscrollAfterReload, true)
+    OES_PROPERTY(bool, FileOverwriteReadonly, false)
+    OES_PROPERTY(EBackupMode, FileBackupV2, EBackupMode::BackupDirectory)
+    OES_PROPERTY(std::string, FileBackupName, "<NAME>.~<EXT>")
+    OES_OBJECT_PROPERTY(std::string, FileBackupDirectoryV2)
+    OES_PROPERTY(bool, FileBackupSpaceManagment, false)
+    OES_PROPERTY(int, FileBackupKeepDays, 30)
+    OES_PROPERTY(int, FileBackupFolderMaxSize, 50)
+    OES_PROPERTY(int, WorkspaceAutosaveInterval, 10)
+    OES_PROPERTY(int, WorkspaceAutosaveFileLimit, 10)
+    OES_PROPERTY(bool, WorkspaceAutosaveDeleteOnExit, false)
+
+    OES_PROPERTY(bool, AllowMultipleInstances, false)
+    OES_PROPERTY(bool, NewDocOnStartup, true)
+    OES_PROPERTY(bool, WorkDirFollowsDocument, true)
+    OES_PROPERTY(bool, SaveMainWinPosition, true)
+    OES_PROPERTY(std::string, Locale, "English")
+    OES_PROPERTY(std::string, KeymapLayout, "Default")
+    OES_PROPERTY(bool, MDITabsOnTop, true)
+    OES_PROPERTY(bool, MDITabsAutoColor, false)
+    OES_PROPERTY(bool, MDITabsDocumentMenuButton, false)
+    OES_PROPERTY(bool, MDITabsActiveTabCloseButton, true)
+    OES_PROPERTY(bool, MDITabsRectangularLook, false)
+    OES_PROPERTY(bool, MDITabsCtrlTabSwitchesToPrevActive, true)
+
+    OES_PROPERTY(std::string, DefaultClass, "Text")
+
+    OES_PROPERTY(bool, FileManagerTooltips, true)
+    OES_PROPERTY(bool, FileManagerPreviewInTooltips, true)
+    OES_PROPERTY(int, FileManagerPreviewLines, 10)
+    OES_PROPERTY(bool, FileManagerShellContexMenuProperties, true)
+    OES_PROPERTY(bool, FileManagerShellContexMenuTortoiseGIT, true)
+    OES_PROPERTY(bool, FileManagerShellContexMenuTortoiseSVN, true)
+
+    OES_PROPERTY(bool, WorkspaceFileSaveInActiveOnExit, false)
+    OES_PROPERTY(bool, WorkspaceDetectChangesOnOpen, true)
+    OES_PROPERTY(bool, WorkspaceUseRelativePath, false)
+    OES_PROPERTY(bool, WorkspaceShowNameInTitleBar, true)
+    OES_PROPERTY(bool, WorkspaceShowNameInStatusBar, false)
+    OES_PROPERTY(bool, WorkspaceDoNotCloseFilesOnOpen, false) // hidden, not for all
+
+    OES_PROPERTY(bool, HistoryRestoreEditorState, true)
+    OES_PROPERTY(int, HistoryFiles, 1000)
+    OES_PROPERTY(int, HistoryWorkspaces, 100)
+    OES_PROPERTY(int, HistoryFilesInRecentMenu, 6)
+    OES_PROPERTY(int, HistoryWorkspacesInRecentMenu, 6)
+    OES_PROPERTY(int, HistoryQSWorkspacesInRecentMenu, 6)
+    OES_PROPERTY(bool, HistoryOnlyFileNameInRecentMenu, false)
+    OES_PROPERTY(bool, HistoryOnlyWorkspaceNameInRecentMenu, true)
+
+    OES_PROPERTY(bool, SyntaxGutter, true)
+    OES_PROPERTY(bool, UnsupportedAsianChars, false)
+
+    // Find/Replace dialog behaviour (md/editor_search_modeless_conversion_plan.md section 8): both default to
+    // false, which is the modern modeless behaviour - the dialog survives losing the focus, and typing runs
+    // live search previews. FindCloseOnDeactivate brings back the classic close-on-deactivate,
+    // FindDisableLivePreview the pre-3.1 search-only-on-command dialog. Shown on the "Editor::General" page.
+    OES_PROPERTY(bool, FindCloseOnDeactivate, false)
+    OES_PROPERTY(bool, FindDisableLivePreview, false)
+
+    // SQL formatter settings
+    OES_PROPERTY(bool, FmtSimpleStmtEnabled, true)
+    OES_PROPERTY(int, FmtSimpleStmtMaxLen, 60)
+    OES_PROPERTY(bool, FmtSelectShortListEnabled, true)
+    OES_PROPERTY(int, FmtSelectShortListMaxLen, 40)
+    OES_PROPERTY(bool, FmtFromShortListEnabled, true)
+    OES_PROPERTY(int, FmtFromShortListMaxLen, 40)
+    OES_PROPERTY(bool, FmtAlignColumnAliases, true)
+    OES_PROPERTY(int, FmtBlockShortMaxLen, 60)
+    OES_PROPERTY(bool, FmtSelectStmtEnabled, true)
+    OES_PROPERTY(int, FmtSelectStmtMaxLen, 60)
+    OES_PROPERTY(bool, FmtGroupByShortListEnabled, true)
+    OES_PROPERTY(int, FmtGroupByShortListMaxLen, 60)
+    OES_PROPERTY(bool, FmtOrderByShortListEnabled, true)
+    OES_PROPERTY(int, FmtOrderByShortListMaxLen, 60)
+    OES_PROPERTY(bool, FmtSetOpBlankLine, false)
+    OES_PROPERTY(int, FmtCaseWhenShortMaxLen, 40)
+    OES_PROPERTY(int, FmtReturningMaxLen, 60)
+    OES_PROPERTY(int, FmtReturningMaxItems, 5)
+    OES_PROPERTY(int, FmtLogErrorsMaxLen, 40)
+    OES_PROPERTY(bool, FmtAlignSetAssignments, true)
+    OES_PROPERTY(bool, FmtAlignCaseInSet, true)
+    OES_PROPERTY(bool, FmtBrickListEnabled, true)
+    OES_PROPERTY(int, FmtBrickListMaxLineLen, 80)
+    OES_PROPERTY(int, FmtBrickListMaxLineItems, 10)
+    OES_PROPERTY(int, FmtBrickListMinItems, 5)
+    OES_PROPERTY(bool, FmtBrickListLinkedInsert, true)
+    OES_PROPERTY(bool, FmtBrickListLinkedSetOp, true)
+
+    // PL/SQL formatter settings
+    OES_PROPERTY(bool, FmtPlsqlDeclBlankLineSeparator, true)
+    OES_PROPERTY(bool, FmtPlsqlBlankLineAroundFlowStmts, true)
+    OES_PROPERTY(bool, FmtPlsqlBlankLineAroundSubprograms, true)
+    OES_PROPERTY(bool, FmtPlsqlBlankLineAfterUnitHeader, true)
+    OES_PROPERTY(bool, FmtPlsqlDmlBlankLineSeparator, true)
+    OES_PROPERTY(bool, FmtPlsqlBlankLineBeforeComment, true)
+    OES_PROPERTY(bool, FmtPlsqlIsOnNewLine, false)
+    OES_PROPERTY(int, FmtPlsqlExpressionMaxLen, 80)
+    OES_PROPERTY(int, FmtPlsqlParamListMaxLen, 80)
+    OES_PROPERTY(bool, FmtPlsqlParamListAlignParen, false)
+    OES_PROPERTY(int, FmtPlsqlConcatMaxLen, 80)
+    OES_PROPERTY(bool, FmtPlsqlConcatKeepMixedPairTogether, true)
+    OES_PROPERTY(bool, FmtPlsqlConcatBreakBetweenLiterals, true)
+    OES_PROPERTY(bool, FmtPlsqlEndLineCommentKeepTrailing, true)
+    OES_PROPERTY(int, FmtPlsqlEndLineCommentMaxCol, 120)
+
+    // PL/SQL navigation and outline settings
+    OES_PROPERTY(bool, PlSqlKeywordNavigation, true)
+    OES_PROPERTY(int, PlSqlFileMaxTokens, 50000)
+    OES_PROPERTY(int, PlSqlFileMaxLines, 3000)
+    OES_PROPERTY(bool, PlSqlOutlineEnabled, true)
+    OES_PROPERTY(bool, PlSqlOutlineSelectEnabled, true)
+    OES_PROPERTY(bool, PlSqlOutlineSelectOnly, false) // enabled only select w/o from and where
+    OES_PROPERTY(int, PlSqlOutlineMaxTopItems, 1000)
+    OES_PROPERTY(bool, PlSqlOutlineFoldingEnabled, true) // in-editor code folding (md/CodeFolding.md)
+    // The gutter tint of the region the caret sits in: paint only, never gates folding itself.
+    OES_PROPERTY(bool, PlSqlOutlineFoldingHighlightCurrentRegion, true)
+};
+
+// The settings of a class of documents (a language and its file extensions).
+class ClassSettings : public BaseSettings {
+public:
+    using AwareCollection = const std::vector<const SettingAware<ClassSettings>*>;
+    using AwareCollectionIterator = AwareCollection::const_iterator;
+
+    // Every streamed property, in the order of the attributes of the settings files.
+    static AwareCollection& GetAwareCollection();
+
+    OES_PROPERTY(std::string, Name, "Text")
+    OES_PROPERTY(std::string, Extensions, "txt lst log")
+    OES_PROPERTY(std::string, Language, "NONE")
+    OES_PROPERTY(std::string, Delimiters, " \t\'\"\\()[]{}+-*/.,!?;:=><%|@&^")
+    OES_PROPERTY(int, TabSpacing, 4)
+    OES_PROPERTY(int, IndentSpacing, 4)
+    OES_PROPERTY(int, IndentType, 0)
+    OES_PROPERTY(bool, TabExpand, false)
+    OES_PROPERTY(bool, NormalizeKeywords, false)
+    OES_PROPERTY(EFileFormat, FileCreateAs, EFileFormat::Dos)
+    OES_PROPERTY(std::string, FilenameTemplate, "Text&n")
+
+    // Streamed by SettingsXmlStreamer as elements of their own, not as attributes.
+    OES_OBJECT_PROPERTY(std::vector<int>, ColumnMarkersSet)
+    OES_OBJECT_PROPERTY(VisualAttributesSet, VisualAttributesSet)
+
+    // For the settings files and pages, which fill them in place.
+    std::vector<int>& GetColumnMarkersSet() { return m_ColumnMarkersSet; }
+    VisualAttributesSet& GetVisualAttributesSet() { return m_VisualAttributesSet; }
+};
+
+// The settings of a document: the global settings, the settings of its class, and the few properties of its
+// class it overrides. It forwards to its subscribers the notifications of the global and class settings.
+class Settings : public SettingsSubscriber, public BaseSettings {
+    friend class SettingsManager;
+
+public:
+    // Takes the global settings and the default class of the manager; throws std::out_of_range when the
+    // manager has no class.
+    explicit Settings(const SettingsManager& settingsManager);
+    Settings(const Settings&) = delete;
+    // Takes the class and the overrides of `other`, and notifies the subscribers.
+    Settings& operator=(const Settings& other);
+    Settings(Settings&&) = delete;
+    Settings& operator=(Settings&&) = delete;
+    ~Settings() override;
+
+    // class properties
+    OES_CLASS_PROPERTY(std::string, Name)
+    OES_CLASS_PROPERTY(std::string, Extensions)
+    OES_CLASS_PROPERTY(std::string, Language)
+    OES_CLASS_PROPERTY(std::string, Delimiters)
+    OES_CLASS_PROPERTY(bool, NormalizeKeywords)
+    OES_CLASS_PROPERTY(std::vector<int>, ColumnMarkersSet)
+    OES_CLASS_PROPERTY(VisualAttributesSet, VisualAttributesSet)
+    OES_CLASS_PROPERTY(std::string, FilenameTemplate)
+    OES_CLASS_PROPERTY(EFileFormat, FileCreateAs)
+
+    // overridden class properties
+    OES_OVERRIDABLE_CLASS_PROPERTY(int, TabSpacing)
+    OES_OVERRIDABLE_CLASS_PROPERTY(int, IndentSpacing)
+    OES_OVERRIDABLE_CLASS_PROPERTY(int, IndentType)
+    OES_OVERRIDABLE_CLASS_PROPERTY(bool, TabExpand)
+
+    // global properties
+    OES_GLOBAL_PROPERTY(bool, PrintBlackAndWhite)
+    OES_GLOBAL_PROPERTY(bool, PrintLineNumbers)
+    OES_GLOBAL_PROPERTY(std::string, PrintHeader)
+    OES_GLOBAL_PROPERTY(std::string, PrintFooter)
+    OES_GLOBAL_PROPERTY(int, PrintMarginMeasurement)
+    OES_GLOBAL_PROPERTY(double, PrintLeftMargin)
+    OES_GLOBAL_PROPERTY(double, PrintRightMargin)
+    OES_GLOBAL_PROPERTY(double, PrintTopMargin)
+    OES_GLOBAL_PROPERTY(double, PrintBottomMargin)
+
+    OES_GLOBAL_PROPERTY(int, UndoLimit)
+    OES_GLOBAL_PROPERTY(int, UndoMemLimit)
+    OES_GLOBAL_PROPERTY(bool, UndoAfterSaving)
+    OES_GLOBAL_PROPERTY(bool, TruncateSpaces)
+    OES_GLOBAL_PROPERTY(bool, CursorBeyondEOL)
+    OES_GLOBAL_PROPERTY(bool, CursorBeyondEOF)
+    OES_GLOBAL_PROPERTY(bool, LineNumbers)
+    OES_GLOBAL_PROPERTY(bool, VisibleSpaces)
+    OES_GLOBAL_PROPERTY(bool, Ruler)
+    OES_GLOBAL_PROPERTY(std::string, TimestampFormat)
+    OES_GLOBAL_PROPERTY(bool, EOFMark)
+    OES_GLOBAL_PROPERTY(bool, UseSmartHome)
+    OES_GLOBAL_PROPERTY(bool, UseSmartEnd)
+    OES_GLOBAL_PROPERTY(bool, ColumnMarkers)
+    OES_GLOBAL_PROPERTY(bool, IndentGuide)
+
+    OES_GLOBAL_PROPERTY(bool, BlockKeepMarking)
+    OES_GLOBAL_PROPERTY(bool, BlockKeepMarkingAfterDragAndDrop)
+    OES_GLOBAL_PROPERTY(bool, BlockDelAndBSDelete)
+    OES_GLOBAL_PROPERTY(bool, BlockTypingOverwrite)
+    OES_GLOBAL_PROPERTY(bool, BlockTabIndent)
+    OES_GLOBAL_PROPERTY(bool, ColBlockDeleteSpaceAfterMove)
+    OES_GLOBAL_PROPERTY(bool, ColBlockCursorToStartAfterPaste)
+    OES_GLOBAL_PROPERTY(bool, ColBlockEditMode)
+    OES_GLOBAL_PROPERTY(bool, ColInsertRevealLine)
+    OES_GLOBAL_PROPERTY(std::string, MouseSelectionDelimiters)
+
+    OES_GLOBAL_PROPERTY(bool, AutoCloseBrackets)
+    OES_GLOBAL_PROPERTY(bool, AutoCloseBeforeWhitespaceOnly)
+    OES_GLOBAL_PROPERTY(bool, AutoSurroundQuotes)
+    OES_GLOBAL_PROPERTY(bool, AutoSurroundBrackets)
+    OES_GLOBAL_PROPERTY(bool, AutoSurroundPlsqlQuoting)
+
+    OES_GLOBAL_PROPERTY(EFileEncoding, Encoding)
+    OES_GLOBAL_PROPERTY(bool, AsciiAsUtf8)
+
+    OES_GLOBAL_PROPERTY(bool, FileLocking)
+    OES_GLOBAL_PROPERTY(bool, FileMemMapForBig)
+    OES_GLOBAL_PROPERTY(int, FileMemMapThreshold)
+    OES_GLOBAL_PROPERTY(bool, FileSaveOnSwith)
+    OES_GLOBAL_PROPERTY(bool, FileDetectChanges)
+    OES_GLOBAL_PROPERTY(bool, FileReloadChanges)
+    OES_GLOBAL_PROPERTY(bool, FileAutoscrollAfterReload)
+    OES_GLOBAL_PROPERTY(bool, FileOverwriteReadonly)
+    OES_GLOBAL_PROPERTY(EBackupMode, FileBackupV2)
+    OES_GLOBAL_PROPERTY(std::string, FileBackupName)
+    OES_GLOBAL_PROPERTY(std::string, FileBackupDirectoryV2)
+    OES_GLOBAL_PROPERTY(int, FileBackupKeepDays)
+    OES_GLOBAL_PROPERTY(int, FileBackupFolderMaxSize)
+    OES_GLOBAL_PROPERTY(int, WorkspaceAutosaveInterval)
+    OES_GLOBAL_PROPERTY(int, WorkspaceAutosaveFileLimit)
+
+    OES_GLOBAL_PROPERTY(bool, AllowMultipleInstances)
+    OES_GLOBAL_PROPERTY(bool, NewDocOnStartup)
+    OES_GLOBAL_PROPERTY(bool, WorkDirFollowsDocument)
+    OES_GLOBAL_PROPERTY(bool, SaveMainWinPosition)
+    OES_GLOBAL_PROPERTY(std::string, Locale)
+    OES_GLOBAL_PROPERTY(std::string, KeymapLayout)
+
+    OES_GLOBAL_PROPERTY(bool, FileManagerShellContexMenuProperties)
+    OES_GLOBAL_PROPERTY(bool, FileManagerShellContexMenuTortoiseGIT)
+    OES_GLOBAL_PROPERTY(bool, FileManagerShellContexMenuTortoiseSVN)
+
+    OES_GLOBAL_PROPERTY(bool, SyntaxGutter)
+    OES_GLOBAL_PROPERTY(bool, UnsupportedAsianChars)
+
+    // Find/Replace dialog behaviour (see GlobalSettings)
+    OES_GLOBAL_PROPERTY(bool, FindCloseOnDeactivate)
+    OES_GLOBAL_PROPERTY(bool, FindDisableLivePreview)
+
+    // SQL formatter settings
+    OES_GLOBAL_PROPERTY(bool, FmtSimpleStmtEnabled)
+    OES_GLOBAL_PROPERTY(int, FmtSimpleStmtMaxLen)
+    OES_GLOBAL_PROPERTY(bool, FmtSelectShortListEnabled)
+    OES_GLOBAL_PROPERTY(int, FmtSelectShortListMaxLen)
+    OES_GLOBAL_PROPERTY(bool, FmtFromShortListEnabled)
+    OES_GLOBAL_PROPERTY(int, FmtFromShortListMaxLen)
+    OES_GLOBAL_PROPERTY(bool, FmtAlignColumnAliases)
+    OES_GLOBAL_PROPERTY(int, FmtBlockShortMaxLen)
+    OES_GLOBAL_PROPERTY(bool, FmtSelectStmtEnabled)
+    OES_GLOBAL_PROPERTY(int, FmtSelectStmtMaxLen)
+    OES_GLOBAL_PROPERTY(bool, FmtGroupByShortListEnabled)
+    OES_GLOBAL_PROPERTY(int, FmtGroupByShortListMaxLen)
+    OES_GLOBAL_PROPERTY(bool, FmtOrderByShortListEnabled)
+    OES_GLOBAL_PROPERTY(int, FmtOrderByShortListMaxLen)
+    OES_GLOBAL_PROPERTY(bool, FmtSetOpBlankLine)
+    OES_GLOBAL_PROPERTY(int, FmtCaseWhenShortMaxLen)
+    OES_GLOBAL_PROPERTY(int, FmtReturningMaxLen)
+    OES_GLOBAL_PROPERTY(int, FmtReturningMaxItems)
+    OES_GLOBAL_PROPERTY(int, FmtLogErrorsMaxLen)
+    OES_GLOBAL_PROPERTY(bool, FmtAlignSetAssignments)
+    OES_GLOBAL_PROPERTY(bool, FmtAlignCaseInSet)
+    OES_GLOBAL_PROPERTY(bool, FmtBrickListEnabled)
+    OES_GLOBAL_PROPERTY(int, FmtBrickListMaxLineLen)
+    OES_GLOBAL_PROPERTY(int, FmtBrickListMaxLineItems)
+    OES_GLOBAL_PROPERTY(int, FmtBrickListMinItems)
+    OES_GLOBAL_PROPERTY(bool, FmtBrickListLinkedInsert)
+    OES_GLOBAL_PROPERTY(bool, FmtBrickListLinkedSetOp)
+
+    // PL/SQL formatter settings
+    OES_GLOBAL_PROPERTY(bool, FmtPlsqlDeclBlankLineSeparator)
+    OES_GLOBAL_PROPERTY(bool, FmtPlsqlBlankLineAroundFlowStmts)
+    OES_GLOBAL_PROPERTY(bool, FmtPlsqlBlankLineAroundSubprograms)
+    OES_GLOBAL_PROPERTY(bool, FmtPlsqlBlankLineAfterUnitHeader)
+    OES_GLOBAL_PROPERTY(bool, FmtPlsqlDmlBlankLineSeparator)
+    OES_GLOBAL_PROPERTY(bool, FmtPlsqlBlankLineBeforeComment)
+    OES_GLOBAL_PROPERTY(bool, FmtPlsqlIsOnNewLine)
+    OES_GLOBAL_PROPERTY(int, FmtPlsqlExpressionMaxLen)
+    OES_GLOBAL_PROPERTY(int, FmtPlsqlParamListMaxLen)
+    OES_GLOBAL_PROPERTY(bool, FmtPlsqlParamListAlignParen)
+    OES_GLOBAL_PROPERTY(int, FmtPlsqlConcatMaxLen)
+    OES_GLOBAL_PROPERTY(bool, FmtPlsqlConcatKeepMixedPairTogether)
+    OES_GLOBAL_PROPERTY(bool, FmtPlsqlConcatBreakBetweenLiterals)
+    OES_GLOBAL_PROPERTY(bool, FmtPlsqlEndLineCommentKeepTrailing)
+    OES_GLOBAL_PROPERTY(int, FmtPlsqlEndLineCommentMaxCol)
+
+    // PL/SQL navigation and outline settings. The keyword navigation (between SELECT/FROM/WHERE and
+    // IF/ELSE/END IF) is required by the outline, which the code folding requires.
+    OES_GLOBAL_PROPERTY(bool, PlSqlKeywordNavigation)
+    OES_GLOBAL_PROPERTY(int, PlSqlFileMaxTokens)
+    OES_GLOBAL_PROPERTY(int, PlSqlFileMaxLines)
+    OES_GLOBAL_PROPERTY(bool, PlSqlOutlineEnabled)
+    OES_GLOBAL_PROPERTY(bool, PlSqlOutlineSelectEnabled)
+    OES_GLOBAL_PROPERTY(bool, PlSqlOutlineSelectOnly)
+    OES_GLOBAL_PROPERTY(int, PlSqlOutlineMaxTopItems)
+    OES_GLOBAL_PROPERTY(bool, PlSqlOutlineFoldingEnabled)
+    OES_GLOBAL_PROPERTY(bool, PlSqlOutlineFoldingHighlightCurrentRegion)
+
+private:
+    // Forwards the notifications of m_globalSettings and m_classSettings.
+    void OnSettingsChanged() override { NotifySettingsChanged(); }
+
+    void SetClassSetting(const ClassSettingsPtr& settings, bool notify);
+
+    GlobalSettingsPtr m_globalSettings;
+    ClassSettingsPtr m_classSettings;
+};
+
+// The global settings, the classes of documents and the templates of the languages.
+//
+// A document holds a pointer to a ClassSettings instance, so the classes are never removed. The settings
+// dialogs edit a copy of the manager and assign it back once validated: the assignment updates the classes in
+// place, so that the documents see the changes.
+class SettingsManager {
+    friend class SettingsXmlStreamer;
+    friend class TemplateXmlStreamer;
+
+public:
+    SettingsManager() = default;
+    SettingsManager(const SettingsManager& other);
+    // Copies into an empty manager, or back into the manager a copy was made from (same number of classes);
+    // throws Common::AppException otherwise. Notifies the subscribers of every class, not those of the global
+    // settings: the documents are told through their class.
+    SettingsManager& operator=(const SettingsManager& other);
+    SettingsManager(SettingsManager&&) = delete;
+    SettingsManager& operator=(SettingsManager&&) = delete;
+    ~SettingsManager() = default;
+
+    // Appends a class with the default settings; throws Common::AppException when the name is taken.
+    ClassSettings& CreateClass(const std::string& name);
+    // Throws Common::AppException when no class has this name.
+    [[nodiscard]] ClassSettings& GetByName(const std::string& name) const;
+
+    [[nodiscard]] GlobalSettingsPtr GetGlobalSettings() const { return m_globalSettings; }
+
+    // The first class whose extensions list `ext`, whatever the case; without one, the default class, or
+    // Common::AppException when `useDefault` is false.
+    [[nodiscard]] ClassSettingsPtr FindByExt(const std::string& ext, bool useDefault) const;
+    // Throws Common::AppException when no class has this name.
+    [[nodiscard]] ClassSettingsPtr FindByName(const std::string& name) const;
+    // The first class; throws std::out_of_range when there is none.
+    [[nodiscard]] ClassSettingsPtr GetDefaults() const { return GetClassByPos(0); }
+
+    [[nodiscard]] int GetClassCount() const { return static_cast<int>(m_classSettingsVector.size()); }
+    // Throws std::out_of_range past the last class.
+    [[nodiscard]] ClassSettingsPtr GetClassByPos(int i) const
     {
         return m_classSettingsVector.at(static_cast<std::size_t>(i));
     }
 
-    inline
-    const TemplateCollection& SettingsManager::GetTemplateCollection () const
-    {
-        return m_templateCollection;
-    }
+    // class/language template support
+    [[nodiscard]] const TemplateCollection& GetTemplateCollection() const { return m_templateCollection; }
+    // Null when the language has no template.
+    [[nodiscard]] TemplatePtr GetTemplateByName(const std::string& name) const;
+    TemplatePtr Add(const std::string& name) { return m_templateCollection.Add(name); }
 
-    inline
-    TemplatePtr SettingsManager::Add (const string& name) 
-    {
-        return m_templateCollection.Add(name);
-    }
+    void InitializeSettings(Settings& settings) const;
+    // Give `settings` the class of this name, or the class of this file extension, and notify its
+    // subscribers.
+    void SetClassSettingsByLang(const std::string& name, Settings& settings) const;
+    void SetClassSettingsByExt(const std::string& ext, Settings& settings) const;
 
-};//namespace OpenEditor
+private:
+    [[nodiscard]] ClassSettingsPtr FindClass(const std::string& name) const;
 
+    GlobalSettingsPtr m_globalSettings{std::make_shared<GlobalSettings>()};
+    ClassSettingsVector m_classSettingsVector;
+    TemplateCollection m_templateCollection;
+};
 
-#endif//__OESettings_h__
+} // namespace OpenEditor

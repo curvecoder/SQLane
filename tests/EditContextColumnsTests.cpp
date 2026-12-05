@@ -1,6 +1,5 @@
 // EditContext, OEContext_4.cpp: the conversions between the character indexes of a line and its screen
 // columns, a tab taking the columns up to the next tab stop.
-#include "OpenEditor/OEContext.h"
 #include "OpenEditor/Position.h"
 #include "TestEditor.h"
 

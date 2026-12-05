@@ -172,21 +172,21 @@ void COEPropPage::OnChangeData()
     {
         WCHAR buff[80];
         GetDlgItemText(IDC_OEC_INDENT_SIZE, buff, sizeof(buff)/sizeof(buff[0]));
-        m_settings.SetIndentSpacing(_wtoi(buff), false);
+        m_settings.SetIndentSpacing(_wtoi(buff), OpenEditor::Notify::No);
         GetDlgItemText(IDC_OEC_TAB_SIZE, buff, sizeof(buff)/sizeof(buff[0]));
-        m_settings.SetTabSpacing(_wtoi(buff), false);
+        m_settings.SetTabSpacing(_wtoi(buff), OpenEditor::Notify::No);
 
         if (IsDlgButtonChecked(IDC_OEC_INDENT_TYPE_SMART))
-            m_settings.SetIndentType(static_cast<int>(OpenEditor::EIndent::Smart), false);
+            m_settings.SetIndentType(static_cast<int>(OpenEditor::EIndent::Smart), OpenEditor::Notify::No);
         else if (IsDlgButtonChecked(IDC_OEC_INDENT_TYPE_DEFAULT))
-            m_settings.SetIndentType(static_cast<int>(OpenEditor::EIndent::Auto), false);
+            m_settings.SetIndentType(static_cast<int>(OpenEditor::EIndent::Auto), OpenEditor::Notify::No);
         else
-            m_settings.SetIndentType(static_cast<int>(OpenEditor::EIndent::None), false);
+            m_settings.SetIndentType(static_cast<int>(OpenEditor::EIndent::None), OpenEditor::Notify::No);
 
         if (IsDlgButtonChecked(IDC_OEC_INSERT_SPACES))
-            m_settings.SetTabExpand(true, false);
+            m_settings.SetTabExpand(true, OpenEditor::Notify::No);
         else
-            m_settings.SetTabExpand(false, false);
+            m_settings.SetTabExpand(false, OpenEditor::Notify::No);
     }
 }
 

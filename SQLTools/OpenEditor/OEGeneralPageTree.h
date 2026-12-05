@@ -78,7 +78,7 @@
 //     that handler runs inside CPropTreeItem::CommitChanges(), before
 //     CPropTree::RefreshItems() has repainted the row: a modal box raised there
 //     would sit over a cell still showing the old value.
-//   * the layout list itself is OpenEditor::KeymapLayoutList (OESettings.h),
+//   * the layout list itself is OpenEditor::KeymapLayoutList() (OESettings.h),
 //     which CSQLToolsApp::InitInstance() replaces with the layouts SQLTools
 //     ships. It used to be a static member of the classic page.
 class COEGeneralPageTree : public Common::CPropTreePage
@@ -134,7 +134,7 @@ private:
 	CPropTreeItemStatic* m_pTabsListMenuButton;
 	CPropTreeItemStatic* m_pTabsCtrlTabSwitchesToPrevActive;
 
-	// The keymap layouts, parsed from OpenEditor::KeymapLayoutList in BuildTree()
+	// The keymap layouts, parsed from OpenEditor::KeymapLayoutList() in BuildTree()
 	// and not touched afterwards, so the indices the "Keymap layout" row holds
 	// stay valid until ApplyValues() maps them back to text.
 	std::vector<CString> m_keymapLayouts;

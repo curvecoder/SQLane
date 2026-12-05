@@ -59,7 +59,7 @@
 //
 //   * The three BS_AUTORADIOBUTTON modes (DDX_Radio over IDC_OE_BACKUP_TO_NOTHING)
 //     become one InsertComboIndex() row. OpenEditor::EBackupMode is declared
-//     { ebmNone = 0, ebmCurrentDirectory = 1, ebmBackupDirectory = 2 }, which are
+//     { EBackupMode::None = 0, EBackupMode::CurrentDirectory = 1, EBackupMode::BackupDirectory = 2 }, which are
 //     exactly the indices DDX_Radio produced, so the stored value is the combo
 //     index and no mapping table is needed. The classic radio captions ran to
 //     "in Backup && Autosave folder", too long for an attribute cell one third of
@@ -124,7 +124,7 @@ private:
 	CPropTreeItem* m_pFolderGroup;
 
 	// "Create backup file when saving": the EBackupMode choice and the file name
-	// the ebmCurrentDirectory mode writes beside the original.
+	// the EBackupMode::CurrentDirectory mode writes beside the original.
 	CPropTreeItemCombo*  m_pBackupMethod;
 	CPropTreeItemEdit*   m_pBackupName;
 
@@ -135,7 +135,7 @@ private:
 	CPropTreeItemEdit*   m_pAutosaveFileLimit;
 	CPropTreeItemStatic* m_pDeleteSnapshotOnExit;
 
-	// "Backup & Autosave folder": the folder both the ebmBackupDirectory backups
+	// "Backup & Autosave folder": the folder both the EBackupMode::BackupDirectory backups
 	// and the snapshots go to, the box that clears it back to the default
 	// location, and the space management that prunes what is in it. m_pFolder
 	// holds the SETTING; its inherited attribute text is only the display string,

@@ -102,6 +102,7 @@ if(TARGET sqltools_editor)
         MetaTableTests.cpp
         MetaTriggerTests.cpp
         MetaViewTests.cpp
+        OESettingsTests.cpp
         OEStorageTests.cpp
         OEUndoTests.cpp
         ShippedLanguages.cpp

@@ -250,35 +250,35 @@ BOOL COEEditingPageTree::ApplyValues ()
 	// clamps to the 0..1000000 KB limit configured in BuildTree(), so the
 	// "* 1024" below cannot overflow an int.
 	m_pUndoMemLimit->GetItemValue(v);
-	settings->SetUndoMemLimit(v * 1024, false /*notify*/);
+	settings->SetUndoMemLimit(v * 1024, OpenEditor::Notify::No);
 
 	m_pMaxUndoCount->GetItemValue(v);
-	settings->SetUndoLimit(v, false /*notify*/);
+	settings->SetUndoLimit(v, OpenEditor::Notify::No);
 
-	settings->SetUndoAfterSaving(m_pUndoAfterSaving->IsChecked() ? true : false, false /*notify*/);
-	settings->SetTruncateSpaces (m_pTruncateSpaces->IsChecked()  ? true : false, false /*notify*/);
+	settings->SetUndoAfterSaving(m_pUndoAfterSaving->IsChecked() ? true : false, OpenEditor::Notify::No);
+	settings->SetTruncateSpaces (m_pTruncateSpaces->IsChecked()  ? true : false, OpenEditor::Notify::No);
 
 	const bool bCursorBeyondEOL = m_pCursorBeyondEOL->IsChecked() ? true : false;
-	settings->SetCursorBeyondEOL(bCursorBeyondEOL, false /*notify*/);
+	settings->SetCursorBeyondEOL(bCursorBeyondEOL, OpenEditor::Notify::No);
 	settings->SetCursorBeyondEOF(bCursorBeyondEOL && m_pCursorBeyondEOF->IsChecked()
-									? true : false,                false /*notify*/);
+									? true : false,                OpenEditor::Notify::No);
 
 	// Line numbers / visible spaces are View menu toggles - not written here.
-	settings->SetEOFMark        (m_pEOFMark->IsChecked()       ? true : false, false /*notify*/);
-	settings->SetUseSmartHome   (m_pUseSmartHome->IsChecked()  ? true : false, false /*notify*/);
-	settings->SetUseSmartEnd    (m_pUseSmartEnd->IsChecked()   ? true : false, false /*notify*/);
-	settings->SetTimestampFormat(Common::str(m_pTimestampFormat->GetItemValueText()), false /*notify*/);
+	settings->SetEOFMark        (m_pEOFMark->IsChecked()       ? true : false, OpenEditor::Notify::No);
+	settings->SetUseSmartHome   (m_pUseSmartHome->IsChecked()  ? true : false, OpenEditor::Notify::No);
+	settings->SetUseSmartEnd    (m_pUseSmartEnd->IsChecked()   ? true : false, OpenEditor::Notify::No);
+	settings->SetTimestampFormat(Common::str(m_pTimestampFormat->GetItemValueText()), OpenEditor::Notify::No);
 
 	// Stored as is, *not* gated by bAutoCloseBrackets: COEditorView::
 	// GetAutoCloser() already returns 0 while auto-close is off, so gating
 	// here would silently wipe the user's preference every time the master
 	// switch is turned off (the classic page stores the raw check box too).
 	const bool bAutoCloseBrackets = m_pAutoCloseBrackets->IsChecked() ? true : false;
-	settings->SetAutoCloseBrackets             (bAutoCloseBrackets,                                            false /*notify*/);
-	settings->SetAutoCloseBeforeWhitespaceOnly (m_pAutoCloseBeforeWhitespaceOnly->IsChecked() ? true : false, false /*notify*/);
-	settings->SetAutoSurroundQuotes            (m_pAutoSurroundQuotes->IsChecked()   ? true : false,           false /*notify*/);
-	settings->SetAutoSurroundBrackets          (m_pAutoSurroundBrackets->IsChecked() ? true : false,           false /*notify*/);
-	settings->SetAutoSurroundPlsqlQuoting      (m_pAutoSurroundPlsqlQuoting->IsChecked() ? true : false,       false /*notify*/);
+	settings->SetAutoCloseBrackets             (bAutoCloseBrackets,                                            OpenEditor::Notify::No);
+	settings->SetAutoCloseBeforeWhitespaceOnly (m_pAutoCloseBeforeWhitespaceOnly->IsChecked() ? true : false, OpenEditor::Notify::No);
+	settings->SetAutoSurroundQuotes            (m_pAutoSurroundQuotes->IsChecked()   ? true : false,           OpenEditor::Notify::No);
+	settings->SetAutoSurroundBrackets          (m_pAutoSurroundBrackets->IsChecked() ? true : false,           OpenEditor::Notify::No);
+	settings->SetAutoSurroundPlsqlQuoting      (m_pAutoSurroundPlsqlQuoting->IsChecked() ? true : false,       OpenEditor::Notify::No);
 
 	return TRUE;
 }

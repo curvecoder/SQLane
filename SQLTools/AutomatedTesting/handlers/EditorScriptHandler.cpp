@@ -1137,7 +1137,7 @@ namespace
     // document's Settings aggregate, always with notify = true so OnSettingsChanged runs just
     // as it does when the options dialog closes.
     typedef const bool& (OpenEditor::GlobalSettings::*BoolGetter)() const;
-    typedef void (OpenEditor::GlobalSettings::*BoolSetter)(const bool&, bool);
+    typedef void (OpenEditor::GlobalSettings::*BoolSetter)(const bool&, OpenEditor::Notify);
 
     struct SettingEntry
     {
@@ -1283,7 +1283,7 @@ namespace
     // oqTruncated is a 3001-line fixture. The third is the Code Outline pane's item budget,
     // which no fixture has come close to hitting: the largest reached 51 regions against 500.
     typedef const int& (OpenEditor::GlobalSettings::*IntGetter)() const;
-    typedef void (OpenEditor::GlobalSettings::*IntSetter)(const int&, bool);
+    typedef void (OpenEditor::GlobalSettings::*IntSetter)(const int&, OpenEditor::Notify);
 
     struct IntSettingEntry
     {
@@ -1644,15 +1644,15 @@ namespace
     {
         if (m_savedIndentType)
         {
-            m_doc->GetSettings().SetIndentType(m_origIndentType, false /*notify*/);
+            m_doc->GetSettings().SetIndentType(m_origIndentType, OpenEditor::Notify::No);
             m_savedIndentType = false;
         }
 
         if (m_savedTabs)
         {
-            m_doc->GetSettings().SetTabSpacing(m_origTabSpacing, false /*notify*/);
-            m_doc->GetSettings().SetIndentSpacing(m_origIndentSpacing, false /*notify*/);
-            m_doc->GetSettings().SetTabExpand(m_origTabExpand, false /*notify*/);
+            m_doc->GetSettings().SetTabSpacing(m_origTabSpacing, OpenEditor::Notify::No);
+            m_doc->GetSettings().SetIndentSpacing(m_origIndentSpacing, OpenEditor::Notify::No);
+            m_doc->GetSettings().SetTabExpand(m_origTabExpand, OpenEditor::Notify::No);
             m_savedTabs = false;
         }
 
@@ -1667,9 +1667,9 @@ namespace
         for (size_t i = m_saved.size(); i-- > 0; )
         {
             if (m_saved[i].intEntry)
-                (gs.*(m_saved[i].intEntry->set))(m_saved[i].ivalue, true);
+                (gs.*(m_saved[i].intEntry->set))(m_saved[i].ivalue, OpenEditor::Notify::Yes);
             else
-                (gs.*(m_saved[i].entry->set))(m_saved[i].bvalue, true);
+                (gs.*(m_saved[i].entry->set))(m_saved[i].bvalue, OpenEditor::Notify::Yes);
         }
 
         m_saved.clear();
@@ -2044,7 +2044,7 @@ namespace
                 // Storage -> every COEditorView, and the view's OnSettingsChanged is
                 // what re-runs ResetAutoPairs. Pinning the backing field directly
                 // would leave a stale pair table and make the case test nothing.
-                (gs.*(entry->set))(want, true);
+                (gs.*(entry->set))(want, OpenEditor::Notify::Yes);
 
                 rendered = Num(want ? 1 : 0);
             }
@@ -2070,7 +2070,7 @@ namespace
                     m_saved.push_back(sv);
                 }
 
-                (gs.*(intEntry->set))(want, true);
+                (gs.*(intEntry->set))(want, OpenEditor::Notify::Yes);
 
                 rendered = Num(want);
             }
@@ -2109,7 +2109,7 @@ namespace
         // notify=false: nothing caches IndentType - EditContext::GetIndentType() reads it
         // off Storage's Settings on every Enter - and notifying would rebuild the
         // LanguageSupport and re-run ResetAutoPairs under a case that never asked for it.
-        m_doc->GetSettings().SetIndentType(type, false /*notify*/);
+        m_doc->GetSettings().SetIndentType(type, OpenEditor::Notify::No);
 
         Emit(L"indenttype " + v);
         return true;
@@ -2141,9 +2141,9 @@ namespace
 
         // notify=false, as for `.indenttype`: EditContext reads the three off Storage's Settings on
         // every edit, so the text model needs no notification; only the painting may lag behind.
-        m_doc->GetSettings().SetTabSpacing(tabSpacing, false /*notify*/);
-        m_doc->GetSettings().SetIndentSpacing(indentSpacing, false /*notify*/);
-        m_doc->GetSettings().SetTabExpand(Lower(fill) == L"spaces", false /*notify*/);
+        m_doc->GetSettings().SetTabSpacing(tabSpacing, OpenEditor::Notify::No);
+        m_doc->GetSettings().SetIndentSpacing(indentSpacing, OpenEditor::Notify::No);
+        m_doc->GetSettings().SetTabExpand(Lower(fill) == L"spaces", OpenEditor::Notify::No);
 
         Emit(L"tabs " + args);
         return true;

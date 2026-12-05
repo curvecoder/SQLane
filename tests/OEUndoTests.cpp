@@ -898,7 +898,7 @@ TEST_CASE("SetFileFormat_ThenUndoAndRedo_AffectsOnlyTheStorage")
 {
     TestEditor editor("abc");
     Storage& storage = editor.TextStorage();
-    storage.SetFileFormat(OpenEditor::effUnix);
+    storage.SetFileFormat(OpenEditor::EFileFormat::Unix);
     REQUIRE(storage.IsUnixFormat());
 
     const UndoContext undone = UndoIn(storage);

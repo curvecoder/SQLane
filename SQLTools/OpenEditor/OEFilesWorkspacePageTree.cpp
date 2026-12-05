@@ -269,10 +269,10 @@ BOOL COEFilesWorkspacePageTree::ApplyValues ()
 	// and none reads another, so the order between them does not matter; they are
 	// grouped here the way the tree groups them, which is the easier thing to
 	// check line by line against BuildTree().
-	settings->SetFileLocking(           m_pLocking->IsChecked()           ? true : false, false /*notify*/);
-	settings->SetFileSaveOnSwith(       m_pSaveOnSwitch->IsChecked()      ? true : false, false /*notify*/);
-	settings->SetFileOverwriteReadonly( m_pOverwriteReadonly->IsChecked() ? true : false, false /*notify*/);
-	settings->SetFileMemMapForBig(      m_pMemMapForBig->IsChecked()      ? true : false, false /*notify*/);
+	settings->SetFileLocking(           m_pLocking->IsChecked()           ? true : false, OpenEditor::Notify::No);
+	settings->SetFileSaveOnSwith(       m_pSaveOnSwitch->IsChecked()      ? true : false, OpenEditor::Notify::No);
+	settings->SetFileOverwriteReadonly( m_pOverwriteReadonly->IsChecked() ? true : false, OpenEditor::Notify::No);
+	settings->SetFileMemMapForBig(      m_pMemMapForBig->IsChecked()      ? true : false, OpenEditor::Notify::No);
 
 	// Clamped rather than read straight out. SetItemLimit() clamps what the user
 	// types and BuildTree() clamped what was loaded, so this is the last line of
@@ -280,17 +280,17 @@ BOOL COEFilesWorkspacePageTree::ApplyValues ()
 	// DDV_MinMaxUInt did, at the same distance from the setting.
 	int threshold = 0;
 	m_pMemMapForBig->GetItemValue(threshold);
-	settings->SetFileMemMapThreshold(ClampMemMapThreshold(threshold), false /*notify*/);
+	settings->SetFileMemMapThreshold(ClampMemMapThreshold(threshold), OpenEditor::Notify::No);
 
-	settings->SetFileDetectChanges(         m_pDetectFileChanges->IsChecked()     ? true : false, false /*notify*/);
-	settings->SetFileReloadChanges(         m_pReloadChangedFiles->IsChecked()    ? true : false, false /*notify*/);
-	settings->SetFileAutoscrollAfterReload( m_pAutoscrollAfterReload->IsChecked() ? true : false, false /*notify*/);
+	settings->SetFileDetectChanges(         m_pDetectFileChanges->IsChecked()     ? true : false, OpenEditor::Notify::No);
+	settings->SetFileReloadChanges(         m_pReloadChangedFiles->IsChecked()    ? true : false, OpenEditor::Notify::No);
+	settings->SetFileAutoscrollAfterReload( m_pAutoscrollAfterReload->IsChecked() ? true : false, OpenEditor::Notify::No);
 
-	settings->SetWorkspaceDetectChangesOnOpen   (m_pWorkspaceDetectChangesOnOpen->IsChecked(), false /*notify*/);
-	settings->SetWorkspaceFileSaveInActiveOnExit(m_pWorkspaceSaveOnExit->IsChecked(),         false /*notify*/);
-	settings->SetWorkspaceUseRelativePath       (m_pWorkspaceRelativePath->IsChecked(),      false /*notify*/);
-	settings->SetWorkspaceShowNameInTitleBar    (m_pWorkspaceNameInTitleBar->IsChecked(),    false /*notify*/);
-	settings->SetWorkspaceShowNameInStatusBar   (m_pWorkspaceNameInStatusBar->IsChecked(),   false /*notify*/);
+	settings->SetWorkspaceDetectChangesOnOpen   (m_pWorkspaceDetectChangesOnOpen->IsChecked(), OpenEditor::Notify::No);
+	settings->SetWorkspaceFileSaveInActiveOnExit(m_pWorkspaceSaveOnExit->IsChecked(),         OpenEditor::Notify::No);
+	settings->SetWorkspaceUseRelativePath       (m_pWorkspaceRelativePath->IsChecked(),      OpenEditor::Notify::No);
+	settings->SetWorkspaceShowNameInTitleBar    (m_pWorkspaceNameInTitleBar->IsChecked(),    OpenEditor::Notify::No);
+	settings->SetWorkspaceShowNameInStatusBar   (m_pWorkspaceNameInStatusBar->IsChecked(),   OpenEditor::Notify::No);
 
 	return TRUE;
 }

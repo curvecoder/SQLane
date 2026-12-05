@@ -428,22 +428,22 @@ BOOL COEDocument::OnNewDocument()
 
     switch (m_settings.GetEncoding())
     {
-    case feANSI     :
+    case EFileEncoding::ANSI     :
         m_openEncoding =
         m_saveEncoding = Encoding(CP_ACP, 0);
         m_storage.SetCodepage(m_openEncoding.codepage, false);
         break;
-    case feUTF8     :
+    case EFileEncoding::UTF8     :
         m_openEncoding =
         m_saveEncoding = Encoding(CP_UTF8, 0);
         m_storage.SetCodepage(m_openEncoding.codepage, false);
         break;
-    case feUTF8BOM  :
+    case EFileEncoding::UTF8BOM  :
         m_openEncoding =
         m_saveEncoding = Encoding(CP_UTF8, 3);
         m_storage.SetCodepage(m_openEncoding.codepage, false);
         break;
-    case feUTF16BOM :
+    case EFileEncoding::UTF16BOM :
         m_openEncoding =
         m_saveEncoding = Encoding(CP_UTF16, 2);
         m_storage.SetCodepage(CP_UTF8, false);
@@ -913,7 +913,7 @@ void COEDocument::loadFile (LPCWSTR path, bool reload, bool external, bool modif
         {
             m_saveEncoding = 
             m_openEncoding = detect_encoding (mmfile.GetData(), length, 
-                m_settings.GetEncoding() == feUTF8 && m_settings.GetAsciiAsUtf8());
+                m_settings.GetEncoding() == EFileEncoding::UTF8 && m_settings.GetAsciiAsUtf8());
         }
 
         if (locking) // it's equal to using of mm
@@ -1366,15 +1366,15 @@ void COEDocument::backupFile (LPCWSTR lpszPathName)
     if (!PathFileExists(lpszPathName)) // new file while sending email
         return;
 
-    EBackupMode backupMode = (EBackupMode)m_settings.GetFileBackupV2();
+    const EBackupMode backupMode = m_settings.GetFileBackupV2();
 
-    if (!m_newOrSaveAs &&  backupMode != ebmNone && lpszPathName)
+    if (!m_newOrSaveAs &&  backupMode != EBackupMode::None && lpszPathName)
     {
         CString backupPath;
 
         switch (backupMode)
         {
-        case ebmCurrentDirectory:
+        case EBackupMode::CurrentDirectory:
             {
                 CString path, name, ext;
                     
@@ -1400,7 +1400,7 @@ void COEDocument::backupFile (LPCWSTR lpszPathName)
                 backupPath.ReleaseBuffer();
             }
             break; // 09.03.2003 bug fix, backup file problem if a destination is the current folder
-        case ebmBackupDirectory:
+        case EBackupMode::BackupDirectory:
             {
                 CString path = Common::wstr(m_settings.GetFileBackupDirectoryV2()).c_str();
 
@@ -2109,17 +2109,17 @@ void COEDocument::OnUpdate_FileCopyLocation (CCmdUI* pCmdUI)
 
 void COEDocument::OneditFileFormatWinows ()
 {
-    m_storage.SetFileFormat(effDos);
+    m_storage.SetFileFormat(EFileFormat::Dos);
 }
 
 void COEDocument::OneditFileFormatUnix ()
 {
-    m_storage.SetFileFormat(effUnix);
+    m_storage.SetFileFormat(EFileFormat::Unix);
 }
 
 void COEDocument::OneditFileFormatMac ()
 {
-    m_storage.SetFileFormat(effMac);
+    m_storage.SetFileFormat(EFileFormat::Mac);
 }
 
 void COEDocument::OnUpdate_FileFormat (CCmdUI* pCmdUI)

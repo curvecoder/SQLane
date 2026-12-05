@@ -228,7 +228,7 @@ public:
     void OnFoldLinesQuantityChanged (CView* pSender, int line, int quantity);
 
     void SetClassSetting (const char* name)          { if (name) getSettingsManager().SetClassSettingsByLang(name, m_settings); }
-    void DefaultFileFormat ()                        { m_storage.SetFileFormat((OpenEditor::EFileFormat)GetSettings().GetFileCreateAs(), false); }
+    void DefaultFileFormat ()                        { m_storage.SetFileFormat(GetSettings().GetFileCreateAs(), false); }
 
     bool IsContentLocked  () const;
     virtual void LockContent (bool lock);

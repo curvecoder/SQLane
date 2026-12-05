@@ -343,16 +343,16 @@ void SqlDocCreater::Flush (bool bForce)
 
             switch (pDoc->GetSettings().GetEncoding())
             {
-            case OpenEditor::feANSI     :
+            case OpenEditor::EFileEncoding::ANSI     :
                 pDoc->SetFileEncodingCodepage(CP_ACP, 0);
                 break;
-            case OpenEditor::feUTF8     :
+            case OpenEditor::EFileEncoding::UTF8     :
                 pDoc->SetFileEncodingCodepage(CP_UTF8, 0);
                 break;
-            case OpenEditor::feUTF8BOM  :
+            case OpenEditor::EFileEncoding::UTF8BOM  :
                 pDoc->SetFileEncodingCodepage(CP_UTF8, 3);
                 break;
-            case OpenEditor::feUTF16BOM :
+            case OpenEditor::EFileEncoding::UTF16BOM :
                 pDoc->SetFileEncodingCodepage(OpenEditor::CP_UTF16, 2);
                 break;
             }

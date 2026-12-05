@@ -108,6 +108,7 @@ class VisualAttributesSet
 public:
     VisualAttributesSet () {};
     VisualAttributesSet (const char* name, int size);
+    VisualAttributesSet (const VisualAttributesSet&) = default;
 
     VisualAttributesSet& operator = (const VisualAttributesSet&);
 

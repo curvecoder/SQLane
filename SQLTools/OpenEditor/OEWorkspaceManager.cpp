@@ -1461,15 +1461,15 @@ std::wstring OEWorkspaceManager::GetBackupFolder (bool* byDefault) const
         std::wstring backupFname;
 
         GlobalSettingsPtr settings = COEDocument::GetSettingsManager().GetGlobalSettings();
-        EBackupMode backupMode = (EBackupMode)settings->GetFileBackupV2();
+        const EBackupMode backupMode = settings->GetFileBackupV2();
 
-        if (backupMode != ebmNone && !fname.empty())
+        if (backupMode != EBackupMode::None && !fname.empty())
         {
             std::wstring buffer;
 
             switch (backupMode)
             {
-            case ebmCurrentDirectory:
+            case EBackupMode::CurrentDirectory:
                 {
                     LPTSTR ext = PathFindExtension(fname.c_str());
                     if ((unsigned)(ext - fname.c_str()) < fname.size())
@@ -1480,7 +1480,7 @@ std::wstring OEWorkspaceManager::GetBackupFolder (bool* byDefault) const
                     }
                 }
                 break;
-            case ebmBackupDirectory:
+            case EBackupMode::BackupDirectory:
                 {
                     buffer = Common::wstr(settings->GetFileBackupDirectoryV2());
 

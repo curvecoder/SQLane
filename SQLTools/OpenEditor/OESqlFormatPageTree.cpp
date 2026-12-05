@@ -299,89 +299,89 @@ BOOL COESqlFormatPageTree::ApplyValues ()
 	int v = 0;
 
 	m_pSimpleStmt->GetItemValue(v);
-	s->SetFmtSimpleStmtEnabled      (m_pSimpleStmt->IsChecked()   ? true : false, false);
-	s->SetFmtSimpleStmtMaxLen       (v,                                            false);
+	s->SetFmtSimpleStmtEnabled      (m_pSimpleStmt->IsChecked()   ? true : false, OpenEditor::Notify::No);
+	s->SetFmtSimpleStmtMaxLen       (v,                                            OpenEditor::Notify::No);
 
 	m_pSelectList->GetItemValue(v);
-	s->SetFmtSelectShortListEnabled (m_pSelectList->IsChecked()   ? true : false, false);
-	s->SetFmtSelectShortListMaxLen  (v,                                            false);
+	s->SetFmtSelectShortListEnabled (m_pSelectList->IsChecked()   ? true : false, OpenEditor::Notify::No);
+	s->SetFmtSelectShortListMaxLen  (v,                                            OpenEditor::Notify::No);
 
 	m_pFromList->GetItemValue(v);
-	s->SetFmtFromShortListEnabled   (m_pFromList->IsChecked()     ? true : false, false);
-	s->SetFmtFromShortListMaxLen    (v,                                            false);
+	s->SetFmtFromShortListEnabled   (m_pFromList->IsChecked()     ? true : false, OpenEditor::Notify::No);
+	s->SetFmtFromShortListMaxLen    (v,                                            OpenEditor::Notify::No);
 
 	m_pGroupByList->GetItemValue(v);
-	s->SetFmtGroupByShortListEnabled(m_pGroupByList->IsChecked()  ? true : false, false);
-	s->SetFmtGroupByShortListMaxLen (v,                                            false);
+	s->SetFmtGroupByShortListEnabled(m_pGroupByList->IsChecked()  ? true : false, OpenEditor::Notify::No);
+	s->SetFmtGroupByShortListMaxLen (v,                                            OpenEditor::Notify::No);
 
 	m_pOrderByList->GetItemValue(v);
-	s->SetFmtOrderByShortListEnabled(m_pOrderByList->IsChecked()  ? true : false, false);
-	s->SetFmtOrderByShortListMaxLen (v,                                            false);
+	s->SetFmtOrderByShortListEnabled(m_pOrderByList->IsChecked()  ? true : false, OpenEditor::Notify::No);
+	s->SetFmtOrderByShortListMaxLen (v,                                            OpenEditor::Notify::No);
 
 	m_pSelectStmt->GetItemValue(v);
-	s->SetFmtSelectStmtEnabled      (m_pSelectStmt->IsChecked()   ? true : false, false);
-	s->SetFmtSelectStmtMaxLen       (v,                                            false);
+	s->SetFmtSelectStmtEnabled      (m_pSelectStmt->IsChecked()   ? true : false, OpenEditor::Notify::No);
+	s->SetFmtSelectStmtMaxLen       (v,                                            OpenEditor::Notify::No);
 
 	m_pBlock->GetItemValue(v);
-	s->SetFmtBlockShortMaxLen       (v,                                            false);
+	s->SetFmtBlockShortMaxLen       (v,                                            OpenEditor::Notify::No);
 
 	m_pCaseWhen->GetItemValue(v);
-	s->SetFmtCaseWhenShortMaxLen    (v,                                            false);
+	s->SetFmtCaseWhenShortMaxLen    (v,                                            OpenEditor::Notify::No);
 
 	m_pReturningMaxLen->GetItemValue(v);
-	s->SetFmtReturningMaxLen        (v,                                            false);
+	s->SetFmtReturningMaxLen        (v,                                            OpenEditor::Notify::No);
 
 	m_pReturningMaxItems->GetItemValue(v);
-	s->SetFmtReturningMaxItems      (v,                                            false);
+	s->SetFmtReturningMaxItems      (v,                                            OpenEditor::Notify::No);
 
-	s->SetFmtAlignColumnAliases     (m_pAlignAliases->IsChecked()        ? true : false, false);
-	s->SetFmtSetOpBlankLine         (m_pSetOpBlankLine->IsChecked()      ? true : false, false);
-	s->SetFmtAlignSetAssignments    (m_pAlignSetAssignments->IsChecked() ? true : false, false);
-	s->SetFmtAlignCaseInSet         (m_pAlignCaseInSet->IsChecked()      ? true : false, false);
+	s->SetFmtAlignColumnAliases     (m_pAlignAliases->IsChecked()        ? true : false, OpenEditor::Notify::No);
+	s->SetFmtSetOpBlankLine         (m_pSetOpBlankLine->IsChecked()      ? true : false, OpenEditor::Notify::No);
+	s->SetFmtAlignSetAssignments    (m_pAlignSetAssignments->IsChecked() ? true : false, OpenEditor::Notify::No);
+	s->SetFmtAlignCaseInSet         (m_pAlignCaseInSet->IsChecked()      ? true : false, OpenEditor::Notify::No);
 
 	m_pLogErrorsMaxLen->GetItemValue(v);
-	s->SetFmtLogErrorsMaxLen        (v,                                                  false);
+	s->SetFmtLogErrorsMaxLen        (v,                                                  OpenEditor::Notify::No);
 
-	s->SetFmtBrickListEnabled       (m_pBrickListEnabled->IsChecked()    ? true : false, false);
+	s->SetFmtBrickListEnabled       (m_pBrickListEnabled->IsChecked()    ? true : false, OpenEditor::Notify::No);
 
 	m_pBrickListMaxLineLen->GetItemValue(v);
-	s->SetFmtBrickListMaxLineLen    (v,                                            false);
+	s->SetFmtBrickListMaxLineLen    (v,                                            OpenEditor::Notify::No);
 
 	m_pBrickListMaxLineItems->GetItemValue(v);
-	s->SetFmtBrickListMaxLineItems  (v,                                            false);
+	s->SetFmtBrickListMaxLineItems  (v,                                            OpenEditor::Notify::No);
 
 	m_pBrickListMinItems->GetItemValue(v);
-	s->SetFmtBrickListMinItems      (v,                                            false);
+	s->SetFmtBrickListMinItems      (v,                                            OpenEditor::Notify::No);
 
-	s->SetFmtBrickListLinkedInsert  (m_pBrickListLinkedInsert->IsChecked() ? true : false, false);
-	s->SetFmtBrickListLinkedSetOp   (m_pBrickListLinkedSetOp->IsChecked()  ? true : false, false);
+	s->SetFmtBrickListLinkedInsert  (m_pBrickListLinkedInsert->IsChecked() ? true : false, OpenEditor::Notify::No);
+	s->SetFmtBrickListLinkedSetOp   (m_pBrickListLinkedSetOp->IsChecked()  ? true : false, OpenEditor::Notify::No);
 
-	s->SetFmtPlsqlDeclBlankLineSeparator     (m_pPlsqlDeclBlankLineSeparator->IsChecked()     ? true : false, false);
-	s->SetFmtPlsqlBlankLineAroundFlowStmts   (m_pPlsqlBlankLineAroundFlowStmts->IsChecked()   ? true : false, false);
-	s->SetFmtPlsqlBlankLineAroundSubprograms (m_pPlsqlBlankLineAroundSubprograms->IsChecked() ? true : false, false);
-	s->SetFmtPlsqlBlankLineAfterUnitHeader   (m_pPlsqlBlankLineAfterUnitHeader->IsChecked()   ? true : false, false);
-	s->SetFmtPlsqlDmlBlankLineSeparator      (m_pPlsqlDmlBlankLineSeparator->IsChecked()      ? true : false, false);
-	s->SetFmtPlsqlBlankLineBeforeComment     (m_pPlsqlBlankLineBeforeComment->IsChecked()     ? true : false, false);
-	s->SetFmtPlsqlIsOnNewLine                (m_pPlsqlIsOnNewLine->IsChecked()                ? true : false, false);
+	s->SetFmtPlsqlDeclBlankLineSeparator     (m_pPlsqlDeclBlankLineSeparator->IsChecked()     ? true : false, OpenEditor::Notify::No);
+	s->SetFmtPlsqlBlankLineAroundFlowStmts   (m_pPlsqlBlankLineAroundFlowStmts->IsChecked()   ? true : false, OpenEditor::Notify::No);
+	s->SetFmtPlsqlBlankLineAroundSubprograms (m_pPlsqlBlankLineAroundSubprograms->IsChecked() ? true : false, OpenEditor::Notify::No);
+	s->SetFmtPlsqlBlankLineAfterUnitHeader   (m_pPlsqlBlankLineAfterUnitHeader->IsChecked()   ? true : false, OpenEditor::Notify::No);
+	s->SetFmtPlsqlDmlBlankLineSeparator      (m_pPlsqlDmlBlankLineSeparator->IsChecked()      ? true : false, OpenEditor::Notify::No);
+	s->SetFmtPlsqlBlankLineBeforeComment     (m_pPlsqlBlankLineBeforeComment->IsChecked()     ? true : false, OpenEditor::Notify::No);
+	s->SetFmtPlsqlIsOnNewLine                (m_pPlsqlIsOnNewLine->IsChecked()                ? true : false, OpenEditor::Notify::No);
 
 	m_pPlsqlExpressionMaxLen->GetItemValue(v);
-	s->SetFmtPlsqlExpressionMaxLen           (v,                                                              false);
+	s->SetFmtPlsqlExpressionMaxLen           (v,                                                              OpenEditor::Notify::No);
 
 	m_pPlsqlParamListMaxLen->GetItemValue(v);
-	s->SetFmtPlsqlParamListMaxLen            (v,                                                              false);
+	s->SetFmtPlsqlParamListMaxLen            (v,                                                              OpenEditor::Notify::No);
 
-	s->SetFmtPlsqlParamListAlignParen        (m_pPlsqlParamListAlignParen->IsChecked()        ? true : false, false);
+	s->SetFmtPlsqlParamListAlignParen        (m_pPlsqlParamListAlignParen->IsChecked()        ? true : false, OpenEditor::Notify::No);
 
 	m_pPlsqlConcatMaxLen->GetItemValue(v);
-	s->SetFmtPlsqlConcatMaxLen                (v,                                                              false);
+	s->SetFmtPlsqlConcatMaxLen                (v,                                                              OpenEditor::Notify::No);
 
-	s->SetFmtPlsqlConcatKeepMixedPairTogether(m_pPlsqlConcatKeepMixedPairTogether->IsChecked() ? true : false, false);
-	s->SetFmtPlsqlConcatBreakBetweenLiterals (m_pPlsqlConcatBreakBetweenLiterals->IsChecked()  ? true : false, false);
+	s->SetFmtPlsqlConcatKeepMixedPairTogether(m_pPlsqlConcatKeepMixedPairTogether->IsChecked() ? true : false, OpenEditor::Notify::No);
+	s->SetFmtPlsqlConcatBreakBetweenLiterals (m_pPlsqlConcatBreakBetweenLiterals->IsChecked()  ? true : false, OpenEditor::Notify::No);
 
-	s->SetFmtPlsqlEndLineCommentKeepTrailing (m_pPlsqlEndLineCommentKeepTrailing->IsChecked() ? true : false, false);
+	s->SetFmtPlsqlEndLineCommentKeepTrailing (m_pPlsqlEndLineCommentKeepTrailing->IsChecked() ? true : false, OpenEditor::Notify::No);
 
 	m_pPlsqlEndLineCommentMaxCol->GetItemValue(v);
-	s->SetFmtPlsqlEndLineCommentMaxCol       (v,                                                              false);
+	s->SetFmtPlsqlEndLineCommentMaxCol       (v,                                                              OpenEditor::Notify::No);
 
 //if (m_recipient)
 //	m_recipient->OnCmdMsg(m_recipientCommand, CN_COMMAND, NULL, NULL);

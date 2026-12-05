@@ -117,11 +117,11 @@ void SettingsXmlStreamer::operator >> (SettingsManager& mgr)
                     // projection in operator <<. Absent: never saved here - seed PL/SQL EIndent::Smart, rest EIndent::Auto.
                     int indentType2;
                     if (classElem->QueryIntAttribute(INDENT_TYPE2, &indentType2) == TIXML_SUCCESS)
-                        classSettingsPtr->SetIndentType(indentType2, false /*notify*/);
+                        classSettingsPtr->SetIndentType(indentType2, OpenEditor::Notify::No);
                     else
                         classSettingsPtr->SetIndentType(
                             classSettingsPtr->GetName() == "PL/SQL" ? static_cast<int>(EIndent::Smart) : static_cast<int>(EIndent::Auto),
-                            false /*notify*/);
+                            OpenEditor::Notify::No);
 
                     if (const TiXmlElement* vasetElem = classElem->FirstChildElement(VISUAL_ATTRIBUTES))
                         read(vasetElem, classSettingsPtr->GetVisualAttributesSet());

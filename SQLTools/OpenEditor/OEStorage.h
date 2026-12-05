@@ -180,9 +180,9 @@ public:
 
     void SetFileFormat(EFileFormat format, bool undo = true);
 
-    [[nodiscard]] bool IsMsDosFormat() const { return effectiveFormat() == effDos; }
-    [[nodiscard]] bool IsUnixFormat() const { return effectiveFormat() == effUnix; }
-    [[nodiscard]] bool IsMacFormat() const { return effectiveFormat() == effMac; }
+    [[nodiscard]] bool IsMsDosFormat() const { return effectiveFormat() == EFileFormat::Dos; }
+    [[nodiscard]] bool IsUnixFormat() const { return effectiveFormat() == EFileFormat::Unix; }
+    [[nodiscard]] bool IsMacFormat() const { return effectiveFormat() == EFileFormat::Mac; }
 
     // Searcher
     void SetSearcher(Searcher* searcher);
@@ -347,9 +347,9 @@ private:
 
     int m_codepage = static_cast<int>(CP_UTF8);
 
-    EFileFormat m_fileFormat = effDefault;
+    EFileFormat m_fileFormat = EFileFormat::Default;
     // The line ends found by the last SetText; none before it.
-    EFileFormat m_loadedFormat = effDefault;
+    EFileFormat m_loadedFormat = EFileFormat::Default;
 
     bool m_notificationsDisabled = false;
     mutable MultilineQuotesScanner m_scanner;

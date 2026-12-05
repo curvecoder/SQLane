@@ -101,7 +101,6 @@ if(NOT MSVC)
         SQLTools/OpenEditor/OEPlsSqlSyntax.cpp
         SQLTools/OpenEditor/OEPlsSqlSyntaxImpl.cpp
         SQLTools/OpenEditor/OEPlsSqlSyntaxImpl2.cpp
-        SQLTools/OpenEditor/OESettings.cpp
         SQLTools/OpenEditor/OESmartIndent.cpp
         SQLTools/OpenEditor/OETemplates.cpp)
     target_compile_features(sqltools_editor PUBLIC cxx_std_17)

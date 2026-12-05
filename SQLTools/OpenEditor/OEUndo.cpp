@@ -33,6 +33,7 @@
 #include "Common/OEString.h"
 #include "OpenEditor/BlockMode.h"
 #include "OpenEditor/DelimitersMap.h"
+#include "OpenEditor/OESettings.h"
 #include "OpenEditor/OEStorage.h"
 #include "OpenEditor/Position.h"
 #include "OpenEditor/SequenceId.h"

@@ -429,7 +429,7 @@ TEST_CASE("SetFileFormat_WhenChanged_ChangesTheLineEndsOfTheText")
     TestEditor editor("a\r\nb");
     Storage& storage = editor.TextStorage();
 
-    storage.SetFileFormat(OpenEditor::effUnix);
+    storage.SetFileFormat(OpenEditor::EFileFormat::Unix);
 
     CHECK(TextOf(storage) == "a\nb");
     CHECK(std::wstring(storage.GetFileFormatName()) == L" Unix ");
@@ -440,7 +440,7 @@ TEST_CASE("SetFileFormat_ThenUndo_RestoresTheFormerLineEnds")
     TestEditor editor("a\r\nb");
     Storage& storage = editor.TextStorage();
 
-    storage.SetFileFormat(OpenEditor::effMac);
+    storage.SetFileFormat(OpenEditor::EFileFormat::Mac);
     UndoIn(storage);
 
     CHECK(TextOf(storage) == "a\r\nb");
@@ -451,7 +451,7 @@ TEST_CASE("SetFileFormat_WhenTheFormatIsUnchanged_RecordsNothingToUndo")
     TestEditor editor("a\r\nb");
     Storage& storage = editor.TextStorage();
 
-    storage.SetFileFormat(OpenEditor::effDos);
+    storage.SetFileFormat(OpenEditor::EFileFormat::Dos);
 
     CHECK_FALSE(storage.CanUndo());
 }
@@ -461,7 +461,7 @@ TEST_CASE("SetFileFormat_WhenUndoIsNotWanted_RecordsNothingToUndo")
     TestEditor editor("a\r\nb");
     Storage& storage = editor.TextStorage();
 
-    storage.SetFileFormat(OpenEditor::effUnix, false);
+    storage.SetFileFormat(OpenEditor::EFileFormat::Unix, false);
 
     CHECK_FALSE(storage.CanUndo());
     CHECK(TextOf(storage) == "a\nb");

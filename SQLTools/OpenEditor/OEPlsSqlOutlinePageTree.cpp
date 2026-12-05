@@ -129,25 +129,25 @@ BOOL COEPlsSqlOutlinePageTree::ApplyValues ()
 
 	OpenEditor::GlobalSettingsPtr s = m_manager.GetGlobalSettings();
 
-	s->SetPlSqlKeywordNavigation(m_pKeywordNavigation->IsChecked() ? true : false, false);
+	s->SetPlSqlKeywordNavigation(m_pKeywordNavigation->IsChecked() ? true : false, OpenEditor::Notify::No);
 
 	int v = 0;
 
 	m_pFileMaxTokens->GetItemValue(v);
-	s->SetPlSqlFileMaxTokens(v, false);
+	s->SetPlSqlFileMaxTokens(v, OpenEditor::Notify::No);
 
 	m_pFileMaxLines->GetItemValue(v);
-	s->SetPlSqlFileMaxLines(v, false);
+	s->SetPlSqlFileMaxLines(v, OpenEditor::Notify::No);
 
-	s->SetPlSqlOutlineEnabled      (m_pOutlineEnabled->IsChecked()       ? true : false, false);
-	s->SetPlSqlOutlineSelectEnabled(m_pOutlineSelectEnabled->IsChecked() ? true : false, false);
-	s->SetPlSqlOutlineSelectOnly   (m_pOutlineSelectOnly->IsChecked()    ? true : false, false);
+	s->SetPlSqlOutlineEnabled      (m_pOutlineEnabled->IsChecked()       ? true : false, OpenEditor::Notify::No);
+	s->SetPlSqlOutlineSelectEnabled(m_pOutlineSelectEnabled->IsChecked() ? true : false, OpenEditor::Notify::No);
+	s->SetPlSqlOutlineSelectOnly   (m_pOutlineSelectOnly->IsChecked()    ? true : false, OpenEditor::Notify::No);
 
 	m_pOutlineMaxTopItems->GetItemValue(v);
-	s->SetPlSqlOutlineMaxTopItems(v, false);
+	s->SetPlSqlOutlineMaxTopItems(v, OpenEditor::Notify::No);
 
-	s->SetPlSqlOutlineFoldingEnabled               (m_pFoldingEnabled->IsChecked()         ? true : false, false);
-	s->SetPlSqlOutlineFoldingHighlightCurrentRegion(m_pFoldingHighlightRegion->IsChecked() ? true : false, false);
+	s->SetPlSqlOutlineFoldingEnabled               (m_pFoldingEnabled->IsChecked()         ? true : false, OpenEditor::Notify::No);
+	s->SetPlSqlOutlineFoldingHighlightCurrentRegion(m_pFoldingHighlightRegion->IsChecked() ? true : false, OpenEditor::Notify::No);
 
 	return TRUE;
 }

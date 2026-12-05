@@ -247,13 +247,13 @@ void COEGeneralPageTree::BuildTree ()
 		_T("Remember where the main window was and how big it was, and restore that on the next start."),
 		s->GetSaveMainWinPosition());
 
-	// The layout list is OpenEditor::KeymapLayoutList, which
+	// The layout list is OpenEditor::KeymapLayoutList(), which
 	// CSQLToolsApp::InitInstance() has replaced with the layouts SQLTools ships by the
 	// time this page is built. Parsed as the classic ParseKeymapLayoutList() parsed
 	// it - semicolon delimited, empty tokens skipped - and then sorted the way
 	// CBS_SORT sorted the classic drop down.
 	{
-		std::istringstream in(OpenEditor::KeymapLayoutList);
+		std::istringstream in(OpenEditor::KeymapLayoutList());
 		std::string tok;
 
 		while (std::getline(in, tok, ';'))
@@ -415,7 +415,7 @@ void COEGeneralPageTree::BuildTree ()
 
 // The classic page enabled IDC_OE_GEN_ASCII_AS_UTF8 only while the encoding combo
 // stood on UTF-8, and COEDocument consults the flag in
-// "GetEncoding() == feUTF8 && GetAsciiAsUtf8()" alone, so it means nothing for any
+// "GetEncoding() == EFileEncoding::UTF8 && GetAsciiAsUtf8()" alone, so it means nothing for any
 // other encoding. ReadOnly() is the tree's EnableWindow(); the row is still written
 // back while read only, because the classic DDX_Check exchanged the value of its
 // disabled control too.
@@ -424,7 +424,7 @@ void COEGeneralPageTree::UpdateEnabledState ()
 	if (!m_pEncoding || !m_pAsciiAsUtf8)
 		return;
 
-	m_pAsciiAsUtf8->ReadOnly(m_pEncoding->GetItemValue() != OpenEditor::feUTF8);
+	m_pAsciiAsUtf8->ReadOnly((int)m_pEncoding->GetItemValue() != static_cast<int>(OpenEditor::EFileEncoding::UTF8));
 
 	// The rows are painted by the child CPropTreeList window, so its children have to
 	// be invalidated too - see Common::CPropTreePage::RedrawTree().
@@ -484,37 +484,37 @@ BOOL COEGeneralPageTree::ApplyValues ()
 
 	OpenEditor::GlobalSettingsPtr settings = m_manager.GetGlobalSettings();
 
-	settings->SetAllowMultipleInstances(m_pAllowMultipleInstances->IsChecked() ? true : false, false /*notify*/);
-	settings->SetNewDocOnStartup       (m_pNewDocOnStartup->IsChecked()        ? true : false, false /*notify*/);
-	settings->SetWorkDirFollowsDocument(m_pWorkDirFollowsDoc->IsChecked()      ? true : false, false /*notify*/);
-	settings->SetSaveMainWinPosition   (m_pSaveMainWindowPosition->IsChecked() ? true : false, false /*notify*/);
+	settings->SetAllowMultipleInstances(m_pAllowMultipleInstances->IsChecked() ? true : false, OpenEditor::Notify::No);
+	settings->SetNewDocOnStartup       (m_pNewDocOnStartup->IsChecked()        ? true : false, OpenEditor::Notify::No);
+	settings->SetWorkDirFollowsDocument(m_pWorkDirFollowsDoc->IsChecked()      ? true : false, OpenEditor::Notify::No);
+	settings->SetSaveMainWinPosition   (m_pSaveMainWindowPosition->IsChecked() ? true : false, OpenEditor::Notify::No);
 
 	// Both pick lists store the TEXT of the selected entry, as the classic combos did,
 	// and an unselected "Locale" stores an empty string - see GetListText().
 	// Common::str() is the UTF-8 side of the Common::wstr() that read them in
 	// BuildTree(); the classic page read both with a plain .c_str(), which went through
 	// the ANSI conversion instead.
-	settings->SetKeymapLayout(Common::str(GetListText(m_pKeymapLayout, m_keymapLayouts)), false /*notify*/);
+	settings->SetKeymapLayout(Common::str(GetListText(m_pKeymapLayout, m_keymapLayouts)), OpenEditor::Notify::No);
 	settings->SetLocale(Common::str(GetListText(m_pLocale, s_localeList,
-		(int)_countof(s_localeList))), false /*notify*/);
+		(int)_countof(s_localeList))), OpenEditor::Notify::No);
 
 	// The encoding row stores the list index, which is the OpenEditor::EFileEncoding
 	// value the classic page stored in its m_Encoding.
-	settings->SetEncoding((UINT)m_pEncoding->GetItemValue(), false /*notify*/);
-	settings->SetAsciiAsUtf8(m_pAsciiAsUtf8->IsChecked() ? true : false, false /*notify*/);
+	settings->SetEncoding(static_cast<OpenEditor::EFileEncoding>((int)m_pEncoding->GetItemValue()), OpenEditor::Notify::No);
+	settings->SetAsciiAsUtf8(m_pAsciiAsUtf8->IsChecked() ? true : false, OpenEditor::Notify::No);
 
-	settings->SetMDITabsOnTop(               m_pTabsOnTop->IsChecked()          ? true : false, false /*notify*/);
-	settings->SetMDITabsAutoColor(           m_pTabsAutoColor->IsChecked()      ? true : false, false /*notify*/);
-	settings->SetMDITabsDocumentMenuButton(  m_pTabsListMenuButton->IsChecked() ? true : false, false /*notify*/);
-	settings->SetMDITabsActiveTabCloseButton(m_pTabsCloseButton->IsChecked()    ? true : false, false /*notify*/);
-	settings->SetMDITabsRectangularLook(     m_pTabs3DLook->IsChecked()         ? true : false, false /*notify*/);
+	settings->SetMDITabsOnTop(               m_pTabsOnTop->IsChecked()          ? true : false, OpenEditor::Notify::No);
+	settings->SetMDITabsAutoColor(           m_pTabsAutoColor->IsChecked()      ? true : false, OpenEditor::Notify::No);
+	settings->SetMDITabsDocumentMenuButton(  m_pTabsListMenuButton->IsChecked() ? true : false, OpenEditor::Notify::No);
+	settings->SetMDITabsActiveTabCloseButton(m_pTabsCloseButton->IsChecked()    ? true : false, OpenEditor::Notify::No);
+	settings->SetMDITabsRectangularLook(     m_pTabs3DLook->IsChecked()         ? true : false, OpenEditor::Notify::No);
 	settings->SetMDITabsCtrlTabSwitchesToPrevActive(
-		m_pTabsCtrlTabSwitchesToPrevActive->IsChecked() ? true : false, false /*notify*/);
+		m_pTabsCtrlTabSwitchesToPrevActive->IsChecked() ? true : false, OpenEditor::Notify::No);
 
-	settings->SetUnsupportedAsianChars(m_pUnsupportedAsianChars->IsChecked() ? true : false, false /*notify*/);
+	settings->SetUnsupportedAsianChars(m_pUnsupportedAsianChars->IsChecked() ? true : false, OpenEditor::Notify::No);
 
-	settings->SetFindCloseOnDeactivate (m_pFindCloseOnDeactivate->IsChecked()  ? true : false, false /*notify*/);
-	settings->SetFindDisableLivePreview(m_pFindDisableLivePreview->IsChecked() ? true : false, false /*notify*/);
+	settings->SetFindCloseOnDeactivate (m_pFindCloseOnDeactivate->IsChecked()  ? true : false, OpenEditor::Notify::No);
+	settings->SetFindDisableLivePreview(m_pFindDisableLivePreview->IsChecked() ? true : false, OpenEditor::Notify::No);
 
 	return TRUE;
 }

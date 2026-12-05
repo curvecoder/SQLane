@@ -177,12 +177,12 @@ BOOL COEBlockPageTree::ApplyValues ()
 
 	// The same eight accessors, in the same order and with the same "do not
 	// notify" flags as the classic COEBlockPage::OnApply().
-	settings->SetBlockKeepMarking                (m_pKeepMarking->IsChecked()          ? true : false, false /*notify*/);
-	settings->SetBlockDelAndBSDelete             (m_pDelAndBSDelete->IsChecked()       ? true : false, false /*notify*/);
-	settings->SetBlockTypingOverwrite            (m_pTypingOverwrite->IsChecked()      ? true : false, false /*notify*/);
-	settings->SetBlockTabIndent                  (m_pTabIndent->IsChecked()            ? true : false, false /*notify*/);
-	settings->SetBlockKeepMarkingAfterDragAndDrop(m_pKeepMarkingAfterDrop->IsChecked() ? true : false, false /*notify*/);
-	settings->SetColBlockEditMode                (m_pColEditMode->IsChecked()          ? true : false, false /*notify*/);
+	settings->SetBlockKeepMarking                (m_pKeepMarking->IsChecked()          ? true : false, OpenEditor::Notify::No);
+	settings->SetBlockDelAndBSDelete             (m_pDelAndBSDelete->IsChecked()       ? true : false, OpenEditor::Notify::No);
+	settings->SetBlockTypingOverwrite            (m_pTypingOverwrite->IsChecked()      ? true : false, OpenEditor::Notify::No);
+	settings->SetBlockTabIndent                  (m_pTabIndent->IsChecked()            ? true : false, OpenEditor::Notify::No);
+	settings->SetBlockKeepMarkingAfterDragAndDrop(m_pKeepMarkingAfterDrop->IsChecked() ? true : false, OpenEditor::Notify::No);
+	settings->SetColBlockEditMode                (m_pColEditMode->IsChecked()          ? true : false, OpenEditor::Notify::No);
 
 	// The combo index IS the bool behind each row - see s_colMove and s_colCursorAt
 	// for which end is which. Nothing out of range can arrive: InsertComboIndex()
@@ -191,8 +191,8 @@ BOOL COEBlockPageTree::ApplyValues ()
 	// `m_ColBlockDeleteSpaceAfterMove ? false : true` and
 	// `m_ColBlockCursorToStartAfterPaste ? true : false`, written the way round the
 	// lists read.
-	settings->SetColBlockDeleteSpaceAfterMove   ((int)m_pColMove->GetItemValue()     == 0, false /*notify*/);
-	settings->SetColBlockCursorToStartAfterPaste((int)m_pColCursorAt->GetItemValue() != 0, false /*notify*/);
+	settings->SetColBlockDeleteSpaceAfterMove   ((int)m_pColMove->GetItemValue()     == 0, OpenEditor::Notify::No);
+	settings->SetColBlockCursorToStartAfterPaste((int)m_pColCursorAt->GetItemValue() != 0, OpenEditor::Notify::No);
 
 	return TRUE;
 }

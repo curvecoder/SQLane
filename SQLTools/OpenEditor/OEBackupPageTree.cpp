@@ -87,8 +87,8 @@ static const int s_autosaveIntervalStep = 30;
 static const int s_keepDaysStep         = 30;
 static const int s_megabyteStep         = 64;
 
-// The three EBackupMode choices, in the enum's own order: { ebmNone = 0,
-// ebmCurrentDirectory = 1, ebmBackupDirectory = 2 }, which are exactly the
+// The three EBackupMode choices, in the enum's own order: { EBackupMode::None = 0,
+// EBackupMode::CurrentDirectory = 1, EBackupMode::BackupDirectory = 2 }, which are exactly the
 // indices the classic DDX_Radio over IDC_OE_BACKUP_TO_NOTHING produced and so
 // exactly what InsertComboIndex() stores. The list must therefore never be
 // sorted or reordered, and the entries are short - the attribute cell is one
@@ -335,7 +335,7 @@ void COEBackupPageTree::BuildTree ()
 //   IDC_OE_AUTOSAVE_KEEP_DAYS       EnableWindow(m_FileBackupSpaceManagment)
 //   IDC_OE_AUTOSAVE_FOLDER_MAX_SIZE EnableWindow(m_FileBackupSpaceManagment)
 //
-// m_BackupMethod == 1 is OpenEditor::ebmCurrentDirectory, the only mode that writes
+// m_BackupMethod == 1 is OpenEditor::EBackupMode::CurrentDirectory, the only mode that writes
 // the backup beside the original under a name of the user's own.
 //
 // The folder row is NOT here, and that is not an omission: the classic template left
@@ -355,8 +355,8 @@ void COEBackupPageTree::UpdateEnabledState ()
 	if (!m_pBackupMethod || !m_pBackupName || !m_pSpaceManagement)
 		return;
 
-	// ebmCurrentDirectory == 1, the mode that uses the name.
-	m_pBackupName->ReadOnly((int)m_pBackupMethod->GetItemValue() != OpenEditor::ebmCurrentDirectory);
+	// EBackupMode::CurrentDirectory == 1, the mode that uses the name.
+	m_pBackupName->ReadOnly((int)m_pBackupMethod->GetItemValue() != static_cast<int>(OpenEditor::EBackupMode::CurrentDirectory));
 
 	const BOOL bManage = m_pSpaceManagement->IsChecked();
 
@@ -444,7 +444,7 @@ BOOL COEBackupPageTree::ApplyValues ()
 	// round trip through another mode. GetItemValue() with no argument is the text
 	// overload - the row was built by InsertEditText(), which selected
 	// ValueFormatText - and Common::str is the conversion the classic page used.
-	settings->SetFileBackupName(Common::str(m_pBackupName->GetItemValue()), false /*notify*/);
+	settings->SetFileBackupName(Common::str(m_pBackupName->GetItemValue()), OpenEditor::Notify::No);
 
 	// GetFolder() and NOT GetItemValue(): the inherited attribute text is the display
 	// string, so reading it back would hand over "<Default location>" as though it
@@ -479,7 +479,7 @@ BOOL COEBackupPageTree::ApplyValues ()
 			return FALSE;
 	}
 
-	settings->SetFileBackupDirectoryV2(Common::str(backupFolder), false /*notify*/);
+	settings->SetFileBackupDirectoryV2(Common::str(backupFolder), OpenEditor::Notify::No);
 
 	// The combo index IS the EBackupMode value - see s_backupMethods - so the classic
 	// three case switch, which only renumbered what DDX_Radio had numbered already,

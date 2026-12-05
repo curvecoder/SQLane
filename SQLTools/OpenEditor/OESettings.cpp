@@ -21,609 +21,572 @@
 // 17.01.2005 (ak) changed exception handling for suppressing unnecessary bug report
 // 2014.05.09 bug fix, template changes are not available in already open files
 
+// The legacy headers included by OESettings.h expect the precompiled header first.
 #include "stdafx.h"
+
 #include "OpenEditor/OESettings.h"
 
-#ifdef _AFX
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#undef THIS_FILE
-static char THIS_FILE[] = __FILE__;
-#endif
-#endif//_AFX
+#include "COMMON/ExceptionHandling.h"
+#include "OpenEditor/OETemplates.h"
 
-namespace OpenEditor
-{
-    using namespace Common;
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <cstdlib>
+#include <iomanip>
+#include <iterator>
+#include <locale>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <string_view>
+#include <type_traits>
+#include <vector>
 
-    // See the declaration in OESettings.h. This is the editor library's full set of keymap
-    // layouts; CSQLToolsApp::InitInstance() replaces it with the layouts SQLTools ships.
-    // COEGeneralPageTree::BuildTree() parses it into the "Keymap layout" drop down list.
-    const char* KeymapLayoutList = "ConText;Custom;Default;EditPlus2;TextPad;UltraEdit;";
-
-/////////////////////////////////////////////////////////////////////////////
-// 	BaseSettings
-
-void BaseSettings::AddSubscriber (SettingsSubscriber* psubscriber) const
-{
-    if (psubscriber)
-        m_subscribers.insert(psubscriber);
-}
-
-
-void BaseSettings::RemoveSubscriber (SettingsSubscriber* psubscriber) const
-{
-    if (psubscriber)
-        m_subscribers.erase(psubscriber);
-}
-
-
-void BaseSettings::NotifySettingsChanged ()
-{
-    std::set<SettingsSubscriber*>::iterator
-        it(m_subscribers.begin()), end(m_subscribers.end());
-
-    for (; it != end; ++it)
-        (*it)->OnSettingsChanged();
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// 	GloalSettings
-                                                                        
-    CMN_IMPL_PROPERTY_BINDER(GlobalSettings);
-    CMN_IMPL_PROPERTY(GlobalSettings, PrintBlackAndWhite,               false);
-    CMN_IMPL_PROPERTY(GlobalSettings, PrintLineNumbers,                 true);
-    CMN_IMPL_PROPERTY(GlobalSettings, PrintHeader,                      "&F&b&b&D");
-    CMN_IMPL_PROPERTY(GlobalSettings, PrintFooter,                      "&bPage &p of &P");
-    CMN_IMPL_PROPERTY(GlobalSettings, PrintMarginMeasurement,           0);
-    CMN_IMPL_PROPERTY(GlobalSettings, PrintLeftMargin,                  20);
-    CMN_IMPL_PROPERTY(GlobalSettings, PrintRightMargin,                 10);
-    CMN_IMPL_PROPERTY(GlobalSettings, PrintTopMargin,                   10);
-    CMN_IMPL_PROPERTY(GlobalSettings, PrintBottomMargin,                10);
-
-    CMN_IMPL_PROPERTY(GlobalSettings, UndoLimit,                        1000);
-    CMN_IMPL_PROPERTY(GlobalSettings, UndoMemLimit,                     1000); //kb
-    CMN_IMPL_PROPERTY(GlobalSettings, UndoAfterSaving,                  true);
-    CMN_IMPL_PROPERTY(GlobalSettings, TruncateSpaces,                   true);
-    CMN_IMPL_PROPERTY(GlobalSettings, CursorBeyondEOL,                  false);
-    CMN_IMPL_PROPERTY(GlobalSettings, CursorBeyondEOF,                  false);
-    CMN_IMPL_PROPERTY(GlobalSettings, LineNumbers,                      true);
-    CMN_IMPL_PROPERTY(GlobalSettings, VisibleSpaces,                    false);
-    CMN_IMPL_PROPERTY(GlobalSettings, Ruler,                            true);
-    CMN_IMPL_PROPERTY(GlobalSettings, TimestampFormat,                  "yyyy-mm-dd hh24:mi");
-    CMN_IMPL_PROPERTY(GlobalSettings, EOFMark,                          true);
-    CMN_IMPL_PROPERTY(GlobalSettings, UseSmartHome,                     true);
-    CMN_IMPL_PROPERTY(GlobalSettings, UseSmartEnd,                      true);
-    CMN_IMPL_PROPERTY(GlobalSettings, ColumnMarkers,                    true);
-    CMN_IMPL_PROPERTY(GlobalSettings, IndentGuide,                      true);
-
-    CMN_IMPL_PROPERTY(GlobalSettings, BlockKeepMarking,                 false);
-    CMN_IMPL_PROPERTY(GlobalSettings, BlockKeepMarkingAfterDragAndDrop, true);
-    CMN_IMPL_PROPERTY(GlobalSettings, BlockDelAndBSDelete,              true);
-    CMN_IMPL_PROPERTY(GlobalSettings, BlockTypingOverwrite,             true);
-    CMN_IMPL_PROPERTY(GlobalSettings, BlockTabIndent,                   true);
-    CMN_IMPL_PROPERTY(GlobalSettings, ColBlockDeleteSpaceAfterMove,     true);
-    CMN_IMPL_PROPERTY(GlobalSettings, ColBlockCursorToStartAfterPaste,  true);
-    CMN_IMPL_PROPERTY(GlobalSettings, ColBlockEditMode,                 true);
-    CMN_IMPL_PROPERTY(GlobalSettings, ColInsertRevealLine,              true);
-    CMN_IMPL_PROPERTY(GlobalSettings, MouseSelectionDelimiters,         "");
-
-    CMN_IMPL_PROPERTY(GlobalSettings, AutoCloseBrackets,                true);
-    CMN_IMPL_PROPERTY(GlobalSettings, AutoCloseBeforeWhitespaceOnly,    false);
-    CMN_IMPL_PROPERTY(GlobalSettings, AutoSurroundQuotes,               true);
-    CMN_IMPL_PROPERTY(GlobalSettings, AutoSurroundBrackets,             true);
-    CMN_IMPL_PROPERTY(GlobalSettings, AutoSurroundPlsqlQuoting,         true);
-
-    CMN_IMPL_PROPERTY(GlobalSettings, Encoding,                         feANSI);
-    CMN_IMPL_PROPERTY(GlobalSettings, AsciiAsUtf8,                      true);
-
-    CMN_IMPL_PROPERTY(GlobalSettings, FileLocking,                      true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileMemMapForBig,                 true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileMemMapThreshold,              2);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileSaveOnSwith,                  false);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileDetectChanges,                true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileReloadChanges,                false);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileAutoscrollAfterReload,        true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileOverwriteReadonly,            false);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileBackupV2,                     ebmBackupDirectory);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileBackupName,                   "<NAME>.~<EXT>");
-    CMN_IMPL_PROPERTY(GlobalSettings, FileBackupDirectoryV2,            "");
-
-    CMN_IMPL_PROPERTY(GlobalSettings, FileBackupSpaceManagment,         false);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileBackupKeepDays,               30);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileBackupFolderMaxSize,          50);
-    CMN_IMPL_PROPERTY(GlobalSettings, WorkspaceAutosaveInterval,        10);
-    CMN_IMPL_PROPERTY(GlobalSettings, WorkspaceAutosaveFileLimit,       10);
-    CMN_IMPL_PROPERTY(GlobalSettings, WorkspaceAutosaveDeleteOnExit,    false);
-
-    CMN_IMPL_PROPERTY(GlobalSettings, AllowMultipleInstances,           false);
-    CMN_IMPL_PROPERTY(GlobalSettings, NewDocOnStartup,                  true);
-    //CMN_IMPL_PROPERTY(GlobalSettings, MaximizeFirstDocument,            true);
-    CMN_IMPL_PROPERTY(GlobalSettings, WorkDirFollowsDocument,           true);
-    //CMN_IMPL_PROPERTY(GlobalSettings, SaveCurPosAndBookmarks,           true);
-    CMN_IMPL_PROPERTY(GlobalSettings, SaveMainWinPosition,              true);
-    //CMN_IMPL_PROPERTY(GlobalSettings, DoubleClickCloseTab,              false);
-    CMN_IMPL_PROPERTY(GlobalSettings, Locale,                           "English");
-    CMN_IMPL_PROPERTY(GlobalSettings, KeymapLayout,                     "Default");
-
-    CMN_IMPL_PROPERTY(GlobalSettings, MDITabsOnTop,                     true);
-    CMN_IMPL_PROPERTY(GlobalSettings, MDITabsAutoColor,                 false);
-    CMN_IMPL_PROPERTY(GlobalSettings, MDITabsDocumentMenuButton,        false);
-    CMN_IMPL_PROPERTY(GlobalSettings, MDITabsActiveTabCloseButton,      true);
-    CMN_IMPL_PROPERTY(GlobalSettings, MDITabsRectangularLook,           false);
-    CMN_IMPL_PROPERTY(GlobalSettings, MDITabsCtrlTabSwitchesToPrevActive, true);
-
-    CMN_IMPL_PROPERTY(GlobalSettings, DefaultClass,                     "Text");
-    //CMN_IMPL_PROPERTY(GlobalSettings, UseIniFile,                       false);
-
-    CMN_IMPL_PROPERTY(GlobalSettings, FileManagerTooltips,              true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileManagerPreviewInTooltips,     true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileManagerPreviewLines,          10);
-
-    //CMN_IMPL_PROPERTY(GlobalSettings, FileManagerShellContexMenu,       true);
-    //CMN_IMPL_PROPERTY(GlobalSettings, FileManagerShellContexMenuFilter, "(^tsvn.*$)|(^.*cvs.*$)|(^properties$)");
-    CMN_IMPL_PROPERTY(GlobalSettings, FileManagerShellContexMenuProperties, true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileManagerShellContexMenuTortoiseGIT, true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FileManagerShellContexMenuTortoiseSVN, true);
-
-    CMN_IMPL_PROPERTY(GlobalSettings, WorkspaceFileSaveInActiveOnExit,  false);
-    CMN_IMPL_PROPERTY(GlobalSettings, WorkspaceDetectChangesOnOpen,     true);
-    CMN_IMPL_PROPERTY(GlobalSettings, WorkspaceUseRelativePath,         false);
-    CMN_IMPL_PROPERTY(GlobalSettings, WorkspaceShowNameInTitleBar,      true);
-    CMN_IMPL_PROPERTY(GlobalSettings, WorkspaceShowNameInStatusBar,     false);
-    CMN_IMPL_PROPERTY(GlobalSettings, WorkspaceDoNotCloseFilesOnOpen,   false); // hidden, not for all
-
-    CMN_IMPL_PROPERTY(GlobalSettings, HistoryRestoreEditorState,        true);
-    CMN_IMPL_PROPERTY(GlobalSettings, HistoryFiles,                     1000);
-    CMN_IMPL_PROPERTY(GlobalSettings, HistoryWorkspaces,                100);
-    CMN_IMPL_PROPERTY(GlobalSettings, HistoryFilesInRecentMenu,         6);
-    CMN_IMPL_PROPERTY(GlobalSettings, HistoryWorkspacesInRecentMenu,    6);
-    CMN_IMPL_PROPERTY(GlobalSettings, HistoryQSWorkspacesInRecentMenu,  6);
-    CMN_IMPL_PROPERTY(GlobalSettings, HistoryOnlyFileNameInRecentMenu,      false);
-    CMN_IMPL_PROPERTY(GlobalSettings, HistoryOnlyWorkspaceNameInRecentMenu, true);
-
-    CMN_IMPL_PROPERTY(GlobalSettings, SyntaxGutter,                     true);
-    CMN_IMPL_PROPERTY(GlobalSettings, UnsupportedAsianChars,            false);
-
-    // Find/Replace dialog behaviour - false is the modern modeless default (see OESettings.h)
-    CMN_IMPL_PROPERTY(GlobalSettings, FindCloseOnDeactivate,            false);
-    CMN_IMPL_PROPERTY(GlobalSettings, FindDisableLivePreview,           false);
-
-    // SQL formatter settings
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtSimpleStmtEnabled,            true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtSimpleStmtMaxLen,             60);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtSelectShortListEnabled,       true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtSelectShortListMaxLen,        40);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtFromShortListEnabled,         true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtFromShortListMaxLen,          40);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtAlignColumnAliases,           true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtBlockShortMaxLen,             60);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtSelectStmtEnabled,            true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtSelectStmtMaxLen,             60);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtGroupByShortListEnabled,      true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtGroupByShortListMaxLen,       60);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtOrderByShortListEnabled,      true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtOrderByShortListMaxLen,       60);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtSetOpBlankLine,               false);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtCaseWhenShortMaxLen,          40);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtReturningMaxLen,              60);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtReturningMaxItems,            5);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtLogErrorsMaxLen,              40);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtAlignSetAssignments,          true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtAlignCaseInSet,               true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtBrickListEnabled,             true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtBrickListMaxLineLen,          80);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtBrickListMaxLineItems,        10);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtBrickListMinItems,            5);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtBrickListLinkedInsert,        true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtBrickListLinkedSetOp,         true);
-
-    // PL/SQL formatter settings
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlDeclBlankLineSeparator,      true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlBlankLineAroundFlowStmts,    true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlBlankLineAroundSubprograms, true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlBlankLineAfterUnitHeader,    true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlDmlBlankLineSeparator,       true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlBlankLineBeforeComment,      true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlIsOnNewLine,                 false);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlExpressionMaxLen,            80);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlParamListMaxLen,             80);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlParamListAlignParen,         false);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlConcatMaxLen,                80);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlConcatKeepMixedPairTogether, true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlConcatBreakBetweenLiterals,  true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlEndLineCommentKeepTrailing,  true);
-    CMN_IMPL_PROPERTY(GlobalSettings, FmtPlsqlEndLineCommentMaxCol,        120);
-
-    // PlSql navigation and outline settings
-    CMN_IMPL_PROPERTY(GlobalSettings, PlSqlKeywordNavigation   , true);
-    CMN_IMPL_PROPERTY(GlobalSettings, PlSqlFileMaxTokens       , 50000);
-    CMN_IMPL_PROPERTY(GlobalSettings, PlSqlFileMaxLines        , 3000);
-    CMN_IMPL_PROPERTY(GlobalSettings, PlSqlOutlineEnabled      , true);
-    CMN_IMPL_PROPERTY(GlobalSettings, PlSqlOutlineSelectEnabled, true);
-    CMN_IMPL_PROPERTY(GlobalSettings, PlSqlOutlineSelectOnly   , false);
-    CMN_IMPL_PROPERTY(GlobalSettings, PlSqlOutlineMaxTopItems  , 1000);
-    CMN_IMPL_PROPERTY(GlobalSettings, PlSqlOutlineFoldingEnabled, true);
-    CMN_IMPL_PROPERTY(GlobalSettings, PlSqlOutlineFoldingHighlightCurrentRegion, true);
-
-
-GlobalSettings::GlobalSettings ()
-{
-    CMN_GET_THIS_PROPERTY_BINDER.initialize(*this);
-    // the following option have to be skipped on loading externally updated settings
-    // ie we don't like to change these properties for all running instances
-    CMN_GET_PROPERTY_AWARE(LineNumbers)  .opt = PO_LOAD_ON_INIT_ONLY;
-    CMN_GET_PROPERTY_AWARE(VisibleSpaces).opt = PO_LOAD_ON_INIT_ONLY;
-    CMN_GET_PROPERTY_AWARE(Ruler)        .opt = PO_LOAD_ON_INIT_ONLY;
-    CMN_GET_PROPERTY_AWARE(ColumnMarkers).opt = PO_LOAD_ON_INIT_ONLY;
-    CMN_GET_PROPERTY_AWARE(IndentGuide)  .opt = PO_LOAD_ON_INIT_ONLY;
-}
-
-
-int GlobalSettings::GetSysPrintMeasuremnt ()
-{
-#ifdef _WIN32
-    WCHAR buff[4];
-
-    if (::GetLocaleInfo(LOCALE_USER_DEFAULT, LOCALE_IMEASURE, buff, sizeof(buff)/sizeof(buff[0])))
-    {
-        return (buff[0] == '1') ? 1 : 0;
+// One row of the table of the streamed properties of a settings class: its name and its accessors.
+#define OES_SETTING(Owner, N)                                                                                \
+    SettingAware<Owner>                                                                                      \
+    {                                                                                                        \
+        #N, &WriteSetting<&Owner::Get##N>, &ReadSetting<&Owner::Set##N>,                                     \
+            &ResetSetting<&Owner::Get##N, &Owner::Set##N>                                                    \
     }
 
-    return 0;
-#else
-    // Outside Windows (the CMake build of the tests) there is no user locale to ask: metric, the answer
-    // Windows gives when GetLocaleInfo fails.
-    return 0;
-#endif
+namespace OpenEditor {
+
+namespace {
+
+std::string& KeymapLayouts()
+{
+    // The full set of the editor library; CSQLToolsApp::InitInstance() replaces it with the layouts SQLane
+    // ships. COEGeneralPageTree::BuildTree() parses it into the "Keymap layout" drop down list.
+    static std::string layouts{"ConText;Custom;Default;EditPlus2;TextPad;UltraEdit;"};
+    return layouts;
 }
 
+// The owner and the value type of the accessors of a property.
+template <class Accessor> struct AccessorTraits;
+
+template <class O, class V> struct AccessorTraits<const V& (O::*)() const> {
+    using Owner = O;
+    using Value = V;
+};
+
+template <class O, class V> struct AccessorTraits<void (O::*)(const V&, Notify)> {
+    using Owner = O;
+    using Value = V;
+};
+
+void ToText(bool value, std::string& text)
+{
+    text = value ? "1" : "0";
+}
+
+void ToText(int value, std::string& text)
+{
+    text = std::to_string(value);
+}
+
+// Twelve significant digits and a trailing point for a whole number ("20."), as the _gcvt of MSVC wrote the
+// settings files; but always a point, whatever the locale of the application.
+void ToText(double value, std::string& text)
+{
+    std::ostringstream stream;
+    stream.imbue(std::locale::classic());
+    stream << std::setprecision(12) << value;
+    text = stream.str();
+    if (text.find_first_of(".e") == std::string::npos) {
+        text += '.';
+    }
+}
+
+void ToText(const std::string& value, std::string& text)
+{
+    text = value;
+}
+
+template <class E, std::enable_if_t<std::is_enum_v<E>, int> = 0> void ToText(E value, std::string& text)
+{
+    text = std::to_string(static_cast<int>(value));
+}
+
+// Read as atoi did in the original property binder: a missing value reads as 0, a text that does not start
+// with a number as 0.
+long ParseNumber(const char* text)
+{
+    return text == nullptr ? 0L : std::strtol(text, nullptr, 10);
+}
+
+void FromText(const char* text, bool& value)
+{
+    value = ParseNumber(text) != 0;
+}
+
+void FromText(const char* text, int& value)
+{
+    value = static_cast<int>(ParseNumber(text));
+}
+
+// Read as atof read it, a text that does not start with a number as 0; but the decimal separator is always a
+// point, whatever the locale of the application.
+void FromText(const char* text, double& value)
+{
+    value = 0.0;
+    if (text == nullptr) {
+        return;
+    }
+    std::istringstream stream{std::string(text)};
+    stream.imbue(std::locale::classic());
+    stream >> value;
+}
+
+void FromText(const char* text, std::string& value)
+{
+    value = text == nullptr ? std::string() : std::string(text);
+}
+
+template <class E, std::enable_if_t<std::is_enum_v<E>, int> = 0> void FromText(const char* text, E& value)
+{
+    value = static_cast<E>(ParseNumber(text));
+}
+
+// The defaults of a settings class: those of a new instance.
+template <class Owner> const Owner& Defaults()
+{
+    static const Owner defaults;
+    return defaults;
+}
+
+template <auto Get>
+void WriteSetting(const typename AccessorTraits<decltype(Get)>::Owner& settings, std::string& text)
+{
+    ToText((settings.*Get)(), text);
+}
+
+template <auto Set>
+void ReadSetting(typename AccessorTraits<decltype(Set)>::Owner& settings, const char* text)
+{
+    typename AccessorTraits<decltype(Set)>::Value value{};
+    FromText(text, value);
+    (settings.*Set)(value, Notify::No);
+}
+
+template <auto Get, auto Set> void ResetSetting(typename AccessorTraits<decltype(Set)>::Owner& settings)
+{
+    using Owner = typename AccessorTraits<decltype(Set)>::Owner;
+    (settings.*Set)((Defaults<Owner>().*Get)(), Notify::No);
+}
+
+template <class Owner, std::size_t Count>
+std::vector<const SettingAware<Owner>*> Pointers(const std::array<SettingAware<Owner>, Count>& table)
+{
+    std::vector<const SettingAware<Owner>*> pointers(Count);
+    std::transform(table.begin(), table.end(), pointers.begin(),
+                   [](const SettingAware<Owner>& row) { return &row; });
+    return pointers;
+}
+
+// The order of the rows is the order of the attributes in the settings files.
+constexpr std::array<SettingAware<GlobalSettings>, 146> globalSettingsTable{{
+    OES_SETTING(GlobalSettings, PrintBlackAndWhite),
+    OES_SETTING(GlobalSettings, PrintLineNumbers),
+    OES_SETTING(GlobalSettings, PrintHeader),
+    OES_SETTING(GlobalSettings, PrintFooter),
+    OES_SETTING(GlobalSettings, PrintMarginMeasurement),
+    OES_SETTING(GlobalSettings, PrintLeftMargin),
+    OES_SETTING(GlobalSettings, PrintRightMargin),
+    OES_SETTING(GlobalSettings, PrintTopMargin),
+    OES_SETTING(GlobalSettings, PrintBottomMargin),
+    OES_SETTING(GlobalSettings, UndoLimit),
+    OES_SETTING(GlobalSettings, UndoMemLimit),
+    OES_SETTING(GlobalSettings, UndoAfterSaving),
+    OES_SETTING(GlobalSettings, TruncateSpaces),
+    OES_SETTING(GlobalSettings, CursorBeyondEOL),
+    OES_SETTING(GlobalSettings, CursorBeyondEOF),
+    OES_SETTING(GlobalSettings, LineNumbers),
+    OES_SETTING(GlobalSettings, VisibleSpaces),
+    OES_SETTING(GlobalSettings, Ruler),
+    OES_SETTING(GlobalSettings, TimestampFormat),
+    OES_SETTING(GlobalSettings, EOFMark),
+    OES_SETTING(GlobalSettings, UseSmartHome),
+    OES_SETTING(GlobalSettings, UseSmartEnd),
+    OES_SETTING(GlobalSettings, ColumnMarkers),
+    OES_SETTING(GlobalSettings, IndentGuide),
+    OES_SETTING(GlobalSettings, BlockKeepMarking),
+    OES_SETTING(GlobalSettings, BlockKeepMarkingAfterDragAndDrop),
+    OES_SETTING(GlobalSettings, BlockDelAndBSDelete),
+    OES_SETTING(GlobalSettings, BlockTypingOverwrite),
+    OES_SETTING(GlobalSettings, BlockTabIndent),
+    OES_SETTING(GlobalSettings, ColBlockDeleteSpaceAfterMove),
+    OES_SETTING(GlobalSettings, ColBlockCursorToStartAfterPaste),
+    OES_SETTING(GlobalSettings, ColBlockEditMode),
+    OES_SETTING(GlobalSettings, ColInsertRevealLine),
+    OES_SETTING(GlobalSettings, MouseSelectionDelimiters),
+    OES_SETTING(GlobalSettings, AutoCloseBrackets),
+    OES_SETTING(GlobalSettings, AutoCloseBeforeWhitespaceOnly),
+    OES_SETTING(GlobalSettings, AutoSurroundQuotes),
+    OES_SETTING(GlobalSettings, AutoSurroundBrackets),
+    OES_SETTING(GlobalSettings, AutoSurroundPlsqlQuoting),
+    OES_SETTING(GlobalSettings, Encoding),
+    OES_SETTING(GlobalSettings, AsciiAsUtf8),
+    OES_SETTING(GlobalSettings, FileLocking),
+    OES_SETTING(GlobalSettings, FileMemMapForBig),
+    OES_SETTING(GlobalSettings, FileMemMapThreshold),
+    OES_SETTING(GlobalSettings, FileSaveOnSwith),
+    OES_SETTING(GlobalSettings, FileDetectChanges),
+    OES_SETTING(GlobalSettings, FileReloadChanges),
+    OES_SETTING(GlobalSettings, FileAutoscrollAfterReload),
+    OES_SETTING(GlobalSettings, FileOverwriteReadonly),
+    OES_SETTING(GlobalSettings, FileBackupV2),
+    OES_SETTING(GlobalSettings, FileBackupName),
+    OES_SETTING(GlobalSettings, FileBackupDirectoryV2),
+    OES_SETTING(GlobalSettings, FileBackupSpaceManagment),
+    OES_SETTING(GlobalSettings, FileBackupKeepDays),
+    OES_SETTING(GlobalSettings, FileBackupFolderMaxSize),
+    OES_SETTING(GlobalSettings, WorkspaceAutosaveInterval),
+    OES_SETTING(GlobalSettings, WorkspaceAutosaveFileLimit),
+    OES_SETTING(GlobalSettings, WorkspaceAutosaveDeleteOnExit),
+    OES_SETTING(GlobalSettings, AllowMultipleInstances),
+    OES_SETTING(GlobalSettings, NewDocOnStartup),
+    OES_SETTING(GlobalSettings, WorkDirFollowsDocument),
+    OES_SETTING(GlobalSettings, SaveMainWinPosition),
+    OES_SETTING(GlobalSettings, Locale),
+    OES_SETTING(GlobalSettings, KeymapLayout),
+    OES_SETTING(GlobalSettings, MDITabsOnTop),
+    OES_SETTING(GlobalSettings, MDITabsAutoColor),
+    OES_SETTING(GlobalSettings, MDITabsDocumentMenuButton),
+    OES_SETTING(GlobalSettings, MDITabsActiveTabCloseButton),
+    OES_SETTING(GlobalSettings, MDITabsRectangularLook),
+    OES_SETTING(GlobalSettings, MDITabsCtrlTabSwitchesToPrevActive),
+    OES_SETTING(GlobalSettings, DefaultClass),
+    OES_SETTING(GlobalSettings, FileManagerTooltips),
+    OES_SETTING(GlobalSettings, FileManagerPreviewInTooltips),
+    OES_SETTING(GlobalSettings, FileManagerPreviewLines),
+    OES_SETTING(GlobalSettings, FileManagerShellContexMenuProperties),
+    OES_SETTING(GlobalSettings, FileManagerShellContexMenuTortoiseGIT),
+    OES_SETTING(GlobalSettings, FileManagerShellContexMenuTortoiseSVN),
+    OES_SETTING(GlobalSettings, WorkspaceFileSaveInActiveOnExit),
+    OES_SETTING(GlobalSettings, WorkspaceDetectChangesOnOpen),
+    OES_SETTING(GlobalSettings, WorkspaceUseRelativePath),
+    OES_SETTING(GlobalSettings, WorkspaceShowNameInTitleBar),
+    OES_SETTING(GlobalSettings, WorkspaceShowNameInStatusBar),
+    OES_SETTING(GlobalSettings, WorkspaceDoNotCloseFilesOnOpen),
+    OES_SETTING(GlobalSettings, HistoryRestoreEditorState),
+    OES_SETTING(GlobalSettings, HistoryFiles),
+    OES_SETTING(GlobalSettings, HistoryWorkspaces),
+    OES_SETTING(GlobalSettings, HistoryFilesInRecentMenu),
+    OES_SETTING(GlobalSettings, HistoryWorkspacesInRecentMenu),
+    OES_SETTING(GlobalSettings, HistoryQSWorkspacesInRecentMenu),
+    OES_SETTING(GlobalSettings, HistoryOnlyFileNameInRecentMenu),
+    OES_SETTING(GlobalSettings, HistoryOnlyWorkspaceNameInRecentMenu),
+    OES_SETTING(GlobalSettings, SyntaxGutter),
+    OES_SETTING(GlobalSettings, UnsupportedAsianChars),
+    OES_SETTING(GlobalSettings, FindCloseOnDeactivate),
+    OES_SETTING(GlobalSettings, FindDisableLivePreview),
+    OES_SETTING(GlobalSettings, FmtSimpleStmtEnabled),
+    OES_SETTING(GlobalSettings, FmtSimpleStmtMaxLen),
+    OES_SETTING(GlobalSettings, FmtSelectShortListEnabled),
+    OES_SETTING(GlobalSettings, FmtSelectShortListMaxLen),
+    OES_SETTING(GlobalSettings, FmtFromShortListEnabled),
+    OES_SETTING(GlobalSettings, FmtFromShortListMaxLen),
+    OES_SETTING(GlobalSettings, FmtAlignColumnAliases),
+    OES_SETTING(GlobalSettings, FmtBlockShortMaxLen),
+    OES_SETTING(GlobalSettings, FmtSelectStmtEnabled),
+    OES_SETTING(GlobalSettings, FmtSelectStmtMaxLen),
+    OES_SETTING(GlobalSettings, FmtGroupByShortListEnabled),
+    OES_SETTING(GlobalSettings, FmtGroupByShortListMaxLen),
+    OES_SETTING(GlobalSettings, FmtOrderByShortListEnabled),
+    OES_SETTING(GlobalSettings, FmtOrderByShortListMaxLen),
+    OES_SETTING(GlobalSettings, FmtSetOpBlankLine),
+    OES_SETTING(GlobalSettings, FmtCaseWhenShortMaxLen),
+    OES_SETTING(GlobalSettings, FmtReturningMaxLen),
+    OES_SETTING(GlobalSettings, FmtReturningMaxItems),
+    OES_SETTING(GlobalSettings, FmtLogErrorsMaxLen),
+    OES_SETTING(GlobalSettings, FmtAlignSetAssignments),
+    OES_SETTING(GlobalSettings, FmtAlignCaseInSet),
+    OES_SETTING(GlobalSettings, FmtBrickListEnabled),
+    OES_SETTING(GlobalSettings, FmtBrickListMaxLineLen),
+    OES_SETTING(GlobalSettings, FmtBrickListMaxLineItems),
+    OES_SETTING(GlobalSettings, FmtBrickListMinItems),
+    OES_SETTING(GlobalSettings, FmtBrickListLinkedInsert),
+    OES_SETTING(GlobalSettings, FmtBrickListLinkedSetOp),
+    OES_SETTING(GlobalSettings, FmtPlsqlDeclBlankLineSeparator),
+    OES_SETTING(GlobalSettings, FmtPlsqlBlankLineAroundFlowStmts),
+    OES_SETTING(GlobalSettings, FmtPlsqlBlankLineAroundSubprograms),
+    OES_SETTING(GlobalSettings, FmtPlsqlBlankLineAfterUnitHeader),
+    OES_SETTING(GlobalSettings, FmtPlsqlDmlBlankLineSeparator),
+    OES_SETTING(GlobalSettings, FmtPlsqlBlankLineBeforeComment),
+    OES_SETTING(GlobalSettings, FmtPlsqlIsOnNewLine),
+    OES_SETTING(GlobalSettings, FmtPlsqlExpressionMaxLen),
+    OES_SETTING(GlobalSettings, FmtPlsqlParamListMaxLen),
+    OES_SETTING(GlobalSettings, FmtPlsqlParamListAlignParen),
+    OES_SETTING(GlobalSettings, FmtPlsqlConcatMaxLen),
+    OES_SETTING(GlobalSettings, FmtPlsqlConcatKeepMixedPairTogether),
+    OES_SETTING(GlobalSettings, FmtPlsqlConcatBreakBetweenLiterals),
+    OES_SETTING(GlobalSettings, FmtPlsqlEndLineCommentKeepTrailing),
+    OES_SETTING(GlobalSettings, FmtPlsqlEndLineCommentMaxCol),
+    OES_SETTING(GlobalSettings, PlSqlKeywordNavigation),
+    OES_SETTING(GlobalSettings, PlSqlFileMaxTokens),
+    OES_SETTING(GlobalSettings, PlSqlFileMaxLines),
+    OES_SETTING(GlobalSettings, PlSqlOutlineEnabled),
+    OES_SETTING(GlobalSettings, PlSqlOutlineSelectEnabled),
+    OES_SETTING(GlobalSettings, PlSqlOutlineSelectOnly),
+    OES_SETTING(GlobalSettings, PlSqlOutlineMaxTopItems),
+    OES_SETTING(GlobalSettings, PlSqlOutlineFoldingEnabled),
+    OES_SETTING(GlobalSettings, PlSqlOutlineFoldingHighlightCurrentRegion),
+}};
+
+constexpr std::array<SettingAware<ClassSettings>, 11> classSettingsTable{{
+    OES_SETTING(ClassSettings, Name),
+    OES_SETTING(ClassSettings, Extensions),
+    OES_SETTING(ClassSettings, Language),
+    OES_SETTING(ClassSettings, Delimiters),
+    OES_SETTING(ClassSettings, TabSpacing),
+    OES_SETTING(ClassSettings, IndentSpacing),
+    OES_SETTING(ClassSettings, IndentType),
+    OES_SETTING(ClassSettings, TabExpand),
+    OES_SETTING(ClassSettings, NormalizeKeywords),
+    OES_SETTING(ClassSettings, FileCreateAs),
+    OES_SETTING(ClassSettings, FilenameTemplate),
+}};
+
+std::string ToUpper(std::string_view text)
+{
+    std::string upper(text);
+    std::transform(upper.begin(), upper.end(), upper.begin(),
+                   [](char c) { return static_cast<char>(std::toupper(static_cast<unsigned char>(c))); });
+    return upper;
+}
+
+// Whether the blank separated extensions of the class hold `ext`, whatever the case. The words are compared
+// whole
+// ("cp" is not in "cpp h"): an extension shorter than three characters was once taken for a prefix.
+bool ListsExtension(const ClassSettings& settings, std::string_view ext)
+{
+    if (ext.empty()) {
+        return false;
+    }
+    const std::string words = ' ' + ToUpper(settings.GetExtensions()) + ' ';
+    const std::string word = ' ' + ToUpper(ext) + ' ';
+    return words.find(word) != std::string::npos;
+}
+
+} // namespace
+
+std::string KeymapLayoutList()
+{
+    return KeymapLayouts();
+}
+
+void SetKeymapLayoutList(std::string_view layouts)
+{
+    KeymapLayouts() = layouts;
+}
 
 /////////////////////////////////////////////////////////////////////////////
-// 	ClassSettings
+// BaseSettings
 
-    CMN_IMPL_PROPERTY_BINDER(ClassSettings);
-    CMN_IMPL_PROPERTY(ClassSettings, Name,              "Text");
-    CMN_IMPL_PROPERTY(ClassSettings, Extensions,        "txt lst log");
-    CMN_IMPL_PROPERTY(ClassSettings, Language,          "NONE");
-    CMN_IMPL_PROPERTY(ClassSettings, Delimiters,        " \t\'\"\\()[]{}+-*/.,!?;:=><%|@&^");
-    CMN_IMPL_PROPERTY(ClassSettings, TabSpacing,        4);
-    CMN_IMPL_PROPERTY(ClassSettings, IndentSpacing,     4);
-    CMN_IMPL_PROPERTY(ClassSettings, IndentType,        0);
-    CMN_IMPL_PROPERTY(ClassSettings, TabExpand,         0);
-    CMN_IMPL_PROPERTY(ClassSettings, NormalizeKeywords, false);
-    CMN_IMPL_PROPERTY(ClassSettings, FileCreateAs,      0);
-    CMN_IMPL_PROPERTY(ClassSettings, FilenameTemplate,  "Text&n"); 
+void BaseSettings::AddSubscriber(SettingsSubscriber* subscriber) const
+{
+    if (subscriber != nullptr) {
+        m_subscribers.insert(subscriber);
+    }
+}
 
-//ClassSettings::ClassSettings (const ClassSettings& other)
-//{
-//    *this = other;
-//}
-//
-//
-//ClassSettings& ClassSettings::operator = (const ClassSettings& other)
-//{
-//    if (this != &other)
-//    {
-//        //TODO: relace it with a generic copy procedure based on the class properties binder
-//        m_Name           = other.m_Name           ;
-//        m_Extensions     = other.m_Extensions     ;
-//        m_Language       = other.m_Language       ;
-//        m_Delimiters     = other.m_Delimiters     ;
-//        m_TabSpacing     = other.m_TabSpacing     ;
-//        m_IndentSpacing  = other.m_IndentSpacing  ;
-//        m_IndentType     = other.m_IndentType     ;
-//        m_TabExpand      = other.m_TabExpand      ;
-//
-//        m_NormalizeKeywords   = other.m_NormalizeKeywords;
-//        m_FileNameTemplate    = other.m_FileNameTemplate;
-//
-//        m_ColumnMarkersSet    = other.m_ColumnMarkersSet;
-//        m_VisualAttributesSet = other.m_VisualAttributesSet;
-//
-//        NotifySettingsChanged();
-//    }
-//    return *this;
-//}
+void BaseSettings::RemoveSubscriber(SettingsSubscriber* subscriber) const noexcept
+{
+    m_subscribers.erase(subscriber);
+}
 
+void BaseSettings::NotifySettingsChanged()
+{
+    for (SettingsSubscriber* subscriber : m_subscribers) {
+        subscriber->OnSettingsChanged();
+    }
+}
 
 /////////////////////////////////////////////////////////////////////////////
-// 	Settings
-Settings::Settings (const SettingsManager& settingsManager)
-    : m_globalSettings(0),
-    m_classSettings(0),
-    m_overridenTabSpacing(false),
-    m_overridenIndentSpacing(false),
-    m_overridenIndentType(false),
-    m_overridenTabExpand(false)
+// GlobalSettings, ClassSettings
+
+GlobalSettings::AwareCollection& GlobalSettings::GetAwareCollection()
+{
+    static AwareCollection awares = Pointers(globalSettingsTable);
+    return awares;
+}
+
+ClassSettings::AwareCollection& ClassSettings::GetAwareCollection()
+{
+    static AwareCollection awares = Pointers(classSettingsTable);
+    return awares;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// Settings
+
+Settings::Settings(const SettingsManager& settingsManager)
 {
     settingsManager.InitializeSettings(*this);
-    ASSERT(m_globalSettings.get());
     m_globalSettings->AddSubscriber(this);
 }
 
-Settings::~Settings ()
+Settings::~Settings()
 {
-    try { EXCEPTION_FRAME;
-
-        if (m_globalSettings.get())
-            m_globalSettings->RemoveSubscriber(this);
+    if (m_globalSettings) {
+        m_globalSettings->RemoveSubscriber(this);
     }
-    _DESTRUCTOR_HANDLER_;
-
-    try { EXCEPTION_FRAME;
-
-        if (m_classSettings.get())
-            m_classSettings->RemoveSubscriber(this);
+    if (m_classSettings) {
+        m_classSettings->RemoveSubscriber(this);
     }
-    _DESTRUCTOR_HANDLER_;
 }
 
-Settings& Settings::operator = (const Settings& other)
+Settings& Settings::operator=(const Settings& other)
 {
-    if (this != &other)
-    {
-        m_globalSettings->RemoveSubscriber(this);
-        m_globalSettings = other.m_globalSettings;
-        m_globalSettings->AddSubscriber(this);
-
-        m_classSettings->RemoveSubscriber(this);
-        m_classSettings = other.m_classSettings;
-        m_classSettings->AddSubscriber(this);
-
-        m_overridenTabSpacing    = other.m_overridenTabSpacing;
-        m_overridenIndentSpacing = other.m_overridenIndentSpacing;
-        m_overridenIndentType    = other.m_overridenIndentType;
-        m_overridenTabExpand     = other.m_overridenTabExpand;
-
-        m_TabSpacing    = other.m_TabSpacing;
-        m_IndentSpacing = other.m_IndentSpacing;
-        m_IndentType    = other.m_IndentType;
-        m_TabExpand     = other.m_TabExpand;
-
-        NotifySettingsChanged();
+    if (this == &other) {
+        return *this;
     }
+    m_globalSettings->RemoveSubscriber(this);
+    m_globalSettings = other.m_globalSettings;
+    m_globalSettings->AddSubscriber(this);
+
+    m_classSettings->RemoveSubscriber(this);
+    m_classSettings = other.m_classSettings;
+    m_classSettings->AddSubscriber(this);
+
+    m_overriddenTabSpacing = other.m_overriddenTabSpacing;
+    m_overriddenIndentSpacing = other.m_overriddenIndentSpacing;
+    m_overriddenIndentType = other.m_overriddenIndentType;
+    m_overriddenTabExpand = other.m_overriddenTabExpand;
+
+    m_TabSpacing = other.m_TabSpacing;
+    m_IndentSpacing = other.m_IndentSpacing;
+    m_IndentType = other.m_IndentType;
+    m_TabExpand = other.m_TabExpand;
+
+    NotifySettingsChanged();
     return *this;
 }
 
-void Settings::SetClassSetting (ClassSettingsPtr settings, bool notify)
+void Settings::SetClassSetting(const ClassSettingsPtr& settings, bool notify)
 {
-    if (m_classSettings.get())
+    if (m_classSettings) {
         m_classSettings->RemoveSubscriber(this);
-
+    }
     m_classSettings = settings;
-
-    if (m_classSettings.get())
+    if (m_classSettings) {
         m_classSettings->AddSubscriber(this);
-
-    if (notify && settings.get())
+    }
+    if (notify && settings) {
         NotifySettingsChanged();
+    }
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// 	SettingsManager
-SettingsManager::SettingsManager ()
-: m_globalSettings(new GlobalSettings)
-{
-}
+// SettingsManager
 
-SettingsManager::SettingsManager (const SettingsManager& other)
-: m_globalSettings(new GlobalSettings)
+SettingsManager::SettingsManager(const SettingsManager& other)
 {
     *this = other;
 }
 
-
-SettingsManager::~SettingsManager ()
+SettingsManager& SettingsManager::operator=(const SettingsManager& other)
 {
-    m_classSettingsVector.clear(); // it must be call while m_globalSettings still exists
-}
-
-
-SettingsManager& SettingsManager::operator = (const SettingsManager& other)
-{
-    ASSERT_EXCEPTION_FRAME;
+    if (this == &other) {
+        return *this;
+    }
+    if (!m_classSettingsVector.empty() &&
+        m_classSettingsVector.size() != other.m_classSettingsVector.size()) {
+        throw Common::AppException("SettingsManager: illegal assigment.");
+    }
 
     *m_globalSettings = *other.m_globalSettings;
     m_templateCollection = other.m_templateCollection;
 
-    ClassSettingsVector::const_iterator
-        other_it(other.m_classSettingsVector.begin()),
-        other_end(other.m_classSettingsVector.end());
-
-    // it is a not initialized object
-    if (m_classSettingsVector.size() == 0)
-    {
-        for (; other_it != other_end; ++other_it)
-        {
-            m_classSettingsVector.push_back(ClassSettingsPtr(new ClassSettings(**other_it)));
-        }
-
+    if (m_classSettingsVector.empty()) {
+        std::transform(other.m_classSettingsVector.begin(), other.m_classSettingsVector.end(),
+                       std::back_inserter(m_classSettingsVector), [](const ClassSettingsPtr& settings) {
+                           return std::make_shared<ClassSettings>(*settings);
+                       });
+        return *this;
     }
-    // copy from a cloned one
-    else if (m_classSettingsVector.size() == other.m_classSettingsVector.size())
-    {
-        ClassSettingsVector::iterator
-            it(m_classSettingsVector.begin()),
-            end(m_classSettingsVector.end());
-
-        for (; it != end && other_it != other_end; ++it, ++other_it)
-        {
-            **it = **other_it;
-            (*it)->NotifySettingsChanged();
-        }
+    for (std::size_t i = 0; i < m_classSettingsVector.size(); ++i) {
+        *m_classSettingsVector[i] = *other.m_classSettingsVector[i];
+        m_classSettingsVector[i]->NotifySettingsChanged();
     }
-    else
-    {
-        THROW_APP_EXCEPTION("SettingsManager: illegal assigment.");
-    }
-
     return *this;
 }
 
-
-ClassSettings& SettingsManager::CreateClass (const std::string& name)
+ClassSettings& SettingsManager::CreateClass(const std::string& name)
 {
-    ClassSettingsPtr cls;
-
-    try {
-        cls = FindByName(name);
+    if (FindClass(name)) {
+        throw Common::AppException("class with name " + name + " already exists.");
     }
-    catch (const Common::AppException&)
-    {
-        // FindByName reports an unknown name by throwing; here that is the expected case, the name being free
-        // for the new class.
+    auto settings = std::make_shared<ClassSettings>();
+    settings->SetName(name, Notify::No);
+    m_classSettingsVector.push_back(settings);
+    return *settings;
+}
+
+ClassSettings& SettingsManager::GetByName(const std::string& name) const
+{
+    return *FindByName(name);
+}
+
+ClassSettingsPtr SettingsManager::FindByExt(const std::string& ext, bool useDefault) const
+{
+    const auto found =
+        std::find_if(m_classSettingsVector.begin(), m_classSettingsVector.end(),
+                     [&ext](const ClassSettingsPtr& settings) { return ListsExtension(*settings, ext); });
+    if (found != m_classSettingsVector.end()) {
+        return *found;
     }
-
-    if (cls.get())
-        THROW_APP_EXCEPTION("class with name " + name + " already exists.");
-
-    cls = ClassSettingsPtr(new ClassSettings);
-
-    m_classSettingsVector.push_back(cls);
-    m_classSettingsVector.back()->SetName(name);
-
-    return *cls;
-}
-
-ClassSettings& SettingsManager::GetByName (const std::string& name) const
-{
-    ASSERT_EXCEPTION_FRAME;
-
-    ClassSettingsVector::const_iterator
-        it(m_classSettingsVector.begin()),
-        end(m_classSettingsVector.end());
-
-    for (; it != end; ++it)
-        if ((**it).GetName() == name)
-        {
-            return **it;
-        }
-
-    THROW_APP_EXCEPTION("class with name " + name + " not found.");
-}
-
-void SettingsManager::DestroyClass (const std::string& name)
-{
-    ClassSettingsVector::iterator
-        it(m_classSettingsVector.begin()),
-        end(m_classSettingsVector.end());
-
-    for (; it != end; ++it)
-        if ((**it).GetName() == name)
-        {
-            m_classSettingsVector.erase(it);
-            break;
-        }
-}
-
-/** @fn inline bool is_ext_supported (const string& _list, const std::string& _ext)
- * @brief Checks if ext exists inside the list of accepted extensions.
- *
- * @arg _list List of the extensions (for example: "txt lst log").
- * @arg _ext Checked extension (for example: "sql").
- * @return true or false - depends on existence of the extension.
- */
-inline
-bool is_ext_supported (const string& _list, const std::string& _ext)
-{
-    if (!_ext.empty())
-    {
-
-        string list = string(' ' + _list + ' ');
-        string::iterator it = list.begin();
-        for (; it != list.end(); ++it)
-            *it = toupper(*it);
-
-        string ext = string(1, ' ') + _ext + ' '; // bug fix, file extension is not recognized properly if it's shorter then 3 chars
-        for (it = ext.begin(); it != ext.end(); ++it)
-            *it = toupper(*it);
-
-        return strstr(list.c_str(), ext.c_str()) ? true : false;
+    if (!useDefault) {
+        throw Common::AppException("class for extension " + ext + " not found.");
     }
-
-    return false;
-}
-
-/** @fn ClassSettingsPtr SettingsManager::FindByExt (const std::string& ext, bool _default) const
- * @brief Finds proper template class searching by the extension.
- *
- * @arg ext Searched extension (for example: "sql").
- * @arg _default ???
- * @return Found template class or default (?) class.
- */
-ClassSettingsPtr SettingsManager::FindByExt (const std::string& ext, bool _default) const
-{
-    ASSERT_EXCEPTION_FRAME;
-
-    ClassSettingsVector::const_iterator
-        it(m_classSettingsVector.begin()),
-        end(m_classSettingsVector.end());
-
-    for (; it != end; ++it)
-        if (is_ext_supported((**it).GetExtensions(), ext))
-        {
-            return *it;
-        }
-
-    if (!_default)
-        THROW_APP_EXCEPTION("class for extension " + ext + " not found.");
-
     return m_classSettingsVector.at(0);
 }
 
-
-ClassSettingsPtr SettingsManager::FindByName (const std::string& name) const
+ClassSettingsPtr SettingsManager::FindByName(const std::string& name) const
 {
-    ASSERT_EXCEPTION_FRAME;
-
-    ClassSettingsVector::const_iterator
-        it(m_classSettingsVector.begin()),
-        end(m_classSettingsVector.end());
-
-    for (; it != end; ++it)
-        if ((**it).GetName() == name)
-        {
-            return *it;
-        }
-
-    THROW_APP_EXCEPTION("class with name " + name + " not found.");
+    ClassSettingsPtr settings = FindClass(name);
+    if (!settings) {
+        throw Common::AppException("class with name " + name + " not found.");
+    }
+    return settings;
 }
 
-void SettingsManager::InitializeSettings (Settings& settings) const
+ClassSettingsPtr SettingsManager::FindClass(const std::string& name) const
+{
+    const auto found =
+        std::find_if(m_classSettingsVector.begin(), m_classSettingsVector.end(),
+                     [&name](const ClassSettingsPtr& settings) { return settings->GetName() == name; });
+    return found != m_classSettingsVector.end() ? *found : ClassSettingsPtr();
+}
+
+void SettingsManager::InitializeSettings(Settings& settings) const
 {
     settings.m_globalSettings = m_globalSettings;
-    ClassSettingsPtr classSettings = GetDefaults();
-    settings.SetClassSetting(classSettings, false);
+    settings.SetClassSetting(GetDefaults(), false);
 }
 
-void SettingsManager::SetClassSettingsByLang (const std::string& name, Settings& settings) const
+void SettingsManager::SetClassSettingsByLang(const std::string& name, Settings& settings) const
 {
-    ClassSettingsPtr classSettings = FindByName(name);
-    settings.SetClassSetting(classSettings, true);
+    settings.SetClassSetting(FindByName(name), true);
 }
 
-void SettingsManager::SetClassSettingsByExt (const std::string& ext, Settings& settings) const
+void SettingsManager::SetClassSettingsByExt(const std::string& ext, Settings& settings) const
 {
-    ClassSettingsPtr classSettings = FindByExt(ext, true);
-    settings.SetClassSetting(classSettings, true); // bug fix, LanguageSupport is not changed when ClassSettings is set
+    // bug fix, LanguageSupport is not changed when ClassSettings is set
+    settings.SetClassSetting(FindByExt(ext, true), true);
 }
 
-TemplatePtr SettingsManager::GetTemplateByName (const string& name) const
+TemplatePtr SettingsManager::GetTemplateByName(const std::string& name) const
 {
-    TemplatePtr templ;
-    
     try {
-        templ = GetTemplateCollection().Find(name);
-    }
-    catch (const Common::AppException&)
-    {
+        return GetTemplateCollection().Find(name);
+    } catch (const Common::AppException&) {
         // Find reports an unknown name by throwing: the empty pointer returned tells the caller that no
         // template has this name.
+        return {};
     }
-
-    return templ;
 }
 
-};//namespace OpenEditor
+} // namespace OpenEditor
