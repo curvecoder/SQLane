@@ -19,13 +19,13 @@
 
 #pragma once
 
-#include "Common/PlSqlParser.h" // Token, EToken, SyntaxAnalyser, TokenMapPtr, ReservedPtr
+#include "PlsSql/PlSqlParser.h" // Token, EToken, SyntaxAnalyser, TokenMapPtr, ReservedPtr
 
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
 
-namespace Common::PlsSql {
+namespace PlsSql {
 
 /*
  * PlSqlParserEx is the SQL tokeniser of the editor: formatter, smart indent and folding.
@@ -115,4 +115,4 @@ private:
     wchar_t m_prevLineLastNonSpace = 0;
 };
 
-} // namespace Common::PlsSql
+} // namespace PlsSql

@@ -22,7 +22,7 @@
 #include <cstddef>
 #include <string_view>
 
-namespace Common::PlsSql {
+namespace PlsSql {
 
 // An identifier token reduced to the name Oracle resolves: a double-quoted one is taken as written,
 // without its quotes, and an unquoted one is folded to upper case when compared.
@@ -67,4 +67,4 @@ inline bool SameIdentifier(std::wstring_view first, std::wstring_view second)
     return true;
 }
 
-} // namespace Common::PlsSql
+} // namespace PlsSql

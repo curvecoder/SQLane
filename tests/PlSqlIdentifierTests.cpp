@@ -1,8 +1,8 @@
-#include "Common/PlSqlIdentifier.h"
+#include "PlsSql/PlSqlIdentifier.h"
 
 #include <doctest/doctest.h>
 
-using Common::PlsSql::SameIdentifier;
+using PlsSql::SameIdentifier;
 
 TEST_CASE("SameIdentifier_WhenUnquotedNamesDifferOnlyInCase_ReturnsTrue")
 {

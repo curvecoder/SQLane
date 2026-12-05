@@ -17,9 +17,9 @@
         Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
-#include "Common/PlSqlParserEx.h"
+#include "PlsSql/PlSqlParserEx.h"
 
-#include "Common/PlSqlParser.h"
+#include "PlsSql/PlSqlParser.h"
 #include "Text/AlternativeQuote.h" // Text::q_closer_for - shared with the other scanners
 
 #include <algorithm>
@@ -31,7 +31,7 @@
 #include <string_view>
 #include <utility>
 
-namespace Common::PlsSql {
+namespace PlsSql {
 
 namespace {
 
@@ -796,4 +796,4 @@ void PlSqlParserEx::ScanWord(Cursor& cursor) const
     cursor.pos = end;
 }
 
-} // namespace Common::PlsSql
+} // namespace PlsSql

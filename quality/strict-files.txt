@@ -43,9 +43,9 @@ sqlt-launcher/LaunchPlan.cpp
 sqlt-launcher/LaunchPlan.h
 SQLTools/SQLWorksheet/CommandParser.cpp
 SQLTools/SQLWorksheet/CommandParser.h
-SQLTools/Common/PlSqlParserEx.cpp
-SQLTools/Common/PlSqlParserEx.h
-SQLTools/Common/PlSqlIdentifier.h
+SQLTools/PlsSql/PlSqlParserEx.cpp
+SQLTools/PlsSql/PlSqlParserEx.h
+SQLTools/PlsSql/PlSqlIdentifier.h
 SQLTools/OpenEditor/DelimitersMap.cpp
 SQLTools/OpenEditor/BlockMode.h
 SQLTools/OpenEditor/DelimitersMap.h

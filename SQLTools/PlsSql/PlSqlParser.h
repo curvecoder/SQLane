@@ -31,8 +31,6 @@
 #include <string>
 #include <vector>
 
-namespace Common
-{
 namespace PlsSql
 {
     using std::wstring;
@@ -349,6 +347,5 @@ namespace PlsSql
     };
 
 }; // namespace PlsSql
-}; // namespace Common
 
 #endif//__PlSqlParser_h__

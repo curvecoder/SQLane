@@ -33,7 +33,7 @@ static char THIS_FILE[] = __FILE__;
 namespace OpenEditor
 {
     using namespace std;
-    using namespace Common::PlsSql;
+    using namespace PlsSql;
 
     namespace
     {
@@ -609,11 +609,11 @@ namespace OpenEditor
             // base line's indentation verbatim.
             switch (parser.GetOpenLiteral())
             {
-            case Common::PlsSql::PlSqlParserEx::OpenLiteral::Comment:
+            case PlsSql::PlSqlParserEx::OpenLiteral::Comment:
                 info.inComment = true;
                 info.levels    = 0;
                 break;
-            case Common::PlsSql::PlSqlParserEx::OpenLiteral::String:
+            case PlsSql::PlSqlParserEx::OpenLiteral::String:
                 info.inString = true;
                 info.levels   = 0;
                 break;

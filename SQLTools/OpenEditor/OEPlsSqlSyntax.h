@@ -32,7 +32,7 @@ namespace OpenEditor
 { 
     using std::string;
     using std::set;
-    using namespace Common::PlsSql;
+    using namespace PlsSql;
 
     class EditContext;
     class ScriptNode; 

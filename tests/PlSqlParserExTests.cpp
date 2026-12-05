@@ -1,5 +1,5 @@
-#include "Common/PlSqlParser.h"
-#include "Common/PlSqlParserEx.h"
+#include "PlsSql/PlSqlParser.h"
+#include "PlsSql/PlSqlParserEx.h"
 
 #include <doctest/doctest.h>
 
@@ -13,7 +13,7 @@
 
 namespace {
 
-namespace ps = Common::PlsSql;
+namespace ps = PlsSql;
 
 struct TokenName {
     ps::EToken token;

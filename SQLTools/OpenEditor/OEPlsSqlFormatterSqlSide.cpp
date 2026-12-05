@@ -36,7 +36,7 @@
 namespace OpenEditor {
 
     using namespace std;
-    using namespace Common::PlsSql;
+    using namespace PlsSql;
 
 #ifdef _DEBUG
     // Phase A instrumentation — see OEPlsSqlFormatter.h. Defined here because

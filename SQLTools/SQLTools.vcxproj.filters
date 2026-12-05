@@ -65,6 +65,9 @@
     <Filter Include="SqlValues">
       <UniqueIdentifier>{4e70244a-498f-40b2-a195-6f81ce17c15b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="PlsSql">
+      <UniqueIdentifier>{cd68ac78-62b4-42f1-877d-9a9cd61b02c1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Common">
       <UniqueIdentifier>{b59f6292-a0cf-4483-994e-7d057604294c}</UniqueIdentifier>
       <Extensions>*.*</Extensions>
@@ -1220,8 +1223,8 @@
     <ClInclude Include="Platform\OsInfo.h">
       <Filter>Platform</Filter>
     </ClInclude>
-    <ClInclude Include="Common\PlSqlParser.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="PlsSql\PlSqlParser.h">
+      <Filter>PlsSql</Filter>
     </ClInclude>
     <ClInclude Include="Platform\Properties.h">
       <Filter>Platform</Filter>
@@ -1352,8 +1355,8 @@
     <ClInclude Include="AutomatedTesting\handlers\ColumnAutocompleteHandler.h">
       <Filter>SQLToolsApp\AutomatedTesting</Filter>
     </ClInclude>
-    <ClInclude Include="Common\PlSqlParserEx.h">
-      <Filter>Common</Filter>
+    <ClInclude Include="PlsSql\PlSqlParserEx.h">
+      <Filter>PlsSql</Filter>
     </ClInclude>
     <ClInclude Include="AutomatedTesting\TestController.h">
       <Filter>SQLToolsApp\AutomatedTesting</Filter>
@@ -1367,7 +1370,7 @@
     <ClInclude Include="OpenEditor\CodeOutlineWnd.h">
       <Filter>OpenEditor\CodeOutline</Filter>
     </ClInclude>
-    <ClInclude Include="Common\PlSqlParser.h">
+    <ClInclude Include="PlsSql\PlSqlParser.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="OpenEditor\OEPlsSqlFormatterBlocks.h">
@@ -2600,8 +2603,8 @@
     <ClCompile Include="AutomatedTesting\TestController.cpp">
       <Filter>SQLToolsApp\AutomatedTesting</Filter>
     </ClCompile>
-    <ClCompile Include="Common\PlSqlParserEx.cpp">
-      <Filter>Common</Filter>
+    <ClCompile Include="PlsSql\PlSqlParserEx.cpp">
+      <Filter>PlsSql</Filter>
     </ClCompile>
     <ClCompile Include="App\OpenFilesWnd.cpp">
       <Filter>App</Filter>

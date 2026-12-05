@@ -27,22 +27,22 @@
 #ifndef __OEPlSqlParser_h__
 #define __OEPlSqlParser_h__
 
-#include <COMMON/PlSqlParser.h>
-#include <COMMON/PlSqlParserEx.h>
+#include <PlsSql/PlSqlParser.h>
+#include <PlsSql/PlSqlParserEx.h>
 
 
 namespace OpenEditor
 {
-    using namespace Common::PlsSql;
+    using namespace PlsSql;
 
     // Standalone extended parser for the formatter.
     // Uses the same token map and reserved word table as PlSqlParser
     // but handles signed numbers, q-literals, '' escapes, and
     // multi-line string/comment literals correctly.
-    class PlSqlParserEx : public Common::PlsSql::PlSqlParserEx
+    class PlSqlParserEx : public PlsSql::PlSqlParserEx
     {
     public:
-        PlSqlParserEx (Common::PlsSql::SyntaxAnalyser&);
+        PlSqlParserEx (PlsSql::SyntaxAnalyser&);
 
         static const wchar_t* GetStringToken (EToken token);
     };

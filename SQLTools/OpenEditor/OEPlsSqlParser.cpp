@@ -590,7 +590,7 @@ END;
 	
 
 PlSqlParserEx::PlSqlParserEx (SyntaxAnalyser& analyzer)
-: Common::PlsSql::PlSqlParserEx(&analyzer, g_privateTokenMapPtr, g_reservedPtr)
+: PlsSql::PlSqlParserEx(&analyzer, g_privateTokenMapPtr, g_reservedPtr)
 {
 }
 

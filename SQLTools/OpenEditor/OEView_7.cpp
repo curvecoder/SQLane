@@ -38,7 +38,7 @@ static char THIS_FILE[] = __FILE__;
 
     using namespace std;
     using namespace OpenEditor;
-    using namespace Common::PlsSql;
+    using namespace PlsSql;
 
     // FMT_ formatter settings are read from GetSettings() inside OnEditFormatSql().
     // FMT_INDENT_SIZE is sourced from GetIndentSpacing() (ClassSettings::IndentSpacing).

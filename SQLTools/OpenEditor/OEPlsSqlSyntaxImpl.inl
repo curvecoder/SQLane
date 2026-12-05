@@ -16,7 +16,7 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
 */
 
-#include "Common/PlSqlIdentifier.h"
+#include "PlsSql/PlSqlIdentifier.h"
 #include "OpenEditor/OEPlsSqlSyntax.h"
 
 namespace OpenEditor
@@ -179,7 +179,7 @@ namespace OpenEditor
         if (index < 0 || index >= static_cast<int>(m_tokens.size()))
             return false;
 
-        return Common::PlsSql::SameIdentifier(m_tokens.at(index).value, token.value);
+        return PlsSql::SameIdentifier(m_tokens.at(index).value, token.value);
     }
 
     // See SyntaxNode::RejectsEndLabel for why this exists at all.
