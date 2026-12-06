@@ -18,6 +18,7 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 | 4 | Schéma de base en Mermaid ou DOT, puis en SVG | 2, puis 3 à 4 | Moyen | Retenue |
 | 5 | Assistant IA multi-fournisseurs, Claude d'abord | 2 à 3 | Élevé | Retenue |
 | 6 | Outils d'administration suivants | 1 à 2 par outil | Variable | Retenue |
+| 7 | Aspect Windows 11 : coins et survols arrondis | 1 à 2 | Moyen | Retenue |
 | — | Modèle d'IA local | — | — | Écartée pour l'instant (décision du 2026-11-25) |
 | — | Autres bases (PostgreSQL, SQLite) | 5 | Moyen | Différée |
 | — | Interface Qt, Windows et Linux | 5+ | Moyen à élevé | Différée |
@@ -122,6 +123,16 @@ Décision du 2026-11-25 : pas de modèle local pour l'instant ; Claude d'abord, 
 1. **Licences Oracle** : uniquement les vues de base (`V$`, `DBA_`). Exclus : AWR, ASH, `DBA_HIST_*` et `V$ACTIVE_SESSION_HISTORY` (Diagnostics Pack) ; SQL Tuning Advisor et `V$SQL_MONITOR` (Tuning Pack).
 2. **Droits** : la plupart des outils demandent `SELECT_CATALOG_ROLE` ou `DBA`. SQLTools détecte les droits disponibles et grise ce qui est inaccessible.
 3. **Base de test** : un compte d'administration est nécessaire sur la base de test pour vérifier ces outils contre Oracle ; `sqlt_test` n'a pas ces droits. Sa création est une décision de l'utilisateur.
+
+## 7. Aspect Windows 11
+
+Demandé le 2026-12-06 : un aspect plus arrondi, proche de l'Explorateur de Windows 11, sans changement de fonctionnement. Il prolonge les lots d'interface 1 à 3 (thème plat de `FlatVisualStyle`, icônes Fluent, Segoe UI, DPI système).
+
+- **Coins arrondis** des fenêtres que MFC dessine lui-même et que Windows 11 laisse carrées : menus déroulants et contextuels, bulles d'aide, volets et barres d'outils flottants, liste d'autocomplétion. Un appel `DwmSetWindowAttribute(DWMWA_WINDOW_CORNER_PREFERENCE)` à leur création ; sans effet sous Windows 10. Complexité 1.
+- **Survols et onglets arrondis** dans `FlatVisualStyle` : surlignage arrondi (rayon d'environ 4 px) des boutons de barre d'outils, onglets aux coins supérieurs arrondis avec une barre d'accent sur l'onglet actif, palette proche de Windows 11 (cadre gris très clair, contenu blanc), Segoe UI Variable si la police est présente. Le contraste élevé reste rendu au système. Complexité 1 à 2.
+- **Ensuite, au vu du résultat** : menus dessinés par SQLane au lieu du rendu Windows 7 hérité (espacements et surlignage arrondi). Complexité 2.
+- **Écartés** : fond Mica de la barre de titre (le cadre d'ancrage MFC devrait être rendu transparent et repeint entièrement) et, comme déjà décidé, mode sombre complet et ruban. La grille et l'éditeur gardent leur dessin.
+- Essai : captures avant et après sur le second écran, validées par l'utilisateur avant le commit.
 
 ## Bibliothèques tierces
 
