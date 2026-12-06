@@ -162,18 +162,6 @@ BEGIN
     LTEXT           "There are %u lines in the file. The current line is %u.",IDC_OEGT_INFO,7,86,182,8
 END
 
-IDD_OE_SQL_FORMAT2 DIALOGEX 0, 0, 267, 60
-STYLE DS_SETFONT | WS_CHILD | WS_CAPTION
-CAPTION "Editor::SQL Format 2"
-FONT 9, "Segoe UI", 400, 0, 0x1
-BEGIN
-    GROUPBOX        "  Miscellaneous  ",IDC_STATIC,7,5,253,40
-    CONTROL         "Align column aliases in SELECT lists",IDC_OE_FMT_ALIGN_ALIASES,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,16,237,10
-    CONTROL         "Blank line before UNION / INTERSECT / MINUS",IDC_OE_FMT_SET_OP_BLANK_LINE,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,30,237,10
-END
-
 // The CPropTree based settings pages - IDD_OE_SQL_FORMAT_TREE,
 // IDD_OE_PLSQL_OUTLINE_TREE, IDD_OE_EDITING_TREE, IDD_OE_GENERAL_TREE and
 // IDD_OE_FILES_WORKSPACE_TREE - have no dialog template of their own: they all
@@ -602,10 +590,6 @@ BEGIN
         BOTTOMMARGIN, 206
     END
 
-    IDD_OE_SQL_FORMAT2, DIALOG
-    BEGIN
-    END
-
     IDD_OE_FILE_SETTINGS, DIALOG
     BEGIN
     END
@@ -910,11 +894,6 @@ BEGIN
 END
 
 IDD_OE_SQL_FORMAT AFX_DIALOG_LAYOUT
-BEGIN
-    0
-END
-
-IDD_OE_SQL_FORMAT2 AFX_DIALOG_LAYOUT
 BEGIN
     0
 END

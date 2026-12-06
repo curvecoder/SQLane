@@ -355,7 +355,6 @@
     </None>
     <None Include="OpenEditor\OpenEditorInc.rh" />
     <None Include="ThirdParty\PropTree\PropTree.rh" />
-    <None Include="Controls\DirSelectDlg.dlg" />
     <None Include="Controls\ManagedListCtrlFilterDlg.aps" />
     <None Include="Controls\ManagedListCtrlFilterDlg.rh" />
     <None Include="Controls\PropTreePage.rh" />
@@ -787,7 +786,6 @@
     <ClInclude Include="DatabaseBrowser\DBBrowserTypeList.h" />
     <ClInclude Include="DatabaseBrowser\DBBrowserViewList.h" />
     <ClInclude Include="DatabaseBrowser\DbSourceWnd.h" />
-    <ClInclude Include="DatabaseBrowser\DeleteTableDataDlg.h" />
     <ClInclude Include="DatabaseBrowser\ObjectTree_Builder.h" />
     <ClInclude Include="DatabaseBrowser\ObjectViewerWnd.h" />
     <ClInclude Include="DatabaseBrowser\TableTruncateOptionsDlg.h" />
@@ -1481,7 +1479,6 @@
     <ClCompile Include="DatabaseBrowser\DBBrowserTypeList.cpp" />
     <ClCompile Include="DatabaseBrowser\DBBrowserViewList.cpp" />
     <ClCompile Include="DatabaseBrowser\DbSourceWnd.cpp" />
-    <ClCompile Include="DatabaseBrowser\DeleteTableDataDlg.cpp" />
     <ClCompile Include="DatabaseBrowser\ObjectViewerWnd.cpp" />
     <ClCompile Include="DatabaseBrowser\TableTruncateOptionsDlg.cpp" />
     <ClCompile Include="DatabaseBrowser\TreeViewer.cpp" />

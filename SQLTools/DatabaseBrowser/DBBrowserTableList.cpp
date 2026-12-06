@@ -22,7 +22,6 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "DatabaseBrowser/DBBrowserTableList.h"
-#include "DatabaseBrowser/DeleteTableDataDlg.h"
 #include "DatabaseBrowser/TableTruncateOptionsDlg.h"
 #include "OCI8/BCursor.h"
 #include "Text/Substitutor.h"
@@ -54,7 +53,6 @@ DBBrowserTableList::~DBBrowserTableList()
 
 BEGIN_MESSAGE_MAP(DBBrowserTableList, DbBrowserList)
     ON_COMMAND(ID_SQL_QUICK_QUERY, OnQuery)
-//    ON_COMMAND(ID_DS_DELETE, OnDelete)
     ON_COMMAND(ID_DS_TRUNCATE, OnTruncate)
     ON_COMMAND(ID_DS_TRANSFORM_TABLE, OnTransformTable)
 END_MESSAGE_MAP()
@@ -259,7 +257,6 @@ void DBBrowserTableList::ExtendContexMenu (CMenu* pMenu)
     pMenu->InsertMenu(1, MF_BYPOSITION|MF_STRING|grayed, ID_SQL_QUICK_QUERY, L"&Query");
     pMenu->InsertMenu(1, MF_BYPOSITION|MF_SEPARATOR);
 //    pMenu->AppendMenu(MF_STRING|grayed, ID_SQL_QUICK_QUERY, "&Query");                      
-//    pMenu->AppendMenu(MF_STRING|grayed, ID_DS_DELETE,   "Dele&te");                     
     pMenu->AppendMenu(MF_STRING|grayed, ID_DS_TRUNCATE, L"Tr&uncate");                   
     pMenu->AppendMenu(MF_STRING|grayed, ID_DS_TRANSFORM_TABLE, L"Create Transformation &Script");                   
     pMenu->AppendMenu(MF_SEPARATOR);
@@ -307,29 +304,6 @@ void DBBrowserTableList::OnQuery ()
     }
     _DEFAULT_HANDLER_
 }
-
-//void DBBrowserTableList::OnDelete ()
-//{       
-//    CWaitCursor wait;
-//
-//    try { EXCEPTION_FRAME;
-//
-//        CDeleteTableDataDlg dlg;
-//        int retVal = dlg.DoModal();
- //       SetFocus();
-//        if (retVal == IDOK)
-//        {
-//            if (!dlg.m_commit)
-//                DoSqlForSel("DELETE FROM \"<SCHEMA>\".\"<NAME>\"");
-//            else
-//                DoSqlForSel("BEGIN DELETE FROM \"<SCHEMA>\".\"<NAME>\"; COMMIT; END;");
-//            
-//            //TODO: implement "commit after N rows"
-//
-//        }
-//    }
-//    _DEFAULT_HANDLER_
-//}
 
     struct ConstaintInfo { string owner, table, constraint; bool modified; };
 

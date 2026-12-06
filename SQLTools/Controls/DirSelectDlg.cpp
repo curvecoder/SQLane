@@ -31,60 +31,6 @@ static char THIS_FILE[] = __FILE__;
 namespace Controls 
 {
 
-#if !(_MFC_VER >= 0x0600)
-
-DWORD CDirSelectDlg::c_dwFlags = OFN_SHOWHELP | OFN_HIDEREADONLY | 
-                                 OFN_OVERWRITEPROMPT | OFN_ENABLETEMPLATE;
-const char* CDirSelectDlg::c_pcszFilter = "(none)|NONE.$$$||";
-
-
-/////////////////////////////////////////////////////////////////////////////
-// CDirSelectDlg
-
-CDirSelectDlg::CDirSelectDlg(LPCTSTR lpcszCaption, CWnd* pWndParent, LPCTSTR lpcszInitialDir) :
-    CFileDialog(FALSE, NULL, NULL, c_dwFlags, c_pcszFilter, pWndParent)
-{
-    m_ofn.lpstrTitle      = lpcszCaption;
-    m_ofn.lpstrInitialDir = lpcszInitialDir;
-    m_ofn.hInstance = AfxFindResourceHandle(MAKEINTRESOURCE(IDD_DFP_DIRSELECT), RT_DIALOG);
-    m_ofn.lpTemplateName  = MAKEINTRESOURCE(IDD_DFP_DIRSELECT);
-    m_ofn.Flags &= ~OFN_EXPLORER;
-}
-
-void CDirSelectDlg::GetPath(CString& strPath) const
-{
-    CString strTemp(m_ofn.lpstrFile);
-    strPath = strTemp.Left(m_ofn.nFileOffset);
-}
-
-/*
-BEGIN_MESSAGE_MAP(CDirSelectDlg, CFileDialog)
-    //{{AFX_MSG_MAP(CDirSelectDlg)
-    //}}AFX_MSG_MAP
-END_MESSAGE_MAP()
-*/
-
-BOOL CDirSelectDlg::OnInitDialog()
-{
-    CFileDialog::OnInitDialog();
-
-    GetDlgItem(IDC_DFP_STATIC_FILE_NAME)->ShowWindow(SW_HIDE);
-    GetDlgItem(IDC_DFP_FILE_NAME)->ShowWindow(SW_HIDE);
-    GetDlgItem(IDC_DFP_FILE_LIST)->ShowWindow(SW_HIDE);
-    GetDlgItem(IDC_DFP_STATIC_TYPE)->ShowWindow(SW_HIDE);
-    GetDlgItem(IDC_DFP_TYPE_LIST)->ShowWindow(SW_HIDE);
-
-    // If the file name field is empty, or has a wildcard in it when the 
-    // user clicks OK, the dialog will not close.  Thus, we need to put
-    // some dummy text in there.
-    
-    SetDlgItemText(IDC_DFP_FILE_NAME, "none");
-    GetDlgItem(IDC_DFP_DIR_LIST)->SetFocus();
-    return FALSE;
-}
-
-#else
-
     CDirSelectDlg::CDirSelectDlg (LPCTSTR lpcszCaption, CWnd* pWndParent, LPCTSTR lpcszInitialDir)
         : m_folder(lpcszInitialDir), m_caption(lpcszCaption), m_pWndParent(pWndParent)
     {
@@ -200,7 +146,5 @@ BOOL CDirSelectDlg::OnInitDialog()
 
         return retVal;
     }
-
-#endif
 
 };//namespace Controls

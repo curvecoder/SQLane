@@ -48,7 +48,6 @@
 #define IDD_OE_WORKSPACE                1428
 #define IDD_ERROR_SMALL                 1429
 #define IDD_OE_SQL_FORMAT               1430
-#define IDD_OE_SQL_FORMAT2              1431
 // Help ids of the CPropTree based settings pages. These pages no longer have a
 // dialog template of their own - they all use the shared empty IDD_PROPTREE_PAGE
 // (Controls/PropTreePage.rc) and pass this id to Controls::CPropTreePage, which
@@ -71,7 +70,6 @@
 #define IDC_OE_FMT_SELECT_LIST_MAX_LEN      1044
 #define IDC_OE_FMT_FROM_LIST_ENABLED        1045
 #define IDC_OE_FMT_FROM_LIST_MAX_LEN        1046
-#define IDC_OE_FMT_ALIGN_ALIASES            1047
 #define IDC_OE_FMT_BLOCK_MAX_LEN            1048
 #define IDC_OE_FMT_SELECT_STMT_ENABLED      1049
 #define IDC_OE_FMT_SELECT_STMT_MAX_LEN      1050
@@ -79,7 +77,6 @@
 #define IDC_OE_FMT_GROUPBY_LIST_MAX_LEN     1052
 #define IDC_OE_FMT_ORDERBY_LIST_ENABLED     1053
 #define IDC_OE_FMT_ORDERBY_LIST_MAX_LEN     1054
-#define IDC_OE_FMT_SET_OP_BLANK_LINE        1055
 #define IDC_OE_FMT_CASE_WHEN_MAX_LEN        1056
 // 1057..1059 used to be the CPropTree control ids of the tree based settings
 // pages; those pages now share IDC_PTP_TREE from Controls/PropTreePage.rh.

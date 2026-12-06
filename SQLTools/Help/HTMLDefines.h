@@ -13,7 +13,6 @@
 #define HID_SQL_ERR_HELP                        0x18020
 #define HID_SQL_OBJ_VIEWER                      0x18021
 #define HID_VIEW_PROPERTIES                     0x18022
-#define HID_SQL_PLAN_VIEWER                     0x18024
 #define HID_CUSTOM_SPLITTER_DEF                 0x18025
 #define HID_CUSTOM_SPLITTER_DOWN                0x18027
 #define HID_CUSTOM_SPLITTER_UP                  0x18028
@@ -126,7 +125,6 @@
 #define HID_DS_LOAD_ALL_IN_ONE                  0x19548
 #define HID_DS_DROP                             0x19549
 #define HID_DS_COMPILE                          0x1954A
-#define HID_DS_DELETE                           0x1954B
 #define HID_DS_REFRESH                          0x1954C
 #define HID_DS_OTHER                            0x1954D
 #define HID_DS_OPTIONS                          0x1954E
@@ -223,18 +221,15 @@
 #define HIDD_DB_TRUNCATE                        0x200B1
 #define HIDD_CONNECT_SETTINGS                   0x200BD
 #define HIDD_INITIAL_SETUP                      0x200CC
-#define HIDD_DFP_DIRSELECT                      0x207D0
 #define HIDD_ABOUTBOX                           0x22710
 #define HIDD_CONNECT                            0x22711
 #define HIDD_PROP_SCRIPT                        0x2271D
 #define HIDD_PROP_SERVER                        0x2271E
-#define HIDD_PLAN_VIEWER                        0x22720
 #define HIDD_DBS_PROP_TABLE                     0x22721
 #define HIDD_FILE_FIND                          0x22723
 #define HIDD_WORKBOOK_BAR                       0x22724
 #define HIDD_ES_FILTER_PAGE                     0x22725
 #define HIDD_ES_MAIN_PAGE                       0x22726
-#define HIDD_DB_DELETE                          0x22727
 #define HIDD_PROP_HISTORY                       0x22728
 #define HIDD_PROP_AUTOCOMPLETE                  0x2272A
  
@@ -548,7 +543,6 @@
 #define HIDD_OE_WORKSPACE                       0x20594
 #define HIDD_ERROR_SMALL                        0x20595
 #define HIDD_OE_SQL_FORMAT                      0x20596
-#define HIDD_OE_SQL_FORMAT2                     0x20597
 #define HIDD_OE_SQL_FORMAT_TREE                 0x20598
 #define HIDD_OE_PLSQL_OUTLINE_TREE              0x20599
 #define HIDD_OE_EDITING_TREE                    0x2059A

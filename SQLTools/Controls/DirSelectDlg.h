@@ -25,26 +25,6 @@
 
 namespace Controls
 {
-#if !(_MFC_VER >= 0x0600)
-
-	class CDirSelectDlg : public CFileDialog
-	{
-	private:
-		static DWORD c_dwFlags;
-		static const TCHAR* c_pcszFilter;
-
-	public:
-		CDirSelectDlg(LPCTSTR lpcszCaption, CWnd* pWndParent = NULL, LPCTSTR lpcszInitialDir = NULL );
-		void GetPath(CString& strPath) const;
-
-	protected:
-		//{{AFX_MSG(CDirSelectDlg)
-		virtual BOOL OnInitDialog();
-		//}}AFX_MSG
-	//	DECLARE_MESSAGE_MAP()
-	};
-
-#else
 
 	class CDirSelectDlg
 	{
@@ -58,8 +38,6 @@ namespace Controls
 		CWnd* m_pWndParent;
 		CString m_folder, m_caption;
 	};
-
-#endif
 
 };//namespace Controls
 

@@ -99,11 +99,8 @@
 #define IDC_CL_AS_LIST                  1017
 #define IDC_CL_AS_REPORT                1018
 #define IDC_CL_LOAD                     1035
-#define IDC_DFP_NETWORK                 1037
 #define IDC_CL_LOAD_ALL_IN_ONE          1038
-#define IDC_DFP_HELP_BUTTON             1038
 #define IDC_C_PROFILES                  1039
-#define IDC_DFP_READ_ONLY               1040
 #define IDC_C_DIRECT_CONNECTION         1042
 #define IDC_GRID_PROP_MAX_COLUMN_LENGTH_SPIN 1042
 #define IDC_SERV_PROP_OUTPUT_SIZE_SPIN  1042
@@ -117,10 +114,6 @@
 #define IDC_GRID_PROP_MAX_BLOB_HEX_LENGTH_SPIN 1045
 #define IDC_C_SLOW                      1046
 #define IDC_GRID_PROP_MULTILINE_COUNT_SPIN 1046
-#define IDC_DFP_STATIC_DIR              1088
-#define IDC_DFP_STATIC_TYPE             1089
-#define IDC_DFP_STATIC_FILE_NAME        1090
-#define IDC_DFP_STATIC_DRIVE            1091
 #define IDC_EDIT_PROP_AUTO_INDENT       1100
 #define IDC_EDIT_PROP_CREATE_FIRST_WINDOW_MAXIMIZED 1101
 #define IDC_EDIT_PROP_DEFAULT_SELECTIONS 1102
@@ -135,11 +128,6 @@
 #define IDC_EDIT_PROP_NORM_KEYWORDS     1112
 #define IDC_EDIT_PROP_NORM_FUNC_KEYWORDS 1113
 #define IDC_EDIT_PROP_NORM_USER_KEYWORDS 1114
-#define IDC_DFP_FILE_LIST               1120
-#define IDC_DFP_DIR_LIST                1121
-#define IDC_DFP_TYPE_LIST               1136
-#define IDC_DFP_DRIVE_LIST              1137
-#define IDC_DFP_FILE_NAME               1152
 #define IDC_SERV_PROP_DATE_FORMAT       1313
 #define IDC_SERV_PROP_AUTOCOMMIT        1314
 #define IDC_SERV_PROP_OBJECT_CACHE      1315
@@ -208,13 +196,11 @@
 #define IDC_ES_INDEX_TABLESPACE         1365
 #define IDC_ES_FULL_PATH                1366
 #define ID_CNF_TEXT                     1366
-#define IDC_DBD_COMMIT_AFTER            1366
 #define IDC_SERV_PROP_PLAN_TABLE        1366
 #define IDC_PROP_HIST_COUNT             1366
 #define IDC_ABORT_CONNECTION            1366
 #define IDC_CS_PASSWORD1                1366
 #define IDC_GOO2_COMMA_CHAR             1366
-#define IDC_DBD_COMMIT_AFTER_ROW        1367
 #define IDC_PROP_HIST_SIZE              1367
 #define IDC_GOO2_QUOTE_CHAR             1367
 #define IDC_ES_FOLDER_OPTIONS           1368
@@ -274,10 +260,8 @@
 #define IDC_GOO_PLSQL5                  1387
 #define IDC_OVP_COMBO_SELECTOR          1387
 #define IDC_GOO_FILENAME_TEMPLATE_LABEL 1388
-#define IDC_DBD_DONT_COMMIT             1388
 #define IDC_OVP_SCHEMAS_WITH_OBJECTS    1388
 #define IDC_GOO_FILENAME_TEMPLATE       1389
-#define IDC_DBD_COMMIT                  1389
 #define IDC_GOO_SUBSTITUTION            1390
 #define IDC_DBT_CASCADE                 1391
 #define IDC_GRID_PROP_SKIP_LOBS         1391
@@ -356,7 +340,6 @@
 #define IDC_DS_REFRESH                  1608
 #define IDC_DS_STATUS                   1616
 #define IDC_DS_TYPE_COMBO               1617
-#define IDD_DFP_DIRSELECT               2000
 #define IDC_PFC_RESET_ALL               2001
 #define IDC_PFC_ITEMS                   2002
 #define IDC_EF_GLOBAL                   2003
@@ -365,13 +348,11 @@
 #define IDD_CONNECT                     10001
 #define IDD_PROP_SCRIPT                 10013
 #define IDD_PROP_SERVER                 10014
-#define IDD_PLAN_VIEWER                 10016
 #define IDD_DBS_PROP_TABLE              10017
 #define IDD_FILE_FIND                   10019
 #define IDD_WORKBOOK_BAR                10020
 #define IDD_ES_FILTER_PAGE              10021
 #define IDD_ES_MAIN_PAGE                10022
-#define IDD_DB_DELETE                   10023
 #define IDD_PROP_HISTORY                10024
 #define IDD_PROP_AUTOCOMPLETE           10026
 #define ID_APP_SETTINGS                 32768
@@ -384,7 +365,6 @@
 #define ID_SQL_ERR_HELP                 32800
 #define ID_SQL_OBJ_VIEWER               32801
 #define ID_VIEW_PROPERTIES              32802
-#define ID_SQL_PLAN_VIEWER              32804
 #define ID_CUSTOM_SPLITTER_DEF          32805
 #define ID_CUSTOM_SPLITTER_DOWN         32807
 #define ID_CUSTOM_SPLITTER_UP           32808
@@ -498,7 +478,6 @@
 #define ID_DS_LOAD_ALL_IN_ONE           38216
 #define ID_DS_DROP                      38217
 #define ID_DS_COMPILE                   38218
-#define ID_DS_DELETE                    38219
 #define ID_DS_REFRESH                   38220
 #define ID_DS_OTHER                     38221
 #define ID_DS_OPTIONS                   38222

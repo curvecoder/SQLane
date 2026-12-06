@@ -254,7 +254,6 @@ void CSQLToolsApp::InitGUICommand ()
     Platform::GUICommandDictionary::InsertCommand("View.ObjectTree",                 ID_SQL_OBJ_VIEWER);
     Platform::GUICommandDictionary::InsertCommand("View.ObjectTreeSetFocus",         ID_SQL_OBJ_VIEWER_SETFOCUS);
     Platform::GUICommandDictionary::InsertCommand("View.Properties",                 ID_VIEW_PROPERTIES);
-    Platform::GUICommandDictionary::InsertCommand("View.ExplainPlan",                ID_SQL_PLAN_VIEWER);
     Platform::GUICommandDictionary::InsertCommand("View.ObjectList",                 ID_SQL_DB_SOURCE);
     Platform::GUICommandDictionary::InsertCommand("View.CodeOutline",                ID_VIEW_CODE_OUTLINE);
     Platform::GUICommandDictionary::InsertCommand("View.FindInFiles",                ID_FILE_SHOW_GREP_OUTPUT);

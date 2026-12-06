@@ -362,9 +362,6 @@
     <None Include="Help\working_with_svn.htm">
       <Filter>HTML Help Topics</Filter>
     </None>
-    <None Include="Controls\DirSelectDlg.dlg">
-      <Filter>Controls</Filter>
-    </None>
     <None Include="Controls\ManagedListCtrlFilterDlg.aps">
       <Filter>Controls</Filter>
     </None>
@@ -1047,9 +1044,6 @@
       <Filter>DatabaseBrowser\ObjectList</Filter>
     </ClInclude>
     <ClInclude Include="DatabaseBrowser\DbSourceWnd.h">
-      <Filter>DatabaseBrowser\ObjectList</Filter>
-    </ClInclude>
-    <ClInclude Include="DatabaseBrowser\DeleteTableDataDlg.h">
       <Filter>DatabaseBrowser\ObjectList</Filter>
     </ClInclude>
     <ClInclude Include="DatabaseBrowser\DBBrowserInvalidObjectList.h">
@@ -2313,9 +2307,6 @@
       <Filter>DatabaseBrowser\ObjectList</Filter>
     </ClCompile>
     <ClCompile Include="DatabaseBrowser\DbSourceWnd.cpp">
-      <Filter>DatabaseBrowser\ObjectList</Filter>
-    </ClCompile>
-    <ClCompile Include="DatabaseBrowser\DeleteTableDataDlg.cpp">
       <Filter>DatabaseBrowser\ObjectList</Filter>
     </ClCompile>
     <ClCompile Include="DatabaseBrowser\TableTruncateOptionsDlg.cpp">
