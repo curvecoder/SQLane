@@ -193,6 +193,10 @@ void ExplainPlanView2::OnContextMenu (CWnd* /*pWnd*/, CPoint pos)
         for (int i = 0; i < 4; ++i)
             pPopup->RemoveMenu(0, MF_BYPOSITION);
 
+    // This override replaces GridView::OnContextMenu, so it has to run the update loop itself:
+    // without it Copy, Copy as Markdown, Open in Editor and Export kept their GRAYED resource state.
+    UpdatePopupMenuState(pPopup);
+
     if (pos.x == -1 && pos.y == -1) // invoked by keyboard
     {
         if (m_pController->IsCurrentVisible())
@@ -239,8 +243,6 @@ void ExplainPlanView2::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSys
 
     pPopupMenu->EnableMenuItem(ID_SQL_DESCRIBE, !GetObjectName().empty() ? MF_BYCOMMAND|MF_ENABLED : MF_BYCOMMAND|MF_GRAYED);
     pPopupMenu->EnableMenuItem(ID_EXPLAIN_PLAN_ITEM_PROPERTIES, m_pController->GetSource()->GetCount(edVert) > 0 ? MF_BYCOMMAND|MF_ENABLED : MF_BYCOMMAND|MF_GRAYED);
-    // E.1: the plan menu runs no CCmdUI loop, so the item is enabled here like the two above.
-    pPopupMenu->EnableMenuItem(ID_GRID_COPY_AS_MARKDOWN, m_pController->GetSource()->GetCount(edVert) > 0 ? MF_BYCOMMAND|MF_ENABLED : MF_BYCOMMAND|MF_GRAYED);
 }
 
 void ExplainPlanView2::OnExplainPlanIemProperties ()

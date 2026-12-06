@@ -719,45 +719,50 @@ void GridView::OnContextMenu (CWnd*, CPoint pos)
         CMenu* pPopup = menu.GetSubMenu(0);
         ASSERT(pPopup != NULL);
 
-        // MFC never runs this loop for a view-owned popup, so the update handlers do not fire and
-        // every GRAYED item stays gray. Do not set m_pSubMenu: CCmdUI::Enable returns early if it is.
-        CCmdUI cmdUI;
-        cmdUI.m_pOther     = NULL;
-        cmdUI.m_pMenu      = pPopup;
-        cmdUI.m_nIndexMax  = pPopup->GetMenuItemCount();
-
-        for (UINT i = 0; i < cmdUI.m_nIndexMax; i++)
-        {
-            cmdUI.m_nIndex = i;
-            cmdUI.m_nID    = pPopup->GetMenuItemID(i);
-            cmdUI.DoUpdate(this, FALSE);
-
-            // Walk submenus (1 level)
-            CMenu* pSubMenu = pPopup->GetSubMenu(i);
-            if (pSubMenu != NULL)
-            {
-                UINT nSubItemCount = pSubMenu->GetMenuItemCount();
-                for (UINT j = 0; j < nSubItemCount; j++)
-                {
-                    cmdUI.m_nIndex = j;
-                    cmdUI.m_pMenu  = pSubMenu;
-                    cmdUI.m_nID    = pSubMenu->GetMenuItemID(j);
-                    cmdUI.DoUpdate(this, FALSE);
-                }
-                // Restore for next iteration
-                cmdUI.m_pMenu = pPopup;
-            }
-        }
+        UpdatePopupMenuState(pPopup);
 
         //Platform::GUICommandDictionary::AddAccelDescriptionToMenu(pPopup->m_hMenu);
         pPopup->TrackPopupMenu(TPM_LEFTALIGN | TPM_RIGHTBUTTON, pos.x, pos.y, this);
     }
 }
 
+void GridView::UpdatePopupMenuState (CMenu* pPopup)
+{
+    // MFC never runs this loop for a view-owned popup, so the update handlers do not fire and
+    // every GRAYED item stays gray. Do not set m_pSubMenu: CCmdUI::Enable returns early if it is.
+    CCmdUI cmdUI;
+    cmdUI.m_pOther     = NULL;
+    cmdUI.m_pMenu      = pPopup;
+    cmdUI.m_nIndexMax  = pPopup->GetMenuItemCount();
+
+    for (UINT i = 0; i < cmdUI.m_nIndexMax; i++)
+    {
+        cmdUI.m_nIndex = i;
+        cmdUI.m_nID    = pPopup->GetMenuItemID(i);
+        cmdUI.DoUpdate(this, FALSE);
+
+        // Walk submenus (1 level)
+        CMenu* pSubMenu = pPopup->GetSubMenu(i);
+        if (pSubMenu != NULL)
+        {
+            UINT nSubItemCount = pSubMenu->GetMenuItemCount();
+            for (UINT j = 0; j < nSubItemCount; j++)
+            {
+                cmdUI.m_nIndex = j;
+                cmdUI.m_pMenu  = pSubMenu;
+                cmdUI.m_nID    = pSubMenu->GetMenuItemID(j);
+                cmdUI.DoUpdate(this, FALSE);
+            }
+            // Restore for next iteration
+            cmdUI.m_pMenu = pPopup;
+        }
+    }
+}
+
 void GridView::OnInitMenuPopup (CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu)
 {
-    // No hardcoded EnableMenuItem list here. Enablement lives only in the manual CCmdUI loop in
-    // OnContextMenu, so there is one source of truth rather than two that can disagree.
+    // No hardcoded EnableMenuItem list here. Enablement lives only in UpdatePopupMenuState, run
+    // before the menu is tracked, so there is one source of truth rather than two that can disagree.
     CView::OnInitMenuPopup(pPopupMenu, nIndex, bSysMenu);
 }
 

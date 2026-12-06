@@ -136,6 +136,9 @@ protected:
     afx_msg void OnFileExport();
     afx_msg LRESULT OnGetFont (WPARAM, LPARAM);
     afx_msg void OnContextMenu(CWnd* pWnd, CPoint pos);
+    // Runs the update handlers over a context menu this view owns, before TrackPopupMenu. A derived
+    // view that loads its own menu calls it as well, or its grid commands stay grayed.
+    void UpdatePopupMenuState (CMenu* pPopup);
     afx_msg void OnSettingChange (UINT uFlags, LPCTSTR lpszSection);
 
     DECLARE_MESSAGE_MAP()
