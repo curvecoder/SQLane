@@ -26,7 +26,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -70,22 +70,22 @@ namespace OraMetaDict
             "AND <NAME> <EQUAL> :name";         // <NAME> may be table_name or grantee
 
     static
-    void load_grant_by (Dictionary& dict, OciConnect& con,
+    void load_grant_by (Dictionary& dict, DictionarySession& con,
                         const char* owner, const char* name, 
                         bool useLike, bool byGrantor);
 
 void Loader::LoadGrantByGrantors (const char* owner, const char* name, bool useLike)
 {
-    load_grant_by(m_dictionary, m_connect, owner, name, useLike, true/*byGrantor*/);
+    load_grant_by(m_dictionary, m_session, owner, name, useLike, true/*byGrantor*/);
 }
 
 void Loader::LoadGrantByGranteies (const char* owner, const char* grantee, bool useLike)
 {
-    load_grant_by(m_dictionary, m_connect, owner, grantee, useLike, false/*byGrantor*/);
+    load_grant_by(m_dictionary, m_session, owner, grantee, useLike, false/*byGrantor*/);
 }
 
     static
-    void load_grant_by (Dictionary& dict, OciConnect& con,
+    void load_grant_by (Dictionary& dict, DictionarySession& con,
                         const char* owner, const char* name, 
                         bool useLike, bool byGrantor)
     {
@@ -95,7 +95,7 @@ void Loader::LoadGrantByGranteies (const char* owner, const char* grantee, bool 
         subst.AddPair("<RULE>", con.GetVersion() < OCI8::esvServer10X? "RULE" : "");
         subst << csz_grant_sttm;
         
-        OciCursor cur(con, subst.GetResult(), 1000);
+        DictionaryQuery cur(con, subst.GetResult(), 1000);
 
         cur.Bind(":owner", owner);
         cur.Bind(":name",  name);

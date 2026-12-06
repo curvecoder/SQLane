@@ -52,10 +52,10 @@ target_include_directories(sqltools_strict PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/S
 target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options boost_regex_posix)
 
 # The editor's legacy sources (EditContext, Storage, UndoStack, Settings, LanguageSupportFactory and its language
-# supports), compiled outside the strict rules so that the editor can be tested on Linux. They go strict one
-# at a time, like the rest of the list; until then no -Werror and no strict warnings apply to them. Their
-# Win32 and MFC calls are answered by compat/winapi, written for GCC and Clang: MSVC has the real ones, and
-# MSBuild builds the application with them, so this library is not built by MSVC.
+# supports) and the dictionary loaders of MetaDictionary, compiled outside the strict rules so that they can be
+# tested on Linux. They go strict one at a time, like the rest of the list; until then no -Werror and no strict
+# warnings apply to them. Their Win32 and MFC calls are answered by compat/winapi, written for GCC and Clang:
+# MSVC has the real ones, and MSBuild builds the application with them, so this library is not built by MSVC.
 if(NOT MSVC)
     find_package(Threads REQUIRED)
     # TinyXML, vendored with the application: the editor reads its language definitions with it.
@@ -102,7 +102,20 @@ if(NOT MSVC)
         SQLTools/OpenEditor/OEPlsSqlSyntaxImpl.cpp
         SQLTools/OpenEditor/OEPlsSqlSyntaxImpl2.cpp
         SQLTools/OpenEditor/OESmartIndent.cpp
-        SQLTools/OpenEditor/OETemplates.cpp)
+        SQLTools/OpenEditor/OETemplates.cpp
+        SQLTools/MetaDictionary/Loader.cpp
+        SQLTools/MetaDictionary/Loader_Cluster.cpp
+        SQLTools/MetaDictionary/Loader_Constraint.cpp
+        SQLTools/MetaDictionary/Loader_DBLink.cpp
+        SQLTools/MetaDictionary/Loader_Grant.cpp
+        SQLTools/MetaDictionary/Loader_Index.cpp
+        SQLTools/MetaDictionary/Loader_PLSCode.cpp
+        SQLTools/MetaDictionary/Loader_Sequence.cpp
+        SQLTools/MetaDictionary/Loader_SnapshotLog.cpp
+        SQLTools/MetaDictionary/Loader_Synonym.cpp
+        SQLTools/MetaDictionary/Loader_Table.cpp
+        SQLTools/MetaDictionary/Loader_Trigger.cpp
+        SQLTools/MetaDictionary/Loader_View.cpp)
     target_compile_features(sqltools_editor PUBLIC cxx_std_17)
     # compat/winapi first: its stdafx.h replaces the MFC one for "#include "stdafx.h"".
     target_include_directories(sqltools_editor BEFORE PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/compat/winapi")

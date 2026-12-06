@@ -29,7 +29,7 @@
 //          Copy-constraction & assign-operation is not supported.
 //
 
-#include <OCI8/Connect.h>
+#include "MetaDictionary/DictionarySession.h"
 
 
 namespace OraMetaDict 
@@ -39,15 +39,13 @@ namespace OraMetaDict
     template<class T> class Variable;
     using namespace std;
 
-    class Loader : OCI8::Object
+    class Loader
     {
     public:
-        Loader (OCI8::Connect&, Dictionary&);
+        Loader (DictionarySession&, Dictionary&);
 
         // init private data & load shared objects (tablespaces & users) into the dictionary
         void Init ();
-        // reset state on disconnect
-        virtual void Close (bool purge = false);
 
         // load procedures
         void LoadClusters         (const char* owner, const char* name, bool useLike);
@@ -80,10 +78,10 @@ namespace OraMetaDict
         static bool IsYes (const char*);
         static bool IsYes (const string&);
 
-        static void Read (OciCursor& cur, int col, Variable<int>& par);
-        static void Read (OciCursor& cur, int col, Variable<string>& par);
-        static void ReadYes (OciCursor& cur, int col, Variable<bool>& par);
-        static void Read (OciCursor& cur, int col, Variable<bool>& par, const char* trueVal);
+        static void Read (DictionaryQuery& cur, int col, Variable<int>& par);
+        static void Read (DictionaryQuery& cur, int col, Variable<string>& par);
+        static void ReadYes (DictionaryQuery& cur, int col, Variable<bool>& par);
+        static void Read (DictionaryQuery& cur, int col, Variable<bool>& par, const char* trueVal);
 
         const std::string& GetCurrentSchema () const { return m_strCurSchema; }
     private:
@@ -93,9 +91,7 @@ namespace OraMetaDict
         void loadSequences   (const char* owner, const char* name, bool byTable, bool useLike);
 
         Dictionary& m_dictionary;
-        OCI8::Connect& m_connect;
-        
-        bool m_isOpen; 
+        DictionarySession& m_session;
         std::string m_strCurSchema;
 
         // copy-constraction & assign-operation is not supported

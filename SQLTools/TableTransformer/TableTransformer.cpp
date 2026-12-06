@@ -24,6 +24,7 @@
 #include "MetaDictionary/TextOutput.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "MetaDictionary/Loader.h"
+#include "MetaDictionary/OciDictionarySession.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h"
 #include "OCI8/ACursor.h"
 #include "OCI8/BCursor.h"
@@ -229,7 +230,8 @@ void generate_unique_name (OciConnect& connect,
                 ActivePrimeExecutionOnOff onOff;
 
                 Dictionary dict;
-                Loader loader(connect, dict);
+                OciDictionarySession session(connect);
+                Loader loader(session, dict);
                 loader.Init();
 
                 loader.LoadTables(m_schema.c_str(), m_table.c_str(), false/*bUseLike*/);

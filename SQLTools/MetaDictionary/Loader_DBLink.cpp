@@ -26,7 +26,7 @@
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "Text/Substitutor.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -65,10 +65,10 @@ void Loader::LoadDBLinks (const char* owner, const char* name, bool useLike)
     subst.AddPair("<V_DB_LINKS>", useAll ? "sys.all_db_links" : "user_db_links");
     subst.AddPair("<OWNER_EQL>",  useAll ? " AND owner = :owner" : "");
     subst.AddPair("<EQUAL>",      useLike ? "like" : "=");
-    subst.AddPair("<RULE>",       m_connect.GetVersion() < OCI8::esvServer10X? "/*+RULE*/" : "");
+    subst.AddPair("<RULE>",       m_session.GetVersion() < OCI8::esvServer10X? "/*+RULE*/" : "");
     subst << csz_dbl_sttm;
 
-    OciCursor cur(m_connect, subst.GetResult());
+    DictionaryQuery cur(m_session, subst.GetResult());
     
     if (useAll) 
         cur.Bind(":owner", owner);

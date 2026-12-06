@@ -36,7 +36,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -216,9 +216,9 @@ namespace OraMetaDict
     const int cn_inx_exp_column_position     = 0;
     const int cn_inx_exp_column_expressoin   = 1;
 
-    static void load_iot_overflow (OciConnect&, Index&, Table&);
-    static void load_part_info  (OciConnect&, Index&);
-    void load_part_info (OciConnect& con, Table& table);
+    static void load_iot_overflow (DictionarySession&, Index&, Table&);
+    static void load_part_info  (DictionarySession&, Index&);
+    void load_part_info (DictionarySession& con, Table& table);
 
 void Loader::LoadIndexes (const char* owner, const char* table, bool useLike)
 {
@@ -230,13 +230,13 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
     bool useDba = isCluster && m_strCurSchema.compare(owner);
     try
     {
-        OCI8::EServerVersion ver = m_connect.GetVersion();
+        OCI8::EServerVersion ver = m_session.GetVersion();
         Text::Substitutor subst;
 
         subst.AddPair("<OWNER>", byTable  ? "table_owner" : "owner");
         subst.AddPair("<NAME>",  byTable  ? "table_name"  : "index_name");
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
-        subst.AddPair("<RULE>", m_connect.GetVersion() < OCI8::esvServer10X? "/*+RULE*/" : "");
+        subst.AddPair("<RULE>", m_session.GetVersion() < OCI8::esvServer10X? "/*+RULE*/" : "");
 
         subst.AddPair("<COMPRESSION>"  , (ver > OCI8::esvServer80X) ? "compression"   : "NULL"           );
         subst.AddPair("<PREFIX_LENGTH>", (ver > OCI8::esvServer80X) ? "prefix_length" : "To_Number(NULL)");
@@ -265,7 +265,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
     
         subst << (!isCluster ? csz_tab_index_sttm : csz_clu_index_sttm);
 
-        OciCursor cur(m_connect, subst.GetResult(), 50);
+        DictionaryQuery cur(m_session, subst.GetResult(), 50);
         
         cur.Bind(":owner", owner);
         cur.Bind(":name",  table);
@@ -320,7 +320,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                 if (index.m_Type == IndexType::FunctionBased 
                 || index.m_Type == IndexType::FunctionBasedBitmap)
                 {
-                    OciCursor cur_exp(m_connect, csz_ind_exp_sttm, 1, 4 * 1024);
+                    DictionaryQuery cur_exp(m_session, csz_ind_exp_sttm, 1, 4 * 1024);
                     
                     cur_exp.Bind(":owner", index.Owner().c_str());
                     cur_exp.Bind(":name",  index.Name().c_str());
@@ -375,7 +375,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                 Loader::Read(cur, cn_inx_buffer_pool, index.m_strBufferPool);
 
                 if (Loader::IsYes(cur.ToString(cn_inx_partitioned)))
-                    load_part_info(cur.GetConnect(), index);
+                    load_part_info(cur.Session(), index);
 
                 try
                 {
@@ -392,7 +392,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                         table.m_setIndexes.insert(strKey);
 
                         if (index.m_Type == IndexType::IotTop)
-                            load_iot_overflow(cur.GetConnect(), index, table);
+                            load_iot_overflow(cur.Session(), index, table);
                     }
                 }
                 catch (const XNotFound&) 
@@ -415,9 +415,9 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
             }
         }
     }
-    catch (const OciException& x)
+    catch (const std::exception& x)
     {
-        if (useDba && x == 942)
+        if (useDba && m_session.ServerErrorCode(x) == 942)
         {
             _CHECK_AND_THROW_(0, "DBA_INDEXES or DBA_CLUSTERS is not accessble! "
                                "Can't capture claster table definition. "
@@ -433,7 +433,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
 ////////////////////////////////////////////////////////////////////////////////
 
     static
-    void prepare_cursor (OciCursor& cur, const char* sttm, const char* owner, const char* name, bool useLike, bool byTable)
+    void prepare_cursor (DictionaryQuery& cur, const char* sttm, const char* owner, const char* name, bool useLike, bool byTable)
     {
         Text::Substitutor subst;
 
@@ -441,7 +441,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
         subst.AddPair("<NAME>",  byTable  ? "table_name"  : "index_name");
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
 
-        OCI8::EServerVersion ver = cur.GetConnect().GetVersion();
+        OCI8::EServerVersion ver = cur.Session().GetVersion();
         
         subst.AddPair("<RULE>"                      , (ver < OCI8::esvServer10X) ? "/*+RULE*/" : "");
         subst.AddPair("<COMPOSITE>"                 , (ver > OCI8::esvServer80X) ? "composite" : "NULL");
@@ -513,9 +513,9 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
             "AND v1.table_owner = :owner";
 
     static 
-    void load_iot_overflow (OciConnect& con, Index& index, Table& table)
+    void load_iot_overflow (DictionarySession& con, Index& index, Table& table)
     {
-        OciCursor cur(con, 1);
+        DictionaryQuery cur(con, 1);
         prepare_cursor(cur, csz_iot_owrflw_sttm, index.Owner().c_str(), index.m_strTableName.c_str(), false, false);
         
         cur.Execute();
@@ -741,13 +741,13 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
           "ORDER BY partition_position";
 
     static 
-    void load_part_info  (OciConnect& con, Index& index)
+    void load_part_info  (DictionarySession& con, Index& index)
     {
         index.m_PartitioningType = PartitioningType::None;
         index.m_subpartitioningType = PartitioningType::None;
 
         {
-            OciCursor cur(con);
+            DictionaryQuery cur(con);
             
             prepare_cursor(cur, csz_part_info_sttm, index.Owner().c_str(), index.Name().c_str(), false, false);
             
@@ -848,7 +848,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
         }
 
         {
-            OciCursor cur(con);
+            DictionaryQuery cur(con);
             
             prepare_cursor(cur, csz_part_col_sttm, index.Owner().c_str(), index.Name().c_str(), false, false);
             
@@ -860,7 +860,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
         }
 
         {
-            OciCursor cur(con);
+            DictionaryQuery cur(con);
             string sttm = csz_part_sttm;
             sttm += (index.m_subpartitioningType != PartitioningType::None) ? csz_subpart_sttm : csz_part_order_by_sttm;
             prepare_cursor(cur, sttm.c_str(), index.Owner().c_str(), index.Name().c_str(), false, false);
@@ -933,7 +933,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
 
         if (index.m_Type == IndexType::IotTop)
         {
-            OciCursor cur(con);
+            DictionaryQuery cur(con);
             
             prepare_cursor(cur, csz_overflow_part_sttm, index.Owner().c_str(), index.Name().c_str(), false, false);
             

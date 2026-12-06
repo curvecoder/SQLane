@@ -34,7 +34,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -95,7 +95,7 @@ namespace OraMetaDict
         "ORDER BY line";
 
     static
-    void load_code (Dictionary& dict, OciConnect& con,
+    void load_code (Dictionary& dict, DictionarySession& con,
                     const char* owner, const char* name, const char* type);
 
 
@@ -103,11 +103,11 @@ namespace OraMetaDict
     {
         if (!useLike)
         {
-            load_code(m_dictionary, m_connect, owner, name, type);
+            load_code(m_dictionary, m_session, owner, name, type);
         }
         else
         {
-            OciCursor cur(m_connect, csz_enum_sttm);
+            DictionaryQuery cur(m_session, csz_enum_sttm);
 
             cur.Bind(":owner", owner);
             cur.Bind(":name",  name);
@@ -116,13 +116,13 @@ namespace OraMetaDict
             cur.Execute();
             while (cur.Fetch())
             {
-                load_code(m_dictionary, m_connect, owner, cur.ToString(cn_name).c_str(), type);
+                load_code(m_dictionary, m_session, owner, cur.ToString(cn_name).c_str(), type);
             }
         }
     }
 
     static
-    void load_code (Dictionary& dict, OciConnect& con,
+    void load_code (Dictionary& dict, DictionarySession& con,
                     const char* owner, const char* name, const char* type)
     {
         OCI8::EServerVersion servVer = con.GetVersion();
@@ -136,9 +136,9 @@ namespace OraMetaDict
         subst << sttm;
 
 #if TEST_LOADING_OVERFLOW
-        OciCursor cur(con, subst.GetResult(), 1000, 32);
+        DictionaryQuery cur(con, subst.GetResult(), 1000, 32);
 #else
-        OciCursor cur(con, subst.GetResult(), 1000, 192);
+        DictionaryQuery cur(con, subst.GetResult(), 1000, 192);
 #endif
         cur.Bind(":owner", owner);
         cur.Bind(":name",  name);
@@ -165,7 +165,7 @@ namespace OraMetaDict
                 ovrfSubst.AddPair("<RULE>", con.GetVersion() < OCI8::esvServer10X ? "/*+RULE*/" : "");
                 ovrfSubst << sttm;
 
-                OciCursor ovrfCur(con, ovrfSubst.GetResult(), 1, 4 * 1024);
+                DictionaryQuery ovrfCur(con, ovrfSubst.GetResult(), 1, 4 * 1024);
 
                 ovrfCur.Bind(":owner", owner);
                 ovrfCur.Bind(":name",  name);

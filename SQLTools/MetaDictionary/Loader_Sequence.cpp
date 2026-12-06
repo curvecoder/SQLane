@@ -27,7 +27,7 @@
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "Text/Substitutor.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -121,18 +121,18 @@ void Loader::LoadSequences (const char* owner, const char* name, bool useLike)
 
 void Loader::loadSequences (const char* owner, const char* name, bool byTable, bool useLike)
 {
-    if (byTable && m_connect.GetVersion() < OCI8::esvServer12X)
+    if (byTable && m_session.GetVersion() < OCI8::esvServer12X)
         return; // INDENTITY has been inroduced with 12c
 
     Text::Substitutor subst;
     subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
-    subst.AddPair("<RULE>", m_connect.GetVersion() < OCI8::esvServer10X ? "/*+RULE*/" : "");
-    subst << (m_connect.GetVersion() < OCI8::esvServer12X 
+    subst.AddPair("<RULE>", m_session.GetVersion() < OCI8::esvServer10X ? "/*+RULE*/" : "");
+    subst << (m_session.GetVersion() < OCI8::esvServer12X 
         ? csz_seq_sttm
         : (byTable ? csz_seq_by_tab_sttm_12c : csz_seq_sttm_12c)
         );
 
-    OciCursor cur(m_connect, subst.GetResult());
+    DictionaryQuery cur(m_session, subst.GetResult());
 
     cur.Bind(":owner", owner);
     cur.Bind(":name",  name);

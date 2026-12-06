@@ -26,7 +26,7 @@
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "Text/Substitutor.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -79,16 +79,16 @@ void Loader::LoadSnapshotLogs (const char* owner, const char* name, bool useLike
     bool useAll = m_strCurSchema.compare(owner) ? true : false;
 
     Text::Substitutor subst;
-    subst.AddPair("<RULE>", m_connect.GetVersion() < OCI8::esvServer10X ? "/*+RULE*/" : "");
+    subst.AddPair("<RULE>", m_session.GetVersion() < OCI8::esvServer10X ? "/*+RULE*/" : "");
     subst.AddPair("<V_SNAPSHOT_LOGS>", 
-            useAll ? (m_connect.GetVersion() >= OCI8::esvServer80X ? "sys.all_snapshot_logs" 
+            useAll ? (m_session.GetVersion() >= OCI8::esvServer80X ? "sys.all_snapshot_logs" 
                 : "dba_snapshot_logs")
                          : "user_snapshot_logs");
 
     subst.AddPair("<EQUAL>", useLike ? "like" : "=");
     subst << csz_log_sttm;
 
-    OciCursor cur(m_connect, subst.GetResult());
+    DictionaryQuery cur(m_session, subst.GetResult());
     
     cur.Bind(":owner", owner);
     cur.Bind(":name",  name);

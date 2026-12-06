@@ -23,6 +23,7 @@
 #include "DatabaseBrowser/DbBrowserList.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "MetaDictionary/Loader.h"
+#include "MetaDictionary/OciDictionarySession.h"
 #include "SQLWorksheet/SqlDocCreater.h"
 #include "Platform/AppGlobal.h"
 #include "Platform/ClipboardTransfer.h"
@@ -194,7 +195,8 @@ void DbBrowserList::DoSqlForSel (const char* taskName, const char* sttm, bool re
                 ActivePrimeExecutionOnOff onOff;
 
                 //Sleep(10000);
-                Loader loader(connect, m_dictionary);
+                OciDictionarySession session(connect);
+                Loader loader(session, m_dictionary);
                 loader.Init();
 
                 if (m_preload && !m_objects.empty())

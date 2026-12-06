@@ -30,7 +30,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -56,7 +56,7 @@ bool Loader::IsYes (const string& str)
     return (it != str.end() && (*it == 'Y' || *it == 'y')) ? true : false;
 }
 
- void Loader::Read (OciCursor& cur, int col, Variable<int>& par)
+ void Loader::Read (DictionaryQuery& cur, int col, Variable<int>& par)
  {
      if (cur.IsNull(col)) 
          par.SetNull();
@@ -74,7 +74,7 @@ bool Loader::IsYes (const string& str)
      }
  }
 
-void Loader::Read (OciCursor& cur, int col, Variable<string>& par)
+void Loader::Read (DictionaryQuery& cur, int col, Variable<string>& par)
 {
      if (cur.IsNull(col)) 
          par.SetNull();
@@ -82,7 +82,7 @@ void Loader::Read (OciCursor& cur, int col, Variable<string>& par)
          par.Set(cur.ToString(col));
 }
 
-void Loader::ReadYes (OciCursor& cur, int col, Variable<bool>& par)
+void Loader::ReadYes (DictionaryQuery& cur, int col, Variable<bool>& par)
 {
      if (cur.IsNull(col)) 
          par.SetNull();
@@ -90,7 +90,7 @@ void Loader::ReadYes (OciCursor& cur, int col, Variable<bool>& par)
          par.Set(Loader::IsYes(cur.ToString(col)));
 }
 
-void Loader::Read (OciCursor& cur, int col, Variable<bool>& par, const char* trueVal)
+void Loader::Read (DictionaryQuery& cur, int col, Variable<bool>& par, const char* trueVal)
 {
      if (cur.IsNull(col)) 
          par.SetNull();
@@ -98,11 +98,9 @@ void Loader::Read (OciCursor& cur, int col, Variable<bool>& par, const char* tru
          par.Set(cur.ToString(col) == trueVal);
 }
 
-Loader::Loader (OCI8::Connect& con, Dictionary& dict)
+Loader::Loader (DictionarySession& session, Dictionary& dict)
 : m_dictionary(dict),
-  m_connect(con),
-  OCI8::Object(con),
-  m_isOpen(false)
+  m_session(session)
 {
 }
 
@@ -136,18 +134,15 @@ LPSCSTR csz_init_sttm =
 // init private data & load shared objects (tablespaces & users) into the dictionary
 void Loader::Init ()
 {
-    _CHECK_AND_THROW_(m_connect.IsOpen(), "Connect isn't open!");
-    _CHECK_AND_THROW_(!m_isOpen, "Loader is already open!");
-
-    if (!m_isOpen)
+    _CHECK_AND_THROW_(m_session.IsOpen(), "Connect isn't open!");
     {
         Text::Substitutor subst;
-        subst.AddPair("<RULE>",                 (m_connect.GetVersion() < OCI8::esvServer10X)  ? "/*+RULE*/"  : "");
-        subst.AddPair("<LOGGING>",              (m_connect.GetVersion() > OCI8::esvServer73X)  ? "logging"   : "'YES'");
-        subst.AddPair("<DEF_TAB_COMPRESSION>",  (m_connect.GetVersion() > OCI8::esvServer9X)   ? "def_tab_compression"  : "'DISABLED'");
+        subst.AddPair("<RULE>",                 (m_session.GetVersion() < OCI8::esvServer10X)  ? "/*+RULE*/"  : "");
+        subst.AddPair("<LOGGING>",              (m_session.GetVersion() > OCI8::esvServer73X)  ? "logging"   : "'YES'");
+        subst.AddPair("<DEF_TAB_COMPRESSION>",  (m_session.GetVersion() > OCI8::esvServer9X)   ? "def_tab_compression"  : "'DISABLED'");
         subst << csz_init_sttm;
 
-		OciCursor cur(m_connect, subst.GetResult());
+		DictionaryQuery cur(m_session, subst.GetResult());
 
         cur.Execute();
         while (cur.Fetch())
@@ -176,12 +171,6 @@ void Loader::Init ()
             }
         }
     }
-}
-
-// reset state on disconnect
-void Loader::Close (bool)
-{
-    m_isOpen = false;
 }
 
 void Loader::LoadObjects (const char* owner, const char* name, const char* type,
@@ -365,7 +354,7 @@ void Loader::LoadObjects (const char* owner, const char* name, const char* type,
         return;
     }
 
-    _ASSERT(0);
+    _ASSERTE(0);
 }
 
 }// END namespace OraMetaDict

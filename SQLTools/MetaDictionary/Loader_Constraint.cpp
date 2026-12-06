@@ -30,7 +30,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -181,18 +181,18 @@ namespace OraMetaDict
           "AND v3.constraint_name = v0.constraint_name";
 
     static void main_loop (
-            OciConnect& con, Dictionary& dict, const char* con_sttm, const char* con_col_sttm, 
+            DictionarySession& con, Dictionary& dict, const char* con_sttm, const char* con_col_sttm, 
             const char* owner, const char* name, bool byTable, bool useLike, OCI8::EServerVersion servVer
         );
 
     static void prepare_cursor (
-            OciCursor& cur, const char* sttm, const char* owner, 
+            DictionaryQuery& cur, const char* sttm, const char* owner, 
             const char* name, bool byTable, bool useLike, OCI8::EServerVersion servVer
         );
 
-    static void load_constraint_body (OciCursor& cur, Dictionary& dict);
+    static void load_constraint_body (DictionaryQuery& cur, Dictionary& dict);
 
-    static void load_constraint_column (OciCursor& cur, Dictionary& dict);
+    static void load_constraint_column (DictionaryQuery& cur, Dictionary& dict);
 
 
 void Loader::LoadConstraints (const char* owner, const char* name, bool useLike)
@@ -202,27 +202,27 @@ void Loader::LoadConstraints (const char* owner, const char* name, bool useLike)
 
 void Loader::loadConstraints (const char* owner, const char* name, bool byTable, bool useLike)
 {
-    main_loop(m_connect, m_dictionary, csz_tab_constraints, 
-        csz_const_columns, owner, name, byTable, useLike, m_connect.GetVersion());
+    main_loop(m_session, m_dictionary, csz_tab_constraints, 
+        csz_const_columns, owner, name, byTable, useLike, m_session.GetVersion());
 }
 
 void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool useLike)
 {
-    main_loop(m_connect, m_dictionary, csz_tab_ref_constraints, 
-        csz_ref_const_columns, owner, name, true/*byTable*/, useLike, m_connect.GetVersion());
+    main_loop(m_session, m_dictionary, csz_tab_ref_constraints, 
+        csz_ref_const_columns, owner, name, true/*byTable*/, useLike, m_session.GetVersion());
 }
 
 
     static
     void main_loop (
-        OciConnect& con, Dictionary& dict, const char* sttm, const char* col_sttm, 
+        DictionarySession& con, Dictionary& dict, const char* sttm, const char* col_sttm, 
         const char* owner, const char* name, bool byTable, bool useLike, OCI8::EServerVersion servVer)
     {
         {
 #if TEST_LOADING_OVERFLOW
-            OciCursor cur(con, 300, 32);
+            DictionaryQuery cur(con, 300, 32);
 #else
-            OciCursor cur(con, 300, 128);
+            DictionaryQuery cur(con, 300, 128);
 #endif
 			// remove RULE hint from queries (above 9i databases)
             prepare_cursor(cur, sttm, owner, name, byTable, useLike, servVer);
@@ -233,9 +233,9 @@ void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool use
         }
         {
 #if TEST_LOADING_OVERFLOW
-            OciCursor cur(con, 50, 32);
+            DictionaryQuery cur(con, 50, 32);
 #else
-            OciCursor cur(con, 50, 128);
+            DictionaryQuery cur(con, 50, 128);
 #endif
             prepare_cursor(cur, col_sttm, owner, name, byTable, useLike, servVer);
 
@@ -247,7 +247,7 @@ void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool use
 
     static
     void prepare_cursor (
-        OciCursor& cur, const char* sttm, const char* owner, 
+        DictionaryQuery& cur, const char* sttm, const char* owner, 
         const char* name, bool byTable, bool useLike, OCI8::EServerVersion servVer)
     {
         Text::Substitutor subst;
@@ -280,7 +280,7 @@ void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool use
     }
 
     static
-    void load_constraint_body (OciCursor& cur, Dictionary& dict)
+    void load_constraint_body (DictionaryQuery& cur, Dictionary& dict)
     {
         try {
             Constraint& constraint = dict.CreateConstraint(cur.ToString(cn_cons_owner).c_str(),
@@ -306,7 +306,7 @@ void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool use
                 cur.GetString(cn_cons_search_condition, constraint.m_strSearchCondition);
             else 
             {
-                OciCursor ovrfCur(cur.GetConnect(),
+                DictionaryQuery ovrfCur(cur.Session(),
                     "SELECT search_condition FROM sys.all_constraints WHERE owner = :owner AND constraint_name = :name ",
                     1,
                     4 * 1024
@@ -354,7 +354,7 @@ void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool use
     }
 
     static
-    void load_constraint_column (OciCursor& cur, Dictionary& dict)
+    void load_constraint_column (DictionaryQuery& cur, Dictionary& dict)
     {
         Constraint& constraint = dict.LookupConstraint(cur.ToString(cn_col_owner).c_str(),
                                                        cur.ToString(cn_col_constraint_name).c_str());

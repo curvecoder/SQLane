@@ -768,6 +768,7 @@
     <ClInclude Include="Oci8\ACursor.h" />
     <ClInclude Include="OCI8\BCursor.h" />
     <ClInclude Include="Oci8\Connect.h" />
+    <ClInclude Include="OCI8\ServerVersion.h" />
     <ClInclude Include="OCI8\Datatypes.h" />
     <ClInclude Include="Oci8\SQLFunctionCodes.h" />
     <ClInclude Include="OCI8\Statement.h" />
@@ -801,6 +802,8 @@
     <ClInclude Include="OpenEditor\VisualAttributesPageTree.h" />
     <ClInclude Include="MetaDictionary\Config.h" />
     <ClInclude Include="MetaDictionary\Loader.h" />
+    <ClInclude Include="MetaDictionary\DictionarySession.h" />
+    <ClInclude Include="MetaDictionary\OciDictionarySession.h" />
     <ClInclude Include="MetaDictionary\DdlText.h" />
     <ClInclude Include="MetaDictionary\MetaDictionary.h" />
     <ClInclude Include="MetaDictionary\MetaColumn.h" />
@@ -1500,6 +1503,10 @@
     <ClCompile Include="MetaDictionary\Loader_Table.cpp" />
     <ClCompile Include="MetaDictionary\Loader_Trigger.cpp" />
     <ClCompile Include="MetaDictionary\Loader_View.cpp" />
+    <ClCompile Include="MetaDictionary\DictionarySession.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\OciDictionarySession.cpp" />
     <ClCompile Include="MetaDictionary\DdlText.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>

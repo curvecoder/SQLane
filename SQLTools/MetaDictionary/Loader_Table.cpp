@@ -41,7 +41,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 namespace OraMetaDict 
 {
@@ -212,19 +212,19 @@ namespace OraMetaDict
             "AND c.table_name = :tab_name " 
             "<OWNER_EXPRS>";                            // if (dba) then "AND t.owner = c.owner "
                                                         //               "AND c.owner = :owner"
-    static void prepare_cursor    (OciCursor&, const char* sttm, const char* owner, const char* name, bool useLike);
-    static void load_table_body   (OciCursor&, Dictionary&, bool useDba);
-    static void load_table_column (OciCursor&, Dictionary&, bool& indentityEncountered);
-    static void load_clu_columns  (OciConnect&, Table&, bool useDba);
-    void load_part_info (OciConnect&, Table&);
+    static void prepare_cursor    (DictionaryQuery&, const char* sttm, const char* owner, const char* name, bool useLike);
+    static void load_table_body   (DictionaryQuery&, Dictionary&, bool useDba);
+    static void load_table_column (DictionaryQuery&, Dictionary&, bool& indentityEncountered);
+    static void load_clu_columns  (DictionarySession&, Table&, bool useDba);
+    void load_part_info (DictionarySession&, Table&);
 
 void Loader::LoadTables (const char* owner, const char* name, bool useLike)
 {
     {
 #if TEST_LOADING_OVERFLOW
-    OciCursor cur(m_connect, 50, 32);
+    DictionaryQuery cur(m_session, 50, 32);
 #else
-    OciCursor cur(m_connect, 50, 196);
+    DictionaryQuery cur(m_session, 50, 196);
 #endif
     
     prepare_cursor(cur, csz_tab_sttm, owner, name, useLike);
@@ -239,9 +239,9 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
     bool indentityEncountered = false;
     {
 #if TEST_LOADING_OVERFLOW
-    OciCursor cur(m_connect, 50, 32);
+    DictionaryQuery cur(m_session, 50, 32);
 #else
-    OciCursor cur(m_connect, 50, 196);
+    DictionaryQuery cur(m_session, 50, 196);
 #endif
     
     prepare_cursor(cur, csz_col_sttm, owner, name, useLike);
@@ -260,7 +260,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
 }
 
     static
-    bool is_tab_compressin_supported (OciConnect& con)
+    bool is_tab_compressin_supported (DictionarySession& con)
     {
         OCI8::EServerVersion servVer = con.GetVersion();
         
@@ -278,14 +278,16 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
             {
                 try // some 9i releases might not have this column
                 {
-                    OciStatement cursor(con);
+                    DictionaryQuery cursor(con, 1);
                     cursor.Prepare("SELECT compression FROM sys.all_tables where 1=2");
                     cursor.Execute();
                     con.SetSessionCookie(cookie, yes);
                     return true;
                 }
-                catch (OciException&)
+                catch (const std::exception& x)
                 {
+                    if (!con.ServerErrorCode(x))
+                        throw;
                     con.SetSessionCookie(cookie, no);
                     return false;
                 }
@@ -298,9 +300,9 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
     }
 
     static
-    void prepare_cursor (OciCursor& cur, const char* sttm, const char* owner, const char* name, bool useLike)
+    void prepare_cursor (DictionaryQuery& cur, const char* sttm, const char* owner, const char* name, bool useLike)
     {
-        OCI8::EServerVersion servVer = cur.GetConnect().GetVersion();
+        OCI8::EServerVersion servVer = cur.Session().GetVersion();
 
         Text::Substitutor subst;
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
@@ -338,7 +340,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
         subst.AddPair("<OBJECT_TYPE_EQ_TABLE>",  (servVer ==  OCI8::esvServer81X) ?  "Trim(object_type) = 'TABLE'"  : "object_type = 'TABLE'");
 
         // // some 9i releases might not have this column
-        subst.AddPair("<TAB_COMPRESSION>",  is_tab_compressin_supported(cur.GetConnect()) ? "compression" : "NULL"); 
+        subst.AddPair("<TAB_COMPRESSION>",  is_tab_compressin_supported(cur.Session()) ? "compression" : "NULL"); 
         subst.AddPair("<TAB_COMPRESS_FOR>", (servVer >=  OCI8::esvServer11X) ? "compress_for" : "NULL"); 
 
         subst.AddPair("<AND_IOT_NAME_IS_NULL>", (servVer > OCI8::esvServer73X) ?  "AND iot_name IS NULL " : "");
@@ -377,7 +379,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
     }
 
     static
-    void load_table_body (OciCursor& cur, Dictionary& dict, bool useDba)
+    void load_table_body (DictionaryQuery& cur, Dictionary& dict, bool useDba)
     {
         if (cur.ToInt(cn_rec_type) == 1)
         {
@@ -435,7 +437,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
 
                 cur.GetString(cn_tbl_cluster, table.m_strClusterName);
                 if (!table.m_strClusterName.empty())
-                    load_clu_columns(cur.GetConnect(), table, useDba);
+                    load_clu_columns(cur.Session(), table, useDba);
             }
             else if (cur.ToString(cn_tbl_iot_type) == "IOT")
             {
@@ -449,7 +451,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
             Loader::ReadYes(cur, cn_tbl_logging   , table.m_bLogging         );
 
             if (Loader::IsYes(cur.ToString(cn_tbl_partitioned)))
-                load_part_info(cur.GetConnect(), table);
+                load_part_info(cur.Session(), table);
         }
         else
         {
@@ -459,7 +461,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
                 cur.GetString(cn_cmt_comments, table.m_strComments);
             else 
             {
-                OciCursor ovrfCur(cur.GetConnect(), "SELECT comments FROM sys.all_tab_comments WHERE owner = :owner AND table_name = :name", 1, 4 * 1024);
+                DictionaryQuery ovrfCur(cur.Session(), "SELECT comments FROM sys.all_tab_comments WHERE owner = :owner AND table_name = :name", 1, 4 * 1024);
                 
                 ovrfCur.Bind(":owner", table.Owner().c_str());
                 ovrfCur.Bind(":name",  table.Name().c_str());
@@ -475,9 +477,9 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
     }
 
     static
-    void load_table_column (OciCursor& cur, Dictionary& dict, bool& indentityEncountered)
+    void load_table_column (DictionaryQuery& cur, Dictionary& dict, bool& indentityEncountered)
     {
-        CharLengthSemantics defCharLengthSemantics = cur.GetConnect().GetNlsLengthSemantics() == "CHAR" ? OraMetaDict::CharLengthSemantics::Char : OraMetaDict::CharLengthSemantics::Byte;
+        CharLengthSemantics defCharLengthSemantics = cur.Session().GetNlsLengthSemantics() == "CHAR" ? OraMetaDict::CharLengthSemantics::Char : OraMetaDict::CharLengthSemantics::Byte;
 
         shared_ptr<TabColumn> p_column(new TabColumn());
 
@@ -512,8 +514,8 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
         } 
         else 
         {
-            OciCursor ovrfCur(
-                cur.GetConnect(),
+            DictionaryQuery ovrfCur(
+                cur.Session(),
                 "SELECT v2.comments, v1.data_default "
                     "FROM sys.all_tab_columns v1, sys.all_col_comments v2 "
                     "WHERE v1.owner = v2.owner "
@@ -547,7 +549,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
     }
 
     static
-    void load_clu_columns (OciConnect& con, Table& table, bool useDba)
+    void load_clu_columns (DictionarySession& con, Table& table, bool useDba)
     {
         try
         {
@@ -559,7 +561,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
 
             subst << csz_clu_col_sttm;
 
-            OciCursor cur(con, subst.GetResult(), 20);
+            DictionaryQuery cur(con, subst.GetResult(), 20);
 
             if (useDba) cur.Bind(":owner", table.Owner().c_str());
             cur.Bind(":clu_name", table.m_strClusterName.c_str());
@@ -569,9 +571,9 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
             while (cur.Fetch())
                 table.m_clusterColumns[cur.ToInt(cn_clu_column_id) - 1] = cur.ToString(cn_clu_tab_col_name);
         }
-        catch (const OciException& x)
+        catch (const std::exception& x)
         {
-            if (useDba && x == 942)
+            if (useDba && con.ServerErrorCode(x) == 942)
             {
                 _CHECK_AND_THROW_(0, "DBA_TAB_COLUMNS or DBA_CLU_COLUMNS is not accessble! "
                                    "Can't capture claster table definition. "
@@ -784,13 +786,13 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
         "ORDER BY record_type, partition_position, subpartition_position";
 
     // the procedure is used also for partitioned iot overflow  
-    void load_part_info  (OciConnect& con, Table& table)
+    void load_part_info  (DictionarySession& con, Table& table)
     {
         table.m_PartitioningType = PartitioningType::None;
         table.m_subpartitioningType = PartitioningType::None;
 
         {
-            OciCursor cur(con);
+            DictionaryQuery cur(con);
             
             prepare_cursor(cur, csz_part_info_sttm, table.Owner().c_str(), table.Name().c_str(), false);
             
@@ -912,7 +914,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
         }
 
         {
-            OciCursor cur(con);
+            DictionaryQuery cur(con);
 
             string sttm(csz_part_col_sttm);
             sttm += (table.m_subpartitioningType == PartitioningType::None) ? csz_part_col_order_by_sttm : csz_subpart_col_sttm;
@@ -929,7 +931,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
         }
 
         {
-            OciCursor cur(con);
+            DictionaryQuery cur(con);
             string sttm = csz_part_sttm;
       
             if (table.m_subpartitioningType != PartitioningType::None)

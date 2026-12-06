@@ -86,6 +86,7 @@
 #include "SQLWorksheet/QuickQueryStatus.h"
 
 #include "MetaDictionary/Loader.h"
+#include "MetaDictionary/OciDictionarySession.h"
 #include "DatabaseBrowser/ObjectTree_Builder.h"
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>
@@ -1053,7 +1054,8 @@ void CPLSWorksheetDoc::OnSqlDescribe()
         {
             ActivePrimeExecutionOnOff onOff;
 
-            Loader loader(connect, m_dictionary);
+            OciDictionarySession session(connect);
+            Loader loader(session, m_dictionary);
             loader.Init();
             loader.LoadObjects(
                 m_owner.c_str(), m_name.c_str(), m_type.c_str(),

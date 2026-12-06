@@ -30,7 +30,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -82,21 +82,21 @@ namespace OraMetaDict
 
     static
     void load_views (
-        OciConnect& con, Dictionary& dict,
+        DictionarySession& con, Dictionary& dict,
         const char* owner, const char* name, bool useLike, size_t maxTextSize);
     static
     void load_columns (
-        OciConnect& con, Dictionary& dict,
+        DictionarySession& con, Dictionary& dict,
         const char* owner, const char* name, bool useLike);
 
 void Loader::LoadViews (const char* owner, const char* name, bool useLike, bool skipConstraints)
 {
 #if TEST_LOADING_OVERFLOW
-    load_views(m_connect, m_dictionary, owner, name, useLike, 32);
+    load_views(m_session, m_dictionary, owner, name, useLike, 32);
 #else
-    load_views(m_connect, m_dictionary, owner, name, useLike, 2 * 1024);
+    load_views(m_session, m_dictionary, owner, name, useLike, 2 * 1024);
 #endif
-    load_columns(m_connect, m_dictionary, owner, name, useLike);
+    load_columns(m_session, m_dictionary, owner, name, useLike);
 
     if (!skipConstraints)
         loadConstraints(owner, name, true/*byTable*/, useLike);
@@ -104,7 +104,7 @@ void Loader::LoadViews (const char* owner, const char* name, bool useLike, bool 
 
     static
     void load_views (
-        OciConnect& con, Dictionary& dict,
+        DictionarySession& con, Dictionary& dict,
         const char* owner, const char* name, bool useLike, size_t maxTextSize)
     {
 
@@ -113,7 +113,7 @@ void Loader::LoadViews (const char* owner, const char* name, bool useLike, bool 
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
         subst << csz_view_sttm;
 
-        OciCursor cur(con, subst.GetResult(), useLike ? 50 : 1, maxTextSize);
+        DictionaryQuery cur(con, subst.GetResult(), useLike ? 50 : 1, maxTextSize);
 
         cur.Bind(":owner", owner);
         cur.Bind(":name",  name);
@@ -151,7 +151,7 @@ void Loader::LoadViews (const char* owner, const char* name, bool useLike, bool 
 
     static
     void load_columns (
-        OciConnect& con, Dictionary& dict,
+        DictionarySession& con, Dictionary& dict,
         const char* owner, const char* name, bool useLike)
     {
         Text::Substitutor subst;
@@ -159,7 +159,7 @@ void Loader::LoadViews (const char* owner, const char* name, bool useLike, bool 
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
         subst << csz_col_sttm;
 
-        OciCursor cur(con, subst.GetResult(), 50, 128);
+        DictionaryQuery cur(con, subst.GetResult(), 50, 128);
 
         cur.Bind(":owner", owner);
         cur.Bind(":name",  name);
@@ -180,7 +180,7 @@ void Loader::LoadViews (const char* owner, const char* name, bool useLike, bool 
             }
             else
             {
-                OciCursor ovrfCur(
+                DictionaryQuery ovrfCur(
                         con, 
                         "SELECT comments FROM sys.all_col_comments "
                             "WHERE owner = :owner AND table_name = :name "

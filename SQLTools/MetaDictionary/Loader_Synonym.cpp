@@ -23,7 +23,7 @@
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "Text/Substitutor.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -53,13 +53,13 @@ namespace OraMetaDict
 
 void Loader::LoadSynonyms (const char* owner, const char* name, bool useLike)
 {
-    OCI8::EServerVersion ver = m_connect.GetVersion();
+    OCI8::EServerVersion ver = m_session.GetVersion();
     Text::Substitutor subst;
     subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
     subst.AddPair("<RULE>", (ver < OCI8::esvServer10X) ? "/*+RULE*/" : "");
     subst << csz_syn_sttm;
 
-    OciCursor cur(m_connect, subst.GetResult());
+    DictionaryQuery cur(m_session, subst.GetResult());
 
     cur.Bind(":owner", owner);
     cur.Bind(":name",  name);

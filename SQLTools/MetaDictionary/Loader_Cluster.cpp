@@ -30,7 +30,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 
 // 17.09.02 bug fix: cluster reengineering fails
@@ -129,16 +129,16 @@ namespace OraMetaDict
         /*"ORDER BY 1,2,3"*/;
 
 
-    static Cluster& load_cluster     (OciCursor& cur, Dictionary& dict);
-    static void     load_clu_columns (OciCursor& cur, Dictionary& dict);
-    static void     prepare_cursor   (OciCursor& cur, const char* sttm, const char* owner, 
+    static Cluster& load_cluster     (DictionaryQuery& cur, Dictionary& dict);
+    static void     load_clu_columns (DictionaryQuery& cur, Dictionary& dict);
+    static void     prepare_cursor   (DictionaryQuery& cur, const char* sttm, const char* owner, 
                                       const char* name, bool useLike);
 
 void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
 {
     int clu_count = 0;
     {
-        OciCursor cur(m_connect);
+        DictionaryQuery cur(m_session);
 		prepare_cursor(cur, csz_clu_sttm, owner, name, useLike);
         cur.Execute();
         while (cur.Fetch()) 
@@ -152,7 +152,7 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
     
     if (clu_count)
     {
-        OciCursor cur(m_connect);
+        DictionaryQuery cur(m_session);
         prepare_cursor(cur, csz_clu_col_sttm, owner, name, useLike);
         cur.Execute();
         while (cur.Fetch())
@@ -161,10 +161,10 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
 }
 
     static
-    void prepare_cursor (OciCursor& cur, const char* sttm, const char* owner, 
+    void prepare_cursor (DictionaryQuery& cur, const char* sttm, const char* owner, 
                          const char* name, bool useLike)
     {
-        OCI8::EServerVersion servVer = cur.GetConnect().GetVersion();
+        OCI8::EServerVersion servVer = cur.Session().GetVersion();
 
         Text::Substitutor subst;
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
@@ -179,9 +179,9 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
     }
 
     static 
-    void load_hash_expression (OciConnect& con, Cluster& cluster)
+    void load_hash_expression (DictionarySession& con, Cluster& cluster)
     {
-        OciCursor cur(con, 1, 64 * 1024);
+        DictionaryQuery cur(con, 1, 64 * 1024);
         prepare_cursor(cur, csz_hash_exp_sttm, cluster.Owner().c_str(), cluster.Name().c_str(), false);
         
         cur.Execute();
@@ -200,7 +200,7 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
     }
 
     static 
-    Cluster& load_cluster (OciCursor& cur, Dictionary& dict)
+    Cluster& load_cluster (DictionaryQuery& cur, Dictionary& dict)
     {
         Cluster& cluster = dict.CreateCluster(cur.ToString(cn_owner).c_str(),
                                               cur.ToString(cn_cluster_name).c_str());
@@ -246,7 +246,7 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
             if (function == "DEFAULT2")             // no action
                 ;
             else if (function == "HASH EXPRESSION") // ok, loading
-                load_hash_expression(cur.GetConnect(), cluster);
+                load_hash_expression(cur.Session(), cluster);
             else                                    // unknow now
                 _CHECK_AND_THROW_(0 ,"Cluster loading error:\nunsupporded hash function type!");
         }
@@ -255,7 +255,7 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
     }
 
     static 
-    void load_clu_columns (OciCursor& cur, Dictionary& dict)
+    void load_clu_columns (DictionaryQuery& cur, Dictionary& dict)
     {
         Cluster& cluster = dict.LookupCluster(cur.ToString(cn_owner).c_str(),
                                               cur.ToString(cn_cluster_name).c_str());

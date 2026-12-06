@@ -32,7 +32,7 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaObjects.h"
 #include "MetaDictionary/MetaDictionary.h"
-#include "OCI8/BCursor.h"
+#include "MetaDictionary/DictionarySession.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -78,22 +78,22 @@ namespace OraMetaDict
 
     static
     void load_trigger (
-        OciConnect& con, Dictionary& dict,
+        DictionarySession& con, Dictionary& dict,
         const char* owner, const char* name, bool byTable, bool useLike, size_t maxTextSize
         );
 
 void Loader::LoadTriggers (const char* owner, const char* name, bool byTable, bool useLike)
 {
 #if TEST_LOADING_OVERFLOW
-    load_trigger(m_connect, m_dictionary, owner, name, byTable, useLike, 32);
+    load_trigger(m_session, m_dictionary, owner, name, byTable, useLike, 32);
 #else
-    load_trigger(m_connect, m_dictionary, owner, name, byTable, useLike, 1024);
+    load_trigger(m_session, m_dictionary, owner, name, byTable, useLike, 1024);
 #endif
 }
 
     static
     void load_trigger (
-        OciConnect& con, Dictionary& dict,
+        DictionarySession& con, Dictionary& dict,
         const char* owner, const char* name, bool byTable, bool useLike, size_t maxTextSize
         )
     {
@@ -108,7 +108,7 @@ void Loader::LoadTriggers (const char* owner, const char* name, bool byTable, bo
         
         subst << csz_trg_sttm;
 
-        OciCursor cur(con, subst.GetResult(), useLike ? 32 : 1, maxTextSize);
+        DictionaryQuery cur(con, subst.GetResult(), useLike ? 32 : 1, maxTextSize);
         
         cur.Bind(":owner", owner);
         cur.Bind(":name",  name);

@@ -87,3 +87,5 @@ SQLTools/ConnectData/MasterKeyCipher.cpp
 SQLTools/ConnectData/MasterKeyCipher.h
 SQLTools/ConnectData/SecretKeyring.cpp
 SQLTools/ConnectData/SecretKeyring.h
+SQLTools/MetaDictionary/DictionarySession.cpp
+SQLTools/MetaDictionary/DictionarySession.h

@@ -26,6 +26,7 @@
 #include "Text/StringTransforms.h"
 #include "Platform/ExceptionHandling.h"
 #include "MetaDictionary/Loader.h"
+#include "MetaDictionary/OciDictionarySession.h"
 #include "ExtractSchemaDlg.h"
 #include "ExtractSchemaWriter.h"
 #include "ExtractDDLSettingsXmlStreamer.h"
@@ -158,7 +159,8 @@ void NextAction (OciConnect* connect, HWND hStatusWnd, char* text)
 
 void LoadSchema (OciConnect& connect, Dictionary& dict, HWND hStatusWnd, ExtractDDLSettings& settings)
 {
-    Loader loader(connect, dict);
+    OciDictionarySession session(connect);
+    Loader loader(session, dict);
     loader.Init();
 
     if (settings.m_ExtractTables) {

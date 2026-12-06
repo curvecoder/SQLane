@@ -749,6 +749,9 @@
     <ClInclude Include="Oci8\Connect.h">
       <Filter>OCI8</Filter>
     </ClInclude>
+    <ClInclude Include="OCI8\ServerVersion.h">
+      <Filter>OCI8</Filter>
+    </ClInclude>
     <ClInclude Include="OCI8\Datatypes.h">
       <Filter>OCI8</Filter>
     </ClInclude>
@@ -786,6 +789,12 @@
       <Filter>MetaDictionary</Filter>
     </ClInclude>
     <ClInclude Include="MetaDictionary\Loader.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\DictionarySession.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\OciDictionarySession.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
     <ClInclude Include="MetaDictionary\DdlText.h">
@@ -2025,6 +2034,12 @@
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_Synonym.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\DictionarySession.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\OciDictionarySession.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_Table.cpp">

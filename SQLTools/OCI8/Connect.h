@@ -26,6 +26,7 @@
 #include <set>
 #include <string>
 #include <Platform/clock64.h>
+#include "OCI8/ServerVersion.h"
 
 namespace OCI8
 {
@@ -95,22 +96,6 @@ private:
         ecmSysOper = OCI_SYSOPER
     };
 
-    enum EServerVersion
-    {
-        esvServer7X,
-        esvServer73X,
-        esvServer80X,
-        esvServer81X,
-        esvServer9X,
-        esvServer10X,
-        esvServer11X,
-        esvServer112,
-        esvServer12X,
-        esvServer19X,
-        esvServer21X,
-        esvServer23X,       // 23ai
-        esvServerUnknown,   // sentinel: sorts above every real version, so it must stay last
-    };
 
     enum EClentVersion
     {
