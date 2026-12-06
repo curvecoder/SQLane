@@ -3,7 +3,7 @@
 > Fichier généré par `tools/Export-ChangeInventory.ps1` : ne pas le modifier à la main, le régénérer.
 
 - Sources d'origine : commit `526881c` (import tel que reçu de SQLTools 2.5 build 5, © 1997-2015 Aleksey Kochetov).
-- Version décrite : commit `4f64b4a` du 2026-11-25.
+- Version décrite : commit `0cd1f05` du 2026-11-25.
 - Le pourquoi de chaque changement est dans [changes-from-original.md](changes-from-original.md).
 
 ## Méthode

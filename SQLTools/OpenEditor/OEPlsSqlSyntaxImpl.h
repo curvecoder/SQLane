@@ -121,7 +121,7 @@ namespace OpenEditor
         // the lexer's own `value`, so this needs no Storage - and neither does
         // BuildNodeLabel, which formats its display label out of Token::value alone.
         // PlSqlParserEx keeps identifiers as written (`tk.value = val`), so the
-        // plain compare is case-sensitive: see anomaly 25 in docs/progress.md.
+        // plain compare is case-sensitive: see anomaly 25 in docs/changes-from-original.md.
         bool MatchesEndLabel (const Token& token, int index) const;
 
         // Index of the token append() just pushed. Named node types use it from

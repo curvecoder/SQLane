@@ -49,3 +49,9 @@ node_modules/
 
 # Aide compilée par l'étape de build du projet
 SQLTools/Help/sqltools.chm
+
+# Consignes et notes de travail des agents : gardées en local, jamais publiées
+CLAUDE.md
+AGENTS.md
+.claude/
+docs/progress.md

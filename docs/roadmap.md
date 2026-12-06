@@ -1,6 +1,6 @@
 # Feuille de route : évolutions de SQLTools
 
-Rédigée le 2026-11-25 à partir des échanges avec l'utilisateur. Elle décrit les évolutions envisagées au-delà du harnais qualité et des corrections, leur intérêt, leur coût et l'ordre conseillé. L'avancement au jour le jour est dans [progress.md](progress.md).
+Rédigée le 2026-11-25 à partir des échanges avec l'utilisateur. Elle décrit les évolutions envisagées au-delà du harnais qualité et des corrections, leur intérêt, leur coût et l'ordre conseillé.
 
 Complexité notée de 1 (quelques jours) à 5 (plusieurs mois).
 
