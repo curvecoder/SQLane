@@ -315,7 +315,9 @@ Token PlSqlAnalyser::GetCompilationErrorBaseToken() const
 
 void PlSqlAnalyser::PutToken(const Token& token)
 {
-    if (token.token == EToken::etCOMMENT) {
+    // Neither a comment nor an end of line is a word of the statement: a name or a bind variable may follow
+    // on the next line.
+    if (token.token == EToken::etCOMMENT || token.token == EToken::etEOL) {
         return;
     }
 
@@ -347,9 +349,6 @@ void PlSqlAnalyser::PutToken(const Token& token)
 
 void PlSqlAnalyser::RecognizeType(const Token& token)
 {
-    if (token.token == EToken::etEOL) {
-        return;
-    }
     // An exact match is not final: a longer sequence may follow (CREATE PACKAGE, then BODY).
     m_tokens.push_back(token);
     if (Recognize(m_tokens).match != Match::None) {

@@ -290,7 +290,7 @@ public:
     void SetTokenMap(TokenMapPtr tokenMap);
     [[nodiscard]] TokenMapPtr GetTokenMapPtr() const { return m_tokenMap; }
 
-    // Sends the tokens of the line, then its end of line. Always true.
+    // Sends the tokens of the line, then its end of line: an empty token at the end of the line. Always true.
     bool PutLine(int line, const char* str, int length);
     void PutEOF(int line);
 

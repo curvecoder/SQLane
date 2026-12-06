@@ -210,6 +210,26 @@ TEST_CASE("PutToken_WhenNameIsOnTheNextLine_ReadsTheName")
     CHECK(statement.Name() == "HR.P");
 }
 
+// The end of line, an empty token since anomaly 26 was fixed, is not a word of the statement: neither the
+// name after the dot of the owner nor a bind variable after a colon.
+TEST_CASE("PutToken_WhenTheNameFollowsTheDotOfTheOwnerOnTheNextLine_ReadsTheName")
+{
+    Statement statement;
+
+    statement.Lines({"create procedure hr.", "p is begin null; end;"});
+
+    CHECK(statement.Name() == "HR.P");
+}
+
+TEST_CASE("PutToken_WhenAColonEndsTheLine_TakesTheBindVariableFromTheNextLine")
+{
+    Statement statement;
+
+    statement.Lines({"update t set x = :", "new_x;"});
+
+    CHECK(statement.BindVariables() == "NEW_X");
+}
+
 TEST_CASE("PutToken_WhenTriggerBodyStarts_PointsErrorsAtItsFirstKeyword")
 {
     Statement begin;

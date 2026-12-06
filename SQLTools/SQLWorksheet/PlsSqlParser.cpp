@@ -119,8 +119,6 @@ bool SimplePlsSqlParser::PutLine(int line, const char* str, int length)
 {
     const std::string_view text(str, ToSize(length));
 
-    // The end of line is the last token read retyped, so it keeps that token's length and value
-    // (anomaly 26): no analyser reads them, and the behaviour is kept as it was.
     Token token;
     for (std::size_t offset = 0; offset < text.size();) {
         token.token = EToken::etUNKNOWN;
@@ -153,6 +151,8 @@ bool SimplePlsSqlParser::PutLine(int line, const char* str, int length)
     token.token = EToken::etEOL;
     token.line = line;
     token.offset = length;
+    token.length = 0;
+    token.value.clear();
     m_analyzer->PutToken(token);
     return true;
 }
