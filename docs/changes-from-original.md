@@ -234,6 +234,7 @@ Uniquement du code qu'aucun autre fichier n'appelait.
 | `GlobalSettings::GetSysPrintMeasuremnt`, `SettingsManager::DestroyClass`, les options `PO_LOAD_ON_INIT_ONLY` posées par le constructeur de `GlobalSettings`, les amis et déclarations anticipées de classes inexistantes (`SettingsManagerReader`, `SettingsManagerWriter`, `TemplateCollectionReader`, `TemplateCollectionWriter`, `SettingsReader`, `SyntaxAnalizer`, `Highlighter`, `Language`) (`OpenEditor/OESettings`) | Aucun appelant ; l'option de chargement n'était lue nulle part. | `474a364` |
 | `MetaDictionary/Config.h` | Ne portait que l'interrupteur de débogage `TEST_LOADING_OVERFLOW` (tampons réduits pour tester la relecture des textes longs), dont `Loader_Table` était le dernier lecteur ; les tests de la fausse session couvrent cette relecture. | `0833247` |
 | Modèles de dialogue `IDD_PLAN_VIEWER`, `IDD_DB_DELETE`, `IDD_DFP_DIRSELECT` (`SQLTools.rc`, `Controls/DirSelectDlg.dlg`) et `IDD_OE_SQL_FORMAT2` (`OpenEditor/OpenEditorInc.rc`), classe `CDeleteTableDataDlg` (`DatabaseBrowser/DeleteTableDataDlg.{h,cpp}`), branche `_MFC_VER < 0x0600` de `CDirSelectDlg`, commande `View.ExplainPlan` (`ID_SQL_PLAN_VIEWER`) et leurs identifiants | Jamais créés : aucun code n'ouvrait ces modèles ; `CDeleteTableDataDlg` n'était appelée que par un `OnDelete` en commentaire ; la branche de `CDirSelectDlg` ne se compilait qu'avec une MFC antérieure à la 6.0 ; `View.ExplainPlan` n'avait ni gestionnaire, ni menu, ni raccourci. | `ed74196` |
+| Page « Fonts and Colors » classique (`Controls/VisualAttributesPage.{h,cpp}`, modèle `IDD_OE_PROP_FONT_COLORS`) et bibliothèque `ColourPickerXP` (`ThirdParty/ColourPickerXP/`) | La page n'était plus créée par aucune feuille de réglages, remplacée par la page en arbre `CVisualAttributesPageTree` ; elle était le seul utilisateur de `ColourPickerXP`, dont la clause « pas d'usage commercial sans la permission de l'auteur » est une restriction que la GPL v3 ne permet pas d'ajouter. | `4cfc8a5` |
 
 ## Changements visibles dans l'interface
 
@@ -272,7 +273,7 @@ Aucune bibliothèque n'a été retirée : `SQLTools.vcxproj` compile les mêmes 
 | `Cryptography` | Brian Gladman | Licence BSD de l'auteur | Intact ; ne sert plus qu'à lire l'ancien format de `connections.xml` |
 | `PropTree` | Scott Ramsay | Modification et redistribution permises si une mention de modification accompagne le copyright | **Modifié** : tailles et retraits à l'échelle de l'écran (`fa4e4ae`), mention ajoutée dans les trois fichiers touchés |
 | `CTreePropSheet` | Sven Wiegand | Voir en-tête | Intact |
-| `ColourPickerXP` | Zorglab | Usage commercial soumis à la permission de l'auteur | Intact |
+| `ColourPickerXP` | Zorglab | Usage commercial soumis à la permission de l'auteur | Retiré, avec la page qui seule l'utilisait (`4cfc8a5`) |
 | `CppToolTip` | Davide Calabro | Don demandé pour un usage commercial | Intact |
 | `CGFileType` | Blake Miller | Voir en-tête | Intact |
 | `TreeCtrlEx` | Bendik Engebretsen | Voir en-tête | Intact |
@@ -302,7 +303,5 @@ Sans effet sur l'exécutable :
 
 Points restant à régler avant de distribuer un exécutable :
 
-- **Fenêtre « À propos »** : elle affiche le site et le copyright d'origine, mais n'indique pas qu'il s'agit d'une version modifiée. La GPL version 3 (section 5) demande des mentions visibles de la modification ; les afficher aussi dans le programme évite qu'un utilisateur prenne cette version pour l'originale.
-- **Licences tierces** : la clause « usage commercial soumis à permission » de `ColourPickerXP` ajoute une restriction que la GPL ne prévoit pas. Elle figure déjà dans la distribution d'origine ; à examiner avant une diffusion large.
-- **Oracle Instant Client** : sa licence est à vérifier avant de le livrer avec l'exécutable.
+- **Oracle Instant Client** : l'archive portable ne le contient pas (`__Package/do*.bat`) ; sa licence serait à vérifier avant de le livrer avec l'exécutable.
 - **Inventaire** : régénérer [changes-inventory.md](changes-inventory.md) sur le commit publié (`tools/Export-ChangeInventory.ps1`).

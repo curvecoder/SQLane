@@ -25,7 +25,7 @@ Les en-têtes de copyright et de licence d'origine sont conservés dans chaque f
 
 ## Composants tiers
 
-Le programme d'origine intègre des bibliothèques d'autres auteurs, sous `SQLTools/ThirdParty`. Chacune reste soumise à sa propre licence, indiquée dans ses fichiers. Aucune n'a été retirée. Seul `PropTree` a été modifié, avec une mention de modification ajoutée sous son copyright comme sa licence le demande. Le détail de chaque composant est dans [docs/changes-from-original.md](docs/changes-from-original.md#bibliothèques-tierces).
+Le programme d'origine intègre des bibliothèques d'autres auteurs, sous `SQLTools/ThirdParty`. Chacune reste soumise à sa propre licence, indiquée dans ses fichiers. Seule `ColourPickerXP` a été retirée, avec la seule page qui s'en servait encore : sa licence interdisait l'usage commercial sans la permission de son auteur, ce que la GPL ne permet pas. Seul `PropTree` a été modifié, avec une mention de modification ajoutée sous son copyright comme sa licence le demande. Le détail de chaque composant est dans [docs/changes-from-original.md](docs/changes-from-original.md#bibliothèques-tierces).
 
 Ajouts de cette version :
 
