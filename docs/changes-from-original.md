@@ -63,6 +63,7 @@ Les numéros sont ceux de la revue de code menée sur les sources d'origine ; le
 | 23 | `OpenGrid/StringTable.cpp` | `Insert` ne vérifiait pas le numéro de ligne (comportement indéfini). | Ligne hors de la table ignorée. | `767e185` |
 | 24 | `OpenGrid/CalcLines.h` | Un `\r` final retirait une ligne même quand il ne suivait pas un `\n`. | Seul un `\r` qui suit un `\n` est retiré. | `1041e17` |
 | 25 | `OpenEditor/OEPlsSqlSyntaxImpl.inl` (`MatchesEndLabel`) | Le libellé d'un `END` était comparé au nom déclaré par le bloc en respectant la casse, alors qu'Oracle l'ignore pour un nom non guillemeté. Dans un paquet, `PROCEDURE Foo ... END FOO;` faisait rendre ce `END` au paquet : Find Match et le repli rattachaient la fin de la procédure au paquet. | Comparaison par la règle d'Oracle (`Common/PlSqlIdentifier.h`) : sans la casse pour un nom non guillemeté, telle qu'écrite pour un nom entre guillemets. | `655758c` |
+| 26 | `SQLWorksheet/PlsSqlParser.cpp` (`PutLine`), `SQLWorksheet/PlSqlAnalyser.cpp` (`PutToken`) | Le jeton de fin de ligne gardait la longueur et la valeur du dernier jeton de la ligne, et `PlSqlAnalyser` le prenait pour un mot : `CREATE PROCEDURE hr.` suivi du nom à la ligne suivante donnait au programme le nom « HR. » au lieu de « HR.P » ; un deux-points en fin de ligne donnait une variable de liaison du même nom. | La fin de ligne est un jeton vide (longueur 0, sans valeur), que `PlSqlAnalyser` ignore comme un commentaire : le nom ou la variable est lu sur la ligne suivante. | `7893d4e` |
 
 Corrections hors revue :
 
@@ -121,7 +122,6 @@ Relevées pendant la revue ou la réécriture, encore présentes dans cette vers
 | 13 | `OCI8/Connect.cpp` | Signalée par la revue : identifiant de connexion UTF-16 copié comme du texte 8 bits. Non reproduite : avec Instant Client 19, `OCI_ATTR_INSTNAME` arrive en texte 8 bits correct. Laissée en l'état, une conversion depuis l'UTF-16 casserait la valeur sur ce client. |
 | — | `MetaDictionary/MetaIndex.cpp` (`WritePartitioningHeader`) | Un index global partitionné par liste sans colonne de clé s'écrit `PARTITION BY LIST ("")`. Oracle n'accepte pas d'index global partitionné par liste : le cas ne vient pas d'une base (relevé, gardé tel quel par choix de l'utilisateur). |
 | — | `MetaDictionary/MetaTable.cpp` (`Measure`) | Dans une table organisée en index, la dernière colonne prend la virgule qui la sépare de la clé primaire, que la largeur des remarques ne compte pas : avec « commentaires en fin de colonne » et une position de remarque petite, la remarque de cette colonne, si elle est la plus longue, se colle à la virgule (`NOT NULL,-- x`). Cosmétique. |
-| 26 | `SQLWorksheet/PlsSqlParser.cpp` (`PutLine`) | Le jeton de fin de ligne garde la longueur et la valeur du dernier jeton de la ligne. Aucun appelant ne semble lire ces champs. |
 
 ## Code réécrit à comportement constant
 
