@@ -115,6 +115,7 @@ Corrections hors revue :
 | `MetaDictionary/Loader_Cluster.cpp` (colonnes de clé) | L'échelle d'une colonne de clé d'un cluster était lue dans la colonne de la précision : une clé `NUMBER(10,2)` s'écrivait `NUMBER(10,10)` dans le DDL du cluster. | L'échelle est lue dans `data_scale`. | `e0e44f5` |
 | `MetaDictionary/Loader_PLSCode.cpp` (ligne de source relue) | Une ligne de source trop longue pour le tampon est relue seule dans un tampon de 4 Ko ; le contrôle portait sur la colonne 0 (le propriétaire) au lieu du texte, et le résultat de la relecture n'était pas regardé : une ligne de plus de 4 Ko était gardée tronquée sans erreur. | La relecture lève « Code loading error » quand la ligne a disparu ou dépasse 4 Ko. | `e0e44f5` |
 | `MetaDictionary/Loader_Index.cpp` (partitionnement d'un index) | Le type de sous-partitionnement d'un index était lu dans la colonne du type de partitionnement : un index partitionné par plages sans sous-partitions passait pour sous-partitionné par plages, et la requête des sous-partitions partait pour rien. Aucun effet constaté sur le DDL écrit : seul un index global, qu'Oracle ne sous-partitionne pas, lit ce type à l'écriture. | Le type est lu dans `subpartitioning_type`, comme pour les tables. | `064ff36` |
+| `App/ConnectionTasks.cpp` (invite du mot de passe) | Pour une connexion directe sans mot de passe enregistré, l'invite collait l'utilisateur à l'hôte : `Enter password for "sqlt_testlocalhost:1521:FREEPDB1":`. | L'invite sépare l'utilisateur de la cible par `@`, comme pour un alias TNS : `"sqlt_test@localhost:1521:FREEPDB1"`. La construction de l'invite est dans `ConnectData/PasswordPrompt`, couverte par des tests. | `88cbc08` |
 
 ## Anomalies relevées, non corrigées
 
@@ -229,6 +230,7 @@ Uniquement du code qu'aucun autre fichier n'appelait.
 | `Storage::GetChar`, `GetCodepageName`, `GetTextLengthW`, `ResetLineStatusOnSave` (fondu dans `SetSavedUndoPos`, son seul appelant), le paramètre `Position*` du constructeur d'`UndoGroup`, `EditContext::GetMemoryUsage` (`OpenEditor/OEStorage`, `OEContext.h`) | Aucun appelant, ou plus d'appelant une fois l'enregistrement passé à `GetTextW` : aucun `UndoGroup` ne recevait de position. | `4390edf` |
 | `GlobalSettings::GetSysPrintMeasuremnt`, `SettingsManager::DestroyClass`, les options `PO_LOAD_ON_INIT_ONLY` posées par le constructeur de `GlobalSettings`, les amis et déclarations anticipées de classes inexistantes (`SettingsManagerReader`, `SettingsManagerWriter`, `TemplateCollectionReader`, `TemplateCollectionWriter`, `SettingsReader`, `SyntaxAnalizer`, `Highlighter`, `Language`) (`OpenEditor/OESettings`) | Aucun appelant ; l'option de chargement n'était lue nulle part. | `474a364` |
 | `MetaDictionary/Config.h` | Ne portait que l'interrupteur de débogage `TEST_LOADING_OVERFLOW` (tampons réduits pour tester la relecture des textes longs), dont `Loader_Table` était le dernier lecteur ; les tests de la fausse session couvrent cette relecture. | `0833247` |
+| Modèles de dialogue `IDD_PLAN_VIEWER`, `IDD_DB_DELETE`, `IDD_DFP_DIRSELECT` (`SQLTools.rc`, `Controls/DirSelectDlg.dlg`) et `IDD_OE_SQL_FORMAT2` (`OpenEditor/OpenEditorInc.rc`), classe `CDeleteTableDataDlg` (`DatabaseBrowser/DeleteTableDataDlg.{h,cpp}`), branche `_MFC_VER < 0x0600` de `CDirSelectDlg`, commande `View.ExplainPlan` (`ID_SQL_PLAN_VIEWER`) et leurs identifiants | Jamais créés : aucun code n'ouvrait ces modèles ; `CDeleteTableDataDlg` n'était appelée que par un `OnDelete` en commentaire ; la branche de `CDirSelectDlg` ne se compilait qu'avec une MFC antérieure à la 6.0 ; `View.ExplainPlan` n'avait ni gestionnaire, ni menu, ni raccourci. | `ed74196` |
 
 ## Changements visibles dans l'interface
 
@@ -237,7 +239,8 @@ Sans changement de fonctionnement :
 - thème plat pour les barres d'outils, les onglets et les panneaux, sauf en contraste élevé (`9b2ea72`, `3089088`) ;
 - icônes des barres d'outils redessinées en 32 bits à partir des Fluent UI System Icons, en 16 et 24 pixels (`2c8cf98`) ;
 - police Segoe UI 9 pt dans les dialogues (`4649ea5`) ;
-- prise en charge du DPI de l'écran principal : barres d'outils, listes d'images, gouttière de l'éditeur, grille, arbres de propriétés et largeurs de colonnes suivent l'échelle de l'écran (`3397bca`, `02faa4d`, `ad8388e`, `fa4e4ae`, `4b75380`, `a95fcb1`).
+- prise en charge du DPI de l'écran principal : barres d'outils, listes d'images, gouttière de l'éditeur, grille, arbres de propriétés et largeurs de colonnes suivent l'échelle de l'écran (`3397bca`, `02faa4d`, `ad8388e`, `fa4e4ae`, `4b75380`, `a95fcb1`) ;
+- libellés du dialogue « New File » alignés à gauche sur la même largeur ; « Category » était aligné à droite (`555fba7`).
 
 Avec un changement de fonctionnement :
 
