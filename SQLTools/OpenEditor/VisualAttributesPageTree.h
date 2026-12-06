@@ -39,13 +39,12 @@ class CPropTreeItemFontSample;
 // caption "Editor::Fonts and Colors") for the fonts of the SQLTools windows: the
 // VisualAttributesSet collection SQLToolsSettings::GetVASets() returns.
 //
-// The classic page stays in the project, it is only unhooked from the sheets that
-// showed it. It is not shown at all now: the color rows this page gained - see "The
-// color rows" below - are what the last host still needed, so
+// The classic page and its ColourPickerXP buttons were removed once no sheet showed
+// it: the color rows this page gained - see "The color rows" below - are what the
+// last host still needed, so
 // COEDocument::ShowSettingsDialog() builds this class for the other collection too,
 // the visual attributes of the editor classes ("Editor::Fonts and Colors"), whose
-// masks do hold the color bits. The classic page remains as a reference and as a
-// rollback path.
+// masks do hold the color bits.
 //
 // The page is shown from FOUR sheets, which hand it two different collections:
 //   - the main settings sheet (SettingsDialogCallback, App\SQLTools_4.cpp) and

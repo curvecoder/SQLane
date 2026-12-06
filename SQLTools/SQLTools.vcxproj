@@ -626,7 +626,6 @@
     <ClInclude Include="Platform\TempFileTracker.h" />
     <ClInclude Include="SqlValues\ValueDict.h" />
     <ClInclude Include="Controls\VisualAttributes.h" />
-    <ClInclude Include="Controls\VisualAttributesPage.h" />
     <ClInclude Include="Controls\WorkbookMDIFrame.h" />
     <ClInclude Include="OpenEditor\FavoritesList.h" />
     <ClInclude Include="OpenEditor\OEPlsSqlFormatterBlocks.h" />
@@ -672,7 +671,6 @@
     <ClInclude Include="ThirdParty\CTreePropSheet\PropPageFrame.h" />
     <ClInclude Include="ThirdParty\CTreePropSheet\PropPageFrameDefault.h" />
     <ClInclude Include="ThirdParty\CTreePropSheet\TreePropSheet.h" />
-    <ClInclude Include="ThirdParty\ColourPickerXP\ColourPickerXP.h" />
     <ClInclude Include="ThirdParty\tinyxml\tinystr.h" />
     <ClInclude Include="ThirdParty\tinyxml\tinyxml.h" />
     <ClInclude Include="ThirdParty\Cryptography\aes.h" />
@@ -1028,7 +1026,6 @@
     <ClCompile Include="ThirdParty\CTreePropSheet\PropPageFrame.cpp" />
     <ClCompile Include="ThirdParty\CTreePropSheet\PropPageFrameDefault.cpp" />
     <ClCompile Include="ThirdParty\CTreePropSheet\TreePropSheet.cpp" />
-    <ClCompile Include="ThirdParty\ColourPickerXP\ColourPickerXP.cpp" />
     <ClCompile Include="ThirdParty\tinyxml\tinystr.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>
@@ -1262,7 +1259,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Controls\VisualAttributes.cpp" />
-    <ClCompile Include="Controls\VisualAttributesPage.cpp" />
     <ClCompile Include="Controls\WorkbookMDIFrame.cpp" />
     <ClCompile Include="OpenEditor\FavoritesList.cpp" />
     <ClCompile Include="OpenEditor\OEAutocompleteCtrl.cpp" />

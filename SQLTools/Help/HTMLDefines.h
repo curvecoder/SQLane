@@ -531,7 +531,6 @@
 #define HIDD_OE_TEMPLATES                       0x20587
 #define HIDD_OE_TEMPLATE_FORM                   0x20588
 #define HIDD_OE_PRINT_PAGE_SETUP                0x20589
-#define HIDD_OE_PROP_FONT_COLORS                0x2058A
 #define HIDD_OE_WORKBOOK_BAR                    0x2058B
 #define HIDD_OE_SAVE_ALL                        0x2058C
 #define HIDD_ERROR                              0x2058D

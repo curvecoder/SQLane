@@ -35,9 +35,6 @@
     <Filter Include="ThirdParty\CTreePropSheet">
       <UniqueIdentifier>{6f56755a-b3c5-489d-8b63-d8009f593828}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ThirdParty\ColourPicker">
-      <UniqueIdentifier>{05baf46b-7fde-42b0-b1c5-44d722e839eb}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ThirdParty\TinyXml">
       <UniqueIdentifier>{4b8ab4b7-5248-443d-b155-45bd0ec88f25}</UniqueIdentifier>
     </Filter>
@@ -474,9 +471,6 @@
     </ClInclude>
     <ClInclude Include="ThirdParty\CTreePropSheet\TreePropSheet.h">
       <Filter>ThirdParty\CTreePropSheet</Filter>
-    </ClInclude>
-    <ClInclude Include="ThirdParty\ColourPickerXP\ColourPickerXP.h">
-      <Filter>ThirdParty\ColourPicker</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\tinyxml\tinystr.h">
       <Filter>ThirdParty\TinyXml</Filter>
@@ -1313,9 +1307,6 @@
     <ClInclude Include="Controls\VisualAttributes.h">
       <Filter>Controls</Filter>
     </ClInclude>
-    <ClInclude Include="Controls\VisualAttributesPage.h">
-      <Filter>Controls</Filter>
-    </ClInclude>
     <ClInclude Include="Controls\WorkbookMDIFrame.h">
       <Filter>Controls</Filter>
     </ClInclude>
@@ -1635,9 +1626,6 @@
     </ClCompile>
     <ClCompile Include="ThirdParty\CTreePropSheet\TreePropSheet.cpp">
       <Filter>ThirdParty\CTreePropSheet</Filter>
-    </ClCompile>
-    <ClCompile Include="ThirdParty\ColourPickerXP\ColourPickerXP.cpp">
-      <Filter>ThirdParty\ColourPicker</Filter>
     </ClCompile>
     <ClCompile Include="ThirdParty\tinyxml\tinystr.cpp">
       <Filter>ThirdParty\TinyXml</Filter>
@@ -2568,9 +2556,6 @@
       <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="Controls\VisualAttributes.cpp">
-      <Filter>Controls</Filter>
-    </ClCompile>
-    <ClCompile Include="Controls\VisualAttributesPage.cpp">
       <Filter>Controls</Filter>
     </ClCompile>
     <ClCompile Include="Controls\WorkbookMDIFrame.cpp">

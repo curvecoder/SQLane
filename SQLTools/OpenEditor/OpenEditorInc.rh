@@ -35,7 +35,6 @@
 #define IDD_OE_TEMPLATES                1415
 #define IDD_OE_TEMPLATE_FORM            1416
 #define IDD_OE_PRINT_PAGE_SETUP         1417
-#define IDD_OE_PROP_FONT_COLORS         1418
 #define IDD_OE_WORKBOOK_BAR             1419
 #define IDD_OE_SAVE_ALL                 1420
 #define IDD_ERROR                       1421
@@ -261,15 +260,6 @@
 #define IDC_OE_FLMGR_TORTOISE_SVN                         1021
 #define IDC_OE_FLMGR_TORTOISE_GIT                         1022
 
-#define IDC_PFC_BACKGROUND              1001
-#define IDC_PFC_CATEGORY                1002
-#define IDC_PFC_FONT_BOLD               1003
-#define IDC_PFC_FONT_ITALIC             1004
-#define IDC_PFC_FONT_NAME               1005
-#define IDC_PFC_FONT_SIZE               1006
-#define IDC_PFC_FONT_UNDERLINE          1007
-#define IDC_PFC_FOREGROUND              1008
-#define IDC_PFC_SAMPLE                  1009
 
 #define IDC_PPS_BLACK_AND_WHITE         1001
 #define IDC_PPS_BOTTOM                  1002
