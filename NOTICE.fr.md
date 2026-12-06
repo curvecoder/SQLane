@@ -21,13 +21,13 @@ Les en-têtes de copyright et de licence d'origine sont conservés dans chaque f
 
 - Auteur des modifications : curvecoder, à partir du 2026-11-21.
 - La version modifiée est distribuée sous la même licence, la GPL version 3. Son texte complet est dans [LICENSE](LICENSE), copie de `SQLTools/License.txt`.
-- [docs/changes-from-original.md](docs/changes-from-original.md) explique les changements : anomalies corrigées, code réécrit ou retiré, changements visibles, état des bibliothèques tierces.
-- [docs/changes-inventory.md](docs/changes-inventory.md) liste chaque fichier ajouté, supprimé ou modifié, avec la part de ses lignes d'origine conservée. Il est produit par `tools/Export-ChangeInventory.ps1` à partir de l'historique Git.
+- [docs/changes-from-original.fr.md](docs/changes-from-original.fr.md) explique les changements : anomalies corrigées, code réécrit ou retiré, changements visibles, état des bibliothèques tierces.
+- [docs/changes-inventory.fr.md](docs/changes-inventory.fr.md) liste chaque fichier ajouté, supprimé ou modifié, avec la part de ses lignes d'origine conservée. Il est produit par `tools/Export-ChangeInventory.ps1` à partir de l'historique Git.
 - L'historique Git complet, depuis le commit `526881c`, montre chaque changement ligne par ligne avec sa date.
 
 ## Composants tiers
 
-Le programme d'origine intègre des bibliothèques d'autres auteurs, sous `SQLTools/ThirdParty`. Chacune reste soumise à sa propre licence, indiquée dans ses fichiers. Seule `ColourPickerXP` a été retirée, avec la seule page qui s'en servait encore : sa licence interdisait l'usage commercial sans la permission de son auteur, ce que la GPL ne permet pas. Seul `PropTree` a été modifié, avec une mention de modification ajoutée sous son copyright comme sa licence le demande. Le détail de chaque composant est dans [docs/changes-from-original.md](docs/changes-from-original.md#bibliothèques-tierces).
+Le programme d'origine intègre des bibliothèques d'autres auteurs, sous `SQLTools/ThirdParty`. Chacune reste soumise à sa propre licence, indiquée dans ses fichiers. Seule `ColourPickerXP` a été retirée, avec la seule page qui s'en servait encore : sa licence interdisait l'usage commercial sans la permission de son auteur, ce que la GPL ne permet pas. Seul `PropTree` a été modifié, avec une mention de modification ajoutée sous son copyright comme sa licence le demande. Le détail de chaque composant est dans [docs/changes-from-original.fr.md](docs/changes-from-original.fr.md#bibliothèques-tierces).
 
 Ajouts de cette version :
 

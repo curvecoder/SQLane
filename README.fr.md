@@ -19,7 +19,7 @@
 
 SQLane part de SQLTools 2.5 build 5, outil gratuit de développement pour Oracle écrit par Aleksey Kochetov et distribué sous la licence publique générale GNU. Ce n'est **pas** une version officielle : l'auteur d'origine ne l'a ni produite, ni relue, ni approuvée. Les problèmes de SQLane se signalent donc sur [la page des issues de ce dépôt](https://github.com/curvecoder/SQLane/issues), pas à lui.
 
-Les sources d'origine ont été importées sans modification (commit `526881c`), et chaque changement depuis est dans l'historique Git. [NOTICE.fr.md](NOTICE.fr.md) donne l'attribution et les licences. [docs/changes-from-original.md](docs/changes-from-original.md) explique chaque changement : anomalies corrigées, code réécrit ou retiré, changements visibles, état de chaque bibliothèque tierce.
+Les sources d'origine ont été importées sans modification (commit `526881c`), et chaque changement depuis est dans l'historique Git. [NOTICE.fr.md](NOTICE.fr.md) donne l'attribution et les licences. [docs/changes-from-original.fr.md](docs/changes-from-original.fr.md) explique chaque changement : anomalies corrigées, code réécrit ou retiré, changements visibles, état de chaque bibliothèque tierce.
 
 SQLane garde ses propres réglages (`%APPDATA%\SQLane` et `HKCU\Software\SQLane`) : il peut fonctionner à côté de SQLTools. Au premier lancement, il propose d'importer les réglages de SQLTools, qu'il ne fait que lire.
 
@@ -30,6 +30,8 @@ SQLane garde ses propres réglages (`%APPDATA%\SQLane` et `HKCU\Software\SQLane`
 - **Interface.** Thème plat, icônes des barres d'outils redessinées en 32 bits (Fluent UI System Icons), dialogues en Segoe UI, mise à l'échelle selon le DPI de l'écran principal.
 - **Export Markdown.** Une grille de résultats ou un plan d'exécution se copie ou s'exporte en tableau GitHub Flavored Markdown.
 - **Cœur testé.** La partie du code qui ne dépend pas de MFC est compilée par CMake, avec des avertissements stricts, et couverte par des tests unitaires sous Windows et sous Linux.
+
+La liste complète des changements, avec le commit de chacun, est dans [docs/changes-from-original.fr.md](docs/changes-from-original.fr.md) ; [docs/changes-inventory.fr.md](docs/changes-inventory.fr.md) liste chaque fichier touché.
 
 ## Prérequis
 
