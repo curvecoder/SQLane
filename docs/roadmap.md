@@ -1,163 +1,165 @@
-# Feuille de route : évolutions de SQLTools
+# Roadmap: planned changes to SQLTools
 
-Rédigée le 2026-11-25 à partir des échanges avec l'utilisateur. Elle décrit les évolutions envisagées au-delà du harnais qualité et des corrections, leur intérêt, leur coût et l'ordre conseillé.
+*Version française : [roadmap.fr.md](roadmap.fr.md).*
 
-Complexité notée de 1 (quelques jours) à 5 (plusieurs mois).
+Written on 2026-11-25 from discussions with the user. It describes the changes considered beyond the quality harness and the fixes, their value, their cost and the recommended order.
 
-## Principe directeur
+Complexity is rated from 1 (a few days) to 5 (several months).
 
-SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapide. Les évolutions retenues renforcent cet usage plutôt que de le diluer. Toute nouvelle logique s'écrit hors de MFC, dans des fichiers stricts testés sous Windows et sous Linux : elle reste ainsi réutilisable si l'interface change un jour.
+## Guiding principle
 
-## Ordre conseillé
+SQLTools stands out for one thing: it is a light, native and fast Oracle tool. The changes kept strengthen that use rather than dilute it. Any new logic is written outside MFC, in strict files tested on Windows and Linux, so that it stays reusable if the interface ever changes.
 
-| Ordre | Évolution | Complexité | Intérêt | État |
+## Recommended order
+
+| Order | Change | Complexity | Value | Status |
 |:---:|---|:---:|:---:|---|
-| 1 | Export Markdown des données et du plan d'exécution | 1 | Moyen | Faite (2026-12-06) |
-| 2 | Mécanisme commun des contrôles d'administration et rapport d'audit Markdown | 2 | Élevé | Retenue |
-| 3 | Premier lot d'outils d'administration | 2 à 3 par outil | Élevé | Retenue |
-| 4 | Schéma de base en Mermaid ou DOT, puis en SVG | 2, puis 3 à 4 | Moyen | Retenue |
-| 5 | Assistant IA multi-fournisseurs, Claude d'abord | 2 à 3 | Élevé | Retenue |
-| 6 | Outils d'administration suivants | 1 à 2 par outil | Variable | Retenue |
-| 7 | Aspect Windows 11 : coins et survols arrondis | 1 à 2 | Moyen | Retenue |
-| 8 | Icônes en couleur et remplacement des dernières icônes de SQLTools 2.5 | 2 | Moyen | Retenue |
-| — | Modèle d'IA local | — | — | Écartée pour l'instant (décision du 2026-11-25) |
-| — | Autres bases (PostgreSQL, SQLite) | 5 | Moyen | Différée |
-| — | Interface Qt, Windows et Linux | 5+ | Moyen à élevé | Différée |
+| 1 | Markdown export of data and execution plan | 1 | Medium | Done (2026-12-06) |
+| 2 | Common mechanism for administration checks, and Markdown audit report | 2 | High | Kept |
+| 3 | First set of administration tools | 2 to 3 per tool | High | Kept |
+| 4 | Database diagram in Mermaid or DOT, then in SVG | 2, then 3 to 4 | Medium | Kept |
+| 5 | Multi-provider AI assistant, Claude first | 2 to 3 | High | Kept |
+| 6 | Further administration tools | 1 to 2 per tool | Varies | Kept |
+| 7 | Windows 11 look: rounded corners and hover highlights | 1 to 2 | Medium | Kept |
+| 8 | Colour icons, and replacement of the last SQLTools 2.5 icons | 2 | Medium | Kept |
+| — | Local AI model | — | — | Set aside for now (decision of 2026-11-25) |
+| — | Other databases (PostgreSQL, SQLite) | 5 | Medium | Deferred |
+| — | Qt interface, Windows and Linux | 5+ | Medium to high | Deferred |
 
-## 1. Export Markdown
+## 1. Markdown export
 
-- **Données** : un formateur de plus à côté des exports existants de la grille, écrit dans le cœur strict, à partir de `ValueTable` et `SqlFormat`.
-- **Plan d'exécution** : son arbre rendu par un retrait ou une colonne de profondeur.
-- Usage : documentation, tickets, revues. C'est un bon premier lot, testable sans base.
-- **Fait le 2026-12-06**, choix de l'utilisateur : format « Markdown table » (n° 11) pour le presse-papiers, l'éditeur et le fichier `.md`, « Copy As > Markdown » dans la grille et « Copy as Markdown » dans le menu du plan, sans raccourci ; `|` écrit `\|`, `\` écrit `\\`, retour à la ligne écrit `<br>`, NULL en cellule vide ; plan avec colonnes `id` et `parent_id` et opération retirée de deux `&nbsp;` par niveau. Formateurs stricts `Text/MarkdownTableWriter` et `SQLWorksheet/ExplainPlanMarkdown`.
+- **Data**: one more formatter next to the existing grid exports, written in the strict core, from `ValueTable` and `SqlFormat`.
+- **Execution plan**: its tree rendered with indentation or a depth column.
+- Use: documentation, tickets, reviews. A good first batch, testable without a database.
+- **Done on 2026-12-06**, as chosen by the user: "Markdown table" format (no. 11) for the clipboard, the editor and `.md` files, "Copy As > Markdown" in the grid and "Copy as Markdown" in the plan menu, with no shortcut; `|` is written `\|`, `\` is written `\\`, a line break is written `<br>`, NULL as an empty cell; plan with `id` and `parent_id` columns and the operation indented by two `&nbsp;` per level. Strict formatters `Text/MarkdownTableWriter` and `SQLWorksheet/ExplainPlanMarkdown`.
 
-## 2. Contrôles d'administration et rapport d'audit
+## 2. Administration checks and audit report
 
-Chaque outil d'administration est d'abord un **contrôle** qui produit des **constats** structurés :
+Each administration tool is first a **check** that produces structured **findings**:
 
-| Champ | Contenu |
+| Field | Content |
 |---|---|
-| Gravité | critique, attention, information |
-| Titre et détail | le constat chiffré |
-| Objet | tablespace, utilisateur, index… |
-| Script proposé | facultatif, jamais exécuté sans confirmation |
+| Severity | critical, warning, information |
+| Title and detail | the finding, with figures |
+| Object | tablespace, user, index… |
+| Proposed script | optional, never run without confirmation |
 
-Les mêmes constats alimentent l'écran interactif de l'outil et le **rapport d'audit**. Les deux suivent le même cycle : rapport, script proposé, confirmation, exécution journalisée. Le mécanisme s'écrit une fois, en fonctions pures testées sans base ni MFC.
+The same findings feed the tool's interactive screen and the **audit report**. Both follow the same cycle: report, proposed script, confirmation, logged execution. The mechanism is written once, as pure functions tested without a database or MFC.
 
-### Rapport d'audit Markdown
+### Markdown audit report
 
-État de santé global de la base, assemblé à partir des contrôles disponibles :
+Overall health of the database, assembled from the available checks:
 
 ```markdown
-# État de santé — <base> (<version>, <CDB/PDB>)
-Généré le <date> par SQLTools, compte <compte>, mode <rapide|complet>
+# Health check — <database> (<version>, <CDB/PDB>)
+Generated on <date> by SQLTools, account <account>, mode <quick|full>
 
-## Synthèse            (nombre de constats par gravité, les plus graves)
-## Espace et stockage
-## Utilisateurs et sécurité
-## Sessions et activité (instantané)
-## Objets et maintenance
-## Santé de l'instance
-## Contrôles non effectués   (droits, licence, délai)
-## Annexe : scripts proposés (non exécutés)
+## Summary             (number of findings by severity, the most serious ones)
+## Space and storage
+## Users and security
+## Sessions and activity (snapshot)
+## Objects and maintenance
+## Instance health
+## Checks not performed   (privileges, licence, time limit)
+## Appendix: proposed scripts (not run)
 ```
 
-Règles :
+Rules:
 
-1. **Lecture seule** : le rapport n'exécute rien ; les scripts restent en annexe.
-2. **Contrôles non effectués explicites**, pour qu'un rapport sans alerte ne passe pas pour une base saine.
-3. **Deux modes** : rapide (statistiques et dictionnaire) ou complet (mesures exactes par `DBMS_SPACE`, plus longues). Le mode utilisé est écrit en tête.
-4. **Aucune donnée sensible** : ni mot de passe ni empreinte. Une option d'anonymisation masque les noms d'utilisateurs, de schémas et d'hôtes.
-5. **Seuils réglables** et rappelés dans le rapport.
-6. **Mesures brutes enregistrées en JSON** à côté du rapport : deux rapports deviennent comparables, et l'historique sert aux projections de remplissage, sans AWR.
+1. **Read-only**: the report runs nothing; scripts stay in the appendix.
+2. **Checks not performed are listed**, so that a report without alerts is not mistaken for a healthy database.
+3. **Two modes**: quick (statistics and dictionary) or full (exact measurements with `DBMS_SPACE`, slower). The mode used is written at the top.
+4. **No sensitive data**: no password and no password hash. An anonymisation option masks user, schema and host names.
+5. **Adjustable thresholds**, restated in the report.
+6. **Raw measurements saved as JSON** next to the report: two reports can be compared, and the history feeds fill-rate projections, without AWR.
 
-## 3. Premier lot d'outils d'administration
+## 3. First set of administration tools
 
-| Outil | Complexité | Contenu |
+| Tool | Complexity | Content |
 |---|:---:|---|
-| Occupation de l'espace | 2 | Par tablespace, schéma et plus gros segments ; temporaire et undo à part |
-| Espace récupérable | 3 | Fichiers réductibles jusqu'au dernier bloc occupé (`RESIZE`), segments surdimensionnés (`SHRINK SPACE`, `MOVE ONLINE`, `REBUILD`), corbeille (`PURGE`) |
-| Tablespaces | 2 à 3 | Création, ajout ou redimensionnement de fichier, extension automatique ; temporaire, undo, bigfile, OMF, CDB/PDB |
-| Utilisateurs | 2 | Création, verrouillage, mot de passe, tablespace par défaut, quotas, profil, rôles et droits |
-| Sessions | 2 | Liste filtrable, SQL en cours, arrêt d'une session après confirmation |
-| Verrous et blocages | 2 | Arbre « qui bloque qui », objet verrouillé, durée |
-| Objets invalides | 1 | Recompilation dans l'ordre des dépendances (`UTL_RECOMP`) |
-| Clés étrangères sans index | 1 | Script `CREATE INDEX` proposé |
+| Space usage | 2 | By tablespace, schema and largest segments; temporary and undo shown separately |
+| Reclaimable space | 3 | Data files that can shrink down to the last used block (`RESIZE`), oversized segments (`SHRINK SPACE`, `MOVE ONLINE`, `REBUILD`), recycle bin (`PURGE`) |
+| Tablespaces | 2 to 3 | Creation, adding or resizing a data file, autoextend; temporary, undo, bigfile, OMF, CDB/PDB |
+| Users | 2 | Creation, locking, password, default tablespace, quotas, profile, roles and privileges |
+| Sessions | 2 | Filterable list, current SQL, killing a session after confirmation |
+| Locks and blocking | 2 | "Who blocks whom" tree, locked object, duration |
+| Invalid objects | 1 | Recompilation in dependency order (`UTL_RECOMP`) |
+| Unindexed foreign keys | 1 | Proposed `CREATE INDEX` script |
 
-Points propres à l'espace récupérable :
+Points specific to reclaimable space:
 
-- `ENABLE ROW MOVEMENT` et `SHRINK SPACE` changent les ROWID. L'édition de la grille de SQLTools repose sur eux : une grille ouverte sur la table concernée ne doit plus écrire.
-- Un `MOVE` sans `ONLINE` rend les index inutilisables.
-- Le `SHRINK` a des restrictions selon le type de segment ; l'outil les vérifie avant de le proposer.
-- L'estimation indique sa source : statistiques (rapide, approximative) ou `DBMS_SPACE` (exacte, coûteuse).
+- `ENABLE ROW MOVEMENT` and `SHRINK SPACE` change ROWIDs. Grid editing in SQLTools relies on them: a grid open on the table concerned must stop writing.
+- A `MOVE` without `ONLINE` makes indexes unusable.
+- `SHRINK` has restrictions depending on the segment type; the tool checks them before proposing it.
+- The estimate states its source: statistics (quick, approximate) or `DBMS_SPACE` (exact, costly).
 
-Le mot de passe saisi dans l'outil des utilisateurs n'apparaît jamais dans l'historique ni dans les journaux.
+The password typed in the users tool never appears in the history or in the logs.
 
-## 4. Schéma de base
+## 4. Database diagram
 
-1. **Mermaid (`erDiagram`) ou Graphviz (DOT)** : les tables, colonnes et clés étrangères viennent de `MetaDictionary`, et la disposition est laissée à l'outil de rendu. Le Mermaid s'insère directement dans un export Markdown.
-2. **SVG produit par SQLTools**, seulement si l'étape 1 ne suffit pas : il faut alors un algorithme de disposition propre.
+1. **Mermaid (`erDiagram`) or Graphviz (DOT)**: tables, columns and foreign keys come from `MetaDictionary`, and the layout is left to the rendering tool. Mermaid fits directly into a Markdown export.
+2. **SVG produced by SQLTools**, only if step 1 is not enough: it then needs its own layout algorithm.
 
-## 5. Assistant IA
+## 5. AI assistant
 
-Décision du 2026-11-25 : pas de modèle local pour l'instant ; Claude d'abord, avec la possibilité d'ajouter d'autres fournisseurs (Gemini, ChatGPT).
+Decision of 2026-11-25: no local model for now; Claude first, with the option of adding other providers (Gemini, ChatGPT).
 
-- **Une interface `AiProvider`**, une implémentation par fournisseur : Claude (Messages API), puis OpenAI et Gemini. Les différences portent sur l'authentification, le format des messages, la diffusion en flux et la description des outils. Une implémentation « compatible OpenAI » couvrirait aussi d'autres services, et un serveur local si la décision change.
-- **Usages** : expliquer une requête ou une erreur ORA-, lire un plan d'exécution, écrire du SQL à partir du schéma réel, résumer et prioriser un rapport d'audit.
-- **Contexte** : le schéma réel, lu dans `MetaDictionary`, est joint aux demandes ; c'est ce qui rend le SQL produit juste.
-- **Clés d'API** chiffrées par DPAPI, jamais en clair dans `sqltools.xml`.
-- **Consentement** : option désactivée par défaut ; confirmation avant d'envoyer un schéma, et à nouveau avant d'envoyer des données de lignes. Un rapport d'audit peut être anonymisé avant l'envoi.
-- **Proxy** d'entreprise pris en charge.
+- **One `AiProvider` interface**, one implementation per provider: Claude (Messages API), then OpenAI and Gemini. They differ in authentication, message format, streaming and tool description. An "OpenAI-compatible" implementation would also cover other services, and a local server if the decision changes.
+- **Uses**: explain a query or an ORA- error, read an execution plan, write SQL from the actual schema, summarise and prioritise an audit report.
+- **Context**: the actual schema, read from `MetaDictionary`, is attached to requests; this is what makes the generated SQL correct.
+- **API keys** encrypted with DPAPI, never in plain text in `sqltools.xml`.
+- **Consent**: option off by default; confirmation before sending a schema, and again before sending row data. An audit report can be anonymised before it is sent.
+- Corporate **proxy** supported.
 
-## 6. Outils d'administration suivants
+## 6. Further administration tools
 
-| Thème | Outils | Complexité |
+| Area | Tools | Complexity |
 |---|---|:---:|
-| Espace | Projection de remplissage des tablespaces (à partir des relevés JSON du rapport) | 2 |
-| Sécurité | Mots de passe à échéance et comptes verrouillés ; audit des droits (`DBA`, privilèges `ANY`, droits accordés à `PUBLIC`) ; copie d'un utilisateur (`DBMS_METADATA`) ; comparaison de deux utilisateurs | 1 à 2 |
-| Activité | Opérations longues (`V$SESSION_LONGOPS`) ; requêtes les plus coûteuses du cache (`V$SQL`) | 1 à 2 |
-| Maintenance | Statistiques périmées (`DBMS_STATS`) ; index et partitions inutilisables ; séquences proches de leur maximum ; contraintes et déclencheurs désactivés ; tables sans clé primaire | 1 à 2 |
-| Instance | Paramètres modifiés ; journal d'alerte (`V$DIAG_ALERT_EXT`) ; bascules redo et zone de récupération ; état des sauvegardes RMAN ; tâches planifiées en échec | 1 à 2 |
+| Space | Tablespace fill-rate projection (from the report's JSON measurements) | 2 |
+| Security | Expiring passwords and locked accounts; privilege audit (`DBA`, `ANY` privileges, grants to `PUBLIC`); copying a user (`DBMS_METADATA`); comparing two users | 1 to 2 |
+| Activity | Long-running operations (`V$SESSION_LONGOPS`); most expensive statements in the cache (`V$SQL`) | 1 to 2 |
+| Maintenance | Stale statistics (`DBMS_STATS`); unusable indexes and partitions; sequences close to their maximum; disabled constraints and triggers; tables without a primary key | 1 to 2 |
+| Instance | Modified parameters; alert log (`V$DIAG_ALERT_EXT`); redo log switches and recovery area; RMAN backup status; failed scheduler jobs | 1 to 2 |
 
-## Contraintes communes à l'administration
+## Constraints common to administration
 
-1. **Licences Oracle** : uniquement les vues de base (`V$`, `DBA_`). Exclus : AWR, ASH, `DBA_HIST_*` et `V$ACTIVE_SESSION_HISTORY` (Diagnostics Pack) ; SQL Tuning Advisor et `V$SQL_MONITOR` (Tuning Pack).
-2. **Droits** : la plupart des outils demandent `SELECT_CATALOG_ROLE` ou `DBA`. SQLTools détecte les droits disponibles et grise ce qui est inaccessible.
-3. **Base de test** : un compte d'administration est nécessaire sur la base de test pour vérifier ces outils contre Oracle ; `sqlt_test` n'a pas ces droits. Sa création est une décision de l'utilisateur.
+1. **Oracle licences**: base views only (`V$`, `DBA_`). Excluded: AWR, ASH, `DBA_HIST_*` and `V$ACTIVE_SESSION_HISTORY` (Diagnostics Pack); SQL Tuning Advisor and `V$SQL_MONITOR` (Tuning Pack).
+2. **Privileges**: most tools need `SELECT_CATALOG_ROLE` or `DBA`. SQLTools detects the available privileges and greys out what is out of reach.
+3. **Test database**: an administration account is needed on the test database to check these tools against Oracle; `sqlt_test` does not have these privileges. Creating it is the user's decision.
 
-## 7. Aspect Windows 11
+## 7. Windows 11 look
 
-Demandé le 2026-12-06 : un aspect plus arrondi, proche de l'Explorateur de Windows 11, sans changement de fonctionnement. Il prolonge les lots d'interface 1 à 3 (thème plat de `FlatVisualStyle`, icônes Fluent, Segoe UI, DPI système).
+Requested on 2026-12-06: a more rounded look, close to the Windows 11 File Explorer, with no change in behaviour. It extends interface batches 1 to 3 (flat theme in `FlatVisualStyle`, Fluent icons, Segoe UI, system DPI).
 
-- **Coins arrondis** des fenêtres que MFC dessine lui-même et que Windows 11 laisse carrées : menus déroulants et contextuels, bulles d'aide, volets et barres d'outils flottants, liste d'autocomplétion. Un appel `DwmSetWindowAttribute(DWMWA_WINDOW_CORNER_PREFERENCE)` à leur création ; sans effet sous Windows 10. Complexité 1.
-- **Survols et onglets arrondis** dans `FlatVisualStyle` : surlignage arrondi (rayon d'environ 4 px) des boutons de barre d'outils, onglets aux coins supérieurs arrondis avec une barre d'accent sur l'onglet actif, palette proche de Windows 11 (cadre gris très clair, contenu blanc), Segoe UI Variable si la police est présente. Le contraste élevé reste rendu au système. Complexité 1 à 2.
-- **Ensuite, au vu du résultat** : menus dessinés par SQLane au lieu du rendu Windows 7 hérité (espacements et surlignage arrondi). Complexité 2.
-- **Écartés** : fond Mica de la barre de titre (le cadre d'ancrage MFC devrait être rendu transparent et repeint entièrement) et, comme déjà décidé, mode sombre complet et ruban. La grille et l'éditeur gardent leur dessin.
-- Essai : captures avant et après sur le second écran, validées par l'utilisateur avant le commit.
+- **Rounded corners** on the windows that MFC draws itself and that Windows 11 leaves square: drop-down and context menus, tooltips, floating panes and toolbars, the autocompletion list. One `DwmSetWindowAttribute(DWMWA_WINDOW_CORNER_PREFERENCE)` call when they are created; no effect on Windows 10. Complexity 1.
+- **Rounded hover highlights and tabs** in `FlatVisualStyle`: rounded highlight (radius of about 4 px) on toolbar buttons, tabs with rounded top corners and an accent bar on the active tab, a palette close to Windows 11 (very light grey frame, white content), Segoe UI Variable if the font is installed. High contrast is still left to the system. Complexity 1 to 2.
+- **Then, depending on the result**: menus drawn by SQLane instead of the inherited Windows 7 rendering (spacing and rounded highlight). Complexity 2.
+- **Rejected**: Mica background in the title bar (the MFC docking frame would have to be made transparent and fully repainted) and, as already decided, a full dark mode and the ribbon. The grid and the editor keep their own drawing.
+- Trial: before and after screenshots on the second screen, approved by the user before the commit.
 
-## 8. Icônes en couleur
+## 8. Colour icons
 
-Demandé le 2026-12-06 : les icônes Fluent actuelles sont presque toutes grises, et 26 ressources sont encore celles de SQLTools 2.5 (icônes des volets comme Open Files, listes d'images). Tout passe par le générateur `tools/toolbar_icons.py`, sans changement du code de l'application.
+Requested on 2026-12-06: the current Fluent icons are almost all grey, and 26 resources are still those of SQLTools 2.5 (pane icons such as Open Files, image lists). Everything goes through the `tools/toolbar_icons.py` generator, with no change to the application code.
 
-- **Couleur par famille de fonction** dans les barres d'outils, à la manière de Visual Studio 2022 : contour neutre (police Fluent Regular) et partie colorée (police Fluent Filled posée dessous). Palette indicative : fichiers et enregistrement en bleu, dossiers en ambre, exécution en vert, arrêt et erreurs en rouge, base, connexion et commit en bleu-vert, plan d'exécution et statistiques en violet, recherche neutre avec la loupe en bleu, presse-papiers et édition neutres. Complexité 1.
-- **Dernières icônes de SQLTools 2.5** : étendre le générateur aux `.ico` des volets (`OpenFiles`, `ObjectList`, `ObjectViewer`, `FindInFiles`, `CodeOutline`, `Snippets`, `properties`, `filter`, `refresh`, `settings`…) et aux listes d'images indexées par position (`db_obj_list`, `sql_gen_list`, `pane_list`, `find_files_list`, `connect`, barres du dialogue de connexion). Types d'objets Oracle codés par couleur dans l'explorateur et l'autocomplétion : table en bleu, vue en bleu-vert, procédure, fonction et package en violet, trigger en ambre, séquence en gris, index en brun. Complexité 1 à 2.
-- **Écarté** : le jeu Fluent Color de Microsoft (couverture trop faible, moteur de rendu SVG nécessaire).
-- Contraste élevé : garder des formes lisibles sans la couleur. Essai : captures avant et après sur le second écran, validées par l'utilisateur avant le commit.
+- **One colour per family of functions** in the toolbars, in the style of Visual Studio 2022: neutral outline (Fluent Regular font) and a coloured part (Fluent Filled font drawn underneath). Indicative palette: files and saving in blue, folders in amber, execution in green, stop and errors in red, database, connection and commit in teal, execution plan and statistics in purple, search neutral with the magnifier in blue, clipboard and editing neutral. Complexity 1.
+- **Last SQLTools 2.5 icons**: extend the generator to the pane `.ico` files (`OpenFiles`, `ObjectList`, `ObjectViewer`, `FindInFiles`, `CodeOutline`, `Snippets`, `properties`, `filter`, `refresh`, `settings`…) and to the position-indexed image lists (`db_obj_list`, `sql_gen_list`, `pane_list`, `find_files_list`, `connect`, the connection dialog toolbars). Oracle object types colour-coded in the object browser and autocompletion: table in blue, view in teal, procedure, function and package in purple, trigger in amber, sequence in grey, index in brown. Complexity 1 to 2.
+- **Rejected**: Microsoft's Fluent Color set (too little coverage, and an SVG renderer would be needed).
+- High contrast: keep shapes readable without colour. Trial: before and after screenshots on the second screen, approved by the user before the commit.
 
-## Bibliothèques tierces
+## Third-party libraries
 
-Aucun remplacement n'est nécessaire pour les évolutions ci-dessus. Trois ont un intérêt propre :
+None of the changes above requires a replacement. Three have value of their own:
 
-| Composant | Remplacement | Intérêt |
+| Component | Replacement | Value |
 |---|---|---|
-| `Cryptography` (AES et SHA-1 de 2002) | CNG ou DPAPI de Windows | Fait avec l'anomalie n° 1 (DPAPI, CNG, migration) : la bibliothèque ne sert plus qu'à lire l'ancien format ; à retirer quand la migration n'aura plus d'objet |
-| `ColourPickerXP` | `CMFCColorButton` de MFC | Supprime la seule clause de licence restrictive (usage commercial soumis à permission) |
-| `CrimsonEditor`, `FileGlob`, `glob.c` | Retrait | Non compilés, même à l'origine ; vérifier d'abord qu'aucun fichier ne les inclut |
+| `Cryptography` (AES and SHA-1 from 2002) | Windows CNG or DPAPI | Done with defect no. 1 (DPAPI, CNG, migration): the library is now only used to read the old format; to be removed once the migration is no longer needed |
+| `ColourPickerXP` | Removal | Done (`9b06f0d`) together with the classic "Fonts and Colors" page, its only user: removes the only restrictive licence clause (commercial use subject to permission) |
+| `CrimsonEditor`, `FileGlob`, `glob.c` | Removal | Not compiled, even originally; first check that no file includes them |
 
-À garder : boost (environ 330 appels à `boost::regex` dans l'éditeur, la recherche et le chargement des erreurs ; `std::regex` est plus lent et gère moins bien l'Unicode), libxlsxwriter, zlib, tinyxml, PropTree (44 fichiers) et les contrôles d'interface. Les remplacements secondaires possibles (`XPTheme`, `MemDC`, `ModulVer`, `base64`) n'apportent que moins de code tiers à maintenir.
+To keep: boost (about 330 calls to `boost::regex` in the editor, search and error loading; `std::regex` is slower and handles Unicode less well), libxlsxwriter, zlib, tinyxml, PropTree (44 files) and the interface controls. The possible secondary replacements (`XPTheme`, `MemDC`, `ModulVer`, `base64`) only bring less third-party code to maintain.
 
-## Évolutions différées
+## Deferred changes
 
-- **Autres bases** : Oracle est présent bien au-delà d'`OCI8` (dictionnaire, analyseurs PL/SQL, commandes SQL*Plus, plan d'exécution, types, formats `TO_CHAR`). Ajouter PostgreSQL demande une couche d'abstraction de connexion, un dictionnaire et un analyseur par dialecte. Sur ce terrain, DBeaver existe déjà.
-- **Interface Qt, Windows et Linux** : MFC est partout (éditeur, grille, panneaux, dialogues), donc c'est une réécriture de l'interface. La licence de Qt (LGPL ou GPL) est compatible, et Oracle Instant Client existe sous Linux. Le travail en cours y prépare : chaque fichier passé en strict compile déjà sans MFC et sous Linux.
-- Si ces deux évolutions sont menées ensemble, il s'agit d'un nouvel outil construit sur le cœur de SQLTools, qui mériterait son propre nom.
+- **Other databases**: Oracle is present far beyond `OCI8` (dictionary, PL/SQL parsers, SQL*Plus commands, execution plan, types, `TO_CHAR` formats). Adding PostgreSQL requires a connection abstraction layer, plus a dictionary and a parser per dialect. DBeaver already covers that ground.
+- **Qt interface, Windows and Linux**: MFC is everywhere (editor, grid, panes, dialogs), so this means rewriting the interface. Qt's licence (LGPL or GPL) is compatible, and Oracle Instant Client exists on Linux. The current work prepares for it: every file moved to strict already compiles without MFC and on Linux.
+- If these two changes are carried out together, the result is a new tool built on the SQLTools core, which would deserve its own name.
