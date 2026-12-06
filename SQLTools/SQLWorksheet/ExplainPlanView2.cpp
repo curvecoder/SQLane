@@ -187,9 +187,12 @@ void ExplainPlanView2::OnContextMenu (CWnd* /*pWnd*/, CPoint pos)
     CMenu* pPopup = menu.GetSubMenu(0);
     ASSERT(pPopup != NULL);
 
+    // (-1,-1) is the keyboard's "no position", not a point outside the data: like the grid, the
+    // keyboard gets the data-cell menu, which acts on the current row.
+    const bool byKeyboard = pos.x == -1 && pos.y == -1;
     CPoint pt = pos;
     ScreenToClient(&pt);
-    if (!m_pController->IsDataCell(pt))
+    if (!byKeyboard && !m_pController->IsDataCell(pt))
         for (int i = 0; i < 4; ++i)
             pPopup->RemoveMenu(0, MF_BYPOSITION);
 
@@ -197,7 +200,7 @@ void ExplainPlanView2::OnContextMenu (CWnd* /*pWnd*/, CPoint pos)
     // without it Copy, Copy as Markdown, Open in Editor and Export kept their GRAYED resource state.
     UpdatePopupMenuState(pPopup);
 
-    if (pos.x == -1 && pos.y == -1) // invoked by keyboard
+    if (byKeyboard)
     {
         if (m_pController->IsCurrentVisible())
         {
