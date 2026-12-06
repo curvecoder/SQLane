@@ -1,0 +1,161 @@
+# SQLane user guide
+
+This guide covers installing SQLane, its first launch, where it keeps its settings, starting it with a chosen Oracle client, and building it from source. Each window and command of the program is described in the built-in help: press `F1`, or open `SQLane.chm` next to `SQLane.exe`.
+
+## Install
+
+### Requirements
+
+- Windows 10 or 11, 64-bit.
+- A 64-bit Oracle client. SQLane does not include one. Any of these works:
+  - [Oracle Instant Client](https://www.oracle.com/database/technologies/instant-client.html) (Basic or Basic Light package), unpacked in a folder;
+  - a full Oracle client or database installation, 64-bit.
+
+SQLane loads `OCI.DLL` from the folders in `PATH`. When none of them holds a 64-bit `OCI.DLL`, SQLane stops at start-up with a message saying that it was not found. Either add the client folder to `PATH`, or start SQLane through the launcher described below.
+
+### From the release archive
+
+SQLane is portable: there is no installer and nothing to register.
+
+1. Download `SQLane_<version>_x64.zip` from the [Releases page](https://github.com/curvecoder/SQLane/releases), along with `SHA256SUMS.txt`.
+2. Check the archive (optional):
+
+   ```powershell
+   Get-FileHash .\SQLane_1.0.0_x64.zip -Algorithm SHA256
+   ```
+
+   The hash must match the line for the archive in `SHA256SUMS.txt`.
+3. Unpack the archive anywhere, for example under your user folder.
+4. Run `SQLane.exe`.
+
+The archive contains:
+
+| File | Content |
+|---|---|
+| `SQLane.exe` | The program |
+| `SQLane.chm` | The help, opened by `F1` |
+| `sqlqkref.chm` | SQL quick reference |
+| `License.txt` | GNU General Public License version 3 |
+| `README.md`, `NOTICE.md` | Presentation, attribution and licences |
+| `History.txt` | Release history |
+| `Launcher\sqlt-launcher.exe`, `Launcher\sqlt-launcher.xml` | The launcher and its sample configuration |
+
+To remove SQLane, delete its folder, then the settings folder and registry key listed below if you do not want to keep them.
+
+## First launch
+
+### Where the settings go
+
+On its first launch, SQLane asks where to create its configuration files:
+
+- **User profile folder (recommended)**: `%APPDATA%\SQLane`. Each Windows user has their own settings.
+- **Program folder**: a `SharedDataU` folder next to `SQLane.exe`. The settings travel with the program, for example on a USB drive. The folder must be writable, so do not choose this option for a copy under `C:\Program Files`.
+
+The window layout is kept in the registry, under `HKEY_CURRENT_USER\Software\SQLane`.
+
+SQLane never reads or writes the settings of SQLTools after this first launch, so both programs can be used side by side.
+
+### Importing SQLTools settings
+
+When SQLTools 2.5 settings are found on the computer, SQLane offers to import them: connections, history, key map and window layout. The SQLTools files are only read. Anything that could not be copied is listed, and SQLane uses its defaults for it.
+
+### Stored passwords and the master password
+
+SQLane can save the passwords of your connection profiles (check box **Save passwords** in **Connect Settings**, opened from **Settings...** in the context menu of the Connect dialog's connection list).
+
+- If you leave the master password empty, saved passwords are protected by your Windows account. You never have to type anything, but the passwords cannot be read from another Windows account or on another computer.
+- If you set a master password, SQLane asks for it the first time you open the Connect dialog in a session. The connection file can then be moved to another computer and opened with that password.
+
+Connection files written by SQLTools are converted when they are first opened; a copy of the original file is kept as `connections.xml.v1`, so SQLTools can still use it. The [architecture page](architecture.md#security) explains how the passwords are encrypted.
+
+## Start SQLane with a chosen Oracle client
+
+`Launcher\sqlt-launcher.exe` starts SQLane with the Oracle client settings of your choice, without changing the system `PATH`. This is useful when several Oracle clients are installed, or when the client is not on `PATH` at all.
+
+1. Edit `Launcher\sqlt-launcher.xml`, or click **Edit Configurations...** in the launcher. Each `<program>` entry gives:
+
+   | Attribute | Meaning |
+   |---|---|
+   | `id` | Identifier, used by `default` |
+   | `name` | Label shown in the launcher |
+   | `executable` | Full path of `SQLane.exe` (required) |
+   | `oracle_bin_path` | Folder of the Oracle client, put in front of `PATH` |
+   | `oracle_home` | `ORACLE_HOME`, for a full Oracle client |
+   | `tns_admin` | Folder of `tnsnames.ora` and `sqlnet.ora` |
+   | `nls_lang` | `NLS_LANG`, for example `AMERICAN_AMERICA.AL32UTF8` |
+
+2. Run `sqlt-launcher.exe` and pick an entry. The launcher sets the variables for SQLane only and starts it.
+
+The `default` attribute of `<programs>` names the entry started without asking; `0` always asks. The `detailed_labels` attribute, set to `1`, shows the Oracle settings under each name.
+
+## Network use and isolated computers
+
+SQLane opens no network connection of its own: the only connections it makes are the Oracle connections you open. The only other address in the program is a web link in the About box. It therefore works on a computer without internet access, as long as the Oracle databases are reachable. It checks for no updates and sends no usage data.
+
+## Deployment
+
+SQLane is an interactive desktop program. It has no service or headless mode, so it is not meant to run as a Windows service or under a scheduler. For several users on one computer, unpack it once in a folder they can all read and keep the default **User profile folder** choice, so that each user gets their own settings.
+
+## Keyboard shortcuts
+
+The help describes the editor's shortcuts: press `F1` and search for "Keyboard shortcuts". The key map is chosen in **Tools > Settings**, under **Keymap layout**: `Default`, `Default(MS)` or `Custom`. The `Custom` layout reads `custom.keymap`, which you edit in the settings folder (**Tools > Open Settings Folder**). A few shortcuts of the default layout:
+
+| Shortcut | Command |
+|---|---|
+| `F1` | Help |
+| `F5` | Execute the script |
+| `Ctrl+Enter` or `F10` | Execute the current statement |
+| `F9` | Explain plan |
+| `Shift+F10` | Context menu of the focused window |
+
+## Build from source
+
+### Prerequisites
+
+- Visual Studio 2022 with the **Desktop development with C++** workload, toolset v143, and the **C++ MFC for latest v143 build tools (x86 & x64)** component.
+- The SDK of an Oracle Instant Client (the `sdk` folder of the "SDK" package), pointed to by the `SQLTOOLS_OCI_SDK` environment variable.
+- HTML Help Workshop (`hhc.exe` on `PATH`), to build the help file.
+
+### Build the application
+
+1. Set `SQLTOOLS_OCI_SDK`, for example:
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable('SQLTOOLS_OCI_SDK', 'C:\Apps\instantclient_23_x64\sdk', 'User')
+   ```
+
+2. Open `SQLTools\SQLTools.sln` and build **Release | x64**. The program, its help and the launcher are written to `_output_\Release.x64\`.
+3. To build the release archive, run `__Package\do_x64.bat` from the `__Package` folder. It names the archive after the version of the built `SQLane.exe`.
+
+### Build and test the core
+
+The part of the code that does not depend on MFC is built and tested with CMake 3.25 or later, through the presets of `CMakePresets.json`:
+
+| Preset | Platform |
+|---|---|
+| `windows-msvc` | Windows, MSVC |
+| `linux-gcc`, `linux-clang` | Linux |
+| `linux-asan` | Linux, with AddressSanitizer and UndefinedBehaviorSanitizer |
+| `linux-coverage` | Linux, with coverage |
+
+```powershell
+cmake --preset windows-msvc
+cmake --build --preset windows-msvc
+ctest --preset windows-msvc
+```
+
+### Run the full checks
+
+`verify.ps1` runs formatting, build, tests, coverage, duplication, static analysis and SonarQube; the [architecture page](architecture.md#quality-checks) lists its steps. On Windows:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ./verify.ps1
+```
+
+On Linux, or from Windows through WSL:
+
+```powershell
+pwsh -NoProfile -File ./verify.ps1 -Preset linux-coverage -SkipSonar
+```
+
+`-SkipApplication`, `-SkipStaticAnalysis` and `-SkipSonar` leave out the corresponding steps. The SonarQube step needs a server and a token (`SONAR_HOST_URL`, `SONAR_TOKEN`); without a token it is skipped and reported as not run.
