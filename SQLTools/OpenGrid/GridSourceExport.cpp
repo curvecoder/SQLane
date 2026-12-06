@@ -38,6 +38,7 @@
 #include <Controls/SimpleDragDataSource.h>         // for Drag & Drop
 #include <Text/StringTransforms.h>
 #include <Text/JsonWriter.h>
+#include <Text/MarkdownTableWriter.h>
 #include <SqlValues/SqlNumber.h>
 #include <Platform/AppGlobal.h> // Global::SetStatusText, so a streamer can refuse without a modal box (B15)
 #include <cmath>
@@ -1091,6 +1092,69 @@ void HtmlStreamer::writeCell (std::ostream& of, int row, int col) const
 }
 
 ///////////////////////////////////////////////////////////////////////////////
+/** @class MarkdownStreamer
+ * @brief Class for exporting grid data as a GitHub Flavored Markdown table (E.1).
+ *
+ * Owns the whole table rather than hooking writeCell, because Text::MarkdownTableWriter needs the
+ * columns before the first row and a complete row of cells at a time. A NULL is an empty cell, as
+ * in the other text formats: getCellStr already renders it so.
+ */
+    class MarkdownStreamer : public Streamer
+    {
+    public:
+        MarkdownStreamer (const IGridTextSource& source, int startRow, int rowCount, int startCol, int colCount)
+            : Streamer(source, startRow, rowCount, startCol, colCount) {}
+
+        void Write (std::ostream& of) const override;
+
+    private:
+        std::vector<Text::MarkdownColumn> columns () const;
+    };
+
+std::vector<Text::MarkdownColumn> MarkdownStreamer::columns () const
+{
+    std::vector<Text::MarkdownColumn> result;
+
+    if (m_IsTableOrientation)
+    {
+        for (int col = m_startColumn; col < m_startColumn + m_colCount; col++)
+            result.push_back({ getColHeader(col), m_source.GetColAlignment(col) == ecaRight
+                                                  ? Text::MarkdownAlignment::Right : Text::MarkdownAlignment::Left });
+        return result;
+    }
+
+    // Transposed, a grid row is a field and a grid column a record. A Markdown table has one
+    // alignment per column, so the field names go down an unnamed first column and the records,
+    // which have no name, are numbered across the header.
+    result.push_back({ std::string(), Text::MarkdownAlignment::Left });
+    for (int col = m_startColumn; col < m_startColumn + m_colCount; col++)
+        result.push_back({ std::to_string(col + 1), Text::MarkdownAlignment::Left });
+    return result;
+}
+
+void MarkdownStreamer::Write (std::ostream& of) const
+{
+    Text::MarkdownTableWriter writer(of, columns());
+    writer.WriteHeader();
+
+    std::vector<std::string> cells;
+    for (int row = m_startRow; row < m_startRow + m_rowCount; row++)
+    {
+        cells.clear();
+        if (!m_IsTableOrientation)
+            cells.push_back(getColHeader(row));
+
+        for (int col = m_startColumn; col < m_startColumn + m_colCount; col++)
+        {
+            string str;
+            getCellStr(str, row, col);
+            cells.push_back(str);
+        }
+        writer.WriteRow(cells);
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////////
 /** @class JsonStreamer
  * @brief Class for exporting grid data in JSON format.
  *
@@ -1482,7 +1546,8 @@ int IGridTextSource::ExportText (std::ostream& of, int startRow, int rowCount, i
      case etfTabDelimitedText : TabTextStreamer  (*this, startRow, rowCount, startCol, colCount).Write(of); break;
      case etfXmlElem          : XmlElemStreamer  (*this, startRow, rowCount, startCol, colCount).Write(of); break;         
      case etfJson             : JsonStreamer     (*this, startRow, rowCount, startCol, colCount).Write(of); break;
-     case etfHtml             : HtmlStreamer     (*this, startRow, rowCount, startCol, colCount).Write(of); break;            
+     case etfHtml             : HtmlStreamer     (*this, startRow, rowCount, startCol, colCount).Write(of); break;
+     case etfMarkdown         : MarkdownStreamer (*this, startRow, rowCount, startCol, colCount).Write(of); break;
      case etfPLSQL1           : PlSqlStreamer1   (*this, startRow, rowCount, startCol, colCount).Write(of); break;            
      case etfPLSQL2           : PlSqlStreamer2   (*this, startRow, rowCount, startCol, colCount).Write(of); break;            
      case etfPLSQL3           : PlSqlStreamer3   (*this, startRow, rowCount, startCol, colCount).Write(of); break;            

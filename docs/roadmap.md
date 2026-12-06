@@ -12,7 +12,7 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 
 | Ordre | Évolution | Complexité | Intérêt | État |
 |:---:|---|:---:|:---:|---|
-| 1 | Export Markdown des données et du plan d'exécution | 1 | Moyen | Retenue |
+| 1 | Export Markdown des données et du plan d'exécution | 1 | Moyen | Faite (2026-12-06) |
 | 2 | Mécanisme commun des contrôles d'administration et rapport d'audit Markdown | 2 | Élevé | Retenue |
 | 3 | Premier lot d'outils d'administration | 2 à 3 par outil | Élevé | Retenue |
 | 4 | Schéma de base en Mermaid ou DOT, puis en SVG | 2, puis 3 à 4 | Moyen | Retenue |
@@ -27,6 +27,7 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 - **Données** : un formateur de plus à côté des exports existants de la grille, écrit dans le cœur strict, à partir de `ValueTable` et `SqlFormat`.
 - **Plan d'exécution** : son arbre rendu par un retrait ou une colonne de profondeur.
 - Usage : documentation, tickets, revues. C'est un bon premier lot, testable sans base.
+- **Fait le 2026-12-06**, choix de l'utilisateur : format « Markdown table » (n° 11) pour le presse-papiers, l'éditeur et le fichier `.md`, « Copy As > Markdown » dans la grille et « Copy as Markdown » dans le menu du plan, sans raccourci ; `|` écrit `\|`, `\` écrit `\\`, retour à la ligne écrit `<br>`, NULL en cellule vide ; plan avec colonnes `id` et `parent_id` et opération retirée de deux `&nbsp;` par niveau. Formateurs stricts `Text/MarkdownTableWriter` et `SQLWorksheet/ExplainPlanMarkdown`.
 
 ## 2. Contrôles d'administration et rapport d'audit
 

@@ -1018,6 +1018,8 @@ BEGIN
             MENUITEM "SQL &Expression",             ID_GRID_COPY_AS_PLSQL_EXPRESSION, GRAYED
             MENUITEM "SQL I&N list",                ID_GRID_COPY_AS_PLSQL_IN_LIST, GRAYED
             MENUITEM "SQL &Inserts",                ID_GRID_COPY_AS_PLSQL_INSERTS, GRAYED
+            MENUITEM SEPARATOR
+            MENUITEM "&Markdown",                   ID_GRID_COPY_AS_MARKDOWN, GRAYED
         END
         MENUITEM "Copy &All\t[+Shift]",         ID_GRID_COPY_ALL, GRAYED
         MENUITEM SEPARATOR
@@ -1110,6 +1112,7 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "&Copy",                       ID_EDIT_COPY, GRAYED
         MENUITEM SEPARATOR
+        MENUITEM "Copy as &Markdown",           ID_GRID_COPY_AS_MARKDOWN, GRAYED
         MENUITEM "&Open in Editor",             ID_GRID_OUTPUT_OPEN, GRAYED
         MENUITEM SEPARATOR
         MENUITEM "&Export",                     ID_GRID_OUTPUT_EXPORT, GRAYED

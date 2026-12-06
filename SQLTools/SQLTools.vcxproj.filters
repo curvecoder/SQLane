@@ -899,6 +899,9 @@
     <ClInclude Include="SQLWorksheet\SqlPlusLaunch.h">
       <Filter>SQLWorksheet</Filter>
     </ClInclude>
+    <ClInclude Include="SQLWorksheet\ExplainPlanMarkdown.h">
+      <Filter>SQLWorksheet</Filter>
+    </ClInclude>
     <ClInclude Include="SQLWorksheet\SqlDocCreater.h">
       <Filter>SQLWorksheet</Filter>
     </ClInclude>
@@ -1446,6 +1449,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Text\JsonWriter.h">
+      <Filter>Text</Filter>
+    </ClInclude>
+    <ClInclude Include="Text\MarkdownTableWriter.h">
       <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\libxlsxwriter\include\xlsxwriter.h">
@@ -2153,6 +2159,9 @@
     <ClCompile Include="SQLWorksheet\SqlPlusLaunch.cpp">
       <Filter>SQLWorksheet</Filter>
     </ClCompile>
+    <ClCompile Include="SQLWorksheet\ExplainPlanMarkdown.cpp">
+      <Filter>SQLWorksheet</Filter>
+    </ClCompile>
     <ClCompile Include="SQLWorksheet\SqlDocCreater.cpp">
       <Filter>SQLWorksheet</Filter>
     </ClCompile>
@@ -2700,6 +2709,9 @@
       <Filter>DatabaseBrowser</Filter>
     </ClCompile>
     <ClCompile Include="Text\JsonWriter.cpp">
+      <Filter>Text</Filter>
+    </ClCompile>
+    <ClCompile Include="Text\MarkdownTableWriter.cpp">
       <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="ThirdParty\libxlsxwriter\src\app.c">

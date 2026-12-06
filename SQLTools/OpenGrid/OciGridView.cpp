@@ -336,6 +336,7 @@ void OciGridView::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu)
         pPopupMenu->EnableMenuItem(ID_GRID_COPY_AS_PLSQL_VALUES,     MF_BYCOMMAND|MF_ENABLED);
         pPopupMenu->EnableMenuItem(ID_GRID_COPY_AS_PLSQL_EXPRESSION, MF_BYCOMMAND|MF_ENABLED);
         pPopupMenu->EnableMenuItem(ID_GRID_COPY_AS_PLSQL_IN_LIST,    MF_BYCOMMAND|MF_ENABLED);
+        pPopupMenu->EnableMenuItem(ID_GRID_COPY_AS_MARKDOWN,         MF_BYCOMMAND|MF_ENABLED);
 
         pPopupMenu->EnableMenuItem(ID_GRID_COPY_AS_PLSQL_INSERTS,  m_pOciSource->IsTableOrientation() ?  MF_BYCOMMAND|MF_ENABLED : MF_BYCOMMAND|MF_GRAYED);
 

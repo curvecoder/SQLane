@@ -14,7 +14,7 @@ namespace OG2 /* OG = OpenGrid */
         etfTabDelimitedText = 2,
         etfXmlElem          = 3,
         // Slot 4 held etfXmlAttr, retired long ago and deleted. Reusing the number keeps the enum
-        // contiguous 0-10 and the "row index IS the format" invariant intact.
+        // contiguous 0-11 and the "row index IS the format" invariant intact.
         etfJson             = 4,
         etfHtml             = 5,
         etfPLSQL1           = 6,
@@ -24,6 +24,8 @@ namespace OG2 /* OG = OpenGrid */
         // XE1: the first format whose bytes are not text - a worksheet is a zip, so its stream is
         // opened binary and the text-only consumers, the clipboard and "Open in Editor", refuse it.
         etfXlsx             = 10,
+        // E.1: a GitHub Flavored Markdown table, for documentation, tickets and reviews.
+        etfMarkdown         = 11,
     };
 
     // XE1: true of the formats that are not text. Their std::ofstream has to be opened with

@@ -58,6 +58,7 @@ static const LPCTSTR s_exportFormats[] =
 	_T("SQL IN list"),                 // 8 etfPLSQL3
 	_T("SQL Inserts"),                 // 9 etfPLSQL4
 	_T("Excel workbook (XLSX)"),       // 10 etfXlsx
+	_T("Markdown table"),              // 11 etfMarkdown
 };
 
 static const LPCTSTR s_exportFormatInfos[] =
@@ -73,18 +74,21 @@ static const LPCTSTR s_exportFormatInfos[] =
 	_T("One IN list for the selection: the column names first, then one (value, value) tuple per row."),
 	_T("One INSERT INTO &table (columns) VALUES (values); statement per row, preceded by a 'define table =' line and ended by COMMIT;. Needs the normal row-wise grid orientation - a transposed grid is refused."),
 	_T("A real Excel workbook of one sheet: numbers stay numbers, a DATE or a TIMESTAMP becomes a date Excel sorts and filters, a NULL becomes an empty cell, and the column widths come from the grid. What Excel has no cell for - an interval, a timestamp with a time zone, a NUMBER longer than 15 digits, a RAW - is written as the text the grid showed. File export only: the clipboard and 'Open in Editor' carry text, and fall back to CSV."),
+	_T("A GitHub Flavored Markdown table, for documentation, tickets and reviews: the column names as its header, numbers aligned right. A '|' is written '\\|', a backslash '\\\\', a line break '<br>', and a NULL is an empty cell."),
 };
 
-static const int s_etfXmlElem = 3;
-static const int s_etfJson    = 4;
-static const int s_etfPLSQL1  = 6;
-static const int s_etfPLSQL4  = 9;
+static const int s_etfXmlElem   = 3;
+static const int s_etfJson      = 4;
+static const int s_etfPLSQL1    = 6;
+static const int s_etfPLSQL4    = 9;
+static const int s_etfMarkdown  = 11;
 
 static bool hasColumnHeaders (int nFormat)
 {
 	// JSON joins XML-elem and the SQL formats here: its column names are the record keys and
 	// meta.columns lists them, so the toggle would be a live control that silently does nothing.
-	return !(nFormat == s_etfXmlElem || nFormat == s_etfJson
+	// Markdown too: a GFM table without its header row is not a table.
+	return !(nFormat == s_etfXmlElem || nFormat == s_etfJson || nFormat == s_etfMarkdown
 			|| (nFormat >= s_etfPLSQL1 && nFormat <= s_etfPLSQL4));
 }
 
@@ -113,30 +117,25 @@ static const LPCTSTR s_slotFormatInfos[] =
 // Suffix of the two dependent rows, so each names the destination it belongs to.
 static const LPCTSTR s_slotNames[] = { _T("clipboard"), _T("editor"), _T("file") };
 
-// A combo offers a contiguous run of s_exportFormats[], so the count it is built with is the length of
-// the offered prefix.
-static constexpr int countOfferedPrefix (OG2::EExportSlot slot)
+// A slot's combo lists only the formats it offers, and each entry's item data is its ETextFormat:
+// the value the combo reads back is the format itself even where an unoffered one, XLSX before
+// Markdown for the clipboard, leaves a gap in the numbering.
+static CPropTreeItemCombo* insertSlotFormatCombo (CPropTree& tree, CPropTreeItem* parent,
+	OG2::EExportSlot slot, LPCTSTR label, LPCTSTR info, int selected)
 {
-	int n = 0;
-	while (n < int(_countof(s_exportFormats)) && OG2::isFormatOffered(slot, n))
-		n++;
-	return n;
-}
+	CPropTreeItemCombo* p = (CPropTreeItemCombo*)tree.InsertItem(
+		new Controls::CPropTreeItemComboOnSelect(), parent);
+	p->SetLabelText(label);
+	p->SetInfoText(info);
+	p->CreateComboBox(WS_CHILD | WS_VSCROLL | CBS_DROPDOWNLIST | CBS_AUTOHSCROLL);
 
-static constexpr int countOfferedTotal (OG2::EExportSlot slot)
-{
-	int n = 0;
-	for (int i = 0; i < int(_countof(s_exportFormats)); i++)
-		if (OG2::isFormatOffered(slot, i))
-			n++;
-	return n;
-}
+	for (int format = 0; format < int(_countof(s_exportFormats)); format++)
+		if (OG2::isFormatOffered(slot, format))
+			p->SetItemData(p->AddString(s_exportFormats[format]), (LPARAM)format);
 
-static_assert(countOfferedPrefix(OG2::eslotClipboard) == countOfferedTotal(OG2::eslotClipboard)
-	&& countOfferedPrefix(OG2::eslotEditor) == countOfferedTotal(OG2::eslotEditor)
-	&& countOfferedPrefix(OG2::eslotFile)   == countOfferedTotal(OG2::eslotFile),
-	"the formats a slot does not offer must sit at the tail of s_exportFormats[], or a combo would "
-	"silently drop the offered ones after them");
+	p->SetItemValue((LPARAM)(OG2::isFormatOffered(slot, selected) ? selected : 0));
+	return p;
+}
 
 static const LPCTSTR s_xmlFieldElementCases[] =
 {
@@ -441,9 +440,8 @@ void CGridPageTree::BuildTree ()
 			{
 				const OG2::EExportSlot slot = (OG2::EExportSlot)s;
 
-				m_pExpSlotFormat[s] = InsertComboIndexOnSelect(m_tree, m_pExpFormatGroup,
+				m_pExpSlotFormat[s] = insertSlotFormatCombo(m_tree, m_pExpFormatGroup, slot,
 					s_slotFormatLabels[s], s_slotFormatInfos[s],
-					s_exportFormats, countOfferedPrefix(slot),
 					OG2::clampFormatForSlot(slot, OG2::slotFormat(m_settings, slot)));
 			}
 
@@ -454,7 +452,7 @@ void CGridPageTree::BuildTree ()
 
 				m_pExpSlotWithHeader[s] = InsertCheckedStatic(m_tree, m_pExpFormatGroup,
 					_T("With column headers (") + strSlot + _T(")"),
-					_T("Put the column names in the first line of the text this destination writes. Not available for the XML, the JSON and the SQL formats."),
+					_T("Put the column names in the first line of the text this destination writes. Not available for the XML, the JSON, the SQL and the Markdown formats: Markdown always writes them."),
 					OG2::slotWithHeader(m_settings, slot));
 
 				// Grayed rather than hidden for the other nine formats: a row that came and went with
@@ -490,7 +488,7 @@ void CGridPageTree::BuildTree ()
 
 			m_pExpWithHeaders = InsertCheckedStatic(m_tree, m_pExportGroup,
 				_T("With column headers"),
-				_T("Put the column names in the first line of the exported text. Not available for the XML, the JSON and the SQL formats."),
+				_T("Put the column names in the first line of the exported text. Not available for the XML, the JSON, the SQL and the Markdown formats: Markdown always writes them."),
 				m_settings.GetGridExpWithHeader());
 			m_pExpWithHeaders->SetIndent(CPropTreeItem::GetLevelIndent() * 2); // dependent row
 

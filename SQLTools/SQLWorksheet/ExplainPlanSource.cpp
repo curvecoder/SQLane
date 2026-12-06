@@ -24,6 +24,9 @@
 #include "resource.h"
 #include "ExplainPlanSource.h"
 #include "Text/StringTransforms.h"
+#include "Text/MarkdownTableWriter.h"
+#include "SQLWorksheet/ExplainPlanMarkdown.h"
+#include <vector>
 
 using namespace OG2;
 
@@ -357,54 +360,112 @@ void ExplainPlanSource::SetImageIndex (int /*row*/, int /*image*/)
     }
 
 
-void ExplainPlanSource::GetCellStr (string& str, int _row, int col) const     
+    // Column 0 without the indentation: "TABLE ACCESS [full]". Shared with the Markdown export,
+    // which renders the depth itself because a table cell drops leading spaces.
+    static
+    string operation_text (const plan_table_record& rec)
+    {
+        string text = rec.operation;
+        if (!rec.options.empty())
+        {
+            string buffer;
+            Text::to_lower_str(rec.options.c_str(), buffer);
+            text += ' '; text += '['; text += buffer; text += ']';
+        }
+        return text;
+    }
+
+    // Columns 1 to 11, the ones that do not depend on the depth.
+    static
+    void detail_text (string& str, const plan_table_record& rec, int col)
+    {
+        switch(col)
+        {
+        case 1 : str = rec.object_name;
+            return;
+        case 2 : str = rec.object_alias;
+            return;
+        case 3 : print_number(str, rec.cardinality);
+            return;
+        case 4 : print_number(str, rec.bytes);
+            return;
+        case 5 : print_number(str, rec.cost);
+            return;
+        case 6 : print_time(str, rec.time);
+            return;
+        case 7 : str = rec.partition_start;
+            return;
+        case 8 : str = rec.partition_stop;
+            return;
+        case 9 : str = rec.object_node;
+            return;
+        case 10: Text::to_lower_str(rec.other_tag.c_str(), str);
+            return;
+        case 11: str = !rec.access_predicates.empty()
+                ? rec.access_predicates : rec.filter_predicates;
+            return;
+        }
+
+        str.clear();
+    }
+
+void ExplainPlanSource::GetCellStr (string& str, int _row, int col) const
 {
     int row = RowToInx(_row);
 
     if (row < (int)m_table.size() && col < GetColumnCount())
     {
-        switch(col)
-        {
-        case 0 :
-            print_with_indent(str, m_table.at(row).operation, m_table.at(row).depth);
-            if (!m_table.at(row).options.empty())
-            {
-                string buffer;
-                Text::to_lower_str(m_table.at(row).options.c_str(), buffer);
-                str += ' '; str += '['; str += buffer; str += ']';
-            }
-            return;
-        case 1 : str = m_table.at(row).object_name;
-            return;
-        case 2 : str = m_table.at(row).object_alias;
-            return;
-        case 3 : print_number(str, m_table.at(row).cardinality); 
-            return;
-        case 4 : print_number(str, m_table.at(row).bytes);       
-            return;
-        case 5 : print_number(str, m_table.at(row).cost);
-            return;
-        case 6 : print_time(str, m_table.at(row).time);
-            return;
-        case 7 : str = m_table.at(row).partition_start;
-            return;
-        case 8 : str = m_table.at(row).partition_stop;
-            return;
-        case 9 : str = m_table.at(row).object_node;
-            return;
-        case 10: Text::to_lower_str(m_table.at(row).other_tag.c_str(), str); 
-            return;
-        case 11: str = !m_table.at(row).access_predicates.empty() 
-                ? m_table.at(row).access_predicates : m_table.at(row).filter_predicates;
-            return;
-        }
+        if (col == 0)
+            print_with_indent(str, operation_text(m_table.at(row)), m_table.at(row).depth);
+        else
+            detail_text(str, m_table.at(row), col);
+        return;
     }
 
     str.clear();
 }
 
-int ExplainPlanSource::ExportText (std::ostream& out, int /*row = -1*/, int /*nrows = -1*/, int /*col = -1*/, int /*ncols = -1*/, int /*format = -1*/) const
+// E.1: every step, collapsed or not. A collapsed node is a state of the view, and a plan pasted into
+// a ticket or a review is wanted whole.
+void ExplainPlanSource::exportMarkdown (std::ostream& out) const
 {
+    const int ncolumns = GetCount(edHorz);
+
+    std::vector<Text::MarkdownColumn> columns;
+    for (int col = 0; col != ncolumns; ++col)
+        columns.push_back({ GetColHeader(col), GetColAlignment(col) == ecaRight
+                                               ? Text::MarkdownAlignment::Right : Text::MarkdownAlignment::Left });
+
+    std::vector<ExplainPlanMarkdown::PlanStep> steps;
+    for (const plan_table_record& rec : m_table)
+    {
+        ExplainPlanMarkdown::PlanStep step;
+        step.id = rec.id;
+        if (rec.parent_id != LLONG_MAX) // the root's NULL PARENT_ID, as the plan was fetched
+            step.parentId = rec.parent_id;
+        step.depth = rec.depth != LLONG_MAX ? (int)rec.depth : 0;
+        step.operation = operation_text(rec);
+
+        for (int col = 1; col < ncolumns; ++col)
+        {
+            string detail;
+            detail_text(detail, rec, col);
+            step.details.push_back(detail);
+        }
+        steps.push_back(step);
+    }
+
+    ExplainPlanMarkdown::Write(out, columns, steps);
+}
+
+int ExplainPlanSource::ExportText (std::ostream& out, int /*row = -1*/, int /*nrows = -1*/, int /*col = -1*/, int /*ncols = -1*/, int format /*= -1*/) const
+{
+    if (format == etfMarkdown)
+    {
+        exportMarkdown(out);
+        return etfMarkdown;
+    }
+
     int nlines   = GetCount(edVert);
     int ncolumns = GetCount(edHorz);
 

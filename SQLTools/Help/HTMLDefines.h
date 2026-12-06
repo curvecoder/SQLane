@@ -159,7 +159,8 @@
 #define HID_GRID_COPY_AS_PLSQL_EXPRESSION       0x1956A
 #define HID_GRID_COPY_AS_PLSQL_IN_LIST          0x1956B
 #define HID_GRID_COPY_AS_PLSQL_INSERTS          0x1956C
-#define HID_GRID_COPY_AS_LAST                   0x1956C
+#define HID_GRID_COPY_AS_MARKDOWN               0x1956D
+#define HID_GRID_COPY_AS_LAST                   0x1956D
 #define HID_GRID_POPUP                          0x1956F
 #define HID_GRIDPOPUP_TEXT                      0x19570
 #define HID_GRIDPOPUP_HTML                      0x19571

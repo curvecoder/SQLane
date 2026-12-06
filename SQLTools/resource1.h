@@ -512,7 +512,8 @@
 #define ID_GRID_COPY_AS_PLSQL_EXPRESSION 38250
 #define ID_GRID_COPY_AS_PLSQL_IN_LIST   38251
 #define ID_GRID_COPY_AS_PLSQL_INSERTS   38252
-#define ID_GRID_COPY_AS_LAST            38252
+#define ID_GRID_COPY_AS_MARKDOWN        38253
+#define ID_GRID_COPY_AS_LAST            38253
 #define ID_GRID_POPUP                   38255
 #define ID_GRIDPOPUP_TEXT               38256
 #define ID_GRIDPOPUP_HTML               38257

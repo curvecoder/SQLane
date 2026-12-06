@@ -18,6 +18,7 @@ add_executable(sqltools_strict_tests
     CodeFragmentAlignerTests.cpp
     DelimitersMapTests.cpp
     EditContextBaseTests.cpp
+    ExplainPlanMarkdownTests.cpp
     GridRowIdEditTests.cpp
     IndentTypeTests.cpp
     JsonWriterTests.cpp
@@ -28,6 +29,7 @@ add_executable(sqltools_strict_tests
     LineTokenizerTests.cpp
     LineTransformsTests.cpp
     LaunchPlanTests.cpp
+    MarkdownTableWriterTests.cpp
     MultilineQuotesScannerTests.cpp
     OEStringTests.cpp
     OutlineProductsTests.cpp

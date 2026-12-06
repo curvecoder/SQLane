@@ -90,7 +90,7 @@ private:
 	CPropTreeItemCombo*  m_pNumberFormat;
 	CPropTreeItemEdit*   m_pNullRepresentation;
 
-	enum { EXP_FORMAT_COUNT = 11 };   // index == ETextFormat, so etfXlsx is the eleventh row
+	enum { EXP_FORMAT_COUNT = 12 };   // index == ETextFormat, so etfMarkdown is the twelfth row
 	enum { EXP_SLOT_COUNT   = 3  };   // index == EExportSlot
 
 	CPropTreeItem*       m_pExpFormatGroup;                   // "Export format" sub group

@@ -137,6 +137,7 @@ void GridWnd::setExportSettings (const SQLToolsSettings& setting)
     case 8: source->SetOutputFormat(etfPLSQL3);              break;
     case 9: source->SetOutputFormat(etfPLSQL4);              break;
     case 10: source->SetOutputFormat(etfXlsx);               break;   // XE1
+    case 11: source->SetOutputFormat(etfMarkdown);           break;   // E.1
     default: _ASSERTE(0);
     }
 
@@ -213,6 +214,7 @@ BEGIN_MESSAGE_MAP(GridWnd, CWnd)
     ON_COMMAND(ID_GRID_COPY_AS_PLSQL_EXPRESSION, OnGridCopyAsPlsqlExpression )
     ON_COMMAND(ID_GRID_COPY_AS_PLSQL_IN_LIST,    OnGridCopyAsPlsqlInList     )
     ON_COMMAND(ID_GRID_COPY_AS_PLSQL_INSERTS,    OnGridCopyAsPlsqlInserts    )
+    ON_COMMAND(ID_GRID_COPY_AS_MARKDOWN,         OnGridCopyAsMarkdown        )
     ON_UPDATE_COMMAND_UI_RANGE(ID_GRID_COPY_AS_FIRST, ID_GRID_COPY_AS_LAST, OnUpdateEditGroup)
 
     ON_WM_RBUTTONDOWN()
@@ -767,6 +769,11 @@ void GridWnd::OnGridCopyAsPlsqlInserts ()
     DoEditCopy(exportSettingsFor(eslotClipboard), etfPLSQL4);
 }
 
+void GridWnd::OnGridCopyAsMarkdown ()
+{
+    DoEditCopy(exportSettingsFor(eslotClipboard), etfMarkdown);
+}
+
 void GridWnd::OnEditPaste ()
 {
     //GetGridSource()->DoEditPaste();
@@ -896,6 +903,10 @@ void GridWnd::DoFileSave (const SQLToolsSettings& settings, int _format, bool sh
         case 10:
             filter    = L"Excel Workbook (*.xlsx)|*.xlsx|All Files (*.*)|*.*||";
             extension = L"xlsx";
+            break;
+        case 11:
+            filter    = L"Markdown Files (*.md)|*.md|All Files (*.*)|*.*||";
+            extension = L"md";
             break;
         }
 
@@ -1182,6 +1193,7 @@ CPLSWorksheetDoc* GridWnd::DoOpenInEditor (const SQLToolsSettings& settings, int
                 case 2: //etfTabDelimitedText
                 case 4: //etfJson - no JSON language class exists, so FindByName("JSON") would
                         // yield a null ClassSettingsPtr. "Text" is what CSV and tab already use.
+                case 11: //etfMarkdown - no Markdown language class either, for the same reason
                     name = "Text";
                     break;
                 case 3: //etfXmlElem 

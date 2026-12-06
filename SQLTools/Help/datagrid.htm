@@ -19,6 +19,7 @@
         <PARAM NAME="Keyword" VALUE="Export">
         <PARAM NAME="Keyword" VALUE="JSON">
         <PARAM NAME="Keyword" VALUE="Excel">
+        <PARAM NAME="Keyword" VALUE="Markdown">
     </OBJECT>
     <H3>Data Grid - Query Result</H3>
     <h4 class="toc-list">
@@ -47,7 +48,7 @@
     <li>The grid can write back to the database &mdash; change a cell, insert a row or delete one &mdash;
     whenever the query returns a ROWID column and reads a single table; see
     <a href="#editing">Editing Data</a>;</li>
-    <li>A result set can be exported as JSON or as a native Excel workbook (.xlsx); see
+    <li>A result set can be exported as JSON, as a Markdown table or as a native Excel workbook (.xlsx); see
     <a href="#selection">Range Selection / Copy / Export</a>.</li>
     </ul>
     <a name="selection"></a>
@@ -63,6 +64,14 @@
     in which numbers stay numbers, a DATE or TIMESTAMP stays a date Excel can sort and filter, and a
     NULL becomes an empty cell. Both are chosen in <b>Copy/Export Options</b>. The workbook is a file
     format only: the clipboard and <b>Open in Editor</b> carry text, and fall back to CSV.</P>
+    <P>The <b>Markdown table</b> format writes a GitHub Flavored Markdown table, for documentation,
+    tickets and reviews: the column names as its header and the numeric columns aligned right. A
+    <code>|</code> is written <code>\|</code>, a backslash <code>\\</code>, a line break
+    <code>&lt;br&gt;</code>, and a NULL is an empty cell. It is offered for the clipboard, the editor
+    and the file (<code>.md</code>), and directly as <b>Copy As</b> &rarr; <b>Markdown</b>. The
+    explain plan's context menu has <b>Copy as Markdown</b> too: the whole plan, collapsed steps
+    included, with <code>id</code> and <code>parent_id</code> columns and each operation indented by
+    its depth.</P>
     <a name="sorting"></a>
     <H4>Sorting</H4>
     <P>Right-click the column you want to sort by and choose <b>Sort</b> &rarr; <b>Ascending</b> or

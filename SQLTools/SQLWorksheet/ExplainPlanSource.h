@@ -126,6 +126,9 @@ public:
     virtual int GetCount (OG2::eDirection dir) const;
     virtual void GetCellStr (std::string&, int row, int col) const;
     virtual int  ExportText (std::ostream&, int row = -1, int nrows = -1, int col = -1, int ncols = -1, int format = -1) const;
+
+private:
+    void exportMarkdown (std::ostream&) const;
 };
 
 

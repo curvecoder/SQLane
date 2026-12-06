@@ -125,6 +125,7 @@ protected:
     afx_msg void OnGridCopyAsPlsqlExpression();
     afx_msg void OnGridCopyAsPlsqlInList    ();
     afx_msg void OnGridCopyAsPlsqlInserts   ();
+    afx_msg void OnGridCopyAsMarkdown       ();
     afx_msg void OnEditPaste();
     afx_msg void OnEditCut();
     afx_msg void OnUpdateEditGroup(CCmdUI* pCmdUI);

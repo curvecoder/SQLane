@@ -586,6 +586,7 @@
     <ClInclude Include="Text\AlternativeQuote.h" />
     <ClInclude Include="SqlValues\TimeZoneOffsetParser.h" />
     <ClInclude Include="Text\JsonWriter.h" />
+    <ClInclude Include="Text\MarkdownTableWriter.h" />
     <ClInclude Include="Controls\ListCtrlDataProvider.h" />
     <ClInclude Include="Controls\ManagedListCtrl.h" />
     <ClInclude Include="Controls\ManagedListCtrlFilterDlg.h" />
@@ -850,6 +851,7 @@
     <ClInclude Include="SQLWorksheet\ScriptAnalyser.h" />
     <ClInclude Include="SQLWorksheet\QuickQueryStatus.h" />
     <ClInclude Include="SQLWorksheet\SqlPlusLaunch.h" />
+    <ClInclude Include="SQLWorksheet\ExplainPlanMarkdown.h" />
     <ClInclude Include="SQLWorksheet\SqlDocCreater.h" />
     <ClInclude Include="SQLWorksheet\SQLWorksheetDoc.h" />
     <ClInclude Include="SQLWorksheet\StatView.h" />
@@ -1646,6 +1648,18 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="SQLWorksheet\SqlDocCreater.cpp" />
+    <ClCompile Include="SQLWorksheet\ExplainPlanMarkdown.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Text\MarkdownTableWriter.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="SQLWorksheet\SQLWorksheetDoc.cpp" />
     <ClCompile Include="SQLWorksheet\SQLWorksheetDoc2.cpp" />
     <ClCompile Include="SQLWorksheet\SQLWorksheetDoc3.cpp" />
