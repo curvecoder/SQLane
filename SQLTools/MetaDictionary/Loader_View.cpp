@@ -92,11 +92,11 @@ namespace OraMetaDict
 void Loader::LoadViews (const char* owner, const char* name, bool useLike, bool skipConstraints)
 {
 #if TEST_LOADING_OVERFLOW
-    load_views(m_session, m_dictionary, owner, name, useLike, 32);
+    load_views(*m_session, *m_dictionary, owner, name, useLike, 32);
 #else
-    load_views(m_session, m_dictionary, owner, name, useLike, 2 * 1024);
+    load_views(*m_session, *m_dictionary, owner, name, useLike, 2 * 1024);
 #endif
-    load_columns(m_session, m_dictionary, owner, name, useLike);
+    load_columns(*m_session, *m_dictionary, owner, name, useLike);
 
     if (!skipConstraints)
         loadConstraints(owner, name, true/*byTable*/, useLike);

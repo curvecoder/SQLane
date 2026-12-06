@@ -138,12 +138,12 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
 {
     int clu_count = 0;
     {
-        DictionaryQuery cur(m_session);
+        DictionaryQuery cur(*m_session);
 		prepare_cursor(cur, csz_clu_sttm, owner, name, useLike);
         cur.Execute();
         while (cur.Fetch()) 
         {
-            Cluster& clu = load_cluster(cur, m_dictionary);
+            Cluster& clu = load_cluster(cur, *m_dictionary);
             if (!clu.m_bIsHash)
                 loadIndexes(owner, clu.Name().c_str(), true/*byTable*/, true/*isCluster*/, false/*useLike*/);
             clu_count++;
@@ -152,11 +152,11 @@ void Loader::LoadClusters (const char* owner, const char* name, bool useLike)
     
     if (clu_count)
     {
-        DictionaryQuery cur(m_session);
+        DictionaryQuery cur(*m_session);
         prepare_cursor(cur, csz_clu_col_sttm, owner, name, useLike);
         cur.Execute();
         while (cur.Fetch())
-            load_clu_columns(cur, m_dictionary);
+            load_clu_columns(cur, *m_dictionary);
     }
 }
 

@@ -1058,10 +1058,9 @@ void CPLSWorksheetDoc::OnSqlDescribe()
             Loader loader(session, m_dictionary);
             loader.Init();
             loader.LoadObjects(
-                m_owner.c_str(), m_name.c_str(), m_type.c_str(),
+                ObjectName{m_owner, m_name}, m_type,
                 m_settings,
-                m_settings.GetSpecWithBody(),
-                m_settings.GetBodyWithSpec(),
+                RelatedObjects{m_settings.GetSpecWithBody(), m_settings.GetBodyWithSpec()},
                 false/*bUseLike*/
                 );
 
@@ -1082,12 +1081,10 @@ void CPLSWorksheetDoc::OnSqlDescribe()
                     if (!result.empty())
                     {
                         loader.LoadObjects(
-                            result.begin()->owner.c_str(), 
-                            result.begin()->name.c_str(), 
-                            result.begin()->type.c_str(),
+                            ObjectName{result.begin()->owner, result.begin()->name},
+                            result.begin()->type,
                             m_settings,
-                            m_settings.GetSpecWithBody(),
-                            m_settings.GetBodyWithSpec(),
+                            RelatedObjects{m_settings.GetSpecWithBody(), m_settings.GetBodyWithSpec()},
                             false/*bUseLike*/
                             );
 

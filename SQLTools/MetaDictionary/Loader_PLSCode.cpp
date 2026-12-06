@@ -103,11 +103,11 @@ namespace OraMetaDict
     {
         if (!useLike)
         {
-            load_code(m_dictionary, m_session, owner, name, type);
+            load_code(*m_dictionary, *m_session, owner, name, type);
         }
         else
         {
-            DictionaryQuery cur(m_session, csz_enum_sttm);
+            DictionaryQuery cur(*m_session, csz_enum_sttm);
 
             cur.Bind(":owner", owner);
             cur.Bind(":name",  name);
@@ -116,7 +116,7 @@ namespace OraMetaDict
             cur.Execute();
             while (cur.Fetch())
             {
-                load_code(m_dictionary, m_session, owner, cur.ToString(cn_name).c_str(), type);
+                load_code(*m_dictionary, *m_session, owner, cur.ToString(cn_name).c_str(), type);
             }
         }
     }

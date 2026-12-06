@@ -103,16 +103,10 @@ if(NOT MSVC)
         SQLTools/OpenEditor/OEPlsSqlSyntaxImpl2.cpp
         SQLTools/OpenEditor/OESmartIndent.cpp
         SQLTools/OpenEditor/OETemplates.cpp
-        SQLTools/MetaDictionary/Loader.cpp
         SQLTools/MetaDictionary/Loader_Cluster.cpp
         SQLTools/MetaDictionary/Loader_Constraint.cpp
-        SQLTools/MetaDictionary/Loader_DBLink.cpp
-        SQLTools/MetaDictionary/Loader_Grant.cpp
         SQLTools/MetaDictionary/Loader_Index.cpp
         SQLTools/MetaDictionary/Loader_PLSCode.cpp
-        SQLTools/MetaDictionary/Loader_Sequence.cpp
-        SQLTools/MetaDictionary/Loader_SnapshotLog.cpp
-        SQLTools/MetaDictionary/Loader_Synonym.cpp
         SQLTools/MetaDictionary/Loader_Table.cpp
         SQLTools/MetaDictionary/Loader_Trigger.cpp
         SQLTools/MetaDictionary/Loader_View.cpp)

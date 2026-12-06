@@ -85,9 +85,9 @@ namespace OraMetaDict
 void Loader::LoadTriggers (const char* owner, const char* name, bool byTable, bool useLike)
 {
 #if TEST_LOADING_OVERFLOW
-    load_trigger(m_session, m_dictionary, owner, name, byTable, useLike, 32);
+    load_trigger(*m_session, *m_dictionary, owner, name, byTable, useLike, 32);
 #else
-    load_trigger(m_session, m_dictionary, owner, name, byTable, useLike, 1024);
+    load_trigger(*m_session, *m_dictionary, owner, name, byTable, useLike, 1024);
 #endif
 }
 

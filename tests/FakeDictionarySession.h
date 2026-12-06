@@ -50,6 +50,9 @@ public:
     }
 
     void Close() { m_open = false; }
+
+    /// Every value is then a number field, as a NUMBER column fetched by OCI.
+    void TreatValuesAsNumbers() { m_numbers = true; }
     void SetNlsLengthSemantics(std::string value) { m_nlsLengthSemantics = std::move(value); }
 
     [[nodiscard]] const std::vector<FakeQuery>& Queries() const { return m_queries; }
@@ -129,7 +132,7 @@ private:
         }
 
         [[nodiscard]] bool IsNull(int col) const override { return !Value(col).has_value(); }
-        [[nodiscard]] bool IsNumberField(int /*col*/) const override { return false; }
+        [[nodiscard]] bool IsNumberField(int /*col*/) const override { return m_session->m_numbers; }
         [[nodiscard]] bool IsGood(int col) const override
         {
             const FakeValue& value = Value(col);
@@ -184,6 +187,7 @@ private:
 
     OCI8::EServerVersion m_version;
     bool m_open{true};
+    bool m_numbers{false};
     std::string m_nlsLengthSemantics{"BYTE"};
     std::map<std::string, std::string> m_cookies;
     std::vector<Script> m_scripts;

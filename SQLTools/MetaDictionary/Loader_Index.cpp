@@ -230,13 +230,13 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
     bool useDba = isCluster && m_strCurSchema.compare(owner);
     try
     {
-        OCI8::EServerVersion ver = m_session.GetVersion();
+        OCI8::EServerVersion ver = m_session->GetVersion();
         Text::Substitutor subst;
 
         subst.AddPair("<OWNER>", byTable  ? "table_owner" : "owner");
         subst.AddPair("<NAME>",  byTable  ? "table_name"  : "index_name");
         subst.AddPair("<EQUAL>", useLike  ? "like" : "=");
-        subst.AddPair("<RULE>", m_session.GetVersion() < OCI8::esvServer10X? "/*+RULE*/" : "");
+        subst.AddPair("<RULE>", m_session->GetVersion() < OCI8::esvServer10X? "/*+RULE*/" : "");
 
         subst.AddPair("<COMPRESSION>"  , (ver > OCI8::esvServer80X) ? "compression"   : "NULL"           );
         subst.AddPair("<PREFIX_LENGTH>", (ver > OCI8::esvServer80X) ? "prefix_length" : "To_Number(NULL)");
@@ -265,7 +265,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
     
         subst << (!isCluster ? csz_tab_index_sttm : csz_clu_index_sttm);
 
-        DictionaryQuery cur(m_session, subst.GetResult(), 50);
+        DictionaryQuery cur(*m_session, subst.GetResult(), 50);
         
         cur.Bind(":owner", owner);
         cur.Bind(":name",  table);
@@ -275,7 +275,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
         {
             if (cur.ToInt(cn_inx_rec_type) == 1)  // load index data
             {
-                Index& index = m_dictionary.CreateIndex(cur.ToString(cn_inx_owner).c_str(),
+                Index& index = m_dictionary->CreateIndex(cur.ToString(cn_inx_owner).c_str(),
                                                         cur.ToString(cn_inx_index_name).c_str());
 
                 index.SetOwner(cur.ToString(cn_inx_owner));
@@ -320,7 +320,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                 if (index.m_Type == IndexType::FunctionBased 
                 || index.m_Type == IndexType::FunctionBasedBitmap)
                 {
-                    DictionaryQuery cur_exp(m_session, csz_ind_exp_sttm, 1, 4 * 1024);
+                    DictionaryQuery cur_exp(*m_session, csz_ind_exp_sttm, 1, 4 * 1024);
                     
                     cur_exp.Bind(":owner", index.Owner().c_str());
                     cur_exp.Bind(":name",  index.Name().c_str());
@@ -381,13 +381,13 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
                 {
                     if (index.m_Type == IndexType::Cluster)
                     {
-                        Cluster& cluster = m_dictionary.LookupCluster(index.m_strTableOwner.c_str(), 
+                        Cluster& cluster = m_dictionary->LookupCluster(index.m_strTableOwner.c_str(), 
                                                                       index.m_strTableName.c_str());
                         cluster.m_setIndexes.insert(strKey);
                     }
                     else
                     {
-                        Table& table = m_dictionary.LookupTable(index.m_strTableOwner.c_str(), 
+                        Table& table = m_dictionary->LookupTable(index.m_strTableOwner.c_str(), 
                                                                 index.m_strTableName.c_str());
                         table.m_setIndexes.insert(strKey);
 
@@ -402,7 +402,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
             }
             else // load index columns
             {
-                Index& index = m_dictionary.LookupIndex(cur.ToString(cn_inx_owner).c_str(), 
+                Index& index = m_dictionary->LookupIndex(cur.ToString(cn_inx_owner).c_str(), 
                                                         cur.ToString(cn_inx_index_name).c_str());
             
                 int pos = cur.ToInt(cn_inx_column_position);
@@ -417,7 +417,7 @@ void Loader::loadIndexes (const char* owner, const char* table, bool byTable, bo
     }
     catch (const std::exception& x)
     {
-        if (useDba && m_session.ServerErrorCode(x) == 942)
+        if (useDba && m_session->ServerErrorCode(x) == 942)
         {
             _CHECK_AND_THROW_(0, "DBA_INDEXES or DBA_CLUSTERS is not accessble! "
                                "Can't capture claster table definition. "

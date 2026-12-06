@@ -162,6 +162,7 @@ void LoadSchema (OciConnect& connect, Dictionary& dict, HWND hStatusWnd, Extract
     OciDictionarySession session(connect);
     Loader loader(session, dict);
     loader.Init();
+    const std::string schema = Text::str(settings.m_strSchema);
 
     if (settings.m_ExtractTables) {
         NextAction(&connect, hStatusWnd, "Loading tables...");
@@ -180,7 +181,7 @@ void LoadSchema (OciConnect& connect, Dictionary& dict, HWND hStatusWnd, Extract
 
     if (settings.m_ExtractSequences) {
         NextAction(&connect, hStatusWnd, "Loading sequences...");
-        loader.LoadSequences(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadSequences(ObjectName{schema, "%"}, true/*useLike*/);
     }
 
     if (settings.m_ExtractCode) {
@@ -195,12 +196,12 @@ void LoadSchema (OciConnect& connect, Dictionary& dict, HWND hStatusWnd, Extract
 
     if (settings.m_ExtractSynonyms) {
         NextAction(&connect, hStatusWnd, "Loading Synonyms...");
-        loader.LoadSynonyms(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadSynonyms(ObjectName{schema, "%"}, true/*useLike*/);
     }
 
     if (settings.m_ExtractGrantsByGrantee) {
         NextAction(&connect, hStatusWnd, "Loading Grants...");
-        loader.LoadGrantByGrantors(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadGrantByGrantors(ObjectName{schema, "%"}, true/*useLike*/);
     }
 }
 

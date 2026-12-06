@@ -200,8 +200,8 @@ void DbBrowserList::DoSqlForSel (const char* taskName, const char* sttm, bool re
                 loader.Init();
 
                 if (m_preload && !m_objects.empty())
-                    loader.LoadObjects(m_objects.begin()->owner.c_str(), "%", m_objects.begin()->type.c_str(), 
-                        m_settings, m_settings.GetSpecWithBody(), m_settings.GetBodyWithSpec(), true/*bUseLike*/);
+                    loader.LoadObjects(ObjectName{m_objects.begin()->owner, "%"}, m_objects.begin()->type,
+                        m_settings, RelatedObjects{m_settings.GetSpecWithBody(), m_settings.GetBodyWithSpec()}, true/*bUseLike*/);
 
                 vector<ObjectDescriptor>::const_iterator it = m_objects.begin();
                 for (; it != m_objects.end(); ++it)
@@ -211,8 +211,8 @@ void DbBrowserList::DoSqlForSel (const char* taskName, const char* sttm, bool re
                     } 
                     catch (const XNotFound&) 
                     {
-                        loader.LoadObjects(it->owner.c_str(), it->name.c_str(), it->type.c_str(),
-                            m_settings,  m_settings.GetSpecWithBody(), m_settings.GetBodyWithSpec(), false/*bUseLike*/);
+                        loader.LoadObjects(ObjectName{it->owner, it->name}, it->type,
+                            m_settings, RelatedObjects{m_settings.GetSpecWithBody(), m_settings.GetBodyWithSpec()}, false/*bUseLike*/);
                     }
                 }
             }

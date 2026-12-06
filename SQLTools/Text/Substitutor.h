@@ -32,7 +32,7 @@ namespace Text
     class Substitutor
     {
     public:
-        Substitutor (bool casesensitive = true) { m_casesensitive = casesensitive; }
+        explicit Substitutor (bool casesensitive = true) { m_casesensitive = casesensitive; }
 
         void ResetContent ();
         void ResetResult ();

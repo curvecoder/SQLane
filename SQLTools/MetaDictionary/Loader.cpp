@@ -1,5 +1,5 @@
-/* 
-	SQLTools is a tool for Oracle database developers and DBAs.
+/*
+    SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2015 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -14,347 +14,340 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 /*
-    16.02.2004 bug fix, temporary tables reengineering fails on 8.1.X (since build 47) 
+    16.02.2004 bug fix, temporary tables reengineering fails on 8.1.X (since build 47)
 */
 
-// TODO: trace and error logging (using ostream)
-
-#include "stdafx.h"
-#pragma warning ( disable : 4786 )
-#include "Platform/ExceptionHandling.h"
-#include "Text/Substitutor.h"
 #include "MetaDictionary/Loader.h"
-#include "MetaDictionary/MetaObjects.h"
-#include "MetaDictionary/MetaDictionary.h"
+
+#include "MetaDictionary/DdlText.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "MetaDictionary/MetaDictionary.h"
+#include "MetaDictionary/MetaSettings.h"
+#include "MetaDictionary/MetaStorage.h"
+#include "OCI8/ServerVersion.h"
+#include "Text/Substitutor.h"
 
-#ifdef _DEBUG
-#undef THIS_FILE
-static char THIS_FILE[]=__FILE__;
-#define new DEBUG_NEW
-#endif
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdlib>
+#include <iterator>
+#include <limits>
+#include <stdexcept>
+#include <string>
+#include <string_view>
 
-namespace OraMetaDict
-{
+namespace OraMetaDict {
 
-bool Loader::IsYes (const char* str)
-{
-    for (; *str && isspace(*str); str++); //skip space
+namespace {
 
-    return (str[0] == 'Y' || str[0] == 'y') ? true : false;
-}
+// The columns of the users and tablespaces query: a user row (type 1) or a tablespace row (type 2).
+constexpr int cn_init_record_type = 0;
+constexpr int cn_init_username = 1;
+constexpr int cn_init_def_tablespace = 2;
+constexpr int cn_init_is_curr_schema = 3;
 
-bool Loader::IsYes (const string& str)
-{
-    string::const_iterator it = str.begin();
-    for (; it != str.end() && isspace(*it); ++it); //skip space
+constexpr int cn_init_tbs_tablespace_name = 1;
+constexpr int cn_init_tbs_initial_extent = 3;
+constexpr int cn_init_tbs_next_extent = 4;
+constexpr int cn_init_tbs_min_extents = 5;
+constexpr int cn_init_tbs_max_extents = 6;
+constexpr int cn_init_tbs_pct_increase = 7;
+constexpr int cn_init_tbs_logging = 8;
+constexpr int cn_init_tbs_compression = 9;
 
-    return (it != str.end() && (*it == 'Y' || *it == 'y')) ? true : false;
-}
-
- void Loader::Read (DictionaryQuery& cur, int col, Variable<int>& par)
- {
-     if (cur.IsNull(col)) 
-         par.SetNull();
-     else 
-     {
-         if (cur.IsNumberField(col))
-            par.Set(cur.ToInt(col));
-         else
-         {
-             if (int val = atoi(cur.ToString(col).c_str()))
-                par.Set(val);
-             else
-                par.SetNull();
-         }
-     }
- }
-
-void Loader::Read (DictionaryQuery& cur, int col, Variable<string>& par)
-{
-     if (cur.IsNull(col)) 
-         par.SetNull();
-     else 
-         par.Set(cur.ToString(col));
-}
-
-void Loader::ReadYes (DictionaryQuery& cur, int col, Variable<bool>& par)
-{
-     if (cur.IsNull(col)) 
-         par.SetNull();
-     else 
-         par.Set(Loader::IsYes(cur.ToString(col)));
-}
-
-void Loader::Read (DictionaryQuery& cur, int col, Variable<bool>& par, const char* trueVal)
-{
-     if (cur.IsNull(col)) 
-         par.SetNull();
-     else 
-         par.Set(cur.ToString(col) == trueVal);
-}
-
-Loader::Loader (DictionarySession& session, Dictionary& dict)
-: m_dictionary(dict),
-  m_session(session)
-{
-}
-
-const int cn_init_record_type       = 0;
-const int cn_init_username          = 1;
-const int cn_init_def_tablespace    = 2;
-const int cn_init_is_curr_schema    = 3;
-
-const int cn_init_tbs_tablespace_name = 1;
-const int cn_init_tbs_initial_extent  = 3;
-const int cn_init_tbs_next_extent     = 4;
-const int cn_init_tbs_min_extents     = 5;
-const int cn_init_tbs_max_extents     = 6;
-const int cn_init_tbs_pct_increase    = 7;
-const int cn_init_tbs_logging         = 8;
-const int cn_init_tbs_compression     = 9;
-
-
-LPSCSTR csz_init_sttm =
+constexpr const char* csz_init_sttm =
     "SELECT <RULE> "
-        "1,username, default_tablespace, Decode(username, user, 1, 0),"
-        "To_Number(NULL), To_Number(NULL), To_Number(NULL), To_Number(NULL), NULL, NULL "
+    "1,username, default_tablespace, Decode(username, user, 1, 0),"
+    "To_Number(NULL), To_Number(NULL), To_Number(NULL), To_Number(NULL), NULL, NULL "
     "FROM user_users " // can be used dba_users
     "UNION ALL "
-	"SELECT <RULE> "
-        "2, tablespace_name,"
-        "NULL, initial_extent, next_extent, min_extents, max_extents, pct_increase, <LOGGING>, <DEF_TAB_COMPRESSION> "
+    "SELECT <RULE> "
+    "2, tablespace_name,"
+    "NULL, initial_extent, next_extent, min_extents, max_extents, pct_increase, <LOGGING>, "
+    "<DEF_TAB_COMPRESSION> "
     "FROM user_tablespaces";
 
+// The blanks of isspace in the C locale.
+std::string_view SkipLeadingBlanks(std::string_view text)
+{
+    const std::size_t first = text.find_first_not_of(" \t\n\v\f\r");
+    return first == std::string_view::npos ? std::string_view() : text.substr(first);
+}
+
+// The integer atoi reads at the start of the text (leading blanks, a sign, digits), 0 when there is none,
+// held within the range of int as atoi of MSVC does.
+int LeadingInteger(const std::string& text)
+{
+    const long long value = std::strtoll(text.c_str(), nullptr, 10);
+    return static_cast<int>(
+        std::clamp<long long>(value, std::numeric_limits<int>::min(), std::numeric_limits<int>::max()));
+}
+
+bool EqualsIgnoringCase(std::string_view text, std::string_view other)
+{
+    return text.size() == other.size() && starts_with_ignoring_case(text, other);
+}
+
+// What LoadObjects was asked for.
+struct ObjectsRequest {
+    std::string owner;
+    std::string name;
+    bool triggers{false};
+    bool viewTriggers{false};
+    bool grants{false};
+    RelatedObjects related{false, false};
+    bool useLike{false};
+
+    [[nodiscard]] ObjectName Object() const { return {owner, name}; }
+};
+
+void LoadGrants(Loader& loader, const ObjectsRequest& request)
+{
+    if (request.grants) {
+        loader.LoadGrantByGrantors(request.Object(), request.useLike);
+    }
+}
+
+void LoadTables(Loader& loader, const ObjectsRequest& request)
+{
+    loader.LoadTables(request.owner.c_str(), request.name.c_str(), request.useLike);
+    if (request.triggers) {
+        loader.LoadTriggers(request.owner.c_str(), request.name.c_str(), true /*byTable*/, request.useLike);
+    }
+    LoadGrants(loader, request);
+}
+
+void LoadViews(Loader& loader, const ObjectsRequest& request)
+{
+    loader.LoadViews(request.owner.c_str(), request.name.c_str(), request.useLike);
+    if (request.viewTriggers) {
+        loader.LoadTriggers(request.owner.c_str(), request.name.c_str(), true /*byTable*/, request.useLike);
+    }
+    LoadGrants(loader, request);
+}
+
+void LoadPackages(Loader& loader, const ObjectsRequest& request)
+{
+    loader.LoadPackages(request.owner.c_str(), request.name.c_str(), request.useLike);
+    if (request.related.specWithBody) {
+        loader.LoadPackageBodies(request.owner.c_str(), request.name.c_str(), request.useLike);
+    }
+    LoadGrants(loader, request);
+}
+
+void LoadPackageBodies(Loader& loader, const ObjectsRequest& request)
+{
+    if (request.related.bodyWithSpec) {
+        loader.LoadPackages(request.owner.c_str(), request.name.c_str(), request.useLike);
+    }
+    loader.LoadPackageBodies(request.owner.c_str(), request.name.c_str(), request.useLike);
+}
+
+void LoadTypes(Loader& loader, const ObjectsRequest& request)
+{
+    loader.LoadTypes(request.owner.c_str(), request.name.c_str(), request.useLike);
+    if (request.related.specWithBody) {
+        loader.LoadTypeBodies(request.owner.c_str(), request.name.c_str(), request.useLike);
+    }
+    LoadGrants(loader, request);
+}
+
+void LoadTypeBodies(Loader& loader, const ObjectsRequest& request)
+{
+    if (request.related.bodyWithSpec) {
+        loader.LoadTypes(request.owner.c_str(), request.name.c_str(), request.useLike);
+    }
+    loader.LoadTypeBodies(request.owner.c_str(), request.name.c_str(), request.useLike);
+}
+
+struct ObjectTypeLoad {
+    std::string_view type;
+    void (*load)(Loader&, const ObjectsRequest&){nullptr};
+};
+
+// The object types LoadObjects knows. The grants of a Java source are not loaded, as in the original.
+constexpr std::array<ObjectTypeLoad, 20> ObjectTypeLoads{{
+    {"CLUSTER",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadClusters(request.owner.c_str(), request.name.c_str(), request.useLike);
+     }},
+    {"TABLE", LoadTables},
+    {"VIEW", LoadViews},
+    {"TRIGGER",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadTriggers(request.owner.c_str(), request.name.c_str(), false /*byTable*/, request.useLike);
+     }},
+    {"PACKAGE", LoadPackages},
+    {"PACKAGE BODY", LoadPackageBodies},
+    {"FUNCTION",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadFunctions(request.owner.c_str(), request.name.c_str(), request.useLike);
+         LoadGrants(loader, request);
+     }},
+    {"PROCEDURE",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadProcedures(request.owner.c_str(), request.name.c_str(), request.useLike);
+         LoadGrants(loader, request);
+     }},
+    {"JAVA SOURCE",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadJavaSources(request.owner.c_str(), request.name.c_str(), request.useLike);
+     }},
+    {"SEQUENCE",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadSequences(request.Object(), request.useLike);
+         LoadGrants(loader, request);
+     }},
+    {"SYNONYM",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadSynonyms(request.Object(), request.useLike);
+     }},
+    {"GRANTOR",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadGrantByGrantors(request.Object(), request.useLike);
+     }},
+    {"GRANTEE",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadGrantByGranteies(request.Object(), request.useLike);
+     }},
+    {"DATABASE LINK",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadDBLinks(request.Object(), request.useLike);
+     }},
+    {"SNAPSHOT LOG",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadSnapshotLogs(request.Object(), request.useLike);
+     }},
+    {"TYPE", LoadTypes},
+    {"TYPE BODY", LoadTypeBodies},
+    {"INDEX",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadIndexes(request.owner.c_str(), request.name.c_str(), request.useLike);
+     }},
+    // The type of the constraint is not known here: the index of a primary or unique key is loaded with it.
+    {"CONSTRAINT",
+     [](Loader& loader, const ObjectsRequest& request) {
+         loader.LoadConstraints(request.owner.c_str(), request.name.c_str(), request.useLike);
+         loader.LoadIndexes(request.owner.c_str(), request.name.c_str(), request.useLike);
+     }},
+}};
+
+} // namespace
+
+bool Loader::IsYes(std::string_view text)
+{
+    const std::string_view flag = SkipLeadingBlanks(text);
+    return !flag.empty() && (flag.front() == 'Y' || flag.front() == 'y');
+}
+
+void Loader::Read(const DictionaryQuery& cur, int col, Variable<int>& value)
+{
+    if (cur.IsNull(col)) {
+        value.SetNull();
+        return;
+    }
+    if (cur.IsNumberField(col)) {
+        value.Set(cur.ToInt(col));
+        return;
+    }
+    if (const int number = LeadingInteger(cur.ToString(col)); number != 0) {
+        value.Set(number);
+    } else {
+        value.SetNull();
+    }
+}
+
+void Loader::Read(const DictionaryQuery& cur, int col, Variable<std::string>& value)
+{
+    if (cur.IsNull(col)) {
+        value.SetNull();
+    } else {
+        value.Set(cur.ToString(col));
+    }
+}
+
+void Loader::ReadYes(const DictionaryQuery& cur, int col, Variable<bool>& value)
+{
+    if (cur.IsNull(col)) {
+        value.SetNull();
+    } else {
+        value.Set(IsYes(cur.ToString(col)));
+    }
+}
+
+void Loader::Read(const DictionaryQuery& cur, int col, Variable<bool>& value, std::string_view trueValue)
+{
+    if (cur.IsNull(col)) {
+        value.SetNull();
+    } else {
+        value.Set(cur.ToString(col) == trueValue);
+    }
+}
+
 // TODO: change this logic because loading thousands of tablespaces can take a while
-// init private data & load shared objects (tablespaces & users) into the dictionary
-void Loader::Init ()
+void Loader::Init()
 {
-    _CHECK_AND_THROW_(m_session.IsOpen(), "Connect isn't open!");
-    {
-        Text::Substitutor subst;
-        subst.AddPair("<RULE>",                 (m_session.GetVersion() < OCI8::esvServer10X)  ? "/*+RULE*/"  : "");
-        subst.AddPair("<LOGGING>",              (m_session.GetVersion() > OCI8::esvServer73X)  ? "logging"   : "'YES'");
-        subst.AddPair("<DEF_TAB_COMPRESSION>",  (m_session.GetVersion() > OCI8::esvServer9X)   ? "def_tab_compression"  : "'DISABLED'");
-        subst << csz_init_sttm;
+    if (!m_session->IsOpen()) {
+        throw std::runtime_error("Connect isn't open!");
+    }
 
-		DictionaryQuery cur(m_session, subst.GetResult());
+    const OCI8::EServerVersion version = m_session->GetVersion();
+    Text::Substitutor subst;
+    subst.AddPair("<RULE>", (version < OCI8::esvServer10X) ? "/*+RULE*/" : "");
+    subst.AddPair("<LOGGING>", (version > OCI8::esvServer73X) ? "logging" : "'YES'");
+    subst.AddPair("<DEF_TAB_COMPRESSION>",
+                  (version > OCI8::esvServer9X) ? "def_tab_compression" : "'DISABLED'");
+    subst << csz_init_sttm;
 
-        cur.Execute();
-        while (cur.Fetch())
-        {
-            if (cur.ToInt(cn_init_record_type) == 1)
-            {
-                User& user = m_dictionary.CreateUser(cur.ToString(1).c_str());
-                user.SetName(cur.ToString(cn_init_username));
-                cur.GetString(cn_init_def_tablespace, user.m_strDefTablespace);
-//TODO: verify                
-                if (cur.ToInt(cn_init_is_curr_schema) == 1)
-                    m_strCurSchema = user.Name();
+    DictionaryQuery cur(*m_session, subst.GetResultStr());
+    cur.Execute();
+    while (cur.Fetch()) {
+        if (cur.ToInt(cn_init_record_type) == 1) {
+            User& user = m_dictionary->CreateUser(cur.ToString(cn_init_username));
+            user.SetName(cur.ToString(cn_init_username));
+            user.m_strDefTablespace = cur.ToString(cn_init_def_tablespace);
+            if (cur.ToInt(cn_init_is_curr_schema) == 1) {
+                m_strCurSchema = user.Name();
             }
-            else
-            {
-                Tablespace& tbl = m_dictionary.CreateTablespace(cur.ToString(cn_init_tbs_tablespace_name).c_str());
-
-                Loader::Read(cur, cn_init_tbs_tablespace_name, tbl.m_strTablespaceName);
-                Loader::Read(cur, cn_init_tbs_initial_extent , tbl.m_nInitialExtent   );
-                Loader::Read(cur, cn_init_tbs_next_extent    , tbl.m_nNextExtent      );
-                Loader::Read(cur, cn_init_tbs_min_extents    , tbl.m_nMinExtents      );
-                Loader::Read(cur, cn_init_tbs_max_extents    , tbl.m_nMaxExtents      );
-                Loader::Read(cur, cn_init_tbs_pct_increase   , tbl.m_nPctIncrease     );
-                Loader::Read(cur, cn_init_tbs_logging        , tbl.m_bLogging    , "LOGGING");
-                Loader::Read(cur, cn_init_tbs_compression    , tbl.m_bCompression, "ENABLED");
-            }
+            continue;
         }
+        Tablespace& tablespace = m_dictionary->CreateTablespace(cur.ToString(cn_init_tbs_tablespace_name));
+        Read(cur, cn_init_tbs_tablespace_name, tablespace.m_strTablespaceName);
+        Read(cur, cn_init_tbs_initial_extent, tablespace.m_nInitialExtent);
+        Read(cur, cn_init_tbs_next_extent, tablespace.m_nNextExtent);
+        Read(cur, cn_init_tbs_min_extents, tablespace.m_nMinExtents);
+        Read(cur, cn_init_tbs_max_extents, tablespace.m_nMaxExtents);
+        Read(cur, cn_init_tbs_pct_increase, tablespace.m_nPctIncrease);
+        Read(cur, cn_init_tbs_logging, tablespace.m_bLogging, "LOGGING");
+        Read(cur, cn_init_tbs_compression, tablespace.m_bCompression, "ENABLED");
     }
 }
 
-void Loader::LoadObjects (const char* owner, const char* name, const char* type,
-                          const WriteSettings& settings, bool specWithBody, bool bodyWithSpec, bool useLike)
+void Loader::LoadObjects(const ObjectName& object, std::string_view type, const WriteSettings& settings,
+                         RelatedObjects related, bool useLike)
 {
-    _ASSERTE(stricmp(type, "%"));
-
-    if (!stricmp(type, "CLUSTER"))
-    {
-        LoadClusters(owner, name, useLike);
-
+    // An index, not an iterator: the iterator of std::array is a pointer for GCC and a class for MSVC, which
+    // no single declaration of it satisfies on both.
+    const auto index = std::distance(
+        ObjectTypeLoads.begin(),
+        std::find_if(ObjectTypeLoads.begin(), ObjectTypeLoads.end(),
+                     [type](const ObjectTypeLoad& entry) { return EqualsIgnoringCase(type, entry.type); }));
+    if (index == static_cast<std::ptrdiff_t>(ObjectTypeLoads.size())) {
         return;
     }
-
-    if (!stricmp(type, "TABLE"))
-    {
-        LoadTables(owner, name, useLike);
-
-        if (settings.m_Triggers)
-            LoadTriggers(owner, name, true/*byTable*/, useLike);
-
-        if (settings.m_Grants)
-            LoadGrantByGrantors(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "VIEW"))
-    {
-        LoadViews(owner, name, useLike);
-
-        if (settings.m_ViewWithTriggers)
-            LoadTriggers(owner, name, true/*byTable*/, useLike);
-
-        if (settings.m_Grants)
-            LoadGrantByGrantors(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "TRIGGER"))
-    {
-        LoadTriggers(owner, name, false/*bByTable*/, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "PACKAGE"))
-    {
-        LoadPackages(owner, name, useLike);
-
-        if (specWithBody)
-            LoadPackageBodies(owner, name, useLike);
-
-        if (settings.m_Grants)
-            LoadGrantByGrantors(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "PACKAGE BODY"))
-    {
-        if (bodyWithSpec)
-            LoadPackages(owner, name, useLike);
-
-        LoadPackageBodies(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "FUNCTION"))
-    {
-        LoadFunctions(owner, name, useLike);
-
-        if (settings.m_Grants)
-            LoadGrantByGrantors(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "PROCEDURE"))
-    {
-        LoadProcedures(owner, name, useLike);
-
-        if (settings.m_Grants)
-            LoadGrantByGrantors(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "JAVA SOURCE"))
-    {
-        LoadJavaSources(owner, name, useLike);
-
-        //if (settings.m_Grants)
-        //    LoadGrantByGrantors(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "SEQUENCE"))
-    {
-        LoadSequences(owner, name, useLike);
-
-        if (settings.m_Grants)
-            LoadGrantByGrantors(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "SYNONYM"))
-    {
-        LoadSynonyms(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "GRANTOR"))
-    {
-        LoadGrantByGrantors(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "GRANTEE"))
-    {
-        LoadGrantByGranteies(owner, name/*grantee*/, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "DATABASE LINK"))
-    {
-        LoadDBLinks(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "SNAPSHOT LOG"))
-    {
-        LoadSnapshotLogs(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "TYPE"))
-    {
-        LoadTypes(owner, name, useLike);
-
-        if (specWithBody)
-            LoadTypeBodies(owner, name, useLike);
-
-        if (settings.m_Grants)
-            LoadGrantByGrantors(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "TYPE BODY"))
-    {
-        if (bodyWithSpec)
-            LoadTypes(owner, name, useLike);
-
-        LoadTypeBodies(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "INDEX"))
-    {
-        LoadIndexes(owner, name, useLike);
-
-        return;
-    }
-
-    if (!stricmp(type, "CONSTRAINT"))
-    {
-        LoadConstraints(owner, name, useLike);
-        LoadIndexes(owner, name, useLike);     // ! clarify what constraint type
-
-        return;
-    }
-
-    _ASSERTE(0);
+    const ObjectsRequest request{std::string(object.owner),
+                                 std::string(object.name),
+                                 settings.m_Triggers,
+                                 settings.m_ViewWithTriggers,
+                                 settings.m_Grants,
+                                 related,
+                                 useLike};
+    ObjectTypeLoads.at(static_cast<std::size_t>(index)).load(*this, request);
 }
 
-}// END namespace OraMetaDict
+} // namespace OraMetaDict

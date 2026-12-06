@@ -1,5 +1,5 @@
-/* 
-	SQLTools is a tool for Oracle database developers and DBAs.
+/*
+    SQLTools is a tool for Oracle database developers and DBAs.
     Copyright (C) 1997-2004 Aleksey Kochetov
 
     This program is free software; you can redistribute it and/or modify
@@ -14,145 +14,141 @@
 
     You should have received a copy of the GNU General Public License
     along with this program; if not, write to the Free Software
-    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA 
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
-
-// 2017-12-31 bug fix, Oracle client version was used to control RULE hint
-
-#include "stdafx.h"
-//#pragma warning ( disable : 4786 )
-#include "Text/Substitutor.h"
-#include "Platform/ExceptionHandling.h"
-#include "MetaDictionary/Loader.h"
-#include "MetaDictionary/MetaObjects.h"
-#include "MetaDictionary/MetaDictionary.h"
-#include "MetaDictionary/DictionarySession.h"
-
-#ifdef _DEBUG
-#undef THIS_FILE
-static char THIS_FILE[]=__FILE__;
-#define new DEBUG_NEW
-#endif
 
 // 04.08.02 bug fix: debug privilege for 9i
 // 17.06.2005 B#1119107 - SYS. & dba_ views for DDL reverse-engineering (tMk).
 
-namespace OraMetaDict 
+#include "MetaDictionary/DictionarySession.h"
+#include "MetaDictionary/Loader.h"
+#include "MetaDictionary/MetaDictionary.h"
+#include "MetaDictionary/MetaGrant.h"
+#include "OCI8/ServerVersion.h"
+#include "Text/Substitutor.h"
+
+#include <string>
+
+namespace OraMetaDict {
+
+namespace {
+
+constexpr int cn_grantee = 0;
+constexpr int cn_table_schema = 1;
+constexpr int cn_table_name = 2;
+constexpr int cn_column_name = 3;
+constexpr int cn_privilege = 4;
+constexpr int cn_grantable = 5;
+
+// <NAME> is table_name or grantee.
+constexpr const char* csz_grant_sttm = "SELECT /*+NO_MERGE <RULE>*/ "
+                                       "grantee,"
+                                       "table_schema,"
+                                       "table_name,"
+                                       "NULL,"
+                                       "privilege,"
+                                       "grantable "
+                                       "FROM sys.all_tab_privs "
+                                       "WHERE table_schema <EQUAL> :owner "
+                                       "AND <NAME> <EQUAL> :name "
+                                       "UNION ALL "
+                                       "SELECT /*+NO_MERGE <RULE>*/ "
+                                       "grantee,"
+                                       "table_schema,"
+                                       "table_name,"
+                                       "column_name,"
+                                       "privilege,"
+                                       "grantable "
+                                       "FROM sys.all_col_privs "
+                                       "WHERE table_schema <EQUAL> :owner "
+                                       "AND <NAME> <EQUAL> :name";
+
+constexpr int GrantPrefetch = 1000;
+
+// A grantor holds its grants by grantee, a grantee by grantor (the owner of the object).
+enum class GrantsBy : unsigned char { Grantor, Grantee };
+
+// A grantor or a grantee appears on many rows: the first one creates it, the next ones find it.
+GrantContainer& GrantContainerOf(Dictionary& dictionary, const std::string& name, GrantsBy by)
 {
-    const int cn_grantee      = 0;
-    const int cn_table_schema = 1;
-    const int cn_table_name   = 2;
-    const int cn_column_name  = 3;
-    const int cn_privilege    = 4;
-    const int cn_grantable    = 5;
-
-    LPSCSTR csz_grant_sttm =
-        "SELECT /*+NO_MERGE <RULE>*/ "
-            "grantee,"
-            "table_schema,"
-            "table_name,"
-            "NULL,"
-            "privilege,"
-            "grantable "
-        "FROM sys.all_tab_privs "
-        "WHERE table_schema <EQUAL> :owner " 
-            "AND <NAME> <EQUAL> :name "         // <NAME> may be table_name or grantee
-        "UNION ALL "
-        "SELECT /*+NO_MERGE <RULE>*/ "
-            "grantee,"
-            "table_schema,"
-            "table_name,"
-            "column_name,"
-            "privilege,"
-            "grantable "
-        "FROM sys.all_col_privs "
-        "WHERE table_schema <EQUAL> :owner " 
-            "AND <NAME> <EQUAL> :name";         // <NAME> may be table_name or grantee
-
-    static
-    void load_grant_by (Dictionary& dict, DictionarySession& con,
-                        const char* owner, const char* name, 
-                        bool useLike, bool byGrantor);
-
-void Loader::LoadGrantByGrantors (const char* owner, const char* name, bool useLike)
-{
-    load_grant_by(m_dictionary, m_session, owner, name, useLike, true/*byGrantor*/);
-}
-
-void Loader::LoadGrantByGranteies (const char* owner, const char* grantee, bool useLike)
-{
-    load_grant_by(m_dictionary, m_session, owner, grantee, useLike, false/*byGrantor*/);
-}
-
-    static
-    void load_grant_by (Dictionary& dict, DictionarySession& con,
-                        const char* owner, const char* name, 
-                        bool useLike, bool byGrantor)
-    {
-        Text::Substitutor subst;
-        subst.AddPair("<EQUAL>", useLike   ? "like" : "=");
-        subst.AddPair("<NAME>",  byGrantor ? "table_name" : "grantee");
-        subst.AddPair("<RULE>", con.GetVersion() < OCI8::esvServer10X? "RULE" : "");
-        subst << csz_grant_sttm;
-        
-        DictionaryQuery cur(con, subst.GetResult(), 1000);
-
-        cur.Bind(":owner", owner);
-        cur.Bind(":name",  name);
-
-        cur.Execute();
-        while (cur.Fetch())
-        {
-            GrantContainer* p_container = 0;
-            try {
-                if (byGrantor)
-                    p_container = &dict.LookupGrantor(cur.ToString(cn_table_schema).c_str());
-                else
-                    p_container = &dict.LookupGrantee(cur.ToString(cn_grantee).c_str());
-            }
-            catch (const XNotFound&) {
-                if (byGrantor)
-                    p_container = &dict.CreateGrantor(cur.ToString(cn_table_schema).c_str());
-                else
-                    p_container = &dict.CreateGrantee(cur.ToString(cn_grantee).c_str());
-            }
-
-            p_container->SetName(cur.ToString(byGrantor ? cn_table_schema : cn_grantee));
-
-            //p_container->m_strName = p_container->m_strOwner;
-
-            Grant* p_grant = 0;
-
-            try { 
-                p_grant = &p_container->LookupGrant(cur.ToString(!byGrantor ? cn_table_schema : cn_grantee).c_str(), 
-                                                    cur.ToString(cn_table_name).c_str()); 
-            }
-            catch (const XNotFound&) { 
-                p_grant = &p_container->CreateGrant(cur.ToString(!byGrantor ? cn_table_schema : cn_grantee).c_str(),
-                                                    cur.ToString(cn_table_name).c_str()); 
-            }
-
-            cur.GetString(cn_table_schema, p_grant->m_strOwner);
-            cur.GetString(cn_table_name  , p_grant->m_strName);
-            cur.GetString(cn_grantee     , p_grant->m_strGrantee);
-
-            string priv;
-            cur.GetString(cn_privilege, priv);
-            bool nWithAdmin = Loader::IsYes(cur.ToString(cn_grantable));
-
-            if (cur.IsNull(cn_column_name)) 
-            {
-                set<string>& privileges = (!nWithAdmin) ? p_grant->m_privileges : p_grant->m_privilegesWithAdminOption;
-                privileges.insert(priv);
-            } 
-            else 
-            {
-                string key;
-                cur.GetString(cn_column_name, key);
-                map<string,set<string> >& colPrivileges = (!nWithAdmin) ? p_grant->m_colPrivileges : p_grant->m_colPrivilegesWithAdminOption;
-                colPrivileges[priv].insert(key);
-            }
+    try {
+        if (by == GrantsBy::Grantor) {
+            return dictionary.LookupGrantor(name);
         }
+        return dictionary.LookupGrantee(name);
+    } catch (const XNotFound&) {
+        // Dictionary tells an absent object only by XNotFound: on the first row of a grantor or grantee it is
+        // expected, and the container is created.
+        if (by == GrantsBy::Grantor) {
+            return dictionary.CreateGrantor(name);
+        }
+        return dictionary.CreateGrantee(name);
     }
+}
 
-}// END namespace OraMetaDict
+// The privileges on one object for one grantee arrive on several rows, the first of which creates the grant.
+Grant& GrantOf(GrantContainer& container, const std::string& grantxx, const std::string& object)
+{
+    try {
+        return container.LookupGrant(grantxx, object);
+    } catch (const XNotFound&) {
+        // GrantContainer tells an absent grant only by XNotFound: expected on the first row of the grant.
+        return container.CreateGrant(grantxx, object);
+    }
+}
+
+void AddPrivilege(const DictionaryQuery& cur, Grant& grant)
+{
+    const std::string privilege = cur.ToString(cn_privilege);
+    const bool withAdminOption = Loader::IsYes(cur.ToString(cn_grantable));
+    if (cur.IsNull(cn_column_name)) {
+        (withAdminOption ? grant.m_privilegesWithAdminOption : grant.m_privileges).insert(privilege);
+    } else {
+        auto& columnPrivileges =
+            withAdminOption ? grant.m_colPrivilegesWithAdminOption : grant.m_colPrivileges;
+        columnPrivileges[privilege].insert(cur.ToString(cn_column_name));
+    }
+}
+
+void LoadGrants(DictionarySession& session, Dictionary& dictionary, const ObjectName& object, GrantsBy by,
+                bool useLike)
+{
+    const bool byGrantor = by == GrantsBy::Grantor;
+    Text::Substitutor subst;
+    subst.AddPair("<EQUAL>", useLike ? "like" : "=");
+    subst.AddPair("<NAME>", byGrantor ? "table_name" : "grantee");
+    subst.AddPair("<RULE>", (session.GetVersion() < OCI8::esvServer10X) ? "RULE" : "");
+    subst << csz_grant_sttm;
+
+    DictionaryQuery cur(session, subst.GetResultStr(), GrantPrefetch);
+    cur.Bind(":owner", std::string(object.owner));
+    cur.Bind(":name", std::string(object.name));
+
+    cur.Execute();
+    while (cur.Fetch()) {
+        const std::string containerName = cur.ToString(byGrantor ? cn_table_schema : cn_grantee);
+        GrantContainer& container = GrantContainerOf(dictionary, containerName, by);
+        container.SetName(containerName);
+
+        Grant& grant = GrantOf(container, cur.ToString(byGrantor ? cn_grantee : cn_table_schema),
+                               cur.ToString(cn_table_name));
+        grant.m_strOwner = cur.ToString(cn_table_schema);
+        grant.m_strName = cur.ToString(cn_table_name);
+        grant.m_strGrantee = cur.ToString(cn_grantee);
+        AddPrivilege(cur, grant);
+    }
+}
+
+} // namespace
+
+void Loader::LoadGrantByGrantors(const ObjectName& object, bool useLike)
+{
+    LoadGrants(*m_session, *m_dictionary, object, GrantsBy::Grantor, useLike);
+}
+
+void Loader::LoadGrantByGranteies(const ObjectName& object, bool useLike)
+{
+    LoadGrants(*m_session, *m_dictionary, object, GrantsBy::Grantee, useLike);
+}
+
+} // namespace OraMetaDict

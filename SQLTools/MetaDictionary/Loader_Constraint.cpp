@@ -202,14 +202,14 @@ void Loader::LoadConstraints (const char* owner, const char* name, bool useLike)
 
 void Loader::loadConstraints (const char* owner, const char* name, bool byTable, bool useLike)
 {
-    main_loop(m_session, m_dictionary, csz_tab_constraints, 
-        csz_const_columns, owner, name, byTable, useLike, m_session.GetVersion());
+    main_loop(*m_session, *m_dictionary, csz_tab_constraints, 
+        csz_const_columns, owner, name, byTable, useLike, m_session->GetVersion());
 }
 
 void Loader::LoadRefFkConstraints (const char* owner, const char* name, bool useLike)
 {
-    main_loop(m_session, m_dictionary, csz_tab_ref_constraints, 
-        csz_ref_const_columns, owner, name, true/*byTable*/, useLike, m_session.GetVersion());
+    main_loop(*m_session, *m_dictionary, csz_tab_ref_constraints, 
+        csz_ref_const_columns, owner, name, true/*byTable*/, useLike, m_session->GetVersion());
 }
 
 

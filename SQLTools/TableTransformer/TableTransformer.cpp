@@ -31,6 +31,7 @@
 #include "Threading/TaskQueue.h"
 #include <App/ActivePrimeExecutionNote.h>
 
+using namespace std;
 using namespace OraMetaDict;
 using namespace Threading;
 
@@ -238,7 +239,7 @@ void generate_unique_name (OciConnect& connect,
                 loader.LoadTriggers(m_schema.c_str(), m_table.c_str(), true/*byTable*/, false/*bUseLike*/);
 
                 loader.LoadRefFkConstraints(m_schema.c_str(), m_table.c_str(), false/*bUseLike*/);
-                loader.LoadGrantByGrantors(m_schema.c_str(), m_table.c_str(), false/*bUseLike*/);
+                loader.LoadGrantByGrantors(ObjectName{m_schema, m_table}, false/*bUseLike*/);
 
                 WriteSettings settings;
                 // Common settings

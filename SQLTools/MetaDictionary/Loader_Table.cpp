@@ -222,9 +222,9 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
 {
     {
 #if TEST_LOADING_OVERFLOW
-    DictionaryQuery cur(m_session, 50, 32);
+    DictionaryQuery cur(*m_session, 50, 32);
 #else
-    DictionaryQuery cur(m_session, 50, 196);
+    DictionaryQuery cur(*m_session, 50, 196);
 #endif
     
     prepare_cursor(cur, csz_tab_sttm, owner, name, useLike);
@@ -233,29 +233,29 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
     
     cur.Execute();
     while (cur.Fetch())
-        load_table_body(cur, m_dictionary, useDba);
+        load_table_body(cur, *m_dictionary, useDba);
     }
 
     bool indentityEncountered = false;
     {
 #if TEST_LOADING_OVERFLOW
-    DictionaryQuery cur(m_session, 50, 32);
+    DictionaryQuery cur(*m_session, 50, 32);
 #else
-    DictionaryQuery cur(m_session, 50, 196);
+    DictionaryQuery cur(*m_session, 50, 196);
 #endif
     
     prepare_cursor(cur, csz_col_sttm, owner, name, useLike);
 
     cur.Execute();
     while (cur.Fetch())
-        load_table_column(cur, m_dictionary, indentityEncountered);
+        load_table_column(cur, *m_dictionary, indentityEncountered);
     }
 
     loadIndexes(owner, name, true/*byTable*/, false/*isCluster*/, useLike);
     loadConstraints(owner, name, true/*byTable*/, useLike);
     if (indentityEncountered)
     {
-        loadSequences(owner, name, true/*byTable*/, useLike);
+        loadSequences(ObjectName{owner, name}, true /*byTable*/, useLike);
     }
 }
 

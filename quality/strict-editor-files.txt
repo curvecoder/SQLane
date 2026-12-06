@@ -26,6 +26,13 @@ SQLTools/OpenEditor/OEUndo.cpp
 SQLTools/OpenEditor/OEUndo.h
 SQLTools/MetaDictionary/DdlText.cpp
 SQLTools/MetaDictionary/DdlText.h
+SQLTools/MetaDictionary/Loader.cpp
+SQLTools/MetaDictionary/Loader.h
+SQLTools/MetaDictionary/Loader_DBLink.cpp
+SQLTools/MetaDictionary/Loader_Grant.cpp
+SQLTools/MetaDictionary/Loader_Sequence.cpp
+SQLTools/MetaDictionary/Loader_SnapshotLog.cpp
+SQLTools/MetaDictionary/Loader_Synonym.cpp
 SQLTools/MetaDictionary/MetaDictionary.cpp
 SQLTools/MetaDictionary/MetaDictionary.h
 SQLTools/MetaDictionary/MetaCluster.cpp
