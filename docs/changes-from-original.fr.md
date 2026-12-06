@@ -28,170 +28,579 @@ La plupart des changements de l'application relèvent de quatre catégories :
 
 Les numéros sont ceux de la revue de code menée sur les sources d'origine ; les emplacements renvoient au code d'origine.
 
-| N° | Emplacement d'origine | Défaut | Correction | Commit |
-|---|---|---|---|---|
-| 2 | `OpenGrid/OciSource.cpp` | L'édition de la grille déduisait la colonne à modifier de l'en-tête affiché. Un alias du `SELECT` (`a AS b`) faisait écrire dans une autre colonne que celle affichée. | Les colonnes renommées par un alias sont en lecture seule ; `a AS a`, `t.a` et `t.*` restent modifiables. | `45edaba` |
-| 3 | `SQLWorksheet/SQLWorksheetDoc3.cpp` | « Exécuter dans SQL*Plus » passait le mot de passe Oracle en clair sur la ligne de commande, visible par les autres processus, et le répétait dans le message d'échec. | SQL*Plus démarre avec `user@alias` dans sa propre console, et SQLTools tape le mot de passe à son invite masquée. | `eb16a8c` |
-| 5 | `SQLWorksheet/SQLWorksheetDoc3.cpp` | « Exécuter dans SQL*Plus » ne vérifiait pas le mode lecture seule de la connexion. En pratique la commande était déjà désactivée dans ce mode. | Seconde vérification dans le gestionnaire de la commande. | `eb16a8c` |
-| 6 | `OpenGrid/GridSourceBase.cpp` (`CopyHTML`) | `GlobalFree` appelé après `SetClipboardData`, alors que le presse-papiers est devenu propriétaire de la mémoire. Sans effet observé : Windows copie les données dès l'appel. | La mémoire n'est libérée que si `SetClipboardData` échoue ; `GlobalAlloc` et `GlobalLock` sont vérifiés. | `d8689aa` |
-| 7 | `OpenGrid/OciSource.cpp` | L'édition de la grille verrouille la ligne (`SELECT … FOR UPDATE NOWAIT`) avant l'`UPDATE` d'une cellule ou le `DELETE` d'une ligne. Quand le serveur refusait l'écriture (valeur invalide, ligne fille, déclencheur), l'erreur sortait sans `ROLLBACK` : en autocommit, la ligne restait verrouillée pour les autres sessions jusqu'à une validation ou une annulation manuelle. | L'échec de l'écriture annule la transaction quand l'autocommit est actif, comme le faisait déjà le cas « pas exactement une ligne ». | `77d2bcf` |
-| 8 | `OCI8/Connect.cpp` | Une ouverture de connexion en échec (mot de passe faux, par exemple) gardait ses handles OCI et son attache au serveur : chaque échec laissait une connexion réseau ouverte, et un processus serveur derrière elle. | L'échec termine la session éventuelle, détache le serveur et libère les handles avant de relancer l'erreur. | `184f399` |
-| 9 | `OCI8/Connect.cpp` | La taille du tampon d'erreur était passée à `OCIErrorGet` en caractères au lieu d'octets : tout message Oracle était coupé à 255 caractères (pile d'erreurs PL/SQL incomplète). `errcode` n'était pas initialisé. | Tampon de 3 072 caractères, taille en octets ; `errcode` initialisé, message explicite sans enregistrement d'erreur. | `12debfd` |
-| 10 | `OCI8/Connect.cpp` | ORA-28001 (mot de passe expiré) était affiché comme un avertissement et la connexion se poursuivait sans session : l'appel suivant échouait avec ORA-01012. | ORA-28001 fait échouer la connexion comme les autres erreurs d'ouverture. | `12debfd` |
-| 4 | `sqlt-launcher/sqlt-launcher.cpp` | Le chemin de l'exécutable était passé à `CreateProcess` sans guillemets (`a b\x.exe` lançait `a.exe`), et la configuration était d'abord cherchée dans le répertoire courant. | Chemin entre guillemets ; configuration lue seulement dans le dossier du lanceur. | `fb99378` |
-| 11 | `sqlt-launcher/sqlt-launcher.cpp` | `strcmp` sur un pointeur nul quand l'attribut `default` manquait : plantage. | Un `default` absent ouvre le dialogue de choix. | `fb99378` |
-| 12 | `sqlt-launcher/sqlt-launcher.cpp` | Tableau alloué par `new[]` confié à un `unique_ptr` non tableau. | `std::vector`. | `fb99378` |
-| 27 | `sqlt-launcher/sqlt-launcher.cpp` | Le rappel d'`EnumWindows` écrivait la fenêtre trouvée à une adresse calculée depuis l'identifiant de processus : plantage du lanceur après chaque lancement. | Structure passée au rappel. Le lanceur, qu'aucun projet ne compilait, a maintenant le sien dans `SQLTools.sln`. | `fb99378` |
-| 28 | `sqlt-launcher/sqlt-launcher.cpp` (éditeur de configurations) | Supprimer un programme ne renumérotait pas les lignes suivantes de la liste : modifier ou supprimer ensuite une ligne plus bas agissait sur l'entrée suivante, ou hors de la liste pour la dernière. | Le programme est retrouvé par la position de la ligne sélectionnée. | `8cfa3e3` |
-| 29 | `Common/PlSqlParserEx.cpp` (`ContinueLiteral`) | Sur la ligne où un littéral multiligne (chaîne, `q'…'`, commentaire `/* */`) se ferme, la suite de la ligne était analysée comme une ligne à part : ses jetons étaient placés en colonnes comptées depuis la fermeture. Dans l'éditeur, Find Match posait le curseur trop tôt sur cette ligne ; un `/` ou un signe juste après la fermeture était pris pour une fin d'instruction ou un nombre signé. | La suite de la ligne est analysée dans la ligne entière. | `b38e0da` |
-| 30 | `Common/PlSqlParserEx.cpp` (`LiteralEnd`) | Sur une ligne de suite d'une chaîne, `''` n'était pas reconnu : le premier guillemet fermait la chaîne. Format SQL réécrivait alors `'a` / `b''c'` en `'a` / `b' 'c'`, ce qui change la chaîne et casse le code. | Le guillemet fermant est cherché par la même règle que sur la ligne qui ouvre la chaîne. | `b38e0da` |
-| 32 | `OpenEditor/OEHelpers_3.cpp` (`Searcher::compileExpression`) | Après une expression régulière invalide, le motif en échec restait en cache et Boost le disait toujours trouvé : la recherche suivante sélectionnait la ligne entière, et « Remplacer tout » réécrivait toutes les lignes du document. | Le motif en échec n'est plus gardé ; chaque recherche signale l'erreur. | `ca48f16` |
-| 33 | `OpenEditor/OEWorkspaceManager.cpp` (`DoSave`), `OpenEditor/RecentFileList.cpp` (`OnCloseDocument`) | La boucle qui enregistrait les signets numérotés s'arrêtait avant le dernier (`i < RandomBookmark::LAST`) : le signet 9 n'était jamais enregistré, ni dans un espace de travail ni dans la liste des fichiers récents, et manquait quand le fichier était rouvert. | Les deux enregistrements prennent les dix numéros (`RandomBookmarkArray::GetMarkedLines`). | `efddb11` |
-| 1 | `Dialogs/ConnectDlg.cpp`, `ConnectData/ConnectData2.cpp` | Sans mot de passe maître saisi, les mots de passe de `connections.xml` étaient chiffrés avec le mot de passe codé en dur « none » : quiconque copiait le fichier les lisait. Le chiffrement (fcrypt, AES-256 en mode compteur) n'avait pas de contrôle d'intégrité (`fcrypt_end` jamais appelé), dérivait la clé par PBKDF2-SHA1 à 1 000 itérations et acceptait un mauvais mot de passe sur 65 536 (vérificateur de 2 octets). | Sans mot de passe maître, DPAPI sous le compte Windows ; avec un mot de passe maître, PBKDF2-HMAC-SHA256 à 600 000 itérations et AES-256-GCM par CNG. Un fichier d'origine est migré à la première ouverture du dialogue Connect, et sa copie gardée (`connections.xml.v1`). Voir [ADR 1](adr/0001-protection-des-secrets-de-connexion.md). | `8fab4fd`, `e753c8b` |
-| 31 | `OpenEditor/OEHelpers_2.cpp` (`MultilineQuotesScanner::buildMap`) | L'état d'une fin de ligne n'était enregistré que si la ligne ouvrait ou fermait des guillemets sur l'ensemble. Une ligne qui ferme un commentaire et ouvre une chaîne s'équilibre à zéro : quand la vue redessinait les lignes du dessous sans celles du dessus (après un défilement), elle les colorait en commentaire. | Toute ligne qui finit dans un autre état que celui où elle commence est enregistrée (`MultilineQuotesScanner::Rescan`). | `52027f6` |
-| — | `SQLWorksheet/CommandParser.cpp` (`doVariable`) | `VARIABLE x CHAR(5 x` était accepté : la taille n'était refusée que si ses deux parenthèses manquaient (`&&` au lieu de `||`). | La taille est refusée dès qu'une des deux manque (« Variable size must be in parentheses. »). | `f1156a2` |
-| — | `OpenEditor/OpenEditorInc.rc` (dialogue New File) | Le texte du bouton `IDC_OENF_SUBSTITUTION`, qui ouvre le menu des champs à insérer dans le modèle, est U+FFFD dans les sources reçues ; le bouton affichait `ï¿½`. | ⮟ (U+2B9F), comme les boutons d'expressions régulières du dialogue Find (choix de l'utilisateur, le glyphe d'origine n'étant pas connu). | `35c73db` |
-| — | `SQLWorksheet/SQLWorksheetDoc.cpp` (`BackgroundTask_DoSqlQuickQuery`) | La requête rapide (F11) ne signalait que les erreurs Oracle : une autre, comme le refus d'une requête dont aucune colonne n'a de type affichable (`XMLTYPE` seule), laissait une grille vide sans message, sous un état qui annonçait la requête. | Toute erreur est signalée, avec la requête. | `ec41cb9` |
-| — | `SQLWorksheet/SQLWorksheetDoc.cpp` (`DoSqlQuickQuery`), `SQLWorksheet/QuickQueryStatus.{h,cpp}` (nouveaux) | La barre d'état de la requête rapide (F11, Ctrl+F11) annonçait « Quick query from <TABLE> » : le nom de l'objet n'était remplacé que dans la requête. Visible quand la requête ne rend aucune ligne. | Elle nomme l'objet interrogé, sur une ligne même quand la sélection en compte plusieurs. | `4f0ccdf` |
-| 14 | `Dialogs/ConnectDlg.cpp` (`readProfiles`) | Après une réinitialisation du mot de passe maître (mot de passe refusé, « Try again? » Non, « reset master password? » Oui, Connect Settings), la boucle redemandait aussitôt le mot de passe qui venait d'être choisi ; une faute de frappe relançait tout le cycle. | La boucle reprend au test du nouveau mot de passe, qui réussit, et le dialogue Connect s'ouvre. | `0791514` |
-| 15 | `OCI8/Connect.cpp` (`EnableOutput`, `ResetOutput`) | La valeur « garder la taille » (`ULONG_MAX`) était comparée comme une taille : `dbms_output.enable` repartait au serveur avant chaque instruction exécutée. | Condition corrigée ; `ResetOutput`, devenu sans effet, est retiré. Comportement changé : une sortie qu'un script désactive par `dbms_output.disable` n'est plus réactivée à l'instruction suivante. | `184f399` |
-| 16 | `Common/SqlFormat.cpp` | Format `EEEE` : l'exposant d'un nombre inférieur à 1 était faux. | Exposant compté depuis le chiffre des unités (0,5 s'écrit avec l'exposant -1). | `cd7f727` |
-| 17 | `Common/SqlFormat.cpp` | Format `SYYYY` mal lu. | Le jeton consomme ses cinq caractères et écrit le signe comme Oracle. | `cd7f727` |
-| 18 | `Common/SqlValue.cpp`, `Common/SqlFormat.cpp` | Le signe d'un décalage horaire était lu sur la seule heure : un décalage de -00:30 s'écrivait `+00:30`. | Signe lu sur l'heure et les minutes. | `61f908c` |
-| 19 | `Common/ValueDict.cpp` | Une fois la table d'internement pleine et impossible à agrandir, l'insertion bouclait sans fin. | La table garde toujours des cases vides ; une valeur refusée est stockée sans être internée. | `a1f4161` |
-| 20 | `Common/SqlArena.cpp` | `Allocate` : l'arrondi d'une très grande taille débordait. | La taille est comparée à la réservation avant l'arrondi. | `561156c` |
-| 21 | `Common/SqlArena.cpp` | `Retract` acceptait une marque prise avant la réservation et rendait l'offset nul. | Une telle marque est ignorée. | `561156c` |
-| 22 | `OpenGrid/ValueTable.cpp` | `Reserve` sur une table qui contenait déjà des valeurs remplaçait la zone mémoire sous les cellules. | Agrandissement refusé quand la table contient des valeurs. | `962b3ff` |
-| 23 | `OpenGrid/StringTable.cpp` | `Insert` ne vérifiait pas le numéro de ligne (comportement indéfini). | Ligne hors de la table ignorée. | `5bba2b8` |
-| 24 | `OpenGrid/CalcLines.h` | Un `\r` final retirait une ligne même quand il ne suivait pas un `\n`. | Seul un `\r` qui suit un `\n` est retiré. | `3635aa8` |
-| 25 | `OpenEditor/OEPlsSqlSyntaxImpl.inl` (`MatchesEndLabel`) | Le libellé d'un `END` était comparé au nom déclaré par le bloc en respectant la casse, alors qu'Oracle l'ignore pour un nom non guillemeté. Dans un paquet, `PROCEDURE Foo ... END FOO;` faisait rendre ce `END` au paquet : Find Match et le repli rattachaient la fin de la procédure au paquet. | Comparaison par la règle d'Oracle (`Common/PlSqlIdentifier.h`) : sans la casse pour un nom non guillemeté, telle qu'écrite pour un nom entre guillemets. | `2db150a` |
-| 26 | `SQLWorksheet/PlsSqlParser.cpp` (`PutLine`), `SQLWorksheet/PlSqlAnalyser.cpp` (`PutToken`) | Le jeton de fin de ligne gardait la longueur et la valeur du dernier jeton de la ligne, et `PlSqlAnalyser` le prenait pour un mot : `CREATE PROCEDURE hr.` suivi du nom à la ligne suivante donnait au programme le nom « HR. » au lieu de « HR.P » ; un deux-points en fin de ligne donnait une variable de liaison du même nom. | La fin de ligne est un jeton vide (longueur 0, sans valeur), que `PlSqlAnalyser` ignore comme un commentaire : le nom ou la variable est lu sur la ligne suivante. | `b2f0c26` |
+- **2. `OpenGrid/OciSource.cpp`** (`45edaba`)
+  - **Défaut :** L'édition de la grille déduisait la colonne à modifier de l'en-tête affiché. Un alias du `SELECT` (`a AS b`) faisait écrire dans une autre colonne que celle affichée.
+  - **Correction :** Les colonnes renommées par un alias sont en lecture seule ; `a AS a`, `t.a` et `t.*` restent modifiables.
+
+- **3. `SQLWorksheet/SQLWorksheetDoc3.cpp`** (`eb16a8c`)
+  - **Défaut :** « Exécuter dans SQL*Plus » passait le mot de passe Oracle en clair sur la ligne de commande, visible par les autres processus, et le répétait dans le message d'échec.
+  - **Correction :** SQL*Plus démarre avec `user@alias` dans sa propre console, et SQLTools tape le mot de passe à son invite masquée.
+
+- **5. `SQLWorksheet/SQLWorksheetDoc3.cpp`** (`eb16a8c`)
+  - **Défaut :** « Exécuter dans SQL*Plus » ne vérifiait pas le mode lecture seule de la connexion. En pratique la commande était déjà désactivée dans ce mode.
+  - **Correction :** Seconde vérification dans le gestionnaire de la commande.
+
+- **6. `OpenGrid/GridSourceBase.cpp` (`CopyHTML`)** (`d8689aa`)
+  - **Défaut :** `GlobalFree` appelé après `SetClipboardData`, alors que le presse-papiers est devenu propriétaire de la mémoire. Sans effet observé : Windows copie les données dès l'appel.
+  - **Correction :** La mémoire n'est libérée que si `SetClipboardData` échoue ; `GlobalAlloc` et `GlobalLock` sont vérifiés.
+
+- **7. `OpenGrid/OciSource.cpp`** (`77d2bcf`)
+  - **Défaut :** L'édition de la grille verrouille la ligne (`SELECT … FOR UPDATE NOWAIT`) avant l'`UPDATE` d'une cellule ou le `DELETE` d'une ligne. Quand le serveur refusait l'écriture (valeur invalide, ligne fille, déclencheur), l'erreur sortait sans `ROLLBACK` : en autocommit, la ligne restait verrouillée pour les autres sessions jusqu'à une validation ou une annulation manuelle.
+  - **Correction :** L'échec de l'écriture annule la transaction quand l'autocommit est actif, comme le faisait déjà le cas « pas exactement une ligne ».
+
+- **8. `OCI8/Connect.cpp`** (`184f399`)
+  - **Défaut :** Une ouverture de connexion en échec (mot de passe faux, par exemple) gardait ses handles OCI et son attache au serveur : chaque échec laissait une connexion réseau ouverte, et un processus serveur derrière elle.
+  - **Correction :** L'échec termine la session éventuelle, détache le serveur et libère les handles avant de relancer l'erreur.
+
+- **9. `OCI8/Connect.cpp`** (`12debfd`)
+  - **Défaut :** La taille du tampon d'erreur était passée à `OCIErrorGet` en caractères au lieu d'octets : tout message Oracle était coupé à 255 caractères (pile d'erreurs PL/SQL incomplète). `errcode` n'était pas initialisé.
+  - **Correction :** Tampon de 3 072 caractères, taille en octets ; `errcode` initialisé, message explicite sans enregistrement d'erreur.
+
+- **10. `OCI8/Connect.cpp`** (`12debfd`)
+  - **Défaut :** ORA-28001 (mot de passe expiré) était affiché comme un avertissement et la connexion se poursuivait sans session : l'appel suivant échouait avec ORA-01012.
+  - **Correction :** ORA-28001 fait échouer la connexion comme les autres erreurs d'ouverture.
+
+- **4. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
+  - **Défaut :** Le chemin de l'exécutable était passé à `CreateProcess` sans guillemets (`a b\x.exe` lançait `a.exe`), et la configuration était d'abord cherchée dans le répertoire courant.
+  - **Correction :** Chemin entre guillemets ; configuration lue seulement dans le dossier du lanceur.
+
+- **11. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
+  - **Défaut :** `strcmp` sur un pointeur nul quand l'attribut `default` manquait : plantage.
+  - **Correction :** Un `default` absent ouvre le dialogue de choix.
+
+- **12. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
+  - **Défaut :** Tableau alloué par `new[]` confié à un `unique_ptr` non tableau.
+  - **Correction :** `std::vector`.
+
+- **27. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
+  - **Défaut :** Le rappel d'`EnumWindows` écrivait la fenêtre trouvée à une adresse calculée depuis l'identifiant de processus : plantage du lanceur après chaque lancement.
+  - **Correction :** Structure passée au rappel. Le lanceur, qu'aucun projet ne compilait, a maintenant le sien dans `SQLTools.sln`.
+
+- **28. `sqlt-launcher/sqlt-launcher.cpp` (éditeur de configurations)** (`8cfa3e3`)
+  - **Défaut :** Supprimer un programme ne renumérotait pas les lignes suivantes de la liste : modifier ou supprimer ensuite une ligne plus bas agissait sur l'entrée suivante, ou hors de la liste pour la dernière.
+  - **Correction :** Le programme est retrouvé par la position de la ligne sélectionnée.
+
+- **29. `Common/PlSqlParserEx.cpp` (`ContinueLiteral`)** (`b38e0da`)
+  - **Défaut :** Sur la ligne où un littéral multiligne (chaîne, `q'…'`, commentaire `/* */`) se ferme, la suite de la ligne était analysée comme une ligne à part : ses jetons étaient placés en colonnes comptées depuis la fermeture. Dans l'éditeur, Find Match posait le curseur trop tôt sur cette ligne ; un `/` ou un signe juste après la fermeture était pris pour une fin d'instruction ou un nombre signé.
+  - **Correction :** La suite de la ligne est analysée dans la ligne entière.
+
+- **30. `Common/PlSqlParserEx.cpp` (`LiteralEnd`)** (`b38e0da`)
+  - **Défaut :** Sur une ligne de suite d'une chaîne, `''` n'était pas reconnu : le premier guillemet fermait la chaîne. Format SQL réécrivait alors `'a` / `b''c'` en `'a` / `b' 'c'`, ce qui change la chaîne et casse le code.
+  - **Correction :** Le guillemet fermant est cherché par la même règle que sur la ligne qui ouvre la chaîne.
+
+- **32. `OpenEditor/OEHelpers_3.cpp` (`Searcher::compileExpression`)** (`ca48f16`)
+  - **Défaut :** Après une expression régulière invalide, le motif en échec restait en cache et Boost le disait toujours trouvé : la recherche suivante sélectionnait la ligne entière, et « Remplacer tout » réécrivait toutes les lignes du document.
+  - **Correction :** Le motif en échec n'est plus gardé ; chaque recherche signale l'erreur.
+
+- **33. `OpenEditor/OEWorkspaceManager.cpp` (`DoSave`), `OpenEditor/RecentFileList.cpp` (`OnCloseDocument`)** (`efddb11`)
+  - **Défaut :** La boucle qui enregistrait les signets numérotés s'arrêtait avant le dernier (`i < RandomBookmark::LAST`) : le signet 9 n'était jamais enregistré, ni dans un espace de travail ni dans la liste des fichiers récents, et manquait quand le fichier était rouvert.
+  - **Correction :** Les deux enregistrements prennent les dix numéros (`RandomBookmarkArray::GetMarkedLines`).
+
+- **1. `Dialogs/ConnectDlg.cpp`, `ConnectData/ConnectData2.cpp`** (`8fab4fd`, `e753c8b`)
+  - **Défaut :** Sans mot de passe maître saisi, les mots de passe de `connections.xml` étaient chiffrés avec le mot de passe codé en dur « none » : quiconque copiait le fichier les lisait. Le chiffrement (fcrypt, AES-256 en mode compteur) n'avait pas de contrôle d'intégrité (`fcrypt_end` jamais appelé), dérivait la clé par PBKDF2-SHA1 à 1 000 itérations et acceptait un mauvais mot de passe sur 65 536 (vérificateur de 2 octets).
+  - **Correction :** Sans mot de passe maître, DPAPI sous le compte Windows ; avec un mot de passe maître, PBKDF2-HMAC-SHA256 à 600 000 itérations et AES-256-GCM par CNG. Un fichier d'origine est migré à la première ouverture du dialogue Connect, et sa copie gardée (`connections.xml.v1`). Voir [ADR 1](adr/0001-protection-des-secrets-de-connexion.md).
+
+- **31. `OpenEditor/OEHelpers_2.cpp` (`MultilineQuotesScanner::buildMap`)** (`52027f6`)
+  - **Défaut :** L'état d'une fin de ligne n'était enregistré que si la ligne ouvrait ou fermait des guillemets sur l'ensemble. Une ligne qui ferme un commentaire et ouvre une chaîne s'équilibre à zéro : quand la vue redessinait les lignes du dessous sans celles du dessus (après un défilement), elle les colorait en commentaire.
+  - **Correction :** Toute ligne qui finit dans un autre état que celui où elle commence est enregistrée (`MultilineQuotesScanner::Rescan`).
+
+- **`SQLWorksheet/CommandParser.cpp` (`doVariable`)** (`f1156a2`)
+  - **Défaut :** `VARIABLE x CHAR(5 x` était accepté : la taille n'était refusée que si ses deux parenthèses manquaient (`&&` au lieu de `||`).
+  - **Correction :** La taille est refusée dès qu'une des deux manque (« Variable size must be in parentheses. »).
+
+- **`OpenEditor/OpenEditorInc.rc` (dialogue New File)** (`35c73db`)
+  - **Défaut :** Le texte du bouton `IDC_OENF_SUBSTITUTION`, qui ouvre le menu des champs à insérer dans le modèle, est U+FFFD dans les sources reçues ; le bouton affichait `ï¿½`.
+  - **Correction :** ⮟ (U+2B9F), comme les boutons d'expressions régulières du dialogue Find (choix de l'utilisateur, le glyphe d'origine n'étant pas connu).
+
+- **`SQLWorksheet/SQLWorksheetDoc.cpp` (`BackgroundTask_DoSqlQuickQuery`)** (`ec41cb9`)
+  - **Défaut :** La requête rapide (F11) ne signalait que les erreurs Oracle : une autre, comme le refus d'une requête dont aucune colonne n'a de type affichable (`XMLTYPE` seule), laissait une grille vide sans message, sous un état qui annonçait la requête.
+  - **Correction :** Toute erreur est signalée, avec la requête.
+
+- **`SQLWorksheet/SQLWorksheetDoc.cpp` (`DoSqlQuickQuery`), `SQLWorksheet/QuickQueryStatus.{h,cpp}` (nouveaux)** (`4f0ccdf`)
+  - **Défaut :** La barre d'état de la requête rapide (F11, Ctrl+F11) annonçait « Quick query from <TABLE> » : le nom de l'objet n'était remplacé que dans la requête. Visible quand la requête ne rend aucune ligne.
+  - **Correction :** Elle nomme l'objet interrogé, sur une ligne même quand la sélection en compte plusieurs.
+
+- **14. `Dialogs/ConnectDlg.cpp` (`readProfiles`)** (`0791514`)
+  - **Défaut :** Après une réinitialisation du mot de passe maître (mot de passe refusé, « Try again? » Non, « reset master password? » Oui, Connect Settings), la boucle redemandait aussitôt le mot de passe qui venait d'être choisi ; une faute de frappe relançait tout le cycle.
+  - **Correction :** La boucle reprend au test du nouveau mot de passe, qui réussit, et le dialogue Connect s'ouvre.
+
+- **15. `OCI8/Connect.cpp` (`EnableOutput`, `ResetOutput`)** (`184f399`)
+  - **Défaut :** La valeur « garder la taille » (`ULONG_MAX`) était comparée comme une taille : `dbms_output.enable` repartait au serveur avant chaque instruction exécutée.
+  - **Correction :** Condition corrigée ; `ResetOutput`, devenu sans effet, est retiré. Comportement changé : une sortie qu'un script désactive par `dbms_output.disable` n'est plus réactivée à l'instruction suivante.
+
+- **16. `Common/SqlFormat.cpp`** (`cd7f727`)
+  - **Défaut :** Format `EEEE` : l'exposant d'un nombre inférieur à 1 était faux.
+  - **Correction :** Exposant compté depuis le chiffre des unités (0,5 s'écrit avec l'exposant -1).
+
+- **17. `Common/SqlFormat.cpp`** (`cd7f727`)
+  - **Défaut :** Format `SYYYY` mal lu.
+  - **Correction :** Le jeton consomme ses cinq caractères et écrit le signe comme Oracle.
+
+- **18. `Common/SqlValue.cpp`, `Common/SqlFormat.cpp`** (`61f908c`)
+  - **Défaut :** Le signe d'un décalage horaire était lu sur la seule heure : un décalage de -00:30 s'écrivait `+00:30`.
+  - **Correction :** Signe lu sur l'heure et les minutes.
+
+- **19. `Common/ValueDict.cpp`** (`a1f4161`)
+  - **Défaut :** Une fois la table d'internement pleine et impossible à agrandir, l'insertion bouclait sans fin.
+  - **Correction :** La table garde toujours des cases vides ; une valeur refusée est stockée sans être internée.
+
+- **20. `Common/SqlArena.cpp`** (`561156c`)
+  - **Défaut :** `Allocate` : l'arrondi d'une très grande taille débordait.
+  - **Correction :** La taille est comparée à la réservation avant l'arrondi.
+
+- **21. `Common/SqlArena.cpp`** (`561156c`)
+  - **Défaut :** `Retract` acceptait une marque prise avant la réservation et rendait l'offset nul.
+  - **Correction :** Une telle marque est ignorée.
+
+- **22. `OpenGrid/ValueTable.cpp`** (`962b3ff`)
+  - **Défaut :** `Reserve` sur une table qui contenait déjà des valeurs remplaçait la zone mémoire sous les cellules.
+  - **Correction :** Agrandissement refusé quand la table contient des valeurs.
+
+- **23. `OpenGrid/StringTable.cpp`** (`5bba2b8`)
+  - **Défaut :** `Insert` ne vérifiait pas le numéro de ligne (comportement indéfini).
+  - **Correction :** Ligne hors de la table ignorée.
+
+- **24. `OpenGrid/CalcLines.h`** (`3635aa8`)
+  - **Défaut :** Un `\r` final retirait une ligne même quand il ne suivait pas un `\n`.
+  - **Correction :** Seul un `\r` qui suit un `\n` est retiré.
+
+- **25. `OpenEditor/OEPlsSqlSyntaxImpl.inl` (`MatchesEndLabel`)** (`2db150a`)
+  - **Défaut :** Le libellé d'un `END` était comparé au nom déclaré par le bloc en respectant la casse, alors qu'Oracle l'ignore pour un nom non guillemeté. Dans un paquet, `PROCEDURE Foo ... END FOO;` faisait rendre ce `END` au paquet : Find Match et le repli rattachaient la fin de la procédure au paquet.
+  - **Correction :** Comparaison par la règle d'Oracle (`Common/PlSqlIdentifier.h`) : sans la casse pour un nom non guillemeté, telle qu'écrite pour un nom entre guillemets.
+
+- **26. `SQLWorksheet/PlsSqlParser.cpp` (`PutLine`), `SQLWorksheet/PlSqlAnalyser.cpp` (`PutToken`)** (`b2f0c26`)
+  - **Défaut :** Le jeton de fin de ligne gardait la longueur et la valeur du dernier jeton de la ligne, et `PlSqlAnalyser` le prenait pour un mot : `CREATE PROCEDURE hr.` suivi du nom à la ligne suivante donnait au programme le nom « HR. » au lieu de « HR.P » ; un deux-points en fin de ligne donnait une variable de liaison du même nom.
+  - **Correction :** La fin de ligne est un jeton vide (longueur 0, sans valeur), que `PlSqlAnalyser` ignore comme un commentaire : le nom ou la variable est lu sur la ligne suivante.
 
 Corrections hors revue :
 
-| Emplacement d'origine | Défaut | Correction | Commit |
-|---|---|---|---|
-| `Common/SqlFormat.cpp` | Plusieurs modèles de format de la grille écrivaient un autre texte que le `TO_CHAR` d'Oracle pour le même modèle. | Formatage des nombres, des dates et des fuseaux aligné sur `TO_CHAR`, vérifié contre un corpus de 5 742 cas produit par une vraie base Oracle (`tests/oracle`). Seul écart gardé volontairement : les blancs de tête restent supprimés. | `d9e98c0`, `61f908c` |
-| `Common/SqlFormat.cpp`, `OCI8` | `FF` sans chiffre n'écrivait pas la précision de la colonne `TIMESTAMP`. | `FF` écrit autant de chiffres que la précision de la colonne. | `843c197` |
-| `Common/SqlFormat.cpp` | Avec le format de la session, `X` écrivait `.` au lieu du séparateur décimal de la session (`,` en français). | Séparateur de la session. | `afa2a29` |
-| `OpenEditor/OEContext_3.cpp` (`SortFunctor`) | En ordre décroissant, le comparateur du tri rendait `!least(e1, e2)` : vrai pour une ligne comparée à elle-même, il ne respectait pas l'ordre strict qu'exige `std::sort` (comportement indéfini, lecture hors limites possible). | `least(e2, e1)` : même ordre pour des lignes distinctes, les lignes de même clé restent de la dernière à la première (`LineSorter`). | `32ee06b` |
-| `OpenEditor/OEContext_3.cpp` (`EditContext::Sort`) | Une ligne à tabulation dont la colonne de début de clé dépassait sa longueur brute, mais pas sa longueur développée, recevait une clé vide et se triait en tête. | La clé est lue sur la ligne développée, comme pour les lignes plus longues (correction choisie par l'utilisateur). | `32ee06b` |
-| `OpenEditor/OEContext_2.cpp` (`EditContext::MoveTo`) | Sans « curseur au-delà de la fin de ligne » ni « au-delà de la fin du fichier », une position sous la dernière ligne ramenait le curseur sur la dernière ligne mais bornait sa colonne par la longueur de la ligne demandée, hors du texte, donc 0. Inatteignable avec les réglages livrés, qui autorisent les deux. | La colonne est bornée par la longueur de la ligne d'arrivée, comme dans `AdjustPosition`. | `437f7e1` |
-| `OpenEditor/OEContext_3.cpp` (`space4insertion`, devenu `TabColumns::Padding`) | Avec les tabulations gardées (« Tab expand » désactivé), les blancs insérés pour atteindre une colonne comptaient depuis le début de sa cellule de tabulation et non depuis la colonne de départ, quand les deux étaient dans la même cellule : blancs en trop en tapant au-delà de la fin d'une ligne, avec Tab et avec l'indentation d'un bloc ; en refrappe, blancs laissés après le caractère tapé en fin de ligne ; Suppr au-delà de la fin effaçait un de ces blancs au lieu de joindre la ligne suivante. | Les espaces comptent depuis la colonne de départ quand aucun arrêt de tabulation ne les en sépare. | `2d2af3c` |
-| `OpenEditor/OEAutocompleteCtrl.cpp` (`CheckMatch`) | La liste d'autocomplétion se ferme quand le curseur quitte le mot qu'elle complète, mais la condition comparait la ligne du début du mot à elle-même : seul un changement de colonne la fermait. Après un Retour arrière en début de ligne, ou une flèche vers une autre ligne, à la même colonne, la liste restait ouverte sous l'ancienne ligne. | La liste se ferme dès que le début du mot change de position, ligne ou colonne. | `fa91c8f` |
-| `OpenEditor/OEContext_3.cpp` (`EditContext::Redo`) | Après avoir rétabli la sélection de l'action refaite, `Redo` rappelait `SetSelection` avec la sélection enregistrée. Sans effet sur une sélection non vide ; pour une sélection vide (refaire une suppression de bloc), l'ancre vide passait de l'ancienne fin à la position enregistrée et sa ligne était repeinte une fois de trop. | Appel répété retiré : la sélection est rétablie une fois, comme dans `Undo`. | `57fbf42` |
-| `OpenEditor/OEContext_3.cpp` (`EditContext::InsertBlock`) | En mode colonne, coller un texte vide (presse-papiers dont le texte est vide) faisait remonter le curseur d'une ligne et sélectionnait de la ligne du curseur à celle du dessus ; depuis la ligne 0, le calcul tombait sur la ligne -1. | Un collage vide en colonne ne fait plus rien : texte, curseur et sélection inchangés. | `5c4be3c` |
-| `OpenEditor/OEView_1.cpp` (`COEditorView::OnChar`) | En mode d'édition en colonnes, le caractère tapé sur une sélection en colonnes était réduit à un `char` avant d'être écrit sur chaque ligne : tout caractère hors ASCII (`é`, `ç`, `€`) devenait un autre caractère. | Le caractère est passé tel quel, comme pour la saisie hors colonnes. | `b764aa0` |
-| `OpenEditor/OEContext_3.cpp` (`EditContext::FindMatch`) | Find Match sur une paire cassée (une parenthèse fermée par un crochet) affichait « Match brocken. » dans la barre d'état. | « Match broken. » (correction choisie par l'utilisateur). | `add336a` |
-| `MetaDictionary/TextOutput.cpp` (`TextOutput::SafeWriteDBName`) | Un nom qui est un mot-clé SQL n'était jamais mis entre guillemets dans le DDL : la recherche visait le groupe de mots-clés 0, qui est « Operators » dans `languages.xml`. Une colonne créée `"DATE"` était écrite `DATE` (DDL invalide), ou `date` avec les noms en minuscules. | Le groupe « SQL Keywords » est cherché par son nom ; `PUBLIC` reste sans guillemets et en majuscules (correction choisie par l'utilisateur). | `f97fed9` |
-| `MetaDictionary/TextOutput.cpp` (`TextOutputInMEM::TrimRight`) | Un texte fait seulement de caractères à retirer en gardait le premier ; `MetaObjects.cpp` teste ensuite la longueur du texte des partitions pour décider de l'écrire. | Le texte devient vide (correction choisie par l'utilisateur). | `f97fed9` |
-| `MetaDictionary/MetaDictionary.cpp` (`Dictionary::LookupIndex`, `LookupConstraint` et `LookupTrigger` par clé entière) | Une clé absente levait `XNotFound` avec un message lu dans un tampon non initialisé : le nom cité était faux. | Le message cite la clé cherchée (correction approuvée par l'utilisateur). | `9c449d1` |
-| `MetaDictionary/MetaObjects.cpp` (`write_text_block`) | En mode SQL*Plus, la longueur reçue (sans les blancs de fin) était ignorée et le texte entier relu : les lignes blanches de fin d'un corps de trigger, de vue ou de code PL/SQL étaient écrites avant `/`. | Seul le texte sans ses blancs de fin est écrit (correction choisie par l'utilisateur). | `6424bae` |
-| `MetaDictionary/MetaObjects.cpp` (`Grant::Write`, privilège `ENQUEUE`) | L'appel à `Dbms_Aqadm.Grant_Queue_Privilege` recevait un quatrième argument vide (`'HR','', FALSE);`) et n'était pas suivi d'un saut de ligne : la commande suivante restait sur la même ligne. | Écrit comme `DEQUEUE` : trois arguments et l'option, puis un saut de ligne (correction choisie par l'utilisateur). | `6424bae` |
-| `MetaDictionary/MetaObjects.cpp` (`skip_space_and_comments`) | Un commentaire non fermé en fin de texte (`/* x`, ou `-- x` sans saut de ligne) faisait lire au-delà de la fin du texte. | La lecture s'arrête à la fin du texte (correction choisie par l'utilisateur). | `6424bae` |
-| `MetaDictionary/MetaObjects.cpp` (`Index::WriteIOTClause`) | Le DDL d'une table organisée en index non partitionnée perdait sa compression de clé (`COMPRESS 1`) : lue dans le dictionnaire, elle n'était écrite que pour une table partitionnée. | `COMPRESS` est écrit après le stockage dans les deux cas ; une base antérieure à 8i, sans compression, n'est pas touchée (correction choisie par l'utilisateur). | `3f1c43c` |
-| `MetaDictionary/MetaObjects.cpp` (`DBLink::Write`) | Un lien avec utilisateur sans hôte laissait le retrait augmenté de deux espaces pour la suite du DDL ; un lien avec hôte seul écrivait trois espaces avant `USING`. | Le retrait est rétabli après la clause et `USING` prend le retrait de la ligne (correction choisie par l'utilisateur). | `3f1c43c` |
-| `MetaDictionary/MetaObjects.cpp` (`DBLink::Write`, ligne `PROMPT`) | Le `PROMPT` citait le propriétaire (`PUBLIC.REMOTE`, ou `SCOTT.REMOTE` avec l'option du nom de schéma) alors que l'instruction, à juste titre, n'en écrit jamais : un lien se crée dans le schéma de la session. | Le `PROMPT` écrit le nom seul, comme l'instruction (correction choisie par l'utilisateur). | `3f1c43c` |
-| `OCI8/Datatypes.cpp` (`TimestampVar::GetValue`) | Quand le fichier de fuseaux horaires du client Oracle est plus ancien que celui du serveur (Instant Client 19 face à une base 26ai ou à une Autonomous Database), une valeur `TIMESTAMP WITH TIME ZONE` ou `WITH LOCAL TIME ZONE` stockée avec une région nommée (`UTC`, `EUROPE/PARIS`, dates du planificateur comme `dba_scheduler_job_run_details.actual_start_date`) arrêtait la lecture sur ORA-01805 : `OCIDateTimeGetTimeZoneOffset` refuse d'en donner le décalage. La grille ne gardait qu'une ligne vide. | Après ce refus, le décalage de la colonne est relu dans le texte `TZH:TZM` que rend le client (`Common/TimeZoneOffsetParser`, nouveau) ; les autres erreurs arrêtent la lecture comme avant. | `d6c5b31` |
-| `MetaDictionary/MetaObjects.cpp` (`Table::WriteDefinition`, commentaires en fin de colonne) | Un commentaire de table ou de colonne sur plusieurs lignes s'écrivait tel quel après `--` : ses lignes suivantes devenaient du code et le DDL ne s'exécutait plus. | Les sauts de ligne de la remarque deviennent des espaces ; `COMMENT ON` garde le texte entier (correction choisie par l'utilisateur). | `1752f50` |
-| `MetaDictionary/MetaObjects.cpp` (`Table::writeColumns`, `writePartitions`, `writeSubpartitions`) | L'alignement comptait le nom sans ses guillemets : après un nom entre guillemets (`"Mixed"`), les types des colonnes, les remarques et les clauses `VALUES` des partitions et sous-partitions étaient décalés de deux. | L'alignement compte le nom tel qu'il est écrit (correction choisie par l'utilisateur). | `1752f50` |
-| `MetaDictionary/MetaObjects.cpp` (`Table::WriteComments`) | Une ligne vide était écrite dès que la table avait des colonnes, même sans commentaire de colonne : deux lignes vides en fin du DDL de presque toute table. | La ligne vide ne suit que des commentaires de colonne (correction choisie par l'utilisateur). | `1752f50` |
-| `MetaDictionary/MetaObjects.cpp` (`Table::WriteDefinition`, option « clause de stockage substituée ») | `&table_st` remplaçait tout ce qui suit les colonnes : une table en cluster perdait `CLUSTER`, une table organisée en index `ORGANIZATION INDEX` et son débordement, une table partitionnée ses partitions, et `CACHE` disparaissait. | La variable ne remplace que le stockage de la table, celui du segment d'index pour une table organisée en index ; l'organisation, le cluster, les partitions et `CACHE` restent ; une table en cluster, sans stockage propre, n'en reçoit pas (correction choisie par l'utilisateur). | `1752f50` |
-| `MetaDictionary/MetaIndex.cpp` (`LongestName`, `WriteValues`) | Comme celles d'une table avant `1752f50`, les clauses `VALUES` des partitions et sous-partitions d'un index s'alignaient sur la longueur du nom sans ses guillemets : décalage de deux après un nom entre guillemets (`"p_Low"`). | L'alignement compte le nom tel qu'il est écrit (correction choisie par l'utilisateur). | `d92ff37` |
-| `MetaDictionary/MetaObjects.cpp` (`View::Write`, commentaires en fin de colonne) | Comme pour les tables avant `1752f50` : un commentaire de vue ou de colonne de vue sur plusieurs lignes s'écrivait tel quel après `--`, ses lignes suivantes devenaient du code ; les remarques s'alignaient sur le nom de colonne sans ses guillemets, décalées de deux après `"Mixed"`. | Les sauts de ligne de la remarque deviennent des espaces, `COMMENT ON` garde le texte entier ; l'alignement compte le nom tel qu'il est écrit (correction choisie par l'utilisateur). | `501f4d0` |
-| `MetaDictionary/MetaObjects.cpp` (`View::Write`, `WITH CHECK OPTION` et `WITH READ ONLY`) | Le texte de la vue, lu dans `USER_VIEWS`, finit par l'option sans le nom de sa contrainte ; le DDL ajoutait `CONSTRAINT <nom de la vue>` : nom faux pour une contrainte nommée, contrainte nommée d'après la vue pour une contrainte générée (`SYS_C…`). | Le nom réel est écrit s'il a été donné à la création, sur la ligne de l'option comme Oracle l'écrit (`WITH CHECK OPTION CONSTRAINT x`), rien s'il a été généré : Oracle en génère un nouveau (correction choisie par l'utilisateur, vérifiée par aller-retour `DBMS_METADATA.GET_DDL`). | `501f4d0` |
-| `MetaDictionary/MetaObjects.cpp` (`JavaSource::Write`, ligne `PROMPT`) | `PROMPT CREATE OR REPLACE JAVA SOURCE JAVA SOURCE x` : le type était écrit deux fois. | Le type n'est écrit qu'une fois (correction choisie par l'utilisateur). | `501f4d0` |
-| `MetaDictionary/MetaObjects.cpp` (`Type::WriteAsIncopmlete`, extraction de schéma, `Types.sql`) | Le test « AS TABLE » comparait `sizeof(pszBuff)-1` caractères (taille d'un pointeur, 7 en x64) au lieu de 5 : il échouait toujours, et la déclaration incomplète `CREATE OR REPLACE TYPE x;` était écrite aussi pour un type `AS TABLE OF`. | Le mot `TABLE` est comparé en entier : un type table imbriquée ne reçoit plus de déclaration incomplète. Méthode renommée `Type::WriteAsIncomplete` (correction choisie par l'utilisateur). | `501f4d0` |
-| `OpenEditor/OEUndo.cpp` (`UndoStack::removeAllAbove`) | Après une sauvegarde, une annulation puis une nouvelle saisie, la recherche de l'action sauvegardée parmi les actions annulées qu'efface la saisie s'arrêtait avant la plus basse : l'action sauvegardée, juste au-dessus de la position courante, n'était pas vue. En annulant ensuite toute la saisie, le texte différait du fichier sauvegardé et l'indicateur de modification s'éteignait. | La recherche couvre toutes les actions effacées : le texte reste marqué modifié. | `24741bc` |
-| `OpenEditor/OEUndo.cpp` (`UndoStack::m_saved`) | La position sauvegardée était gardée par l'adresse de son action. Une fois l'action effacée, l'allocateur pouvait rendre la même adresse à l'action suivante, prise alors pour la position sauvegardée : texte modifié affiché comme non modifié. | La position sauvegardée est repérée par un numéro d'ordre que la pile ne réutilise jamais. | `24741bc` |
-| `OpenEditor/OEUndo.cpp` (`UndoStack::AppendOnInsert`) | Un caractère tapé juste après la sauvegarde s'ajoutait à l'action de saisie sauvegardée : le texte restait affiché non modifié, et Annuler retirait aussi les caractères tapés avant la sauvegarde. | L'action sauvegardée n'est plus prolongée : le caractère ouvre une nouvelle action, le texte est marqué modifié, et Annuler revient au texte sauvegardé. | `24741bc` |
-| `OpenEditor/OEStorage.cpp` (`Storage::SetText`) | Un texte d'une seule ligne terminée par un saut de ligne (`a` puis CR LF) se chargeait sans la ligne vide finale, au premier chargement comme au rechargement d'un fichier modifié à l'extérieur : la fin de ligne était perdue, et l'enregistrement suivant écrivait le fichier sans elle. Un texte de plusieurs lignes n'était pas touché. | La ligne vide finale est ajoutée dès qu'un saut de ligne termine le texte. | `85bda11` |
-| `OpenEditor/OEStorage.cpp` (`Delete`, `MergeLines`, `DeleteLinePart`, `ReplaceLinePart`) | La colonne, comptée en caractères, était comparée à la longueur de la ligne en octets. Sur une ligne qui contient un caractère de plusieurs octets (`é` en UTF-8) : Suppr en fin de ligne ne joignait pas la ligne suivante, annuler une jonction de lignes recoupait la ligne au mauvais endroit, et une suppression ou un remplacement qui commence après le dernier caractère enregistrait une action vide ou modifiait la ligne. | Les colonnes sont comparées au nombre de caractères de la ligne, comme sur une ligne ASCII. | `85bda11` |
-| `OpenEditor/OEStorage.cpp` (`ConvertToCodepage`) | La conversion vers la code page courante (ajout ou retrait du BOM d'un fichier UTF-8) empilait deux actions d'annulation sans effet. | La conversion ne fait rien quand la code page ne change pas. | `85bda11` |
-| `OpenEditor/OEStorage.cpp` (`PreviousBookmark`) | La recherche du signet précédent s'arrêtait avant la première ligne : un signet posé sur la ligne 1 n'était jamais atteint par « signet précédent » depuis une ligne au-dessous, la recherche repartait de la fin du texte. | La première ligne est examinée. | `85bda11` |
-| `OpenEditor/OEStorage.cpp` (`RemoveAllBookmark`) | Sans aucun signet, les vues étaient averties d'un changement des lignes -1 à -1. | Les vues ne sont averties que si un signet a été retiré. | `85bda11` |
-| `OpenEditor/OEStorage.cpp` (`UnlinkContext`) | Retirer une vue que le texte ne connaissait pas lisait l'élément après la fin de la liste des vues. | La vue inconnue est ignorée. | `85bda11` |
-| `OpenEditor/OESettings.cpp` (`SettingsManager::CreateClass`) | Une classe créée par `CreateClass` ne prenait pas les valeurs par défaut des classes : seul le lecteur du fichier de réglages les donnait. Elle avait une tabulation de 0, des délimiteurs et des extensions vides. L'application n'appelle pas `CreateClass` (seuls les tests le font) : sans effet visible. | Les valeurs par défaut sont les initialiseurs des membres : toute classe neuve les a. | `de8d9a4` |
-| `OpenEditor/OESettings.cpp` (marges d'impression) | Les réels du fichier de réglages étaient écrits par `_gcvt` et relus par `atof`, qui suivent la locale de l'application (`setlocale(LC_ALL, GetLocale())` après le premier chargement). Avec une locale à virgule, une marge de 5,5 s'écrivait « 5,5 » et se relisait 5 au démarrage suivant. Relevé à la lecture du code, non reproduit : aucune locale à virgule sous WSL pour un test. | Les réels s'écrivent et se lisent toujours avec un point, quelle que soit la locale ; un nombre entier garde son point final (« 20. »), comme l'écrivait `_gcvt`. | `de8d9a4` |
-| `OpenEditor/OESettings.cpp` (`SettingsManager::operator=`) | Recopier un gestionnaire dans un autre qui n'avait pas le même nombre de classes copiait d'abord les réglages globaux et les modèles, puis levait l'exception « illegal assigment » : le gestionnaire restait à moitié recopié. | Le nombre de classes est vérifié avant toute copie. | `de8d9a4` |
-| `MetaDictionary/Loader_Cluster.cpp` (colonnes de clé) | L'échelle d'une colonne de clé d'un cluster était lue dans la colonne de la précision : une clé `NUMBER(10,2)` s'écrivait `NUMBER(10,10)` dans le DDL du cluster. | L'échelle est lue dans `data_scale`. | `989be82` |
-| `MetaDictionary/Loader_PLSCode.cpp` (ligne de source relue) | Une ligne de source trop longue pour le tampon est relue seule dans un tampon de 4 Ko ; le contrôle portait sur la colonne 0 (le propriétaire) au lieu du texte, et le résultat de la relecture n'était pas regardé : une ligne de plus de 4 Ko était gardée tronquée sans erreur. | La relecture lève « Code loading error » quand la ligne a disparu ou dépasse 4 Ko. | `989be82` |
-| `MetaDictionary/Loader_Index.cpp` (partitionnement d'un index) | Le type de sous-partitionnement d'un index était lu dans la colonne du type de partitionnement : un index partitionné par plages sans sous-partitions passait pour sous-partitionné par plages, et la requête des sous-partitions partait pour rien. Aucun effet constaté sur le DDL écrit : seul un index global, qu'Oracle ne sous-partitionne pas, lit ce type à l'écriture. | Le type est lu dans `subpartitioning_type`, comme pour les tables. | `b5056b6` |
-| `App/ConnectionTasks.cpp` (invite du mot de passe) | Pour une connexion directe sans mot de passe enregistré, l'invite collait l'utilisateur à l'hôte : `Enter password for "sqlt_testlocalhost:1521:FREEPDB1":`. | L'invite sépare l'utilisateur de la cible par `@`, comme pour un alias TNS : `"sqlt_test@localhost:1521:FREEPDB1"`. La construction de l'invite est dans `ConnectData/PasswordPrompt`, couverte par des tests. | `c97f544` |
-| `SQLWorksheet/ExplainPlanView2.cpp` (`OnContextMenu`) | Dans le menu contextuel du plan d'exécution, Copy, Open in Editor et Export restaient grisés même avec un plan affiché : la vue charge son propre menu sans faire passer les gestionnaires de mise à jour, et MFC ne le fait pas pour un menu dont la vue est propriétaire. | La boucle de mise à jour de `GridView::OnContextMenu` devient `GridView::UpdatePopupMenuState`, appelée aussi par le menu du plan ; les trois entrées, et « Copy as Markdown », sont actives dès que le plan a des lignes. | `5c566bb` |
-| `SQLWorksheet/ExplainPlanView2.cpp` (`OnContextMenu`, au clavier) | Ouvert au clavier alors que la ligne courante du plan était hors de vue, le menu prenait le début vertical de la zone de données pour abscisse et gardait -1 pour ordonnée : il s'ouvrait au-dessus de la vue. | Le début vertical va dans l'ordonnée, comme dans la grille : le menu s'ouvre au coin des données. | `5ee628a` |
-| `SQLWorksheet/ExplainPlanView2.cpp` (`OnContextMenu`, entrées au clavier) | Ouvert au clavier, le menu du plan perdait toujours Find Object et Copy : la marque du clavier (-1,-1) était testée comme un clic hors des données. | Au clavier, le menu est celui d'une ligne de données, qui agit sur la ligne courante, comme dans la grille. | `d16c2a7` |
+- **`Common/SqlFormat.cpp`** (`d9e98c0`, `61f908c`)
+  - **Défaut :** Plusieurs modèles de format de la grille écrivaient un autre texte que le `TO_CHAR` d'Oracle pour le même modèle.
+  - **Correction :** Formatage des nombres, des dates et des fuseaux aligné sur `TO_CHAR`, vérifié contre un corpus de 5 742 cas produit par une vraie base Oracle (`tests/oracle`). Seul écart gardé volontairement : les blancs de tête restent supprimés.
+
+- **`Common/SqlFormat.cpp`, `OCI8`** (`843c197`)
+  - **Défaut :** `FF` sans chiffre n'écrivait pas la précision de la colonne `TIMESTAMP`.
+  - **Correction :** `FF` écrit autant de chiffres que la précision de la colonne.
+
+- **`Common/SqlFormat.cpp`** (`afa2a29`)
+  - **Défaut :** Avec le format de la session, `X` écrivait `.` au lieu du séparateur décimal de la session (`,` en français).
+  - **Correction :** Séparateur de la session.
+
+- **`OpenEditor/OEContext_3.cpp` (`SortFunctor`)** (`32ee06b`)
+  - **Défaut :** En ordre décroissant, le comparateur du tri rendait `!least(e1, e2)` : vrai pour une ligne comparée à elle-même, il ne respectait pas l'ordre strict qu'exige `std::sort` (comportement indéfini, lecture hors limites possible).
+  - **Correction :** `least(e2, e1)` : même ordre pour des lignes distinctes, les lignes de même clé restent de la dernière à la première (`LineSorter`).
+
+- **`OpenEditor/OEContext_3.cpp` (`EditContext::Sort`)** (`32ee06b`)
+  - **Défaut :** Une ligne à tabulation dont la colonne de début de clé dépassait sa longueur brute, mais pas sa longueur développée, recevait une clé vide et se triait en tête.
+  - **Correction :** La clé est lue sur la ligne développée, comme pour les lignes plus longues (correction choisie par l'utilisateur).
+
+- **`OpenEditor/OEContext_2.cpp` (`EditContext::MoveTo`)** (`437f7e1`)
+  - **Défaut :** Sans « curseur au-delà de la fin de ligne » ni « au-delà de la fin du fichier », une position sous la dernière ligne ramenait le curseur sur la dernière ligne mais bornait sa colonne par la longueur de la ligne demandée, hors du texte, donc 0. Inatteignable avec les réglages livrés, qui autorisent les deux.
+  - **Correction :** La colonne est bornée par la longueur de la ligne d'arrivée, comme dans `AdjustPosition`.
+
+- **`OpenEditor/OEContext_3.cpp` (`space4insertion`, devenu `TabColumns::Padding`)** (`2d2af3c`)
+  - **Défaut :** Avec les tabulations gardées (« Tab expand » désactivé), les blancs insérés pour atteindre une colonne comptaient depuis le début de sa cellule de tabulation et non depuis la colonne de départ, quand les deux étaient dans la même cellule : blancs en trop en tapant au-delà de la fin d'une ligne, avec Tab et avec l'indentation d'un bloc ; en refrappe, blancs laissés après le caractère tapé en fin de ligne ; Suppr au-delà de la fin effaçait un de ces blancs au lieu de joindre la ligne suivante.
+  - **Correction :** Les espaces comptent depuis la colonne de départ quand aucun arrêt de tabulation ne les en sépare.
+
+- **`OpenEditor/OEAutocompleteCtrl.cpp` (`CheckMatch`)** (`fa91c8f`)
+  - **Défaut :** La liste d'autocomplétion se ferme quand le curseur quitte le mot qu'elle complète, mais la condition comparait la ligne du début du mot à elle-même : seul un changement de colonne la fermait. Après un Retour arrière en début de ligne, ou une flèche vers une autre ligne, à la même colonne, la liste restait ouverte sous l'ancienne ligne.
+  - **Correction :** La liste se ferme dès que le début du mot change de position, ligne ou colonne.
+
+- **`OpenEditor/OEContext_3.cpp` (`EditContext::Redo`)** (`57fbf42`)
+  - **Défaut :** Après avoir rétabli la sélection de l'action refaite, `Redo` rappelait `SetSelection` avec la sélection enregistrée. Sans effet sur une sélection non vide ; pour une sélection vide (refaire une suppression de bloc), l'ancre vide passait de l'ancienne fin à la position enregistrée et sa ligne était repeinte une fois de trop.
+  - **Correction :** Appel répété retiré : la sélection est rétablie une fois, comme dans `Undo`.
+
+- **`OpenEditor/OEContext_3.cpp` (`EditContext::InsertBlock`)** (`5c4be3c`)
+  - **Défaut :** En mode colonne, coller un texte vide (presse-papiers dont le texte est vide) faisait remonter le curseur d'une ligne et sélectionnait de la ligne du curseur à celle du dessus ; depuis la ligne 0, le calcul tombait sur la ligne -1.
+  - **Correction :** Un collage vide en colonne ne fait plus rien : texte, curseur et sélection inchangés.
+
+- **`OpenEditor/OEView_1.cpp` (`COEditorView::OnChar`)** (`b764aa0`)
+  - **Défaut :** En mode d'édition en colonnes, le caractère tapé sur une sélection en colonnes était réduit à un `char` avant d'être écrit sur chaque ligne : tout caractère hors ASCII (`é`, `ç`, `€`) devenait un autre caractère.
+  - **Correction :** Le caractère est passé tel quel, comme pour la saisie hors colonnes.
+
+- **`OpenEditor/OEContext_3.cpp` (`EditContext::FindMatch`)** (`add336a`)
+  - **Défaut :** Find Match sur une paire cassée (une parenthèse fermée par un crochet) affichait « Match brocken. » dans la barre d'état.
+  - **Correction :** « Match broken. » (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/TextOutput.cpp` (`TextOutput::SafeWriteDBName`)** (`f97fed9`)
+  - **Défaut :** Un nom qui est un mot-clé SQL n'était jamais mis entre guillemets dans le DDL : la recherche visait le groupe de mots-clés 0, qui est « Operators » dans `languages.xml`. Une colonne créée `"DATE"` était écrite `DATE` (DDL invalide), ou `date` avec les noms en minuscules.
+  - **Correction :** Le groupe « SQL Keywords » est cherché par son nom ; `PUBLIC` reste sans guillemets et en majuscules (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/TextOutput.cpp` (`TextOutputInMEM::TrimRight`)** (`f97fed9`)
+  - **Défaut :** Un texte fait seulement de caractères à retirer en gardait le premier ; `MetaObjects.cpp` teste ensuite la longueur du texte des partitions pour décider de l'écrire.
+  - **Correction :** Le texte devient vide (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaDictionary.cpp` (`Dictionary::LookupIndex`, `LookupConstraint` et `LookupTrigger` par clé entière)** (`9c449d1`)
+  - **Défaut :** Une clé absente levait `XNotFound` avec un message lu dans un tampon non initialisé : le nom cité était faux.
+  - **Correction :** Le message cite la clé cherchée (correction approuvée par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`write_text_block`)** (`6424bae`)
+  - **Défaut :** En mode SQL*Plus, la longueur reçue (sans les blancs de fin) était ignorée et le texte entier relu : les lignes blanches de fin d'un corps de trigger, de vue ou de code PL/SQL étaient écrites avant `/`.
+  - **Correction :** Seul le texte sans ses blancs de fin est écrit (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`Grant::Write`, privilège `ENQUEUE`)** (`6424bae`)
+  - **Défaut :** L'appel à `Dbms_Aqadm.Grant_Queue_Privilege` recevait un quatrième argument vide (`'HR','', FALSE);`) et n'était pas suivi d'un saut de ligne : la commande suivante restait sur la même ligne.
+  - **Correction :** Écrit comme `DEQUEUE` : trois arguments et l'option, puis un saut de ligne (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`skip_space_and_comments`)** (`6424bae`)
+  - **Défaut :** Un commentaire non fermé en fin de texte (`/* x`, ou `-- x` sans saut de ligne) faisait lire au-delà de la fin du texte.
+  - **Correction :** La lecture s'arrête à la fin du texte (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`Index::WriteIOTClause`)** (`3f1c43c`)
+  - **Défaut :** Le DDL d'une table organisée en index non partitionnée perdait sa compression de clé (`COMPRESS 1`) : lue dans le dictionnaire, elle n'était écrite que pour une table partitionnée.
+  - **Correction :** `COMPRESS` est écrit après le stockage dans les deux cas ; une base antérieure à 8i, sans compression, n'est pas touchée (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`DBLink::Write`)** (`3f1c43c`)
+  - **Défaut :** Un lien avec utilisateur sans hôte laissait le retrait augmenté de deux espaces pour la suite du DDL ; un lien avec hôte seul écrivait trois espaces avant `USING`.
+  - **Correction :** Le retrait est rétabli après la clause et `USING` prend le retrait de la ligne (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`DBLink::Write`, ligne `PROMPT`)** (`3f1c43c`)
+  - **Défaut :** Le `PROMPT` citait le propriétaire (`PUBLIC.REMOTE`, ou `SCOTT.REMOTE` avec l'option du nom de schéma) alors que l'instruction, à juste titre, n'en écrit jamais : un lien se crée dans le schéma de la session.
+  - **Correction :** Le `PROMPT` écrit le nom seul, comme l'instruction (correction choisie par l'utilisateur).
+
+- **`OCI8/Datatypes.cpp` (`TimestampVar::GetValue`)** (`d6c5b31`)
+  - **Défaut :** Quand le fichier de fuseaux horaires du client Oracle est plus ancien que celui du serveur (Instant Client 19 face à une base 26ai ou à une Autonomous Database), une valeur `TIMESTAMP WITH TIME ZONE` ou `WITH LOCAL TIME ZONE` stockée avec une région nommée (`UTC`, `EUROPE/PARIS`, dates du planificateur comme `dba_scheduler_job_run_details.actual_start_date`) arrêtait la lecture sur ORA-01805 : `OCIDateTimeGetTimeZoneOffset` refuse d'en donner le décalage. La grille ne gardait qu'une ligne vide.
+  - **Correction :** Après ce refus, le décalage de la colonne est relu dans le texte `TZH:TZM` que rend le client (`Common/TimeZoneOffsetParser`, nouveau) ; les autres erreurs arrêtent la lecture comme avant.
+
+- **`MetaDictionary/MetaObjects.cpp` (`Table::WriteDefinition`, commentaires en fin de colonne)** (`1752f50`)
+  - **Défaut :** Un commentaire de table ou de colonne sur plusieurs lignes s'écrivait tel quel après `--` : ses lignes suivantes devenaient du code et le DDL ne s'exécutait plus.
+  - **Correction :** Les sauts de ligne de la remarque deviennent des espaces ; `COMMENT ON` garde le texte entier (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`Table::writeColumns`, `writePartitions`, `writeSubpartitions`)** (`1752f50`)
+  - **Défaut :** L'alignement comptait le nom sans ses guillemets : après un nom entre guillemets (`"Mixed"`), les types des colonnes, les remarques et les clauses `VALUES` des partitions et sous-partitions étaient décalés de deux.
+  - **Correction :** L'alignement compte le nom tel qu'il est écrit (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`Table::WriteComments`)** (`1752f50`)
+  - **Défaut :** Une ligne vide était écrite dès que la table avait des colonnes, même sans commentaire de colonne : deux lignes vides en fin du DDL de presque toute table.
+  - **Correction :** La ligne vide ne suit que des commentaires de colonne (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`Table::WriteDefinition`, option « clause de stockage substituée »)** (`1752f50`)
+  - **Défaut :** `&table_st` remplaçait tout ce qui suit les colonnes : une table en cluster perdait `CLUSTER`, une table organisée en index `ORGANIZATION INDEX` et son débordement, une table partitionnée ses partitions, et `CACHE` disparaissait.
+  - **Correction :** La variable ne remplace que le stockage de la table, celui du segment d'index pour une table organisée en index ; l'organisation, le cluster, les partitions et `CACHE` restent ; une table en cluster, sans stockage propre, n'en reçoit pas (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaIndex.cpp` (`LongestName`, `WriteValues`)** (`d92ff37`)
+  - **Défaut :** Comme celles d'une table avant `1752f50`, les clauses `VALUES` des partitions et sous-partitions d'un index s'alignaient sur la longueur du nom sans ses guillemets : décalage de deux après un nom entre guillemets (`"p_Low"`).
+  - **Correction :** L'alignement compte le nom tel qu'il est écrit (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`View::Write`, commentaires en fin de colonne)** (`501f4d0`)
+  - **Défaut :** Comme pour les tables avant `1752f50` : un commentaire de vue ou de colonne de vue sur plusieurs lignes s'écrivait tel quel après `--`, ses lignes suivantes devenaient du code ; les remarques s'alignaient sur le nom de colonne sans ses guillemets, décalées de deux après `"Mixed"`.
+  - **Correction :** Les sauts de ligne de la remarque deviennent des espaces, `COMMENT ON` garde le texte entier ; l'alignement compte le nom tel qu'il est écrit (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`View::Write`, `WITH CHECK OPTION` et `WITH READ ONLY`)** (`501f4d0`)
+  - **Défaut :** Le texte de la vue, lu dans `USER_VIEWS`, finit par l'option sans le nom de sa contrainte ; le DDL ajoutait `CONSTRAINT <nom de la vue>` : nom faux pour une contrainte nommée, contrainte nommée d'après la vue pour une contrainte générée (`SYS_C…`).
+  - **Correction :** Le nom réel est écrit s'il a été donné à la création, sur la ligne de l'option comme Oracle l'écrit (`WITH CHECK OPTION CONSTRAINT x`), rien s'il a été généré : Oracle en génère un nouveau (correction choisie par l'utilisateur, vérifiée par aller-retour `DBMS_METADATA.GET_DDL`).
+
+- **`MetaDictionary/MetaObjects.cpp` (`JavaSource::Write`, ligne `PROMPT`)** (`501f4d0`)
+  - **Défaut :** `PROMPT CREATE OR REPLACE JAVA SOURCE JAVA SOURCE x` : le type était écrit deux fois.
+  - **Correction :** Le type n'est écrit qu'une fois (correction choisie par l'utilisateur).
+
+- **`MetaDictionary/MetaObjects.cpp` (`Type::WriteAsIncopmlete`, extraction de schéma, `Types.sql`)** (`501f4d0`)
+  - **Défaut :** Le test « AS TABLE » comparait `sizeof(pszBuff)-1` caractères (taille d'un pointeur, 7 en x64) au lieu de 5 : il échouait toujours, et la déclaration incomplète `CREATE OR REPLACE TYPE x;` était écrite aussi pour un type `AS TABLE OF`.
+  - **Correction :** Le mot `TABLE` est comparé en entier : un type table imbriquée ne reçoit plus de déclaration incomplète. Méthode renommée `Type::WriteAsIncomplete` (correction choisie par l'utilisateur).
+
+- **`OpenEditor/OEUndo.cpp` (`UndoStack::removeAllAbove`)** (`24741bc`)
+  - **Défaut :** Après une sauvegarde, une annulation puis une nouvelle saisie, la recherche de l'action sauvegardée parmi les actions annulées qu'efface la saisie s'arrêtait avant la plus basse : l'action sauvegardée, juste au-dessus de la position courante, n'était pas vue. En annulant ensuite toute la saisie, le texte différait du fichier sauvegardé et l'indicateur de modification s'éteignait.
+  - **Correction :** La recherche couvre toutes les actions effacées : le texte reste marqué modifié.
+
+- **`OpenEditor/OEUndo.cpp` (`UndoStack::m_saved`)** (`24741bc`)
+  - **Défaut :** La position sauvegardée était gardée par l'adresse de son action. Une fois l'action effacée, l'allocateur pouvait rendre la même adresse à l'action suivante, prise alors pour la position sauvegardée : texte modifié affiché comme non modifié.
+  - **Correction :** La position sauvegardée est repérée par un numéro d'ordre que la pile ne réutilise jamais.
+
+- **`OpenEditor/OEUndo.cpp` (`UndoStack::AppendOnInsert`)** (`24741bc`)
+  - **Défaut :** Un caractère tapé juste après la sauvegarde s'ajoutait à l'action de saisie sauvegardée : le texte restait affiché non modifié, et Annuler retirait aussi les caractères tapés avant la sauvegarde.
+  - **Correction :** L'action sauvegardée n'est plus prolongée : le caractère ouvre une nouvelle action, le texte est marqué modifié, et Annuler revient au texte sauvegardé.
+
+- **`OpenEditor/OEStorage.cpp` (`Storage::SetText`)** (`85bda11`)
+  - **Défaut :** Un texte d'une seule ligne terminée par un saut de ligne (`a` puis CR LF) se chargeait sans la ligne vide finale, au premier chargement comme au rechargement d'un fichier modifié à l'extérieur : la fin de ligne était perdue, et l'enregistrement suivant écrivait le fichier sans elle. Un texte de plusieurs lignes n'était pas touché.
+  - **Correction :** La ligne vide finale est ajoutée dès qu'un saut de ligne termine le texte.
+
+- **`OpenEditor/OEStorage.cpp` (`Delete`, `MergeLines`, `DeleteLinePart`, `ReplaceLinePart`)** (`85bda11`)
+  - **Défaut :** La colonne, comptée en caractères, était comparée à la longueur de la ligne en octets. Sur une ligne qui contient un caractère de plusieurs octets (`é` en UTF-8) : Suppr en fin de ligne ne joignait pas la ligne suivante, annuler une jonction de lignes recoupait la ligne au mauvais endroit, et une suppression ou un remplacement qui commence après le dernier caractère enregistrait une action vide ou modifiait la ligne.
+  - **Correction :** Les colonnes sont comparées au nombre de caractères de la ligne, comme sur une ligne ASCII.
+
+- **`OpenEditor/OEStorage.cpp` (`ConvertToCodepage`)** (`85bda11`)
+  - **Défaut :** La conversion vers la code page courante (ajout ou retrait du BOM d'un fichier UTF-8) empilait deux actions d'annulation sans effet.
+  - **Correction :** La conversion ne fait rien quand la code page ne change pas.
+
+- **`OpenEditor/OEStorage.cpp` (`PreviousBookmark`)** (`85bda11`)
+  - **Défaut :** La recherche du signet précédent s'arrêtait avant la première ligne : un signet posé sur la ligne 1 n'était jamais atteint par « signet précédent » depuis une ligne au-dessous, la recherche repartait de la fin du texte.
+  - **Correction :** La première ligne est examinée.
+
+- **`OpenEditor/OEStorage.cpp` (`RemoveAllBookmark`)** (`85bda11`)
+  - **Défaut :** Sans aucun signet, les vues étaient averties d'un changement des lignes -1 à -1.
+  - **Correction :** Les vues ne sont averties que si un signet a été retiré.
+
+- **`OpenEditor/OEStorage.cpp` (`UnlinkContext`)** (`85bda11`)
+  - **Défaut :** Retirer une vue que le texte ne connaissait pas lisait l'élément après la fin de la liste des vues.
+  - **Correction :** La vue inconnue est ignorée.
+
+- **`OpenEditor/OESettings.cpp` (`SettingsManager::CreateClass`)** (`de8d9a4`)
+  - **Défaut :** Une classe créée par `CreateClass` ne prenait pas les valeurs par défaut des classes : seul le lecteur du fichier de réglages les donnait. Elle avait une tabulation de 0, des délimiteurs et des extensions vides. L'application n'appelle pas `CreateClass` (seuls les tests le font) : sans effet visible.
+  - **Correction :** Les valeurs par défaut sont les initialiseurs des membres : toute classe neuve les a.
+
+- **`OpenEditor/OESettings.cpp` (marges d'impression)** (`de8d9a4`)
+  - **Défaut :** Les réels du fichier de réglages étaient écrits par `_gcvt` et relus par `atof`, qui suivent la locale de l'application (`setlocale(LC_ALL, GetLocale())` après le premier chargement). Avec une locale à virgule, une marge de 5,5 s'écrivait « 5,5 » et se relisait 5 au démarrage suivant. Relevé à la lecture du code, non reproduit : aucune locale à virgule sous WSL pour un test.
+  - **Correction :** Les réels s'écrivent et se lisent toujours avec un point, quelle que soit la locale ; un nombre entier garde son point final (« 20. »), comme l'écrivait `_gcvt`.
+
+- **`OpenEditor/OESettings.cpp` (`SettingsManager::operator=`)** (`de8d9a4`)
+  - **Défaut :** Recopier un gestionnaire dans un autre qui n'avait pas le même nombre de classes copiait d'abord les réglages globaux et les modèles, puis levait l'exception « illegal assigment » : le gestionnaire restait à moitié recopié.
+  - **Correction :** Le nombre de classes est vérifié avant toute copie.
+
+- **`MetaDictionary/Loader_Cluster.cpp` (colonnes de clé)** (`989be82`)
+  - **Défaut :** L'échelle d'une colonne de clé d'un cluster était lue dans la colonne de la précision : une clé `NUMBER(10,2)` s'écrivait `NUMBER(10,10)` dans le DDL du cluster.
+  - **Correction :** L'échelle est lue dans `data_scale`.
+
+- **`MetaDictionary/Loader_PLSCode.cpp` (ligne de source relue)** (`989be82`)
+  - **Défaut :** Une ligne de source trop longue pour le tampon est relue seule dans un tampon de 4 Ko ; le contrôle portait sur la colonne 0 (le propriétaire) au lieu du texte, et le résultat de la relecture n'était pas regardé : une ligne de plus de 4 Ko était gardée tronquée sans erreur.
+  - **Correction :** La relecture lève « Code loading error » quand la ligne a disparu ou dépasse 4 Ko.
+
+- **`MetaDictionary/Loader_Index.cpp` (partitionnement d'un index)** (`b5056b6`)
+  - **Défaut :** Le type de sous-partitionnement d'un index était lu dans la colonne du type de partitionnement : un index partitionné par plages sans sous-partitions passait pour sous-partitionné par plages, et la requête des sous-partitions partait pour rien. Aucun effet constaté sur le DDL écrit : seul un index global, qu'Oracle ne sous-partitionne pas, lit ce type à l'écriture.
+  - **Correction :** Le type est lu dans `subpartitioning_type`, comme pour les tables.
+
+- **`App/ConnectionTasks.cpp` (invite du mot de passe)** (`c97f544`)
+  - **Défaut :** Pour une connexion directe sans mot de passe enregistré, l'invite collait l'utilisateur à l'hôte : `Enter password for "sqlt_testlocalhost:1521:FREEPDB1":`.
+  - **Correction :** L'invite sépare l'utilisateur de la cible par `@`, comme pour un alias TNS : `"sqlt_test@localhost:1521:FREEPDB1"`. La construction de l'invite est dans `ConnectData/PasswordPrompt`, couverte par des tests.
+
+- **`SQLWorksheet/ExplainPlanView2.cpp` (`OnContextMenu`)** (`5c566bb`)
+  - **Défaut :** Dans le menu contextuel du plan d'exécution, Copy, Open in Editor et Export restaient grisés même avec un plan affiché : la vue charge son propre menu sans faire passer les gestionnaires de mise à jour, et MFC ne le fait pas pour un menu dont la vue est propriétaire.
+  - **Correction :** La boucle de mise à jour de `GridView::OnContextMenu` devient `GridView::UpdatePopupMenuState`, appelée aussi par le menu du plan ; les trois entrées, et « Copy as Markdown », sont actives dès que le plan a des lignes.
+
+- **`SQLWorksheet/ExplainPlanView2.cpp` (`OnContextMenu`, au clavier)** (`5ee628a`)
+  - **Défaut :** Ouvert au clavier alors que la ligne courante du plan était hors de vue, le menu prenait le début vertical de la zone de données pour abscisse et gardait -1 pour ordonnée : il s'ouvrait au-dessus de la vue.
+  - **Correction :** Le début vertical va dans l'ordonnée, comme dans la grille : le menu s'ouvre au coin des données.
+
+- **`SQLWorksheet/ExplainPlanView2.cpp` (`OnContextMenu`, entrées au clavier)** (`d16c2a7`)
+  - **Défaut :** Ouvert au clavier, le menu du plan perdait toujours Find Object et Copy : la marque du clavier (-1,-1) était testée comme un clic hors des données.
+  - **Correction :** Au clavier, le menu est celui d'une ligne de données, qui agit sur la ligne courante, comme dans la grille.
 
 ## Anomalies relevées, non corrigées
 
 Relevées pendant la revue ou la réécriture, encore présentes dans cette version. Elles sont listées pour qu'un lecteur, l'auteur d'origine compris, puisse les vérifier.
 
-| N° | Emplacement | Constat |
-|---|---|---|
-| 13 | `OCI8/Connect.cpp` | Signalée par la revue : identifiant de connexion UTF-16 copié comme du texte 8 bits. Non reproduite : avec Instant Client 19, `OCI_ATTR_INSTNAME` arrive en texte 8 bits correct. Laissée en l'état, une conversion depuis l'UTF-16 casserait la valeur sur ce client. |
-| — | `MetaDictionary/MetaIndex.cpp` (`WritePartitioningHeader`) | Un index global partitionné par liste sans colonne de clé s'écrit `PARTITION BY LIST ("")`. Oracle n'accepte pas d'index global partitionné par liste : le cas ne vient pas d'une base (relevé, gardé tel quel par choix de l'utilisateur). |
-| — | `MetaDictionary/MetaTable.cpp` (`Measure`) | Dans une table organisée en index, la dernière colonne prend la virgule qui la sépare de la clé primaire, que la largeur des remarques ne compte pas : avec « commentaires en fin de colonne » et une position de remarque petite, la remarque de cette colonne, si elle est la plus longue, se colle à la virgule (`NOT NULL,-- x`). Cosmétique. |
+- **13. `OCI8/Connect.cpp`** : Signalée par la revue : identifiant de connexion UTF-16 copié comme du texte 8 bits. Non reproduite : avec Instant Client 19, `OCI_ATTR_INSTNAME` arrive en texte 8 bits correct. Laissée en l'état, une conversion depuis l'UTF-16 casserait la valeur sur ce client.
+- **`MetaDictionary/MetaIndex.cpp` (`WritePartitioningHeader`)** : Un index global partitionné par liste sans colonne de clé s'écrit `PARTITION BY LIST ("")`. Oracle n'accepte pas d'index global partitionné par liste : le cas ne vient pas d'une base (relevé, gardé tel quel par choix de l'utilisateur).
+- **`MetaDictionary/MetaTable.cpp` (`Measure`)** : Dans une table organisée en index, la dernière colonne prend la virgule qui la sépare de la clé primaire, que la largeur des remarques ne compte pas : avec « commentaires en fin de colonne » et une position de remarque petite, la remarque de cette colonne, si elle est la plus longue, se colle à la virgule (`NOT NULL,-- x`). Cosmétique.
 
 ## Code réécrit à comportement constant
 
 Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts sur le code d'origine, puis a été réécrit jusqu'à passer les règles strictes du projet (formatage, `clang-tidy` et `cppcheck` sans avertissement, couverture de tests). Les API publiques n'ont changé que lorsque c'était nécessaire, et tous les appelants ont été adaptés dans le même commit.
 
-| Module | Tests | Ce qui change dans le code | Commit |
-|---|---:|---|---|
-| `OpenGrid/GridRowIdEdit` | 37 | Lecture du `FROM` découpée en fonctions courtes. | `18dd153` |
-| `Common/JsonWriter` | 26 | Décodeur UTF-8 et grammaire des nombres (RFC 8259) découpés selon leurs règles. | `ca052bd` |
-| `Common/SqlNumber` | 24 | `std::array` et `bool` au lieu de tableaux bruts, même disposition mémoire (vérifiée par `static_assert`). | `d6f1ade` |
-| `Common/SqlFormat` | 54 | Lecture des modèles par un curseur commun, tables de jetons `constexpr`, `snprintf` retiré. Puis alignement sur `TO_CHAR` (voir plus haut). | `d0f269a` |
-| `Common/SqlValue` | 49 | `Compare` (complexité 88) et `ToSqlLiteral` (77) répartis par type de valeur. | `028ce53` |
-| `Common/ValueDict` | 20 | Table en `std::vector`, sondage et insertion mis en commun. | `810432a` |
-| `Common/SqlArena` | 17 | Mémoire tenue par un `std::unique_ptr` avec libérateur dédié. | `e638cce` |
-| `OpenGrid/ValueTable` | 83 | Membres initialisés à la déclaration, types dédiés pour les plages de lignes et de colonnes. | `bcddbcf` |
-| `OpenGrid/XlsxCellMap` | 23 | Conversion de chaque type de valeur dans sa propre fonction. | `bb1a6d7` |
-| `OpenGrid/StringTable`, `CalcLines.h` | 22 | Macros de propriétés remplacées par des accesseurs écrits. | `5dd39e7` |
-| `SQLWorksheet/PlsSqlParser` (lexeur) | 35 | `EToken` devient un `enum class`. Seul changement voulu : un octet ≥ 0x80 ne passe plus par `isspace` ni `toupper`, indéfinis pour un `char` négatif. | `91139e4` |
-| `SQLWorksheet/ScriptAnalyser` | 21 | Une seule table `constexpr` des commandes SQL*Plus, d'où sont déduits les deux anciens `switch`. | `f7fd3dc` |
-| `SQLWorksheet/PlSqlAnalyser` | 19 | Caractéristiques de chaque type d'instruction dans une table au lieu de trois `switch`. | `0efb14e` |
-| `SQLWorksheet/CommandParser` | 91 | L'API POSIX de `boost::regex`, dont les expressions n'étaient jamais libérées, est remplacée par `std::regex`. | `7a47905` |
-| `sqlt-launcher` (`LaunchPlan`) | 13 | Logique de lancement séparée de l'interface pour être testée. | `fb99378` |
-| `Common/PlSqlParserEx` (lexeur de l'éditeur) | 44 | Un scanner par sorte de jeton. Seul écart possible : la reconnaissance des commandes SQL*Plus ignore la casse des seules lettres ASCII, au lieu de suivre la langue du processus (`_wcsnicmp`). | `296c3b3` |
-| `OpenEditor/DelimitersMap`, `OpenEditor/LineTokenizer` (sortis d'`OEHelpers`) | 14 | Table des délimiteurs en `std::bitset` et vecteur trié au lieu de `FastmapW`, chargée de caractères larges (l'appelant décode l'UTF-8). Le découpeur de ligne ne lit plus le caractère qui suit la fin de la ligne. | `c7f8f20` |
-| `OpenEditor/MultilineQuotesScanner` (sorti d'`OEHelpers`) | 20 | Lit les lignes par une interface au lieu de `Storage` ; état d'une fin de ligne en `QuoteState` ; réglages en chaînes larges ; table des premiers caractères au lieu de `FastmapW`. | `e374b08` |
-| `OpenEditor/Searcher` (sorti d'`OEHelpers`) | 24 | Lit et modifie le texte par une interface au lieu de `Storage` ; même moteur (API POSIX large de Boost.Regex) ; options, mode et résultat des lots en types dédiés. | `5cbea1b` |
-| `OpenEditor/LineId`, `OpenEditor/SequenceId` (sortis d'`OEHelpers`) | 14 | Comparaisons en `bool`, constantes `constexpr`, `assert` au lieu de `_ASSERTE` ; `Sequence` avance par `++` préfixe au lieu du postfixe sans valeur (29 appels adaptés). | `35dda05` |
-| `OpenEditor/RandomBookmark` (sorti d'`OEHelpers`) | 11 | Bornes en constantes au lieu d'une énumération, lignes en `std::array`, `assert` au lieu de `_ASSERTE` ; le signet avance par `++` préfixe (un appel adapté). | `a5ac7bc` |
-| `OpenEditor/LineStatusMap` (sorti d'`OEHelpers`) | 10 | Lignes en `std::vector` au lieu de `Common::nvector` (même exception, même message ; plus de trace de pile en Debug pour cette exception) ; `Reset` prend une `LineWindow` (deux appels adaptés). | `e955704` |
-| `OpenEditor/Position`, `OpenEditor/Square` (sortis d'`OEHelpers`) | 18 | `union` à `struct` anonyme devenues `struct` (le tableau `coordinate[]` n'avait aucun lecteur), champs à 0 par défaut, `clear()` sans `memset` ; `intersect_not_null(a, b)` devient `a.intersects(b)` (deux appels adaptés). | `29adc83` |
-| `OpenEditor/OutlineProducts` (types du repli, sortis d'`OEHelpers`) | 3 et 24 `static_assert` | `EOutlineItemType` en `enum class` (`oitBlock` devient `EOutlineItemType::Block` dans 11 fichiers, mêmes valeurs) ; valeurs par défaut des champs `depth` et `type`. | `6a6e5f7` |
-| `OpenEditor/EditContextBase` (sorti d'`OEHelpers`) | 1 | Paramètres nommés ; destructeur, copie et déplacement protégés. | `9440f36` |
-| `OpenEditor/BlockMode` (sorti d'`OEHelpers`) | 1 | `EBlockMode` en `enum class` aux valeurs fixées, renommage des usages (`ebtStream` devient `EBlockMode::Stream`). | `b8b09ce` |
-| `OpenEditor/IndentType` (sorti d'`OEHelpers`) | 1 | `EIndent` en `enum class` aux valeurs fixées, renommage des usages (`eiAuto` devient `EIndent::Auto`), comparaisons au réglage `int` explicites. | `c34fd59` |
-| `Common/OEString` | 65 | Copies partagées par un `std::shared_ptr` jusqu'à la première modification, texte courant en `std::basic_string_view`. Seuls écarts, sur des cas qu'aucun appelant n'atteignait : une chaîne n'écrit plus dans un texte externe ni dans un tampon partagé (`assign` d'un texte plus court, `reserve`), et une source prise dans son propre texte n'est plus relue après libération. | `71fab09` |
-| `Common/QuickArray` | 42 | Tableau sur un `std::vector`, à la croissance d'origine. Écarts : une affectation à soi-même ne vide plus le tableau, et l'ajout ou l'insertion d'un de ses propres éléments ne lit plus un tampon libéré (aucun appelant n'atteignait ces cas) ; une copie réserve exactement ses éléments ; `insert` hors limites lève « invalid QuickArray<T> subscript » au lieu de « invalid FakeArray<T> subscript ». | `259c8b6` |
-| `OpenEditor/StorageString` | 12 | `ELineStatus` et `EBookmarkGroup` en `enum class`, aux mêmes valeurs. Copie et affectation par défaut, déplacement sans copie ; le paquetage d'un octet est retiré (une ligne passe de 36 à 40 octets en x64) : le `Tag` tient en quatre octets sans lui. Aucun changement de comportement. | `e85caf1` |
-| `OpenEditor/TabColumns` (sorti d'`EditContext`) | 29 | Conversions entre index et colonnes, `tabify`, `untabify` et découpe de ligne sorties d'`OEContext_4.cpp` et `OEContext_5.cpp` ; `EditContext` délègue. Écarts inatteignables depuis l'éditeur : un pas de tabulation inférieur à 1 lève `std::invalid_argument` au lieu de diviser par zéro, une plage de colonnes inversée donne un texte vide au lieu d'un `append` de longueur négative, et `Tabify` ne lit plus après la fin du texte. | `c4cf833` |
-| `OpenEditor/LineTransforms` et `OpenEditor/LineSplitter` (sortis d'`EditContext`) | 30 | Casse, justification en colonnes et nettoyage des espaces (`OEContext_5.cpp`), découpage d'un texte collé en lignes (`getLine`, `OEContext_4.cpp`) ; `EditContext` délègue, `getLine` est retiré. Écarts inatteignables depuis l'éditeur : centrer un texte plus large que le bloc le rend rogné au lieu de lever `std::length_error`, et la suppression des espaces en trop ne lit plus après la fin d'une ligne qui finit par des espaces autres que blancs. | `d47e497` |
-| `OpenEditor/WordBounds`, `OpenEditor/LineSorter` et `OpenEditor/CodeFragmentAligner` (sortis d'`EditContext`) | 46 | Bornes de mots (`OEContext_2.cpp` : Ctrl+Droite et Ctrl+Gauche, suppression et sélection de mot), tri des lignes (`SortFunctor`, `OEContext_3.cpp`) et alignement d'un fragment de code collé (`AlignCodeFragment`) ; `EditContext` délègue. Les deux anomalies du tri sont dans « Corrections hors revue ». Écarts inatteignables depuis l'éditeur : une clé de tri qui commence avant la colonne 1 ou de longueur négative lève `std::invalid_argument` au lieu de lire avant la ligne, et une ligne à tabulation qui contient un caractère nul avant la clé reçoit une clé vide au lieu de lever `std::length_error`. | `32ee06b` |
-| `OpenEditor/OEContext.h`, `OEContext_1.cpp`, `OEContext_4.cpp` et `OEContext_5.cpp` (`EditContext` : liaison au stockage, recherche, conversions entre index et colonnes, balayage d'un bloc et outils de texte) | 48 | Fichiers stricts compilés sous GCC et Clang seulement, avec l'éditeur (`quality/strict-editor-files.txt`). Conversions typées : `inx2pos(Position)`, `pos2inx(Position, bool)`, `std::wstring_view` au lieu du couple pointeur et longueur, `adjustPosByTab(Position, TabSnap)`, `line2buff(ligne, ColumnSpan, texte, SliceFill)`, `GetScanPosition()` rend une `ScanPosition` ; 92 appels adaptés dans `OEContext_2.cpp`, `OEContext_3.cpp` et `OEView_1`, `_2`, `_4`, `_6.cpp`. Le contrôle du stockage (`_CHECK_AND_THROW_`) devient `linkedStorage()`, qui lève `std::runtime_error`, et les accesseurs en ligne de l'en-tête, qui ne le vérifiaient qu'en Debug, passent aussi par lui. `ScanAndReplaceText` confie la réécriture des lignes à `rewriteScannedLines`. Une correspondance trouvée dans un autre texte est rapportée à sa vue par `dynamic_cast`, et lève `std::logic_error` si ce texte n'a pas de vue (avant, accès par un pointeur nul). Le bloc `DEBUG_NEW` est retiré (attribution des fuites en Debug). Écarts inatteignables depuis l'éditeur, dont les appelants passent un bloc non vide et normalisé : un balayage sans bloc lit aussi sa première ligne entière (avant, rien), et un bloc aux coins inversés est lu depuis sa première ligne (avant, depuis le coin de départ). | `fab6848` |
-| `OpenEditor/OEContext_2.cpp` (`EditContext` : déplacements du curseur, mots sous un point) | 95 | Fichier strict de l'éditeur (`quality/strict-editor-files.txt`). `_CHECK_ALL_PTR_` devient `linkedStorage()`, en tête des fonctions qui changeraient le curseur avant de lire le texte. `LineWatcher` (surlignage de la ligne courante) devient explicite et non copiable. Chaque ligne est lue une fois. `MoveTo` et `AdjustPosition` partagent le bornage d'une position au texte. Le code commenté et le bloc `DEBUG_NEW` sont retirés. Écart corrigé : voir « Anomalies corrigées ». | `437f7e1` |
-| `OpenEditor/OEContextTyping.cpp` (`EditContext` : saisie, sortie d'`OEContext_3.cpp`) | 55 | Fichier strict de l'éditeur (`quality/strict-editor-files.txt`). `_CHECK_ALL_PTR_` devient `linkedStorage()`. Les primitives privées prennent des types (`Position`, `ColumnSpan`, `std::wstring_view`) au lieu de paires d'entiers ; les appels d'`OEContext_3.cpp` sont adaptés. `Backspace` est coupé en deux fonctions, son `catch (std::out_of_range)` remplacé par un contrôle d'index, et la suppression de mot à gauche et à droite partage un seul corps. Le harnais de l'éditeur reçoit la directive `.tabs`. Écart corrigé : voir « Anomalies corrigées ». | `2d2af3c` |
-| `OpenEditor/OEContextIndent.cpp` (`EditContext` : indentation, sortie d'`OEContext_3.cpp`) | 77 | Fichier strict de l'éditeur (`quality/strict-editor-files.txt`) : Tab et Maj+Tab sans sélection, Entrée en indentation automatique et intelligente, retrait d'un mot-clé fermant, indentation et désindentation de bloc. `setLineIndent` perd son paramètre de ligne, toujours celle du curseur. La recherche de l'indentation intelligente d'un langage (`FindSmartIndent`) passe dans `OESmartIndent.cpp`, que `LanguageManager::GetSmartIndent` relaie. Deux branches mortes retirées : la garde d'un pas d'indentation nul (les accesseurs bornent à 1) et le retour à 0 d'une sélection après désindentation. Comportement d'origine gardé et testé : Entrée en colonne 0 n'indente jamais la nouvelle ligne. | `bd06196` |
-| `OpenEditor/OEContextSelection.cpp` (`EditContext` : sélection et annulation, sortie d'`OEContext_3.cpp`) | 43 | Fichier strict de l'éditeur (`quality/strict-editor-files.txt`) : annuler et refaire, effacer, poser et étendre la sélection, tout sélectionner, sélectionner une ligne, étendre une sélection à des lignes entières. `_CHECK_ALL_PTR_` devient `linkedStorage()`. Annuler et refaire partagent le rétablissement de la sélection enregistrée ; effacer et poser une sélection partagent son repeint. Le code commenté d'`Undo` est retiré. Écart corrigé : voir « Anomalies corrigées ». | `57fbf42` |
-| `OpenEditor/OEContextBlocks.cpp` (`EditContext` : opérations de bloc, sortie d'`OEContext_3.cpp`) | 48 | Fichier strict de l'éditeur (`quality/strict-editor-files.txt`) : copier le bloc de la sélection, le coller et le supprimer, en flux et en colonnes. `_CHECK_ALL_PTR_` devient `linkedStorage()`. Chaque mode a ses fonctions (copie, collage, remplissage d'une sélection sans largeur, collage en rectangle, suppression). Branches mortes et `TRACE` retirés. Écart corrigé : voir « Anomalies corrigées ». | `5c4be3c` |
-| `OpenEditor/OEContextColumns.cpp` (`EditContext` : opérations en colonnes, sortie d'`OEContext_3.cpp`) | 36 | Fichier strict de l'éditeur (`quality/strict-editor-files.txt`) : taper, entourer, indenter, désindenter et effacer à gauche ou à droite dans une sélection en colonnes, après avoir changé en espaces les tabulations du bloc. `ColumnarSurround` prend un `SurroundPair` (ouvrant et fermant) au lieu de deux caractères côte à côte ; son appelant `COEditorView` suit. Le calcul de la désindentation et l'effacement d'une colonne deviennent des fonctions privées (`blanksStartBefore`, `deleteColumn`) ; `ASSERT` devient `assert` ; la désindentation ne parcourt plus les lignes sous la fin du texte, que `DeleteLinePart` ignorait déjà. | `b6ec85c` |
-| `OpenEditor/OEContextBulk.cpp` (`EditContext` : tri, lignes à signets, lignes vides, fragments et modèles, Find Match ; dernier reste d'`OEContext_3.cpp`, supprimé) | 26 | Fichier strict de l'éditeur (`quality/strict-editor-files.txt`). `_CHECK_ALL_PTR_` devient `linkedStorage()`. Le tri sépare la lecture des clés, la suppression des doublons et le statut ; la suppression des lignes vides et celle des lignes à signets partagent la suppression de la dernière à la première ; Find Match calcule sa sélection à part. `AlignCodeFragment` devient `const`, `ExpandTemplate` prend le modèle par référence constante ; la copie des lignes à signets réserve la place à la suite du tampon reçu. Écart corrigé : voir « Anomalies corrigées ». | `add336a` |
-| `MetaDictionary/TextOutput` (écriture du DDL) | 32 | Fichier strict de l'éditeur (`quality/strict-editor-files.txt`), parce qu'il lit les mots-clés du langage PL/SQL. Une seule fonction virtuelle d'écriture par flux ; la base tient le compteur de lignes. `TextOutputInMEM` garde son texte dans un `std::string` (plus de `malloc` ni de `realloc`, ni de copie implicite qui libérait deux fois le tampon) ; `TextOutputInFILE` prend un `FILE*` et lève `std::runtime_error` ; les mots-clés SQL sont lus une fois. `ExtractSchemaHelpers.cpp`, `SqlDocCreater.cpp` et `DbBrowserList.cpp` sont adaptés ; `OELanguage.h` est corrigé sans effet sur l'exécutable. Écart inatteignable : le compteur de lignes ne s'arrête plus à un caractère nul au milieu d'un tampon (aucun appelant n'en écrit). Écarts corrigés : voir « Anomalies corrigées ». | `f97fed9` |
-| `MetaDictionary/MetaSettings` et `MetaDictionary/MetaDictionary` (réglages d'écriture du DDL, dictionnaire des objets chargés) | 35 | Fichiers stricts de l'éditeur. `WriteSettings` sans les macros de `Common/Properties.h` : mêmes membres publics, dans le même ordre pour `XmlStreamerBase`, défauts dans les initialiseurs des membres, texte converti comme par `atoi`. `Dictionary` : une table `std::map` par type d'objet, à clé `std::string` et valeurs `std::unique_ptr`, recherches par `std::string_view` (appelants en `const char*` inchangés) ; `XNotFound` et `XAlreadyExists` dérivent de `std::runtime_error` (même `what()`) ; `LookupObject` prend un `ObjectName` et cherche le type dans une table insensible à la casse. `MetaObjects.{h,cpp}`, désormais compilés sous GCC, sont corrigés sans effet sur l'exécutable (inclusions, `explicit`, `override`, membre initialisé, `snprintf`, `istringstream` dont MSVC prenait la longueur pour un mode ignoré). Appelants adaptés : `ExtractSchemaHelpers2.cpp`, `ExtractDDLSettings.h`, `DbBrowserList.cpp`, `DBBrowserIndexList.cpp`, `SqlDocCreater.cpp`, `SQLWorksheetDoc.cpp`. Écart corrigé : voir « Corrections hors revue ». | `9c449d1` |
-| `MetaDictionary/DdlText`, `MetaStorage`, `MetaColumn` et `MetaGrant` (premier lot de `MetaObjects` : texte source du DDL, objet de base et clauses de stockage, colonnes, droits) | 85 | Fichiers stricts de l'éditeur, sortis de `MetaObjects.{h,cpp}`, qui les inclut encore. Fonctions de texte en `std::string_view` ; `DbObject` garde son dictionnaire, son propriétaire et son nom privés (`Owner()`, `Name()`, `SetOwner`, `SetName`) ; `TableStorage::BuildDefault` rend la clause par défaut ; `CharLengthSemantics` devient une `enum class` ; `GrantContainer` tient ses droits dans une `std::map` de `std::unique_ptr` ; `Grant::Write` ne rend plus rien. Appelants adaptés : les `Loader_*.cpp`, `ExtractSchemaHelpers.cpp`, `TableTransformer.cpp`, `ObjectTree_Builder_2.cpp`. Écarts corrigés : voir « Corrections hors revue ». | `6424bae` |
-| `MetaDictionary/MetaIndex`, `MetaConstraint`, `MetaSequence` et `MetaSynonym` (deuxième lot de `MetaObjects` : index et partitions d'index, contraintes, séquences, synonymes et liens de base) | 58 | Fichiers stricts de l'éditeur, sortis de `MetaObjects.{h,cpp}`, qui les inclut encore. `PartitioningType` et `IndexType` deviennent des `enum class` (`PartitioningType::Range`, `IndexType::IotTop`...) ; membres initialisés à leur déclaration (`Sequence::m_bGenerated` ne l'était pas, sans effet : il n'est jamais lu) ; fonctions d'écriture découpées en fonctions nommées ; `snprintf` remplacé par `std::to_string` ; `Constraint::WritePrimaryKeyForIOT` lève `std::runtime_error` sans passer par `_ASSERTE`. Appelants adaptés : `Loader_Index.cpp`, `Loader_Table.cpp`, `MetaObjects.cpp` (`Table`). Écarts corrigés : voir « Corrections hors revue ». | `3f1c43c` |
-| `MetaDictionary/MetaTable` (troisième lot de `MetaObjects` : tables) | 33 | Fichier strict de l'éditeur, sorti de `MetaObjects.{h,cpp}`, qui l'inclut encore. `TableType` et `TemporaryTableDuration` deviennent des `enum class` (`TableType::Iot`, `TemporaryTableDuration::Session`...) ; membres initialisés à leur déclaration ; `writeColumns`, `writePartitions` et les autres fonctions d'écriture quittent l'interface publique pour des fonctions nommées internes ; le tri des contraintes (`least_constaint`, qui rendait un `int`) devient `isWrittenBefore` dans `MetaConstraint`, partagé avec `View` ; `_CHECK_AND_THROW_` remplacé par `std::runtime_error` (mêmes messages, sans `_ASSERTE`). Appelants adaptés : `Loader_Table.cpp`, `ExtractSchemaHelpers.cpp`. Écarts corrigés : voir « Corrections hors revue ». | `1752f50` |
-| `MetaDictionary/MetaTrigger`, `MetaView`, `MetaPlsCode`, `MetaCluster` et `MetaSnapshotLog` (quatrième lot de `MetaObjects` : triggers, vues, code PL/SQL, types et sources Java, clusters, journaux de vues matérialisées) | 61 | Fichiers stricts de l'éditeur ; `MetaObjects.cpp` disparaît et `MetaObjects.h` ne fait plus qu'inclure les en-têtes des objets. L'analyse de la description d'un trigger devient une classe interne (`TriggerDescriptionAnalyzer`) ; `View::WriteConstraints` et `WriteTriggers` quittent l'interface publique ; les remarques en fin de ligne et les sauts de ligne d'en-tête sont partagés dans `DdlText` (`write_remark`, `write_header_break`, `write_open_text_block` pour la contrainte de vue) ; `_CHECK_AND_THROW_` remplacé par `std::runtime_error` (mêmes messages, sans `_ASSERTE`). Appelant adapté : `ExtractSchemaHelpers.cpp`. Écarts corrigés : voir « Corrections hors revue ». | `501f4d0` |
-| `OpenEditor/OEUndo.h` et `OEUndo.cpp` (`UndoStack` et actions annulables) | 53 | Fichiers stricts de l'éditeur (`quality/strict-editor-files.txt`). La pile devient une `std::deque` d'entrées propriétaires (`std::unique_ptr`) qui portent leur groupe et un numéro d'ordre, au lieu d'une liste chaînée de pointeurs nus ; la position sauvegardée est repérée par ce numéro. `UndoContext` ne porte plus le stockage, passé à `Undo` et `Redo` ; « au-dessus de la sauvegarde » devient son champ `m_aboveSaved`. Constructeurs typés (`Position`, `TextReplacement`, `LineStatusPair`, `SettingChange`) ; appelants adaptés dans `OEStorage`, `OEContextSelection.cpp` et `OEDocument` (`UndoFileEncoding`). Sans `#pragma pack(1)`, la mémoire comptée pour la limite de la pile grandit de quelques octets par action. Le bloc `DEBUG_NEW` est retiré. Les trois anomalies sont dans « Corrections hors revue ». La fuite signalée d'une action poussée pendant une annulation n'existait pas : l'action était détruite, un test le garde. | `24741bc` |
-| `OpenEditor/OEStorage.h` et `OEStorage.cpp` (`Storage`, le texte d'un document), avec `OEStorageText.cpp`, `OEStorageEdit.cpp` et `OEStorageBookmarks.cpp` | 101 | Fichiers stricts de l'éditeur. Le fichier de 1 600 lignes est découpé par responsabilité : le cœur (gardes, vues, réglages, recherche, annulation), la lecture et l'écriture du texte, ses modifications, ses signets. Paramètres regroupés en types : `SetText(std::string_view, TextLoad)`, `IndexSpan` pour une partie de ligne, `Position`, `LineStatusPair`, `SearchOptions` ; `GetLineA` rend une `std::string_view`, `GetTextA` et `GetTextW` rendent le texte au lieu de l'écrire dans un tampon (l'enregistrement le copie ensuite dans le fichier projeté, au prix d'une copie du texte en mémoire), `GetMemoryUsage` rend une structure ; `ScanMultilineQuotes` devient `QuoteStateBefore`, qui rend un `QuoteState`, dans `Storage` comme dans `EditContext`. `NotificationDisabler` prend une référence. Les erreurs de conversion de code page lèvent une exception au lieu de vider la ligne. Appelants adaptés dans les contextes d'édition, `OEUndo.cpp`, `OEDocument.cpp`, `OEWorkspaceManager.cpp`, `OEView_2.cpp`, `OEView_5.cpp`, `OEView_6.cpp` et `EditorScriptHandler.cpp`. Le `#pragma warning(disable : 4309)` de `Common/Fastmap.h`, que GCC refuse, est retiré : les instanciations (`bool`, `int`) ne déclenchent pas cet avertissement. `OELanguageManager.h` déclare `HighlighterBase` au lieu d'inclure `OEHighlighter.h`, que seul `OELanguageManager.cpp` inclut désormais : les surligneurs, hors règles strictes, ne sont plus lus avec `OEStorage.cpp`. Les six anomalies sont dans « Corrections hors revue ». `ConvertToCodepage` empile bien deux `UndoSetCodepage` : l'un sert l'annulation, l'autre le rétablissement. | `85bda11` |
-| `OpenEditor/OESettings.h` et `OESettings.cpp` (réglages globaux, réglages des classes de documents, réglages d'un document, gestionnaire des réglages) | 44 | Fichiers stricts de l'éditeur. Chaque propriété est déclarée par une macro qui porte son membre initialisé à sa valeur par défaut et ses accesseurs ; la liste des propriétés lues et écrites par nom dans le fichier de réglages est une table `constexpr` de `SettingAware`, au lieu du `PropertyBinder` de `Common/Properties.h`, que `OESettings.h` n'inclut plus. Le drapeau de notification des setters devient `OpenEditor::Notify` (`No`, `Yes`) au lieu d'un `bool` ; les 158 appels qui passaient `false` sont adaptés. `EFileEncoding`, `EFileFormat` et `EBackupMode` deviennent des `enum class` (`EFileEncoding::UTF8`, `EFileFormat::Unix`, `EBackupMode::BackupDirectory`...), et les propriétés `Encoding`, `FileBackupV2` et `FileCreateAs` prennent leur type ; le fichier de réglages garde les nombres. `KeymapLayoutList` devient une fonction, avec `SetKeymapLayoutList`. `OES_DECL_STREAMABLE_PROPERTY` passe dans `Settings/SQLToolsSettings.h`, son seul autre utilisateur ; `Common/VisualAttributes.h` déclare le constructeur de copie de `VisualAttributesSet` (`= default`). Appelants adaptés : `OEDocument`, `OEWorkspaceManager.cpp`, les pages de réglages de l'éditeur, `OEPropPage.cpp`, `OESettingsXmlStreamer.cpp`, `SqlDocCreater.cpp`, `EditorScriptHandler.cpp`, `SQLTools.cpp`, `OEStorage`. Les trois anomalies sont dans « Corrections hors revue ». | `de8d9a4` |
-| `MetaDictionary/Loader`, `Loader_Synonym`, `Loader_DBLink`, `Loader_Sequence`, `Loader_SnapshotLog` et `Loader_Grant` (chargeurs du dictionnaire, lot 2 du point A.1) | 26 | Fichiers stricts de l'éditeur. Les chargeurs du lot et `LoadObjects` prennent un `ObjectName` (propriétaire, nom) au lieu de deux `const char*`, `LoadObjects` un `RelatedObjects` au lieu de deux booléens ; la chaîne de `stricmp` de `LoadObjects` devient une table type -> chargement, dans le même ordre ; `Loader_Grant` distingue donneur et bénéficiaire par une `enum class`. `Read` lit le texte d'un nombre par `strtoll`, borné à l'`int` comme `atoi` de MSVC, au lieu d'`atoi`. `Text::Substitutor` a un constructeur `explicit`. Appelants adaptés : `DbBrowserList.cpp`, `ExtractSchemaPipeline.cpp`, `SQLWorksheetDoc.cpp`, `TableTransformer.cpp`, `Loader_Table.cpp`. | `4968054` |
-| `MetaDictionary/Loader_PLSCode`, `Loader_Trigger`, `Loader_View`, `Loader_Cluster`, `LongTextReader.h` (chargeurs du dictionnaire, lot 3 du point A.1) | 26 | Fichiers stricts de l'éditeur. Les chargeurs du lot prennent un `ObjectName` au lieu de deux `const char*`. La relecture des textes de triggers et de vues trop longs pour le tampon (64 Ko puis 512 Ko) est une boucle de `LongTextReader.h` au lieu d'une récursion. `Loader_PLSCode` crée le code par une table type -> création au lieu d'une chaîne de `stricmp`, et découpe les lignes par `istringstream` au lieu d'`istrstream` ; `equals_ignoring_case` passe de `Loader.cpp` à `DdlText`. Un trigger `CALL` au corps vide ne lit plus avant le début de la chaîne. Appelants adaptés : `Loader.cpp`, `ExtractSchemaPipeline.cpp`, `TableTransformer.cpp`. Les deux anomalies sont dans « Anomalies corrigées ». | `989be82` |
-| `MetaDictionary/Loader_Constraint` et `Loader_Index` (chargeurs du dictionnaire, lot 4 du point A.1) | 25 | Fichiers stricts de l'éditeur. Les chargeurs du lot prennent un `ObjectName` au lieu de deux `const char*`. `Loader_Index` lit le type d'index par une table nom -> type, substitue les colonnes absentes des anciens serveurs par une table, et lit le stockage des index, partitions et débordements d'IOT par une seule fonction ; les valeurs par défaut des partitions passent par `Loader::ReadPartitionDefault`. `load_part_info` de `Loader_Table` devient `LoadTablePartitioning`, déclarée dans `Loader.h`. La condition d'une contrainte relue seule lève l'erreur prévue quand la contrainte a disparu entre les deux requêtes. Appelants adaptés : `Loader.cpp`, `Loader_Table.cpp`, `Loader_Cluster.cpp`, `Loader_View.cpp`, `TableTransformer.cpp`. L'anomalie est dans « Anomalies corrigées ». | `b5056b6` |
-| `MetaDictionary/Loader_Table`, `PartitionReader`, `VersionedColumns.h` (chargeur des tables, lot 5 du point A.1) | 31 | Fichiers stricts de l'éditeur ; tous les chargeurs le sont. `LoadTables` prend un `ObjectName`. `PartitionReader` lit le stockage, les valeurs par défaut des partitions, le type de partitionnement, la journalisation d'une partition et la partition parente pour `Loader_Table` et `Loader_Index`, qui en avait une copie locale ; `VersionedColumns.h` porte la table des colonnes absentes des anciens serveurs. Le commentaire d'une table ou les textes d'une colonne relus seuls lèvent l'erreur prévue quand l'objet a disparu entre les deux requêtes. Appelants adaptés : `Loader.cpp`, `TableTransformer.cpp`, `ExtractSchemaPipeline.cpp`. | `c32e054` |
+- **`OpenGrid/GridRowIdEdit`** (`18dd153`)
+  - **Tests de caractérisation :** 37
+  - **Changements dans le code :** Lecture du `FROM` découpée en fonctions courtes.
+
+- **`Common/JsonWriter`** (`ca052bd`)
+  - **Tests de caractérisation :** 26
+  - **Changements dans le code :** Décodeur UTF-8 et grammaire des nombres (RFC 8259) découpés selon leurs règles.
+
+- **`Common/SqlNumber`** (`d6f1ade`)
+  - **Tests de caractérisation :** 24
+  - **Changements dans le code :** `std::array` et `bool` au lieu de tableaux bruts, même disposition mémoire (vérifiée par `static_assert`).
+
+- **`Common/SqlFormat`** (`d0f269a`)
+  - **Tests de caractérisation :** 54
+  - **Changements dans le code :** Lecture des modèles par un curseur commun, tables de jetons `constexpr`, `snprintf` retiré. Puis alignement sur `TO_CHAR` (voir plus haut).
+
+- **`Common/SqlValue`** (`028ce53`)
+  - **Tests de caractérisation :** 49
+  - **Changements dans le code :** `Compare` (complexité 88) et `ToSqlLiteral` (77) répartis par type de valeur.
+
+- **`Common/ValueDict`** (`810432a`)
+  - **Tests de caractérisation :** 20
+  - **Changements dans le code :** Table en `std::vector`, sondage et insertion mis en commun.
+
+- **`Common/SqlArena`** (`e638cce`)
+  - **Tests de caractérisation :** 17
+  - **Changements dans le code :** Mémoire tenue par un `std::unique_ptr` avec libérateur dédié.
+
+- **`OpenGrid/ValueTable`** (`bcddbcf`)
+  - **Tests de caractérisation :** 83
+  - **Changements dans le code :** Membres initialisés à la déclaration, types dédiés pour les plages de lignes et de colonnes.
+
+- **`OpenGrid/XlsxCellMap`** (`bb1a6d7`)
+  - **Tests de caractérisation :** 23
+  - **Changements dans le code :** Conversion de chaque type de valeur dans sa propre fonction.
+
+- **`OpenGrid/StringTable`, `CalcLines.h`** (`5dd39e7`)
+  - **Tests de caractérisation :** 22
+  - **Changements dans le code :** Macros de propriétés remplacées par des accesseurs écrits.
+
+- **`SQLWorksheet/PlsSqlParser` (lexeur)** (`91139e4`)
+  - **Tests de caractérisation :** 35
+  - **Changements dans le code :** `EToken` devient un `enum class`. Seul changement voulu : un octet ≥ 0x80 ne passe plus par `isspace` ni `toupper`, indéfinis pour un `char` négatif.
+
+- **`SQLWorksheet/ScriptAnalyser`** (`f7fd3dc`)
+  - **Tests de caractérisation :** 21
+  - **Changements dans le code :** Une seule table `constexpr` des commandes SQL*Plus, d'où sont déduits les deux anciens `switch`.
+
+- **`SQLWorksheet/PlSqlAnalyser`** (`0efb14e`)
+  - **Tests de caractérisation :** 19
+  - **Changements dans le code :** Caractéristiques de chaque type d'instruction dans une table au lieu de trois `switch`.
+
+- **`SQLWorksheet/CommandParser`** (`7a47905`)
+  - **Tests de caractérisation :** 91
+  - **Changements dans le code :** L'API POSIX de `boost::regex`, dont les expressions n'étaient jamais libérées, est remplacée par `std::regex`.
+
+- **`sqlt-launcher` (`LaunchPlan`)** (`fb99378`)
+  - **Tests de caractérisation :** 13
+  - **Changements dans le code :** Logique de lancement séparée de l'interface pour être testée.
+
+- **`Common/PlSqlParserEx` (lexeur de l'éditeur)** (`296c3b3`)
+  - **Tests de caractérisation :** 44
+  - **Changements dans le code :** Un scanner par sorte de jeton. Seul écart possible : la reconnaissance des commandes SQL*Plus ignore la casse des seules lettres ASCII, au lieu de suivre la langue du processus (`_wcsnicmp`).
+
+- **`OpenEditor/DelimitersMap`, `OpenEditor/LineTokenizer` (sortis d'`OEHelpers`)** (`c7f8f20`)
+  - **Tests de caractérisation :** 14
+  - **Changements dans le code :** Table des délimiteurs en `std::bitset` et vecteur trié au lieu de `FastmapW`, chargée de caractères larges (l'appelant décode l'UTF-8). Le découpeur de ligne ne lit plus le caractère qui suit la fin de la ligne.
+
+- **`OpenEditor/MultilineQuotesScanner` (sorti d'`OEHelpers`)** (`e374b08`)
+  - **Tests de caractérisation :** 20
+  - **Changements dans le code :** Lit les lignes par une interface au lieu de `Storage` ; état d'une fin de ligne en `QuoteState` ; réglages en chaînes larges ; table des premiers caractères au lieu de `FastmapW`.
+
+- **`OpenEditor/Searcher` (sorti d'`OEHelpers`)** (`5cbea1b`)
+  - **Tests de caractérisation :** 24
+  - **Changements dans le code :** Lit et modifie le texte par une interface au lieu de `Storage` ; même moteur (API POSIX large de Boost.Regex) ; options, mode et résultat des lots en types dédiés.
+
+- **`OpenEditor/LineId`, `OpenEditor/SequenceId` (sortis d'`OEHelpers`)** (`35dda05`)
+  - **Tests de caractérisation :** 14
+  - **Changements dans le code :** Comparaisons en `bool`, constantes `constexpr`, `assert` au lieu de `_ASSERTE` ; `Sequence` avance par `++` préfixe au lieu du postfixe sans valeur (29 appels adaptés).
+
+- **`OpenEditor/RandomBookmark` (sorti d'`OEHelpers`)** (`a5ac7bc`)
+  - **Tests de caractérisation :** 11
+  - **Changements dans le code :** Bornes en constantes au lieu d'une énumération, lignes en `std::array`, `assert` au lieu de `_ASSERTE` ; le signet avance par `++` préfixe (un appel adapté).
+
+- **`OpenEditor/LineStatusMap` (sorti d'`OEHelpers`)** (`e955704`)
+  - **Tests de caractérisation :** 10
+  - **Changements dans le code :** Lignes en `std::vector` au lieu de `Common::nvector` (même exception, même message ; plus de trace de pile en Debug pour cette exception) ; `Reset` prend une `LineWindow` (deux appels adaptés).
+
+- **`OpenEditor/Position`, `OpenEditor/Square` (sortis d'`OEHelpers`)** (`29adc83`)
+  - **Tests de caractérisation :** 18
+  - **Changements dans le code :** `union` à `struct` anonyme devenues `struct` (le tableau `coordinate[]` n'avait aucun lecteur), champs à 0 par défaut, `clear()` sans `memset` ; `intersect_not_null(a, b)` devient `a.intersects(b)` (deux appels adaptés).
+
+- **`OpenEditor/OutlineProducts` (types du repli, sortis d'`OEHelpers`)** (`6a6e5f7`)
+  - **Tests de caractérisation :** 3 et 24 `static_assert`
+  - **Changements dans le code :** `EOutlineItemType` en `enum class` (`oitBlock` devient `EOutlineItemType::Block` dans 11 fichiers, mêmes valeurs) ; valeurs par défaut des champs `depth` et `type`.
+
+- **`OpenEditor/EditContextBase` (sorti d'`OEHelpers`)** (`9440f36`)
+  - **Tests de caractérisation :** 1
+  - **Changements dans le code :** Paramètres nommés ; destructeur, copie et déplacement protégés.
+
+- **`OpenEditor/BlockMode` (sorti d'`OEHelpers`)** (`b8b09ce`)
+  - **Tests de caractérisation :** 1
+  - **Changements dans le code :** `EBlockMode` en `enum class` aux valeurs fixées, renommage des usages (`ebtStream` devient `EBlockMode::Stream`).
+
+- **`OpenEditor/IndentType` (sorti d'`OEHelpers`)** (`c34fd59`)
+  - **Tests de caractérisation :** 1
+  - **Changements dans le code :** `EIndent` en `enum class` aux valeurs fixées, renommage des usages (`eiAuto` devient `EIndent::Auto`), comparaisons au réglage `int` explicites.
+
+- **`Common/OEString`** (`71fab09`)
+  - **Tests de caractérisation :** 65
+  - **Changements dans le code :** Copies partagées par un `std::shared_ptr` jusqu'à la première modification, texte courant en `std::basic_string_view`. Seuls écarts, sur des cas qu'aucun appelant n'atteignait : une chaîne n'écrit plus dans un texte externe ni dans un tampon partagé (`assign` d'un texte plus court, `reserve`), et une source prise dans son propre texte n'est plus relue après libération.
+
+- **`Common/QuickArray`** (`259c8b6`)
+  - **Tests de caractérisation :** 42
+  - **Changements dans le code :** Tableau sur un `std::vector`, à la croissance d'origine. Écarts : une affectation à soi-même ne vide plus le tableau, et l'ajout ou l'insertion d'un de ses propres éléments ne lit plus un tampon libéré (aucun appelant n'atteignait ces cas) ; une copie réserve exactement ses éléments ; `insert` hors limites lève « invalid QuickArray<T> subscript » au lieu de « invalid FakeArray<T> subscript ».
+
+- **`OpenEditor/StorageString`** (`e85caf1`)
+  - **Tests de caractérisation :** 12
+  - **Changements dans le code :** `ELineStatus` et `EBookmarkGroup` en `enum class`, aux mêmes valeurs. Copie et affectation par défaut, déplacement sans copie ; le paquetage d'un octet est retiré (une ligne passe de 36 à 40 octets en x64) : le `Tag` tient en quatre octets sans lui. Aucun changement de comportement.
+
+- **`OpenEditor/TabColumns` (sorti d'`EditContext`)** (`c4cf833`)
+  - **Tests de caractérisation :** 29
+  - **Changements dans le code :** Conversions entre index et colonnes, `tabify`, `untabify` et découpe de ligne sorties d'`OEContext_4.cpp` et `OEContext_5.cpp` ; `EditContext` délègue. Écarts inatteignables depuis l'éditeur : un pas de tabulation inférieur à 1 lève `std::invalid_argument` au lieu de diviser par zéro, une plage de colonnes inversée donne un texte vide au lieu d'un `append` de longueur négative, et `Tabify` ne lit plus après la fin du texte.
+
+- **`OpenEditor/LineTransforms` et `OpenEditor/LineSplitter` (sortis d'`EditContext`)** (`d47e497`)
+  - **Tests de caractérisation :** 30
+  - **Changements dans le code :** Casse, justification en colonnes et nettoyage des espaces (`OEContext_5.cpp`), découpage d'un texte collé en lignes (`getLine`, `OEContext_4.cpp`) ; `EditContext` délègue, `getLine` est retiré. Écarts inatteignables depuis l'éditeur : centrer un texte plus large que le bloc le rend rogné au lieu de lever `std::length_error`, et la suppression des espaces en trop ne lit plus après la fin d'une ligne qui finit par des espaces autres que blancs.
+
+- **`OpenEditor/WordBounds`, `OpenEditor/LineSorter` et `OpenEditor/CodeFragmentAligner` (sortis d'`EditContext`)** (`32ee06b`)
+  - **Tests de caractérisation :** 46
+  - **Changements dans le code :** Bornes de mots (`OEContext_2.cpp` : Ctrl+Droite et Ctrl+Gauche, suppression et sélection de mot), tri des lignes (`SortFunctor`, `OEContext_3.cpp`) et alignement d'un fragment de code collé (`AlignCodeFragment`) ; `EditContext` délègue. Les deux anomalies du tri sont dans « Corrections hors revue ». Écarts inatteignables depuis l'éditeur : une clé de tri qui commence avant la colonne 1 ou de longueur négative lève `std::invalid_argument` au lieu de lire avant la ligne, et une ligne à tabulation qui contient un caractère nul avant la clé reçoit une clé vide au lieu de lever `std::length_error`.
+
+- **`OpenEditor/OEContext.h`, `OEContext_1.cpp`, `OEContext_4.cpp` et `OEContext_5.cpp` (`EditContext` : liaison au stockage, recherche, conversions entre index et colonnes, balayage d'un bloc et outils de texte)** (`fab6848`)
+  - **Tests de caractérisation :** 48
+  - **Changements dans le code :** Fichiers stricts compilés sous GCC et Clang seulement, avec l'éditeur (`quality/strict-editor-files.txt`). Conversions typées : `inx2pos(Position)`, `pos2inx(Position, bool)`, `std::wstring_view` au lieu du couple pointeur et longueur, `adjustPosByTab(Position, TabSnap)`, `line2buff(ligne, ColumnSpan, texte, SliceFill)`, `GetScanPosition()` rend une `ScanPosition` ; 92 appels adaptés dans `OEContext_2.cpp`, `OEContext_3.cpp` et `OEView_1`, `_2`, `_4`, `_6.cpp`. Le contrôle du stockage (`_CHECK_AND_THROW_`) devient `linkedStorage()`, qui lève `std::runtime_error`, et les accesseurs en ligne de l'en-tête, qui ne le vérifiaient qu'en Debug, passent aussi par lui. `ScanAndReplaceText` confie la réécriture des lignes à `rewriteScannedLines`. Une correspondance trouvée dans un autre texte est rapportée à sa vue par `dynamic_cast`, et lève `std::logic_error` si ce texte n'a pas de vue (avant, accès par un pointeur nul). Le bloc `DEBUG_NEW` est retiré (attribution des fuites en Debug). Écarts inatteignables depuis l'éditeur, dont les appelants passent un bloc non vide et normalisé : un balayage sans bloc lit aussi sa première ligne entière (avant, rien), et un bloc aux coins inversés est lu depuis sa première ligne (avant, depuis le coin de départ).
+
+- **`OpenEditor/OEContext_2.cpp` (`EditContext` : déplacements du curseur, mots sous un point)** (`437f7e1`)
+  - **Tests de caractérisation :** 95
+  - **Changements dans le code :** Fichier strict de l'éditeur (`quality/strict-editor-files.txt`). `_CHECK_ALL_PTR_` devient `linkedStorage()`, en tête des fonctions qui changeraient le curseur avant de lire le texte. `LineWatcher` (surlignage de la ligne courante) devient explicite et non copiable. Chaque ligne est lue une fois. `MoveTo` et `AdjustPosition` partagent le bornage d'une position au texte. Le code commenté et le bloc `DEBUG_NEW` sont retirés. Écart corrigé : voir « Anomalies corrigées ».
+
+- **`OpenEditor/OEContextTyping.cpp` (`EditContext` : saisie, sortie d'`OEContext_3.cpp`)** (`2d2af3c`)
+  - **Tests de caractérisation :** 55
+  - **Changements dans le code :** Fichier strict de l'éditeur (`quality/strict-editor-files.txt`). `_CHECK_ALL_PTR_` devient `linkedStorage()`. Les primitives privées prennent des types (`Position`, `ColumnSpan`, `std::wstring_view`) au lieu de paires d'entiers ; les appels d'`OEContext_3.cpp` sont adaptés. `Backspace` est coupé en deux fonctions, son `catch (std::out_of_range)` remplacé par un contrôle d'index, et la suppression de mot à gauche et à droite partage un seul corps. Le harnais de l'éditeur reçoit la directive `.tabs`. Écart corrigé : voir « Anomalies corrigées ».
+
+- **`OpenEditor/OEContextIndent.cpp` (`EditContext` : indentation, sortie d'`OEContext_3.cpp`)** (`bd06196`)
+  - **Tests de caractérisation :** 77
+  - **Changements dans le code :** Fichier strict de l'éditeur (`quality/strict-editor-files.txt`) : Tab et Maj+Tab sans sélection, Entrée en indentation automatique et intelligente, retrait d'un mot-clé fermant, indentation et désindentation de bloc. `setLineIndent` perd son paramètre de ligne, toujours celle du curseur. La recherche de l'indentation intelligente d'un langage (`FindSmartIndent`) passe dans `OESmartIndent.cpp`, que `LanguageManager::GetSmartIndent` relaie. Deux branches mortes retirées : la garde d'un pas d'indentation nul (les accesseurs bornent à 1) et le retour à 0 d'une sélection après désindentation. Comportement d'origine gardé et testé : Entrée en colonne 0 n'indente jamais la nouvelle ligne.
+
+- **`OpenEditor/OEContextSelection.cpp` (`EditContext` : sélection et annulation, sortie d'`OEContext_3.cpp`)** (`57fbf42`)
+  - **Tests de caractérisation :** 43
+  - **Changements dans le code :** Fichier strict de l'éditeur (`quality/strict-editor-files.txt`) : annuler et refaire, effacer, poser et étendre la sélection, tout sélectionner, sélectionner une ligne, étendre une sélection à des lignes entières. `_CHECK_ALL_PTR_` devient `linkedStorage()`. Annuler et refaire partagent le rétablissement de la sélection enregistrée ; effacer et poser une sélection partagent son repeint. Le code commenté d'`Undo` est retiré. Écart corrigé : voir « Anomalies corrigées ».
+
+- **`OpenEditor/OEContextBlocks.cpp` (`EditContext` : opérations de bloc, sortie d'`OEContext_3.cpp`)** (`5c4be3c`)
+  - **Tests de caractérisation :** 48
+  - **Changements dans le code :** Fichier strict de l'éditeur (`quality/strict-editor-files.txt`) : copier le bloc de la sélection, le coller et le supprimer, en flux et en colonnes. `_CHECK_ALL_PTR_` devient `linkedStorage()`. Chaque mode a ses fonctions (copie, collage, remplissage d'une sélection sans largeur, collage en rectangle, suppression). Branches mortes et `TRACE` retirés. Écart corrigé : voir « Anomalies corrigées ».
+
+- **`OpenEditor/OEContextColumns.cpp` (`EditContext` : opérations en colonnes, sortie d'`OEContext_3.cpp`)** (`b6ec85c`)
+  - **Tests de caractérisation :** 36
+  - **Changements dans le code :** Fichier strict de l'éditeur (`quality/strict-editor-files.txt`) : taper, entourer, indenter, désindenter et effacer à gauche ou à droite dans une sélection en colonnes, après avoir changé en espaces les tabulations du bloc. `ColumnarSurround` prend un `SurroundPair` (ouvrant et fermant) au lieu de deux caractères côte à côte ; son appelant `COEditorView` suit. Le calcul de la désindentation et l'effacement d'une colonne deviennent des fonctions privées (`blanksStartBefore`, `deleteColumn`) ; `ASSERT` devient `assert` ; la désindentation ne parcourt plus les lignes sous la fin du texte, que `DeleteLinePart` ignorait déjà.
+
+- **`OpenEditor/OEContextBulk.cpp` (`EditContext` : tri, lignes à signets, lignes vides, fragments et modèles, Find Match ; dernier reste d'`OEContext_3.cpp`, supprimé)** (`add336a`)
+  - **Tests de caractérisation :** 26
+  - **Changements dans le code :** Fichier strict de l'éditeur (`quality/strict-editor-files.txt`). `_CHECK_ALL_PTR_` devient `linkedStorage()`. Le tri sépare la lecture des clés, la suppression des doublons et le statut ; la suppression des lignes vides et celle des lignes à signets partagent la suppression de la dernière à la première ; Find Match calcule sa sélection à part. `AlignCodeFragment` devient `const`, `ExpandTemplate` prend le modèle par référence constante ; la copie des lignes à signets réserve la place à la suite du tampon reçu. Écart corrigé : voir « Anomalies corrigées ».
+
+- **`MetaDictionary/TextOutput` (écriture du DDL)** (`f97fed9`)
+  - **Tests de caractérisation :** 32
+  - **Changements dans le code :** Fichier strict de l'éditeur (`quality/strict-editor-files.txt`), parce qu'il lit les mots-clés du langage PL/SQL. Une seule fonction virtuelle d'écriture par flux ; la base tient le compteur de lignes. `TextOutputInMEM` garde son texte dans un `std::string` (plus de `malloc` ni de `realloc`, ni de copie implicite qui libérait deux fois le tampon) ; `TextOutputInFILE` prend un `FILE*` et lève `std::runtime_error` ; les mots-clés SQL sont lus une fois. `ExtractSchemaHelpers.cpp`, `SqlDocCreater.cpp` et `DbBrowserList.cpp` sont adaptés ; `OELanguage.h` est corrigé sans effet sur l'exécutable. Écart inatteignable : le compteur de lignes ne s'arrête plus à un caractère nul au milieu d'un tampon (aucun appelant n'en écrit). Écarts corrigés : voir « Anomalies corrigées ».
+
+- **`MetaDictionary/MetaSettings` et `MetaDictionary/MetaDictionary` (réglages d'écriture du DDL, dictionnaire des objets chargés)** (`9c449d1`)
+  - **Tests de caractérisation :** 35
+  - **Changements dans le code :** Fichiers stricts de l'éditeur. `WriteSettings` sans les macros de `Common/Properties.h` : mêmes membres publics, dans le même ordre pour `XmlStreamerBase`, défauts dans les initialiseurs des membres, texte converti comme par `atoi`. `Dictionary` : une table `std::map` par type d'objet, à clé `std::string` et valeurs `std::unique_ptr`, recherches par `std::string_view` (appelants en `const char*` inchangés) ; `XNotFound` et `XAlreadyExists` dérivent de `std::runtime_error` (même `what()`) ; `LookupObject` prend un `ObjectName` et cherche le type dans une table insensible à la casse. `MetaObjects.{h,cpp}`, désormais compilés sous GCC, sont corrigés sans effet sur l'exécutable (inclusions, `explicit`, `override`, membre initialisé, `snprintf`, `istringstream` dont MSVC prenait la longueur pour un mode ignoré). Appelants adaptés : `ExtractSchemaHelpers2.cpp`, `ExtractDDLSettings.h`, `DbBrowserList.cpp`, `DBBrowserIndexList.cpp`, `SqlDocCreater.cpp`, `SQLWorksheetDoc.cpp`. Écart corrigé : voir « Corrections hors revue ».
+
+- **`MetaDictionary/DdlText`, `MetaStorage`, `MetaColumn` et `MetaGrant` (premier lot de `MetaObjects` : texte source du DDL, objet de base et clauses de stockage, colonnes, droits)** (`6424bae`)
+  - **Tests de caractérisation :** 85
+  - **Changements dans le code :** Fichiers stricts de l'éditeur, sortis de `MetaObjects.{h,cpp}`, qui les inclut encore. Fonctions de texte en `std::string_view` ; `DbObject` garde son dictionnaire, son propriétaire et son nom privés (`Owner()`, `Name()`, `SetOwner`, `SetName`) ; `TableStorage::BuildDefault` rend la clause par défaut ; `CharLengthSemantics` devient une `enum class` ; `GrantContainer` tient ses droits dans une `std::map` de `std::unique_ptr` ; `Grant::Write` ne rend plus rien. Appelants adaptés : les `Loader_*.cpp`, `ExtractSchemaHelpers.cpp`, `TableTransformer.cpp`, `ObjectTree_Builder_2.cpp`. Écarts corrigés : voir « Corrections hors revue ».
+
+- **`MetaDictionary/MetaIndex`, `MetaConstraint`, `MetaSequence` et `MetaSynonym` (deuxième lot de `MetaObjects` : index et partitions d'index, contraintes, séquences, synonymes et liens de base)** (`3f1c43c`)
+  - **Tests de caractérisation :** 58
+  - **Changements dans le code :** Fichiers stricts de l'éditeur, sortis de `MetaObjects.{h,cpp}`, qui les inclut encore. `PartitioningType` et `IndexType` deviennent des `enum class` (`PartitioningType::Range`, `IndexType::IotTop`...) ; membres initialisés à leur déclaration (`Sequence::m_bGenerated` ne l'était pas, sans effet : il n'est jamais lu) ; fonctions d'écriture découpées en fonctions nommées ; `snprintf` remplacé par `std::to_string` ; `Constraint::WritePrimaryKeyForIOT` lève `std::runtime_error` sans passer par `_ASSERTE`. Appelants adaptés : `Loader_Index.cpp`, `Loader_Table.cpp`, `MetaObjects.cpp` (`Table`). Écarts corrigés : voir « Corrections hors revue ».
+
+- **`MetaDictionary/MetaTable` (troisième lot de `MetaObjects` : tables)** (`1752f50`)
+  - **Tests de caractérisation :** 33
+  - **Changements dans le code :** Fichier strict de l'éditeur, sorti de `MetaObjects.{h,cpp}`, qui l'inclut encore. `TableType` et `TemporaryTableDuration` deviennent des `enum class` (`TableType::Iot`, `TemporaryTableDuration::Session`...) ; membres initialisés à leur déclaration ; `writeColumns`, `writePartitions` et les autres fonctions d'écriture quittent l'interface publique pour des fonctions nommées internes ; le tri des contraintes (`least_constaint`, qui rendait un `int`) devient `isWrittenBefore` dans `MetaConstraint`, partagé avec `View` ; `_CHECK_AND_THROW_` remplacé par `std::runtime_error` (mêmes messages, sans `_ASSERTE`). Appelants adaptés : `Loader_Table.cpp`, `ExtractSchemaHelpers.cpp`. Écarts corrigés : voir « Corrections hors revue ».
+
+- **`MetaDictionary/MetaTrigger`, `MetaView`, `MetaPlsCode`, `MetaCluster` et `MetaSnapshotLog` (quatrième lot de `MetaObjects` : triggers, vues, code PL/SQL, types et sources Java, clusters, journaux de vues matérialisées)** (`501f4d0`)
+  - **Tests de caractérisation :** 61
+  - **Changements dans le code :** Fichiers stricts de l'éditeur ; `MetaObjects.cpp` disparaît et `MetaObjects.h` ne fait plus qu'inclure les en-têtes des objets. L'analyse de la description d'un trigger devient une classe interne (`TriggerDescriptionAnalyzer`) ; `View::WriteConstraints` et `WriteTriggers` quittent l'interface publique ; les remarques en fin de ligne et les sauts de ligne d'en-tête sont partagés dans `DdlText` (`write_remark`, `write_header_break`, `write_open_text_block` pour la contrainte de vue) ; `_CHECK_AND_THROW_` remplacé par `std::runtime_error` (mêmes messages, sans `_ASSERTE`). Appelant adapté : `ExtractSchemaHelpers.cpp`. Écarts corrigés : voir « Corrections hors revue ».
+
+- **`OpenEditor/OEUndo.h` et `OEUndo.cpp` (`UndoStack` et actions annulables)** (`24741bc`)
+  - **Tests de caractérisation :** 53
+  - **Changements dans le code :** Fichiers stricts de l'éditeur (`quality/strict-editor-files.txt`). La pile devient une `std::deque` d'entrées propriétaires (`std::unique_ptr`) qui portent leur groupe et un numéro d'ordre, au lieu d'une liste chaînée de pointeurs nus ; la position sauvegardée est repérée par ce numéro. `UndoContext` ne porte plus le stockage, passé à `Undo` et `Redo` ; « au-dessus de la sauvegarde » devient son champ `m_aboveSaved`. Constructeurs typés (`Position`, `TextReplacement`, `LineStatusPair`, `SettingChange`) ; appelants adaptés dans `OEStorage`, `OEContextSelection.cpp` et `OEDocument` (`UndoFileEncoding`). Sans `#pragma pack(1)`, la mémoire comptée pour la limite de la pile grandit de quelques octets par action. Le bloc `DEBUG_NEW` est retiré. Les trois anomalies sont dans « Corrections hors revue ». La fuite signalée d'une action poussée pendant une annulation n'existait pas : l'action était détruite, un test le garde.
+
+- **`OpenEditor/OEStorage.h` et `OEStorage.cpp` (`Storage`, le texte d'un document), avec `OEStorageText.cpp`, `OEStorageEdit.cpp` et `OEStorageBookmarks.cpp`** (`85bda11`)
+  - **Tests de caractérisation :** 101
+  - **Changements dans le code :** Fichiers stricts de l'éditeur. Le fichier de 1 600 lignes est découpé par responsabilité : le cœur (gardes, vues, réglages, recherche, annulation), la lecture et l'écriture du texte, ses modifications, ses signets. Paramètres regroupés en types : `SetText(std::string_view, TextLoad)`, `IndexSpan` pour une partie de ligne, `Position`, `LineStatusPair`, `SearchOptions` ; `GetLineA` rend une `std::string_view`, `GetTextA` et `GetTextW` rendent le texte au lieu de l'écrire dans un tampon (l'enregistrement le copie ensuite dans le fichier projeté, au prix d'une copie du texte en mémoire), `GetMemoryUsage` rend une structure ; `ScanMultilineQuotes` devient `QuoteStateBefore`, qui rend un `QuoteState`, dans `Storage` comme dans `EditContext`. `NotificationDisabler` prend une référence. Les erreurs de conversion de code page lèvent une exception au lieu de vider la ligne. Appelants adaptés dans les contextes d'édition, `OEUndo.cpp`, `OEDocument.cpp`, `OEWorkspaceManager.cpp`, `OEView_2.cpp`, `OEView_5.cpp`, `OEView_6.cpp` et `EditorScriptHandler.cpp`. Le `#pragma warning(disable : 4309)` de `Common/Fastmap.h`, que GCC refuse, est retiré : les instanciations (`bool`, `int`) ne déclenchent pas cet avertissement. `OELanguageManager.h` déclare `HighlighterBase` au lieu d'inclure `OEHighlighter.h`, que seul `OELanguageManager.cpp` inclut désormais : les surligneurs, hors règles strictes, ne sont plus lus avec `OEStorage.cpp`. Les six anomalies sont dans « Corrections hors revue ». `ConvertToCodepage` empile bien deux `UndoSetCodepage` : l'un sert l'annulation, l'autre le rétablissement.
+
+- **`OpenEditor/OESettings.h` et `OESettings.cpp` (réglages globaux, réglages des classes de documents, réglages d'un document, gestionnaire des réglages)** (`de8d9a4`)
+  - **Tests de caractérisation :** 44
+  - **Changements dans le code :** Fichiers stricts de l'éditeur. Chaque propriété est déclarée par une macro qui porte son membre initialisé à sa valeur par défaut et ses accesseurs ; la liste des propriétés lues et écrites par nom dans le fichier de réglages est une table `constexpr` de `SettingAware`, au lieu du `PropertyBinder` de `Common/Properties.h`, que `OESettings.h` n'inclut plus. Le drapeau de notification des setters devient `OpenEditor::Notify` (`No`, `Yes`) au lieu d'un `bool` ; les 158 appels qui passaient `false` sont adaptés. `EFileEncoding`, `EFileFormat` et `EBackupMode` deviennent des `enum class` (`EFileEncoding::UTF8`, `EFileFormat::Unix`, `EBackupMode::BackupDirectory`...), et les propriétés `Encoding`, `FileBackupV2` et `FileCreateAs` prennent leur type ; le fichier de réglages garde les nombres. `KeymapLayoutList` devient une fonction, avec `SetKeymapLayoutList`. `OES_DECL_STREAMABLE_PROPERTY` passe dans `Settings/SQLToolsSettings.h`, son seul autre utilisateur ; `Common/VisualAttributes.h` déclare le constructeur de copie de `VisualAttributesSet` (`= default`). Appelants adaptés : `OEDocument`, `OEWorkspaceManager.cpp`, les pages de réglages de l'éditeur, `OEPropPage.cpp`, `OESettingsXmlStreamer.cpp`, `SqlDocCreater.cpp`, `EditorScriptHandler.cpp`, `SQLTools.cpp`, `OEStorage`. Les trois anomalies sont dans « Corrections hors revue ».
+
+- **`MetaDictionary/Loader`, `Loader_Synonym`, `Loader_DBLink`, `Loader_Sequence`, `Loader_SnapshotLog` et `Loader_Grant` (chargeurs du dictionnaire, lot 2 du point A.1)** (`4968054`)
+  - **Tests de caractérisation :** 26
+  - **Changements dans le code :** Fichiers stricts de l'éditeur. Les chargeurs du lot et `LoadObjects` prennent un `ObjectName` (propriétaire, nom) au lieu de deux `const char*`, `LoadObjects` un `RelatedObjects` au lieu de deux booléens ; la chaîne de `stricmp` de `LoadObjects` devient une table type -> chargement, dans le même ordre ; `Loader_Grant` distingue donneur et bénéficiaire par une `enum class`. `Read` lit le texte d'un nombre par `strtoll`, borné à l'`int` comme `atoi` de MSVC, au lieu d'`atoi`. `Text::Substitutor` a un constructeur `explicit`. Appelants adaptés : `DbBrowserList.cpp`, `ExtractSchemaPipeline.cpp`, `SQLWorksheetDoc.cpp`, `TableTransformer.cpp`, `Loader_Table.cpp`.
+
+- **`MetaDictionary/Loader_PLSCode`, `Loader_Trigger`, `Loader_View`, `Loader_Cluster`, `LongTextReader.h` (chargeurs du dictionnaire, lot 3 du point A.1)** (`989be82`)
+  - **Tests de caractérisation :** 26
+  - **Changements dans le code :** Fichiers stricts de l'éditeur. Les chargeurs du lot prennent un `ObjectName` au lieu de deux `const char*`. La relecture des textes de triggers et de vues trop longs pour le tampon (64 Ko puis 512 Ko) est une boucle de `LongTextReader.h` au lieu d'une récursion. `Loader_PLSCode` crée le code par une table type -> création au lieu d'une chaîne de `stricmp`, et découpe les lignes par `istringstream` au lieu d'`istrstream` ; `equals_ignoring_case` passe de `Loader.cpp` à `DdlText`. Un trigger `CALL` au corps vide ne lit plus avant le début de la chaîne. Appelants adaptés : `Loader.cpp`, `ExtractSchemaPipeline.cpp`, `TableTransformer.cpp`. Les deux anomalies sont dans « Anomalies corrigées ».
+
+- **`MetaDictionary/Loader_Constraint` et `Loader_Index` (chargeurs du dictionnaire, lot 4 du point A.1)** (`b5056b6`)
+  - **Tests de caractérisation :** 25
+  - **Changements dans le code :** Fichiers stricts de l'éditeur. Les chargeurs du lot prennent un `ObjectName` au lieu de deux `const char*`. `Loader_Index` lit le type d'index par une table nom -> type, substitue les colonnes absentes des anciens serveurs par une table, et lit le stockage des index, partitions et débordements d'IOT par une seule fonction ; les valeurs par défaut des partitions passent par `Loader::ReadPartitionDefault`. `load_part_info` de `Loader_Table` devient `LoadTablePartitioning`, déclarée dans `Loader.h`. La condition d'une contrainte relue seule lève l'erreur prévue quand la contrainte a disparu entre les deux requêtes. Appelants adaptés : `Loader.cpp`, `Loader_Table.cpp`, `Loader_Cluster.cpp`, `Loader_View.cpp`, `TableTransformer.cpp`. L'anomalie est dans « Anomalies corrigées ».
+
+- **`MetaDictionary/Loader_Table`, `PartitionReader`, `VersionedColumns.h` (chargeur des tables, lot 5 du point A.1)** (`c32e054`)
+  - **Tests de caractérisation :** 31
+  - **Changements dans le code :** Fichiers stricts de l'éditeur ; tous les chargeurs le sont. `LoadTables` prend un `ObjectName`. `PartitionReader` lit le stockage, les valeurs par défaut des partitions, le type de partitionnement, la journalisation d'une partition et la partition parente pour `Loader_Table` et `Loader_Index`, qui en avait une copie locale ; `VersionedColumns.h` porte la table des colonnes absentes des anciens serveurs. Le commentaire d'une table ou les textes d'une colonne relus seuls lèvent l'erreur prévue quand l'objet a disparu entre les deux requêtes. Appelants adaptés : `Loader.cpp`, `TableTransformer.cpp`, `ExtractSchemaPipeline.cpp`.
 
 Les en-têtes communs qu'incluent ces modules (`ExceptionHelper.h`, `MyUtf.h`, `StrHelpers.h`, `QuickArray.h`, `OEString.h`, `OEHelpers.h`) ont été rendus compilables sous GCC et sans MFC, sans changement de comportement de l'application (`56da25c`).
 
@@ -211,32 +620,30 @@ Pour tester les chargeurs du dictionnaire sans base (point A.1, lot 1, 2026-12-0
 
 Uniquement du code qu'aucun autre fichier n'appelait.
 
-| Élément | Raison | Commit |
-|---|---|---|
-| Classe `PlSqlParser` (`Common/PlSqlParser.cpp`) | Jamais instanciée : l'éditeur utilise `PlSqlParserEx`, qui n'en dérive pas. Les types encore utilisés restent dans `PlSqlParser.h`. | `78ee515` |
-| `SQLWorksheet/BindParser.{h,cpp}` | Jamais instanciée : les variables de liaison sont relevées par `ScriptAnalyser`. | `91139e4` |
-| `OCI8/Conversions.{h,cpp}` | Aucun appelant. Le code contenait deux défauts restés sans effet : écriture d'un octet après la fin d'un tampon, et indexation d'une table par un `char` signé. | `e426451` |
-| `q_ident_char`, `CommandParser::IsEmpty/IsCompleted/IsExecutable` et quelques paramètres jamais passés | Aucun appelant. | `91139e4`, `7a47905` |
-| `DelimitersMap::Get`, `DelimitersMap::m_cszDefDelimiters`, `LineTokenizer::cbSpaceChar`, `cbVirtSpaceChar` et `cbTabChar` | Aucun appelant. | `c7f8f20` |
-| Paramètre `parsingLength` de `MultilineQuotesScanner::ScanLine`, index rendus par ses `Add*Quotes`, `spair` d'`OEHighlighter.cpp` | Aucun lecteur. | `e374b08` |
-| Paramètre `persistent` et auto-destruction de `Searcher`, seconde tentative de `Searcher::Find` | Aucun chercheur non persistant n'était attaché ; la condition de la seconde tentative valait toujours 1. | `5cbea1b` |
-| Constructeur `LineStatusMap(int baseLine, int count)` | Aucun appelant : les vues et le harnais créent la carte vide, puis la remplissent par `Reset`. | `e955704` |
-| `ConnectData::Encrypt` à l'ancien format et `entropy_fun` (`ConnectData/ConnectData2.cpp`) | Remplacés par `SecretKeyring` ; l'ancien format n'est plus que lu, pour la migration (`LegacyDecrypt`). | `e753c8b` |
-| `OpenEditor/OEHelpers.h` | Vidé par le découpage en composants ; chaque fichier inclut les en-têtes de ce qu'il utilise, et les noms que ses `using` importaient dans le namespace `OpenEditor` sont qualifiés là où ils manquaient. | `241e010` |
-| `OEString::first`, `max_size`, `is_static_str`, `Common/OEString.cpp` | Aucun appelant ; le `.cpp` ne contenait qu'un namespace vide. | `71fab09` |
-| `QuickArray::init`, `first`, `last() const`, `push_back()`, `swap`, `cut`, `free`, `extract`, `operator new`, `Common/QuickArray.cpp` (`FakeArray`) | Aucun appelant ; `FakeArray` ne servait qu'à `QuickArray`. | `259c8b6` |
-| `Common/RecArray.{h,cpp}`, `ConnectData/ConnectData3.cpp` | Aucun appelant : `RecArray` n'était inclus par aucun fichier ; `ConnectData3.cpp` ne contenait que deux fonctions `static` inutilisées et l'ancien import des connexions depuis le registre, en commentaire. | `b22bb97` |
-| `TextOutputInMFCFile`, `TextOutput::Fill`, `GetIndent` et `IsLowerDBName`, `TextOutputInMEM::Realloc` et `operator const char*`, `CHECK_OPER_ERROR` et `CHECK_WRITE_ERROR` de `TextOutput.cpp` (`MetaDictionary/TextOutput`) | Aucun appelant, sauf `Realloc`, qui ne servait qu'à la réserve de 256 et 64 Ko des tampons de `SqlDocCreater`, et l'opérateur de conversion, remplacé par `GetData()` dans `SqlDocCreater` et `DbBrowserList`. | `f97fed9` |
-| `Dictionary::Destroy*` et `DestroyAll`, `LookupObject` constant, les `Lookup*` constants sauf `LookupUser` et `LookupTablespace`, dix `Enum*`, seize `InitIterators` sans définition, les recherches par clé entière sauf celles des index, contraintes et triggers, `CreateSnapshot`, les typedefs `*Ptr`, `*Map` et `*MapIter`, les constantes `cnDb*` (`MetaDictionary/MetaDictionary`) ; `PlsCode::GetDefExt`, identique à celui de `DbObject` (`MetaDictionary/MetaObjects.h`) | Aucun appelant. `destroy_object` levait `XNotFound` quand l'effacement réussissait, `DestroyAll` oubliait les sources Java, `LookupObject` constant attendait le type `JAVA_SOURCE` au lieu de `JAVA SOURCE`. Seul appelant de `CreateSnapshot` : `Loader_Snapshot.cpp`, hors projet. | `9c449d1` |
-| `GrantContainer::DestroyGrant`, `skip_space`, le tri des droits par `least` et le paramètre `sort` d'`EnumGrants` (`MetaDictionary/MetaObjects`) ; les tests sans effet `IsDefault()` d'un tablespace « DEFAULT » (`Loader_Index.cpp`, `Loader_Table.cpp`) | Aucun appelant pour les deux premiers ; `DestroyGrant` levait `XNotFound` quand l'effacement réussissait. Le tri ne changeait rien : les droits d'un conteneur ont tous le même propriétaire ou le même bénéficiaire. `IsDefault()` ne fait que lire l'état : l'appel n'avait aucun effet (retrait choisi par l'utilisateur, comportement inchangé). | `6424bae` |
-| Classe `Snapshot`, `Loader_Snapshot.cpp`, `Dictionary::LookupSnapshot` et `Loader::LoadSnapshots` (`MetaDictionary`) | Aucun appelant : `LoadSnapshots` n'était jamais appelé et `Loader_Snapshot.cpp` n'était pas dans le projet. `LookupObject` ne connaît plus le type « SNAPSHOT » et répond « Invalid object type » comme pour tout type inconnu. | `501f4d0` |
-| `Loader::Close`, `Loader::m_isOpen` et l'héritage d'`OCI8::Object` (`MetaDictionary/Loader`) | `m_isOpen` n'était jamais mis à vrai : `Close`, appelé par la connexion à la déconnexion, ne changeait rien, et le contrôle « Loader is already open! » d'`Init` passait toujours. | `8b07eef` |
-| `UndoInsertLine`, `UndoBase::AboveSaved`, `GetGroupId`, `SetGroupId` et `IsAppendable`, `UndoStack::IsSavedPos`, `Size` et `debug_checking`, constructeur d'`UndoOverwrite` par `OEStringW` (`OpenEditor/OEUndo`) | `UndoInsertLine` n'était poussée que par `Storage::InsertLine`, appelée seulement pendant une annulation, quand la pile n'enregistre rien ; `Size` était déclarée sans définition ; `debug_checking` n'était appelée que par une macro vide. Les autres servaient à la liste chaînée, remplacée par les numéros d'ordre, ou n'avaient pas d'appelant. Le contrôle `typeid` de `Push` comparait le type d'un pointeur à celui d'un objet : toujours vrai. | `24741bc` |
-| `Storage::GetChar`, `GetCodepageName`, `GetTextLengthW`, `ResetLineStatusOnSave` (fondu dans `SetSavedUndoPos`, son seul appelant), le paramètre `Position*` du constructeur d'`UndoGroup`, `EditContext::GetMemoryUsage` (`OpenEditor/OEStorage`, `OEContext.h`) | Aucun appelant, ou plus d'appelant une fois l'enregistrement passé à `GetTextW` : aucun `UndoGroup` ne recevait de position. | `85bda11` |
-| `GlobalSettings::GetSysPrintMeasuremnt`, `SettingsManager::DestroyClass`, les options `PO_LOAD_ON_INIT_ONLY` posées par le constructeur de `GlobalSettings`, les amis et déclarations anticipées de classes inexistantes (`SettingsManagerReader`, `SettingsManagerWriter`, `TemplateCollectionReader`, `TemplateCollectionWriter`, `SettingsReader`, `SyntaxAnalizer`, `Highlighter`, `Language`) (`OpenEditor/OESettings`) | Aucun appelant ; l'option de chargement n'était lue nulle part. | `de8d9a4` |
-| `MetaDictionary/Config.h` | Ne portait que l'interrupteur de débogage `TEST_LOADING_OVERFLOW` (tampons réduits pour tester la relecture des textes longs), dont `Loader_Table` était le dernier lecteur ; les tests de la fausse session couvrent cette relecture. | `c32e054` |
-| Modèles de dialogue `IDD_PLAN_VIEWER`, `IDD_DB_DELETE`, `IDD_DFP_DIRSELECT` (`SQLTools.rc`, `Controls/DirSelectDlg.dlg`) et `IDD_OE_SQL_FORMAT2` (`OpenEditor/OpenEditorInc.rc`), classe `CDeleteTableDataDlg` (`DatabaseBrowser/DeleteTableDataDlg.{h,cpp}`), branche `_MFC_VER < 0x0600` de `CDirSelectDlg`, commande `View.ExplainPlan` (`ID_SQL_PLAN_VIEWER`) et leurs identifiants | Jamais créés : aucun code n'ouvrait ces modèles ; `CDeleteTableDataDlg` n'était appelée que par un `OnDelete` en commentaire ; la branche de `CDirSelectDlg` ne se compilait qu'avec une MFC antérieure à la 6.0 ; `View.ExplainPlan` n'avait ni gestionnaire, ni menu, ni raccourci. | `0d2a50f` |
-| Page « Fonts and Colors » classique (`Controls/VisualAttributesPage.{h,cpp}`, modèle `IDD_OE_PROP_FONT_COLORS`) et bibliothèque `ColourPickerXP` (`ThirdParty/ColourPickerXP/`) | La page n'était plus créée par aucune feuille de réglages, remplacée par la page en arbre `CVisualAttributesPageTree` ; elle était le seul utilisateur de `ColourPickerXP`, dont la clause « pas d'usage commercial sans la permission de l'auteur » est une restriction que la GPL v3 ne permet pas d'ajouter. | `9b06f0d` |
+- **Classe `PlSqlParser` (`Common/PlSqlParser.cpp`)** (`78ee515`) : Jamais instanciée : l'éditeur utilise `PlSqlParserEx`, qui n'en dérive pas. Les types encore utilisés restent dans `PlSqlParser.h`.
+- **`SQLWorksheet/BindParser.{h,cpp}`** (`91139e4`) : Jamais instanciée : les variables de liaison sont relevées par `ScriptAnalyser`.
+- **`OCI8/Conversions.{h,cpp}`** (`e426451`) : Aucun appelant. Le code contenait deux défauts restés sans effet : écriture d'un octet après la fin d'un tampon, et indexation d'une table par un `char` signé.
+- **`q_ident_char`, `CommandParser::IsEmpty/IsCompleted/IsExecutable` et quelques paramètres jamais passés** (`91139e4`, `7a47905`) : Aucun appelant.
+- **`DelimitersMap::Get`, `DelimitersMap::m_cszDefDelimiters`, `LineTokenizer::cbSpaceChar`, `cbVirtSpaceChar` et `cbTabChar`** (`c7f8f20`) : Aucun appelant.
+- **Paramètre `parsingLength` de `MultilineQuotesScanner::ScanLine`, index rendus par ses `Add*Quotes`, `spair` d'`OEHighlighter.cpp`** (`e374b08`) : Aucun lecteur.
+- **Paramètre `persistent` et auto-destruction de `Searcher`, seconde tentative de `Searcher::Find`** (`5cbea1b`) : Aucun chercheur non persistant n'était attaché ; la condition de la seconde tentative valait toujours 1.
+- **Constructeur `LineStatusMap(int baseLine, int count)`** (`e955704`) : Aucun appelant : les vues et le harnais créent la carte vide, puis la remplissent par `Reset`.
+- **`ConnectData::Encrypt` à l'ancien format et `entropy_fun` (`ConnectData/ConnectData2.cpp`)** (`e753c8b`) : Remplacés par `SecretKeyring` ; l'ancien format n'est plus que lu, pour la migration (`LegacyDecrypt`).
+- **`OpenEditor/OEHelpers.h`** (`241e010`) : Vidé par le découpage en composants ; chaque fichier inclut les en-têtes de ce qu'il utilise, et les noms que ses `using` importaient dans le namespace `OpenEditor` sont qualifiés là où ils manquaient.
+- **`OEString::first`, `max_size`, `is_static_str`, `Common/OEString.cpp`** (`71fab09`) : Aucun appelant ; le `.cpp` ne contenait qu'un namespace vide.
+- **`QuickArray::init`, `first`, `last() const`, `push_back()`, `swap`, `cut`, `free`, `extract`, `operator new`, `Common/QuickArray.cpp` (`FakeArray`)** (`259c8b6`) : Aucun appelant ; `FakeArray` ne servait qu'à `QuickArray`.
+- **`Common/RecArray.{h,cpp}`, `ConnectData/ConnectData3.cpp`** (`b22bb97`) : Aucun appelant : `RecArray` n'était inclus par aucun fichier ; `ConnectData3.cpp` ne contenait que deux fonctions `static` inutilisées et l'ancien import des connexions depuis le registre, en commentaire.
+- **`TextOutputInMFCFile`, `TextOutput::Fill`, `GetIndent` et `IsLowerDBName`, `TextOutputInMEM::Realloc` et `operator const char*`, `CHECK_OPER_ERROR` et `CHECK_WRITE_ERROR` de `TextOutput.cpp` (`MetaDictionary/TextOutput`)** (`f97fed9`) : Aucun appelant, sauf `Realloc`, qui ne servait qu'à la réserve de 256 et 64 Ko des tampons de `SqlDocCreater`, et l'opérateur de conversion, remplacé par `GetData()` dans `SqlDocCreater` et `DbBrowserList`.
+- **`Dictionary::Destroy*` et `DestroyAll`, `LookupObject` constant, les `Lookup*` constants sauf `LookupUser` et `LookupTablespace`, dix `Enum*`, seize `InitIterators` sans définition, les recherches par clé entière sauf celles des index, contraintes et triggers, `CreateSnapshot`, les typedefs `*Ptr`, `*Map` et `*MapIter`, les constantes `cnDb*` (`MetaDictionary/MetaDictionary`) ; `PlsCode::GetDefExt`, identique à celui de `DbObject` (`MetaDictionary/MetaObjects.h`)** (`9c449d1`) : Aucun appelant. `destroy_object` levait `XNotFound` quand l'effacement réussissait, `DestroyAll` oubliait les sources Java, `LookupObject` constant attendait le type `JAVA_SOURCE` au lieu de `JAVA SOURCE`. Seul appelant de `CreateSnapshot` : `Loader_Snapshot.cpp`, hors projet.
+- **`GrantContainer::DestroyGrant`, `skip_space`, le tri des droits par `least` et le paramètre `sort` d'`EnumGrants` (`MetaDictionary/MetaObjects`) ; les tests sans effet `IsDefault()` d'un tablespace « DEFAULT » (`Loader_Index.cpp`, `Loader_Table.cpp`)** (`6424bae`) : Aucun appelant pour les deux premiers ; `DestroyGrant` levait `XNotFound` quand l'effacement réussissait. Le tri ne changeait rien : les droits d'un conteneur ont tous le même propriétaire ou le même bénéficiaire. `IsDefault()` ne fait que lire l'état : l'appel n'avait aucun effet (retrait choisi par l'utilisateur, comportement inchangé).
+- **Classe `Snapshot`, `Loader_Snapshot.cpp`, `Dictionary::LookupSnapshot` et `Loader::LoadSnapshots` (`MetaDictionary`)** (`501f4d0`) : Aucun appelant : `LoadSnapshots` n'était jamais appelé et `Loader_Snapshot.cpp` n'était pas dans le projet. `LookupObject` ne connaît plus le type « SNAPSHOT » et répond « Invalid object type » comme pour tout type inconnu.
+- **`Loader::Close`, `Loader::m_isOpen` et l'héritage d'`OCI8::Object` (`MetaDictionary/Loader`)** (`8b07eef`) : `m_isOpen` n'était jamais mis à vrai : `Close`, appelé par la connexion à la déconnexion, ne changeait rien, et le contrôle « Loader is already open! » d'`Init` passait toujours.
+- **`UndoInsertLine`, `UndoBase::AboveSaved`, `GetGroupId`, `SetGroupId` et `IsAppendable`, `UndoStack::IsSavedPos`, `Size` et `debug_checking`, constructeur d'`UndoOverwrite` par `OEStringW` (`OpenEditor/OEUndo`)** (`24741bc`) : `UndoInsertLine` n'était poussée que par `Storage::InsertLine`, appelée seulement pendant une annulation, quand la pile n'enregistre rien ; `Size` était déclarée sans définition ; `debug_checking` n'était appelée que par une macro vide. Les autres servaient à la liste chaînée, remplacée par les numéros d'ordre, ou n'avaient pas d'appelant. Le contrôle `typeid` de `Push` comparait le type d'un pointeur à celui d'un objet : toujours vrai.
+- **`Storage::GetChar`, `GetCodepageName`, `GetTextLengthW`, `ResetLineStatusOnSave` (fondu dans `SetSavedUndoPos`, son seul appelant), le paramètre `Position*` du constructeur d'`UndoGroup`, `EditContext::GetMemoryUsage` (`OpenEditor/OEStorage`, `OEContext.h`)** (`85bda11`) : Aucun appelant, ou plus d'appelant une fois l'enregistrement passé à `GetTextW` : aucun `UndoGroup` ne recevait de position.
+- **`GlobalSettings::GetSysPrintMeasuremnt`, `SettingsManager::DestroyClass`, les options `PO_LOAD_ON_INIT_ONLY` posées par le constructeur de `GlobalSettings`, les amis et déclarations anticipées de classes inexistantes (`SettingsManagerReader`, `SettingsManagerWriter`, `TemplateCollectionReader`, `TemplateCollectionWriter`, `SettingsReader`, `SyntaxAnalizer`, `Highlighter`, `Language`) (`OpenEditor/OESettings`)** (`de8d9a4`) : Aucun appelant ; l'option de chargement n'était lue nulle part.
+- **`MetaDictionary/Config.h`** (`c32e054`) : Ne portait que l'interrupteur de débogage `TEST_LOADING_OVERFLOW` (tampons réduits pour tester la relecture des textes longs), dont `Loader_Table` était le dernier lecteur ; les tests de la fausse session couvrent cette relecture.
+- **Modèles de dialogue `IDD_PLAN_VIEWER`, `IDD_DB_DELETE`, `IDD_DFP_DIRSELECT` (`SQLTools.rc`, `Controls/DirSelectDlg.dlg`) et `IDD_OE_SQL_FORMAT2` (`OpenEditor/OpenEditorInc.rc`), classe `CDeleteTableDataDlg` (`DatabaseBrowser/DeleteTableDataDlg.{h,cpp}`), branche `_MFC_VER < 0x0600` de `CDirSelectDlg`, commande `View.ExplainPlan` (`ID_SQL_PLAN_VIEWER`) et leurs identifiants** (`0d2a50f`) : Jamais créés : aucun code n'ouvrait ces modèles ; `CDeleteTableDataDlg` n'était appelée que par un `OnDelete` en commentaire ; la branche de `CDirSelectDlg` ne se compilait qu'avec une MFC antérieure à la 6.0 ; `View.ExplainPlan` n'avait ni gestionnaire, ni menu, ni raccourci.
+- **Page « Fonts and Colors » classique (`Controls/VisualAttributesPage.{h,cpp}`, modèle `IDD_OE_PROP_FONT_COLORS`) et bibliothèque `ColourPickerXP` (`ThirdParty/ColourPickerXP/`)** (`9b06f0d`) : La page n'était plus créée par aucune feuille de réglages, remplacée par la page en arbre `CVisualAttributesPageTree` ; elle était le seul utilisateur de `ColourPickerXP`, dont la clause « pas d'usage commercial sans la permission de l'auteur » est une restriction que la GPL v3 ne permet pas d'ajouter.
 
 ## Changements visibles dans l'interface
 
@@ -263,7 +670,7 @@ Avec un changement de fonctionnement :
 
 ## Bibliothèques tierces
 
-Aucune bibliothèque n'a été retirée : `SQLTools.vcxproj` compile les mêmes fichiers tiers qu'à l'origine. Les licences ci-dessous sont celles qu'indiquent les fichiers eux-mêmes.
+Seule `ColourPickerXP` a été retirée (voir sa ligne ci-dessous) ; pour le reste, `SQLTools.vcxproj` compile les mêmes fichiers tiers qu'à l'origine. Les licences ci-dessous sont celles qu'indiquent les fichiers eux-mêmes.
 
 | Composant | Auteur | Licence indiquée | État |
 |---|---|---|---|
