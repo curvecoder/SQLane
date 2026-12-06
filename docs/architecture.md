@@ -1,6 +1,6 @@
 # SQLane architecture
 
-This page explains how SQLane is put together: its modules, how work is split between threads, how query results are held in memory, how stored passwords are protected, and how the code is checked. It describes the code as it is; the reasons behind the changes made since SQLTools 2.5 are in [changes-from-original.md](changes-from-original.md) (in French).
+This page explains how SQLane is put together: its modules, how work is split between threads, how query results are held in memory, how stored passwords are protected, and how the code is checked. It describes the code as it is; the reasons behind the changes made since SQLTools 2.5 are in [changes-from-original.md](changes-from-original.md).
 
 ## Two builds of one code base
 

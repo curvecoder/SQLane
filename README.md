@@ -19,7 +19,7 @@
 
 SQLane is based on SQLTools 2.5 build 5, a free Oracle development tool written by Aleksey Kochetov and released under the GNU General Public License. It is **not** an official release: the original author has not produced, reviewed or endorsed it, so please report SQLane problems on [this repository's issues page](https://github.com/curvecoder/SQLane/issues), not to him.
 
-The original sources were imported unchanged (commit `526881c`), and every change since then is in the Git history. [NOTICE.md](NOTICE.md) gives the attribution and licence details. [docs/changes-from-original.md](docs/changes-from-original.md) (in French) explains every change: fixed defects, rewritten and removed code, visible changes, and the state of each third-party library.
+The original sources were imported unchanged (commit `526881c`), and every change since then is in the Git history. [NOTICE.md](NOTICE.md) gives the attribution and licence details. [docs/changes-from-original.md](docs/changes-from-original.md) explains every change: fixed defects, rewritten and removed code, visible changes, and the state of each third-party library.
 
 SQLane keeps its own settings (`%APPDATA%\SQLane` and `HKCU\Software\SQLane`), so it can run side by side with SQLTools. On first launch it offers to import the SQLTools settings, which it only reads.
 
@@ -30,6 +30,8 @@ SQLane keeps its own settings (`%APPDATA%\SQLane` and `HKCU\Software\SQLane`), s
 - **Interface.** Flat theme, redrawn 32-bit toolbar icons (Fluent UI System Icons), Segoe UI dialogs, and scaling to the DPI of the primary screen.
 - **Markdown export.** Copy or export a result grid or an explain plan as a GitHub Flavored Markdown table.
 - **Tested core.** The parts of the code that do not depend on MFC are built with CMake, under strict warnings, and covered by unit tests on Windows and Linux.
+
+The full list of changes, with the commit of each one, is in [docs/changes-from-original.md](docs/changes-from-original.md); [docs/changes-inventory.md](docs/changes-inventory.md) lists every file touched.
 
 ## Requirements
 
