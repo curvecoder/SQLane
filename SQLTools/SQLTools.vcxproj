@@ -1497,14 +1497,18 @@
     <ClCompile Include="MetaDictionary\Loader_Cluster.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="MetaDictionary\Loader_Constraint.cpp" />
+    <ClCompile Include="MetaDictionary\Loader_Constraint.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_DBLink.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_Grant.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="MetaDictionary\Loader_Index.cpp" />
+    <ClCompile Include="MetaDictionary\Loader_Index.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_PLSCode.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>

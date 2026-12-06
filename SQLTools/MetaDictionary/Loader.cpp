@@ -37,6 +37,7 @@
 #include <cstdlib>
 #include <iterator>
 #include <limits>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -220,15 +221,13 @@ constexpr std::array<ObjectTypeLoad, 20> ObjectTypeLoads{{
      }},
     {"TYPE", LoadTypes},
     {"TYPE BODY", LoadTypeBodies},
-    {"INDEX",
-     [](Loader& loader, const ObjectsRequest& request) {
-         loader.LoadIndexes(request.owner.c_str(), request.name.c_str(), request.useLike);
-     }},
+    {"INDEX", [](Loader& loader,
+                 const ObjectsRequest& request) { loader.LoadIndexes(request.Object(), request.useLike); }},
     // The type of the constraint is not known here: the index of a primary or unique key is loaded with it.
     {"CONSTRAINT",
      [](Loader& loader, const ObjectsRequest& request) {
-         loader.LoadConstraints(request.owner.c_str(), request.name.c_str(), request.useLike);
-         loader.LoadIndexes(request.owner.c_str(), request.name.c_str(), request.useLike);
+         loader.LoadConstraints(request.Object(), request.useLike);
+         loader.LoadIndexes(request.Object(), request.useLike);
      }},
 }};
 
@@ -285,6 +284,18 @@ void Loader::Read(const DictionaryQuery& cur, int col, Variable<bool>& value, st
 }
 
 // TODO: change this logic because loading thousands of tablespaces can take a while
+std::optional<int> Loader::ReadPartitionDefault(const DictionaryQuery& cur, int col)
+{
+    if (cur.IsNull(col)) {
+        return std::nullopt;
+    }
+    const std::string text = cur.ToString(col);
+    if (text == "DEFAULT") {
+        return std::nullopt;
+    }
+    return LeadingInteger(text);
+}
+
 void Loader::Init()
 {
     if (!m_session->IsOpen()) {

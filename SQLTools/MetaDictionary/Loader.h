@@ -22,11 +22,13 @@
 #include "MetaDictionary/DictionarySession.h"
 #include "MetaDictionary/MetaDictionary.h"
 
+#include <optional>
 #include <string>
 #include <string_view>
 
 namespace OraMetaDict {
 
+class Table;
 class WriteSettings;
 template <class T> class Variable;
 
@@ -53,7 +55,8 @@ public:
 
     void LoadClusters(const ObjectName& object, bool useLike);
     void LoadTables(const char* owner, const char* name, bool useLike);
-    void LoadRefFkConstraints(const char* owner, const char* name, bool useLike);
+    /// The foreign keys that reference the primary and unique keys of the tables named object.name.
+    void LoadRefFkConstraints(const ObjectName& object, bool useLike);
     /// byTable: the triggers of the tables or views named object.name, else the triggers named so.
     void LoadTriggers(const ObjectName& object, bool byTable, bool useLike);
     void LoadViews(const ObjectName& object, bool useLike, bool skipConstraints = false);
@@ -92,8 +95,8 @@ public:
     void LoadDBLinks(const ObjectName& object, bool useLike);
     void LoadSnapshotLogs(const ObjectName& object, bool useLike);
 
-    void LoadIndexes(const char* owner, const char* name, bool useLike);
-    void LoadConstraints(const char* owner, const char* name, bool useLike);
+    void LoadIndexes(const ObjectName& object, bool useLike);
+    void LoadConstraints(const ObjectName& object, bool useLike);
 
     /// True when the text starts with Y or y after its leading blanks: the YES and Y flags of the dictionary.
     [[nodiscard]] static bool IsYes(std::string_view text);
@@ -105,13 +108,19 @@ public:
     static void ReadYes(const DictionaryQuery& cur, int col, Variable<bool>& value);
     /// True when the column holds trueValue.
     static void Read(const DictionaryQuery& cur, int col, Variable<bool>& value, std::string_view trueValue);
+    /// A DEF_* column of all_part_tables or all_part_indexes: its leading integer, as atoi read it, or
+    /// nothing when it is NULL or DEFAULT (the partitions then take the default of their tablespace).
+    [[nodiscard]] static std::optional<int> ReadPartitionDefault(const DictionaryQuery& cur, int col);
 
     [[nodiscard]] const std::string& GetCurrentSchema() const { return m_strCurSchema; }
 
 private:
     void loadPlsCodes(const ObjectName& object, std::string_view type, bool useLike);
-    void loadIndexes(const char* owner, const char* name, bool byTable, bool isCluster, bool useLike);
-    void loadConstraints(const char* owner, const char* name, bool byTable, bool useLike);
+    /// byTable: the indexes of the tables (or clusters, isCluster) named object.name, else the indexes named
+    /// so.
+    void loadIndexes(const ObjectName& object, bool byTable, bool isCluster, bool useLike);
+    /// byTable: the constraints of the tables or views named object.name, else the constraints named so.
+    void loadConstraints(const ObjectName& object, bool byTable, bool useLike);
     /// byTable: the sequences of the identity columns of the tables named object.name (12c and later).
     void loadSequences(const ObjectName& object, bool byTable, bool useLike);
 
@@ -120,5 +129,9 @@ private:
     Dictionary* m_dictionary;
     std::string m_strCurSchema;
 };
+
+/// Loads the partitioning of a table (Loader_Table.cpp): also read for the overflow segment of an
+/// index-organized table.
+void LoadTablePartitioning(DictionarySession& session, Table& table);
 
 } // namespace OraMetaDict

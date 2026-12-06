@@ -173,8 +173,7 @@ void Loader::LoadViews(const ObjectName& object, bool useLike, bool skipConstrai
     LoadViewColumns(*m_session, *m_dictionary, object, useLike);
 
     if (!skipConstraints) {
-        loadConstraints(std::string(object.owner).c_str(), std::string(object.name).c_str(), true /*byTable*/,
-                        useLike);
+        loadConstraints(object, true /*byTable*/, useLike);
     }
 }
 

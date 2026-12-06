@@ -229,8 +229,8 @@ void Loader::LoadClusters(const ObjectName& object, bool useLike)
             found = true;
             const Cluster& cluster = ReadCluster(cur, *m_dictionary);
             if (!cluster.m_bIsHash) {
-                loadIndexes(std::string(object.owner).c_str(), cluster.Name().c_str(), true /*byTable*/,
-                            true /*isCluster*/, false /*useLike*/);
+                loadIndexes(ObjectName{object.owner, cluster.Name()}, true /*byTable*/, true /*isCluster*/,
+                            false /*useLike*/);
             }
         }
     }

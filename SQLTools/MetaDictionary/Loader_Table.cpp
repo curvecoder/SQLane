@@ -216,7 +216,6 @@ namespace OraMetaDict
     static void load_table_body   (DictionaryQuery&, Dictionary&, bool useDba);
     static void load_table_column (DictionaryQuery&, Dictionary&, bool& indentityEncountered);
     static void load_clu_columns  (DictionarySession&, Table&, bool useDba);
-    void load_part_info (DictionarySession&, Table&);
 
 void Loader::LoadTables (const char* owner, const char* name, bool useLike)
 {
@@ -251,8 +250,8 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
         load_table_column(cur, *m_dictionary, indentityEncountered);
     }
 
-    loadIndexes(owner, name, true/*byTable*/, false/*isCluster*/, useLike);
-    loadConstraints(owner, name, true/*byTable*/, useLike);
+    loadIndexes(ObjectName{owner, name}, true/*byTable*/, false/*isCluster*/, useLike);
+    loadConstraints(ObjectName{owner, name}, true/*byTable*/, useLike);
     if (indentityEncountered)
     {
         loadSequences(ObjectName{owner, name}, true /*byTable*/, useLike);
@@ -451,7 +450,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
             Loader::ReadYes(cur, cn_tbl_logging   , table.m_bLogging         );
 
             if (Loader::IsYes(cur.ToString(cn_tbl_partitioned)))
-                load_part_info(cur.Session(), table);
+                LoadTablePartitioning(cur.Session(), table);
         }
         else
         {
@@ -786,7 +785,7 @@ void Loader::LoadTables (const char* owner, const char* name, bool useLike)
         "ORDER BY record_type, partition_position, subpartition_position";
 
     // the procedure is used also for partitioned iot overflow  
-    void load_part_info  (DictionarySession& con, Table& table)
+void LoadTablePartitioning(DictionarySession& con, Table& table)
     {
         table.m_PartitioningType = PartitioningType::None;
         table.m_subpartitioningType = PartitioningType::None;

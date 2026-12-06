@@ -6,8 +6,10 @@
 #include "MetaDictionary/Loader.h"
 #include "MetaDictionary/MetaCluster.h"
 #include "MetaDictionary/MetaColumn.h"
+#include "MetaDictionary/MetaConstraint.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "MetaDictionary/MetaGrant.h"
+#include "MetaDictionary/MetaIndex.h"
 #include "MetaDictionary/MetaPlsCode.h"
 #include "MetaDictionary/MetaSequence.h"
 #include "MetaDictionary/MetaSettings.h"
@@ -24,11 +26,13 @@
 #include <array>
 #include <cstddef>
 #include <limits>
+#include <map>
 #include <set>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 using OraMetaDict::Dictionary;
 using OraMetaDict::DictionaryQuery;
@@ -124,6 +128,97 @@ FakeRow ClusterRow(const std::string& type, FakeValue function)
             "DEFAULT",
             "1",
             "1"};
+}
+
+// A row of ALL_CONSTRAINTS: owner, table, type, name, referenced owner and constraint, delete rule, status,
+// search condition, generated, deferrable, deferred, validated, rely, view related.
+FakeRow ConstraintRow(const char* table, const char* type, const char* name, FakeValue condition)
+{
+    return {"SCOTT",
+            table,
+            type,
+            name,
+            {},
+            {},
+            {},
+            "ENABLED",
+            std::move(condition),
+            "USER NAME",
+            "NOT DEFERRABLE",
+            "IMMEDIATE",
+            "VALIDATED",
+            {},
+            {}};
+}
+
+// A row of ALL_CONS_COLUMNS: owner, constraint, column, position.
+FakeRow ConstraintColumnRow(const char* name, const char* column, const char* position)
+{
+    return {"SCOTT", name, column, position};
+}
+
+// A row of ALL_INDEXES (record type 1): owner, name, type, table owner and name, table type, uniqueness,
+// storage, temporary, generated, logging, compression, prefix length, domain, partitioned, buffer pool,
+// degree, instances.
+FakeRow IndexRow(const char* name, const char* type, const char* partitioned)
+{
+    return {"1",     "SCOTT", name,     type,        "SCOTT",      "EMP", "TABLE",    "UNIQUE",
+            "USERS", "65536", "131072", "1",         "2147483645", {},    "1",        "1",
+            "10",    "2",     "255",    "N",         "N",          "YES", "DISABLED", {},
+            {},      {},      {},       partitioned, "DEFAULT",    "1",   "1"};
+}
+
+// A row of ALL_IND_COLUMNS (record type 2) in the same query: the column name and its position.
+FakeRow IndexColumnRow(const char* name, const char* column, const char* position)
+{
+    FakeRow row(31);
+    row.at(0) = "2";
+    row.at(1) = "SCOTT";
+    row.at(2) = name;
+    row.at(4) = "SCOTT";
+    row.at(5) = "EMP";
+    row.at(6) = column;
+    row.at(9) = position;
+    return row;
+}
+
+// A row of ALL_PART_INDEXES: partitioning and subpartitioning types, locality, defaults, block size,
+// interval.
+FakeRow PartitionInfoRow(const char* type, const char* subpartitionType, FakeValue interval)
+{
+    return {type,
+            subpartitionType,
+            "0",
+            "1",
+            "0",
+            "LOCAL",
+            "USERS",
+            "10",
+            "2",
+            "255",
+            "8",
+            "DEFAULT",
+            "1",
+            "DEFAULT",
+            "0",
+            "0",
+            "2",
+            "NONE",
+            "KEEP",
+            "8192",
+            std::move(interval)};
+}
+
+// A row of ALL_IND_PARTITIONS (P) or ALL_IND_SUBPARTITIONS (S).
+FakeRow PartitionRow(const char* recordType, const char* partition, FakeValue subpartition)
+{
+    return {partition, "1",          std::move(subpartition),
+            {},        "MAXVALUE",   "NO",
+            "USERS",   "10",         "2",
+            "255",     "65536",      "65536",
+            "1",       "2147483645", "0",
+            "1",       "1",          "NO",
+            {},        "DEFAULT",    recordType};
 }
 
 } // namespace
@@ -933,4 +1028,512 @@ TEST_CASE("LoadClusters_WhenNoClusterOnOracle7_SkipsTheColumns")
     CHECK(Contains(sql, "SELECT /*+RULE*/ "));
     CHECK(Contains(sql, "'DEFAULT',NULL,NULL "));
     CHECK(Contains(sql, "cluster_name like :name"));
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Constraints
+
+TEST_CASE("LoadConstraints_WhenCheckConstraintOfALoadedTable_ReadsItAndAttachesItToTheTable")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_cons_columns", {ConstraintColumnRow("EMP_CK", "SAL", "1")});
+    session.AddRows("FROM sys.all_constraints", {ConstraintRow("EMP", "C", "EMP_CK", "  sal > 0 \n")});
+    Dictionary dictionary;
+    dictionary.CreateTable("SCOTT", "EMP");
+    Loader loader(session, dictionary);
+
+    loader.LoadConstraints({"SCOTT", "EMP_CK"}, false);
+
+    const auto& constraint = dictionary.LookupConstraint("SCOTT", "EMP_CK");
+    CHECK(constraint.m_strType == "C");
+    CHECK(constraint.m_strTableName == "EMP");
+    CHECK(constraint.m_strStatus == "ENABLED");
+    CHECK(constraint.m_strSearchCondition == "sal > 0");
+    CHECK(constraint.m_Columns.at(0) == "SAL");
+    CHECK_FALSE(constraint.m_bGenerated);
+    CHECK_FALSE(constraint.m_bNoValidate);
+    CHECK(dictionary.LookupTable("SCOTT", "EMP").m_setConstraints.count("EMP_CK") == 1);
+    CHECK(Contains(session.Queries().at(0).sql, "AND constraint_name = :name"));
+    CHECK(session.Queries().at(0).binds.at(":name") == "EMP_CK");
+}
+
+TEST_CASE("LoadConstraints_WhenFlagsAreSet_ReadsThem")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_cons_columns", {});
+    session.AddRows("FROM sys.all_constraints", {{"SCOTT",
+                                                  "EMP",
+                                                  "U",
+                                                  "SYS_C001",
+                                                  {},
+                                                  {},
+                                                  {},
+                                                  "DISABLED",
+                                                  {},
+                                                  "GENERATED NAME",
+                                                  "DEFERRABLE",
+                                                  "DEFERRED",
+                                                  "NOT VALIDATED",
+                                                  "RELY",
+                                                  "DEPEND ON VIEW"}});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadConstraints({"SCOTT", "SYS_C001"}, false);
+
+    const auto& constraint = dictionary.LookupConstraint("SCOTT", "SYS_C001");
+    CHECK(constraint.m_bGenerated);
+    CHECK(constraint.m_bDeferrable);
+    CHECK(constraint.m_bDeferred);
+    CHECK(constraint.m_bNoValidate);
+    CHECK(constraint.m_bRely);
+    CHECK(constraint.m_bOnView);
+}
+
+TEST_CASE("LoadConstraints_WhenServerIs73_ReadsNullForTheFlagsTheServerDoesNotHave")
+{
+    FakeDictionarySession oracle7(OCI8::esvServer73X);
+    FakeDictionarySession oracle19(OCI8::esvServer19X);
+    Dictionary dictionary7;
+    Dictionary dictionary19;
+    Loader loader7(oracle7, dictionary7);
+    Loader loader19(oracle19, dictionary19);
+
+    loader7.LoadConstraints({"SCOTT", "EMP%"}, true);
+    loader19.LoadConstraints({"SCOTT", "EMP%"}, true);
+
+    const std::string& sql7 = oracle7.Queries().at(0).sql;
+    const std::string& sql19 = oracle19.Queries().at(0).sql;
+    CHECK(Contains(sql7, "SELECT /*+RULE*/ owner"));
+    CHECK(Contains(sql7, "search_condition,NULL,NULL,NULL,NULL,NULL,NULL FROM"));
+    CHECK(Contains(sql7, "constraint_name like :name"));
+    CHECK(Contains(sql19, "search_condition,generated,deferrable,deferred,validated,rely,view_related FROM"));
+    CHECK_FALSE(Contains(sql19, "RULE"));
+}
+
+TEST_CASE("LoadConstraints_WhenSearchConditionOverflowsTheBuffer_ReadsItAgainAlone")
+{
+    const std::string condition(200, 'c');
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_cons_columns", {});
+    session.AddRows("SELECT search_condition FROM", {{condition}});
+    session.AddRows("FROM sys.all_constraints", {ConstraintRow("EMP", "C", "EMP_CK", condition)});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadConstraints({"SCOTT", "EMP_CK"}, false);
+
+    CHECK(dictionary.LookupConstraint("SCOTT", "EMP_CK").m_strSearchCondition == condition);
+    CHECK(session.Queries().at(1).binds.at(":name") == "EMP_CK");
+}
+
+TEST_CASE("LoadConstraints_WhenSearchConditionExceeds4K_Throws")
+{
+    const std::string condition(5000, 'c');
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_cons_columns", {});
+    session.AddRows("SELECT search_condition FROM", {{condition}});
+    session.AddRows("FROM sys.all_constraints", {ConstraintRow("EMP", "C", "EMP_CK", condition)});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadConstraints({"SCOTT", "EMP_CK"}, false), std::runtime_error);
+}
+
+TEST_CASE("LoadConstraints_WhenSearchConditionIsGoneOnRereading_Throws")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_cons_columns", {});
+    session.AddRows("SELECT search_condition FROM", {});
+    session.AddRows("FROM sys.all_constraints", {ConstraintRow("EMP", "C", "EMP_CK", std::string(200, 'c'))});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadConstraints({"SCOTT", "EMP_CK"}, false), std::runtime_error);
+}
+
+TEST_CASE("LoadConstraints_WhenAPrimaryKeyComesBackForEachReference_LoadsItOnce")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_cons_columns", {});
+    session.AddRows("FROM sys.all_constraints",
+                    {ConstraintRow("DEPT", "P", "DEPT_PK", {}), ConstraintRow("DEPT", "P", "DEPT_PK", {})});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadConstraints({"SCOTT", "%"}, true);
+
+    CHECK(dictionary.LookupConstraint("SCOTT", "DEPT_PK").m_strType == "P");
+}
+
+TEST_CASE("LoadConstraints_WhenConstraintIsOnAView_AttachesItToTheView")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_cons_columns", {});
+    session.AddRows("FROM sys.all_constraints",
+                    {ConstraintRow("EMP_V", "O", "EMP_V_RO", {}), ConstraintRow("EMP_V", "U", "EMP_V_UK", {}),
+                     ConstraintRow("NOT_LOADED", "U", "OTHER_UK", {})});
+    Dictionary dictionary;
+    dictionary.CreateView("SCOTT", "EMP_V");
+    Loader loader(session, dictionary);
+
+    loader.LoadConstraints({"SCOTT", "%"}, true);
+
+    const auto& view = dictionary.LookupView("SCOTT", "EMP_V");
+    CHECK(view.m_strViewConstraint == "EMP_V_RO");
+    CHECK(view.m_setConstraints == std::set<std::string>{"EMP_V_UK"});
+    CHECK(dictionary.LookupConstraint("SCOTT", "OTHER_UK").m_strTableName == "NOT_LOADED");
+}
+
+TEST_CASE("LoadRefFkConstraints_WhenTableIsReferenced_LoadsTheForeignKeysThatReferenceIt")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_cons_columns", {ConstraintColumnRow("EMP_DEPT_FK", "DEPTNO", "1")});
+    session.AddRows("FROM sys.all_constraints", {{"SCOTT",
+                                                  "EMP",
+                                                  "R",
+                                                  "EMP_DEPT_FK",
+                                                  "SCOTT",
+                                                  "DEPT_PK",
+                                                  "CASCADE",
+                                                  "ENABLED",
+                                                  {},
+                                                  "USER NAME",
+                                                  "NOT DEFERRABLE",
+                                                  "IMMEDIATE",
+                                                  "VALIDATED",
+                                                  {},
+                                                  {}}});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadRefFkConstraints({"SCOTT", "DEPT"}, false);
+
+    const auto& constraint = dictionary.LookupConstraint("SCOTT", "EMP_DEPT_FK");
+    CHECK(constraint.m_strRConstraintName == "DEPT_PK");
+    CHECK(constraint.m_strDeleteRule == "CASCADE");
+    CHECK(constraint.m_Columns.at(0) == "DEPTNO");
+    CHECK(Contains(session.Queries().at(0).sql, "v2.r_constraint_name = v1.constraint_name"));
+    CHECK(Contains(session.Queries().at(0).sql, "v1.table_name = :name"));
+    CHECK(Contains(session.Queries().at(1).sql, "FROM sys.all_cons_columns v3,"));
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Indexes
+
+TEST_CASE("LoadIndexes_WhenIndexOfALoadedTable_ReadsItsColumnsAndStorage")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_indexes ",
+                    {IndexRow("EMP_PK", "NORMAL", "NO"), IndexColumnRow("EMP_PK", "EMPNO", "1"),
+                     IndexColumnRow("EMP_PK", "ENAME", "2")});
+    Dictionary dictionary;
+    dictionary.CreateTable("SCOTT", "EMP");
+    Loader loader(session, dictionary);
+
+    loader.LoadIndexes({"SCOTT", "EMP_PK"}, false);
+
+    const auto& index = dictionary.LookupIndex("SCOTT", "EMP_PK");
+    CHECK(index.m_Type == OraMetaDict::IndexType::Normal);
+    CHECK_FALSE(index.m_bReverse);
+    CHECK(index.m_bUniqueness);
+    CHECK(index.m_Columns == std::map<int, std::string>{{0, "EMPNO"}, {1, "ENAME"}});
+    CHECK(index.m_strTablespaceName.GetValue() == "USERS");
+    CHECK(index.m_nNextExtent.GetValue() == 131072);
+    CHECK(index.m_nPctFree.GetValue() == 10);
+    CHECK(index.m_nMaxTrans.GetValue() == 255);
+    CHECK(index.m_nPctUsed.IsNull());
+    CHECK(index.m_bLogging.GetValue());
+    CHECK_FALSE(index.m_bIndexCompression);
+    CHECK(dictionary.LookupTable("SCOTT", "EMP").m_setIndexes.count("SCOTT.EMP_PK") == 1);
+    CHECK(Contains(session.Queries().at(0).sql, "WHERE owner = :owner AND index_name = :name"));
+}
+
+TEST_CASE("LoadIndexes_WhenTypeIsReverse_ReadsTheTypeAndTheReverseFlag")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_indexes ", {IndexRow("EMP_I1", "NORMAL/REV", "NO"),
+                                              IndexRow("EMP_I2", "FUNCTION-BASED NORMAL/REV", "NO"),
+                                              IndexRow("EMP_I3", "BITMAP", "NO")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadIndexes({"SCOTT", "EMP%"}, true);
+
+    CHECK(dictionary.LookupIndex("SCOTT", "EMP_I1").m_Type == OraMetaDict::IndexType::Normal);
+    CHECK(dictionary.LookupIndex("SCOTT", "EMP_I1").m_bReverse);
+    CHECK(dictionary.LookupIndex("SCOTT", "EMP_I2").m_Type == OraMetaDict::IndexType::FunctionBased);
+    CHECK(dictionary.LookupIndex("SCOTT", "EMP_I2").m_bReverse);
+    CHECK(dictionary.LookupIndex("SCOTT", "EMP_I3").m_Type == OraMetaDict::IndexType::Bitmap);
+    CHECK_FALSE(dictionary.LookupIndex("SCOTT", "EMP_I3").m_bReverse);
+}
+
+TEST_CASE("LoadIndexes_WhenTypeIsUnknown_Throws")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_indexes ", {IndexRow("EMP_I1", "LOB", "NO")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadIndexes({"SCOTT", "EMP_I1"}, false), std::runtime_error);
+}
+
+TEST_CASE("LoadIndexes_WhenFunctionBased_KeepsTheExpressionsOverTheHiddenColumns")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_ind_expressions", {{"1", "UPPER(\"ENAME\")"}});
+    session.AddRows("FROM sys.all_indexes ",
+                    {IndexRow("EMP_FI", "FUNCTION-BASED NORMAL", "NO"),
+                     IndexColumnRow("EMP_FI", "SYS_NC00009$", "1"), IndexColumnRow("EMP_FI", "EMPNO", "2")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadIndexes({"SCOTT", "EMP_FI"}, false);
+
+    const auto& index = dictionary.LookupIndex("SCOTT", "EMP_FI");
+    CHECK(index.m_Columns == std::map<int, std::string>{{0, "UPPER(\"ENAME\")"}, {1, "EMPNO"}});
+    CHECK(index.m_isExpression == std::map<int, bool>{{0, true}});
+}
+
+TEST_CASE("LoadIndexes_WhenExpressionOverflowsTheBuffer_Throws")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_ind_expressions", {{"1", std::string(5000, 'x')}});
+    session.AddRows("FROM sys.all_indexes ", {IndexRow("EMP_FI", "FUNCTION-BASED BITMAP", "NO")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadIndexes({"SCOTT", "EMP_FI"}, false), std::runtime_error);
+}
+
+TEST_CASE("LoadIndexes_WhenTwoColumnsOfANormalIndexShareAPosition_Throws")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_indexes ",
+                    {IndexRow("EMP_PK", "NORMAL", "NO"), IndexColumnRow("EMP_PK", "EMPNO", "1"),
+                     IndexColumnRow("EMP_PK", "ENAME", "1")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadIndexes({"SCOTT", "EMP_PK"}, false), std::runtime_error);
+}
+
+TEST_CASE("LoadIndexes_WhenTableIsNotLoaded_LeavesTheIndexUnattached")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_indexes ", {IndexRow("EMP_PK", "NORMAL", "NO")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadIndexes({"SCOTT", "EMP_PK"}, false);
+
+    CHECK(dictionary.LookupIndex("SCOTT", "EMP_PK").m_strTableName == "EMP");
+}
+
+TEST_CASE("LoadIndexes_WhenServerIs73_SubstitutesTheColumnsTheServerDoesNotHave")
+{
+    FakeDictionarySession session(OCI8::esvServer73X);
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadIndexes({"SCOTT", "EMP%"}, true);
+
+    const std::string& sql = session.Queries().at(0).sql;
+    CHECK(Contains(sql, "SELECT /*+RULE*/ 1,owner,index_name,'NORMAL',"));
+    CHECK(Contains(sql, "'N','N','YES',NULL,To_Number(NULL),NULL,NULL,NULL,'NO','DEFAULT',NULL,NULL FROM"));
+    CHECK(Contains(sql, "AND index_name like :name"));
+}
+
+TEST_CASE("LoadClusters_WhenClusterOfAnotherSchemaAndTheDbaViewsAreDenied_ThrowsWhatToDoInstead")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_clusters ", {ClusterRow("INDEX", {})});
+    session.FailOn("FROM dba_indexes", 942);
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    std::string message;
+    try {
+        loader.LoadClusters({"SCOTT", "EMP_CLU"}, false);
+    } catch (const std::runtime_error& error) {
+        message = error.what();
+    }
+
+    CHECK(Contains(message, "Reconnect as schema owner"));
+}
+
+TEST_CASE("LoadClusters_WhenTheDbaViewsFailOtherwise_LetsTheErrorGoUp")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_clusters ", {ClusterRow("INDEX", {})});
+    session.FailOn("FROM dba_indexes", 1031);
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadClusters({"SCOTT", "EMP_CLU"}, false), FakeServerError);
+}
+
+TEST_CASE("LoadIndexes_WhenPartitionedByRangeWithoutSubpartitions_ReadsNoSubpartitioning")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_part_indexes", {PartitionInfoRow("RANGE", "NONE", {})});
+    session.AddRows("FROM sys.all_part_key_columns", {{"HIREDATE"}});
+    session.AddRows("FROM sys.all_ind_partitions", {PartitionRow("P", "P2020", {})});
+    session.AddRows("FROM sys.all_indexes ", {IndexRow("EMP_I1", "NORMAL", "YES")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadIndexes({"SCOTT", "EMP_I1"}, false);
+
+    const auto& index = dictionary.LookupIndex("SCOTT", "EMP_I1");
+    CHECK(index.m_PartitioningType == OraMetaDict::PartitioningType::Range);
+    CHECK(index.m_subpartitioningType == OraMetaDict::PartitioningType::None);
+    CHECK(index.m_bLocal);
+    CHECK(index.m_PartKeyColumns == std::vector<std::string>{"HIREDATE"});
+    REQUIRE(index.m_Partitions.size() == 1);
+    CHECK(index.m_Partitions.at(0)->m_strName == "P2020");
+    CHECK_FALSE(Contains(session.Queries().at(3).sql, "all_ind_subpartitions"));
+}
+
+TEST_CASE("LoadIndexes_WhenPartitionDefaultsAreGiven_ReadsTheExtentsInBlocksAndSkipsTheDefaults")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_part_indexes", {PartitionInfoRow("HASH", "NONE", {})});
+    session.AddRows("FROM sys.all_indexes ", {IndexRow("EMP_I1", "NORMAL", "YES")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadIndexes({"SCOTT", "EMP_I1"}, false);
+
+    const auto& index = dictionary.LookupIndex("SCOTT", "EMP_I1");
+    CHECK(index.m_nInitialExtent.GetValue() == 8 * 8192);
+    CHECK(index.m_nNextExtent.GetValue() == 131072);
+    CHECK(index.m_nMinExtents.GetValue() == 1);
+    CHECK(index.m_nMaxExtents.GetValue() == 2147483645);
+    CHECK(index.m_nPctIncrease.GetValue() == 0);
+    CHECK_FALSE(index.m_nPctIncrease.IsNull());
+    CHECK(index.m_nFreeLists.GetValue() == 1);
+    CHECK(index.m_nFreeListGroups.GetValue() == 2);
+    CHECK(index.m_strBufferPool.GetValue() == "KEEP");
+    CHECK(index.m_interval.empty());
+}
+
+TEST_CASE("LoadIndexes_WhenCompositeLocalIndex_AttachesEachSubpartitionToItsPartition")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_part_indexes", {PartitionInfoRow("RANGE", "HASH", {})});
+    session.AddRows("FROM sys.all_ind_partitions",
+                    {PartitionRow("P", "P1", {}), PartitionRow("P", "P2", {}),
+                     PartitionRow("S", "P1", "P1_S1"), PartitionRow("S", "P1", "P1_S2"),
+                     PartitionRow("S", "P2", "P2_S1")});
+    session.AddRows("FROM sys.all_indexes ", {IndexRow("EMP_I1", "NORMAL", "YES")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadIndexes({"SCOTT", "EMP_I1"}, false);
+
+    const auto& index = dictionary.LookupIndex("SCOTT", "EMP_I1");
+    CHECK(index.m_subpartitioningType == OraMetaDict::PartitioningType::Hash);
+    REQUIRE(index.m_Partitions.size() == 2);
+    CHECK(index.m_Partitions.at(0)->m_subpartitions.size() == 2);
+    CHECK(index.m_Partitions.at(1)->m_subpartitions.at(0)->m_strName == "P2_S1");
+    CHECK_FALSE(index.m_Partitions.at(0)->m_bLogging.GetValue());
+    CHECK(index.m_Partitions.at(0)->m_bCompression.IsNull());
+    CHECK(index.m_Partitions.at(0)->m_strHighValue == "MAXVALUE");
+}
+
+TEST_CASE("LoadIndexes_WhenSubpartitionHasNoParent_Throws")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_part_indexes", {PartitionInfoRow("RANGE", "HASH", {})});
+    session.AddRows("FROM sys.all_ind_partitions", {PartitionRow("S", "SYS_P1", "SYS_SUBP1")});
+    session.AddRows("FROM sys.all_indexes ", {IndexRow("EMP_I1", "NORMAL", "YES")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadIndexes({"SCOTT", "EMP_I1"}, false), std::runtime_error);
+}
+
+TEST_CASE("LoadIndexes_WhenSubpartitionOfAnIntervalPartitionHasNoParent_DropsIt")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_part_indexes",
+                    {PartitionInfoRow("RANGE", "HASH", "NUMTOYMINTERVAL(1,'MONTH')")});
+    session.AddRows("FROM sys.all_ind_partitions", {PartitionRow("S", "SYS_P1", "SYS_SUBP1")});
+    session.AddRows("FROM sys.all_indexes ", {IndexRow("EMP_I1", "NORMAL", "YES")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadIndexes({"SCOTT", "EMP_I1"}, false);
+
+    CHECK(dictionary.LookupIndex("SCOTT", "EMP_I1").m_Partitions.empty());
+}
+
+TEST_CASE("LoadIndexes_WhenIotTop_ReadsTheOverflowSegmentOfItsTable")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("sys.all_tables v2", {{"SYS_IOT_OVER_1",
+                                           "50",
+                                           "2",
+                                           "USERS",
+                                           "1",
+                                           "255",
+                                           "65536",
+                                           "65536",
+                                           "1",
+                                           "2147483645",
+                                           {},
+                                           "1",
+                                           "1",
+                                           "10",
+                                           "40",
+                                           "NO",
+                                           "DEFAULT"}});
+    session.AddRows("FROM sys.all_part_indexes", {PartitionInfoRow("RANGE", "NONE", {})});
+    session.AddRows("sys.all_tab_partitions WHERE", {{"P1",
+                                                      "USERS",
+                                                      "10",
+                                                      "40",
+                                                      "1",
+                                                      "255",
+                                                      "65536",
+                                                      "65536",
+                                                      "1",
+                                                      "2147483645",
+                                                      {},
+                                                      "1",
+                                                      "1",
+                                                      "YES",
+                                                      {},
+                                                      "DEFAULT"}});
+    session.AddRows("FROM sys.all_indexes ", {IndexRow("EMP_PK", "IOT - TOP", "YES")});
+    Dictionary dictionary;
+    dictionary.CreateTable("SCOTT", "EMP");
+    Loader loader(session, dictionary);
+
+    loader.LoadIndexes({"SCOTT", "EMP_PK"}, false);
+
+    const auto& index = dictionary.LookupIndex("SCOTT", "EMP_PK");
+    CHECK(index.m_IOTOverflow_PCTThreshold == 50);
+    CHECK(dictionary.LookupTable("SCOTT", "EMP").m_IOTOverflow_includeColumn == 2);
+    CHECK(index.m_IOTOverflow_Storage.m_strTablespaceName.GetValue() == "USERS");
+    CHECK(index.m_IOTOverflow_Storage.m_nPctUsed.GetValue() == 40);
+    CHECK_FALSE(index.m_IOTOverflow_Storage.m_bLogging.GetValue());
+    REQUIRE(index.m_IOTOverflowPartitions.size() == 1);
+    CHECK(index.m_IOTOverflowPartitions.at(0)->m_nPctUsed.GetValue() == 40);
+    CHECK(index.m_IOTOverflowPartitions.at(0)->m_bLogging.GetValue());
+}
+
+TEST_CASE("ReadPartitionDefault_WhenTheColumnIsNullOrDefault_ReturnsNothing")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("SELECT", {{{}, "DEFAULT", "12K", "0"}});
+    DictionaryQuery cur(session, "SELECT");
+    cur.Execute();
+    REQUIRE(cur.Fetch());
+
+    CHECK_FALSE(Loader::ReadPartitionDefault(cur, 0).has_value());
+    CHECK_FALSE(Loader::ReadPartitionDefault(cur, 1).has_value());
+    CHECK(Loader::ReadPartitionDefault(cur, 2) == 12);
+    CHECK(Loader::ReadPartitionDefault(cur, 3) == 0);
 }
