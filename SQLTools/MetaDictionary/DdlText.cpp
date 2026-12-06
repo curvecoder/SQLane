@@ -238,6 +238,11 @@ bool starts_with_ignoring_case(std::string_view text, std::string_view prefix)
            });
 }
 
+bool equals_ignoring_case(std::string_view text, std::string_view other)
+{
+    return text.size() == other.size() && starts_with_ignoring_case(text, other);
+}
+
 int write_header_break(TextOutput& out, bool oneLine)
 {
     if (oneLine) {

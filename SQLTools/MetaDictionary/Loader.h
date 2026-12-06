@@ -51,40 +51,32 @@ public:
     /// current schema. Throws std::runtime_error when the session is not open.
     void Init();
 
-    void LoadClusters(const char* owner, const char* name, bool useLike);
+    void LoadClusters(const ObjectName& object, bool useLike);
     void LoadTables(const char* owner, const char* name, bool useLike);
     void LoadRefFkConstraints(const char* owner, const char* name, bool useLike);
-    void LoadTriggers(const char* owner, const char* name, bool byTable, bool useLike);
-    void LoadViews(const char* owner, const char* name, bool useLike, bool skipConstraints = false);
+    /// byTable: the triggers of the tables or views named object.name, else the triggers named so.
+    void LoadTriggers(const ObjectName& object, bool byTable, bool useLike);
+    void LoadViews(const ObjectName& object, bool useLike, bool skipConstraints = false);
     void LoadSequences(const ObjectName& object, bool useLike);
     void LoadSynonyms(const ObjectName& object, bool useLike);
-    void LoadFunctions(const char* owner, const char* name, bool useLike)
+    void LoadFunctions(const ObjectName& object, bool useLike) { loadPlsCodes(object, "FUNCTION", useLike); }
+    void LoadProcedures(const ObjectName& object, bool useLike)
     {
-        loadPlsCodes(owner, name, "FUNCTION", useLike);
+        loadPlsCodes(object, "PROCEDURE", useLike);
     }
-    void LoadProcedures(const char* owner, const char* name, bool useLike)
+    void LoadPackages(const ObjectName& object, bool useLike) { loadPlsCodes(object, "PACKAGE", useLike); }
+    void LoadPackageBodies(const ObjectName& object, bool useLike)
     {
-        loadPlsCodes(owner, name, "PROCEDURE", useLike);
+        loadPlsCodes(object, "PACKAGE BODY", useLike);
     }
-    void LoadPackages(const char* owner, const char* name, bool useLike)
+    void LoadTypes(const ObjectName& object, bool useLike) { loadPlsCodes(object, "TYPE", useLike); }
+    void LoadTypeBodies(const ObjectName& object, bool useLike)
     {
-        loadPlsCodes(owner, name, "PACKAGE", useLike);
+        loadPlsCodes(object, "TYPE BODY", useLike);
     }
-    void LoadPackageBodies(const char* owner, const char* name, bool useLike)
+    void LoadJavaSources(const ObjectName& object, bool useLike)
     {
-        loadPlsCodes(owner, name, "PACKAGE BODY", useLike);
-    }
-    void LoadTypes(const char* owner, const char* name, bool useLike)
-    {
-        loadPlsCodes(owner, name, "TYPE", useLike);
-    }
-    void LoadTypeBodies(const char* owner, const char* name, bool useLike)
-    {
-        loadPlsCodes(owner, name, "TYPE BODY", useLike);
-    }
-    void LoadJavaSources(const char* owner, const char* name, bool useLike)
-    {
-        loadPlsCodes(owner, name, "JAVA SOURCE", useLike);
+        loadPlsCodes(object, "JAVA SOURCE", useLike);
     }
 
     /// Loads the objects of the type (TABLE, PACKAGE BODY, GRANTEE...; any case), with their triggers and
@@ -117,7 +109,7 @@ public:
     [[nodiscard]] const std::string& GetCurrentSchema() const { return m_strCurSchema; }
 
 private:
-    void loadPlsCodes(const char* owner, const char* name, const char* type, bool useLike);
+    void loadPlsCodes(const ObjectName& object, std::string_view type, bool useLike);
     void loadIndexes(const char* owner, const char* name, bool byTable, bool isCluster, bool useLike);
     void loadConstraints(const char* owner, const char* name, bool byTable, bool useLike);
     /// byTable: the sequences of the identity columns of the tables named object.name (12c and later).

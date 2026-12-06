@@ -791,6 +791,9 @@
     <ClInclude Include="MetaDictionary\Loader.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
+    <ClInclude Include="MetaDictionary\LongTextReader.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
     <ClInclude Include="MetaDictionary\DictionarySession.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>

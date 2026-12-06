@@ -28,11 +28,16 @@ SQLTools/MetaDictionary/DdlText.cpp
 SQLTools/MetaDictionary/DdlText.h
 SQLTools/MetaDictionary/Loader.cpp
 SQLTools/MetaDictionary/Loader.h
+SQLTools/MetaDictionary/Loader_Cluster.cpp
 SQLTools/MetaDictionary/Loader_DBLink.cpp
 SQLTools/MetaDictionary/Loader_Grant.cpp
+SQLTools/MetaDictionary/Loader_PLSCode.cpp
 SQLTools/MetaDictionary/Loader_Sequence.cpp
 SQLTools/MetaDictionary/Loader_SnapshotLog.cpp
 SQLTools/MetaDictionary/Loader_Synonym.cpp
+SQLTools/MetaDictionary/Loader_Trigger.cpp
+SQLTools/MetaDictionary/Loader_View.cpp
+SQLTools/MetaDictionary/LongTextReader.h
 SQLTools/MetaDictionary/MetaDictionary.cpp
 SQLTools/MetaDictionary/MetaDictionary.h
 SQLTools/MetaDictionary/MetaCluster.cpp

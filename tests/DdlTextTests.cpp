@@ -249,3 +249,14 @@ TEST_CASE("write_substituted_clause_WhenNameIsLong_TruncatesToThirtyCharactersWi
 
     CHECK(output.Clause(name) == "&" + std::string(27, 'a') + "_st\n");
 }
+
+TEST_CASE("equals_ignoring_case_WhenTextsDifferOnlyByTheCaseOfTheirLetters_ReturnsTrue")
+{
+    CHECK(OraMetaDict::equals_ignoring_case("Package Body", "PACKAGE BODY"));
+}
+
+TEST_CASE("equals_ignoring_case_WhenOneTextStartsTheOther_ReturnsFalse")
+{
+    CHECK_FALSE(OraMetaDict::equals_ignoring_case("PACKAGE", "PACKAGE BODY"));
+    CHECK_FALSE(OraMetaDict::equals_ignoring_case("PACKAGE BODY", "package"));
+}

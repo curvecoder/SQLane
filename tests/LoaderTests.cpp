@@ -4,13 +4,19 @@
 #include "FakeDictionarySession.h"
 #include "MetaDictionary/DictionarySession.h"
 #include "MetaDictionary/Loader.h"
+#include "MetaDictionary/MetaCluster.h"
+#include "MetaDictionary/MetaColumn.h"
 #include "MetaDictionary/MetaDictionary.h"
 #include "MetaDictionary/MetaGrant.h"
+#include "MetaDictionary/MetaPlsCode.h"
 #include "MetaDictionary/MetaSequence.h"
 #include "MetaDictionary/MetaSettings.h"
 #include "MetaDictionary/MetaSnapshotLog.h"
 #include "MetaDictionary/MetaStorage.h"
 #include "MetaDictionary/MetaSynonym.h"
+#include "MetaDictionary/MetaTable.h"
+#include "MetaDictionary/MetaTrigger.h"
+#include "MetaDictionary/MetaView.h"
 #include "OCI8/ServerVersion.h"
 
 #include <doctest/doctest.h>
@@ -22,6 +28,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 
 using OraMetaDict::Dictionary;
 using OraMetaDict::DictionaryQuery;
@@ -75,6 +82,48 @@ std::size_t QueriesOfLoadObjects(std::string_view type, bool withRelated)
     loader.LoadObjects({"SCOTT", "X"}, type, settings, {withRelated, withRelated}, false);
 
     return session.Queries().size();
+}
+
+// A row of ALL_SOURCE: owner, name, type, line, text.
+FakeRow SourceRow(const char* name, const char* type, const char* line, const std::string& text)
+{
+    return {"SCOTT", name, type, line, text};
+}
+
+// A row of ALL_TRIGGERS: owner, name, table owner and name, referencing names, when clause, description,
+// body, status, action type, base object type.
+FakeRow TriggerRow(const char* name, const char* table, const std::string& body, FakeValue actionType)
+{
+    return {"SCOTT", name, "SCOTT", table,     "REFERENCING NEW AS NEW OLD AS OLD",
+            {},      name, body,    "ENABLED", std::move(actionType),
+            "TABLE"};
+}
+
+// A row of ALL_CLUSTERS: an index cluster unless the type is HASH.
+FakeRow ClusterRow(const std::string& type, FakeValue function)
+{
+    return {"SCOTT",
+            "EMP_CLU",
+            "USERS",
+            "10",
+            "40",
+            "600",
+            "2",
+            "255",
+            "65536",
+            "65536",
+            "1",
+            "2147483645",
+            {},
+            "1",
+            "1",
+            type,
+            std::move(function),
+            type == "HASH" ? FakeValue("150") : FakeValue(),
+            "N",
+            "DEFAULT",
+            "1",
+            "1"};
 }
 
 } // namespace
@@ -492,4 +541,396 @@ TEST_CASE("Read_WhenTextOrFlagField_SetsValueOrNull")
     CHECK(nullYes.IsNull());
     CHECK_FALSE(logging.GetValue());
     CHECK(nullLogging.IsNull());
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// PL/SQL code
+
+TEST_CASE("LoadFunctions_WhenSourceHasLines_JoinsThemIntoTheCode")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_source", {SourceRow("F", "FUNCTION", "1", "FUNCTION f RETURN NUMBER\r\n"),
+                                            SourceRow("F", "FUNCTION", "2", "IS BEGIN\nRETURN 1;\n"),
+                                            SourceRow("F", "FUNCTION", "3", "END;")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadFunctions({"SCOTT", "F"}, false);
+
+    REQUIRE(session.Queries().size() == 1);
+    CHECK(session.Queries()[0].binds.at(":type") == "FUNCTION");
+    const OraMetaDict::Function& function = dictionary.LookupFunction("SCOTT", "F");
+    CHECK(function.m_strType == "FUNCTION");
+    CHECK(function.m_strText == "FUNCTION f RETURN NUMBER\nIS BEGIN\nRETURN 1;\nEND;");
+}
+
+TEST_CASE("LoadProcedures_WhenSourceIsEmpty_CreatesNoProcedure")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadProcedures({"SCOTT", "P"}, false);
+
+    CHECK_THROWS_AS(dictionary.LookupProcedure("SCOTT", "P"), OraMetaDict::XNotFound);
+}
+
+TEST_CASE("LoadPackages_WhenUseLike_ReadsTheSourceOfEachPackageFound")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_objects", {{"SCOTT", "PKG_A", "PACKAGE"}, {"SCOTT", "PKG_B", "PACKAGE"}});
+    session.AddRows("FROM sys.all_source", {SourceRow("PKG", "PACKAGE", "1", "PACKAGE pkg IS END;")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadPackages({"SCOTT", "PKG%"}, true);
+
+    REQUIRE(session.Queries().size() == 3);
+    CHECK(session.Queries()[0].binds.at(":name") == "PKG%");
+    CHECK(session.Queries()[2].binds.at(":name") == "PKG_B");
+    CHECK(dictionary.LookupPackage("SCOTT", "PKG_B").m_strText == "PACKAGE pkg IS END;");
+}
+
+TEST_CASE("LoadPackageBodies_WhenLineIsLongerThanTheBuffer_ReadsItAgainAlone")
+{
+    const std::string longLine(300, 'x');
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("AND line = :line", {SourceRow("PKG", "PACKAGE BODY", "2", longLine + "\n")});
+    session.AddRows("FROM sys.all_source", {SourceRow("PKG", "PACKAGE BODY", "1", "PACKAGE BODY pkg IS\n"),
+                                            SourceRow("PKG", "PACKAGE BODY", "2", longLine + "\n")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadPackageBodies({"SCOTT", "PKG"}, false);
+
+    REQUIRE(session.Queries().size() == 2);
+    CHECK(session.Queries()[1].binds.at(":line") == "2");
+    CHECK(dictionary.LookupPackageBody("SCOTT", "PKG").m_strText ==
+          "PACKAGE BODY pkg IS\n" + longLine + "\n");
+}
+
+TEST_CASE("LoadPackageBodies_WhenRereadLineExceeds4K_Throws")
+{
+    const std::string hugeLine(5000, 'x');
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("AND line = :line", {SourceRow("PKG", "PACKAGE BODY", "1", hugeLine)});
+    session.AddRows("FROM sys.all_source", {SourceRow("PKG", "PACKAGE BODY", "1", hugeLine)});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadPackageBodies({"SCOTT", "PKG"}, false), std::runtime_error);
+}
+
+TEST_CASE("LoadJavaSources_WhenLongLineIsGoneOnRereading_Throws")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("AND line = :line", {});
+    session.AddRows("FROM sys.all_source", {SourceRow("J", "JAVA SOURCE", "1", std::string(300, 'x'))});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadJavaSources({"SCOTT", "J"}, false), std::runtime_error);
+}
+
+TEST_CASE("LoadTypes_WhenServerIs9i_KeepsTheLongestTextOfEachLine")
+{
+    FakeDictionarySession session9i(OCI8::esvServer9X);
+    FakeDictionarySession session10g(OCI8::esvServer10X);
+    Dictionary dictionary9i;
+    Dictionary dictionary10g;
+    Loader loader9i(session9i, dictionary9i);
+    Loader loader10g(session10g, dictionary10g);
+
+    loader9i.LoadTypes({"SCOTT", "T"}, false);
+    loader10g.LoadTypeBodies({"SCOTT", "T"}, false);
+
+    CHECK(Contains(session9i.Queries().at(0).sql, "Row_Number()"));
+    CHECK_FALSE(Contains(session10g.Queries().at(0).sql, "Row_Number()"));
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Triggers
+
+TEST_CASE("LoadTriggers_WhenByTable_AttachesTheTriggerToItsTable")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_triggers",
+                    {TriggerRow("EMP_TRG", "EMP", "BEGIN NULL; END;", "PL/SQL     ")});
+    Dictionary dictionary;
+    dictionary.CreateTable("SCOTT", "EMP");
+    Loader loader(session, dictionary);
+
+    loader.LoadTriggers({"SCOTT", "EMP"}, true, false);
+
+    const FakeQuery& query = session.Queries().at(0);
+    CHECK(Contains(query.sql, "WHERE table_owner = :owner AND table_name = :name"));
+    CHECK(Contains(query.sql, "action_type,base_object_type"));
+    const OraMetaDict::Trigger& trigger = dictionary.LookupTrigger("SCOTT", "EMP_TRG");
+    CHECK(trigger.m_strTableName == "EMP");
+    CHECK(trigger.m_strTriggerBody == "BEGIN NULL; END;");
+    CHECK(dictionary.LookupTable("SCOTT", "EMP").m_setTriggers.count("SCOTT.EMP_TRG") == 1);
+}
+
+TEST_CASE("LoadTriggers_WhenTriggerIsOnAView_AttachesItToTheView")
+{
+    FakeDictionarySession session(OCI8::esvServer9X);
+    session.AddRows("FROM sys.all_triggers", {TriggerRow("V_TRG", "EMP_V", "BEGIN NULL; END;", {})});
+    Dictionary dictionary;
+    dictionary.CreateView("SCOTT", "EMP_V");
+    Loader loader(session, dictionary);
+
+    loader.LoadTriggers({"SCOTT", "V_%"}, false, true);
+
+    const FakeQuery& query = session.Queries().at(0);
+    CHECK(Contains(query.sql, "SELECT /*+RULE*/ "));
+    CHECK(Contains(query.sql, "WHERE owner = :owner AND trigger_name like :name"));
+    CHECK(Contains(query.sql, "action_type,'TABLE'"));
+    CHECK(dictionary.LookupView("SCOTT", "EMP_V").m_setTriggers.count("SCOTT.V_TRG") == 1);
+}
+
+TEST_CASE("LoadTriggers_WhenCallTriggerOnNoLoadedObject_DropsTheSemicolonOfItsBody")
+{
+    FakeDictionarySession session(OCI8::esvServer80X);
+    session.AddRows("FROM sys.all_triggers", {TriggerRow("CALL_TRG", "EMP", "proc_call(:NEW.x);", "CALL")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadTriggers({"SCOTT", "CALL_TRG"}, false, false);
+
+    CHECK(Contains(session.Queries().at(0).sql, "NULL,'TABLE'"));
+    CHECK(dictionary.LookupTrigger("SCOTT", "CALL_TRG").m_strTriggerBody == "proc_call(:NEW.x)");
+}
+
+TEST_CASE("LoadTriggers_WhenBodyOverflowsTheBuffer_ReadsTheTriggerAgainByName")
+{
+    const std::string body(2000, 'x');
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_triggers", {TriggerRow("BIG_TRG", "EMP", body, "PL/SQL     ")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadTriggers({"SCOTT", "EMP"}, true, true);
+
+    REQUIRE(session.Queries().size() == 2);
+    const FakeQuery& again = session.Queries()[1];
+    CHECK(Contains(again.sql, "WHERE owner = :owner AND trigger_name = :name"));
+    CHECK(again.binds.at(":name") == "BIG_TRG");
+    CHECK(dictionary.LookupTrigger("SCOTT", "BIG_TRG").m_strTriggerBody == body);
+}
+
+TEST_CASE("LoadTriggers_WhenBodyExceeds512K_Throws")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows(
+        "FROM sys.all_triggers",
+        {TriggerRow("HUGE_TRG", "EMP", std::string(std::size_t{600} * 1024, 'x'), "PL/SQL     ")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadTriggers({"SCOTT", "HUGE_TRG"}, false, false), std::runtime_error);
+    CHECK(session.Queries().size() == 3);
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Views
+
+TEST_CASE("LoadViews_WhenViewHasColumns_ReadsTextColumnsAndComments")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_views v1",
+                    {{"SCOTT", "EMP_V", "SELECT empno, ename FROM emp", "Employees"}});
+    session.AddRows("FROM sys.all_tab_columns v1",
+                    {{"SCOTT", "EMP_V", "EMPNO", "1", "Number"}, {"SCOTT", "EMP_V", "ENAME", "2", {}}});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadViews({"SCOTT", "EMP_V"}, false, true);
+
+    REQUIRE(session.Queries().size() == 2);
+    CHECK(Contains(session.Queries()[0].sql, "v1.view_name = :name"));
+    const OraMetaDict::View& view = dictionary.LookupView("SCOTT", "EMP_V");
+    CHECK(view.m_strText == "SELECT empno, ename FROM emp");
+    CHECK(view.m_strComments == "Employees");
+    CHECK(view.m_Columns.at(0) == "EMPNO");
+    CHECK(view.m_Columns.at(1) == "ENAME");
+    CHECK(view.m_mapColComments.at(0) == "Number");
+    CHECK(view.m_mapColComments.count(1) == 0);
+}
+
+TEST_CASE("LoadViews_WhenConstraintsAreNotSkipped_LoadsTheConstraintsOfTheView")
+{
+    FakeDictionarySession withConstraints(OCI8::esvServer19X);
+    FakeDictionarySession withoutConstraints(OCI8::esvServer19X);
+    Dictionary dictionary1;
+    Dictionary dictionary2;
+    Loader loader1(withConstraints, dictionary1);
+    Loader loader2(withoutConstraints, dictionary2);
+
+    loader1.LoadViews({"SCOTT", "EMP_V"}, true, false);
+    loader2.LoadViews({"SCOTT", "EMP_V"}, true, true);
+
+    CHECK(withConstraints.Queries().size() > withoutConstraints.Queries().size());
+    CHECK(Contains(withConstraints.Queries().at(0).sql, "v1.view_name like :name"));
+}
+
+TEST_CASE("LoadViews_WhenColumnCommentOverflowsTheBuffer_ReadsItAgainAlone")
+{
+    const std::string comment(200, 'c');
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("SELECT comments FROM sys.all_col_comments", {{comment}});
+    session.AddRows("FROM sys.all_views v1", {{"SCOTT", "EMP_V", "SELECT 1 FROM dual", {}}});
+    session.AddRows("FROM sys.all_tab_columns v1", {{"SCOTT", "EMP_V", "ONE", "1", comment}});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadViews({"SCOTT", "EMP_V"}, false, true);
+
+    const FakeQuery& again = session.Queries().back();
+    CHECK(again.binds.at(":col_name") == "ONE");
+    CHECK(dictionary.LookupView("SCOTT", "EMP_V").m_mapColComments.at(0) == comment);
+}
+
+TEST_CASE("LoadViews_WhenTextOverflowsTheBuffer_ReadsTheViewAgainByName")
+{
+    const std::string text(3000, 'x');
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_views v1", {{"SCOTT", "BIG_V", text, {}}});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadViews({"SCOTT", "%"}, true, true);
+
+    CHECK(session.Queries().at(1).binds.at(":name") == "BIG_V");
+    CHECK(dictionary.LookupView("SCOTT", "BIG_V").m_strText == text);
+}
+
+TEST_CASE("LoadViews_WhenTextExceeds512K_Throws")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_views v1",
+                    {{"SCOTT", "HUGE_V", std::string(std::size_t{600} * 1024, 'x'), {}}});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadViews({"SCOTT", "HUGE_V"}, false, true), std::runtime_error);
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Clusters
+
+TEST_CASE("LoadClusters_WhenIndexCluster_ReadsStorageColumnsAndIndexes")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_clusters ", {ClusterRow("INDEX", {})});
+    session.AddRows("FROM sys.all_tab_columns v1",
+                    {{"SCOTT", "EMP_CLU", "1", "DEPTNO", "NUMBER", "22", "10", "2", "N"}});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadClusters({"SCOTT", "EMP_CLU"}, false);
+
+    const OraMetaDict::Cluster& cluster = dictionary.LookupCluster("SCOTT", "EMP_CLU");
+    CHECK_FALSE(cluster.m_bIsHash);
+    CHECK(cluster.m_strSize == "600");
+    CHECK(cluster.m_strTablespaceName.GetValue() == "USERS");
+    CHECK(cluster.m_nMaxTrans.GetValue() == 255);
+    CHECK(cluster.m_strBufferPool.GetValue() == "DEFAULT");
+    CHECK_FALSE(cluster.m_bCache);
+    const OraMetaDict::Column& column = *cluster.m_Columns.at(1);
+    CHECK(column.m_strColumnName == "DEPTNO");
+    CHECK(column.m_nDataPrecision == 10);
+    CHECK(column.m_nDataLength == 22);
+    CHECK_FALSE(column.m_bNullable);
+    CHECK(session.Queries().size() > 2);
+}
+
+// Bug of the original: the scale of a key column was read from DATA_PRECISION.
+TEST_CASE("LoadClusters_WhenKeyColumnHasAScale_ReadsItFromDataScale")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_clusters ", {ClusterRow("HASH", "DEFAULT2")});
+    session.AddRows("FROM sys.all_tab_columns v1",
+                    {{"SCOTT", "EMP_CLU", "1", "AMOUNT", "NUMBER", "22", "10", "2", "Y"},
+                     {"SCOTT", "EMP_CLU", "2", "CODE", "VARCHAR2", "8", {}, {}, "Y"}});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadClusters({"SCOTT", "EMP_CLU"}, false);
+
+    const OraMetaDict::Cluster& cluster = dictionary.LookupCluster("SCOTT", "EMP_CLU");
+    CHECK(cluster.m_Columns.at(1)->m_nDataScale == 2);
+    CHECK(cluster.m_Columns.at(2)->m_nDataScale == -1);
+    CHECK(cluster.m_Columns.at(2)->m_nDataPrecision == -1);
+}
+
+TEST_CASE("LoadClusters_WhenHashClusterWithOracleFunction_ReadsNoHashExpression")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_clusters ", {ClusterRow("HASH", "DEFAULT2")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadClusters({"SCOTT", "EMP_CLU"}, false);
+
+    const OraMetaDict::Cluster& cluster = dictionary.LookupCluster("SCOTT", "EMP_CLU");
+    CHECK(cluster.m_bIsHash);
+    CHECK(cluster.m_strHashKeys == "150");
+    CHECK(cluster.m_strHashExpression.empty());
+    CHECK(session.Queries().size() == 2);
+}
+
+TEST_CASE("LoadClusters_WhenHashExpression_ReadsItTrimmed")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_cluster_hash_expressions", {{"SCOTT", "EMP_CLU", "  mod(deptno, 10) \n"}});
+    session.AddRows("FROM sys.all_clusters ", {ClusterRow("HASH", "HASH EXPRESSION")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadClusters({"SCOTT", "EMP_CLU"}, false);
+
+    CHECK(dictionary.LookupCluster("SCOTT", "EMP_CLU").m_strHashExpression == "mod(deptno, 10)");
+}
+
+TEST_CASE("LoadClusters_WhenHashExpressionIsMissingOrTooLong_Throws")
+{
+    FakeDictionarySession missing(OCI8::esvServer19X);
+    missing.AddRows("FROM sys.all_cluster_hash_expressions", {});
+    missing.AddRows("FROM sys.all_clusters ", {ClusterRow("HASH", "HASH EXPRESSION")});
+    FakeDictionarySession tooLong(OCI8::esvServer19X);
+    tooLong.AddRows("FROM sys.all_cluster_hash_expressions",
+                    {{"SCOTT", "EMP_CLU", std::string(std::size_t{70} * 1024, 'x')}});
+    tooLong.AddRows("FROM sys.all_clusters ", {ClusterRow("HASH", "HASH EXPRESSION")});
+    Dictionary dictionary1;
+    Dictionary dictionary2;
+    Loader loader1(missing, dictionary1);
+    Loader loader2(tooLong, dictionary2);
+
+    CHECK_THROWS_AS(loader1.LoadClusters({"SCOTT", "EMP_CLU"}, false), std::runtime_error);
+    CHECK_THROWS_AS(loader2.LoadClusters({"SCOTT", "EMP_CLU"}, false), std::runtime_error);
+}
+
+TEST_CASE("LoadClusters_WhenHashFunctionIsUnknown_Throws")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows("FROM sys.all_clusters ", {ClusterRow("HASH", "OTHER")});
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    CHECK_THROWS_AS(loader.LoadClusters({"SCOTT", "EMP_CLU"}, false), std::runtime_error);
+}
+
+TEST_CASE("LoadClusters_WhenNoClusterOnOracle7_SkipsTheColumns")
+{
+    FakeDictionarySession session(OCI8::esvServer73X);
+    Dictionary dictionary;
+    Loader loader(session, dictionary);
+
+    loader.LoadClusters({"SCOTT", "%"}, true);
+
+    REQUIRE(session.Queries().size() == 1);
+    const std::string& sql = session.Queries()[0].sql;
+    CHECK(Contains(sql, "SELECT /*+RULE*/ "));
+    CHECK(Contains(sql, "'DEFAULT',NULL,NULL "));
+    CHECK(Contains(sql, "cluster_name like :name"));
 }

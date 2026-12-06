@@ -52,6 +52,9 @@ class TextOutput;
 /// Whether the text starts with the prefix, whatever the case of its letters.
 [[nodiscard]] bool starts_with_ignoring_case(std::string_view text, std::string_view prefix);
 
+/// Whether the two texts are equal, whatever the case of their letters.
+[[nodiscard]] bool equals_ignoring_case(std::string_view text, std::string_view other);
+
 /// Writes what separates CREATE [OR REPLACE] from the kind of object: a blank when the header stays on one
 /// line (SQL*Plus compatibility), otherwise a line break and the indentation. Returns the lines added.
 int write_header_break(TextOutput& out, bool oneLine);

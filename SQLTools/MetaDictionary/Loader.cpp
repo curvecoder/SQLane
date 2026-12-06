@@ -88,11 +88,6 @@ int LeadingInteger(const std::string& text)
         std::clamp<long long>(value, std::numeric_limits<int>::min(), std::numeric_limits<int>::max()));
 }
 
-bool EqualsIgnoringCase(std::string_view text, std::string_view other)
-{
-    return text.size() == other.size() && starts_with_ignoring_case(text, other);
-}
-
 // What LoadObjects was asked for.
 struct ObjectsRequest {
     std::string owner;
@@ -117,25 +112,25 @@ void LoadTables(Loader& loader, const ObjectsRequest& request)
 {
     loader.LoadTables(request.owner.c_str(), request.name.c_str(), request.useLike);
     if (request.triggers) {
-        loader.LoadTriggers(request.owner.c_str(), request.name.c_str(), true /*byTable*/, request.useLike);
+        loader.LoadTriggers(request.Object(), true /*byTable*/, request.useLike);
     }
     LoadGrants(loader, request);
 }
 
 void LoadViews(Loader& loader, const ObjectsRequest& request)
 {
-    loader.LoadViews(request.owner.c_str(), request.name.c_str(), request.useLike);
+    loader.LoadViews(request.Object(), request.useLike);
     if (request.viewTriggers) {
-        loader.LoadTriggers(request.owner.c_str(), request.name.c_str(), true /*byTable*/, request.useLike);
+        loader.LoadTriggers(request.Object(), true /*byTable*/, request.useLike);
     }
     LoadGrants(loader, request);
 }
 
 void LoadPackages(Loader& loader, const ObjectsRequest& request)
 {
-    loader.LoadPackages(request.owner.c_str(), request.name.c_str(), request.useLike);
+    loader.LoadPackages(request.Object(), request.useLike);
     if (request.related.specWithBody) {
-        loader.LoadPackageBodies(request.owner.c_str(), request.name.c_str(), request.useLike);
+        loader.LoadPackageBodies(request.Object(), request.useLike);
     }
     LoadGrants(loader, request);
 }
@@ -143,16 +138,16 @@ void LoadPackages(Loader& loader, const ObjectsRequest& request)
 void LoadPackageBodies(Loader& loader, const ObjectsRequest& request)
 {
     if (request.related.bodyWithSpec) {
-        loader.LoadPackages(request.owner.c_str(), request.name.c_str(), request.useLike);
+        loader.LoadPackages(request.Object(), request.useLike);
     }
-    loader.LoadPackageBodies(request.owner.c_str(), request.name.c_str(), request.useLike);
+    loader.LoadPackageBodies(request.Object(), request.useLike);
 }
 
 void LoadTypes(Loader& loader, const ObjectsRequest& request)
 {
-    loader.LoadTypes(request.owner.c_str(), request.name.c_str(), request.useLike);
+    loader.LoadTypes(request.Object(), request.useLike);
     if (request.related.specWithBody) {
-        loader.LoadTypeBodies(request.owner.c_str(), request.name.c_str(), request.useLike);
+        loader.LoadTypeBodies(request.Object(), request.useLike);
     }
     LoadGrants(loader, request);
 }
@@ -160,9 +155,9 @@ void LoadTypes(Loader& loader, const ObjectsRequest& request)
 void LoadTypeBodies(Loader& loader, const ObjectsRequest& request)
 {
     if (request.related.bodyWithSpec) {
-        loader.LoadTypes(request.owner.c_str(), request.name.c_str(), request.useLike);
+        loader.LoadTypes(request.Object(), request.useLike);
     }
-    loader.LoadTypeBodies(request.owner.c_str(), request.name.c_str(), request.useLike);
+    loader.LoadTypeBodies(request.Object(), request.useLike);
 }
 
 struct ObjectTypeLoad {
@@ -174,29 +169,29 @@ struct ObjectTypeLoad {
 constexpr std::array<ObjectTypeLoad, 20> ObjectTypeLoads{{
     {"CLUSTER",
      [](Loader& loader, const ObjectsRequest& request) {
-         loader.LoadClusters(request.owner.c_str(), request.name.c_str(), request.useLike);
+         loader.LoadClusters(request.Object(), request.useLike);
      }},
     {"TABLE", LoadTables},
     {"VIEW", LoadViews},
     {"TRIGGER",
      [](Loader& loader, const ObjectsRequest& request) {
-         loader.LoadTriggers(request.owner.c_str(), request.name.c_str(), false /*byTable*/, request.useLike);
+         loader.LoadTriggers(request.Object(), false /*byTable*/, request.useLike);
      }},
     {"PACKAGE", LoadPackages},
     {"PACKAGE BODY", LoadPackageBodies},
     {"FUNCTION",
      [](Loader& loader, const ObjectsRequest& request) {
-         loader.LoadFunctions(request.owner.c_str(), request.name.c_str(), request.useLike);
+         loader.LoadFunctions(request.Object(), request.useLike);
          LoadGrants(loader, request);
      }},
     {"PROCEDURE",
      [](Loader& loader, const ObjectsRequest& request) {
-         loader.LoadProcedures(request.owner.c_str(), request.name.c_str(), request.useLike);
+         loader.LoadProcedures(request.Object(), request.useLike);
          LoadGrants(loader, request);
      }},
     {"JAVA SOURCE",
      [](Loader& loader, const ObjectsRequest& request) {
-         loader.LoadJavaSources(request.owner.c_str(), request.name.c_str(), request.useLike);
+         loader.LoadJavaSources(request.Object(), request.useLike);
      }},
     {"SEQUENCE",
      [](Loader& loader, const ObjectsRequest& request) {
@@ -336,7 +331,7 @@ void Loader::LoadObjects(const ObjectName& object, std::string_view type, const 
     const auto index = std::distance(
         ObjectTypeLoads.begin(),
         std::find_if(ObjectTypeLoads.begin(), ObjectTypeLoads.end(),
-                     [type](const ObjectTypeLoad& entry) { return EqualsIgnoringCase(type, entry.type); }));
+                     [type](const ObjectTypeLoad& entry) { return equals_ignoring_case(type, entry.type); }));
     if (index == static_cast<std::ptrdiff_t>(ObjectTypeLoads.size())) {
         return;
     }

@@ -236,7 +236,7 @@ void generate_unique_name (OciConnect& connect,
                 loader.Init();
 
                 loader.LoadTables(m_schema.c_str(), m_table.c_str(), false/*bUseLike*/);
-                loader.LoadTriggers(m_schema.c_str(), m_table.c_str(), true/*byTable*/, false/*bUseLike*/);
+                loader.LoadTriggers(ObjectName{m_schema, m_table}, true/*byTable*/, false/*bUseLike*/);
 
                 loader.LoadRefFkConstraints(m_schema.c_str(), m_table.c_str(), false/*bUseLike*/);
                 loader.LoadGrantByGrantors(ObjectName{m_schema, m_table}, false/*bUseLike*/);

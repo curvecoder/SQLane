@@ -171,12 +171,12 @@ void LoadSchema (OciConnect& connect, Dictionary& dict, HWND hStatusWnd, Extract
 
     if (settings.m_ExtractViews) {
         NextAction(&connect, hStatusWnd, "Loading views...");
-        loader.LoadViews(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/, settings.m_ExtractTables/*skipConstraints*/);
+        loader.LoadViews(ObjectName{schema, "%"}, true/*useLike*/, settings.m_ExtractTables/*skipConstraints*/);
     }
 
     if (settings.m_ExtractTriggers) {
         NextAction(&connect, hStatusWnd, "Loading triggers...");
-        loader.LoadTriggers(Text::str(settings.m_strSchema).c_str(), "%", false/*byTable*/, true/*useLike*/);
+        loader.LoadTriggers(ObjectName{schema, "%"}, false/*byTable*/, true/*useLike*/);
     }
 
     if (settings.m_ExtractSequences) {
@@ -186,12 +186,12 @@ void LoadSchema (OciConnect& connect, Dictionary& dict, HWND hStatusWnd, Extract
 
     if (settings.m_ExtractCode) {
         NextAction(&connect, hStatusWnd, "Loading types,functions,procedures && packages...");
-        loader.LoadTypes        (Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
-        loader.LoadTypeBodies   (Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
-        loader.LoadFunctions    (Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
-        loader.LoadProcedures   (Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
-        loader.LoadPackages     (Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
-        loader.LoadPackageBodies(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadTypes        (ObjectName{schema, "%"}, true/*useLike*/);
+        loader.LoadTypeBodies   (ObjectName{schema, "%"}, true/*useLike*/);
+        loader.LoadFunctions    (ObjectName{schema, "%"}, true/*useLike*/);
+        loader.LoadProcedures   (ObjectName{schema, "%"}, true/*useLike*/);
+        loader.LoadPackages     (ObjectName{schema, "%"}, true/*useLike*/);
+        loader.LoadPackageBodies(ObjectName{schema, "%"}, true/*useLike*/);
     }
 
     if (settings.m_ExtractSynonyms) {

@@ -802,6 +802,7 @@
     <ClInclude Include="OpenEditor\VisualAttributesPageTree.h" />
     <ClInclude Include="MetaDictionary\Config.h" />
     <ClInclude Include="MetaDictionary\Loader.h" />
+    <ClInclude Include="MetaDictionary\LongTextReader.h" />
     <ClInclude Include="MetaDictionary\DictionarySession.h" />
     <ClInclude Include="MetaDictionary\OciDictionarySession.h" />
     <ClInclude Include="MetaDictionary\DdlText.h" />
@@ -1493,7 +1494,9 @@
     <ClCompile Include="MetaDictionary\Loader.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="MetaDictionary\Loader_Cluster.cpp" />
+    <ClCompile Include="MetaDictionary\Loader_Cluster.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_Constraint.cpp" />
     <ClCompile Include="MetaDictionary\Loader_DBLink.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
@@ -1502,7 +1505,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_Index.cpp" />
-    <ClCompile Include="MetaDictionary\Loader_PLSCode.cpp" />
+    <ClCompile Include="MetaDictionary\Loader_PLSCode.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_Sequence.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -1513,8 +1518,12 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_Table.cpp" />
-    <ClCompile Include="MetaDictionary\Loader_Trigger.cpp" />
-    <ClCompile Include="MetaDictionary\Loader_View.cpp" />
+    <ClCompile Include="MetaDictionary\Loader_Trigger.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\Loader_View.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\DictionarySession.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
