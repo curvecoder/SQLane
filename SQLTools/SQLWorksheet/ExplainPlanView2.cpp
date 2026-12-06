@@ -213,7 +213,7 @@ void ExplainPlanView2::OnContextMenu (CWnd* /*pWnd*/, CPoint pos)
             m_pController->m_Rulers[edHorz].GetDataArea(loc);
             pos.x = loc[0];
             m_pController->m_Rulers[edVert].GetDataArea(loc);
-            pos.x = loc[0];
+            pos.y = loc[0];
             ClientToScreen(&pos);
         }
     }
