@@ -26,7 +26,11 @@ Most of the application changes fall into four categories:
 
 ## Fixed defects
 
-The numbers are those of the code review carried out on the original sources; the locations refer to the original code.
+The numbers are those of the code review carried out on the original sources, listed in ascending order; number 13, not reproduced, is under "Defects found, not fixed". The locations refer to the original code.
+
+- **1. `Dialogs/ConnectDlg.cpp`, `ConnectData/ConnectData2.cpp`** (`8fab4fd`, `e753c8b`)
+  - **Defect:** When no master password was entered, the passwords in `connections.xml` were encrypted with the hard-coded password "none": anyone who copied the file could read them. The encryption (fcrypt, AES-256 in counter mode) had no integrity check (`fcrypt_end` never called), derived the key with PBKDF2-SHA1 at 1,000 iterations and accepted a wrong password once in 65,536 times (2-byte verifier).
+  - **Fix:** Without a master password, DPAPI under the Windows account; with a master password, PBKDF2-HMAC-SHA256 at 600,000 iterations and AES-256-GCM through CNG. An original file is migrated the first time the Connect dialog opens, and a copy of it is kept (`connections.xml.v1`). See [ADR 1](adr/0001-protection-des-secrets-de-connexion.md) (in French).
 
 - **2. `OpenGrid/OciSource.cpp`** (`45edaba`)
   - **Defect:** Grid editing derived the column to modify from the displayed header. An alias in the `SELECT` (`a AS b`) made it write to a different column from the one displayed.
@@ -35,6 +39,10 @@ The numbers are those of the code review carried out on the original sources; th
 - **3. `SQLWorksheet/SQLWorksheetDoc3.cpp`** (`eb16a8c`)
   - **Defect:** "Execute in SQL*Plus" passed the Oracle password in clear text on the command line, visible to other processes, and repeated it in the failure message.
   - **Fix:** SQL*Plus starts with `user@alias` in its own console, and SQLTools types the password at its masked prompt.
+
+- **4. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
+  - **Defect:** The executable path was passed to `CreateProcess` without quotes (`a b\x.exe` launched `a.exe`), and the configuration was first looked up in the current directory.
+  - **Fix:** Path in quotes; configuration read only from the launcher's folder.
 
 - **5. `SQLWorksheet/SQLWorksheetDoc3.cpp`** (`eb16a8c`)
   - **Defect:** "Execute in SQL*Plus" did not check the read-only mode of the connection. In practice the command was already disabled in that mode.
@@ -60,10 +68,6 @@ The numbers are those of the code review carried out on the original sources; th
   - **Defect:** ORA-28001 (password expired) was shown as a warning and the connection went on without a session: the next call failed with ORA-01012.
   - **Fix:** ORA-28001 makes the connection fail like the other errors raised while opening it.
 
-- **4. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
-  - **Defect:** The executable path was passed to `CreateProcess` without quotes (`a b\x.exe` launched `a.exe`), and the configuration was first looked up in the current directory.
-  - **Fix:** Path in quotes; configuration read only from the launcher's folder.
-
 - **11. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
   - **Defect:** `strcmp` on a null pointer when the `default` attribute was missing: crash.
   - **Fix:** A missing `default` opens the selection dialog.
@@ -71,54 +75,6 @@ The numbers are those of the code review carried out on the original sources; th
 - **12. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
   - **Defect:** Array allocated by `new[]` handed to a non-array `unique_ptr`.
   - **Fix:** `std::vector`.
-
-- **27. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
-  - **Defect:** The `EnumWindows` callback wrote the window found to an address computed from the process identifier: the launcher crashed after every launch.
-  - **Fix:** Structure passed to the callback. The launcher, which no project compiled, now has its own project in `SQLTools.sln`.
-
-- **28. `sqlt-launcher/sqlt-launcher.cpp` (configuration editor)** (`8cfa3e3`)
-  - **Defect:** Deleting a program did not renumber the following rows of the list: modifying or deleting a row further down then acted on the next entry, or outside the list for the last one.
-  - **Fix:** The program is found by the position of the selected row.
-
-- **29. `Common/PlSqlParserEx.cpp` (`ContinueLiteral`)** (`b38e0da`)
-  - **Defect:** On the line where a multiline literal (string, `q'…'`, `/* */` comment) closes, the rest of the line was analysed as a separate line: its tokens were placed at columns counted from the closing point. In the editor, Find Match put the cursor too early on that line; a `/` or a sign just after the closing point was taken for an end of statement or a signed number.
-  - **Fix:** The rest of the line is analysed within the whole line.
-
-- **30. `Common/PlSqlParserEx.cpp` (`LiteralEnd`)** (`b38e0da`)
-  - **Defect:** On a continuation line of a string, `''` was not recognised: the first quote closed the string. Format SQL then rewrote `'a` / `b''c'` as `'a` / `b' 'c'`, which changes the string and breaks the code.
-  - **Fix:** The closing quote is looked for with the same rule as on the line that opens the string.
-
-- **32. `OpenEditor/OEHelpers_3.cpp` (`Searcher::compileExpression`)** (`ca48f16`)
-  - **Defect:** After an invalid regular expression, the failed pattern stayed in the cache and Boost always reported it as found: the next search selected the whole line, and "Replace All" rewrote every line of the document.
-  - **Fix:** The failed pattern is no longer kept; each search reports the error.
-
-- **33. `OpenEditor/OEWorkspaceManager.cpp` (`DoSave`), `OpenEditor/RecentFileList.cpp` (`OnCloseDocument`)** (`efddb11`)
-  - **Defect:** The loop that saved the numbered bookmarks stopped before the last one (`i < RandomBookmark::LAST`): bookmark 9 was never saved, either in a workspace or in the recent files list, and was missing when the file was reopened.
-  - **Fix:** Both saves take all ten numbers (`RandomBookmarkArray::GetMarkedLines`).
-
-- **1. `Dialogs/ConnectDlg.cpp`, `ConnectData/ConnectData2.cpp`** (`8fab4fd`, `e753c8b`)
-  - **Defect:** When no master password was entered, the passwords in `connections.xml` were encrypted with the hard-coded password "none": anyone who copied the file could read them. The encryption (fcrypt, AES-256 in counter mode) had no integrity check (`fcrypt_end` never called), derived the key with PBKDF2-SHA1 at 1,000 iterations and accepted a wrong password once in 65,536 times (2-byte verifier).
-  - **Fix:** Without a master password, DPAPI under the Windows account; with a master password, PBKDF2-HMAC-SHA256 at 600,000 iterations and AES-256-GCM through CNG. An original file is migrated the first time the Connect dialog opens, and a copy of it is kept (`connections.xml.v1`). See [ADR 1](adr/0001-protection-des-secrets-de-connexion.md) (in French).
-
-- **31. `OpenEditor/OEHelpers_2.cpp` (`MultilineQuotesScanner::buildMap`)** (`52027f6`)
-  - **Defect:** The state at the end of a line was recorded only if the line opened or closed quotes overall. A line that closes a comment and opens a string balances to zero: when the view redrew the lines below it without those above (after scrolling), it coloured them as a comment.
-  - **Fix:** Any line that ends in a different state from the one it starts in is recorded (`MultilineQuotesScanner::Rescan`).
-
-- **`SQLWorksheet/CommandParser.cpp` (`doVariable`)** (`f1156a2`)
-  - **Defect:** `VARIABLE x CHAR(5 x` was accepted: the size was rejected only if both its parentheses were missing (`&&` instead of `||`).
-  - **Fix:** The size is rejected as soon as either parenthesis is missing ("Variable size must be in parentheses.").
-
-- **`OpenEditor/OpenEditorInc.rc` (New File dialog)** (`35c73db`)
-  - **Defect:** The text of the `IDC_OENF_SUBSTITUTION` button, which opens the menu of fields to insert into the template, is U+FFFD in the sources received; the button displayed `ï¿½`.
-  - **Fix:** ⮟ (U+2B9F), like the regular expression buttons of the Find dialog (user's choice, since the original glyph is not known).
-
-- **`SQLWorksheet/SQLWorksheetDoc.cpp` (`BackgroundTask_DoSqlQuickQuery`)** (`ec41cb9`)
-  - **Defect:** Quick query (F11) reported only Oracle errors: any other error, such as the rejection of a query where no column has a displayable type (`XMLTYPE` alone), left an empty grid with no message, under a status that announced the query.
-  - **Fix:** Every error is reported, with the query.
-
-- **`SQLWorksheet/SQLWorksheetDoc.cpp` (`DoSqlQuickQuery`), `SQLWorksheet/QuickQueryStatus.{h,cpp}` (new)** (`4f0ccdf`)
-  - **Defect:** The quick query status bar (F11, Ctrl+F11) announced "Quick query from <TABLE>": the object name was replaced only in the query. Visible when the query returns no rows.
-  - **Fix:** It names the queried object, on a single line even when the selection spans several lines.
 
 - **14. `Dialogs/ConnectDlg.cpp` (`readProfiles`)** (`0791514`)
   - **Defect:** After a master password reset (password rejected, "Try again?" No, "reset master password?" Yes, Connect Settings), the loop immediately asked again for the password that had just been chosen; a typo restarted the whole cycle.
@@ -172,7 +128,35 @@ The numbers are those of the code review carried out on the original sources; th
   - **Defect:** The end-of-line token kept the length and value of the last token of the line, and `PlSqlAnalyser` took it for a word: `CREATE PROCEDURE hr.` followed by the name on the next line gave the program the name "HR." instead of "HR.P"; a colon at the end of a line gave a bind variable of the same name.
   - **Fix:** The end of line is an empty token (length 0, no value), which `PlSqlAnalyser` ignores like a comment: the name or variable is read from the next line.
 
-Fixes outside the review:
+- **27. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
+  - **Defect:** The `EnumWindows` callback wrote the window found to an address computed from the process identifier: the launcher crashed after every launch.
+  - **Fix:** Structure passed to the callback. The launcher, which no project compiled, now has its own project in `SQLTools.sln`.
+
+- **28. `sqlt-launcher/sqlt-launcher.cpp` (configuration editor)** (`8cfa3e3`)
+  - **Defect:** Deleting a program did not renumber the following rows of the list: modifying or deleting a row further down then acted on the next entry, or outside the list for the last one.
+  - **Fix:** The program is found by the position of the selected row.
+
+- **29. `Common/PlSqlParserEx.cpp` (`ContinueLiteral`)** (`b38e0da`)
+  - **Defect:** On the line where a multiline literal (string, `q'…'`, `/* */` comment) closes, the rest of the line was analysed as a separate line: its tokens were placed at columns counted from the closing point. In the editor, Find Match put the cursor too early on that line; a `/` or a sign just after the closing point was taken for an end of statement or a signed number.
+  - **Fix:** The rest of the line is analysed within the whole line.
+
+- **30. `Common/PlSqlParserEx.cpp` (`LiteralEnd`)** (`b38e0da`)
+  - **Defect:** On a continuation line of a string, `''` was not recognised: the first quote closed the string. Format SQL then rewrote `'a` / `b''c'` as `'a` / `b' 'c'`, which changes the string and breaks the code.
+  - **Fix:** The closing quote is looked for with the same rule as on the line that opens the string.
+
+- **31. `OpenEditor/OEHelpers_2.cpp` (`MultilineQuotesScanner::buildMap`)** (`52027f6`)
+  - **Defect:** The state at the end of a line was recorded only if the line opened or closed quotes overall. A line that closes a comment and opens a string balances to zero: when the view redrew the lines below it without those above (after scrolling), it coloured them as a comment.
+  - **Fix:** Any line that ends in a different state from the one it starts in is recorded (`MultilineQuotesScanner::Rescan`).
+
+- **32. `OpenEditor/OEHelpers_3.cpp` (`Searcher::compileExpression`)** (`ca48f16`)
+  - **Defect:** After an invalid regular expression, the failed pattern stayed in the cache and Boost always reported it as found: the next search selected the whole line, and "Replace All" rewrote every line of the document.
+  - **Fix:** The failed pattern is no longer kept; each search reports the error.
+
+- **33. `OpenEditor/OEWorkspaceManager.cpp` (`DoSave`), `OpenEditor/RecentFileList.cpp` (`OnCloseDocument`)** (`efddb11`)
+  - **Defect:** The loop that saved the numbered bookmarks stopped before the last one (`i < RandomBookmark::LAST`): bookmark 9 was never saved, either in a workspace or in the recent files list, and was missing when the file was reopened.
+  - **Fix:** Both saves take all ten numbers (`RandomBookmarkArray::GetMarkedLines`).
+
+Fixes outside the review, in the order they were made:
 
 - **`Common/SqlFormat.cpp`** (`d9e98c0`, `61f908c`)
   - **Defect:** Several grid format models wrote a different text from Oracle's `TO_CHAR` for the same model.
@@ -185,6 +169,22 @@ Fixes outside the review:
 - **`Common/SqlFormat.cpp`** (`afa2a29`)
   - **Defect:** With the session format, `X` wrote `.` instead of the session decimal separator (`,` in French).
   - **Fix:** Session separator.
+
+- **`SQLWorksheet/CommandParser.cpp` (`doVariable`)** (`f1156a2`)
+  - **Defect:** `VARIABLE x CHAR(5 x` was accepted: the size was rejected only if both its parentheses were missing (`&&` instead of `||`).
+  - **Fix:** The size is rejected as soon as either parenthesis is missing ("Variable size must be in parentheses.").
+
+- **`OpenEditor/OpenEditorInc.rc` (New File dialog)** (`35c73db`)
+  - **Defect:** The text of the `IDC_OENF_SUBSTITUTION` button, which opens the menu of fields to insert into the template, is U+FFFD in the sources received; the button displayed `ï¿½`.
+  - **Fix:** ⮟ (U+2B9F), like the regular expression buttons of the Find dialog (user's choice, since the original glyph is not known).
+
+- **`SQLWorksheet/SQLWorksheetDoc.cpp` (`BackgroundTask_DoSqlQuickQuery`)** (`ec41cb9`)
+  - **Defect:** Quick query (F11) reported only Oracle errors: any other error, such as the rejection of a query where no column has a displayable type (`XMLTYPE` alone), left an empty grid with no message, under a status that announced the query.
+  - **Fix:** Every error is reported, with the query.
+
+- **`SQLWorksheet/SQLWorksheetDoc.cpp` (`DoSqlQuickQuery`), `SQLWorksheet/QuickQueryStatus.{h,cpp}` (new)** (`4f0ccdf`)
+  - **Defect:** The quick query status bar (F11, Ctrl+F11) announced "Quick query from <TABLE>": the object name was replaced only in the query. Visible when the query returns no rows.
+  - **Fix:** It names the queried object, on a single line even when the selection spans several lines.
 
 - **`OpenEditor/OEContext_3.cpp` (`SortFunctor`)** (`32ee06b`)
   - **Defect:** In descending order, the sort comparator returned `!least(e1, e2)`: since it was true for a line compared with itself, it did not respect the strict ordering that `std::sort` requires (undefined behaviour, possible out-of-bounds read).

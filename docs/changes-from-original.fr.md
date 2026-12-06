@@ -26,7 +26,11 @@ La plupart des changements de l'application relèvent de quatre catégories :
 
 ## Anomalies corrigées
 
-Les numéros sont ceux de la revue de code menée sur les sources d'origine ; les emplacements renvoient au code d'origine.
+Les numéros sont ceux de la revue de code menée sur les sources d'origine, dans l'ordre croissant ; le n° 13, non reproduit, est dans « Anomalies relevées, non corrigées ». Les emplacements renvoient au code d'origine.
+
+- **1. `Dialogs/ConnectDlg.cpp`, `ConnectData/ConnectData2.cpp`** (`8fab4fd`, `e753c8b`)
+  - **Défaut :** Sans mot de passe maître saisi, les mots de passe de `connections.xml` étaient chiffrés avec le mot de passe codé en dur « none » : quiconque copiait le fichier les lisait. Le chiffrement (fcrypt, AES-256 en mode compteur) n'avait pas de contrôle d'intégrité (`fcrypt_end` jamais appelé), dérivait la clé par PBKDF2-SHA1 à 1 000 itérations et acceptait un mauvais mot de passe sur 65 536 (vérificateur de 2 octets).
+  - **Correction :** Sans mot de passe maître, DPAPI sous le compte Windows ; avec un mot de passe maître, PBKDF2-HMAC-SHA256 à 600 000 itérations et AES-256-GCM par CNG. Un fichier d'origine est migré à la première ouverture du dialogue Connect, et sa copie gardée (`connections.xml.v1`). Voir [ADR 1](adr/0001-protection-des-secrets-de-connexion.md).
 
 - **2. `OpenGrid/OciSource.cpp`** (`45edaba`)
   - **Défaut :** L'édition de la grille déduisait la colonne à modifier de l'en-tête affiché. Un alias du `SELECT` (`a AS b`) faisait écrire dans une autre colonne que celle affichée.
@@ -35,6 +39,10 @@ Les numéros sont ceux de la revue de code menée sur les sources d'origine ; le
 - **3. `SQLWorksheet/SQLWorksheetDoc3.cpp`** (`eb16a8c`)
   - **Défaut :** « Exécuter dans SQL*Plus » passait le mot de passe Oracle en clair sur la ligne de commande, visible par les autres processus, et le répétait dans le message d'échec.
   - **Correction :** SQL*Plus démarre avec `user@alias` dans sa propre console, et SQLTools tape le mot de passe à son invite masquée.
+
+- **4. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
+  - **Défaut :** Le chemin de l'exécutable était passé à `CreateProcess` sans guillemets (`a b\x.exe` lançait `a.exe`), et la configuration était d'abord cherchée dans le répertoire courant.
+  - **Correction :** Chemin entre guillemets ; configuration lue seulement dans le dossier du lanceur.
 
 - **5. `SQLWorksheet/SQLWorksheetDoc3.cpp`** (`eb16a8c`)
   - **Défaut :** « Exécuter dans SQL*Plus » ne vérifiait pas le mode lecture seule de la connexion. En pratique la commande était déjà désactivée dans ce mode.
@@ -60,10 +68,6 @@ Les numéros sont ceux de la revue de code menée sur les sources d'origine ; le
   - **Défaut :** ORA-28001 (mot de passe expiré) était affiché comme un avertissement et la connexion se poursuivait sans session : l'appel suivant échouait avec ORA-01012.
   - **Correction :** ORA-28001 fait échouer la connexion comme les autres erreurs d'ouverture.
 
-- **4. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
-  - **Défaut :** Le chemin de l'exécutable était passé à `CreateProcess` sans guillemets (`a b\x.exe` lançait `a.exe`), et la configuration était d'abord cherchée dans le répertoire courant.
-  - **Correction :** Chemin entre guillemets ; configuration lue seulement dans le dossier du lanceur.
-
 - **11. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
   - **Défaut :** `strcmp` sur un pointeur nul quand l'attribut `default` manquait : plantage.
   - **Correction :** Un `default` absent ouvre le dialogue de choix.
@@ -71,54 +75,6 @@ Les numéros sont ceux de la revue de code menée sur les sources d'origine ; le
 - **12. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
   - **Défaut :** Tableau alloué par `new[]` confié à un `unique_ptr` non tableau.
   - **Correction :** `std::vector`.
-
-- **27. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
-  - **Défaut :** Le rappel d'`EnumWindows` écrivait la fenêtre trouvée à une adresse calculée depuis l'identifiant de processus : plantage du lanceur après chaque lancement.
-  - **Correction :** Structure passée au rappel. Le lanceur, qu'aucun projet ne compilait, a maintenant le sien dans `SQLTools.sln`.
-
-- **28. `sqlt-launcher/sqlt-launcher.cpp` (éditeur de configurations)** (`8cfa3e3`)
-  - **Défaut :** Supprimer un programme ne renumérotait pas les lignes suivantes de la liste : modifier ou supprimer ensuite une ligne plus bas agissait sur l'entrée suivante, ou hors de la liste pour la dernière.
-  - **Correction :** Le programme est retrouvé par la position de la ligne sélectionnée.
-
-- **29. `Common/PlSqlParserEx.cpp` (`ContinueLiteral`)** (`b38e0da`)
-  - **Défaut :** Sur la ligne où un littéral multiligne (chaîne, `q'…'`, commentaire `/* */`) se ferme, la suite de la ligne était analysée comme une ligne à part : ses jetons étaient placés en colonnes comptées depuis la fermeture. Dans l'éditeur, Find Match posait le curseur trop tôt sur cette ligne ; un `/` ou un signe juste après la fermeture était pris pour une fin d'instruction ou un nombre signé.
-  - **Correction :** La suite de la ligne est analysée dans la ligne entière.
-
-- **30. `Common/PlSqlParserEx.cpp` (`LiteralEnd`)** (`b38e0da`)
-  - **Défaut :** Sur une ligne de suite d'une chaîne, `''` n'était pas reconnu : le premier guillemet fermait la chaîne. Format SQL réécrivait alors `'a` / `b''c'` en `'a` / `b' 'c'`, ce qui change la chaîne et casse le code.
-  - **Correction :** Le guillemet fermant est cherché par la même règle que sur la ligne qui ouvre la chaîne.
-
-- **32. `OpenEditor/OEHelpers_3.cpp` (`Searcher::compileExpression`)** (`ca48f16`)
-  - **Défaut :** Après une expression régulière invalide, le motif en échec restait en cache et Boost le disait toujours trouvé : la recherche suivante sélectionnait la ligne entière, et « Remplacer tout » réécrivait toutes les lignes du document.
-  - **Correction :** Le motif en échec n'est plus gardé ; chaque recherche signale l'erreur.
-
-- **33. `OpenEditor/OEWorkspaceManager.cpp` (`DoSave`), `OpenEditor/RecentFileList.cpp` (`OnCloseDocument`)** (`efddb11`)
-  - **Défaut :** La boucle qui enregistrait les signets numérotés s'arrêtait avant le dernier (`i < RandomBookmark::LAST`) : le signet 9 n'était jamais enregistré, ni dans un espace de travail ni dans la liste des fichiers récents, et manquait quand le fichier était rouvert.
-  - **Correction :** Les deux enregistrements prennent les dix numéros (`RandomBookmarkArray::GetMarkedLines`).
-
-- **1. `Dialogs/ConnectDlg.cpp`, `ConnectData/ConnectData2.cpp`** (`8fab4fd`, `e753c8b`)
-  - **Défaut :** Sans mot de passe maître saisi, les mots de passe de `connections.xml` étaient chiffrés avec le mot de passe codé en dur « none » : quiconque copiait le fichier les lisait. Le chiffrement (fcrypt, AES-256 en mode compteur) n'avait pas de contrôle d'intégrité (`fcrypt_end` jamais appelé), dérivait la clé par PBKDF2-SHA1 à 1 000 itérations et acceptait un mauvais mot de passe sur 65 536 (vérificateur de 2 octets).
-  - **Correction :** Sans mot de passe maître, DPAPI sous le compte Windows ; avec un mot de passe maître, PBKDF2-HMAC-SHA256 à 600 000 itérations et AES-256-GCM par CNG. Un fichier d'origine est migré à la première ouverture du dialogue Connect, et sa copie gardée (`connections.xml.v1`). Voir [ADR 1](adr/0001-protection-des-secrets-de-connexion.md).
-
-- **31. `OpenEditor/OEHelpers_2.cpp` (`MultilineQuotesScanner::buildMap`)** (`52027f6`)
-  - **Défaut :** L'état d'une fin de ligne n'était enregistré que si la ligne ouvrait ou fermait des guillemets sur l'ensemble. Une ligne qui ferme un commentaire et ouvre une chaîne s'équilibre à zéro : quand la vue redessinait les lignes du dessous sans celles du dessus (après un défilement), elle les colorait en commentaire.
-  - **Correction :** Toute ligne qui finit dans un autre état que celui où elle commence est enregistrée (`MultilineQuotesScanner::Rescan`).
-
-- **`SQLWorksheet/CommandParser.cpp` (`doVariable`)** (`f1156a2`)
-  - **Défaut :** `VARIABLE x CHAR(5 x` était accepté : la taille n'était refusée que si ses deux parenthèses manquaient (`&&` au lieu de `||`).
-  - **Correction :** La taille est refusée dès qu'une des deux manque (« Variable size must be in parentheses. »).
-
-- **`OpenEditor/OpenEditorInc.rc` (dialogue New File)** (`35c73db`)
-  - **Défaut :** Le texte du bouton `IDC_OENF_SUBSTITUTION`, qui ouvre le menu des champs à insérer dans le modèle, est U+FFFD dans les sources reçues ; le bouton affichait `ï¿½`.
-  - **Correction :** ⮟ (U+2B9F), comme les boutons d'expressions régulières du dialogue Find (choix de l'utilisateur, le glyphe d'origine n'étant pas connu).
-
-- **`SQLWorksheet/SQLWorksheetDoc.cpp` (`BackgroundTask_DoSqlQuickQuery`)** (`ec41cb9`)
-  - **Défaut :** La requête rapide (F11) ne signalait que les erreurs Oracle : une autre, comme le refus d'une requête dont aucune colonne n'a de type affichable (`XMLTYPE` seule), laissait une grille vide sans message, sous un état qui annonçait la requête.
-  - **Correction :** Toute erreur est signalée, avec la requête.
-
-- **`SQLWorksheet/SQLWorksheetDoc.cpp` (`DoSqlQuickQuery`), `SQLWorksheet/QuickQueryStatus.{h,cpp}` (nouveaux)** (`4f0ccdf`)
-  - **Défaut :** La barre d'état de la requête rapide (F11, Ctrl+F11) annonçait « Quick query from <TABLE> » : le nom de l'objet n'était remplacé que dans la requête. Visible quand la requête ne rend aucune ligne.
-  - **Correction :** Elle nomme l'objet interrogé, sur une ligne même quand la sélection en compte plusieurs.
 
 - **14. `Dialogs/ConnectDlg.cpp` (`readProfiles`)** (`0791514`)
   - **Défaut :** Après une réinitialisation du mot de passe maître (mot de passe refusé, « Try again? » Non, « reset master password? » Oui, Connect Settings), la boucle redemandait aussitôt le mot de passe qui venait d'être choisi ; une faute de frappe relançait tout le cycle.
@@ -172,7 +128,35 @@ Les numéros sont ceux de la revue de code menée sur les sources d'origine ; le
   - **Défaut :** Le jeton de fin de ligne gardait la longueur et la valeur du dernier jeton de la ligne, et `PlSqlAnalyser` le prenait pour un mot : `CREATE PROCEDURE hr.` suivi du nom à la ligne suivante donnait au programme le nom « HR. » au lieu de « HR.P » ; un deux-points en fin de ligne donnait une variable de liaison du même nom.
   - **Correction :** La fin de ligne est un jeton vide (longueur 0, sans valeur), que `PlSqlAnalyser` ignore comme un commentaire : le nom ou la variable est lu sur la ligne suivante.
 
-Corrections hors revue :
+- **27. `sqlt-launcher/sqlt-launcher.cpp`** (`fb99378`)
+  - **Défaut :** Le rappel d'`EnumWindows` écrivait la fenêtre trouvée à une adresse calculée depuis l'identifiant de processus : plantage du lanceur après chaque lancement.
+  - **Correction :** Structure passée au rappel. Le lanceur, qu'aucun projet ne compilait, a maintenant le sien dans `SQLTools.sln`.
+
+- **28. `sqlt-launcher/sqlt-launcher.cpp` (éditeur de configurations)** (`8cfa3e3`)
+  - **Défaut :** Supprimer un programme ne renumérotait pas les lignes suivantes de la liste : modifier ou supprimer ensuite une ligne plus bas agissait sur l'entrée suivante, ou hors de la liste pour la dernière.
+  - **Correction :** Le programme est retrouvé par la position de la ligne sélectionnée.
+
+- **29. `Common/PlSqlParserEx.cpp` (`ContinueLiteral`)** (`b38e0da`)
+  - **Défaut :** Sur la ligne où un littéral multiligne (chaîne, `q'…'`, commentaire `/* */`) se ferme, la suite de la ligne était analysée comme une ligne à part : ses jetons étaient placés en colonnes comptées depuis la fermeture. Dans l'éditeur, Find Match posait le curseur trop tôt sur cette ligne ; un `/` ou un signe juste après la fermeture était pris pour une fin d'instruction ou un nombre signé.
+  - **Correction :** La suite de la ligne est analysée dans la ligne entière.
+
+- **30. `Common/PlSqlParserEx.cpp` (`LiteralEnd`)** (`b38e0da`)
+  - **Défaut :** Sur une ligne de suite d'une chaîne, `''` n'était pas reconnu : le premier guillemet fermait la chaîne. Format SQL réécrivait alors `'a` / `b''c'` en `'a` / `b' 'c'`, ce qui change la chaîne et casse le code.
+  - **Correction :** Le guillemet fermant est cherché par la même règle que sur la ligne qui ouvre la chaîne.
+
+- **31. `OpenEditor/OEHelpers_2.cpp` (`MultilineQuotesScanner::buildMap`)** (`52027f6`)
+  - **Défaut :** L'état d'une fin de ligne n'était enregistré que si la ligne ouvrait ou fermait des guillemets sur l'ensemble. Une ligne qui ferme un commentaire et ouvre une chaîne s'équilibre à zéro : quand la vue redessinait les lignes du dessous sans celles du dessus (après un défilement), elle les colorait en commentaire.
+  - **Correction :** Toute ligne qui finit dans un autre état que celui où elle commence est enregistrée (`MultilineQuotesScanner::Rescan`).
+
+- **32. `OpenEditor/OEHelpers_3.cpp` (`Searcher::compileExpression`)** (`ca48f16`)
+  - **Défaut :** Après une expression régulière invalide, le motif en échec restait en cache et Boost le disait toujours trouvé : la recherche suivante sélectionnait la ligne entière, et « Remplacer tout » réécrivait toutes les lignes du document.
+  - **Correction :** Le motif en échec n'est plus gardé ; chaque recherche signale l'erreur.
+
+- **33. `OpenEditor/OEWorkspaceManager.cpp` (`DoSave`), `OpenEditor/RecentFileList.cpp` (`OnCloseDocument`)** (`efddb11`)
+  - **Défaut :** La boucle qui enregistrait les signets numérotés s'arrêtait avant le dernier (`i < RandomBookmark::LAST`) : le signet 9 n'était jamais enregistré, ni dans un espace de travail ni dans la liste des fichiers récents, et manquait quand le fichier était rouvert.
+  - **Correction :** Les deux enregistrements prennent les dix numéros (`RandomBookmarkArray::GetMarkedLines`).
+
+Corrections hors revue, dans leur ordre de réalisation :
 
 - **`Common/SqlFormat.cpp`** (`d9e98c0`, `61f908c`)
   - **Défaut :** Plusieurs modèles de format de la grille écrivaient un autre texte que le `TO_CHAR` d'Oracle pour le même modèle.
@@ -185,6 +169,22 @@ Corrections hors revue :
 - **`Common/SqlFormat.cpp`** (`afa2a29`)
   - **Défaut :** Avec le format de la session, `X` écrivait `.` au lieu du séparateur décimal de la session (`,` en français).
   - **Correction :** Séparateur de la session.
+
+- **`SQLWorksheet/CommandParser.cpp` (`doVariable`)** (`f1156a2`)
+  - **Défaut :** `VARIABLE x CHAR(5 x` était accepté : la taille n'était refusée que si ses deux parenthèses manquaient (`&&` au lieu de `||`).
+  - **Correction :** La taille est refusée dès qu'une des deux manque (« Variable size must be in parentheses. »).
+
+- **`OpenEditor/OpenEditorInc.rc` (dialogue New File)** (`35c73db`)
+  - **Défaut :** Le texte du bouton `IDC_OENF_SUBSTITUTION`, qui ouvre le menu des champs à insérer dans le modèle, est U+FFFD dans les sources reçues ; le bouton affichait `ï¿½`.
+  - **Correction :** ⮟ (U+2B9F), comme les boutons d'expressions régulières du dialogue Find (choix de l'utilisateur, le glyphe d'origine n'étant pas connu).
+
+- **`SQLWorksheet/SQLWorksheetDoc.cpp` (`BackgroundTask_DoSqlQuickQuery`)** (`ec41cb9`)
+  - **Défaut :** La requête rapide (F11) ne signalait que les erreurs Oracle : une autre, comme le refus d'une requête dont aucune colonne n'a de type affichable (`XMLTYPE` seule), laissait une grille vide sans message, sous un état qui annonçait la requête.
+  - **Correction :** Toute erreur est signalée, avec la requête.
+
+- **`SQLWorksheet/SQLWorksheetDoc.cpp` (`DoSqlQuickQuery`), `SQLWorksheet/QuickQueryStatus.{h,cpp}` (nouveaux)** (`4f0ccdf`)
+  - **Défaut :** La barre d'état de la requête rapide (F11, Ctrl+F11) annonçait « Quick query from <TABLE> » : le nom de l'objet n'était remplacé que dans la requête. Visible quand la requête ne rend aucune ligne.
+  - **Correction :** Elle nomme l'objet interrogé, sur une ligne même quand la sélection en compte plusieurs.
 
 - **`OpenEditor/OEContext_3.cpp` (`SortFunctor`)** (`32ee06b`)
   - **Défaut :** En ordre décroissant, le comparateur du tri rendait `!least(e1, e2)` : vrai pour une ligne comparée à elle-même, il ne respectait pas l'ordre strict qu'exige `std::sort` (comportement indéfini, lecture hors limites possible).
