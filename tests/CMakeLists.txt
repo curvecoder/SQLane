@@ -12,6 +12,7 @@ add_executable(sqltools_strict_tests
     TestMain.cpp
     AlternativeQuoteTests.cpp
     Base64TextTests.cpp
+    PasswordPromptTests.cpp
     CommandParserTests.cpp
     BlockModeTests.cpp
     CodeFragmentAlignerTests.cpp

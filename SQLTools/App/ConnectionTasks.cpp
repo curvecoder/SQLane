@@ -20,6 +20,7 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "App/ConnectionTasks.h"
+#include "ConnectData/PasswordPrompt.h"
 #include "OCI8/Connect.h"
 #include <OCI8/ACursor.h>
 #include "Threading/MessageOnlyWindow.h"
@@ -379,12 +380,7 @@ void DoConnect (
             if (!uid.empty() && password.empty())
             {
                 PasswordDlgNote note;
-                note.m_prompt = L"Enter password for \"" + Text::wstr(uid); 
-                if (!direct) 
-                    note.m_prompt += L"@" + Text::wstr(alias);
-                else
-                    note.m_prompt += Text::wstr(host + ':' + port + ':' + sid);
-                note.m_prompt += L"\":";
+                note.m_prompt = Text::wstr(ConnectSecrets::password_prompt(uid, { alias, host, port, sid, direct }));
 
                 Threading::MessageOnlyWindow::GetWindow().Send(note);
 

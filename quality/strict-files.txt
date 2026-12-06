@@ -79,6 +79,8 @@ SQLTools/OpenEditor/CodeFragmentAligner.cpp
 SQLTools/OpenEditor/CodeFragmentAligner.h
 SQLTools/ConnectData/Base64Text.cpp
 SQLTools/ConnectData/Base64Text.h
+SQLTools/ConnectData/PasswordPrompt.cpp
+SQLTools/ConnectData/PasswordPrompt.h
 SQLTools/ConnectData/ProtectedValue.h
 SQLTools/ConnectData/SecretCipher.h
 SQLTools/ConnectData/DpapiCipher.cpp

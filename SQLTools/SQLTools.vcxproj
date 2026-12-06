@@ -904,6 +904,7 @@
     <ClInclude Include="Settings\SQLToolsSettingsXmlStreamer.h" />
     <ClInclude Include="Platform\XmlStreamerBase.h" />
     <ClInclude Include="ConnectData\Base64Text.h" />
+    <ClInclude Include="ConnectData\PasswordPrompt.h" />
     <ClInclude Include="ConnectData\DpapiCipher.h" />
     <ClInclude Include="ConnectData\MasterKeyCipher.h" />
     <ClInclude Include="ConnectData\ProtectedValue.h" />
@@ -1692,6 +1693,12 @@
     <ClCompile Include="Settings\SQLToolsSettings.cpp" />
     <ClCompile Include="Settings\SQLToolsSettingsXmlStreamer.cpp" />
     <ClCompile Include="Platform\XmlStreamerBase.cpp" />
+    <ClCompile Include="ConnectData\PasswordPrompt.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="ConnectData\Base64Text.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>

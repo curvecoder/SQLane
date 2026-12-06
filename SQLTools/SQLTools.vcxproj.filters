@@ -953,6 +953,9 @@
     <ClInclude Include="Platform\XmlStreamerBase.h">
       <Filter>Platform</Filter>
     </ClInclude>
+    <ClInclude Include="ConnectData\PasswordPrompt.h">
+      <Filter>ConnectData</Filter>
+    </ClInclude>
     <ClInclude Include="ConnectData\Base64Text.h">
       <Filter>ConnectData</Filter>
     </ClInclude>
@@ -2223,6 +2226,9 @@
       <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\ConnectData.cpp">
+      <Filter>ConnectData</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectData\PasswordPrompt.cpp">
       <Filter>ConnectData</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\Base64Text.cpp">
