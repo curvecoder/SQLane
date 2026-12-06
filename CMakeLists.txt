@@ -102,8 +102,7 @@ if(NOT MSVC)
         SQLTools/OpenEditor/OEPlsSqlSyntaxImpl.cpp
         SQLTools/OpenEditor/OEPlsSqlSyntaxImpl2.cpp
         SQLTools/OpenEditor/OESmartIndent.cpp
-        SQLTools/OpenEditor/OETemplates.cpp
-        SQLTools/MetaDictionary/Loader_Table.cpp)
+        SQLTools/OpenEditor/OETemplates.cpp)
     target_compile_features(sqltools_editor PUBLIC cxx_std_17)
     # compat/winapi first: its stdafx.h replaces the MFC one for "#include "stdafx.h"".
     target_include_directories(sqltools_editor BEFORE PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/compat/winapi")

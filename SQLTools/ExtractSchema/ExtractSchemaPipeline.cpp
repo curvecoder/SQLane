@@ -166,7 +166,7 @@ void LoadSchema (OciConnect& connect, Dictionary& dict, HWND hStatusWnd, Extract
 
     if (settings.m_ExtractTables) {
         NextAction(&connect, hStatusWnd, "Loading tables...");
-        loader.LoadTables(Text::str(settings.m_strSchema).c_str(), "%", true/*useLike*/);
+        loader.LoadTables(ObjectName{schema, "%"}, true/*useLike*/);
     }
 
     if (settings.m_ExtractViews) {

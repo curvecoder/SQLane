@@ -785,10 +785,13 @@
     <ClInclude Include="OpenEditor\VisualAttributesPageTree.h">
       <Filter>OpenEditor</Filter>
     </ClInclude>
-    <ClInclude Include="MetaDictionary\Config.h">
+    <ClInclude Include="MetaDictionary\Loader.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
-    <ClInclude Include="MetaDictionary\Loader.h">
+    <ClInclude Include="MetaDictionary\PartitionReader.h">
+      <Filter>MetaDictionary</Filter>
+    </ClInclude>
+    <ClInclude Include="MetaDictionary\VersionedColumns.h">
       <Filter>MetaDictionary</Filter>
     </ClInclude>
     <ClInclude Include="MetaDictionary\LongTextReader.h">
@@ -2049,6 +2052,9 @@
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_Trigger.cpp">
+      <Filter>MetaDictionary</Filter>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\PartitionReader.cpp">
       <Filter>MetaDictionary</Filter>
     </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_View.cpp">

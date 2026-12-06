@@ -87,6 +87,7 @@ if(TARGET sqltools_editor)
         EditContextSmokeTests.cpp
         EditContextTypingTests.cpp
         DdlTextTests.cpp
+        LoaderTableTests.cpp
         LoaderTests.cpp
         MetaClusterTests.cpp
         MetaColumnTests.cpp

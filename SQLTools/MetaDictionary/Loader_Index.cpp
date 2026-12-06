@@ -36,6 +36,8 @@
 #include "MetaDictionary/MetaIndex.h"
 #include "MetaDictionary/MetaStorage.h"
 #include "MetaDictionary/MetaTable.h"
+#include "MetaDictionary/PartitionReader.h"
+#include "MetaDictionary/VersionedColumns.h"
 #include "OCI8/ServerVersion.h"
 #include "Text/Substitutor.h"
 
@@ -45,7 +47,6 @@
 #include <exception>
 #include <iterator>
 #include <memory>
-#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -226,42 +227,6 @@ constexpr int IndexPrefetch = 50;
 constexpr int ExpressionLimit = 4 * 1024;
 constexpr int NoSuchTable = 942;
 
-// The storage columns of a query; pctUsed is -1 when the query has none (an index has no PCTUSED).
-struct StorageColumns {
-    int tablespace{-1};
-    int initialExtent{-1};
-    int nextExtent{-1};
-    int minExtents{-1};
-    int maxExtents{-1};
-    int pctIncrease{-1};
-    int freeLists{-1};
-    int freeListGroups{-1};
-    int pctFree{-1};
-    int pctUsed{-1};
-    int iniTrans{-1};
-    int maxTrans{-1};
-    int bufferPool{-1};
-};
-
-void ReadStorage(const DictionaryQuery& cur, const StorageColumns& columns, TableStorage& storage)
-{
-    Loader::Read(cur, columns.tablespace, storage.m_strTablespaceName);
-    Loader::Read(cur, columns.initialExtent, storage.m_nInitialExtent);
-    Loader::Read(cur, columns.nextExtent, storage.m_nNextExtent);
-    Loader::Read(cur, columns.minExtents, storage.m_nMinExtents);
-    Loader::Read(cur, columns.maxExtents, storage.m_nMaxExtents);
-    Loader::Read(cur, columns.pctIncrease, storage.m_nPctIncrease);
-    Loader::Read(cur, columns.freeLists, storage.m_nFreeLists);
-    Loader::Read(cur, columns.freeListGroups, storage.m_nFreeListGroups);
-    Loader::Read(cur, columns.pctFree, storage.m_nPctFree);
-    if (columns.pctUsed >= 0) {
-        Loader::Read(cur, columns.pctUsed, storage.m_nPctUsed);
-    }
-    Loader::Read(cur, columns.iniTrans, storage.m_nIniTrans);
-    Loader::Read(cur, columns.maxTrans, storage.m_nMaxTrans);
-    Loader::Read(cur, columns.bufferPool, storage.m_strBufferPool);
-}
-
 constexpr StorageColumns IndexStorageColumns{cn_inx_tablespace_name, cn_inx_initial_extent,
                                              cn_inx_next_extent,     cn_inx_min_extents,
                                              cn_inx_max_extents,     cn_inx_pct_increase,
@@ -316,14 +281,6 @@ struct IndexQuery {
     bool useLike{false};
 };
 
-// A column of all_indexes that an older server does not have: the value the query reads in its place.
-struct VersionedColumn {
-    const char* placeholder{nullptr};
-    OCI8::EServerVersion lastWithout{OCI8::esvServer73X};
-    const char* column{nullptr};
-    const char* fallback{nullptr};
-};
-
 constexpr std::array<VersionedColumn, 13> IndexColumns{{
     {"<COMPRESSION>", OCI8::esvServer80X, "compression", "NULL"},
     {"<PREFIX_LENGTH>", OCI8::esvServer80X, "prefix_length", "To_Number(NULL)"},
@@ -357,9 +314,7 @@ std::string IndexStatement(OCI8::EServerVersion version, const IndexQuery& query
     subst.AddPair("<NAME>", query.byTable ? "table_name" : "index_name");
     subst.AddPair("<EQUAL>", query.useLike ? "like" : "=");
     subst.AddPair("<RULE>", version < OCI8::esvServer10X ? "/*+RULE*/" : "");
-    for (const VersionedColumn& column : IndexColumns) {
-        subst.AddPair(column.placeholder, version > column.lastWithout ? column.column : column.fallback);
-    }
+    AddVersionedColumns(subst, version, IndexColumns);
     if (query.isCluster) {
         AddClusterSources(subst, query.useDba);
     }
@@ -675,67 +630,11 @@ constexpr const char* csz_overflow_part_sttm = "SELECT <RULE>"
                                                ") "
                                                "ORDER BY partition_position";
 
-PartitioningType ToPartitioningType(const std::string& text)
-{
-    if (text == "RANGE") {
-        return PartitioningType::Range;
-    }
-    if (text == "HASH") {
-        return PartitioningType::Hash;
-    }
-    if (text == "LIST") {
-        return PartitioningType::List;
-    }
-    return PartitioningType::None;
-}
-
-void SetWhenGiven(Variable<int>& value, std::optional<int> number)
-{
-    if (number.has_value()) {
-        value.Set(*number);
-    }
-}
-
-// FREELISTS and FREELIST GROUPS at 0 mean that the partitions take the default of their tablespace.
-void SetWhenNotZero(Variable<int>& value, std::optional<int> number)
-{
-    if (number.has_value() && *number != 0) {
-        value.Set(*number);
-    }
-}
-
-// The DEF_* columns of all_part_indexes are texts: a number, or DEFAULT; the extents are counted in blocks.
-void ReadPartitionDefaults(const DictionaryQuery& cur, Index& index)
-{
-    if (!cur.IsNull(cn_part_info_block_size)) {
-        const int blockSize = cur.ToInt(cn_part_info_block_size);
-        if (const auto blocks = Loader::ReadPartitionDefault(cur, cn_part_info_def_initial_extent);
-            blocks.has_value()) {
-            index.m_nInitialExtent.Set(*blocks * blockSize);
-        }
-        if (const auto blocks = Loader::ReadPartitionDefault(cur, cn_part_info_def_next_extent);
-            blocks.has_value()) {
-            index.m_nNextExtent.Set(*blocks * blockSize);
-        }
-    }
-    SetWhenGiven(index.m_nMinExtents, Loader::ReadPartitionDefault(cur, cn_part_info_def_min_extents));
-    SetWhenGiven(index.m_nMaxExtents, Loader::ReadPartitionDefault(cur, cn_part_info_def_max_extents));
-    SetWhenGiven(index.m_nPctIncrease, Loader::ReadPartitionDefault(cur, cn_part_info_def_pct_increase));
-    SetWhenNotZero(index.m_nFreeLists, Loader::ReadPartitionDefault(cur, cn_part_info_def_freelists));
-    SetWhenNotZero(index.m_nFreeListGroups,
-                   Loader::ReadPartitionDefault(cur, cn_part_info_def_freelist_groups));
-
-    // 'NONE', 'YES', 'NO', 'UNKNOWN'
-    const std::string logging = cur.ToString(cn_part_info_def_logging);
-    if (!cur.IsNull(cn_part_info_def_logging) && logging != "NONE" && logging != "UNKNOWN") {
-        index.m_bLogging.Set(Loader::IsYes(logging));
-    }
-    //  DEFAULT, KEEP, RECYCLE
-    const std::string bufferPool = cur.ToString(cn_part_info_def_buffer_pool);
-    if (!cur.IsNull(cn_part_info_def_buffer_pool) && bufferPool != "DEFAULT") {
-        index.m_strBufferPool.Set(bufferPool);
-    }
-}
+constexpr PartitionDefaultColumns IndexPartitionDefaults{
+    cn_part_info_def_initial_extent,  cn_part_info_def_next_extent,  cn_part_info_def_min_extents,
+    cn_part_info_def_max_extents,     cn_part_info_def_pct_increase, cn_part_info_def_freelists,
+    cn_part_info_def_freelist_groups, cn_part_info_def_logging,      cn_part_info_def_buffer_pool,
+    cn_part_info_block_size};
 
 void LoadPartitioningInfo(DictionarySession& session, Index& index)
 {
@@ -753,7 +652,7 @@ void LoadPartitioningInfo(DictionarySession& session, Index& index)
     Loader::Read(cur, cn_part_info_def_pct_free, index.m_nPctFree);
     Loader::Read(cur, cn_part_info_def_ini_trans, index.m_nIniTrans);
     Loader::Read(cur, cn_part_info_def_max_trans, index.m_nMaxTrans);
-    ReadPartitionDefaults(cur, index);
+    ReadPartitionDefaults(cur, IndexPartitionDefaults, index);
 
     index.m_interval = cur.ToString(cn_part_info_interval);
 }
@@ -774,21 +673,10 @@ Index::PartitionPtr ReadPartition(const DictionaryQuery& cur)
     partition->m_strHighValue = cur.ToString(cn_part_high_value);
     ReadStorage(cur, PartitionColumns, *partition);
 
-    const std::string logging = cur.ToString(cn_part_logging);
-    if (!logging.empty() && logging != "NONE") {
-        partition->m_bLogging.Set(Loader::IsYes(logging));
-    }
+    ReadPartitionLogging(cur, cn_part_logging, partition->m_bLogging);
     // Oracle does not allow to change the compression of a partition.
     partition->m_bCompression.SetNull();
     return partition;
-}
-
-Index::PartitionPtr FindPartition(const Index& index, const std::string& name)
-{
-    const auto found =
-        std::find_if(index.m_Partitions.begin(), index.m_Partitions.end(),
-                     [&](const Index::PartitionPtr& partition) { return partition->m_strName == name; });
-    return found != index.m_Partitions.end() ? *found : nullptr;
 }
 
 // The partitions (record type P) come first, the subpartitions (S) then, grouped by partition.
@@ -816,7 +704,7 @@ void LoadPartitions(DictionarySession& session, Index& index)
         }
         partition->m_strName = cur.ToString(cn_part_subpartition_name);
         if (!parent || parent->m_strName != partitionName) {
-            parent = FindPartition(index, partitionName);
+            parent = FindPartition(index.m_Partitions, partitionName);
         }
         if (parent) {
             parent->m_subpartitions.push_back(partition);

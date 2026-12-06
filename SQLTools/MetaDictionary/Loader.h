@@ -54,7 +54,8 @@ public:
     void Init();
 
     void LoadClusters(const ObjectName& object, bool useLike);
-    void LoadTables(const char* owner, const char* name, bool useLike);
+    /// Loads the tables with their columns, indexes, constraints and, for the identity columns, sequences.
+    void LoadTables(const ObjectName& object, bool useLike);
     /// The foreign keys that reference the primary and unique keys of the tables named object.name.
     void LoadRefFkConstraints(const ObjectName& object, bool useLike);
     /// byTable: the triggers of the tables or views named object.name, else the triggers named so.

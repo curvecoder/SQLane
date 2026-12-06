@@ -800,8 +800,9 @@
     <ClInclude Include="Dialogs\PropServerScriptPageTree.h" />
     <ClInclude Include="Dialogs\SchemaList.h" />
     <ClInclude Include="OpenEditor\VisualAttributesPageTree.h" />
-    <ClInclude Include="MetaDictionary\Config.h" />
     <ClInclude Include="MetaDictionary\Loader.h" />
+    <ClInclude Include="MetaDictionary\PartitionReader.h" />
+    <ClInclude Include="MetaDictionary\VersionedColumns.h" />
     <ClInclude Include="MetaDictionary\LongTextReader.h" />
     <ClInclude Include="MetaDictionary\DictionarySession.h" />
     <ClInclude Include="MetaDictionary\OciDictionarySession.h" />
@@ -1521,8 +1522,13 @@
     <ClCompile Include="MetaDictionary\Loader_Synonym.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="MetaDictionary\Loader_Table.cpp" />
+    <ClCompile Include="MetaDictionary\Loader_Table.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_Trigger.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MetaDictionary\PartitionReader.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="MetaDictionary\Loader_View.cpp">

@@ -111,7 +111,7 @@ void LoadGrants(Loader& loader, const ObjectsRequest& request)
 
 void LoadTables(Loader& loader, const ObjectsRequest& request)
 {
-    loader.LoadTables(request.owner.c_str(), request.name.c_str(), request.useLike);
+    loader.LoadTables(request.Object(), request.useLike);
     if (request.triggers) {
         loader.LoadTriggers(request.Object(), true /*byTable*/, request.useLike);
     }
