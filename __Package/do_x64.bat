@@ -25,6 +25,8 @@ copy ..\_output_\Release.x64\SQLane.chm	%PACKAGE%
 copy %EXE%					%PACKAGE%
 copy ..\SQLTools\License.txt			%PACKAGE%
 copy ..\SQLTools\History.txt			%PACKAGE%
+copy ..\README.md				%PACKAGE%
+copy ..\NOTICE.md				%PACKAGE%
 
 mkdir %PACKAGE%\Launcher
 copy ..\_output_\Release.x64\sqlt-launcher.exe .\%PACKAGE%\Launcher
