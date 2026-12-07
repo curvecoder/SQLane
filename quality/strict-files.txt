@@ -87,6 +87,8 @@ SQLTools/ConnectData/PasswordPrompt.cpp
 SQLTools/ConnectData/PasswordPrompt.h
 SQLTools/ConnectData/ProtectedValue.h
 SQLTools/ConnectData/SecretCipher.h
+SQLTools/ConnectData/ConnectionElements.cpp
+SQLTools/ConnectData/ConnectionElements.h
 SQLTools/ConnectData/DpapiCipher.cpp
 SQLTools/ConnectData/DpapiCipher.h
 SQLTools/ConnectData/MasterKeyCipher.cpp

@@ -968,6 +968,9 @@
     <ClInclude Include="ConnectData\SecretKeyring.h">
       <Filter>ConnectData</Filter>
     </ClInclude>
+    <ClInclude Include="ConnectData\ConnectionElements.h">
+      <Filter>ConnectData</Filter>
+    </ClInclude>
     <ClInclude Include="ConnectData\ConnectData.h">
       <Filter>ConnectData</Filter>
     </ClInclude>
@@ -2238,6 +2241,9 @@
       <Filter>ConnectData</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\SecretKeyring.cpp">
+      <Filter>ConnectData</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectData\ConnectionElements.cpp">
       <Filter>ConnectData</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\ConnectData2.cpp">

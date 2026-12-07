@@ -14,6 +14,7 @@ add_executable(sqltools_strict_tests
     Base64TextTests.cpp
     PasswordPromptTests.cpp
     CommandParserTests.cpp
+    ConnectionElementsTests.cpp
     BlockModeTests.cpp
     CodeFragmentAlignerTests.cpp
     DelimitersMapTests.cpp

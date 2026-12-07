@@ -281,14 +281,15 @@ TEST_CASE("Open_WhenTheValueIsEmpty_ReturnsAnEmptyTextWithoutAnyCipher")
     CHECK(fixture.derivations == 0);
 }
 
-TEST_CASE("Open_WhenTheValueIsLegacyAndLegacyIsNotAccepted_ReturnsWrongPasswordEvenWithTheDefaultPassword")
+TEST_CASE(
+    "Open_WhenTheValueIsLegacyAndLegacyIsNotAccepted_ReturnsLegacyNotAcceptedEvenWithTheDefaultPassword")
 {
     Fixture fixture;
 
     const auto opened = fixture.keyring.Open(L"", "q83vASNF");
 
     REQUIRE(std::holds_alternative<OpenFailure>(opened));
-    CHECK(std::get<OpenFailure>(opened) == OpenFailure::WrongPassword);
+    CHECK(std::get<OpenFailure>(opened) == OpenFailure::LegacyNotAccepted);
 }
 
 TEST_CASE("Open_WhenTheKeyParametersAreOutOfBounds_ReturnsWrongPasswordWithoutDerivingAKey")

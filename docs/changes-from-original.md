@@ -373,6 +373,9 @@ Fixes outside the review, in the order they were made:
 - **`SQLWorksheet/ExplainPlanView2.cpp` (`OnContextMenu`, keyboard entries)** (`d16c2a7`)
   - **Defect:** When opened from the keyboard, the plan menu always lost Find Object and Copy: the keyboard marker (-1,-1) was tested as a click outside the data.
   - **Fix:** From the keyboard, the menu is the one for a data row, which acts on the current row, as in the grid.
+- **`ConnectData/ConnectDataXmlStreamer.cpp` (`write`), `ConnectData/ConnectData.cpp` (`ChangePassword`)**
+  - **Defect:** Two profiles with the same signature (user and alias, or user, host, port and SID), which the original lets exist in `connections.xml`, were both written to the first element: one overwrote the other, and the second element kept its previous value. After the password migration, that second element stayed in the SQLTools format; setting a master password then failed with "Master password is invalid.", with no way out from the interface.
+  - **Fix:** Each profile gets its own element back, the n-th profile of a signature going to the n-th element of that signature (`ConnectProfiles::AssignElements`, tested). A value left in the SQLTools format in a migrated file is told apart from a wrong password (`OpenFailure::LegacyNotAccepted`): when the master password changes, the profile loses its saved password, which is asked for at the next connection, instead of blocking the change.
 
 ## Defects found, not fixed
 
