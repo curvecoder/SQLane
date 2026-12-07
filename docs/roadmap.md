@@ -22,6 +22,7 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 | 6 | Further administration tools | 1 to 2 per tool | Varies | Kept |
 | 7 | Windows 11 look: rounded corners and hover highlights | 1 to 2 | Medium | Kept |
 | 8 | Colour icons, and replacement of the last SQLTools 2.5 icons | 2 | Medium | Done (2026-12-07) |
+| 9 | Schema comparison between two databases | 3 | High | Kept |
 | — | Local AI model | — | — | Set aside for now (decision of 2026-11-25) |
 | — | Other databases (PostgreSQL, SQLite) | 5 | Medium | Deferred |
 | — | Qt interface, Windows and Linux | 5+ | Medium to high | Deferred |
@@ -145,6 +146,16 @@ Requested on 2026-12-06: the current Fluent icons are almost all grey, and 26 re
 - **Last SQLTools 2.5 icons**: extend the generator to the pane `.ico` files (`OpenFiles`, `ObjectList`, `ObjectViewer`, `FindInFiles`, `CodeOutline`, `Snippets`, `properties`, `filter`, `refresh`, `settings`…) and to the position-indexed image lists (`db_obj_list`, `sql_gen_list`, `pane_list`, `find_files_list`, `connect`, the connection dialog toolbars). Oracle object types colour-coded in the object browser and autocompletion: table in blue, view in teal, procedure, function and package in purple, trigger in amber, sequence in grey, index in brown. Complexity 1 to 2.
 - **Rejected**: Microsoft's Fluent Color set (too little coverage, and an SVG renderer would be needed).
 - High contrast: keep shapes readable without colour. Trial: before and after screenshots on the second screen, approved by the user before the commit.
+
+## 9. Schema comparison
+
+Requested on 2026-12-07: compare the objects of a schema between two databases (for example test and production) and report the differences.
+
+- **Reading**: both sides go through `MetaDictionary` and its loaders, already strict; the DDL of each object comes from the same generator as the schema extraction, with the same settings on both sides so that only real differences show.
+- **Comparison** in the strict core, tested without a database: objects present on one side only, then, for tables, columns, constraints, indexes and grants compared item by item; for PL/SQL code, views and triggers, text comparison with options (case, white space, comments).
+- **Output**: list of differences by object type, side-by-side view of the DDL of both databases, Markdown report like the administration checks.
+- **Then**: a proposed upgrade script (`ALTER`, `CREATE`, `DROP` commented out), never run by SQLane.
+- Two connections open at the same time: to check against the current session architecture before estimating.
 
 ## Third-party libraries
 
