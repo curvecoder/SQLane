@@ -160,13 +160,7 @@
     <None Include="res\BookletToolbar.bmp">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="res\connect.bmp">
-      <Filter>Resource Files</Filter>
-    </None>
     <None Include="res\db_obj_list.bmp">
-      <Filter>Resource Files</Filter>
-    </None>
-    <None Include="res\db_obj_state_list.bmp">
       <Filter>Resource Files</Filter>
     </None>
     <None Include="res\FileToolbar.bmp">

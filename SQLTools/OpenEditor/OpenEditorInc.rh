@@ -5,6 +5,8 @@
 #define IDB_OE_EXPLORER_STATE_LIST      1201
 #define IDB_OE_FILEPANE                 1202
 #define IDB_CODE_OUTLINE                1203
+#define IDB_CODE_OUTLINE_STRONG         1204
+#define IDB_CODE_OUTLINE_MONO           1205
 
 // menus and accelerators
 #define IDR_OPENEDITOR                  1301

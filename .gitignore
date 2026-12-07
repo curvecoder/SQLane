@@ -55,3 +55,4 @@ CLAUDE.md
 AGENTS.md
 .claude/
 docs/progress.md
+__pycache__/

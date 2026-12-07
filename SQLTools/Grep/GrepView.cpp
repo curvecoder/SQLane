@@ -19,6 +19,7 @@
 
 #include "stdafx.h"
 #include "Controls/ScaledImageList.h"
+#include "App/ActiveIconStyle.h"
 #include "App/SQLTools.h"
 #include "GrepView.h"
 #include "GrepThread.h"
@@ -93,7 +94,7 @@ int CGrepView::OnCreate (LPCREATESTRUCT lpCreateStruct)
     static CImageList images;
 
     if (!images.m_hImageList)
-        LoadScaledImageList(images, IDB_FIND_FILES, 14, RGB(0,255,0));
+        LoadScaledImageList(images, ActiveStyleResourceId(IDB_FIND_FILES), 14);
 
     SetImageList(&images, TVSIL_NORMAL);
     ModifyStyle(0, TVS_FULLROWSELECT|TVS_SHOWSELALWAYS, 0);

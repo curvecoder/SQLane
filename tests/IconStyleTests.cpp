@@ -21,6 +21,7 @@
 
 #include <doctest/doctest.h>
 
+#include <array>
 #include <string_view>
 
 TEST_CASE("ParseIconStyle_WhenNameIsColour_ReturnsColour")
@@ -81,4 +82,33 @@ TEST_CASE("IconBitmapId_ForEachStyle_ReturnsTheBitmapOfThatStyle")
     CHECK(IconBitmapId(ids, IconStyle::Colour) == 10U);
     CHECK(IconBitmapId(ids, IconStyle::ColourStrong) == 20U);
     CHECK(IconBitmapId(ids, IconStyle::Monochrome) == 30U);
+}
+
+TEST_CASE("StyledResourceId_WhenResourceHasVariants_ReturnsTheVariantOfTheStyle")
+{
+    const std::array<IconBitmapIds, 2> variants{IconBitmapIds{10, 11, 12}, IconBitmapIds{20, 21, 22}};
+
+    const unsigned strong = StyledResourceId(variants, 20, IconStyle::ColourStrong);
+    const unsigned mono = StyledResourceId(variants, 20, IconStyle::Monochrome);
+
+    CHECK(strong == 21U);
+    CHECK(mono == 22U);
+}
+
+TEST_CASE("StyledResourceId_WhenStyleIsColour_ReturnsTheColourResource")
+{
+    const std::array<IconBitmapIds, 1> variants{IconBitmapIds{10, 11, 12}};
+
+    const unsigned id = StyledResourceId(variants, 10, IconStyle::Colour);
+
+    CHECK(id == 10U);
+}
+
+TEST_CASE("StyledResourceId_WhenResourceIsNotListed_ReturnsItsOwnIdentifier")
+{
+    const std::array<IconBitmapIds, 1> variants{IconBitmapIds{10, 11, 12}};
+
+    const unsigned id = StyledResourceId(variants, 99, IconStyle::Monochrome);
+
+    CHECK(id == 99U);
 }

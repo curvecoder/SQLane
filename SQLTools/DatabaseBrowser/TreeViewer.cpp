@@ -24,6 +24,7 @@
 */
 #include "stdafx.h"
 #include "Controls/ScaledImageList.h"
+#include "App/ActiveIconStyle.h"
 #include "App/SQLTools.h"
 #include "TreeViewer.h"
 #include <Platform/ClipboardTransfer.h>
@@ -99,7 +100,7 @@ void CTreeViewer::SetClassicTreeLook (bool classicTreeLook)
 
 void CTreeViewer::LoadAndSetImageList (UINT nResId)
 {
-    LoadScaledImageList(m_Images, nResId, 16, RGB(0,255,0));
+    LoadScaledImageList(m_Images, ActiveStyleResourceId(nResId), 16);
     SetImageList(&m_Images, TVSIL_NORMAL);
 }
 

@@ -22,6 +22,7 @@
 #include "Controls/ScreenScale.h"
 #include <gdiplus.h>
 #include <memory>
+#include <optional>
 
 namespace
 {
@@ -64,15 +65,19 @@ namespace
 
     // Each image is cut out of the strip and enlarged on its own: the bicubic filter reads a few pixels
     // around what it draws, and with a source rectangle GDI+ reads them in the neighbouring image.
-    bool DrawScaledImages(Gdiplus::Bitmap& strip, Gdiplus::Bitmap& target, CSize source, CSize scaled, int count, COLORREF transparent)
+    // Without a transparent colour the strip carries its own alpha channel.
+    bool DrawScaledImages(Gdiplus::Bitmap& strip, Gdiplus::Bitmap& target, CSize source, CSize scaled, int count, std::optional<COLORREF> transparent)
     {
         Gdiplus::Graphics graphics(&target);
         graphics.SetInterpolationMode(Gdiplus::InterpolationModeHighQualityBicubic);
         graphics.SetPixelOffsetMode(Gdiplus::PixelOffsetModeHalf);
 
-        const Gdiplus::Color key(GetRValue(transparent), GetGValue(transparent), GetBValue(transparent));
         Gdiplus::ImageAttributes attributes;
-        attributes.SetColorKey(key, key);
+        if (transparent)
+        {
+            const Gdiplus::Color key(GetRValue(*transparent), GetGValue(*transparent), GetBValue(*transparent));
+            attributes.SetColorKey(key, key);
+        }
         // Beyond the edges of the image the filter reads its own mirrored edge.
         attributes.SetWrapMode(Gdiplus::WrapModeTileFlipXY);
 
@@ -88,6 +93,28 @@ namespace
         }
         return true;
     }
+
+    // Fills images with the images of strip enlarged to the screen's scale.
+    bool AddScaledImages(CImageList& images, Gdiplus::Bitmap& strip, int imageWidth, std::optional<COLORREF> transparent)
+    {
+        const CSize source(imageWidth, static_cast<int>(strip.GetHeight()));
+        const CSize scaled(ScaleToScreen(source.cx), ScaleToScreen(source.cy));
+        const int count = static_cast<int>(strip.GetWidth()) / imageWidth;
+
+        Gdiplus::Bitmap target(scaled.cx * count, scaled.cy, PixelFormat32bppARGB);
+        if (target.GetLastStatus() != Gdiplus::Ok || !DrawScaledImages(strip, target, source, scaled, count, transparent))
+            return false;
+
+        CBitmap bitmap;
+        bitmap.Attach(CreateStraightAlphaDib(target));
+        if (bitmap.GetSafeHandle() == nullptr)
+            return false;
+
+        if (!images.Create(scaled.cx, scaled.cy, ILC_COLOR32, count, 4))
+            return false;
+
+        return images.Add(&bitmap, static_cast<CBitmap*>(nullptr)) != -1;
+    }
 }
 
 bool LoadScaledImageList(CImageList& images, UINT bitmapId, int imageWidth, COLORREF transparent)
@@ -100,21 +127,47 @@ bool LoadScaledImageList(CImageList& images, UINT bitmapId, int imageWidth, COLO
     if (strip.GetLastStatus() != Gdiplus::Ok || imageWidth <= 0)
         return false;
 
-    const CSize source(imageWidth, static_cast<int>(strip.GetHeight()));
-    const CSize scaled(ScaleToScreen(source.cx), ScaleToScreen(source.cy));
-    const int count = static_cast<int>(strip.GetWidth()) / imageWidth;
+    return AddScaledImages(images, strip, imageWidth, transparent);
+}
 
-    Gdiplus::Bitmap target(scaled.cx * count, scaled.cy, PixelFormat32bppARGB);
-    if (target.GetLastStatus() != Gdiplus::Ok || !DrawScaledImages(strip, target, source, scaled, count, transparent))
+bool LoadScaledImageList(CImageList& images, UINT bitmapId, int imageWidth)
+{
+    const HINSTANCE module = AfxFindResourceHandle(MAKEINTRESOURCE(bitmapId), RT_BITMAP);
+    // A DIB section keeps the bitmap's own pixels: a device-dependent bitmap would lose the alpha channel.
+    CBitmap dib;
+    dib.Attach(::LoadImage(module, MAKEINTRESOURCE(bitmapId), IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION));
+    DIBSECTION section{};
+    if (dib.GetSafeHandle() == nullptr || ::GetObject(dib.GetSafeHandle(), sizeof(section), &section) != sizeof(section)
+        || imageWidth <= 0)
+        return false;
+    // A masked 8-bit strip belongs to the overload with a mask colour: here it would give an empty list without
+    // any sign, so debug builds stop on the wrong caller.
+    if (section.dsBm.bmBitsPixel != 32)
+    {
+        TRACE(L"LoadScaledImageList: bitmap %u is not a 32-bit strip.\n", bitmapId);
+        ASSERT(FALSE);
+        return false;
+    }
+
+    const int width = section.dsBm.bmWidth;
+    const int height = section.dsBm.bmHeight;
+    if (ScreenScale() <= 1.0)
+    {
+        if (!images.Create(imageWidth, height, ILC_COLOR32, width / imageWidth, 4))
+            return false;
+        return images.Add(&dib, static_cast<CBitmap*>(nullptr)) != -1;
+    }
+
+    // GDI+ takes the alpha channel only from pixels handed over with their format: a Bitmap made from the
+    // resource or from the HBITMAP reads a 32-bit BI_RGB bitmap as opaque. A bitmap resource is stored
+    // bottom-up, so the first row handed over is the last one in memory, with a negative stride.
+    const INT stride = section.dsBm.bmWidthBytes;
+    auto* const bits = static_cast<BYTE*>(section.dsBm.bmBits);
+    const bool bottomUp = section.dsBmih.biHeight > 0;
+    Gdiplus::Bitmap strip(width, height, bottomUp ? -stride : stride, PixelFormat32bppARGB,
+                          bottomUp ? bits + static_cast<ptrdiff_t>(height - 1) * stride : bits);
+    if (strip.GetLastStatus() != Gdiplus::Ok)
         return false;
 
-    CBitmap bitmap;
-    bitmap.Attach(CreateStraightAlphaDib(target));
-    if (bitmap.GetSafeHandle() == nullptr)
-        return false;
-
-    if (!images.Create(scaled.cx, scaled.cy, ILC_COLOR32, count, 4))
-        return false;
-
-    return images.Add(&bitmap, static_cast<CBitmap*>(nullptr)) != -1;
+    return AddScaledImages(images, strip, imageWidth, std::nullopt);
 }

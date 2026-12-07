@@ -25,6 +25,7 @@
 #include "App/MainFrm.h"
 #include "App/FlatVisualStyle.h"
 #include "App/ToolbarImageList.h"
+#include "App/ActiveIconStyle.h"
 #include "Controls/ScreenScale.h"
 #include "Grep/GrepDlg.h"
 #include "App/ConnectionTasks.h"
@@ -298,7 +299,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         TRACE("Failed to create Object Viewer\n");
         return -1;
     }
-    HICON hObjectViewerIcon = (HICON)::LoadImage(::AfxGetResourceHandle(), MAKEINTRESOURCE(IDI_OBJECT_VIEWER), IMAGE_ICON, ::GetSystemMetrics(SM_CXSMICON), ::GetSystemMetrics(SM_CYSMICON), 0);
+    HICON hObjectViewerIcon = LoadActiveStyleSmallIcon(IDI_OBJECT_VIEWER);
     m_wndObjectViewerFrame.SetIcon(hObjectViewerIcon, FALSE);
     m_wndObjectViewerFrame.SetClient(&m_wndObjectViewer);
     m_wndObjectViewerFrame.EnableDocking(CBRS_ALIGN_ANY);
@@ -311,8 +312,8 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         TRACE("Failed to create Properties Viewer\n");
         return -1;
     }
-    HICON hPropIcon = (HICON)::LoadImage(::AfxGetResourceHandle(), MAKEINTRESOURCE(IDI_PROPERTIES), IMAGE_ICON, ::GetSystemMetrics(SM_CXSMICON), ::GetSystemMetrics(SM_CYSMICON), 0);
-    m_wndPropTreeFrame.SetIcon(hPropIcon/*AfxGetApp()->LoadIcon(IDI_PROPERTIES)*/, FALSE);
+    HICON hPropIcon = LoadActiveStyleSmallIcon(IDI_PROPERTIES);
+    m_wndPropTreeFrame.SetIcon(hPropIcon, FALSE);
     m_wndPropTreeFrame.SetClient(&m_wndPropTree);
     m_wndPropTreeFrame.EnableDocking(CBRS_ALIGN_ANY);
     //DockPane(&m_wndPropTreeFrame);
@@ -325,7 +326,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         TRACE("Failed to create DB Objects Viewer\n");
         return -1;
     }
-    HICON hObjectListIcon = (HICON)::LoadImage(::AfxGetResourceHandle(), MAKEINTRESOURCE(IDI_OBJECT_LIST), IMAGE_ICON, ::GetSystemMetrics(SM_CXSMICON), ::GetSystemMetrics(SM_CYSMICON), 0);
+    HICON hObjectListIcon = LoadActiveStyleSmallIcon(IDI_OBJECT_LIST);
     m_wndDbSourceFrame.SetIcon(hObjectListIcon, FALSE);
     m_wndDbSourceFrame.SetClient(&m_wndDbSourceWnd);
     m_wndDbSourceFrame.EnableDocking(CBRS_ALIGN_ANY);
@@ -343,7 +344,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         TRACE("Failed to create Grep Viewer\n");
         return -1;
     }
-    HICON hFindInFilesIcon = (HICON)::LoadImage(::AfxGetResourceHandle(), MAKEINTRESOURCE(IDI_FIND_IN_FILES), IMAGE_ICON, ::GetSystemMetrics(SM_CXSMICON), ::GetSystemMetrics(SM_CYSMICON), 0);
+    HICON hFindInFilesIcon = LoadActiveStyleSmallIcon(IDI_FIND_IN_FILES);
     m_wndGrepFrame.SetIcon(hFindInFilesIcon, FALSE);
     m_wndGrepFrame.SetClient(&m_wndGrepViewer);
     m_wndGrepFrame.EnableDocking(CBRS_ALIGN_ANY);
@@ -364,7 +365,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     m_wndOpenFiles.ModifyStyleEx(0, WS_EX_STATICEDGE/*WS_EX_CLIENTEDGE*/, 0);
     m_wndOpenFiles.SetImageList(&m_wndFilePanel.GetSysImageList(), LVSIL_SMALL);
 
-    HICON hOpenFilesIcon = (HICON)::LoadImage(::AfxGetResourceHandle(), MAKEINTRESOURCE(IDI_OPEN_FILES), IMAGE_ICON, ::GetSystemMetrics(SM_CXSMICON), ::GetSystemMetrics(SM_CYSMICON), 0);
+    HICON hOpenFilesIcon = LoadActiveStyleSmallIcon(IDI_OPEN_FILES);
     m_wndOpenFilesFrame.SetIcon(hOpenFilesIcon, FALSE);
     m_wndOpenFilesFrame.SetClient(&m_wndOpenFiles);
     m_wndOpenFilesFrame.EnableDocking(CBRS_ALIGN_ANY);
@@ -392,7 +393,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         TRACE("Failed to create Code Outline\n");
         return -1;
     }
-    HICON hCodeOutlineIcon = (HICON)::LoadImage(::AfxGetResourceHandle(), MAKEINTRESOURCE(IDI_CODE_OUTLINE), IMAGE_ICON, ::GetSystemMetrics(SM_CXSMICON), ::GetSystemMetrics(SM_CYSMICON), 0);
+    HICON hCodeOutlineIcon = LoadActiveStyleSmallIcon(IDI_CODE_OUTLINE);
     m_wndCodeOutlineFrame.SetIcon(hCodeOutlineIcon, FALSE);
     m_wndCodeOutlineFrame.SetClient(&m_wndCodeOutline);
     m_wndCodeOutlineFrame.EnableDocking(CBRS_ALIGN_ANY);
@@ -407,7 +408,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         TRACE("Failed to create Snippets\n");
         return -1;
     }
-    HICON hSnippetsIcon = (HICON)::LoadImage(::AfxGetResourceHandle(), MAKEINTRESOURCE(IDI_SNIPPETS), IMAGE_ICON, ::GetSystemMetrics(SM_CXSMICON), ::GetSystemMetrics(SM_CYSMICON), 0);
+    HICON hSnippetsIcon = LoadActiveStyleSmallIcon(IDI_SNIPPETS);
     m_wndSnippetsFrame.SetIcon(hSnippetsIcon, FALSE);
     m_wndSnippetsFrame.SetClient(&m_wndSnippets);
     m_wndSnippetsFrame.EnableDocking(CBRS_ALIGN_ANY);

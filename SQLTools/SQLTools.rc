@@ -107,9 +107,63 @@ IDI_OPEN_FILES          ICON                    "res\\OpenFiles.ico"
 
 IDI_CODE_OUTLINE        ICON                    "res\\CodeOutline.ico"
 
-// Shares the SQL document artwork: there is no dedicated icon for this pane yet, and
-// a second copy of an existing .ico under a new name would only hide that.
 IDI_SNIPPETS            ICON                    "res\\Snippets.ico"
+
+IDI_AS_LIST_STRONG      ICON                    "res\\as_list_btn_strong.ico"
+
+IDI_AS_LIST_MONO        ICON                    "res\\as_list_btn_mono.ico"
+
+IDI_AS_REPORT_STRONG    ICON                    "res\\as_report_btn_strong.ico"
+
+IDI_AS_REPORT_MONO      ICON                    "res\\as_report_btn_mono.ico"
+
+IDI_INVALID_STRONG      ICON                    "res\\Invalid_btn_strong.ico"
+
+IDI_INVALID_MONO        ICON                    "res\\Invalid_btn_mono.ico"
+
+IDI_VALID_STRONG        ICON                    "res\\valid_btn_strong.ico"
+
+IDI_VALID_MONO          ICON                    "res\\valid_btn_mono.ico"
+
+IDI_FILTER_STRONG       ICON                    "res\\filter_strong.ico"
+
+IDI_FILTER_MONO         ICON                    "res\\filter_mono.ico"
+
+IDI_SETTINGS_STRONG     ICON                    "res\\settings_strong.ico"
+
+IDI_SETTINGS_MONO       ICON                    "res\\settings_mono.ico"
+
+IDI_REFRESH_STRONG      ICON                    "res\\refresh_strong.ico"
+
+IDI_REFRESH_MONO        ICON                    "res\\refresh_mono.ico"
+
+IDI_OBJECT_VIEWER_STRONG ICON                    "res\\ObjectViewerStrong.ico"
+
+IDI_OBJECT_VIEWER_MONO  ICON                    "res\\ObjectViewerMono.ico"
+
+IDI_OBJECT_LIST_STRONG  ICON                    "res\\ObjectListStrong.ico"
+
+IDI_OBJECT_LIST_MONO    ICON                    "res\\ObjectListMono.ico"
+
+IDI_PROPERTIES_STRONG   ICON                    "res\\properties_strong.ico"
+
+IDI_PROPERTIES_MONO     ICON                    "res\\properties_mono.ico"
+
+IDI_FIND_IN_FILES_STRONG ICON                    "res\\FindInFilesStrong.ico"
+
+IDI_FIND_IN_FILES_MONO  ICON                    "res\\FindInFilesMono.ico"
+
+IDI_OPEN_FILES_STRONG   ICON                    "res\\OpenFilesStrong.ico"
+
+IDI_OPEN_FILES_MONO     ICON                    "res\\OpenFilesMono.ico"
+
+IDI_CODE_OUTLINE_STRONG ICON                    "res\\CodeOutlineStrong.ico"
+
+IDI_CODE_OUTLINE_MONO   ICON                    "res\\CodeOutlineMono.ico"
+
+IDI_SNIPPETS_STRONG     ICON                    "res\\SnippetsStrong.ico"
+
+IDI_SNIPPETS_MONO       ICON                    "res\\SnippetsMono.ico"
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -491,8 +545,6 @@ END
 
 IDB_PANE_ICONS          BITMAP                  "res\\pane_list.bmp"
 
-IDB_DB_OBJ_STATE        BITMAP                  "res\\db_obj_state_list.bmp"
-
 IDB_DB_OBJ_STATE_V2     BITMAP                  "res\\db_obj_state_list_v2.bmp"
 
 IDB_SQL_GENERAL_LIST    BITMAP                  "res\\sql_gen_list.bmp"
@@ -506,8 +558,6 @@ IDT_SQL                 BITMAP                  "res\\SqlToolbar.bmp"
 IDT_FILE                BITMAP                  "res\\FileToolbar.bmp"
 
 IDT_BOOKLET             BITMAP                  "res\\BookletToolbar.bmp"
-
-IDB_CONNECT             BITMAP                  "res\\connect.bmp"
 
 IDB_FIND_FILES          BITMAP                  "res\\find_files_list.bmp"
 
@@ -564,6 +614,26 @@ IDT_CONNECT_MONO_LARGE  BITMAP                  "res\\ConnectToolbarMono24.bmp"
 IDT_BOOKLET_MONO_LARGE  BITMAP                  "res\\BookletToolbarMono24.bmp"
 
 IDT_GRIDPOPUP_MONO_LARGE BITMAP                  "res\\GridPopupToolbarMono24.bmp"
+
+IDB_PANE_ICONS_STRONG   BITMAP                  "res\\pane_list_strong.bmp"
+
+IDB_PANE_ICONS_MONO     BITMAP                  "res\\pane_list_mono.bmp"
+
+IDB_DB_OBJ_STRONG       BITMAP                  "res\\db_obj_list_strong.bmp"
+
+IDB_DB_OBJ_MONO         BITMAP                  "res\\db_obj_list_mono.bmp"
+
+IDB_DB_OBJ_STATE_V2_STRONG BITMAP                  "res\\db_obj_state_list_v2_strong.bmp"
+
+IDB_DB_OBJ_STATE_V2_MONO BITMAP                  "res\\db_obj_state_list_v2_mono.bmp"
+
+IDB_SQL_GENERAL_LIST_STRONG BITMAP                  "res\\sql_gen_list_strong.bmp"
+
+IDB_SQL_GENERAL_LIST_MONO BITMAP                  "res\\sql_gen_list_mono.bmp"
+
+IDB_FIND_FILES_STRONG   BITMAP                  "res\\find_files_list_strong.bmp"
+
+IDB_FIND_FILES_MONO     BITMAP                  "res\\find_files_list_mono.bmp"
 
 
 /////////////////////////////////////////////////////////////////////////////

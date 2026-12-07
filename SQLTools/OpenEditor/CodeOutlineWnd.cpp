@@ -19,6 +19,7 @@
 
 #include "stdafx.h"
 #include "Controls/ScaledImageList.h"
+#include "App/ActiveIconStyle.h"
 #include "CodeOutlineWnd.h"
 #include "OpenEditor/OEDocument.h"
 #include "OpenEditor/OEStorage.h"
@@ -43,8 +44,7 @@ static const COLORREF COLOR_PARSING = RGB(100, 100, 100);
 static const COLORREF COLOR_ERROR   = RGB(180,   0,   0);
 static const COLORREF COLOR_NONE    = RGB(100, 100, 100);
 
-// Maps outline item type to image index in the IDB_DB_OBJ strip.
-// Values match IDII_* constants in DatabaseBrowser/DBBrowserList.h.
+// Maps outline item type to image index in the IDB_CODE_OUTLINE strip (tools/toolbar_icons.py).
 static int OutlineTypeToImageIndex (OpenEditor::EOutlineItemType type)
 {
     switch (type)
@@ -115,7 +115,7 @@ int CodeOutlineWnd::OnCreate (LPCREATESTRUCT lpcs)
 		return -1;
 
 	// Load the same icon strip that ObjectTree uses
-	if (LoadScaledImageList(m_images, IDB_CODE_OUTLINE, 16, RGB(0, 255, 0)))
+	if (LoadScaledImageList(m_images, ActiveStyleResourceId(IDB_CODE_OUTLINE), 16))
 		m_tree.SetImageList(&m_images, TVSIL_NORMAL);
 
 	if (!m_status.Create(NULL, WS_CHILD | WS_VISIBLE | SS_OWNERDRAW,
