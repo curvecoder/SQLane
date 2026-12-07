@@ -1384,6 +1384,29 @@ void CPLSWorksheetDoc::MoveToEndOfOutput ()
     m_pOutput->OnMoveEnd(); 
 }
 
+static std::vector<CPLSWorksheetDoc*> AllWorksheets ()
+{
+    std::vector<CPLSWorksheetDoc*> worksheets;
+    CWinApp* app = AfxGetApp();
+    for (POSITION templatePos = app->GetFirstDocTemplatePosition(); templatePos; )
+    {
+        CDocTemplate* docTemplate = app->GetNextDocTemplate(templatePos);
+        for (POSITION docPos = docTemplate->GetFirstDocPosition(); docPos; )
+            if (CPLSWorksheetDoc* doc = dynamic_cast<CPLSWorksheetDoc*>(docTemplate->GetNextDoc(docPos)))
+                worksheets.push_back(doc);
+    }
+    return worksheets;
+}
+
+void CPLSWorksheetDoc::StopGridWritesTo (const std::vector<std::string>& tables)
+{
+    // The grid only greys its cells, which does not say why: the message does.
+    for (CPLSWorksheetDoc* doc : AllWorksheets())
+        if (doc->m_pDbGrid && doc->m_pDbGrid->StopWritingTo(tables))
+            PutMessage("The grid of " + Text::str(doc->GetTitle()) + " no longer saves edits: this "
+                       "statement changed the ROWIDs of its table. Run its query again to edit it.");
+}
+
 void CPLSWorksheetDoc::AddStatementToHistory (time_t startTime, const std::string& duration, const string& connectDesc, const string& sqlSttm)
 {
     m_pHistory->AddStatement(startTime, duration, connectDesc, sqlSttm);

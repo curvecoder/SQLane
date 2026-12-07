@@ -222,6 +222,27 @@ void DocumentProxy::PutDbmsMessage (const string& str, int line, int pos)
 }
 
 ///////////////////////////////////////////////////////////////////////////////
+    struct StopGridWritesNote : public Threading::Note
+    {
+        CPLSWorksheetDoc& m_doc;
+        const std::vector<std::string>& m_tables;
+
+        StopGridWritesNote (CPLSWorksheetDoc& doc, const std::vector<std::string>& tables)
+            : m_doc(doc), m_tables(tables) {}
+
+        virtual void Deliver ()
+        {
+            m_doc.StopGridWritesTo(m_tables);
+            m_doc.MoveToEndOfOutput();
+        }
+    };
+
+void DocumentProxy::StopGridWritesTo (const std::vector<std::string>& tables)
+{
+    send(StopGridWritesNote(m_doc, tables));
+}
+
+///////////////////////////////////////////////////////////////////////////////
     struct AddStatementToHistoryNote : public Threading::Note
     {
         CPLSWorksheetDoc& m_doc;

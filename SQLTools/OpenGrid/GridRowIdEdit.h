@@ -98,4 +98,14 @@ std::vector<int> SelectInsertColumns(const std::vector<std::string>& rawHeaders,
                                      const std::vector<std::string>& staged,
                                      const WritableColumnPolicy& policy);
 
+// The tables a statement reorganises so that their rows get new ROWIDs: ALTER TABLE ... SHRINK SPACE or
+// MOVE, and FLASHBACK TABLE. Names kept verbatim, as ResolveSingleTable keeps them; empty for any other
+// statement. After SHRINK SPACE an old ROWID can come to address another row once inserts refill the
+// freed slots, which no row count after the write can reveal: a grid on such a table must stop writing.
+std::vector<std::string> TablesWhoseRowIdsChange(const std::string& sql);
+
+// Whether two table names written in SQL name the same table: unquoted parts compare in capitals, quoted
+// ones exactly. The schema is compared only when both names give one.
+bool SameTableName(const std::string& left, const std::string& right);
+
 } // namespace OG2

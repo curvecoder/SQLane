@@ -1427,6 +1427,21 @@ bool OciGridSource::CanModify () const
     return m_rowIdColumn >= 0 && !m_editTable.empty() && !FetchIsActive();
 }
 
+bool OciGridSource::StopWritingTo (const std::vector<std::string>& tables)
+{
+    if (m_editTable.empty())
+        return false;
+
+    const std::string& table = m_editTable;
+    if (std::none_of(tables.begin(), tables.end(),
+                     [&table](const std::string& moved) { return OG2::SameTableName(table, moved); }))
+        return false;
+
+    // The refusal CanModify reads; ApplyRowIdEditState resolves the table again for the next result set.
+    m_editTable.clear();
+    return true;
+}
+
 bool OciGridSource::IsCellEditable (int row, int col) const
 {
     if (!CanModify())

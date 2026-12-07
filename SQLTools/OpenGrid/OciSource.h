@@ -118,6 +118,11 @@ public:
     // is read-only, never partly editable.
     virtual bool CanModify () const;
 
+    // Stops the write-back when the table of this grid is one of `tables`, whose rows a statement has
+    // just moved: an old ROWID may then address another row. True when this grid stopped; its next
+    // query writes again.
+    bool StopWritingTo (const std::vector<std::string>& tables);
+
     // Grid-space pair, as BeginEdit hands it. Refuses the ROWID column itself and any header that is
     // not one bare identifier; a named alias passes this test and is caught by the server instead.
     virtual bool IsCellEditable (int row, int col) const;

@@ -139,6 +139,9 @@ public:
     void PutMessage (const string& str, int line =-1, int pos =-1);
     void PutDbmsMessage (const string& str, int line =-1, int pos =-1);
     void MoveToEndOfOutput ();
+    // A statement of this worksheet moved the rows of `tables`: every worksheet grid on one of them
+    // stops writing, and the output of this worksheet names each grid that did.
+    void StopGridWritesTo (const std::vector<std::string>& tables);
     void AddStatementToHistory (time_t startTime, const std::string& duration, const string& connectDesc, const string& sqlSttm);
 	void RefreshBindView (const vector<string>& data);
     void LoadStatistics (const vector<int>& data);
