@@ -44,6 +44,7 @@
 #include <App/ActivePrimeExecutionNote.h>
 #include "Text/StringTransforms.h"
 #include "HealthCheck/HealthReportTask.h"
+#include "SpaceTools/ReclaimScriptTask.h"
 #include "SpaceTools/SpaceUsageReportTask.h"
 
 
@@ -486,6 +487,15 @@ void CSQLToolsApp::OnSqlSpaceUsageReport()
     try { EXCEPTION_FRAME;
 
         SpaceTools::SubmitSpaceUsageReportTask();
+    }
+    _DEFAULT_HANDLER_
+}
+
+void CSQLToolsApp::OnSqlReclaimSpaceScript()
+{
+    try { EXCEPTION_FRAME;
+
+        SpaceTools::SubmitReclaimScriptTask();
     }
     _DEFAULT_HANDLER_
 }

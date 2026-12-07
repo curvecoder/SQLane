@@ -914,6 +914,9 @@
     <ClInclude Include="HealthCheck\Finding.h" />
     <ClInclude Include="HealthCheck\HealthReportTask.h" />
     <ClInclude Include="HealthCheck\ReportDocument.h" />
+    <ClInclude Include="SpaceTools\ReclaimableSpace.h" />
+    <ClInclude Include="SpaceTools\ReclaimScriptTask.h" />
+    <ClInclude Include="SpaceTools\ReclaimScriptWriter.h" />
     <ClInclude Include="SpaceTools\SpaceUsage.h" />
     <ClInclude Include="SpaceTools\SpaceUsageReportTask.h" />
     <ClInclude Include="SpaceTools\SpaceUsageReportWriter.h" />
@@ -1818,6 +1821,19 @@
     </ClCompile>
     <ClCompile Include="HealthCheck\HealthReportTask.cpp" />
     <ClCompile Include="HealthCheck\ReportDocument.cpp" />
+    <ClCompile Include="SpaceTools\ReclaimableSpace.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SpaceTools\ReclaimScriptWriter.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SpaceTools\ReclaimScriptTask.cpp" />
     <ClCompile Include="SpaceTools\SpaceUsage.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>

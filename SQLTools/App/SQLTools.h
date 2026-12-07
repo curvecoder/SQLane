@@ -162,6 +162,7 @@ public:
 	afx_msg void OnSqlTableTransformer();
 	afx_msg void OnSqlHealthReport();
 	afx_msg void OnSqlSpaceUsageReport();
+	afx_msg void OnSqlReclaimSpaceScript();
 	afx_msg void OnSQLToolsOnTheWeb();
     afx_msg void OnAppSettingsFoder();
 	afx_msg void OnUpdate_SqlGroup(CCmdUI* pCmdUI);

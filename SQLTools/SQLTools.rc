@@ -746,6 +746,7 @@ BEGIN
         MENUITEM "&Table Transformation Helper...", ID_SQL_TABLE_TRANSFORMER
         MENUITEM "Database &Health Report",    ID_SQL_HEALTH_REPORT
         MENUITEM "Space &Usage Report",        ID_SQL_SPACE_USAGE_REPORT
+        MENUITEM "&Reclaimable Space Script...", ID_SQL_RECLAIM_SPACE_SCRIPT
         MENUITEM SEPARATOR
         MENUITEM "&Settings...",                ID_APP_SETTINGS
         MENUITEM SEPARATOR
@@ -1095,6 +1096,7 @@ BEGIN
         MENUITEM "&Table Transformation Helper...", ID_SQL_TABLE_TRANSFORMER
         MENUITEM "Database &Health Report",    ID_SQL_HEALTH_REPORT
         MENUITEM "Space &Usage Report",        ID_SQL_SPACE_USAGE_REPORT
+        MENUITEM "&Reclaimable Space Script...", ID_SQL_RECLAIM_SPACE_SCRIPT
         MENUITEM SEPARATOR
         MENUITEM "&Settings...",                ID_APP_SETTINGS
         MENUITEM SEPARATOR
@@ -1618,6 +1620,7 @@ BEGIN
     ID_APP_SETTINGS_FOLDER  "Open a folder that contains the application settings\nOpen Settings Folder"
     ID_SQL_HEALTH_REPORT    "Run read-only checks on the database and open a Markdown report\nDatabase Health Report"
     ID_SQL_SPACE_USAGE_REPORT "Show where the space of the database goes, by tablespace, schema and largest segment, in a Markdown report\nSpace Usage Report"
+    ID_SQL_RECLAIM_SPACE_SCRIPT "Write the statements that would give space back to the database in a SQL script, without running them\nReclaimable Space Script"
 END
 
 STRINGTABLE

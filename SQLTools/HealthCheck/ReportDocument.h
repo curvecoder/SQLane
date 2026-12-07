@@ -46,4 +46,8 @@ ReportStart StartReport(OraMetaDict::DictionarySession& session, const wchar_t* 
 void SaveAndOpenReport(const std::string& database, const std::wstring& fileStem, const std::string& markdown,
                        const std::string& measures);
 
+// Writes a SQL script under Reports\<database> in the settings folder, then opens it in an editor tab, where
+// the user reads it and runs what they choose. To be called in the foreground.
+void SaveAndOpenScript(const std::string& database, const std::wstring& fileStem, const std::string& sql);
+
 } // namespace HealthCheck
