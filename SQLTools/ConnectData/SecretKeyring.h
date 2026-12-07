@@ -53,6 +53,9 @@ enum class OpenFailure : std::uint8_t {
     WrongPassword,
     // A DPAPI value written under another Windows account, or altered: no password can open it.
     Unreadable,
+    // A value in the legacy format in a file already migrated, where none should remain: no password opens
+    // it, and the profile it belongs to is left without a saved password.
+    LegacyNotAccepted,
 };
 
 // The secrets of connections.xml as the master password selects them: an empty password protects with

@@ -2,6 +2,7 @@
 #include "TinyXml/TinyXml.h"
 #include "ConnectData.h"
 #include "ConnectDataXmlStreamer.h"
+#include "ConnectionElements.h"
 
     using namespace std;
 
@@ -91,42 +92,41 @@ void ConnectDataXmlStreamer::write (TiXmlDocument& doc, bool createNew, const vo
 
     TiXmlElement* connListElem = getNodeSafe(settingsElem, CONN_LIST);
 
-    // save modified CIs only, usually only one
-    vector<ConnectEntry>::const_iterator it = data->m_entries.begin();
-    for (; it != data->m_entries.end(); ++it)
+    vector<TiXmlElement*> elements;
+    vector<ConnectEntry> stored;
+    for (TiXmlElement* connElem = connListElem->FirstChildElement(CONN_ELEM); connElem; connElem = connElem->NextSiblingElement(CONN_ELEM))
     {
-        ASSERT(it->m_status != ConnectEntry::UNDEFINED);
+        ConnectEntry entry;
+        readAwareness(connElem, entry);
+        elements.push_back(connElem);
+        stored.push_back(entry);
+    }
+    const vector<ConnectEntry>& entries = data->m_entries;
+    const vector<optional<size_t>> assigned = ConnectProfiles::AssignElements({ entries.size(), elements.size() },
+        [&entries, &stored] (size_t profile, size_t element) { return ConnectEntry::IsSignatureEql(entries[profile], stored[element]); });
 
-        if (it->m_status != ConnectEntry::UPTODATE) 
+    // save modified CIs only, usually only one
+    for (size_t profile = 0; profile < entries.size(); ++profile)
+    {
+        const ConnectEntry& entry = entries[profile];
+        ASSERT(entry.m_status != ConnectEntry::UNDEFINED);
+
+        if (entry.m_status == ConnectEntry::UPTODATE)
+            continue;
+
+        TiXmlElement* connElem = assigned[profile] ? elements[*assigned[profile]] : nullptr;
+        if (entry.m_status == ConnectEntry::DELETED)
         {
-            TiXmlElement* connElem = connListElem->FirstChildElement(CONN_ELEM);
-            for (; connElem; connElem = connElem->NextSiblingElement(CONN_ELEM))
-            {
-                ConnectEntry entry;
-                readAwareness(connElem, entry);
-                if (ConnectEntry::IsSignatureEql(*it, entry))
-                {
-                    if (it->m_status == ConnectEntry::DELETED)
-                    {
-                        connListElem->RemoveChild(connElem);
-                        connElem = 0;
-                    }
-                    else
-                    {
-                        writeAwareness(*it, connElem);
-                        it->m_status = ConnectEntry::UPTODATE;
-                    }
-                    break;
-                }
-
-            }
-            if (it->m_status == ConnectEntry::MODIFIED) 
-            {
-                /*TiXmlElement**/ connElem = new TiXmlElement(CONN_ELEM);
-                connListElem->LinkEndChild(connElem);
-                writeAwareness(*it, connElem);
-                it->m_status = ConnectEntry::UPTODATE;
-            }
+            if (connElem)
+                connListElem->RemoveChild(connElem);
+            continue;
         }
+        if (!connElem)
+        {
+            connElem = new TiXmlElement(CONN_ELEM);
+            connListElem->LinkEndChild(connElem);
+        }
+        writeAwareness(entry, connElem);
+        entry.m_status = ConnectEntry::UPTODATE;
     }
 }

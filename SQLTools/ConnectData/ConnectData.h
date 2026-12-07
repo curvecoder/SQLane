@@ -166,6 +166,10 @@ struct InvalidEncryptionModeException : EncryptionException {
 struct InvalidMasterPasswordException : EncryptionException {
     InvalidMasterPasswordException () : EncryptionException("Master password is invalid.") {}
 };
+// A value still in the format of the original SQLTools in a migrated file. It derives from the wrong password
+// exception so that the callers that only test the master password keep refusing it.
+struct LegacyValueLeftException : InvalidMasterPasswordException {
+};
 
 struct EncryptionServiceException : EncryptionException {
     explicit EncryptionServiceException (const char* desc) : EncryptionException(desc) {}

@@ -373,6 +373,9 @@ Corrections hors revue, dans leur ordre de réalisation :
 - **`SQLWorksheet/ExplainPlanView2.cpp` (`OnContextMenu`, entrées au clavier)** (`d16c2a7`)
   - **Défaut :** Ouvert au clavier, le menu du plan perdait toujours Find Object et Copy : la marque du clavier (-1,-1) était testée comme un clic hors des données.
   - **Correction :** Au clavier, le menu est celui d'une ligne de données, qui agit sur la ligne courante, comme dans la grille.
+- **`ConnectData/ConnectDataXmlStreamer.cpp` (`write`), `ConnectData/ConnectData.cpp` (`ChangePassword`)**
+  - **Défaut :** Deux profils de même signature (utilisateur et alias, ou utilisateur, hôte, port et SID), que l'original laisse exister dans `connections.xml`, s'écrivaient tous deux dans le premier élément : l'un écrasait l'autre, et le second élément gardait sa valeur précédente. Après la migration des mots de passe, ce second élément restait au format de SQLTools ; définir ensuite un mot de passe maître échouait sur « Master password is invalid. », sans moyen d'en sortir depuis l'interface.
+  - **Correction :** Chaque profil retrouve son propre élément, le n-ième profil d'une signature allant au n-ième élément de cette signature (`ConnectProfiles::AssignElements`, testé). Une valeur restée au format de SQLTools dans un fichier migré se distingue d'un mauvais mot de passe (`OpenFailure::LegacyNotAccepted`) : au changement de mot de passe maître, le profil perd son mot de passe enregistré, qui sera redemandé à la connexion, au lieu de bloquer le changement.
 
 ## Anomalies relevées, non corrigées
 

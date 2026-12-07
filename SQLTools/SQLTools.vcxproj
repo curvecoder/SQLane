@@ -908,6 +908,7 @@
     <ClInclude Include="ConnectData\ProtectedValue.h" />
     <ClInclude Include="ConnectData\SecretCipher.h" />
     <ClInclude Include="ConnectData\SecretKeyring.h" />
+    <ClInclude Include="ConnectData\ConnectionElements.h" />
     <ClInclude Include="ConnectData\ConnectData.h" />
     <ClInclude Include="ConnectData\ConnectDataXmlStreamer.h" />
     <ClInclude Include="Dialogs\ConnectDlg.h" />
@@ -1732,6 +1733,12 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="ConnectData\SecretKeyring.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="ConnectData\ConnectionElements.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

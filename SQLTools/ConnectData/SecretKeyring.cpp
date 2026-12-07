@@ -87,9 +87,10 @@ std::variant<std::string, OpenFailure> SecretKeyring::Open(std::wstring_view pas
         }
         break;
     case Protection::Legacy:
-        if (m_legacyAccepted) {
-            plain = m_legacyReader(password.empty() ? LEGACY_DEFAULT_PASSWORD : password, stored);
+        if (!m_legacyAccepted) {
+            return OpenFailure::LegacyNotAccepted;
         }
+        plain = m_legacyReader(password.empty() ? LEGACY_DEFAULT_PASSWORD : password, stored);
         break;
     }
     if (!plain) {

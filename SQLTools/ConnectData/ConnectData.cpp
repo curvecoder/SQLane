@@ -317,8 +317,15 @@ void ConnectData::Decrypt (const string& password, const string& in, string& out
         out = *plain;
         return;
     }
-    if (std::get<ConnectSecrets::OpenFailure>(opened) == ConnectSecrets::OpenFailure::Unreadable)
+    switch (std::get<ConnectSecrets::OpenFailure>(opened))
+    {
+    case ConnectSecrets::OpenFailure::Unreadable:
         throw ForeignAccountException();
+    case ConnectSecrets::OpenFailure::LegacyNotAccepted:
+        throw LegacyValueLeftException();
+    case ConnectSecrets::OpenFailure::WrongPassword:
+        break;
+    }
     throw InvalidMasterPasswordException();
 }
 
@@ -399,8 +406,19 @@ void ConnectData::DecryptAll (const string& password)
     for (; it != m_entries.end(); ++it)
     {
         it->m_status = ConnectEntry::MODIFIED;
-        Decrypt(password, it->m_Password, buff);
-        it->m_DecryptedPassword = Text::wstr(buff);
+        try
+        {
+            Decrypt(password, it->m_Password, buff);
+            it->m_DecryptedPassword = Text::wstr(buff);
+        }
+        // A profile the migration of an earlier version skipped kept its password in the SQLTools format, which
+        // no password opens any more. The probe opened, so the master password is right: the profile loses its
+        // saved password, as GetConnectEntry already treats it, rather than blocking every change of master
+        // password. The user types that password at the next connection.
+        catch (const LegacyValueLeftException&)
+        {
+            it->m_DecryptedPassword.clear();
+        }
     }
 }
 
