@@ -21,8 +21,10 @@
 
 #include "HealthCheck/Finding.h"
 #include "HealthCheck/HealthReportWriter.h"
+#include "HealthCheck/ScriptTitleWriter.h"
 #include "SpaceTools/ReclaimableSpace.h"
 #include "Text/ByteSizeFormatter.h"
+#include "Text/SqlNameQuoter.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -36,44 +38,15 @@ namespace {
 
 using HealthCheck::CheckMode;
 
-// Dictionary names are quoted as they are stored, so that a mixed-case or reserved name stays one name.
-std::string Quoted(const std::string& name)
-{
-    return "\"" + name + "\"";
-}
-
-std::string QualifiedName(const std::string& owner, const std::string& name)
-{
-    return Quoted(owner) + "." + Quoted(name);
-}
-
 std::string Counted(std::size_t count, const std::string& noun)
 {
     return std::to_string(count) + " " + noun + (count == 1 ? "" : "s");
 }
 
-// A file name is a string literal, in which a quote is doubled.
-std::string FileLiteral(const std::string& fileName)
-{
-    std::string literal = "'";
-    for (const char character : fileName) {
-        literal += character;
-        if (character == '\'') {
-            literal += '\'';
-        }
-    }
-    return literal + "'";
-}
-
 void WriteHeader(std::ostream& out, const HealthCheck::ReportContext& context, const ReclaimableSpace& space,
                  const ReclaimLimits& limits)
 {
-    out << "-- Reclaimable space: " << context.database << " (" << context.version;
-    if (!context.container.empty()) {
-        out << ", container " << context.container;
-    }
-    out << ")\n-- Generated on " << context.generatedAt << " by " << context.product << ", account "
-        << context.account << ".\n";
+    HealthCheck::WriteScriptTitle(out, "Reclaimable space", context);
     if (space.mode == CheckMode::Full) {
         out << "-- full mode: tables and indexes measured with DBMS_SPACE.\n";
     } else {
@@ -118,14 +91,15 @@ void WriteRecycleBin(std::ostream& out, const ReclaimableSpace& space)
     for (const RecycleBinSpace& entry : space.recycleBin) {
         out << "-- " << entry.owner << ": " << Counted(static_cast<std::size_t>(entry.objects), "object")
             << ", " << Text::FormatByteSize(entry.bytes) << "\n"
-            << "PURGE TABLESPACE " << Quoted(entry.tablespace) << " USER " << Quoted(entry.owner) << ";\n";
+            << "PURGE TABLESPACE " << Text::QuoteSqlName(entry.tablespace) << " USER "
+            << Text::QuoteSqlName(entry.owner) << ";\n";
     }
     out << "\n";
 }
 
 void WriteTableAction(std::ostream& out, const ReclaimableSegment& segment)
 {
-    const std::string table = QualifiedName(segment.owner, segment.name);
+    const std::string table = Text::QualifySqlName(segment.owner, segment.name);
     switch (segment.action) {
     case SegmentAction::ShrinkTable:
         if (!segment.rowMovementEnabled) {
@@ -192,7 +166,7 @@ void WriteFiles(std::ostream& out, const ReclaimableSpace& space)
         << "script again after steps 1 and 2 to resize further.\n";
     for (const ShrinkableFile& file : space.files) {
         out << "-- " << file.tablespace << ": " << Text::FormatByteSize(file.bytes) << " now\n"
-            << "ALTER DATABASE DATAFILE " << FileLiteral(file.fileName) << " RESIZE "
+            << "ALTER DATABASE DATAFILE " << Text::QuoteSqlLiteral(file.fileName) << " RESIZE "
             << file.minimumBytes / ReclaimLimits::Megabyte << "M;\n";
     }
 }

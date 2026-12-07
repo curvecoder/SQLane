@@ -44,6 +44,7 @@
 #include <App/ActivePrimeExecutionNote.h>
 #include "Text/StringTransforms.h"
 #include "HealthCheck/HealthReportTask.h"
+#include "SchemaTools/ForeignKeyIndexScriptTask.h"
 #include "SpaceTools/ReclaimScriptTask.h"
 #include "SpaceTools/SpaceUsageReportTask.h"
 
@@ -496,6 +497,15 @@ void CSQLToolsApp::OnSqlReclaimSpaceScript()
     try { EXCEPTION_FRAME;
 
         SpaceTools::SubmitReclaimScriptTask();
+    }
+    _DEFAULT_HANDLER_
+}
+
+void CSQLToolsApp::OnSqlForeignKeyIndexScript()
+{
+    try { EXCEPTION_FRAME;
+
+        SchemaTools::SubmitForeignKeyIndexScriptTask();
     }
     _DEFAULT_HANDLER_
 }

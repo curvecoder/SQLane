@@ -52,12 +52,14 @@ add_executable(sqltools_strict_tests
     QuickQueryStatusTests.cpp
     RandomBookmarkTests.cpp
     ScriptAnalyserTests.cpp
+    SqlNameQuoterTests.cpp
     SecretCipherTests.cpp
     SecretKeyringTests.cpp
     SearcherTests.cpp
     SequenceIdTests.cpp
     SqlArenaTests.cpp
     SqlNumberTests.cpp
+    UnindexedForeignKeysTests.cpp
     SqlFormatTests.cpp
     SqlPlusLaunchTests.cpp
     SquareTests.cpp

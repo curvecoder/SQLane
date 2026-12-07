@@ -113,6 +113,9 @@
     <Filter Include="Settings\Data">
       <UniqueIdentifier>{f69af50f-635f-422b-92b6-53ab1ae4623e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="SchemaTools">
+      <UniqueIdentifier>{3c9e5b1a-7d24-4f8e-a6b0-52d1e9f04c87}</UniqueIdentifier>
+    </Filter>
     <Filter Include="SpaceTools">
       <UniqueIdentifier>{771a671d-28c8-4f95-9ff7-577cb44ac091}</UniqueIdentifier>
     </Filter>
@@ -997,6 +1000,24 @@
     </ClInclude>
     <ClInclude Include="SpaceTools\ReclaimScriptWriter.h">
       <Filter>SpaceTools</Filter>
+    </ClInclude>
+    <ClInclude Include="Text\SqlNameQuoter.h">
+      <Filter>Text</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\ScriptTitleWriter.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\UserSchemaFilter.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="SchemaTools\ForeignKeyIndexScriptTask.h">
+      <Filter>SchemaTools</Filter>
+    </ClInclude>
+    <ClInclude Include="SchemaTools\ForeignKeyIndexScriptWriter.h">
+      <Filter>SchemaTools</Filter>
+    </ClInclude>
+    <ClInclude Include="SchemaTools\UnindexedForeignKeys.h">
+      <Filter>SchemaTools</Filter>
     </ClInclude>
     <ClInclude Include="SpaceTools\SpaceUsage.h">
       <Filter>SpaceTools</Filter>
@@ -2332,6 +2353,24 @@
     </ClCompile>
     <ClCompile Include="SpaceTools\ReclaimScriptWriter.cpp">
       <Filter>SpaceTools</Filter>
+    </ClCompile>
+    <ClCompile Include="Text\SqlNameQuoter.cpp">
+      <Filter>Text</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\ScriptTitleWriter.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\UserSchemaFilter.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="SchemaTools\ForeignKeyIndexScriptWriter.cpp">
+      <Filter>SchemaTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SchemaTools\UnindexedForeignKeys.cpp">
+      <Filter>SchemaTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SchemaTools\ForeignKeyIndexScriptTask.cpp">
+      <Filter>SchemaTools</Filter>
     </ClCompile>
     <ClCompile Include="SpaceTools\SpaceUsage.cpp">
       <Filter>SpaceTools</Filter>

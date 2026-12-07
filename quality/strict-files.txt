@@ -8,6 +8,8 @@ SQLTools/Text/JsonWriter.cpp
 SQLTools/Text/JsonWriter.h
 SQLTools/Text/ByteSizeFormatter.cpp
 SQLTools/Text/ByteSizeFormatter.h
+SQLTools/Text/SqlNameQuoter.cpp
+SQLTools/Text/SqlNameQuoter.h
 SQLTools/Text/MarkdownTableWriter.cpp
 SQLTools/Text/MarkdownTableWriter.h
 SQLTools/SQLWorksheet/ExplainPlanMarkdown.cpp
@@ -123,6 +125,10 @@ SQLTools/HealthCheck/UnusableIndexesCheck.cpp
 SQLTools/HealthCheck/UnusableIndexesCheck.h
 SQLTools/HealthCheck/ReportLocation.cpp
 SQLTools/HealthCheck/ReportLocation.h
+SQLTools/HealthCheck/ScriptTitleWriter.cpp
+SQLTools/HealthCheck/ScriptTitleWriter.h
+SQLTools/HealthCheck/UserSchemaFilter.cpp
+SQLTools/HealthCheck/UserSchemaFilter.h
 SQLTools/SpaceTools/ReclaimableSpace.cpp
 SQLTools/SpaceTools/ReclaimableSpace.h
 SQLTools/SpaceTools/ReclaimScriptWriter.cpp
@@ -131,3 +137,7 @@ SQLTools/SpaceTools/SpaceUsage.cpp
 SQLTools/SpaceTools/SpaceUsage.h
 SQLTools/SpaceTools/SpaceUsageReportWriter.cpp
 SQLTools/SpaceTools/SpaceUsageReportWriter.h
+SQLTools/SchemaTools/ForeignKeyIndexScriptWriter.cpp
+SQLTools/SchemaTools/ForeignKeyIndexScriptWriter.h
+SQLTools/SchemaTools/UnindexedForeignKeys.cpp
+SQLTools/SchemaTools/UnindexedForeignKeys.h
