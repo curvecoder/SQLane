@@ -139,5 +139,7 @@ SQLTools/SpaceTools/SpaceUsageReportWriter.cpp
 SQLTools/SpaceTools/SpaceUsageReportWriter.h
 SQLTools/SchemaTools/ForeignKeyIndexScriptWriter.cpp
 SQLTools/SchemaTools/ForeignKeyIndexScriptWriter.h
+SQLTools/SchemaTools/InvalidObjects.cpp
+SQLTools/SchemaTools/InvalidObjects.h
 SQLTools/SchemaTools/UnindexedForeignKeys.cpp
 SQLTools/SchemaTools/UnindexedForeignKeys.h
