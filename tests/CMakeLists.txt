@@ -23,6 +23,7 @@ add_executable(sqltools_strict_tests
     ExplainPlanMarkdownTests.cpp
     HealthReportWriterTests.cpp
     QuickChecksTests.cpp
+    ReportLocationTests.cpp
     GridRowIdEditTests.cpp
     IconStyleTests.cpp
     IndentTypeTests.cpp

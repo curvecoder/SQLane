@@ -595,13 +595,15 @@
 #define ID_FF_DIR_FIRST                 50420
 #define ID_FF_DIR_LAST                  50429
 
+#define ID_SQL_HEALTH_REPORT            38279
+
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
 #define _APS_NEXT_RESOURCE_VALUE        279
-#define _APS_NEXT_COMMAND_VALUE         38279
+#define _APS_NEXT_COMMAND_VALUE         38280
 #define _APS_NEXT_CONTROL_VALUE         1422
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

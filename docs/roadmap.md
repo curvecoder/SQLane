@@ -15,7 +15,7 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 | Order | Change | Complexity | Value | Status |
 |:---:|---|:---:|:---:|---|
 | 1 | Markdown export of data and execution plan | 1 | Medium | Done (2026-12-06) |
-| 2 | Common mechanism for administration checks, and Markdown audit report | 2 | High | Kept |
+| 2 | Common mechanism for administration checks, and Markdown audit report | 2 | High | Done in quick mode (2026-12-07) |
 | 3 | First set of administration tools | 2 to 3 per tool | High | Kept |
 | 4 | Database diagram in Mermaid or DOT, then in SVG | 2, then 3 to 4 | Medium | Kept |
 | 5 | Multi-provider AI assistant, Claude first | 2 to 3 | High | Kept |
@@ -76,6 +76,8 @@ Rules:
 4. **No sensitive data**: no password and no password hash. An anonymisation option masks user, schema and host names.
 5. **Adjustable thresholds**, restated in the report.
 6. **Raw measurements saved as JSON** next to the report: two reports can be compared, and the history feeds fill-rate projections, without AWR.
+
+- **Done on 2026-12-07 in quick mode**, as chosen by the user: four checks (tablespace usage, account status, invalid objects, unusable indexes), report in English opened in an editor tab and saved with its JSON measures in `Reports\<database>` under the settings folder, command "Tools > Database Health Report". Thresholds are fixed in the code (tablespace 85 % and 95 %, password expiry 14 days) and restated in the report; their settings come with item 3. Not done yet: full mode, the anonymisation option in the interface (the masking itself is written and tested), and checks for the "Sessions" and "Instance" sections. Strict code in `HealthCheck/`.
 
 ## 3. First set of administration tools
 

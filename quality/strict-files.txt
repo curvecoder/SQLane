@@ -119,3 +119,5 @@ SQLTools/HealthCheck/TablespaceUsageCheck.cpp
 SQLTools/HealthCheck/TablespaceUsageCheck.h
 SQLTools/HealthCheck/UnusableIndexesCheck.cpp
 SQLTools/HealthCheck/UnusableIndexesCheck.h
+SQLTools/HealthCheck/ReportLocation.cpp
+SQLTools/HealthCheck/ReportLocation.h
