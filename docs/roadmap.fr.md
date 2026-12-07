@@ -21,7 +21,7 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 | 5 | Assistant IA multi-fournisseurs, Claude d'abord | 2 à 3 | Élevé | Retenue |
 | 6 | Outils d'administration suivants | 1 à 2 par outil | Variable | Retenue |
 | 7 | Aspect Windows 11 : coins et survols arrondis | 1 à 2 | Moyen | Retenue |
-| 8 | Icônes en couleur et remplacement des dernières icônes de SQLTools 2.5 | 2 | Moyen | Retenue |
+| 8 | Icônes en couleur et remplacement des dernières icônes de SQLTools 2.5 | 2 | Moyen | En cours : barres d'outils faites (2026-12-07) |
 | — | Modèle d'IA local | — | — | Écartée pour l'instant (décision du 2026-11-25) |
 | — | Autres bases (PostgreSQL, SQLite) | 5 | Moyen | Différée |
 | — | Interface Qt, Windows et Linux | 5+ | Moyen à élevé | Différée |
