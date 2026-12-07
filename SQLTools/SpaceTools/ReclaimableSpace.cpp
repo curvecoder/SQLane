@@ -20,6 +20,7 @@
 #include "SpaceTools/ReclaimableSpace.h"
 
 #include "HealthCheck/Finding.h"
+#include "HealthCheck/UserSchemaFilter.h"
 #include "MetaDictionary/DictionarySession.h"
 #include "OCI8/ServerVersion.h"
 
@@ -63,14 +64,6 @@ constexpr const char* UsedBytesFunction =
 constexpr const char* EstimatedUsedBytes =
     "CEIL(tb.num_rows * tb.avg_row_len * 100 / (100 - NVL(tb.pct_free, 10)))";
 
-// ORACLE_MAINTAINED came with 12c; before it, the two schemas that hold the dictionary are left out by name.
-std::string UserSchemas(OCI8::EServerVersion version)
-{
-    return version >= OCI8::esvServer12X
-               ? "s.owner NOT IN (SELECT d.username FROM dba_users d WHERE d.oracle_maintained = 'Y') "
-               : "s.owner NOT IN ('SYS', 'SYSTEM') ";
-}
-
 std::string SegmentQuery(OCI8::EServerVersion version, CheckMode mode)
 {
     const bool full = mode == CheckMode::Full;
@@ -91,7 +84,8 @@ std::string SegmentQuery(OCI8::EServerVersion version, CheckMode mode)
            "WHERE s.segment_type IN (" +
            (full ? "'TABLE', 'INDEX'" : "'TABLE'") +
            ") AND s.bytes >= TO_NUMBER(:min_bytes) AND s.segment_name NOT LIKE 'BIN$%' AND " +
-           UserSchemas(version) + "ORDER BY s.bytes DESC, s.owner, s.segment_name";
+           HealthCheck::UserSchemaCondition(version, "s.owner") +
+           "ORDER BY s.bytes DESC, s.owner, s.segment_name";
 }
 
 // The end of the last extent of each permanent data file. An empty file has none, hence the outer join.

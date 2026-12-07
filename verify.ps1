@@ -132,7 +132,7 @@ $clangFormat = Find-Tool 'clang-format' @($(if ($llvmBin) { Join-Path $llvmBin '
 $clangTidy = Find-Tool 'clang-tidy' @($(if ($llvmBin) { Join-Path $llvmBin 'clang-tidy.exe' }))
 $cppcheck = Find-Tool 'cppcheck' @($(if ($onWindows) { Join-Path $env:ProgramFiles 'Cppcheck\cppcheck.exe' }))
 $gcovr = Find-Tool 'gcovr' @()
-$npx = if ($onWindows) { Find-Tool 'npx' @() } else { $null }
+$node = if ($onWindows) { Find-Tool 'node' @() } else { $null }
 $scannerCandidates = @()
 if ($env:SONAR_SCANNER_HOME) { $scannerCandidates += Join-Path $env:SONAR_SCANNER_HOME 'bin\sonar-scanner.bat' }
 if ($onWindows) {
@@ -278,12 +278,15 @@ if ($Preset -eq 'linux-coverage') {
 # Duplication does not depend on the OS: it is checked once, where Node and the jscpd of package.json run.
 # Comments are skipped: every file opens with the same GPL notice, which is licence text, not duplicated code.
 if ($onWindows) {
-    if (-not $npx -or -not (Test-Path (Join-Path $root 'node_modules/jscpd'))) {
+    $jscpd = Join-Path $root 'node_modules/jscpd/run-jscpd.js'
+    if (-not $node -or -not (Test-Path $jscpd)) {
         Skip-Step '5/7 Duplication' 'jscpd missing (npm install)'
     } else {
         Push-Location $root
         Invoke-Step '5/7 Duplication (jscpd)' {
-            & $npx --no-install jscpd --format cpp --formats-exts 'cpp:cpp,h' --min-tokens $minimumCloneTokens `
+            # Through node and not npx: npx.cmd passes the file list to cmd.exe, whose 8191-character command
+            # line the list of strict files outgrew.
+            & $node $jscpd --format cpp --formats-exts 'cpp:cpp,h' --min-tokens $minimumCloneTokens `
                 --threshold $maximumDuplication --skip-comments --reporters console ($strictRelative + 'tests')
         }
         Pop-Location
