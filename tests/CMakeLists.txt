@@ -20,6 +20,7 @@ add_executable(sqltools_strict_tests
     EditContextBaseTests.cpp
     ExplainPlanMarkdownTests.cpp
     GridRowIdEditTests.cpp
+    IconStyleTests.cpp
     IndentTypeTests.cpp
     JsonWriterTests.cpp
     LineIdTests.cpp

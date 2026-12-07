@@ -530,7 +530,7 @@ int PopupFrameWnd::OnCreate (LPCREATESTRUCT lpCreateStruct)
 {
 	int retval = CFrameWnd::OnCreate(lpCreateStruct);
 
-    const ToolbarImageSet images = SelectToolbarImageSet(IDT_GRIDPOPUP, IDT_GRIDPOPUP_LARGE);
+    const ToolbarImageSet images = SelectToolbarImageSet(ToolbarStrip::GridPopup);
 
     // SetButtons turns only ID_SEPARATOR entries of an ID array into separators: without the
     // array, the separator stays a plain button drawn with an image.

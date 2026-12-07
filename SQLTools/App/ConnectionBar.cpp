@@ -40,7 +40,7 @@ BOOL ConnectionBar::Create (CWnd* pParent, UINT id)
 	if (!CreateEx(pParent, TBSTYLE_FLAT, 
         WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC, 
         CRect(4, 2, 4, 2), id)
-    || !LoadScaledToolBar(*this, IDT_CONNECT, IDT_CONNECT_LARGE)
+    || !LoadScaledToolBar(*this, ToolbarStrip::Connect)
     )
 	{
         TRACE0("ConnectionBar::Create: CreateEx failed\n");

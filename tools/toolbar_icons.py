@@ -6,6 +6,10 @@ FluentSystemIcons-Filled.ttf and FluentSystemIcons-Filled.json from that reposit
 
     python tools/toolbar_icons.py <folder holding the four files> [A|B|mono]
 
+Without a style, the three are written. They are all part of the application: the user picks one in
+Tools > Settings (App/IconStyle.h), and each has its own bitmaps in SQLTools/res, listed by
+FILE_SUFFIXES below.
+
 Each glyph is drawn in two tones, as in Visual Studio 2022: the Filled style underneath in the
 colour of the function family, the Regular outline on top. Style B (default) fills with a pale tint
 of the family colour and outlines in a dark shade of it; style A fills with the family colour and
@@ -37,6 +41,10 @@ NEUTRAL = (150, 150, 150)
 
 Colour = tuple[int, int, int]
 
+# Style to the part of the file name it adds: style B is the application's default and keeps the plain
+# name of the strip (FileToolbar.bmp, FileToolbar24.bmp), A gives FileToolbarStrong.bmp, mono
+# FileToolbarMono.bmp. SQLTools.rc names these files.
+FILE_SUFFIXES = {"B": "", "A": "Strong", "mono": "Mono"}
 DEFAULT_STYLE = "B"
 FILL_TINT = 0.55  # share of white mixed into the family colour for the pale fill of style B
 OUTLINE_SHADE = 0.6  # share of the family colour kept for the dark outline of style B
@@ -288,8 +296,8 @@ def render_strip(fonts: GlyphFonts, icons: list[Icon], size: int, style: str = D
 
 
 def write_strip(fonts: GlyphFonts, name: str, icons: list[Icon], size: int, style: str) -> Path:
-    suffix = "" if size == 16 else str(size)
-    path = RES_DIR / f"{name}{suffix}.bmp"
+    size_suffix = "" if size == 16 else str(size)
+    path = RES_DIR / f"{name}{FILE_SUFFIXES[style]}{size_suffix}.bmp"
     # Pillow writes RGBA as a 32-bit BI_RGB bitmap with straight alpha, which CMFCToolBarImages
     # premultiplies itself and ImageList_Add accepts as is.
     render_strip(fonts, icons, size, style).save(path, format="BMP")
@@ -300,11 +308,12 @@ def main(argv: list[str]) -> int:
     if len(argv) not in (2, 3) or (len(argv) == 3 and argv[2] not in TONE_STYLES):
         print(__doc__)
         return 2
-    style = argv[2] if len(argv) == 3 else DEFAULT_STYLE
+    styles = [argv[2]] if len(argv) == 3 else list(FILE_SUFFIXES)
     fonts = GlyphFonts.load(Path(argv[1]))
-    for name, icons, sizes in STRIPS:
-        for size in sizes:
-            print(write_strip(fonts, name, icons, size, style))
+    for style in styles:
+        for name, icons, sizes in STRIPS:
+            for size in sizes:
+                print(write_strip(fonts, name, icons, size, style))
     return 0
 
 

@@ -20,6 +20,7 @@
 
 #include "stdafx.h"
 #include "OpenEditor/OEGeneralPageTree.h"
+#include "App/IconStyle.h"
 #include "Controls/PropTreeRows.h"
 #include "Text/MyUtf.h"
 
@@ -98,7 +99,7 @@ static const LPCTSTR s_encodingList[] =
 // COEBackupPageTree needed the same row: two file local copies of one
 // external-linkage MFC class collide at link time, so the second page has to
 // share the first one's definition instead of repeating it.
-static const UINT WM_OEG_KEYMAP_WARNING    = WM_APP + 42;
+static const UINT WM_OEG_RESTART_WARNING   = WM_APP + 42;
 
 // Leaves a drop down LIST row with no selection, which is what the classic
 // IDC_OE_GEN_LOCALE showed for a locale that is in none of its 36 presets.
@@ -154,9 +155,9 @@ static bool CompareLayoutsNoCase (const CString& a, const CString& b)
 
 BEGIN_MESSAGE_MAP(COEGeneralPageTree, Controls::CPropTreePage)
 	// PTN_ITEMCHANGED and PTN_CHECKCLICK are entries of the base class map. This one
-	// is the page's own: the restart warning of the "Keymap layout" row, posted
-	// rather than shown from OnItemChanged() - see the header.
-	ON_MESSAGE(WM_OEG_KEYMAP_WARNING, OnKeymapLayoutWarning)
+	// is the page's own: the restart warning of the "Keymap layout" and "Icon style" rows,
+	// posted rather than shown from OnItemChanged() - see the header.
+	ON_MESSAGE(WM_OEG_RESTART_WARNING, OnRestartWarning)
 END_MESSAGE_MAP()
 
 COEGeneralPageTree::COEGeneralPageTree (SettingsCatalog& catalog)
@@ -170,6 +171,7 @@ COEGeneralPageTree::COEGeneralPageTree (SettingsCatalog& catalog)
 	, m_pWorkDirFollowsDoc(nullptr)
 	, m_pSaveMainWindowPosition(nullptr)
 	, m_pKeymapLayout(nullptr)
+	, m_pIconStyle(nullptr)
 	, m_pLocale(nullptr)
 	, m_pEncoding(nullptr)
 	, m_pAsciiAsUtf8(nullptr)
@@ -183,6 +185,7 @@ COEGeneralPageTree::COEGeneralPageTree (SettingsCatalog& catalog)
 	, m_pTabsListMenuButton(nullptr)
 	, m_pTabsCtrlTabSwitchesToPrevActive(nullptr)
 	, m_lKeymapLayout(-1)
+	, m_lIconStyle(-1)
 {
 	// The classic page cleared PSP_HASHELP itself, and Help\sqltools.hhp still has no
 	// [ALIAS] entry for it - Help\HTMLDefines.h defines HIDD_OE_GENERAL, but nothing
@@ -293,6 +296,24 @@ void COEGeneralPageTree::BuildTree ()
 	// The value the row is seeded with, so OnItemChanged() can tell a change from a
 	// commit that changed nothing.
 	m_lKeymapLayout = m_pKeymapLayout->GetItemValue();
+
+	// The row holds the index in kIconStyles, and Apply stores the name of that style. A name
+	// the application does not know, read from a settings file, shows as the default style.
+	std::vector<LPCTSTR> iconStyles;
+	for (const IconStyle style : kIconStyles)
+	{
+		m_iconStyleNames.push_back(CString(Text::wstr(std::string(IconStyleName(style))).c_str()));
+		iconStyles.push_back((LPCTSTR)m_iconStyleNames.back());
+	}
+
+	const IconStyle currentStyle = ParseIconStyle(s->GetIconStyle());
+	const int nIconStyle = (int)(std::find(kIconStyles.begin(), kIconStyles.end(), currentStyle) - kIconStyles.begin());
+
+	m_pIconStyle = InsertComboIndexOnSelect(m_tree, m_pGeneralGroup,
+		_T("Icon style"),
+		_T("How the icons of the toolbars are drawn: in two tones by function family, with a strong fill, or in grey only. Takes effect only after you exit and restart."),
+		&iconStyles[0], (int)iconStyles.size(), nIconStyle);
+	m_lIconStyle = m_pIconStyle->GetItemValue();
 
 	// The classic page selected the stored locale with CB_FINDSTRINGEXACT and, when it
 	// was in none of the presets, left the combo with NO selection - which wrote an
@@ -459,12 +480,23 @@ void COEGeneralPageTree::OnItemChanged (CPropTreeItem* pItem)
 		if (lData != m_lKeymapLayout)
 		{
 			m_lKeymapLayout = lData;
-			PostMessage(WM_OEG_KEYMAP_WARNING, 0, 0);
+			PostMessage(WM_OEG_RESTART_WARNING, 0, 0);
+		}
+	}
+	else if (pItem == m_pIconStyle)
+	{
+		// Same reasoning as for the keymap layout: warn on a change, not on every commit.
+		const LPARAM lData = m_pIconStyle->GetItemValue();
+
+		if (lData != m_lIconStyle)
+		{
+			m_lIconStyle = lData;
+			PostMessage(WM_OEG_RESTART_WARNING, 0, 0);
 		}
 	}
 }
 
-LRESULT COEGeneralPageTree::OnKeymapLayoutWarning (WPARAM, LPARAM)
+LRESULT COEGeneralPageTree::OnRestartWarning (WPARAM, LPARAM)
 {
 	// The text of the classic COEGeneralPage::ShowWarningAfterExitAndRestart(). Posted
 	// from OnItemChanged() instead of being shown there, because that handler runs
@@ -495,6 +527,7 @@ BOOL COEGeneralPageTree::ApplyValues ()
 	// BuildTree(); the classic page read both with a plain .c_str(), which went through
 	// the ANSI conversion instead.
 	settings->SetKeymapLayout(Text::str(GetListText(m_pKeymapLayout, m_keymapLayouts)), OpenEditor::Notify::No);
+	settings->SetIconStyle(Text::str(GetListText(m_pIconStyle, m_iconStyleNames)), OpenEditor::Notify::No);
 	settings->SetLocale(Text::str(GetListText(m_pLocale, s_localeList,
 		(int)_countof(s_localeList))), OpenEditor::Notify::No);
 

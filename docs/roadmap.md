@@ -21,7 +21,7 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 | 5 | Multi-provider AI assistant, Claude first | 2 to 3 | High | Kept |
 | 6 | Further administration tools | 1 to 2 per tool | Varies | Kept |
 | 7 | Windows 11 look: rounded corners and hover highlights | 1 to 2 | Medium | Kept |
-| 8 | Colour icons, and replacement of the last SQLTools 2.5 icons | 2 | Medium | In progress: toolbars done (2026-12-07) |
+| 8 | Colour icons, and replacement of the last SQLTools 2.5 icons | 2 | Medium | In progress: toolbars and style setting done (2026-12-07) |
 | — | Local AI model | — | — | Set aside for now (decision of 2026-11-25) |
 | — | Other databases (PostgreSQL, SQLite) | 5 | Medium | Deferred |
 | — | Qt interface, Windows and Linux | 5+ | Medium to high | Deferred |
@@ -139,7 +139,7 @@ Requested on 2026-12-06: a more rounded look, close to the Windows 11 File Explo
 
 ## 8. Colour icons
 
-Requested on 2026-12-06: the current Fluent icons are almost all grey, and 26 resources are still those of SQLTools 2.5 (pane icons such as Open Files, image lists). Everything goes through the `tools/toolbar_icons.py` generator, with no change to the application code.
+Requested on 2026-12-06: the current Fluent icons are almost all grey, and 26 resources are still those of SQLTools 2.5 (pane icons such as Open Files, image lists). Everything goes through the `tools/toolbar_icons.py` generator. The style is chosen in Tools > Settings > Editor > General > Icon style (Colour, Colour (strong), Monochrome), applied at the next start.
 
 - **One colour per family of functions** in the toolbars, in the style of Visual Studio 2022: neutral outline (Fluent Regular font) and a coloured part (Fluent Filled font drawn underneath). Indicative palette: files and saving in blue, folders in amber, execution in green, stop and errors in red, database, connection and commit in teal, execution plan and statistics in purple, search neutral with the magnifier in blue, clipboard and editing neutral. Complexity 1.
 - **Last SQLTools 2.5 icons**: extend the generator to the pane `.ico` files (`OpenFiles`, `ObjectList`, `ObjectViewer`, `FindInFiles`, `CodeOutline`, `Snippets`, `properties`, `filter`, `refresh`, `settings`…) and to the position-indexed image lists (`db_obj_list`, `sql_gen_list`, `pane_list`, `find_files_list`, `connect`, the connection dialog toolbars). Oracle object types colour-coded in the object browser and autocompletion: table in blue, view in teal, procedure, function and package in purple, trigger in amber, sequence in grey, index in brown. Complexity 1 to 2.

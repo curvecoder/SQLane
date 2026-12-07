@@ -29,7 +29,7 @@ struct NamedText {
 };
 
 // Every property of GlobalSettings, in the order the settings files write them, with its default.
-constexpr std::array<NamedText, 146> globalDefaults{{
+constexpr std::array<NamedText, 147> globalDefaults{{
     {"PrintBlackAndWhite", "0"},
     {"PrintLineNumbers", "1"},
     {"PrintHeader", "&F&b&b&D"},
@@ -94,6 +94,7 @@ constexpr std::array<NamedText, 146> globalDefaults{{
     {"SaveMainWinPosition", "1"},
     {"Locale", "English"},
     {"KeymapLayout", "Default"},
+    {"IconStyle", "Colour"},
     {"MDITabsOnTop", "1"},
     {"MDITabsAutoColor", "0"},
     {"MDITabsDocumentMenuButton", "0"},

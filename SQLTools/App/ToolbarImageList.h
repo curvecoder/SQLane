@@ -19,8 +19,16 @@
 
 #pragma once
 
-// A toolbar bitmap and the size of its square images. For a CMFCToolBar the bitmap identifier
-// also names the TOOLBAR resource, whose declared size must be the same.
+// The strips of toolbar icons. Each has a bitmap per size (16 and 24 px) and per style (App/IconStyle.h).
+enum class ToolbarStrip {
+    File,
+    Sql,
+    Connect,
+    Booklet,
+    GridPopup,
+};
+
+// A toolbar bitmap and the size of its square images.
 struct ToolbarImageSet
 {
     UINT bitmapId;
@@ -32,11 +40,14 @@ struct ToolbarImageSet
 // application is DPI aware for the primary monitor only, so the choice is made once.
 bool UsesLargeToolbarImages();
 
-ToolbarImageSet SelectToolbarImageSet(UINT smallBitmapId, UINT largeBitmapId);
+// The bitmap of the strip in the size UsesLargeToolbarImages picks and the style ActiveIconStyle gives.
+ToolbarImageSet SelectToolbarImageSet(ToolbarStrip strip);
 
-// Loads a CMFCToolBar from the set SelectToolbarImageSet picks. With the 16 px set the 24 px one
+// Loads a CMFCToolBar with the images SelectToolbarImageSet picks. The TOOLBAR resource that lists the
+// buttons does not follow the style: CMFCToolBar names it by the identifier of the colour bitmap, of the
+// size picked, and takes the bitmap of the style from the parameters. With the 16 px set the 24 px one
 // stays the large icons of View > Large Toolbar Icons; with the 24 px set MFC stretches it.
-bool LoadScaledToolBar(CMFCToolBar& toolbar, UINT smallToolbarId, UINT largeToolbarId);
+bool LoadScaledToolBar(CMFCToolBar& toolbar, ToolbarStrip strip);
 
 // Fills images with the square images of a 32-bit toolbar bitmap, alpha channel included.
 // TB_ADDBITMAP remaps the colours of a toolbar bitmap and CToolBar::LoadBitmap refuses one above 8 bits

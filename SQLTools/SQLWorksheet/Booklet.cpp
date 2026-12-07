@@ -220,7 +220,7 @@ int CBooklet::OnCreate(LPCREATESTRUCT lpCreateStruct)
 //    m_toolbar.ModifyStyleEx(0, WS_EX_WINDOWEDGE);
 //    m_toolbar.SetButtonSize(CSize(18, 15));
     m_toolbar.SetExtendedStyle(TBSTYLE_EX_MIXEDBUTTONS | TBSTYLE_EX_DRAWDDARROWS);
-    const ToolbarImageSet images = SelectToolbarImageSet(IDT_BOOKLET, IDT_BOOKLET_LARGE);
+    const ToolbarImageSet images = SelectToolbarImageSet(ToolbarStrip::Booklet);
     m_toolbar.SetBitmapSize(CSize(images.imageSize, images.imageSize));
     m_toolbar.SetIndent(4);
 
