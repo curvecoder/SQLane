@@ -318,7 +318,9 @@ $repositoryRoot = (Invoke-Git @('rev-parse', '--show-toplevel') | Select-Object 
 $previousEncoding = [Console]::OutputEncoding
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 try {
-    $targetHash = Invoke-Git @('rev-parse', '--short', $Target) | Select-Object -First 1
+    # An annotated tag is an object of its own: without ^{commit}, rev-parse gives the hash of the tag, not of
+    # the commit the inventory describes.
+    $targetHash = Invoke-Git @('rev-parse', '--short', ($Target + '^{commit}')) | Select-Object -First 1
     $targetDate = Invoke-Git @('log', '-1', '--format=%cs', $Target) | Select-Object -First 1
 
     $lineStatistics = Get-LineStatistics
