@@ -45,6 +45,7 @@
 #include "Text/StringTransforms.h"
 #include "HealthCheck/HealthReportTask.h"
 #include "SchemaTools/ForeignKeyIndexScriptTask.h"
+#include "SchemaTools/RecompileScriptTask.h"
 #include "SpaceTools/ReclaimScriptTask.h"
 #include "SpaceTools/SpaceUsageReportTask.h"
 
@@ -506,6 +507,15 @@ void CSQLToolsApp::OnSqlForeignKeyIndexScript()
     try { EXCEPTION_FRAME;
 
         SchemaTools::SubmitForeignKeyIndexScriptTask();
+    }
+    _DEFAULT_HANDLER_
+}
+
+void CSQLToolsApp::OnSqlRecompileScript()
+{
+    try { EXCEPTION_FRAME;
+
+        SchemaTools::SubmitRecompileScriptTask();
     }
     _DEFAULT_HANDLER_
 }

@@ -921,6 +921,8 @@
     <ClInclude Include="HealthCheck\ScriptTitleWriter.h" />
     <ClInclude Include="HealthCheck\UserSchemaFilter.h" />
     <ClInclude Include="SchemaTools\ForeignKeyIndexScriptTask.h" />
+    <ClInclude Include="SchemaTools\InvalidObjects.h" />
+    <ClInclude Include="SchemaTools\RecompileScriptTask.h" />
     <ClInclude Include="SchemaTools\ForeignKeyIndexScriptWriter.h" />
     <ClInclude Include="SchemaTools\UnindexedForeignKeys.h" />
     <ClInclude Include="SpaceTools\SpaceUsage.h" />
@@ -1871,6 +1873,13 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="SchemaTools\ForeignKeyIndexScriptTask.cpp" />
+    <ClCompile Include="SchemaTools\InvalidObjects.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SchemaTools\RecompileScriptTask.cpp" />
     <ClCompile Include="SpaceTools\SpaceUsage.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>

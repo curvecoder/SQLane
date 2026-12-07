@@ -1010,6 +1010,12 @@
     <ClInclude Include="HealthCheck\UserSchemaFilter.h">
       <Filter>HealthCheck</Filter>
     </ClInclude>
+    <ClInclude Include="SchemaTools\InvalidObjects.h">
+      <Filter>SchemaTools</Filter>
+    </ClInclude>
+    <ClInclude Include="SchemaTools\RecompileScriptTask.h">
+      <Filter>SchemaTools</Filter>
+    </ClInclude>
     <ClInclude Include="SchemaTools\ForeignKeyIndexScriptTask.h">
       <Filter>SchemaTools</Filter>
     </ClInclude>
@@ -2367,6 +2373,12 @@
       <Filter>SchemaTools</Filter>
     </ClCompile>
     <ClCompile Include="SchemaTools\UnindexedForeignKeys.cpp">
+      <Filter>SchemaTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SchemaTools\InvalidObjects.cpp">
+      <Filter>SchemaTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SchemaTools\RecompileScriptTask.cpp">
       <Filter>SchemaTools</Filter>
     </ClCompile>
     <ClCompile Include="SchemaTools\ForeignKeyIndexScriptTask.cpp">
