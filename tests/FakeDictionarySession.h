@@ -4,6 +4,7 @@
 
 #include "MetaDictionary/DictionarySession.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <map>
 #include <memory>
@@ -17,10 +18,47 @@
 using FakeValue = std::optional<std::string>;
 using FakeRow = std::vector<FakeValue>;
 
+/// The values bound to a query, by name. A vector rather than a std::map: moving a map allocates under MSVC,
+/// and the queries are moved into the list the session keeps.
+class FakeBinds {
+public:
+    void Set(const std::string& name, std::string value)
+    {
+        for (auto& bound : m_values) {
+            if (bound.first == name) {
+                bound.second = std::move(value);
+                return;
+            }
+        }
+        m_values.emplace_back(name, std::move(value));
+    }
+
+    /// Throws std::out_of_range for a name never bound, as std::map::at.
+    [[nodiscard]] const std::string& at(const std::string& name) const
+    {
+        for (const auto& bound : m_values) {
+            if (bound.first == name) {
+                return bound.second;
+            }
+        }
+        throw std::out_of_range("no value bound to " + name);
+    }
+
+    /// 1 when a value is bound to the name, 0 otherwise, as std::map::count.
+    [[nodiscard]] std::size_t count(const std::string& name) const
+    {
+        return static_cast<std::size_t>(std::count_if(
+            m_values.begin(), m_values.end(), [&name](const auto& bound) { return bound.first == name; }));
+    }
+
+private:
+    std::vector<std::pair<std::string, std::string>> m_values;
+};
+
 /// A query the session executed.
 struct FakeQuery {
     std::string sql;
-    std::map<std::string, std::string> binds;
+    FakeBinds binds;
 };
 
 /// The error a scripted query raises, with the ORA- number the server would give.
@@ -106,10 +144,13 @@ private:
             m_rows.clear();
             m_next = 0;
         }
-        void Bind(const std::string& name, const std::string& value) override { m_query.binds[name] = value; }
+        void Bind(const std::string& name, const std::string& value) override
+        {
+            m_query.binds.Set(name, value);
+        }
         void Bind(const std::string& name, int value) override
         {
-            m_query.binds[name] = std::to_string(value);
+            m_query.binds.Set(name, std::to_string(value));
         }
         void Execute() override
         {
