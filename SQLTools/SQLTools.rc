@@ -745,6 +745,7 @@ BEGIN
         MENUITEM "E&xtract Schema DDL...",      ID_SQL_EXTRACT_SCHEMA
         MENUITEM "&Table Transformation Helper...", ID_SQL_TABLE_TRANSFORMER
         MENUITEM "Database &Health Report",    ID_SQL_HEALTH_REPORT
+        MENUITEM "Space &Usage Report",        ID_SQL_SPACE_USAGE_REPORT
         MENUITEM SEPARATOR
         MENUITEM "&Settings...",                ID_APP_SETTINGS
         MENUITEM SEPARATOR
@@ -1093,6 +1094,7 @@ BEGIN
         MENUITEM "E&xtract Schema DDL...",      ID_SQL_EXTRACT_SCHEMA
         MENUITEM "&Table Transformation Helper...", ID_SQL_TABLE_TRANSFORMER
         MENUITEM "Database &Health Report",    ID_SQL_HEALTH_REPORT
+        MENUITEM "Space &Usage Report",        ID_SQL_SPACE_USAGE_REPORT
         MENUITEM SEPARATOR
         MENUITEM "&Settings...",                ID_APP_SETTINGS
         MENUITEM SEPARATOR
@@ -1615,6 +1617,7 @@ STRINGTABLE
 BEGIN
     ID_APP_SETTINGS_FOLDER  "Open a folder that contains the application settings\nOpen Settings Folder"
     ID_SQL_HEALTH_REPORT    "Run read-only checks on the database and open a Markdown report\nDatabase Health Report"
+    ID_SQL_SPACE_USAGE_REPORT "Show where the space of the database goes, by tablespace, schema and largest segment, in a Markdown report\nSpace Usage Report"
 END
 
 STRINGTABLE

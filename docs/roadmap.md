@@ -16,7 +16,7 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 |:---:|---|:---:|:---:|---|
 | 1 | Markdown export of data and execution plan | 1 | Medium | Done (2026-12-06) |
 | 2 | Common mechanism for administration checks, and Markdown audit report | 2 | High | Done in quick mode (2026-12-07) |
-| 3 | First set of administration tools | 2 to 3 per tool | High | Kept |
+| 3 | First set of administration tools | 2 to 3 per tool | High | In progress (space usage done on 2026-12-07) |
 | 4 | Database diagram in Mermaid or DOT, then in SVG | 2, then 3 to 4 | Medium | Kept |
 | 5 | Multi-provider AI assistant, Claude first | 2 to 3 | High | Kept |
 | 6 | Further administration tools | 1 to 2 per tool | Varies | Kept |
@@ -98,6 +98,9 @@ Points specific to reclaimable space:
 - A `MOVE` without `ONLINE` makes indexes unusable.
 - `SHRINK` has restrictions depending on the segment type; the tool checks them before proposing it.
 - The estimate states its source: statistics (quick, approximate) or `DBMS_SPACE` (exact, costly).
+
+- **Choices of the user (2026-12-07)**: the space tools come first, space usage then reclaimable space, the latter with the full mode (`DBMS_SPACE`). A tool never acts on the database itself: it writes a commented SQL script into a new editor tab, which the user reads and runs.
+- **Space usage done on 2026-12-07**: "Tools > Space Usage Report" writes a Markdown report in English to `Reports\<database>\space-<date>-<time>.md` and opens it: tablespaces (permanent, undo and temporary, with allocated, used and free space, maximum size with autoextend and share of it used), schemas largest first with the Oracle-maintained ones on one line, and the 20 largest segments, a LOB segment named after its table and column. Strict code in `SpaceTools/`.
 
 The password typed in the users tool never appears in the history or in the logs.
 

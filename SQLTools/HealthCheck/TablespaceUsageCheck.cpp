@@ -22,11 +22,9 @@
 #include "HealthCheck/Finding.h"
 #include "HealthCheck/Thresholds.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "Text/ByteSizeFormatter.h"
 
-#include <algorithm>
-#include <array>
 #include <cstdint>
-#include <iterator>
 #include <string>
 
 namespace HealthCheck {
@@ -44,29 +42,6 @@ constexpr const char* UsageQuery = "SELECT m.tablespace_name, ROUND(m.used_perce
 
 constexpr int TenthsPerUnit = 10;
 
-// A count of tenths written with one decimal: 873 is "87.3".
-std::string Tenths(std::uint64_t tenths)
-{
-    return std::to_string(tenths / TenthsPerUnit) + "." + std::to_string(tenths % TenthsPerUnit);
-}
-
-// A size with one decimal in the largest binary unit it reaches, from KB to TB.
-std::string ByteSize(std::uint64_t bytes)
-{
-    struct Unit {
-        std::uint64_t bytes;
-        const char* name;
-    };
-    constexpr std::uint64_t Kilo = 1024;
-    constexpr std::array<Unit, 4> Units{
-        {{Kilo * Kilo * Kilo * Kilo, "TB"}, {Kilo * Kilo * Kilo, "GB"}, {Kilo * Kilo, "MB"}, {Kilo, "KB"}}};
-    // The search stops before KB, which find_if then returns: below one KB the size is still written in KB,
-    // as a tablespace is never that small.
-    const Unit& unit = *std::find_if(Units.begin(), std::prev(Units.end()),
-                                     [bytes](const Unit& candidate) { return bytes >= candidate.bytes; });
-    return Tenths((bytes * TenthsPerUnit + unit.bytes / 2) / unit.bytes) + " " + unit.name;
-}
-
 } // namespace
 
 void TablespaceUsageCheck::Run(OraMetaDict::DictionarySession& session, const Thresholds& thresholds,
@@ -79,7 +54,8 @@ void TablespaceUsageCheck::Run(OraMetaDict::DictionarySession& session, const Th
         const int usedTenths = query.ToInt(1);
         const std::string usedBytes = query.ToString(2);
         const std::string maxBytes = query.ToString(3);
-        const std::string usedPercent = Tenths(static_cast<std::uint64_t>(usedTenths < 0 ? 0 : usedTenths));
+        const std::string usedPercent =
+            Text::FormatTenths(static_cast<std::uint64_t>(usedTenths < 0 ? 0 : usedTenths));
 
         result.measures.push_back(Measure{"used_percent", tablespace, usedPercent, "%"});
         result.measures.push_back(Measure{"used_bytes", tablespace, usedBytes, "bytes"});
@@ -95,8 +71,8 @@ void TablespaceUsageCheck::Run(OraMetaDict::DictionarySession& session, const Th
         }
         result.findings.push_back(Finding{severity, "Tablespace nearly full",
                                           usedPercent + " % of the maximum size used (" +
-                                              ByteSize(std::stoull(usedBytes)) + " of " +
-                                              ByteSize(std::stoull(maxBytes)) + ")",
+                                              Text::FormatByteSize(std::stoull(usedBytes)) + " of " +
+                                              Text::FormatByteSize(std::stoull(maxBytes)) + ")",
                                           tablespace, ""});
     }
 }

@@ -44,6 +44,7 @@
 #include <App/ActivePrimeExecutionNote.h>
 #include "Text/StringTransforms.h"
 #include "HealthCheck/HealthReportTask.h"
+#include "SpaceTools/SpaceUsageReportTask.h"
 
 
 using namespace OpenEditor;
@@ -476,6 +477,15 @@ void CSQLToolsApp::OnSqlHealthReport()
     try { EXCEPTION_FRAME;
 
         HealthCheck::SubmitHealthReportTask();
+    }
+    _DEFAULT_HANDLER_
+}
+
+void CSQLToolsApp::OnSqlSpaceUsageReport()
+{
+    try { EXCEPTION_FRAME;
+
+        SpaceTools::SubmitSpaceUsageReportTask();
     }
     _DEFAULT_HANDLER_
 }
