@@ -24,9 +24,10 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 | 8 | Icônes en couleur et remplacement des dernières icônes de SQLTools 2.5 | 2 | Moyen | Fait (2026-12-07) |
 | 9 | Comparateur de schémas entre deux bases | 3 | Élevé | Retenue |
 | 10 | Favoris : fichiers et connexions | 2 | Moyen | Retenue |
-| 11 | Client Oracle choisi dans SQLane, avec test, à la place du lanceur | 2 à 3 | Élevé | Retenue |
+| 11 | Fenêtre hôte : liste des connexions, un SQLane par connexion en onglets, client Oracle par connexion | 3 | Élevé | Retenue |
 | — | Modèle d'IA local | — | — | Écartée pour l'instant (décision du 2026-11-25) |
 | — | Autres bases (PostgreSQL, SQLite) | 5 | Moyen | Différée |
+| — | SQLane multi-connexion (plusieurs connexions dans un même SQLane) | 5 | Élevé | Différée |
 | — | Interface Qt, Windows et Linux | 5+ | Moyen à élevé | Différée |
 
 ## 1. Export Markdown
@@ -168,15 +169,15 @@ Demandé le 2026-12-07 : marquer des fichiers et des connexions comme favoris po
 - **Connexions** : profils épinglés en tête de la liste de connexion et dans un menu ; un favori de fichier peut retenir une connexion à ouvrir avec lui.
 - **Stockage** : dans le fichier de favoris actuel (même dossier de configuration), sans mot de passe ; le profil est désigné par son nom, pas recopié.
 
-## 11. Client Oracle choisi dans SQLane
+## 11. Fenêtre hôte des connexions
 
-Demandé le 2026-12-07 : désigner le client Oracle (dossier d'`OCI.DLL`, `TNS_ADMIN`, `NLS_LANG`) dans les réglages de connexion, avec un bouton de test, au lieu de passer par `sqlt-launcher`.
+Demandé le 2026-12-07 : un exe à part, avec la liste des connexions à gauche. Un double clic sur une connexion lance un SQLane sur elle, ajouté en onglet ; plusieurs connexions (production, recette…) restent ainsi ouvertes côte à côte et lisibles, sans changer le cœur de SQLane. Remplace le choix du client Oracle dans SQLane, inscrit d'abord à ce numéro.
 
-- **Contrainte** : `OCI.DLL` est aujourd'hui lié au démarrage par `oci.lib` ; sans lui dans `PATH`, SQLane ne démarre pas. Il faut d'abord le charger en différé (`/DELAYLOAD:oci.dll`, ou `LoadLibrary` comme les fonctions déjà chargées dans `Connect.cpp`) depuis le dossier choisi, avant toute connexion.
-- **Un client par processus** : une fois `OCI.DLL` chargé, il ne se décharge pas. Le client se choisit donc globalement (ou par profil) et un changement prend effet au redémarrage ; deux clients différents dans la même session ne sont pas possibles.
-- **Test** : charger le client choisi dans un processus à part (SQLane lancé avec un argument de test), lire sa version et la résolution d'un alias TNS, puis, si un profil est sélectionné, tenter la connexion ; le résultat s'affiche sans toucher au client déjà chargé.
-- **Démarrage sans client** : SQLane s'ouvre quand même, signale l'absence de client et propose les réglages, au lieu du message d'arrêt actuel.
-- **Lanceur** : une fois le client réglable dans SQLane, `sqlt-launcher` ne sert plus qu'à lancer plusieurs installations différentes ; à retirer de l'archive si ce cas ne sert pas.
+- **Pourquoi plusieurs processus** : SQLane, comme SQLTools, n'a qu'une connexion par processus (connexion et état portés par l'objet application, `OCI.DLL` chargé une fois et jamais déchargé). Un SQLane par connexion garde le cœur tel quel, isole les connexions (un blocage ou un plantage n'emporte que son onglet) et permet un client Oracle différent par connexion. En faire un composant chargé dans l'hôte demanderait au contraire de sortir la connexion de l'application : c'est le chantier « SQLane multi-connexion », différé.
+- **Liste** : les profils de `connections.xml`, groupés par environnement, avec une couleur par environnement reprise sur l'onglet (rouge pour la production, par exemple).
+- **Lancement** : chaque SQLane démarre avec les variables de sa connexion (dossier du client Oracle en tête de `PATH`, `TNS_ADMIN`, `NLS_LANG`), comme `sqlt-launcher` aujourd'hui, que l'hôte remplace. Bouton de test : charger le client dans un processus à part, lire sa version et résoudre l'alias.
+- **Côté SQLane** : une option `/profile=<nom>` qui ouvre un profil enregistré. `/connect=` existe déjà mais porte le mot de passe en clair sur la ligne de commande, visible des autres processus ; l'hôte ne transmet jamais de mot de passe. Éventuellement, l'environnement dans la barre de titre.
+- **Onglets, deux variantes à départager par un prototype** : (1) fenêtres de SQLane intégrées dans l'hôte (`SetParent` entre processus, déconseillé par Microsoft : raccourcis, focus, dialogues qui passent derrière, DPI, files de messages liées qui figent l'hôte avec un SQLane bloqué) ; (2) onglets qui pilotent les fenêtres de SQLane (premier plan, position sous la barre d'onglets), sans ces pièges.
 
 ## Bibliothèques tierces
 
