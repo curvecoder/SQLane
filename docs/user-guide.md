@@ -21,7 +21,7 @@ SQLane is portable: there is no installer and nothing to register.
 2. Check the archive (optional):
 
    ```powershell
-   Get-FileHash .\SQLane_1.0.0_x64.zip -Algorithm SHA256
+   Get-FileHash .\SQLane_1.1.0_x64.zip -Algorithm SHA256
    ```
 
    The hash must match the line for the archive in `SHA256SUMS.txt`.
