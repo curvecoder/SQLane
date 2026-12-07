@@ -6,6 +6,8 @@ SQLTools/OpenGrid/GridRowIdEdit.cpp
 SQLTools/OpenGrid/GridRowIdEdit.h
 SQLTools/Text/JsonWriter.cpp
 SQLTools/Text/JsonWriter.h
+SQLTools/Text/ByteSizeFormatter.cpp
+SQLTools/Text/ByteSizeFormatter.h
 SQLTools/Text/MarkdownTableWriter.cpp
 SQLTools/Text/MarkdownTableWriter.h
 SQLTools/SQLWorksheet/ExplainPlanMarkdown.cpp
@@ -121,3 +123,7 @@ SQLTools/HealthCheck/UnusableIndexesCheck.cpp
 SQLTools/HealthCheck/UnusableIndexesCheck.h
 SQLTools/HealthCheck/ReportLocation.cpp
 SQLTools/HealthCheck/ReportLocation.h
+SQLTools/SpaceTools/SpaceUsage.cpp
+SQLTools/SpaceTools/SpaceUsage.h
+SQLTools/SpaceTools/SpaceUsageReportWriter.cpp
+SQLTools/SpaceTools/SpaceUsageReportWriter.h

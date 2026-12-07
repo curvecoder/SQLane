@@ -1,0 +1,155 @@
+/*
+    SQLTools is a tool for Oracle database developers and DBAs.
+    Copyright (C) 1997-2004 Aleksey Kochetov
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, write to the Free Software
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+*/
+
+#include "SpaceTools/SpaceUsage.h"
+
+#include "MetaDictionary/DictionarySession.h"
+#include "OCI8/ServerVersion.h"
+
+#include <cstdint>
+#include <string>
+
+namespace SpaceTools {
+
+namespace {
+
+// Sizes are read as text: a tablespace passes the range of an int, which is all the cursor converts to.
+std::string BytesColumn(const std::string& expression)
+{
+    return "TO_CHAR(" + expression + ", 'FM99999999999999999999')";
+}
+
+// The allocated and maximum size of the files of each tablespace. The maximum of an autoextensible file is
+// MAXBYTES, which Oracle leaves below BYTES when the file was resized past it: the larger of the two is what
+// the file may hold.
+std::string FileSizes(const std::string& view)
+{
+    return "LEFT JOIN (SELECT tablespace_name, SUM(bytes) allocated, "
+           "SUM(CASE WHEN autoextensible = 'YES' THEN GREATEST(bytes, maxbytes) ELSE bytes END) max_size "
+           "FROM " +
+           view + " GROUP BY tablespace_name) f ON f.tablespace_name = t.tablespace_name ";
+}
+
+std::string TablespaceColumns(const std::string& usedExpression)
+{
+    return "SELECT t.tablespace_name, t.contents, t.bigfile, " + BytesColumn("NVL(f.allocated, 0)") + ", " +
+           BytesColumn(usedExpression) + ", " + BytesColumn("NVL(f.max_size, 0)") +
+           " FROM dba_tablespaces t ";
+}
+
+std::string TablespaceQuery(OCI8::EServerVersion version)
+{
+    std::string sql = TablespaceColumns("NVL(f.allocated, 0) - NVL(s.free, 0)") +
+                      FileSizes("dba_data_files") +
+                      "LEFT JOIN (SELECT tablespace_name, SUM(bytes) free FROM dba_free_space "
+                      "GROUP BY tablespace_name) s ON s.tablespace_name = t.tablespace_name "
+                      "WHERE t.contents <> 'TEMPORARY' ";
+    // DBA_TEMP_FREE_SPACE came with 11g; before it, the temporary tablespaces are left out rather than shown
+    // with a use the dictionary cannot tell.
+    if (version >= OCI8::esvServer11X) {
+        sql += "UNION ALL " + TablespaceColumns("NVL(u.tablespace_size - u.free_space, 0)") +
+               FileSizes("dba_temp_files") +
+               "LEFT JOIN dba_temp_free_space u ON u.tablespace_name = t.tablespace_name "
+               "WHERE t.contents = 'TEMPORARY' ";
+    }
+    return sql + "ORDER BY 1";
+}
+
+std::string SchemaQuery(OCI8::EServerVersion version)
+{
+    // ORACLE_MAINTAINED came with 12c.
+    const bool knowsMaintained = version >= OCI8::esvServer12X;
+    return "SELECT s.owner, " + BytesColumn("SUM(s.bytes)") + ", COUNT(*), " +
+           (knowsMaintained ? "MAX(CASE WHEN u.oracle_maintained = 'Y' THEN 1 ELSE 0 END) "
+                              "FROM dba_segments s LEFT JOIN dba_users u ON u.username = s.owner "
+                            : "0 FROM dba_segments s ") +
+           "GROUP BY s.owner ORDER BY SUM(s.bytes) DESC, s.owner";
+}
+
+// A LOB segment or LOB index is named SYS_LOB... or SYS_IL...: the table and column it belongs to say more.
+std::string LargestSegmentsQuery()
+{
+    return "SELECT * FROM (SELECT s.owner, s.segment_name, s.partition_name, s.segment_type, "
+           "s.tablespace_name, " +
+           BytesColumn("s.bytes") +
+           ", CASE WHEN l.table_name IS NOT NULL THEN l.table_name || '.' || l.column_name END "
+           "FROM dba_segments s LEFT JOIN dba_lobs l ON l.owner = s.owner "
+           "AND (l.segment_name = s.segment_name OR l.index_name = s.segment_name) "
+           "ORDER BY s.bytes DESC, s.owner, s.segment_name, s.partition_name) "
+           "WHERE ROWNUM <= :limit";
+}
+
+std::uint64_t Bytes(const OraMetaDict::DictionaryQuery& query, int col)
+{
+    return std::stoull(query.ToString(col, "0"));
+}
+
+TablespaceContents Contents(const std::string& contents)
+{
+    if (contents == "UNDO") {
+        return TablespaceContents::Undo;
+    }
+    return contents == "TEMPORARY" ? TablespaceContents::Temporary : TablespaceContents::Permanent;
+}
+
+void ReadTablespaces(OraMetaDict::DictionarySession& session, SpaceUsage& usage)
+{
+    OraMetaDict::DictionaryQuery query(session, TablespaceQuery(session.GetVersion()));
+    query.Execute();
+    while (query.Fetch()) {
+        usage.tablespaces.push_back(TablespaceSpace{query.ToString(0), Contents(query.ToString(1)),
+                                                    query.ToString(2) == "YES", Bytes(query, 3),
+                                                    Bytes(query, 4), Bytes(query, 5)});
+    }
+}
+
+void ReadSchemas(OraMetaDict::DictionarySession& session, SpaceUsage& usage)
+{
+    OraMetaDict::DictionaryQuery query(session, SchemaQuery(session.GetVersion()));
+    query.Execute();
+    while (query.Fetch()) {
+        usage.schemas.push_back(
+            SchemaSpace{query.ToString(0), Bytes(query, 1), query.ToInt(2), query.ToInt(3) != 0});
+    }
+}
+
+void ReadLargestSegments(OraMetaDict::DictionarySession& session, int count, SpaceUsage& usage)
+{
+    OraMetaDict::DictionaryQuery query(session, LargestSegmentsQuery());
+    query.Bind("limit", count);
+    query.Execute();
+    while (query.Fetch()) {
+        usage.largestSegments.push_back(SegmentSpace{query.ToString(0), query.ToString(1), query.ToString(2),
+                                                     query.ToString(3), query.ToString(4), query.ToString(6),
+                                                     Bytes(query, 5)});
+    }
+}
+
+} // namespace
+
+SpaceUsage ReadSpaceUsage(OraMetaDict::DictionarySession& session, int largestSegments)
+{
+    SpaceUsage usage;
+    ReadTablespaces(session, usage);
+    ReadSchemas(session, usage);
+    ReadLargestSegments(session, largestSegments, usage);
+    return usage;
+}
+
+} // namespace SpaceTools

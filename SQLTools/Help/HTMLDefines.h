@@ -186,6 +186,7 @@
 #define HID_FF_DIR_FIRST                        0x1C4F4
 #define HID_FF_DIR_LAST                         0x1C4FD
 #define HID_SQL_HEALTH_REPORT                   0x19587
+#define HID_SQL_SPACE_USAGE_REPORT              0x19588
  
 // Prompts (IDP_*) 
  

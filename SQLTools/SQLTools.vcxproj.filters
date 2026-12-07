@@ -113,6 +113,9 @@
     <Filter Include="Settings\Data">
       <UniqueIdentifier>{f69af50f-635f-422b-92b6-53ab1ae4623e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="SpaceTools">
+      <UniqueIdentifier>{771a671d-28c8-4f95-9ff7-577cb44ac091}</UniqueIdentifier>
+    </Filter>
     <Filter Include="HealthCheck">
       <UniqueIdentifier>{6d3f2a8e-41c7-4b9e-9f52-8a1e7c0b3d64}</UniqueIdentifier>
     </Filter>
@@ -982,6 +985,21 @@
     </ClInclude>
     <ClInclude Include="HealthCheck\Finding.h">
       <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\ReportDocument.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="SpaceTools\SpaceUsage.h">
+      <Filter>SpaceTools</Filter>
+    </ClInclude>
+    <ClInclude Include="SpaceTools\SpaceUsageReportTask.h">
+      <Filter>SpaceTools</Filter>
+    </ClInclude>
+    <ClInclude Include="SpaceTools\SpaceUsageReportWriter.h">
+      <Filter>SpaceTools</Filter>
+    </ClInclude>
+    <ClInclude Include="Text\ByteSizeFormatter.h">
+      <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="HealthCheck\HealthReportTask.h">
       <Filter>HealthCheck</Filter>
@@ -2293,6 +2311,21 @@
     </ClCompile>
     <ClCompile Include="HealthCheck\DatabaseIdentity.cpp">
       <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\ReportDocument.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="SpaceTools\SpaceUsage.cpp">
+      <Filter>SpaceTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SpaceTools\SpaceUsageReportTask.cpp">
+      <Filter>SpaceTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SpaceTools\SpaceUsageReportWriter.cpp">
+      <Filter>SpaceTools</Filter>
+    </ClCompile>
+    <ClCompile Include="Text\ByteSizeFormatter.cpp">
+      <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="HealthCheck\HealthReportTask.cpp">
       <Filter>HealthCheck</Filter>

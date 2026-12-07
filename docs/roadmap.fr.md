@@ -16,7 +16,7 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 |:---:|---|:---:|:---:|---|
 | 1 | Export Markdown des données et du plan d'exécution | 1 | Moyen | Faite (2026-12-06) |
 | 2 | Mécanisme commun des contrôles d'administration et rapport d'audit Markdown | 2 | Élevé | Faite en mode rapide (2026-12-07) |
-| 3 | Premier lot d'outils d'administration | 2 à 3 par outil | Élevé | Retenue |
+| 3 | Premier lot d'outils d'administration | 2 à 3 par outil | Élevé | En cours (occupation de l'espace faite le 2026-12-07) |
 | 4 | Schéma de base en Mermaid ou DOT, puis en SVG | 2, puis 3 à 4 | Moyen | Retenue |
 | 5 | Assistant IA multi-fournisseurs, Claude d'abord | 2 à 3 | Élevé | Retenue |
 | 6 | Outils d'administration suivants | 1 à 2 par outil | Variable | Retenue |
@@ -98,6 +98,9 @@ Points propres à l'espace récupérable :
 - Un `MOVE` sans `ONLINE` rend les index inutilisables.
 - Le `SHRINK` a des restrictions selon le type de segment ; l'outil les vérifie avant de le proposer.
 - L'estimation indique sa source : statistiques (rapide, approximative) ou `DBMS_SPACE` (exacte, coûteuse).
+
+- **Choix de l'utilisateur (2026-12-07)** : les outils d'espace d'abord, occupation puis espace récupérable, ce dernier avec le mode complet (`DBMS_SPACE`). Un outil n'agit jamais lui-même sur la base : il écrit un script SQL commenté dans un nouvel onglet de l'éditeur, que l'utilisateur relit et exécute.
+- **Occupation de l'espace faite le 2026-12-07** : « Tools > Space Usage Report » écrit un rapport Markdown en anglais dans `Reports\<base>\space-<date>-<heure>.md` et l'ouvre : tablespaces (permanents, undo et temporaires, avec l'espace alloué, utilisé et libre, la taille maximale avec l'extension automatique et la part utilisée), schémas du plus gros au plus petit avec les schémas maintenus par Oracle sur une ligne, et les 20 plus gros segments, un segment LOB nommé d'après sa table et sa colonne. Code strict dans `SpaceTools/`.
 
 Le mot de passe saisi dans l'outil des utilisateurs n'apparaît jamais dans l'historique ni dans les journaux.
 
