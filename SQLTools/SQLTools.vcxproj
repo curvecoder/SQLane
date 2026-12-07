@@ -442,9 +442,7 @@
     <None Include="res\as_report_btn.ico" />
     <None Include="res\bitmap2.bmp" />
     <None Include="res\BookletToolbar.bmp" />
-    <None Include="res\connect.bmp" />
     <None Include="res\db_obj_list.bmp" />
-    <None Include="res\db_obj_state_list.bmp" />
     <None Include="res\db_obj_state_list_v2.bmp" />
     <None Include="res\FileToolbar.bmp" />
     <None Include="res\filter.ico" />

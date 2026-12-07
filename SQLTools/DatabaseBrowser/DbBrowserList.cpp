@@ -19,6 +19,7 @@
 
 #include "stdafx.h"
 #include "Controls/ScaledImageList.h"
+#include "App/ActiveIconStyle.h"
 #include "App/SQLTools.h"
 #include "DatabaseBrowser/DbBrowserList.h"
 #include "MetaDictionary/MetaDictionary.h"
@@ -387,14 +388,14 @@ int DbBrowserList::OnCreate(LPCREATESTRUCT lpCreateStruct)
     if (!(::GetVersion() & 0x80000000))
     {
         if (m_images.m_hImageList == NULL)
-            LoadScaledImageList(m_images, IDB_DB_OBJ, 16, RGB(0,255,0));
+            LoadScaledImageList(m_images, ActiveStyleResourceId(IDB_DB_OBJ), 16);
 
         SetImageList(&m_images, LVSIL_SMALL);
 
         if (m_useStateImage)
         {
             if (m_stateImages.m_hImageList == NULL)
-                LoadScaledImageList(m_stateImages, IDB_DB_OBJ_STATE_V2, 16, RGB(0,255,0));
+                LoadScaledImageList(m_stateImages, ActiveStyleResourceId(IDB_DB_OBJ_STATE_V2), 16);
 
             SetImageList(&m_stateImages, LVSIL_STATE);
 

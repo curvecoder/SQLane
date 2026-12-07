@@ -651,6 +651,10 @@ END
 
 IDB_CODE_OUTLINE        BITMAP                  "res\\code_outline.bmp"
 
+IDB_CODE_OUTLINE_STRONG BITMAP                  "res\\code_outline_strong.bmp"
+
+IDB_CODE_OUTLINE_MONO   BITMAP                  "res\\code_outline_mono.bmp"
+
 
 /////////////////////////////////////////////////////////////////////////////
 //

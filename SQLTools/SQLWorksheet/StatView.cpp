@@ -21,6 +21,7 @@
 
 #include "stdafx.h"
 #include "Controls/ScaledImageList.h"
+#include "App/ActiveIconStyle.h"
 #include <Platform/AppGlobal.h>
 #include "Text/ResourceText.h"
 #include "resource.h"
@@ -403,7 +404,7 @@ CStatView::CStatView ()
     m_pController->m_Options.m_ExpandLastCol = false;
 
     if (!m_imageList.m_hImageList)
-        LoadScaledImageList(m_imageList, IDB_PANE_ICONS, 16, RGB(0,255,0));
+        LoadScaledImageList(m_imageList, ActiveStyleResourceId(IDB_PANE_ICONS), 16);
 
     m_pStrSource->SetImageList(&m_imageList, FALSE);
 

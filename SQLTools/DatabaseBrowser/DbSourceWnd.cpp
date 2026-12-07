@@ -30,6 +30,7 @@
 
 #include "stdafx.h"
 #include "Controls/ScaledImageList.h"
+#include "App/ActiveIconStyle.h"
 #include "App/SQLTools.h"
 #include "DbSourceWnd.h"
 #include "OCI8/BCursor.h"
@@ -184,7 +185,7 @@ BOOL CDbSourceWnd::OnInitDialog()
     UpdateData(FALSE);
 
     if (m_Images.m_hImageList == NULL)
-        LoadScaledImageList(m_Images, IDB_DB_OBJ, 16, RGB(0,255,0));
+        LoadScaledImageList(m_Images, ActiveStyleResourceId(IDB_DB_OBJ), 16);
 
     m_wndTab.SetImageList(&m_Images);
 
@@ -223,14 +224,13 @@ BOOL CDbSourceWnd::OnInitDialog()
             m_wndTabLists[i]->GetImageIndex());
     }
 
-    CWinApp* pApp = AfxGetApp();
-    ::SendMessage(::GetDlgItem(*this, IDC_DS_REFRESH), BM_SETIMAGE, IMAGE_ICON, (LPARAM)pApp->LoadIcon(IDI_REFRESH));
-    ::SendMessage(::GetDlgItem(*this, IDC_DS_AS_REPORT), BM_SETIMAGE, IMAGE_ICON, (LPARAM)pApp->LoadIcon(IDI_AS_REPORT));
-    ::SendMessage(::GetDlgItem(*this, IDC_DS_AS_LIST), BM_SETIMAGE, IMAGE_ICON, (LPARAM)pApp->LoadIcon(IDI_AS_LIST));
-    ::SendMessage(::GetDlgItem(*this, IDC_DS_VALID), BM_SETIMAGE, IMAGE_ICON, (LPARAM)pApp->LoadIcon(IDI_VALID));
-    ::SendMessage(::GetDlgItem(*this, IDC_DS_INVALID), BM_SETIMAGE, IMAGE_ICON, (LPARAM)pApp->LoadIcon(IDI_INVALID));
-    ::SendMessage(::GetDlgItem(*this, IDC_DS_FILTER), BM_SETIMAGE, IMAGE_ICON, (LPARAM)pApp->LoadIcon(IDI_FILTER));
-    ::SendMessage(::GetDlgItem(*this, IDC_DS_SETTINGS), BM_SETIMAGE, IMAGE_ICON, (LPARAM)pApp->LoadIcon(IDI_SETTINGS));
+    ::SendMessage(::GetDlgItem(*this, IDC_DS_REFRESH), BM_SETIMAGE, IMAGE_ICON, (LPARAM)LoadActiveStyleSmallIcon(IDI_REFRESH));
+    ::SendMessage(::GetDlgItem(*this, IDC_DS_AS_REPORT), BM_SETIMAGE, IMAGE_ICON, (LPARAM)LoadActiveStyleSmallIcon(IDI_AS_REPORT));
+    ::SendMessage(::GetDlgItem(*this, IDC_DS_AS_LIST), BM_SETIMAGE, IMAGE_ICON, (LPARAM)LoadActiveStyleSmallIcon(IDI_AS_LIST));
+    ::SendMessage(::GetDlgItem(*this, IDC_DS_VALID), BM_SETIMAGE, IMAGE_ICON, (LPARAM)LoadActiveStyleSmallIcon(IDI_VALID));
+    ::SendMessage(::GetDlgItem(*this, IDC_DS_INVALID), BM_SETIMAGE, IMAGE_ICON, (LPARAM)LoadActiveStyleSmallIcon(IDI_INVALID));
+    ::SendMessage(::GetDlgItem(*this, IDC_DS_FILTER), BM_SETIMAGE, IMAGE_ICON, (LPARAM)LoadActiveStyleSmallIcon(IDI_FILTER));
+    ::SendMessage(::GetDlgItem(*this, IDC_DS_SETTINGS), BM_SETIMAGE, IMAGE_ICON, (LPARAM)LoadActiveStyleSmallIcon(IDI_SETTINGS));
 
     int nTab = AfxGetApp()->GetProfileInt(L"Code", L"nTab", 0);
     _ASSERTE((unsigned int)nTab < m_wndTabLists.size());

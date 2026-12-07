@@ -24,3 +24,7 @@
 // transparent before the enlargement, so that the smoothing does not blend that colour into the
 // edges. At 100 % this is CImageList::Create(bitmapId, imageWidth, 0, transparent), unchanged.
 bool LoadScaledImageList(CImageList& images, UINT bitmapId, int imageWidth, COLORREF transparent);
+
+// The same for a 32-bit bitmap whose alpha channel gives the transparency, as the generated image lists
+// of tools/toolbar_icons.py: the image list keeps that channel (ILC_COLOR32), at 100 % too.
+bool LoadScaledImageList(CImageList& images, UINT bitmapId, int imageWidth);

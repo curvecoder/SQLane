@@ -19,8 +19,11 @@
 
 #pragma once
 
+#include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <string_view>
 
 // The look of the application's own icons, chosen in Tools > Settings and applied at the next start.
@@ -51,3 +54,17 @@ struct IconBitmapIds {
 };
 
 unsigned IconBitmapId(const IconBitmapIds& ids, IconStyle style);
+
+// The bitmap or icon of the style for a resource named by the identifier of its colour image, among the
+// variants listed. A resource the list does not hold has a single image: its identifier comes back
+// unchanged, so that every image list and icon can be loaded through this function.
+template <std::size_t N>
+unsigned StyledResourceId(const std::array<IconBitmapIds, N>& variants, unsigned colourId, IconStyle style)
+{
+    const auto isListed = [colourId](const IconBitmapIds& ids) { return ids.colour == colourId; };
+    // By position, as in ParseIconStyle: the checks on an iterator declared with auto disagree between the
+    // standard libraries.
+    const auto position = static_cast<std::size_t>(
+        std::distance(variants.begin(), std::find_if(variants.begin(), variants.end(), isListed)));
+    return position < variants.size() ? IconBitmapId(variants.at(position), style) : colourId;
+}

@@ -25,6 +25,7 @@
 
 #include "stdafx.h"
 #include "Controls/ScaledImageList.h"
+#include "App/ActiveIconStyle.h"
 #include "Controls/ScreenScale.h"
 #include "resource.h"
 #include "OpenEditor/OEView.h"
@@ -416,7 +417,7 @@ void COEAutocompleteCtrl::SetImageList (UINT nResId)
         m_imageListId = nResId;
         if (m_imageListId != (UINT)-1)
         {
-            LoadScaledImageList(m_imageList, m_imageListId, 16, RGB(0,255,0));
+            LoadScaledImageList(m_imageList, ActiveStyleResourceId(m_imageListId), 16);
             CListCtrl::SetImageList(&m_imageList, LVSIL_SMALL);
         }
         else

@@ -19,6 +19,7 @@
 
 #include "stdafx.h"
 #include "Controls/ScaledImageList.h"
+#include "App/ActiveIconStyle.h"
 #include <sstream>
 #include <iomanip>
 #include "resource.h"
@@ -59,7 +60,7 @@ ExplainPlanSource::ExplainPlanSource ()
     m_lastRow(-1), m_lastIndex(-1)
 {
     if (!m_imageList.m_hImageList)
-        LoadScaledImageList(m_imageList, IDB_PANE_ICONS, 16, RGB(0, 255, 0));
+        LoadScaledImageList(m_imageList, ActiveStyleResourceId(IDB_PANE_ICONS), 16);
 
     SetImageList(&m_imageList, FALSE);
 

@@ -21,7 +21,7 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 | 5 | Multi-provider AI assistant, Claude first | 2 to 3 | High | Kept |
 | 6 | Further administration tools | 1 to 2 per tool | Varies | Kept |
 | 7 | Windows 11 look: rounded corners and hover highlights | 1 to 2 | Medium | Kept |
-| 8 | Colour icons, and replacement of the last SQLTools 2.5 icons | 2 | Medium | In progress: toolbars and style setting done (2026-12-07) |
+| 8 | Colour icons, and replacement of the last SQLTools 2.5 icons | 2 | Medium | Done (2026-12-07) |
 | — | Local AI model | — | — | Set aside for now (decision of 2026-11-25) |
 | — | Other databases (PostgreSQL, SQLite) | 5 | Medium | Deferred |
 | — | Qt interface, Windows and Linux | 5+ | Medium to high | Deferred |

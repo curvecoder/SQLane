@@ -23,6 +23,7 @@
 
 #include "stdafx.h"
 #include "Controls/ScaledImageList.h"
+#include "App/ActiveIconStyle.h"
 #include "App/SQLTools.h"
 #include "Platform/AppGlobal.h"
 #include "resource.h"
@@ -63,7 +64,7 @@ COutputView::COutputView()
     m_pStrSource->SetFixSize(eoVert, edHorz, 3);
 
     if (!m_imageList.m_hImageList)
-        LoadScaledImageList(m_imageList, IDB_PANE_ICONS, 16, RGB(0,255,0));
+        LoadScaledImageList(m_imageList, ActiveStyleResourceId(IDB_PANE_ICONS), 16);
 
     m_pStrSource->SetImageList(&m_imageList, FALSE);
 

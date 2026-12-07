@@ -26,3 +26,11 @@
 // window opened later icons of another style than the toolbars already drawn; the value is read on the
 // first call, while the main frame is created, and kept. Every strip of icons asks here.
 IconStyle ActiveIconStyle();
+
+// The image list or icon of the style of this run for a resource named by the identifier of its colour
+// image, the identifier the code has always loaded. A resource without variants comes back unchanged.
+UINT ActiveStyleResourceId(UINT colourId);
+
+// The small icon of the style of this run (16 px at 100 %, 32 at 200 %): the size of the panes'
+// captions and of the buttons of the object list. The icon is shared and is not destroyed by the caller.
+HICON LoadActiveStyleSmallIcon(UINT colourId);
