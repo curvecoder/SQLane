@@ -22,6 +22,7 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 | 6 | Outils d'administration suivants | 1 à 2 par outil | Variable | Retenue |
 | 7 | Aspect Windows 11 : coins et survols arrondis | 1 à 2 | Moyen | Retenue |
 | 8 | Icônes en couleur et remplacement des dernières icônes de SQLTools 2.5 | 2 | Moyen | Fait (2026-12-07) |
+| 9 | Comparateur de schémas entre deux bases | 3 | Élevé | Retenue |
 | — | Modèle d'IA local | — | — | Écartée pour l'instant (décision du 2026-11-25) |
 | — | Autres bases (PostgreSQL, SQLite) | 5 | Moyen | Différée |
 | — | Interface Qt, Windows et Linux | 5+ | Moyen à élevé | Différée |
@@ -145,6 +146,16 @@ Demandé le 2026-12-06 : les icônes Fluent actuelles sont presque toutes grises
 - **Dernières icônes de SQLTools 2.5** : étendre le générateur aux `.ico` des volets (`OpenFiles`, `ObjectList`, `ObjectViewer`, `FindInFiles`, `CodeOutline`, `Snippets`, `properties`, `filter`, `refresh`, `settings`…) et aux listes d'images indexées par position (`db_obj_list`, `sql_gen_list`, `pane_list`, `find_files_list`, `connect`, barres du dialogue de connexion). Types d'objets Oracle codés par couleur dans l'explorateur et l'autocomplétion : table en bleu, vue en bleu-vert, procédure, fonction et package en violet, trigger en ambre, séquence en gris, index en brun. Complexité 1 à 2.
 - **Écarté** : le jeu Fluent Color de Microsoft (couverture trop faible, moteur de rendu SVG nécessaire).
 - Contraste élevé : garder des formes lisibles sans la couleur. Essai : captures avant et après sur le second écran, validées par l'utilisateur avant le commit.
+
+## 9. Comparateur de schémas
+
+Demandé le 2026-12-07 : comparer les objets d'un schéma entre deux bases (par exemple recette et production) et produire les écarts.
+
+- **Lecture** : les deux côtés passent par `MetaDictionary` et ses chargeurs, déjà stricts ; le DDL de chaque objet vient du même générateur que l'extraction de schéma, avec les mêmes réglages des deux côtés pour que seules les vraies différences ressortent.
+- **Comparaison** dans le cœur strict, testée sans base : objets présents d'un seul côté, puis, pour les tables, colonnes, contraintes, index et grants comparés élément par élément ; pour le code PL/SQL, les vues et les triggers, comparaison du texte avec options (casse, espaces, commentaires).
+- **Restitution** : liste des écarts par type d'objet, vue côte à côte du DDL des deux bases, rapport Markdown comme les contrôles d'administration.
+- **Ensuite** : script de mise à niveau proposé (`ALTER`, `CREATE`, `DROP` en commentaire), jamais exécuté par SQLane.
+- Deux connexions ouvertes en même temps : à vérifier sur l'architecture de session actuelle avant de chiffrer.
 
 ## Bibliothèques tierces
 
