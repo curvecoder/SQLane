@@ -24,9 +24,10 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 | 8 | Colour icons, and replacement of the last SQLTools 2.5 icons | 2 | Medium | Done (2026-12-07) |
 | 9 | Schema comparison between two databases | 3 | High | Kept |
 | 10 | Favourites: files and connections | 2 | Medium | Kept |
-| 11 | Oracle client chosen in SQLane, with a test, instead of the launcher | 2 to 3 | High | Kept |
+| 11 | Host window: list of connections, one SQLane per connection in tabs, Oracle client per connection | 3 | High | Kept |
 | — | Local AI model | — | — | Set aside for now (decision of 2026-11-25) |
 | — | Other databases (PostgreSQL, SQLite) | 5 | Medium | Deferred |
+| — | Multi-connection SQLane (several connections in one SQLane) | 5 | High | Deferred |
 | — | Qt interface, Windows and Linux | 5+ | Medium to high | Deferred |
 
 ## 1. Markdown export
@@ -168,15 +169,15 @@ Requested on 2026-12-07: mark files and connections as favourites to reopen them
 - **Connections**: pinned profiles at the top of the connection list and in a menu; a file favourite can name a connection to open with it.
 - **Storage**: in the current favourites file (same configuration folder), with no password; the profile is referred to by name, not copied.
 
-## 11. Oracle client chosen in SQLane
+## 11. Connection host window
 
-Requested on 2026-12-07: set the Oracle client (folder of `OCI.DLL`, `TNS_ADMIN`, `NLS_LANG`) in the connection settings, with a test button, instead of going through `sqlt-launcher`.
+Requested on 2026-12-07: a separate exe, with the list of connections on the left. Double-clicking a connection starts a SQLane on it, added as a tab; several connections (production, test…) thus stay open side by side and readable, without changing the core of SQLane. Replaces the Oracle client choice in SQLane first recorded under this number.
 
-- **Constraint**: `OCI.DLL` is currently linked at start-up through `oci.lib`; without it on `PATH`, SQLane does not start. It must first be loaded late (`/DELAYLOAD:oci.dll`, or `LoadLibrary` like the functions already loaded in `Connect.cpp`) from the chosen folder, before any connection.
-- **One client per process**: once `OCI.DLL` is loaded, it is not unloaded. The client is therefore chosen globally (or per profile) and a change takes effect at the next start; two different clients in the same session are not possible.
-- **Test**: load the chosen client in a separate process (SQLane started with a test argument), read its version and the resolution of a TNS alias, then, if a profile is selected, try the connection; the result is shown without touching the client already loaded.
-- **Start without a client**: SQLane opens anyway, reports the missing client and offers the settings, instead of the current stop message.
-- **Launcher**: once the client is set in SQLane, `sqlt-launcher` is only useful to start several different installations; remove it from the archive if that case is not needed.
+- **Why several processes**: SQLane, like SQLTools, has one connection per process (connection and state held by the application object, `OCI.DLL` loaded once and never unloaded). One SQLane per connection keeps the core as it is, isolates the connections (a hang or a crash only takes its own tab) and allows a different Oracle client per connection. Making it a component loaded in the host would instead require taking the connection out of the application: that is the deferred "multi-connection SQLane" work.
+- **List**: the profiles of `connections.xml`, grouped by environment, with a colour per environment shown on the tab (red for production, for example).
+- **Start**: each SQLane starts with the variables of its connection (Oracle client folder in front of `PATH`, `TNS_ADMIN`, `NLS_LANG`), like `sqlt-launcher` today, which the host replaces. Test button: load the client in a separate process, read its version and resolve the alias.
+- **On the SQLane side**: a `/profile=<name>` option that opens a saved profile. `/connect=` already exists but carries the password in clear on the command line, visible to other processes; the host never passes a password. Possibly, the environment in the title bar.
+- **Tabs, two variants to settle with a prototype**: (1) SQLane windows embedded in the host (cross-process `SetParent`, discouraged by Microsoft: shortcuts, focus, dialogs falling behind, DPI, linked message queues that freeze the host with a hung SQLane); (2) tabs that drive the SQLane windows (bring to front, position under the tab bar), without those traps.
 
 ## Third-party libraries
 
