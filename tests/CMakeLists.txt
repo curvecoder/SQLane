@@ -13,6 +13,7 @@ add_executable(sqltools_strict_tests
     AlternativeQuoteTests.cpp
     Base64TextTests.cpp
     PasswordPromptTests.cpp
+    CheckRunnerTests.cpp
     CommandParserTests.cpp
     ConnectionElementsTests.cpp
     BlockModeTests.cpp
@@ -20,6 +21,7 @@ add_executable(sqltools_strict_tests
     DelimitersMapTests.cpp
     EditContextBaseTests.cpp
     ExplainPlanMarkdownTests.cpp
+    HealthReportWriterTests.cpp
     GridRowIdEditTests.cpp
     IconStyleTests.cpp
     IndentTypeTests.cpp

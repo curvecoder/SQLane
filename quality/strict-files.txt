@@ -99,3 +99,11 @@ SQLTools/MetaDictionary/DictionarySession.cpp
 SQLTools/MetaDictionary/DictionarySession.h
 SQLTools/App/IconStyle.cpp
 SQLTools/App/IconStyle.h
+SQLTools/HealthCheck/CheckRunner.cpp
+SQLTools/HealthCheck/CheckRunner.h
+SQLTools/HealthCheck/Finding.h
+SQLTools/HealthCheck/HealthReportWriter.cpp
+SQLTools/HealthCheck/HealthReportWriter.h
+SQLTools/HealthCheck/NameMasker.cpp
+SQLTools/HealthCheck/NameMasker.h
+SQLTools/HealthCheck/Thresholds.h
