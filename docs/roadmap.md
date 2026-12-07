@@ -23,6 +23,8 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 | 7 | Windows 11 look: rounded corners and hover highlights | 1 to 2 | Medium | Kept |
 | 8 | Colour icons, and replacement of the last SQLTools 2.5 icons | 2 | Medium | Done (2026-12-07) |
 | 9 | Schema comparison between two databases | 3 | High | Kept |
+| 10 | Favourites: files and connections | 2 | Medium | Kept |
+| 11 | Oracle client chosen in SQLane, with a test, instead of the launcher | 2 to 3 | High | Kept |
 | — | Local AI model | — | — | Set aside for now (decision of 2026-11-25) |
 | — | Other databases (PostgreSQL, SQLite) | 5 | Medium | Deferred |
 | — | Qt interface, Windows and Linux | 5+ | Medium to high | Deferred |
@@ -156,6 +158,25 @@ Requested on 2026-12-07: compare the objects of a schema between two databases (
 - **Output**: list of differences by object type, side-by-side view of the DDL of both databases, Markdown report like the administration checks.
 - **Then**: a proposed upgrade script (`ALTER`, `CREATE`, `DROP` commented out), never run by SQLane.
 - Two connections open at the same time: to check against the current session architecture before estimating.
+
+## 10. Favourites
+
+Requested on 2026-12-07: mark files and connections as favourites to reopen them in one click.
+
+- **Existing**: `FavoritesList` only holds workspace quick saves, the file explorer has its favourite folders, and the recent-files and recent-connections lists drift with use.
+- **Files**: add and remove from the document tab and from the explorer; a "Favourites" menu with the pinned files, grouped by folder or by label.
+- **Connections**: pinned profiles at the top of the connection list and in a menu; a file favourite can name a connection to open with it.
+- **Storage**: in the current favourites file (same configuration folder), with no password; the profile is referred to by name, not copied.
+
+## 11. Oracle client chosen in SQLane
+
+Requested on 2026-12-07: set the Oracle client (folder of `OCI.DLL`, `TNS_ADMIN`, `NLS_LANG`) in the connection settings, with a test button, instead of going through `sqlt-launcher`.
+
+- **Constraint**: `OCI.DLL` is currently linked at start-up through `oci.lib`; without it on `PATH`, SQLane does not start. It must first be loaded late (`/DELAYLOAD:oci.dll`, or `LoadLibrary` like the functions already loaded in `Connect.cpp`) from the chosen folder, before any connection.
+- **One client per process**: once `OCI.DLL` is loaded, it is not unloaded. The client is therefore chosen globally (or per profile) and a change takes effect at the next start; two different clients in the same session are not possible.
+- **Test**: load the chosen client in a separate process (SQLane started with a test argument), read its version and the resolution of a TNS alias, then, if a profile is selected, try the connection; the result is shown without touching the client already loaded.
+- **Start without a client**: SQLane opens anyway, reports the missing client and offers the settings, instead of the current stop message.
+- **Launcher**: once the client is set in SQLane, `sqlt-launcher` is only useful to start several different installations; remove it from the archive if that case is not needed.
 
 ## Third-party libraries
 
