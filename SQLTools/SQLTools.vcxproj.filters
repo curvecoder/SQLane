@@ -989,6 +989,15 @@
     <ClInclude Include="HealthCheck\ReportDocument.h">
       <Filter>HealthCheck</Filter>
     </ClInclude>
+    <ClInclude Include="SpaceTools\ReclaimableSpace.h">
+      <Filter>SpaceTools</Filter>
+    </ClInclude>
+    <ClInclude Include="SpaceTools\ReclaimScriptTask.h">
+      <Filter>SpaceTools</Filter>
+    </ClInclude>
+    <ClInclude Include="SpaceTools\ReclaimScriptWriter.h">
+      <Filter>SpaceTools</Filter>
+    </ClInclude>
     <ClInclude Include="SpaceTools\SpaceUsage.h">
       <Filter>SpaceTools</Filter>
     </ClInclude>
@@ -2314,6 +2323,15 @@
     </ClCompile>
     <ClCompile Include="HealthCheck\ReportDocument.cpp">
       <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="SpaceTools\ReclaimableSpace.cpp">
+      <Filter>SpaceTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SpaceTools\ReclaimScriptTask.cpp">
+      <Filter>SpaceTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SpaceTools\ReclaimScriptWriter.cpp">
+      <Filter>SpaceTools</Filter>
     </ClCompile>
     <ClCompile Include="SpaceTools\SpaceUsage.cpp">
       <Filter>SpaceTools</Filter>

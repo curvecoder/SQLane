@@ -123,6 +123,10 @@ SQLTools/HealthCheck/UnusableIndexesCheck.cpp
 SQLTools/HealthCheck/UnusableIndexesCheck.h
 SQLTools/HealthCheck/ReportLocation.cpp
 SQLTools/HealthCheck/ReportLocation.h
+SQLTools/SpaceTools/ReclaimableSpace.cpp
+SQLTools/SpaceTools/ReclaimableSpace.h
+SQLTools/SpaceTools/ReclaimScriptWriter.cpp
+SQLTools/SpaceTools/ReclaimScriptWriter.h
 SQLTools/SpaceTools/SpaceUsage.cpp
 SQLTools/SpaceTools/SpaceUsage.h
 SQLTools/SpaceTools/SpaceUsageReportWriter.cpp

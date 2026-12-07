@@ -24,6 +24,7 @@ add_executable(sqltools_strict_tests
     ExplainPlanMarkdownTests.cpp
     HealthReportWriterTests.cpp
     QuickChecksTests.cpp
+    ReclaimableSpaceTests.cpp
     ReportLocationTests.cpp
     SpaceUsageTests.cpp
     GridRowIdEditTests.cpp

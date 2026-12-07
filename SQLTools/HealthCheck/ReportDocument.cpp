@@ -50,6 +50,21 @@ void ShowWriteFailure(const std::filesystem::path& path)
     AfxMessageBox((L"The report could not be written to\n\n" + path.wstring()).c_str(), MB_OK | MB_ICONSTOP);
 }
 
+// Reports\<database> under the settings folder, created when missing; empty, after telling the user, when it
+// cannot be.
+std::filesystem::path ReportFolder(const std::string& database)
+{
+    const std::filesystem::path folder = std::filesystem::path(Platform::ConfigFilesLocator::GetBaseFolder())
+        / L"Reports" / Text::wstr(ReportFolderName(database));
+
+    std::error_code error;
+    std::filesystem::create_directories(folder, error);
+    if (!error)
+        return folder;
+    ShowWriteFailure(folder);
+    return {};
+}
+
 } // namespace
 
 ReportStart StartReport(OraMetaDict::DictionarySession& session, const wchar_t* filePrefix)
@@ -66,16 +81,9 @@ ReportStart StartReport(OraMetaDict::DictionarySession& session, const wchar_t* 
 void SaveAndOpenReport(const std::string& database, const std::wstring& fileStem, const std::string& markdown,
                        const std::string& measures)
 {
-    const std::filesystem::path folder = std::filesystem::path(Platform::ConfigFilesLocator::GetBaseFolder())
-        / L"Reports" / Text::wstr(ReportFolderName(database));
-
-    std::error_code error;
-    std::filesystem::create_directories(folder, error);
-    if (error)
-    {
-        ShowWriteFailure(folder);
+    const std::filesystem::path folder = ReportFolder(database);
+    if (folder.empty())
         return;
-    }
 
     const std::filesystem::path report = folder / (fileStem + L".md");
     if (!WriteReportFile(report, markdown))
@@ -93,6 +101,21 @@ void SaveAndOpenReport(const std::string& database, const std::wstring& fileStem
     if (CDocument* document = AfxGetApp()->OpenDocumentFile(report.c_str()))
         if (COEDocument* editorDocument = DYNAMIC_DOWNCAST(COEDocument, document))
             editorDocument->SetClassSetting("Text");
+}
+
+void SaveAndOpenScript(const std::string& database, const std::wstring& fileStem, const std::string& sql)
+{
+    const std::filesystem::path folder = ReportFolder(database);
+    if (folder.empty())
+        return;
+
+    const std::filesystem::path script = folder / (fileStem + L".sql");
+    if (!WriteReportFile(script, sql))
+    {
+        ShowWriteFailure(script);
+        return;
+    }
+    AfxGetApp()->OpenDocumentFile(script.c_str());
 }
 
 } // namespace HealthCheck
