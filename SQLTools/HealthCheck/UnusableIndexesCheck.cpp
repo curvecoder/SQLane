@@ -22,6 +22,7 @@
 #include "HealthCheck/Finding.h"
 #include "HealthCheck/Thresholds.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "OCI8/ServerVersion.h"
 
 #include <string>
 
@@ -29,16 +30,26 @@ namespace HealthCheck {
 
 namespace {
 
-constexpr const char* UnusableQuery =
-    "SELECT i.owner, i.index_name, CAST(NULL AS VARCHAR2(128)), CAST(NULL AS VARCHAR2(128)) "
-    "FROM dba_indexes i WHERE i.status = 'UNUSABLE' "
-    "UNION ALL "
-    "SELECT p.index_owner, p.index_name, p.partition_name, CAST(NULL AS VARCHAR2(128)) "
-    "FROM dba_ind_partitions p WHERE p.status = 'UNUSABLE' "
-    "UNION ALL "
-    "SELECT s.index_owner, s.index_name, s.partition_name, s.subpartition_name "
-    "FROM dba_ind_subpartitions s WHERE s.status = 'UNUSABLE' "
-    "ORDER BY 1, 2, 3, 4";
+// The schemas Oracle maintains are left out where the server marks them (12c and later): an unusable
+// partition of one of their indexes is Oracle's to handle, and a REBUILD proposed on SYS would be a bad
+// script (the first live run reported SYS.COMMIT_SCN_LOG$_IDX on Free 23ai).
+std::string UnusableQuery(OCI8::EServerVersion version)
+{
+    std::string sql = "SELECT u.owner, u.index_name, u.partition_name, u.subpartition_name FROM ("
+                      "SELECT i.owner, i.index_name, CAST(NULL AS VARCHAR2(128)) partition_name, "
+                      "CAST(NULL AS VARCHAR2(128)) subpartition_name "
+                      "FROM dba_indexes i WHERE i.status = 'UNUSABLE' "
+                      "UNION ALL "
+                      "SELECT p.index_owner, p.index_name, p.partition_name, CAST(NULL AS VARCHAR2(128)) "
+                      "FROM dba_ind_partitions p WHERE p.status = 'UNUSABLE' "
+                      "UNION ALL "
+                      "SELECT s.index_owner, s.index_name, s.partition_name, s.subpartition_name "
+                      "FROM dba_ind_subpartitions s WHERE s.status = 'UNUSABLE') u ";
+    if (version >= OCI8::esvServer12X) {
+        sql += "WHERE u.owner NOT IN (SELECT d.username FROM dba_users d WHERE d.oracle_maintained = 'Y') ";
+    }
+    return sql + "ORDER BY 1, 2, 3, 4";
+}
 
 // A quoted Oracle identifier: a double quote inside the name is doubled.
 std::string Quoted(const std::string& name)
@@ -58,7 +69,7 @@ std::string Quoted(const std::string& name)
 void UnusableIndexesCheck::Run(OraMetaDict::DictionarySession& session, const Thresholds& /*thresholds*/,
                                CheckResult& result) const
 {
-    OraMetaDict::DictionaryQuery query(session, UnusableQuery);
+    OraMetaDict::DictionaryQuery query(session, UnusableQuery(session.GetVersion()));
     query.Execute();
     int count = 0;
     while (query.Fetch()) {
