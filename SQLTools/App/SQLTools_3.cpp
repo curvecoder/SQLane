@@ -43,6 +43,7 @@
 #include "OpenEditor/OEWorkspaceStore.h"
 #include <App/ActivePrimeExecutionNote.h>
 #include "Text/StringTransforms.h"
+#include "HealthCheck/HealthReportTask.h"
 
 
 using namespace OpenEditor;
@@ -468,5 +469,14 @@ void CSQLToolsApp::OnSqlExtractSchema()
 void CSQLToolsApp::OnSqlTableTransformer()
 {
     CTableTransformer(m_pMainWnd).DoModal();
+}
+
+void CSQLToolsApp::OnSqlHealthReport()
+{
+    try { EXCEPTION_FRAME;
+
+        HealthCheck::SubmitHealthReportTask();
+    }
+    _DEFAULT_HANDLER_
 }
 

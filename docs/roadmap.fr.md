@@ -15,7 +15,7 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 | Ordre | Évolution | Complexité | Intérêt | État |
 |:---:|---|:---:|:---:|---|
 | 1 | Export Markdown des données et du plan d'exécution | 1 | Moyen | Faite (2026-12-06) |
-| 2 | Mécanisme commun des contrôles d'administration et rapport d'audit Markdown | 2 | Élevé | Retenue |
+| 2 | Mécanisme commun des contrôles d'administration et rapport d'audit Markdown | 2 | Élevé | Faite en mode rapide (2026-12-07) |
 | 3 | Premier lot d'outils d'administration | 2 à 3 par outil | Élevé | Retenue |
 | 4 | Schéma de base en Mermaid ou DOT, puis en SVG | 2, puis 3 à 4 | Moyen | Retenue |
 | 5 | Assistant IA multi-fournisseurs, Claude d'abord | 2 à 3 | Élevé | Retenue |
@@ -76,6 +76,8 @@ Règles :
 4. **Aucune donnée sensible** : ni mot de passe ni empreinte. Une option d'anonymisation masque les noms d'utilisateurs, de schémas et d'hôtes.
 5. **Seuils réglables** et rappelés dans le rapport.
 6. **Mesures brutes enregistrées en JSON** à côté du rapport : deux rapports deviennent comparables, et l'historique sert aux projections de remplissage, sans AWR.
+
+- **Fait le 2026-12-07 en mode rapide**, choix de l'utilisateur : quatre contrôles (occupation des tablespaces, état des comptes, objets invalides, index inutilisables), rapport en anglais ouvert dans un onglet de l'éditeur et enregistré avec ses mesures JSON dans `Reports\<base>` sous le dossier des réglages, commande « Tools > Database Health Report ». Les seuils sont fixés dans le code (tablespace 85 % et 95 %, expiration du mot de passe à 14 jours) et rappelés dans le rapport ; leur réglage viendra avec l'évolution 3. Reste à faire : le mode complet, l'option d'anonymisation dans l'interface (le masquage lui-même est écrit et testé), et des contrôles pour les sections « Sessions » et « Instance ». Code strict dans `HealthCheck/`.
 
 ## 3. Premier lot d'outils d'administration
 

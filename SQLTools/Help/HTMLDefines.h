@@ -185,6 +185,7 @@
 #define HID_GRID_CELL_EDIT                      0x19585
 #define HID_FF_DIR_FIRST                        0x1C4F4
 #define HID_FF_DIR_LAST                         0x1C4FD
+#define HID_SQL_HEALTH_REPORT                   0x19587
  
 // Prompts (IDP_*) 
  

@@ -113,6 +113,9 @@
     <Filter Include="Settings\Data">
       <UniqueIdentifier>{f69af50f-635f-422b-92b6-53ab1ae4623e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="HealthCheck">
+      <UniqueIdentifier>{6d3f2a8e-41c7-4b9e-9f52-8a1e7c0b3d64}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ConnectData">
       <UniqueIdentifier>{e44e9147-d485-45d5-ba48-53cedba0be30}</UniqueIdentifier>
     </Filter>
@@ -967,6 +970,45 @@
     </ClInclude>
     <ClInclude Include="ConnectData\SecretKeyring.h">
       <Filter>ConnectData</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\AccountStatusCheck.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\CheckRunner.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\DatabaseIdentity.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\Finding.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\HealthReportTask.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\HealthReportWriter.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\InvalidObjectsCheck.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\NameMasker.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\QuickChecks.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\ReportLocation.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\TablespaceUsageCheck.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\Thresholds.h">
+      <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthCheck\UnusableIndexesCheck.h">
+      <Filter>HealthCheck</Filter>
     </ClInclude>
     <ClInclude Include="ConnectData\ConnectionElements.h">
       <Filter>ConnectData</Filter>
@@ -2242,6 +2284,39 @@
     </ClCompile>
     <ClCompile Include="ConnectData\SecretKeyring.cpp">
       <Filter>ConnectData</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\AccountStatusCheck.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\CheckRunner.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\DatabaseIdentity.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\HealthReportTask.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\HealthReportWriter.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\InvalidObjectsCheck.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\NameMasker.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\QuickChecks.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\ReportLocation.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\TablespaceUsageCheck.cpp">
+      <Filter>HealthCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="HealthCheck\UnusableIndexesCheck.cpp">
+      <Filter>HealthCheck</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\ConnectionElements.cpp">
       <Filter>ConnectData</Filter>
