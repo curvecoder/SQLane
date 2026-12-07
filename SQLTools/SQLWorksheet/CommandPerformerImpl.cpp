@@ -36,6 +36,7 @@
 #include <SqlValues/DisplayFormatting.h>
 #include <Controls/InputDlg.h>
 #include "ErrorLoader.h"
+#include "OpenGrid/GridRowIdEdit.h"
 #include "App/ConnectionTasks.h"
 #include "BindSource.h" // for BindVarHolder
 #include <regex>
@@ -149,6 +150,11 @@ void CommandPerformerImpl::DoExecuteSql (CommandParser& commandParser, const str
 		m_lastExecTime = execTime;
 
         m_proxy.PutMessage(message.str(), commandParser.GetBaseLine());
+
+        // Only a statement that succeeded moved rows; a grid on its table must stop writing by ROWID.
+        const std::vector<std::string> movedTables = OG2::TablesWhoseRowIdsChange(sql);
+        if (!movedTables.empty())
+            m_proxy.StopGridWritesTo(movedTables);
 
         // TODO#3: recognize changed variables, highlight them and switch to the "bins" page
         if (!bindVars.empty())

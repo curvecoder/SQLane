@@ -232,6 +232,11 @@ int OciGridView::GetCurrentRecord () const
     return m_pController->GetCurrentPos(edVert);
 }
 
+bool OciGridView::StopWritingTo (const std::vector<std::string>& tables)
+{
+    return m_pOciSource && m_pOciSource->StopWritingTo(tables);
+}
+
 int OciGridView::GetRecordCount () const
 {
     return m_pOciSource->GetCount(edVert);

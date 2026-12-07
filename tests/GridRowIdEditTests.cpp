@@ -326,3 +326,59 @@ TEST_CASE("WritableColumnPolicy_WhenTheQueryCannotBeRead_RefusesEveryHeader")
     CHECK_FALSE(OG2::WritableColumnPolicy("SELECT a FROM t UNION SELECT b FROM u").Allows("A"));
     CHECK_FALSE(OG2::WritableColumnPolicy("DELETE FROM t").Allows("A"));
 }
+
+TEST_CASE("TablesWhoseRowIdsChange_WhenATableIsShrunk_ReturnsTheTable")
+{
+    CHECK(OG2::TablesWhoseRowIdsChange("ALTER TABLE \"APP\".\"ORDERS\" SHRINK SPACE CASCADE;") ==
+          Headers{"\"APP\".\"ORDERS\""});
+    CHECK(OG2::TablesWhoseRowIdsChange("alter table orders shrink space compact") == Headers{"orders"});
+    CHECK(OG2::TablesWhoseRowIdsChange("ALTER TABLE orders MODIFY PARTITION p1 SHRINK SPACE") ==
+          Headers{"orders"});
+}
+
+TEST_CASE("TablesWhoseRowIdsChange_WhenATableIsMoved_ReturnsTheTable")
+{
+    CHECK(OG2::TablesWhoseRowIdsChange("ALTER TABLE app.orders MOVE ONLINE") == Headers{"app.orders"});
+    CHECK(OG2::TablesWhoseRowIdsChange("ALTER TABLE orders MOVE PARTITION p1 TABLESPACE users") ==
+          Headers{"orders"});
+}
+
+TEST_CASE("TablesWhoseRowIdsChange_WhenTablesAreFlashedBack_ReturnsEachOfThem")
+{
+    CHECK(OG2::TablesWhoseRowIdsChange("FLASHBACK TABLE orders, app.lines TO SCN 12345") ==
+          Headers{"orders", "app.lines"});
+}
+
+TEST_CASE("TablesWhoseRowIdsChange_WhenTheStatementKeepsTheRows_ReturnsNothing")
+{
+    CHECK(OG2::TablesWhoseRowIdsChange("ALTER TABLE orders ENABLE ROW MOVEMENT").empty());
+    CHECK(OG2::TablesWhoseRowIdsChange("ALTER INDEX orders_pk SHRINK SPACE").empty());
+    CHECK(OG2::TablesWhoseRowIdsChange("ALTER TABLE orders ADD (move NUMBER)").empty());
+    CHECK(OG2::TablesWhoseRowIdsChange("UPDATE orders SET status = 'MOVE'").empty());
+    CHECK(OG2::TablesWhoseRowIdsChange("-- ALTER TABLE orders MOVE\nSELECT 1 FROM dual").empty());
+    CHECK(OG2::TablesWhoseRowIdsChange("ALTER TABLE 'orders MOVE").empty());
+    CHECK(OG2::TablesWhoseRowIdsChange("").empty());
+}
+
+TEST_CASE("SameTableName_WhenBothNameTheSameTable_ReturnsTrue")
+{
+    CHECK(OG2::SameTableName("orders", "\"ORDERS\""));
+    CHECK(OG2::SameTableName("app.orders", "\"APP\".\"ORDERS\""));
+    CHECK(OG2::SameTableName("\"Mixed\"", "\"Mixed\""));
+}
+
+TEST_CASE("SameTableName_WhenOnlyOneNamesASchema_ComparesTheTableAlone")
+{
+    // Without the session's current schema the two cannot be told apart, and a grid left read-only
+    // by mistake costs a re-run, where one left writable could update another row.
+    CHECK(OG2::SameTableName("orders", "app.orders"));
+    CHECK(OG2::SameTableName("\"APP\".\"ORDERS\"", "orders"));
+}
+
+TEST_CASE("SameTableName_WhenTheNamesDiffer_ReturnsFalse")
+{
+    CHECK_FALSE(OG2::SameTableName("orders", "lines"));
+    CHECK_FALSE(OG2::SameTableName("app.orders", "hr.orders"));
+    CHECK_FALSE(OG2::SameTableName("\"Mixed\"", "mixed"));
+    CHECK_FALSE(OG2::SameTableName("", "orders"));
+}

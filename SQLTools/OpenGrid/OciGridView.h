@@ -82,6 +82,9 @@ public:
     
     void SetPaleColors (bool pale);
 
+    // See OciGridSource::StopWritingTo.
+    bool StopWritingTo (const std::vector<std::string>& tables);
+
 protected:
     DECLARE_MESSAGE_MAP()
 

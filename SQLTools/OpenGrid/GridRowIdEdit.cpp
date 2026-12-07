@@ -456,6 +456,114 @@ std::string ResolveSingleTable(const std::string& sql)
     return table;
 }
 
+namespace {
+
+// The tokens of a statement, none when it cannot be read.
+std::vector<Token> ReadTokens(const std::string& sql)
+{
+    std::vector<Token> tokens;
+    if (!SqlTokenizer(sql).Run(tokens)) {
+        tokens.clear();
+    }
+    return tokens;
+}
+
+// Whether the clauses of an ALTER TABLE, from `next` on, move rows: MOVE, or SHRINK SPACE of the table or
+// of one of its partitions. A word inside parentheses is a column name, not a clause.
+bool MovesRows(const std::vector<Token>& tokens, std::size_t next)
+{
+    int depth = 0;
+    for (std::size_t i = next; i < tokens.size(); ++i) {
+        depth += ParenthesisDepthChange(tokens[i]);
+        if (depth != 0) {
+            continue;
+        }
+        if (IsKeyword(tokens[i], "MOVE")) {
+            return true;
+        }
+        if (IsKeyword(tokens[i], "SHRINK") && i + 1 < tokens.size() && IsKeyword(tokens[i + 1], "SPACE")) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The comma list of tables after FLASHBACK TABLE; none when one of them is not a name.
+std::vector<std::string> FlashedBackTables(const std::vector<Token>& tokens)
+{
+    std::vector<std::string> tables;
+    std::size_t next = 2;
+    for (;;) {
+        std::string table = ReadTableName(tokens, next);
+        if (table.empty()) {
+            return {};
+        }
+        tables.push_back(std::move(table));
+        if (next >= tokens.size() || !IsSymbol(tokens[next], ",")) {
+            return tables;
+        }
+        ++next;
+    }
+}
+
+// The parts of a table name as the dictionary stores them; none when the text is not one dotted name.
+std::vector<std::string> StoredNameParts(const std::string& name)
+{
+    const std::vector<Token> tokens = ReadTokens(name);
+    std::vector<std::string> parts;
+    if (tokens.size() % 2 == 0) {
+        return parts;
+    }
+    for (std::size_t i = 0; i < tokens.size(); ++i) {
+        const bool isPart = i % 2 == 0;
+        if (isPart ? !IsName(tokens[i]) : !IsSymbol(tokens[i], ".")) {
+            return {};
+        }
+        if (isPart) {
+            parts.push_back(ReportedName(tokens[i]));
+        }
+    }
+    return parts;
+}
+
+} // namespace
+
+std::vector<std::string> TablesWhoseRowIdsChange(const std::string& sql)
+{
+    const std::vector<Token> tokens = ReadTokens(sql);
+    if (tokens.size() < 3 || !IsKeyword(tokens[1], "TABLE")) {
+        return {};
+    }
+    if (IsKeyword(tokens[0], "FLASHBACK")) {
+        return FlashedBackTables(tokens);
+    }
+    if (!IsKeyword(tokens[0], "ALTER")) {
+        return {};
+    }
+
+    std::size_t next = 2;
+    std::string table = ReadTableName(tokens, next);
+    if (table.empty() || !MovesRows(tokens, next)) {
+        return {};
+    }
+    return {std::move(table)};
+}
+
+bool SameTableName(const std::string& left, const std::string& right)
+{
+    const std::vector<std::string> leftParts = StoredNameParts(left);
+    const std::vector<std::string> rightParts = StoredNameParts(right);
+    if (leftParts.empty() || rightParts.empty() || leftParts.back() != rightParts.back()) {
+        return false;
+    }
+
+    // Without the current schema of the session an unqualified name may be any schema's table: taken as
+    // the same one, which costs a grid a re-run rather than a write to another row.
+    const std::size_t leftCount = leftParts.size();
+    const std::size_t rightCount = rightParts.size();
+    return leftCount < 2 || rightCount < 2 || leftParts[leftCount - 2] == rightParts[rightCount - 2];
+}
+
 std::string BuildValueExpr(const std::string& bind, const std::string& func, const std::string& picture,
                            const std::string& nlsParam)
 {
