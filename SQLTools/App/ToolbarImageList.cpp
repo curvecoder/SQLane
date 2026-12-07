@@ -19,7 +19,10 @@
 
 #include "stdafx.h"
 #include "App/ToolbarImageList.h"
+#include "App/ActiveIconStyle.h"
+#include "App/IconStyle.h"
 #include "Controls/ScreenScale.h"
+#include "resource.h"
 
 namespace
 {
@@ -27,6 +30,37 @@ namespace
     constexpr int kLargeImageSize = 24;
     // The scale at which the 24 px images are drawn at their nominal size.
     constexpr double kLargeImageScale = 1.5;
+
+    // The resources of a strip, by size in pixels. The colour bitmap of each size also names the TOOLBAR
+    // resource. Not "small": windows.h defines it as a macro.
+    struct StripResources
+    {
+        IconBitmapIds size16;
+        IconBitmapIds size24;
+    };
+
+    StripResources ResourcesOf(ToolbarStrip strip)
+    {
+        switch (strip)
+        {
+        case ToolbarStrip::File:
+            return { { IDT_FILE, IDT_FILE_STRONG, IDT_FILE_MONO },
+                     { IDT_FILE_LARGE, IDT_FILE_STRONG_LARGE, IDT_FILE_MONO_LARGE } };
+        case ToolbarStrip::Sql:
+            return { { IDT_SQL, IDT_SQL_STRONG, IDT_SQL_MONO },
+                     { IDT_SQL_LARGE, IDT_SQL_STRONG_LARGE, IDT_SQL_MONO_LARGE } };
+        case ToolbarStrip::Connect:
+            return { { IDT_CONNECT, IDT_CONNECT_STRONG, IDT_CONNECT_MONO },
+                     { IDT_CONNECT_LARGE, IDT_CONNECT_STRONG_LARGE, IDT_CONNECT_MONO_LARGE } };
+        case ToolbarStrip::Booklet:
+            return { { IDT_BOOKLET, IDT_BOOKLET_STRONG, IDT_BOOKLET_MONO },
+                     { IDT_BOOKLET_LARGE, IDT_BOOKLET_STRONG_LARGE, IDT_BOOKLET_MONO_LARGE } };
+        case ToolbarStrip::GridPopup:
+            break;
+        }
+        return { { IDT_GRIDPOPUP, IDT_GRIDPOPUP_STRONG, IDT_GRIDPOPUP_MONO },
+                 { IDT_GRIDPOPUP_LARGE, IDT_GRIDPOPUP_STRONG_LARGE, IDT_GRIDPOPUP_MONO_LARGE } };
+    }
 }
 
 bool UsesLargeToolbarImages()
@@ -34,20 +68,28 @@ bool UsesLargeToolbarImages()
     return ScreenScale() >= kLargeImageScale;
 }
 
-ToolbarImageSet SelectToolbarImageSet(UINT smallBitmapId, UINT largeBitmapId)
+ToolbarImageSet SelectToolbarImageSet(ToolbarStrip strip)
 {
+    const StripResources resources = ResourcesOf(strip);
     if (UsesLargeToolbarImages())
-        return { largeBitmapId, kLargeImageSize };
-    return { smallBitmapId, kSmallImageSize };
+        return { IconBitmapId(resources.size24, ActiveIconStyle()), kLargeImageSize };
+    return { IconBitmapId(resources.size16, ActiveIconStyle()), kSmallImageSize };
 }
 
-bool LoadScaledToolBar(CMFCToolBar& toolbar, UINT smallToolbarId, UINT largeToolbarId)
+bool LoadScaledToolBar(CMFCToolBar& toolbar, ToolbarStrip strip)
 {
-    const ToolbarImageSet set = SelectToolbarImageSet(smallToolbarId, largeToolbarId);
+    const StripResources resources = ResourcesOf(strip);
+    const IconStyle style = ActiveIconStyle();
     CMFCToolBarInfo images;
-    if (set.bitmapId == smallToolbarId)
-        images.m_uiLargeHotResID = largeToolbarId;
-    return toolbar.LoadToolBarEx(set.bitmapId, images) != FALSE;
+    // The bitmaps of the style, of the size the TOOLBAR resource declares.
+    if (UsesLargeToolbarImages())
+    {
+        images.m_uiHotResID = IconBitmapId(resources.size24, style);
+        return toolbar.LoadToolBarEx(resources.size24.colour, images) != FALSE;
+    }
+    images.m_uiHotResID = IconBitmapId(resources.size16, style);
+    images.m_uiLargeHotResID = IconBitmapId(resources.size24, style);
+    return toolbar.LoadToolBarEx(resources.size16.colour, images) != FALSE;
 }
 
 bool LoadToolbarImages(CImageList& images, const ToolbarImageSet& set)

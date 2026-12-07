@@ -74,7 +74,8 @@
 //     presets left the classic combo unselected.
 //   * "Keymap layout" warns that the choice needs a restart, as the classic page
 //     did on CBN_SELCHANGE - and only on an actual change, not on every commit of
-//     the cell. The box is POSTED rather than shown from OnItemChanged(), because
+//     the cell. "Icon style" does the same: the strips of icons are loaded once,
+//     when the main frame is created. The box is POSTED rather than shown from OnItemChanged(), because
 //     that handler runs inside CPropTreeItem::CommitChanges(), before
 //     CPropTree::RefreshItems() has repainted the row: a modal box raised there
 //     would sit over a cell still showing the old value.
@@ -115,6 +116,7 @@ private:
 	CPropTreeItemStatic* m_pWorkDirFollowsDoc;
 	CPropTreeItemStatic* m_pSaveMainWindowPosition;
 	CPropTreeItemCombo*  m_pKeymapLayout;
+	CPropTreeItemCombo*  m_pIconStyle;
 	CPropTreeItemCombo*  m_pLocale;
 	CPropTreeItemCombo*  m_pEncoding;
 	CPropTreeItemStatic* m_pAsciiAsUtf8;
@@ -143,7 +145,12 @@ private:
 	// is raised on a change only.
 	LPARAM m_lKeymapLayout;
 
-	afx_msg LRESULT OnKeymapLayoutWarning (WPARAM, LPARAM);
+	// The names of the icon styles in the order of kIconStyles (App/IconStyle.h), which is the
+	// index the "Icon style" row holds, and the value that row was last seen with.
+	std::vector<CString> m_iconStyleNames;
+	LPARAM m_lIconStyle;
+
+	afx_msg LRESULT OnRestartWarning (WPARAM, LPARAM);
 
 	DECLARE_MESSAGE_MAP ()
 };

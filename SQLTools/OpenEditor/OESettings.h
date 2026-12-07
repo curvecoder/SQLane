@@ -288,6 +288,9 @@ public:
     OES_PROPERTY(bool, SaveMainWinPosition, true)
     OES_PROPERTY(std::string, Locale, "English")
     OES_PROPERTY(std::string, KeymapLayout, "Default")
+    // The name of an IconStyle (App/IconStyle.h), kept as text so that a name this version does not know
+    // is not lost when the settings are written back.
+    OES_PROPERTY(std::string, IconStyle, "Colour")
     OES_PROPERTY(bool, MDITabsOnTop, true)
     OES_PROPERTY(bool, MDITabsAutoColor, false)
     OES_PROPERTY(bool, MDITabsDocumentMenuButton, false)

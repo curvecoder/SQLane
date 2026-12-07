@@ -525,6 +525,46 @@ IDT_BOOKLET_LARGE       BITMAP                  "res\\BookletToolbar24.bmp"
 
 IDT_GRIDPOPUP_LARGE     BITMAP                  "res\\GridPopupToolbar24.bmp"
 
+IDT_FILE_STRONG         BITMAP                  "res\\FileToolbarStrong.bmp"
+
+IDT_SQL_STRONG          BITMAP                  "res\\SqlToolbarStrong.bmp"
+
+IDT_CONNECT_STRONG      BITMAP                  "res\\ConnectToolbarStrong.bmp"
+
+IDT_BOOKLET_STRONG      BITMAP                  "res\\BookletToolbarStrong.bmp"
+
+IDT_GRIDPOPUP_STRONG    BITMAP                  "res\\GridPopupToolbarStrong.bmp"
+
+IDT_FILE_STRONG_LARGE   BITMAP                  "res\\FileToolbarStrong24.bmp"
+
+IDT_SQL_STRONG_LARGE    BITMAP                  "res\\SqlToolbarStrong24.bmp"
+
+IDT_CONNECT_STRONG_LARGE BITMAP                  "res\\ConnectToolbarStrong24.bmp"
+
+IDT_BOOKLET_STRONG_LARGE BITMAP                  "res\\BookletToolbarStrong24.bmp"
+
+IDT_GRIDPOPUP_STRONG_LARGE BITMAP                  "res\\GridPopupToolbarStrong24.bmp"
+
+IDT_FILE_MONO           BITMAP                  "res\\FileToolbarMono.bmp"
+
+IDT_SQL_MONO            BITMAP                  "res\\SqlToolbarMono.bmp"
+
+IDT_CONNECT_MONO        BITMAP                  "res\\ConnectToolbarMono.bmp"
+
+IDT_BOOKLET_MONO        BITMAP                  "res\\BookletToolbarMono.bmp"
+
+IDT_GRIDPOPUP_MONO      BITMAP                  "res\\GridPopupToolbarMono.bmp"
+
+IDT_FILE_MONO_LARGE     BITMAP                  "res\\FileToolbarMono24.bmp"
+
+IDT_SQL_MONO_LARGE      BITMAP                  "res\\SqlToolbarMono24.bmp"
+
+IDT_CONNECT_MONO_LARGE  BITMAP                  "res\\ConnectToolbarMono24.bmp"
+
+IDT_BOOKLET_MONO_LARGE  BITMAP                  "res\\BookletToolbarMono24.bmp"
+
+IDT_GRIDPOPUP_MONO_LARGE BITMAP                  "res\\GridPopupToolbarMono24.bmp"
+
 
 /////////////////////////////////////////////////////////////////////////////
 //

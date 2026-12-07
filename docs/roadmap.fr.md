@@ -21,7 +21,7 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 | 5 | Assistant IA multi-fournisseurs, Claude d'abord | 2 à 3 | Élevé | Retenue |
 | 6 | Outils d'administration suivants | 1 à 2 par outil | Variable | Retenue |
 | 7 | Aspect Windows 11 : coins et survols arrondis | 1 à 2 | Moyen | Retenue |
-| 8 | Icônes en couleur et remplacement des dernières icônes de SQLTools 2.5 | 2 | Moyen | En cours : barres d'outils faites (2026-12-07) |
+| 8 | Icônes en couleur et remplacement des dernières icônes de SQLTools 2.5 | 2 | Moyen | En cours : barres d'outils et choix du style faits (2026-12-07) |
 | — | Modèle d'IA local | — | — | Écartée pour l'instant (décision du 2026-11-25) |
 | — | Autres bases (PostgreSQL, SQLite) | 5 | Moyen | Différée |
 | — | Interface Qt, Windows et Linux | 5+ | Moyen à élevé | Différée |
@@ -139,7 +139,7 @@ Demandé le 2026-12-06 : un aspect plus arrondi, proche de l'Explorateur de Wind
 
 ## 8. Icônes en couleur
 
-Demandé le 2026-12-06 : les icônes Fluent actuelles sont presque toutes grises, et 26 ressources sont encore celles de SQLTools 2.5 (icônes des volets comme Open Files, listes d'images). Tout passe par le générateur `tools/toolbar_icons.py`, sans changement du code de l'application.
+Demandé le 2026-12-06 : les icônes Fluent actuelles sont presque toutes grises, et 26 ressources sont encore celles de SQLTools 2.5 (icônes des volets comme Open Files, listes d'images). Tout passe par le générateur `tools/toolbar_icons.py`. Le style se choisit dans Tools > Settings > Editor > General > Icon style (Colour, Colour (strong), Monochrome), appliqué au démarrage suivant.
 
 - **Couleur par famille de fonction** dans les barres d'outils, à la manière de Visual Studio 2022 : contour neutre (police Fluent Regular) et partie colorée (police Fluent Filled posée dessous). Palette indicative : fichiers et enregistrement en bleu, dossiers en ambre, exécution en vert, arrêt et erreurs en rouge, base, connexion et commit en bleu-vert, plan d'exécution et statistiques en violet, recherche neutre avec la loupe en bleu, presse-papiers et édition neutres. Complexité 1.
 - **Dernières icônes de SQLTools 2.5** : étendre le générateur aux `.ico` des volets (`OpenFiles`, `ObjectList`, `ObjectViewer`, `FindInFiles`, `CodeOutline`, `Snippets`, `properties`, `filter`, `refresh`, `settings`…) et aux listes d'images indexées par position (`db_obj_list`, `sql_gen_list`, `pane_list`, `find_files_list`, `connect`, barres du dialogue de connexion). Types d'objets Oracle codés par couleur dans l'explorateur et l'autocomplétion : table en bleu, vue en bleu-vert, procédure, fonction et package en violet, trigger en ambre, séquence en gris, index en brun. Complexité 1 à 2.

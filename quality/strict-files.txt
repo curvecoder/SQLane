@@ -95,3 +95,5 @@ SQLTools/ConnectData/SecretKeyring.cpp
 SQLTools/ConnectData/SecretKeyring.h
 SQLTools/MetaDictionary/DictionarySession.cpp
 SQLTools/MetaDictionary/DictionarySession.h
+SQLTools/App/IconStyle.cpp
+SQLTools/App/IconStyle.h

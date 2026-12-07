@@ -926,6 +926,12 @@
     <ClInclude Include="App\FlatVisualStyle.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="App\ActiveIconStyle.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="App\IconStyle.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClInclude Include="App\ToolbarImageList.h">
       <Filter>App</Filter>
     </ClInclude>
@@ -2184,6 +2190,12 @@
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="App\FlatVisualStyle.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="App\ActiveIconStyle.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="App\IconStyle.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="App\ToolbarImageList.cpp">

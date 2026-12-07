@@ -230,7 +230,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
            this, TBSTYLE_FLAT,
             WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC, 
             CRect(4, 2, 4, 2), AFX_IDW_CONTROLBAR_FIRST - 1)
-    || !LoadScaledToolBar(m_wndToolBar, IDT_FILE, IDT_FILE_LARGE))
+    || !LoadScaledToolBar(m_wndToolBar, ToolbarStrip::File))
     {
         TRACE0("Failed to create tool bar\n");
         return -1;
@@ -264,7 +264,7 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
            this, TBSTYLE_FLAT,
             WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC, 
             CRect(4, 2, 4, 2), AFX_IDW_CONTROLBAR_FIRST - 2)
-    || !LoadScaledToolBar(m_wndSqlToolBar, IDT_SQL, IDT_SQL_LARGE))
+    || !LoadScaledToolBar(m_wndSqlToolBar, ToolbarStrip::Sql))
     {
         TRACE0("Failed to create tool bar\n");
         return -1;
