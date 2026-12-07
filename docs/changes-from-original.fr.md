@@ -650,7 +650,7 @@ Uniquement du code qu'aucun autre fichier n'appelait.
 Sans changement de fonctionnement :
 
 - thème plat pour les barres d'outils, les onglets et les panneaux, sauf en contraste élevé (`e83f917`, `9c53581`) ;
-- icônes des barres d'outils redessinées en 32 bits à partir des Fluent UI System Icons, en 16 et 24 pixels (`43e15db`) ;
+- icônes des barres d'outils redessinées en 32 bits à partir des Fluent UI System Icons, en 16 et 24 pixels (`43e15db`), puis colorées par famille de fonction, en deux tons (remplissage clair, contour plus foncé), les commandes neutres gardant un contour gris (évolution 8 de la feuille de route) ;
 - police Segoe UI 9 pt dans les dialogues (`6a89872`) ;
 - prise en charge du DPI de l'écran principal : barres d'outils, listes d'images, gouttière de l'éditeur, grille, arbres de propriétés et largeurs de colonnes suivent l'échelle de l'écran (`9f49323`, `c614502`, `a415cd4`, `2e3663f`, `eedf5a4`, `aa3ef12`) ; à 125 %, l'indicateur « OVR » de la barre d'état n'est plus coupé sous la poignée et la case « Black & White printing » de Page Setup n'est plus tronquée (`a12d5e0`) ;
 - libellés du dialogue « New File » alignés à gauche sur la même largeur ; « Category » était aligné à droite (`e8bfcec`).
