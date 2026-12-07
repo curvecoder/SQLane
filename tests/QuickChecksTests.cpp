@@ -169,6 +169,26 @@ TEST_CASE("InvalidObjectsCheck_WhenTheServerIsOlderThan12c_QueriesWithoutOracleM
 
 // Unusable indexes: owner, index, partition, subpartition.
 
+TEST_CASE("UnusableIndexesCheck_WhenTheServerKnowsOracleMaintainedUsers_LeavesThemOut")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+
+    static_cast<void>(Run<UnusableIndexesCheck>(session));
+
+    REQUIRE(session.Queries().size() == 1);
+    CHECK(session.Queries()[0].sql.find("oracle_maintained") != std::string::npos);
+}
+
+TEST_CASE("UnusableIndexesCheck_WhenTheServerIsOlderThan12c_QueriesWithoutOracleMaintained")
+{
+    FakeDictionarySession session(OCI8::esvServer112);
+
+    static_cast<void>(Run<UnusableIndexesCheck>(session));
+
+    REQUIRE(session.Queries().size() == 1);
+    CHECK(session.Queries()[0].sql.find("oracle_maintained") == std::string::npos);
+}
+
 TEST_CASE("UnusableIndexesCheck_WhenIndexesOrPartitionsAreUnusable_ProposesTheMatchingRebuild")
 {
     FakeDictionarySession session(OCI8::esvServer19X);
