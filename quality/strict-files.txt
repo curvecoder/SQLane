@@ -107,3 +107,15 @@ SQLTools/HealthCheck/HealthReportWriter.h
 SQLTools/HealthCheck/NameMasker.cpp
 SQLTools/HealthCheck/NameMasker.h
 SQLTools/HealthCheck/Thresholds.h
+SQLTools/HealthCheck/AccountStatusCheck.cpp
+SQLTools/HealthCheck/AccountStatusCheck.h
+SQLTools/HealthCheck/DatabaseIdentity.cpp
+SQLTools/HealthCheck/DatabaseIdentity.h
+SQLTools/HealthCheck/InvalidObjectsCheck.cpp
+SQLTools/HealthCheck/InvalidObjectsCheck.h
+SQLTools/HealthCheck/QuickChecks.cpp
+SQLTools/HealthCheck/QuickChecks.h
+SQLTools/HealthCheck/TablespaceUsageCheck.cpp
+SQLTools/HealthCheck/TablespaceUsageCheck.h
+SQLTools/HealthCheck/UnusableIndexesCheck.cpp
+SQLTools/HealthCheck/UnusableIndexesCheck.h
