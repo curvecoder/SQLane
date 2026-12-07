@@ -23,6 +23,8 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 | 7 | Aspect Windows 11 : coins et survols arrondis | 1 à 2 | Moyen | Retenue |
 | 8 | Icônes en couleur et remplacement des dernières icônes de SQLTools 2.5 | 2 | Moyen | Fait (2026-12-07) |
 | 9 | Comparateur de schémas entre deux bases | 3 | Élevé | Retenue |
+| 10 | Favoris : fichiers et connexions | 2 | Moyen | Retenue |
+| 11 | Client Oracle choisi dans SQLane, avec test, à la place du lanceur | 2 à 3 | Élevé | Retenue |
 | — | Modèle d'IA local | — | — | Écartée pour l'instant (décision du 2026-11-25) |
 | — | Autres bases (PostgreSQL, SQLite) | 5 | Moyen | Différée |
 | — | Interface Qt, Windows et Linux | 5+ | Moyen à élevé | Différée |
@@ -156,6 +158,25 @@ Demandé le 2026-12-07 : comparer les objets d'un schéma entre deux bases (par 
 - **Restitution** : liste des écarts par type d'objet, vue côte à côte du DDL des deux bases, rapport Markdown comme les contrôles d'administration.
 - **Ensuite** : script de mise à niveau proposé (`ALTER`, `CREATE`, `DROP` en commentaire), jamais exécuté par SQLane.
 - Deux connexions ouvertes en même temps : à vérifier sur l'architecture de session actuelle avant de chiffrer.
+
+## 10. Favoris
+
+Demandé le 2026-12-07 : marquer des fichiers et des connexions comme favoris pour les rouvrir en un clic.
+
+- **Existant** : `FavoritesList` ne sert qu'aux sauvegardes rapides d'espace de travail, l'explorateur de fichiers a ses dossiers favoris, et la liste des fichiers récents comme celle des connexions récentes se vident au fil de l'usage.
+- **Fichiers** : ajout et retrait depuis l'onglet du document et depuis l'explorateur ; menu « Favoris » avec les fichiers épinglés, regroupables par dossier ou par étiquette.
+- **Connexions** : profils épinglés en tête de la liste de connexion et dans un menu ; un favori de fichier peut retenir une connexion à ouvrir avec lui.
+- **Stockage** : dans le fichier de favoris actuel (même dossier de configuration), sans mot de passe ; le profil est désigné par son nom, pas recopié.
+
+## 11. Client Oracle choisi dans SQLane
+
+Demandé le 2026-12-07 : désigner le client Oracle (dossier d'`OCI.DLL`, `TNS_ADMIN`, `NLS_LANG`) dans les réglages de connexion, avec un bouton de test, au lieu de passer par `sqlt-launcher`.
+
+- **Contrainte** : `OCI.DLL` est aujourd'hui lié au démarrage par `oci.lib` ; sans lui dans `PATH`, SQLane ne démarre pas. Il faut d'abord le charger en différé (`/DELAYLOAD:oci.dll`, ou `LoadLibrary` comme les fonctions déjà chargées dans `Connect.cpp`) depuis le dossier choisi, avant toute connexion.
+- **Un client par processus** : une fois `OCI.DLL` chargé, il ne se décharge pas. Le client se choisit donc globalement (ou par profil) et un changement prend effet au redémarrage ; deux clients différents dans la même session ne sont pas possibles.
+- **Test** : charger le client choisi dans un processus à part (SQLane lancé avec un argument de test), lire sa version et la résolution d'un alias TNS, puis, si un profil est sélectionné, tenter la connexion ; le résultat s'affiche sans toucher au client déjà chargé.
+- **Démarrage sans client** : SQLane s'ouvre quand même, signale l'absence de client et propose les réglages, au lieu du message d'arrêt actuel.
+- **Lanceur** : une fois le client réglable dans SQLane, `sqlt-launcher` ne sert plus qu'à lancer plusieurs installations différentes ; à retirer de l'archive si ce cas ne sert pas.
 
 ## Bibliothèques tierces
 
