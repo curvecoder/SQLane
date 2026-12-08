@@ -923,6 +923,10 @@
     <ClInclude Include="SchemaTools\ForeignKeyIndexScriptTask.h" />
     <ClInclude Include="SchemaTools\InvalidObjects.h" />
     <ClInclude Include="SchemaTools\RecompileScriptTask.h" />
+    <ClInclude Include="SessionTools\BlockingSessions.h" />
+    <ClInclude Include="SessionTools\SessionFormatter.h" />
+    <ClInclude Include="SessionTools\SessionScriptTasks.h" />
+    <ClInclude Include="SessionTools\UserSessions.h" />
     <ClInclude Include="SchemaTools\ForeignKeyIndexScriptWriter.h" />
     <ClInclude Include="SchemaTools\UnindexedForeignKeys.h" />
     <ClInclude Include="SpaceTools\SpaceUsage.h" />
@@ -1880,6 +1884,25 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="SchemaTools\RecompileScriptTask.cpp" />
+    <ClCompile Include="SessionTools\BlockingSessions.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SessionTools\SessionFormatter.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SessionTools\SessionScriptTasks.cpp" />
+    <ClCompile Include="SessionTools\UserSessions.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="SpaceTools\SpaceUsage.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>

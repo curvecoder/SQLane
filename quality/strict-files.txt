@@ -141,5 +141,11 @@ SQLTools/SchemaTools/ForeignKeyIndexScriptWriter.cpp
 SQLTools/SchemaTools/ForeignKeyIndexScriptWriter.h
 SQLTools/SchemaTools/InvalidObjects.cpp
 SQLTools/SchemaTools/InvalidObjects.h
+SQLTools/SessionTools/BlockingSessions.cpp
+SQLTools/SessionTools/BlockingSessions.h
+SQLTools/SessionTools/SessionFormatter.cpp
+SQLTools/SessionTools/SessionFormatter.h
+SQLTools/SessionTools/UserSessions.cpp
+SQLTools/SessionTools/UserSessions.h
 SQLTools/SchemaTools/UnindexedForeignKeys.cpp
 SQLTools/SchemaTools/UnindexedForeignKeys.h

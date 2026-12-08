@@ -165,6 +165,8 @@ public:
 	afx_msg void OnSqlReclaimSpaceScript();
 	afx_msg void OnSqlForeignKeyIndexScript();
 	afx_msg void OnSqlRecompileScript();
+	afx_msg void OnSqlSessionsScript();
+	afx_msg void OnSqlBlockingScript();
 	afx_msg void OnSQLToolsOnTheWeb();
     afx_msg void OnAppSettingsFoder();
 	afx_msg void OnUpdate_SqlGroup(CCmdUI* pCmdUI);

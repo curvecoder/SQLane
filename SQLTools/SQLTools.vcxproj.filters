@@ -113,6 +113,9 @@
     <Filter Include="Settings\Data">
       <UniqueIdentifier>{f69af50f-635f-422b-92b6-53ab1ae4623e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="SessionTools">
+      <UniqueIdentifier>{8b41d6e2-5c3a-4f97-b1e8-7a2d90c6f453}</UniqueIdentifier>
+    </Filter>
     <Filter Include="SchemaTools">
       <UniqueIdentifier>{3c9e5b1a-7d24-4f8e-a6b0-52d1e9f04c87}</UniqueIdentifier>
     </Filter>
@@ -1009,6 +1012,18 @@
     </ClInclude>
     <ClInclude Include="HealthCheck\UserSchemaFilter.h">
       <Filter>HealthCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="SessionTools\BlockingSessions.h">
+      <Filter>SessionTools</Filter>
+    </ClInclude>
+    <ClInclude Include="SessionTools\SessionFormatter.h">
+      <Filter>SessionTools</Filter>
+    </ClInclude>
+    <ClInclude Include="SessionTools\SessionScriptTasks.h">
+      <Filter>SessionTools</Filter>
+    </ClInclude>
+    <ClInclude Include="SessionTools\UserSessions.h">
+      <Filter>SessionTools</Filter>
     </ClInclude>
     <ClInclude Include="SchemaTools\InvalidObjects.h">
       <Filter>SchemaTools</Filter>
@@ -2374,6 +2389,18 @@
     </ClCompile>
     <ClCompile Include="SchemaTools\UnindexedForeignKeys.cpp">
       <Filter>SchemaTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SessionTools\BlockingSessions.cpp">
+      <Filter>SessionTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SessionTools\SessionFormatter.cpp">
+      <Filter>SessionTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SessionTools\SessionScriptTasks.cpp">
+      <Filter>SessionTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SessionTools\UserSessions.cpp">
+      <Filter>SessionTools</Filter>
     </ClCompile>
     <ClCompile Include="SchemaTools\InvalidObjects.cpp">
       <Filter>SchemaTools</Filter>
