@@ -44,9 +44,11 @@ struct HealthReportTask : Threading::Task
     std::string m_markdown;
     std::string m_measures;
     std::wstring m_fileStem;
+    std::filesystem::path m_target;
 
-    HealthReportTask()
-        : Threading::Task("Database health report", 0)
+    explicit HealthReportTask(const std::filesystem::path& target)
+        : Threading::Task("Database health report", 0),
+          m_target(target)
     {
     }
 
@@ -77,15 +79,15 @@ struct HealthReportTask : Threading::Task
 
     void ReturnInForeground() override
     {
-        SaveAndOpenReport(m_database, m_fileStem, m_markdown, m_measures);
+        SaveAndOpenReport(m_database, m_fileStem, m_markdown, m_measures, &SubmitHealthReportTask, m_target);
     }
 };
 
 } // namespace
 
-void SubmitHealthReportTask()
+void SubmitHealthReportTask(const std::filesystem::path& target)
 {
-    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new HealthReportTask));
+    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new HealthReportTask(target)));
 }
 
 } // namespace HealthCheck

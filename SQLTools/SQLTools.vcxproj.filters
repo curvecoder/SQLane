@@ -1028,7 +1028,7 @@
     <ClInclude Include="Markdown\MarkdownPage.h">
       <Filter>Markdown</Filter>
     </ClInclude>
-    <ClInclude Include="Markdown\MarkdownPreviewFrame.h">
+    <ClInclude Include="Markdown\MarkdownPreviewWnd.h">
       <Filter>Markdown</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\md4c\md4c.h">
@@ -2435,7 +2435,7 @@
     <ClCompile Include="Markdown\MarkdownPage.cpp">
       <Filter>Markdown</Filter>
     </ClCompile>
-    <ClCompile Include="Markdown\MarkdownPreviewFrame.cpp">
+    <ClCompile Include="Markdown\MarkdownPreviewWnd.cpp">
       <Filter>Markdown</Filter>
     </ClCompile>
     <ClCompile Include="ThirdParty\md4c\md4c.c">

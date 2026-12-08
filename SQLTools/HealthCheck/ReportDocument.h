@@ -25,6 +25,8 @@
 #include "HealthCheck/HealthReportWriter.h"
 #include "MetaDictionary/DictionarySession.h"
 
+#include <filesystem>
+#include <functional>
 #include <string>
 
 namespace HealthCheck {
@@ -46,6 +48,20 @@ ReportStart StartReport(OraMetaDict::DictionarySession& session, const wchar_t* 
 // the foreground.
 void SaveAndOpenReport(const std::string& database, const std::wstring& fileStem, const std::string& markdown,
                        const std::string& measures);
+
+// Runs a report again on the open connection. The target, when not empty, is the report to rewrite in place.
+using ReportRerun = std::function<void(const std::filesystem::path& target)>;
+
+// The same, for a report that can be run again: the file written is remembered with the way to run it, until
+// SQLane exits. A target in the folder of the database rewrites that file without asking which one.
+void SaveAndOpenReport(const std::string& database, const std::wstring& fileStem, const std::string& markdown,
+                       const std::string& measures, const ReportRerun& rerun, const std::filesystem::path& target);
+
+// Whether the file is a report written in this run of SQLane, which can then be run again.
+bool CanRerunReport(const std::filesystem::path& file);
+
+// Runs the report written to the file again and rewrites it, once connected; tells the user otherwise.
+void RerunReport(const std::filesystem::path& file);
 
 // Writes a SQL script under Reports\<database> in the settings folder, then opens it in an editor tab, where
 // the user reads it and runs what they choose. A script of the same kind already there is handled as above. To be called in the foreground.

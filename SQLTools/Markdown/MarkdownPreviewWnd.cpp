@@ -18,22 +18,25 @@
 */
 
 #include "stdafx.h"
-#include "Markdown/MarkdownPreviewFrame.h"
+#include "Markdown/MarkdownPreviewWnd.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <wrl.h>
+#include "HealthCheck/ReportDocument.h"
 #include "OpenEditor/OEDocument.h"
 #include "Platform/ConfigFilesLocator.h"
 #include "resource.h"
 #include "Text/MyUtf.h"
+#include "WebView2/include/WebView2.h"
 
 using Microsoft::WRL::Callback;
 using Microsoft::WRL::ComPtr;
 
 namespace
 {
-    const wchar_t* const cszSection = L"MarkdownPreview";
-    const wchar_t* const cszPlacement = L"WindowPlacement";
+    const UINT IDC_REFRESH = 1;
+    const UINT IDC_RERUN = 2;
 
     // NavigateToString takes up to 2 MB; a page past that limit is replaced by a notice.
     const std::size_t maxPageLength = 1000000;
@@ -126,105 +129,266 @@ namespace
         swprintf_s(text, L"0x%08X", static_cast<unsigned>(result));
         return text;
     }
-
-    void RestorePlacement (CWnd& window)
-    {
-        BYTE* data = nullptr;
-        UINT size = 0;
-        if (!AfxGetApp()->GetProfileBinary(cszSection, cszPlacement, &data, &size))
-            return;
-        WINDOWPLACEMENT placement {};
-        const bool valid = size == sizeof(placement);
-        if (valid)
-            memcpy(&placement, data, sizeof(placement));
-        delete[] data;
-        // A placement left on a monitor since unplugged would open the window out of sight.
-        if (valid && ::MonitorFromRect(&placement.rcNormalPosition, MONITOR_DEFAULTTONULL))
-            window.SetWindowPlacement(&placement);
-    }
-
-    CRect DefaultRect ()
-    {
-        MONITORINFO monitor {};
-        monitor.cbSize = sizeof(monitor);
-        ::GetMonitorInfoW(::MonitorFromWindow(*AfxGetMainWnd(), MONITOR_DEFAULTTONEAREST), &monitor);
-        const CRect work(monitor.rcWork);
-        return CRect(work.left + work.Width() / 2, work.top + 50, work.right - 50, work.bottom - 50);
-    }
 }
 
 void ShowMarkdownPreview (COEDocument& document)
 {
-    const std::string title = Text::str(std::wstring(document.GetTitle()));
-    const Markdown::PageTheme theme = Markdown::ThemeForBackground(
-        document.GetSettings().GetVisualAttributesSet().FindByName("Text").m_Background);
-
-    std::string page = Markdown::RenderMarkdownPage(title, theme, Text::str(document.GetStorage().GetTextW()));
-    if (page.size() > maxPageLength)
-        page = Markdown::RenderMarkdownPage(
-            title, theme, "The document is too large for the preview: it is shown as text in the editor.\n");
-
-    MarkdownPreviewFrame::ShowPage(std::wstring(document.GetTitle()), Text::wstr(page), theme);
+    MarkdownPreviewWnd* preview = MarkdownPreviewWnd::Find(document);
+    const std::wstring title = L"Preview - " + std::wstring(document.GetTitle());
+    if (!preview)
+    {
+        MarkdownPreviewChild* child = MarkdownPreviewChild::Open(title);
+        if (!child)
+            return;
+        preview = &child->Preview();
+    }
+    preview->Display(document);
+    if (auto* child = dynamic_cast<MarkdownPreviewChild*>(preview->GetParent()))
+    {
+        child->SetTabTitle(title);
+        child->MDIActivate();
+    }
 }
 
-MarkdownPreviewFrame* MarkdownPreviewFrame::s_theOne = nullptr;
+void RefreshMarkdownPreview (COEDocument& document)
+{
+    MarkdownPreviewWnd* preview = MarkdownPreviewWnd::Find(document);
+    if (preview && preview->GetDocument() == &document)
+        preview->Display(document);
+}
 
-BEGIN_MESSAGE_MAP(MarkdownPreviewFrame, CFrameWnd)
+void ForgetMarkdownPreview (const COEDocument& document)
+{
+    for (MarkdownPreviewWnd* preview : MarkdownPreviewWnd::All())
+        if (preview->GetDocument() == &document)
+            preview->Forget();
+}
+
+BEGIN_MESSAGE_MAP(MarkdownPreviewChild, CMDIChildWndEx)
+    ON_WM_CREATE()
+    ON_WM_SETFOCUS()
+END_MESSAGE_MAP()
+
+MarkdownPreviewChild* MarkdownPreviewChild::Open (const std::wstring& title)
+{
+    auto* mainFrame = dynamic_cast<CMDIFrameWnd*>(AfxGetMainWnd());
+    if (!mainFrame)
+        return nullptr;
+    auto* child = new MarkdownPreviewChild;
+    LPCTSTR className = AfxRegisterWndClass(CS_DBLCLKS, ::LoadCursor(nullptr, IDC_ARROW), nullptr,
+                                            AfxGetApp()->LoadIcon(IDR_MAINFRAME));
+    // Not deleted on failure: a frame destroyed while being created has already deleted itself in PostNcDestroy.
+    if (!child->Create(className, title.c_str(), WS_CHILD | WS_VISIBLE | WS_OVERLAPPEDWINDOW, CFrameWnd::rectDefault,
+                       mainFrame))
+    {
+        AfxMessageBox(L"The Markdown preview tab could not be created.", MB_OK | MB_ICONERROR);
+        return nullptr;
+    }
+    return child;
+}
+
+void MarkdownPreviewChild::SetTabTitle (const std::wstring& title)
+{
+    SetTitle(title.c_str());
+    SetWindowText(title.c_str());
+}
+
+int MarkdownPreviewChild::OnCreate (LPCREATESTRUCT lpCreateStruct)
+{
+    if (CMDIChildWndEx::OnCreate(lpCreateStruct) == -1)
+        return -1;
+    // AFX_IDW_PANE_FIRST: the frame lays the window out over its whole client area, as it does for a view.
+    return m_preview.Create(this, AFX_IDW_PANE_FIRST) ? 0 : -1;
+}
+
+void MarkdownPreviewChild::OnSetFocus (CWnd* pOldWnd)
+{
+    CMDIChildWndEx::OnSetFocus(pOldWnd);
+    if (m_preview.GetSafeHwnd())
+        m_preview.SetFocus();
+}
+
+std::vector<MarkdownPreviewWnd*>& MarkdownPreviewWnd::All ()
+{
+    static std::vector<MarkdownPreviewWnd*> previews;
+    return previews;
+}
+
+MarkdownPreviewWnd* MarkdownPreviewWnd::Find (const COEDocument& document)
+{
+    const CString path = document.GetPathName();
+    for (MarkdownPreviewWnd* preview : All())
+        if (preview->m_document == &document
+            || (!path.IsEmpty() && _wcsicmp(path.GetString(), preview->m_path.c_str()) == 0))
+            return preview;
+    return nullptr;
+}
+
+BEGIN_MESSAGE_MAP(MarkdownPreviewWnd, CWnd)
+    ON_WM_CREATE()
     ON_WM_SIZE()
     ON_WM_SETFOCUS()
     ON_WM_PAINT()
+    ON_WM_ERASEBKGND()
     ON_WM_DESTROY()
+    ON_BN_CLICKED(IDC_REFRESH, OnRefresh)
+    ON_BN_CLICKED(IDC_RERUN, OnRerun)
 END_MESSAGE_MAP()
 
-MarkdownPreviewFrame::~MarkdownPreviewFrame ()
+MarkdownPreviewWnd::MarkdownPreviewWnd () = default;
+
+MarkdownPreviewWnd::~MarkdownPreviewWnd () = default;
+
+BOOL MarkdownPreviewWnd::Create (CWnd* frame, UINT id)
 {
-    if (s_theOne == this)
-        s_theOne = nullptr;
+    LPCTSTR className = AfxRegisterWndClass(CS_VREDRAW | CS_HREDRAW, ::LoadCursor(nullptr, IDC_ARROW));
+    return CWnd::Create(className, L"Markdown Preview", WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN, CRect(0, 0, 0, 0),
+                        frame, id);
 }
 
-void MarkdownPreviewFrame::ShowPage (const std::wstring& title, const std::wstring& html, Markdown::PageTheme theme)
+// The callbacks of WebView2 arrive later, on this thread: the window may have been destroyed meanwhile.
+MarkdownPreviewWnd* MarkdownPreviewWnd::FromWindow (HWND hwnd)
 {
-    const bool created = !s_theOne;
-    if (created)
-        s_theOne = Create();
-
-    s_theOne->m_html = html;
-    s_theOne->m_theme = theme;
-    s_theOne->SetWindowText((L"Markdown Preview - " + title).c_str());
-
-    if (created)
-        s_theOne->StartWebView();
-    else
-        s_theOne->NavigateToPage();
-
-    if (s_theOne->IsIconic())
-        s_theOne->ShowWindow(SW_RESTORE);
-    s_theOne->ShowWindow(SW_SHOW);
+    return dynamic_cast<MarkdownPreviewWnd*>(CWnd::FromHandlePermanent(hwnd));
 }
 
-MarkdownPreviewFrame* MarkdownPreviewFrame::Create ()
+int MarkdownPreviewWnd::OnCreate (LPCREATESTRUCT lpCreateStruct)
 {
-    auto* frame = new MarkdownPreviewFrame;
-    const DWORD style = WS_POPUPWINDOW | WS_CAPTION | WS_THICKFRAME | WS_MAXIMIZEBOX | WS_MINIMIZEBOX;
-    LPCTSTR className = AfxRegisterWndClass(CS_VREDRAW | CS_HREDRAW, ::LoadCursor(nullptr, IDC_ARROW),
-                                            nullptr, AfxGetApp()->LoadIcon(IDR_MAINFRAME));
-    // Not deleted on failure: a window created then destroyed by CreateEx has already deleted it in PostNcDestroy.
-    if (!frame->CreateEx(0, className, L"Markdown Preview", style, DefaultRect(), AfxGetMainWnd(), 0))
+    if (CWnd::OnCreate(lpCreateStruct) == -1)
+        return -1;
+    // "Refresh data" runs the report again on the database; "Redraw" renders the text of the editor again.
+    if (!m_rerun.Create(L"Refresh data", WS_CHILD | WS_VISIBLE | WS_DISABLED | BS_PUSHBUTTON, CRect(0, 0, 0, 0), this,
+                        IDC_RERUN)
+        || !m_refresh.Create(L"Redraw", WS_CHILD | WS_VISIBLE | WS_DISABLED | BS_PUSHBUTTON, CRect(0, 0, 0, 0), this,
+                             IDC_REFRESH))
+        return -1;
+    m_rerun.SetFont(&GetGlobalData()->fontRegular);
+    m_refresh.SetFont(&GetGlobalData()->fontRegular);
+    All().push_back(this);
+    return 0;
+}
+
+void MarkdownPreviewWnd::Display (COEDocument& document)
+{
+    // A report run again is a new document of the same file: the reader keeps their place in it too.
+    const std::wstring path(document.GetPathName());
+    const bool sameDocument = m_document == &document || (!path.empty() && _wcsicmp(path.c_str(), m_path.c_str()) == 0);
+    m_document = &document;
+    m_path = path;
+    m_title = std::wstring(document.GetTitle());
+    const std::string title = Text::str(m_title);
+    m_theme = Markdown::ThemeForBackground(
+        document.GetSettings().GetVisualAttributesSet().FindByName("Text").m_Background);
+
+    std::string page = Markdown::RenderMarkdownPage(title, m_theme, Text::str(document.GetStorage().GetTextW()));
+    if (page.size() > maxPageLength)
+        page = Markdown::RenderMarkdownPage(
+            title, m_theme, "The document is too large for the preview: it is shown as text in the editor.\n");
+    m_html = Text::wstr(page);
+    UpdateHeader();
+
+    if (!m_webViewStarted)
     {
-        AfxMessageBox(L"The Markdown preview window could not be created.", MB_OK | MB_ICONERROR);
-        AfxThrowUserException();
+        m_webViewStarted = true;
+        StartWebView();
     }
-    RestorePlacement(*frame);
-    return frame;
+    else if (sameDocument)
+        ReloadAtSameScroll();
+    else
+    {
+        m_scrollY = 0;
+        NavigateToPage();
+    }
 }
 
-// The callbacks of WebView2 arrive later, on this thread: the window may have been closed meanwhile.
-MarkdownPreviewFrame* MarkdownPreviewFrame::FromWindow (HWND hwnd)
+// The page is loaded again from the text, which brings it back to its top: the reader keeps their place.
+// Reading the position is a plain expression, which ExecuteScript runs even with JavaScript off in the page.
+void MarkdownPreviewWnd::ReloadAtSameScroll ()
 {
-    return dynamic_cast<MarkdownPreviewFrame*>(CWnd::FromHandlePermanent(hwnd));
+    if (!m_webView)
+        return;
+    const HWND hwnd = m_hWnd;
+    const HRESULT result = m_webView->ExecuteScript(L"window.scrollY",
+        Callback<ICoreWebView2ExecuteScriptCompletedHandler>(
+            [hwnd](HRESULT completion, LPCWSTR json) -> HRESULT
+            {
+                MarkdownPreviewWnd* preview = FromWindow(hwnd);
+                if (!preview)
+                    return S_OK;
+                preview->m_scrollY = SUCCEEDED(completion) && json ? _wtoi(json) : 0;
+                preview->NavigateToPage();
+                return S_OK;
+            }).Get());
+    if (FAILED(result))
+    {
+        m_scrollY = 0;
+        NavigateToPage();
+    }
 }
 
-void MarkdownPreviewFrame::StartWebView ()
+void MarkdownPreviewWnd::RestoreScroll ()
+{
+    if (m_webView && m_scrollY > 0)
+        m_webView->ExecuteScript((L"window.scrollTo(0, " + std::to_wstring(m_scrollY) + L")").c_str(), nullptr);
+}
+
+void MarkdownPreviewWnd::OnRefresh ()
+{
+    if (m_document)
+        Display(*m_document);
+}
+
+// The report is read again in the background; once written, it replaces this page through ShowMarkdownPreview.
+void MarkdownPreviewWnd::OnRerun ()
+{
+    if (!m_path.empty())
+        HealthCheck::RerunReport(std::filesystem::path(m_path));
+}
+
+void MarkdownPreviewWnd::UpdateHeader ()
+{
+    m_refresh.EnableWindow(m_document != nullptr);
+    m_rerun.EnableWindow(!m_path.empty() && HealthCheck::CanRerunReport(std::filesystem::path(m_path)));
+    CRect header;
+    GetClientRect(header);
+    header.bottom = HeaderHeight();
+    InvalidateRect(header, FALSE);
+}
+
+int MarkdownPreviewWnd::HeaderHeight () const
+{
+    LOGFONT font {};
+    GetGlobalData()->fontRegular.GetLogFont(&font);
+    const int textHeight = font.lfHeight < 0 ? -font.lfHeight : font.lfHeight;
+    return textHeight * 2 + 8;
+}
+
+void MarkdownPreviewWnd::Layout ()
+{
+    CRect client;
+    GetClientRect(client);
+    const int header = HeaderHeight();
+
+    CClientDC dc(this);
+    CFont* oldFont = dc.SelectObject(&GetGlobalData()->fontRegular);
+    const int redrawWidth = dc.GetTextExtent(L"Redraw").cx + header;
+    const int rerunWidth = dc.GetTextExtent(L"Refresh data").cx + header;
+    dc.SelectObject(oldFont);
+    if (m_refresh.GetSafeHwnd() && m_rerun.GetSafeHwnd())
+    {
+        const int redrawLeft = client.right - redrawWidth - 3;
+        m_refresh.SetWindowPos(nullptr, redrawLeft, 3, redrawWidth, header - 6, SWP_NOZORDER | SWP_NOACTIVATE);
+        m_rerun.SetWindowPos(nullptr, redrawLeft - rerunWidth - 3, 3, rerunWidth, header - 6,
+                             SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+
+    if (!m_controller)
+        return;
+    client.top = header < client.bottom ? header : client.bottom;
+    m_controller->put_Bounds(client);
+}
+
+void MarkdownPreviewWnd::StartWebView ()
 {
     const CreateEnvironmentFunction createEnvironment = LoadCreateEnvironment();
     if (!createEnvironment)
@@ -240,14 +404,14 @@ void MarkdownPreviewFrame::StartWebView ()
         Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
             [hwnd](HRESULT completion, ICoreWebView2Environment* environment) -> HRESULT
             {
-                MarkdownPreviewFrame* frame = FromWindow(hwnd);
-                return frame ? frame->OnEnvironmentCreated(completion, environment) : S_OK;
+                MarkdownPreviewWnd* preview = FromWindow(hwnd);
+                return preview ? preview->OnEnvironmentCreated(completion, environment) : S_OK;
             }).Get());
     if (FAILED(result))
         ShowFailure(L"The Microsoft Edge WebView2 Runtime could not be started (" + HexResult(result) + L").");
 }
 
-HRESULT MarkdownPreviewFrame::OnEnvironmentCreated (HRESULT result, ICoreWebView2Environment* environment)
+HRESULT MarkdownPreviewWnd::OnEnvironmentCreated (HRESULT result, ICoreWebView2Environment* environment)
 {
     if (FAILED(result) || !environment)
     {
@@ -259,12 +423,12 @@ HRESULT MarkdownPreviewFrame::OnEnvironmentCreated (HRESULT result, ICoreWebView
         Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
             [hwnd](HRESULT completion, ICoreWebView2Controller* controller) -> HRESULT
             {
-                MarkdownPreviewFrame* frame = FromWindow(hwnd);
-                return frame ? frame->OnControllerCreated(completion, controller) : S_OK;
+                MarkdownPreviewWnd* preview = FromWindow(hwnd);
+                return preview ? preview->OnControllerCreated(completion, controller) : S_OK;
             }).Get());
 }
 
-HRESULT MarkdownPreviewFrame::OnControllerCreated (HRESULT result, ICoreWebView2Controller* controller)
+HRESULT MarkdownPreviewWnd::OnControllerCreated (HRESULT result, ICoreWebView2Controller* controller)
 {
     if (FAILED(result) || !controller)
     {
@@ -274,12 +438,12 @@ HRESULT MarkdownPreviewFrame::OnControllerCreated (HRESULT result, ICoreWebView2
     m_controller = controller;
     m_controller->get_CoreWebView2(&m_webView);
     ConfigureWebView();
-    FitWebView();
+    Layout();
     NavigateToPage();
     return S_OK;
 }
 
-void MarkdownPreviewFrame::ConfigureWebView ()
+void MarkdownPreviewWnd::ConfigureWebView ()
 {
     // Nothing of the page runs: the Markdown is turned into HTML without scripts, and these settings hold even
     // if some markup got through. NavigateToPage turns JavaScript on for a page holding a diagram, whose policy
@@ -299,10 +463,10 @@ void MarkdownPreviewFrame::ConfigureWebView ()
     m_webView->add_NavigationStarting(Callback<ICoreWebView2NavigationStartingEventHandler>(
         [hwnd](ICoreWebView2*, ICoreWebView2NavigationStartingEventArgs* args) -> HRESULT
         {
-            MarkdownPreviewFrame* frame = FromWindow(hwnd);
-            if (frame && frame->m_pendingNavigations > 0)
+            MarkdownPreviewWnd* preview = FromWindow(hwnd);
+            if (preview && preview->m_pendingNavigations > 0)
             {
-                --frame->m_pendingNavigations;
+                --preview->m_pendingNavigations;
                 return S_OK;
             }
             LPWSTR uri = nullptr;
@@ -316,9 +480,12 @@ void MarkdownPreviewFrame::ConfigureWebView ()
         [hwnd](ICoreWebView2*, ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT
         {
             BOOL success = FALSE;
-            MarkdownPreviewFrame* frame = FromWindow(hwnd);
-            if (frame && SUCCEEDED(args->get_IsSuccess(&success)) && success)
-                frame->DrawDiagrams();
+            MarkdownPreviewWnd* preview = FromWindow(hwnd);
+            if (preview && SUCCEEDED(args->get_IsSuccess(&success)) && success)
+            {
+                preview->DrawDiagrams();
+                preview->RestoreScroll();
+            }
             return S_OK;
         }).Get(), &token);
 
@@ -333,7 +500,7 @@ void MarkdownPreviewFrame::ConfigureWebView ()
         }).Get(), &token);
 }
 
-void MarkdownPreviewFrame::NavigateToPage ()
+void MarkdownPreviewWnd::NavigateToPage ()
 {
     if (!m_webView)
         return;
@@ -357,75 +524,93 @@ void MarkdownPreviewFrame::NavigateToPage ()
         --m_pendingNavigations;
 }
 
-bool MarkdownPreviewFrame::HasDiagrams () const
+bool MarkdownPreviewWnd::HasDiagrams () const
 {
     return m_html.find(L"language-mermaid") != std::wstring::npos && !DiagramScript().empty();
 }
 
 // Run only on a page that holds a diagram, so that the others do not pay for loading Mermaid.
-void MarkdownPreviewFrame::DrawDiagrams ()
+void MarkdownPreviewWnd::DrawDiagrams ()
 {
     if (!m_webView || !HasDiagrams())
         return;
     m_webView->ExecuteScript(DiagramScript().c_str(), nullptr);
 }
 
-void MarkdownPreviewFrame::ShowFailure (const std::wstring& reason)
+void MarkdownPreviewWnd::ShowFailure (const std::wstring& reason)
 {
     m_failure = reason + L"\n\nThe Markdown preview needs the Microsoft Edge WebView2 Runtime, part of Windows 11 "
                          L"and of up-to-date Windows 10. The document stays open as text in the editor.";
     Invalidate();
 }
 
-void MarkdownPreviewFrame::FitWebView ()
+void MarkdownPreviewWnd::OnSize (UINT nType, int cx, int cy)
 {
-    if (!m_controller)
-        return;
-    CRect client;
-    GetClientRect(client);
-    m_controller->put_Bounds(client);
+    CWnd::OnSize(nType, cx, cy);
+    Layout();
 }
 
-void MarkdownPreviewFrame::OnSize (UINT nType, int cx, int cy)
+void MarkdownPreviewWnd::OnSetFocus (CWnd* pOldWnd)
 {
-    CFrameWnd::OnSize(nType, cx, cy);
-    FitWebView();
-}
-
-void MarkdownPreviewFrame::OnSetFocus (CWnd* pOldWnd)
-{
-    CFrameWnd::OnSetFocus(pOldWnd);
+    CWnd::OnSetFocus(pOldWnd);
     if (m_controller)
         m_controller->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
 }
 
-void MarkdownPreviewFrame::OnPaint ()
+// Everything is painted in OnPaint; erasing first would make the header flicker as the tab is resized.
+BOOL MarkdownPreviewWnd::OnEraseBkgnd (CDC*)
+{
+    return TRUE;
+}
+
+void MarkdownPreviewWnd::OnPaint ()
 {
     CPaintDC dc(this);
     CRect client;
     GetClientRect(client);
-    dc.FillSolidRect(client, ::GetSysColor(COLOR_WINDOW));
-    if (m_failure.empty())
-        return;
-    client.DeflateRect(16, 16);
+    const int headerHeight = HeaderHeight();
+
+    CRect header(client.left, client.top, client.right, client.top + headerHeight);
+    dc.FillSolidRect(header, GetGlobalData()->clrBarFace);
+    CRect body(client.left, header.bottom, client.right, client.bottom);
+    dc.FillSolidRect(body, ::GetSysColor(COLOR_WINDOW));
+
+    CFont* oldFont = dc.SelectObject(&GetGlobalData()->fontRegular);
     dc.SetBkMode(TRANSPARENT);
-    dc.SetTextColor(::GetSysColor(COLOR_WINDOWTEXT));
-    CFont* oldFont = dc.SelectObject(CFont::FromHandle(static_cast<HFONT>(::GetStockObject(DEFAULT_GUI_FONT))));
-    dc.DrawText(m_failure.c_str(), static_cast<int>(m_failure.size()), client, DT_WORDBREAK | DT_NOPREFIX);
+    dc.SetTextColor(GetGlobalData()->clrBarText);
+    CRect title(header);
+    title.left += 6;
+    if (m_rerun.GetSafeHwnd())
+    {
+        CRect button;
+        m_rerun.GetWindowRect(button);
+        ScreenToClient(button);
+        title.right = button.left - 6;
+    }
+    std::wstring text = m_title;
+    if (m_title.empty())
+        text = L"No document: use View > Markdown Preview in an editor.";
+    else if (!m_document)
+        text += L" (closed)";
+    dc.DrawText(text.c_str(), static_cast<int>(text.size()), title,
+                DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS | DT_NOPREFIX);
+
+    if (!m_failure.empty())
+    {
+        body.DeflateRect(16, 16);
+        dc.SetTextColor(::GetSysColor(COLOR_WINDOWTEXT));
+        dc.DrawText(m_failure.c_str(), static_cast<int>(m_failure.size()), body, DT_WORDBREAK | DT_NOPREFIX);
+    }
     dc.SelectObject(oldFont);
 }
 
-// Saved here rather than on WM_CLOSE: the window is also destroyed, without being closed, when SQLane exits.
-void MarkdownPreviewFrame::OnDestroy ()
+void MarkdownPreviewWnd::OnDestroy ()
 {
-    WINDOWPLACEMENT placement {};
-    placement.length = sizeof(placement);
-    if (GetWindowPlacement(&placement))
-        AfxGetApp()->WriteProfileBinary(cszSection, cszPlacement, reinterpret_cast<LPBYTE>(&placement),
-                                        sizeof(placement));
     if (m_controller)
         m_controller->Close();
     m_webView.Reset();
     m_controller.Reset();
-    CFrameWnd::OnDestroy();
+    std::vector<MarkdownPreviewWnd*>& previews = All();
+    previews.erase(std::remove(previews.begin(), previews.end(), this), previews.end());
+    CWnd::OnDestroy();
 }

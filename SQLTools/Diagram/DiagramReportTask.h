@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -27,8 +28,9 @@ namespace Diagram {
 // Read the dictionary on the open connection in the background, then write the diagram report under
 // Reports\<database> in the settings folder and open it with its preview. The schema diagram draws the
 // current schema, cut to its most linked tables; the table diagram draws the tables given and their
-// neighbours.
+// neighbours. A target rewrites that report in place.
 void SubmitSchemaDiagramTask();
-void SubmitTableDiagramTask(const std::string& owner, const std::vector<std::string>& tables);
+void SubmitTableDiagramTask(const std::string& owner, const std::vector<std::string>& tables,
+                            const std::filesystem::path& target = std::filesystem::path());
 
 } // namespace Diagram
