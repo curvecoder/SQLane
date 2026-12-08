@@ -20,7 +20,11 @@
 #include "HealthCheck/ReportLocation.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <optional>
 #include <string>
+#include <string_view>
+#include <vector>
 
 namespace HealthCheck {
 
@@ -33,6 +37,24 @@ bool IsKept(char character)
            (character >= '0' && character <= '9') || character == '_' || character == '$' || character == '#';
 }
 
+// "-YYYYmmdd-HHMMSS", as StartReport names the files: only its shape counts here.
+constexpr std::string_view TimeSuffix = "-00000000-000000";
+
+bool IsTimeSuffix(const std::string& name, std::size_t start)
+{
+    if (name.size() < start + TimeSuffix.size()) {
+        return false;
+    }
+    for (std::size_t index = 0; index < TimeSuffix.size(); ++index) {
+        const char expected = TimeSuffix[index];
+        const char actual = name[start + index];
+        if (expected == '-' ? actual != '-' : (actual < '0' || actual > '9')) {
+            return false;
+        }
+    }
+    return true;
+}
+
 } // namespace
 
 std::string ReportFolderName(const std::string& database)
@@ -43,6 +65,26 @@ std::string ReportFolderName(const std::string& database)
     std::string folder = database;
     std::replace_if(folder.begin(), folder.end(), [](char character) { return !IsKept(character); }, '_');
     return folder;
+}
+
+std::optional<std::string> FindLatestReport(const std::vector<std::string>& fileNames,
+                                            const std::string& newStem, const std::string& extension)
+{
+    if (newStem.size() <= TimeSuffix.size() || !IsTimeSuffix(newStem, newStem.size() - TimeSuffix.size())) {
+        return std::nullopt;
+    }
+    const std::string prefix = newStem.substr(0, newStem.size() - TimeSuffix.size());
+    std::optional<std::string> latest;
+    for (const std::string& name : fileNames) {
+        const bool sameKind =
+            name.size() == prefix.size() + TimeSuffix.size() + extension.size() &&
+            name.compare(0, prefix.size(), prefix) == 0 && IsTimeSuffix(name, prefix.size()) &&
+            name.compare(prefix.size() + TimeSuffix.size(), extension.size(), extension) == 0;
+        if (sameKind && name != newStem + extension && (!latest || name > *latest)) {
+            latest = name;
+        }
+    }
+    return latest;
 }
 
 } // namespace HealthCheck

@@ -41,13 +41,14 @@ struct ReportStart
 ReportStart StartReport(OraMetaDict::DictionarySession& session, const wchar_t* filePrefix);
 
 // Writes the report, and its measures unless they are empty, under Reports\<database> in the settings folder,
-// then opens the report in an editor tab. A file that cannot be written is shown to the user. To be called in
+// then opens the report in an editor tab. When a report of the same kind is already there, the user chooses to
+// refresh the last one, to write a new one, or to keep neither. A file that cannot be written is shown to the user. To be called in
 // the foreground.
 void SaveAndOpenReport(const std::string& database, const std::wstring& fileStem, const std::string& markdown,
                        const std::string& measures);
 
 // Writes a SQL script under Reports\<database> in the settings folder, then opens it in an editor tab, where
-// the user reads it and runs what they choose. To be called in the foreground.
+// the user reads it and runs what they choose. A script of the same kind already there is handled as above. To be called in the foreground.
 void SaveAndOpenScript(const std::string& database, const std::wstring& fileStem, const std::string& sql);
 
 } // namespace HealthCheck
