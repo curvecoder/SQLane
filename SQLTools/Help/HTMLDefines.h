@@ -190,6 +190,8 @@
 #define HID_SQL_RECLAIM_SPACE_SCRIPT            0x19589
 #define HID_SQL_FK_INDEX_SCRIPT                 0x1958A
 #define HID_SQL_RECOMPILE_SCRIPT                0x1958B
+#define HID_SQL_SESSIONS_SCRIPT                 0x1958C
+#define HID_SQL_BLOCKING_SCRIPT                 0x1958D
  
 // Prompts (IDP_*) 
  

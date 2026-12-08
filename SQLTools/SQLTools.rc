@@ -749,6 +749,8 @@ BEGIN
         MENUITEM "&Reclaimable Space Script...", ID_SQL_RECLAIM_SPACE_SCRIPT
         MENUITEM "Unindexed &Foreign Keys Script", ID_SQL_FK_INDEX_SCRIPT
         MENUITEM "In&valid Objects Script",    ID_SQL_RECOMPILE_SCRIPT
+        MENUITEM "Se&ssions Script",           ID_SQL_SESSIONS_SCRIPT
+        MENUITEM "&Blocking Sessions Script",  ID_SQL_BLOCKING_SCRIPT
         MENUITEM SEPARATOR
         MENUITEM "&Settings...",                ID_APP_SETTINGS
         MENUITEM SEPARATOR
@@ -1101,6 +1103,8 @@ BEGIN
         MENUITEM "&Reclaimable Space Script...", ID_SQL_RECLAIM_SPACE_SCRIPT
         MENUITEM "Unindexed &Foreign Keys Script", ID_SQL_FK_INDEX_SCRIPT
         MENUITEM "In&valid Objects Script",    ID_SQL_RECOMPILE_SCRIPT
+        MENUITEM "Se&ssions Script",           ID_SQL_SESSIONS_SCRIPT
+        MENUITEM "&Blocking Sessions Script",  ID_SQL_BLOCKING_SCRIPT
         MENUITEM SEPARATOR
         MENUITEM "&Settings...",                ID_APP_SETTINGS
         MENUITEM SEPARATOR
@@ -1627,6 +1631,8 @@ BEGIN
     ID_SQL_RECLAIM_SPACE_SCRIPT "Write the statements that would give space back to the database in a SQL script, without running them\nReclaimable Space Script"
     ID_SQL_FK_INDEX_SCRIPT  "Write the indexes that the foreign keys without one lack in a SQL script, without running it\nUnindexed Foreign Keys Script"
     ID_SQL_RECOMPILE_SCRIPT "Write the blocks that compile the invalid objects in a SQL script, without running it\nInvalid Objects Script"
+    ID_SQL_SESSIONS_SCRIPT  "Write the user sessions, their SQL and the statements that would kill them in a SQL script, without running it\nSessions Script"
+    ID_SQL_BLOCKING_SCRIPT  "Write who blocks whom and the statements that would kill the blockers in a SQL script, without running it\nBlocking Sessions Script"
 END
 
 STRINGTABLE

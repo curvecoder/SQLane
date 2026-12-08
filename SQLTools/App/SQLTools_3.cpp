@@ -46,6 +46,7 @@
 #include "HealthCheck/HealthReportTask.h"
 #include "SchemaTools/ForeignKeyIndexScriptTask.h"
 #include "SchemaTools/RecompileScriptTask.h"
+#include "SessionTools/SessionScriptTasks.h"
 #include "SpaceTools/ReclaimScriptTask.h"
 #include "SpaceTools/SpaceUsageReportTask.h"
 
@@ -516,6 +517,24 @@ void CSQLToolsApp::OnSqlRecompileScript()
     try { EXCEPTION_FRAME;
 
         SchemaTools::SubmitRecompileScriptTask();
+    }
+    _DEFAULT_HANDLER_
+}
+
+void CSQLToolsApp::OnSqlSessionsScript()
+{
+    try { EXCEPTION_FRAME;
+
+        SessionTools::SubmitSessionsScriptTask();
+    }
+    _DEFAULT_HANDLER_
+}
+
+void CSQLToolsApp::OnSqlBlockingScript()
+{
+    try { EXCEPTION_FRAME;
+
+        SessionTools::SubmitBlockingScriptTask();
     }
     _DEFAULT_HANDLER_
 }
