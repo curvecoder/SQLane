@@ -165,6 +165,9 @@ IDI_SNIPPETS_STRONG     ICON                    "res\\SnippetsStrong.ico"
 
 IDI_SNIPPETS_MONO       ICON                    "res\\SnippetsMono.ico"
 
+// Mermaid, which the Markdown preview runs on the diagram blocks of a page.
+IDR_MERMAID_JS          RCDATA                  "ThirdParty\\mermaid\\mermaid.min.js"
+
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -744,6 +747,7 @@ BEGIN
     BEGIN
         MENUITEM "E&xtract Schema DDL...",      ID_SQL_EXTRACT_SCHEMA
         MENUITEM "&Table Transformation Helper...", ID_SQL_TABLE_TRANSFORMER
+        MENUITEM "Schema &Diagram",            ID_SQL_SCHEMA_DIAGRAM
         MENUITEM SEPARATOR
         POPUP "&Administration"
         BEGIN
@@ -1103,6 +1107,7 @@ BEGIN
     BEGIN
         MENUITEM "E&xtract Schema DDL...",      ID_SQL_EXTRACT_SCHEMA
         MENUITEM "&Table Transformation Helper...", ID_SQL_TABLE_TRANSFORMER
+        MENUITEM "Schema &Diagram",            ID_SQL_SCHEMA_DIAGRAM
         MENUITEM SEPARATOR
         POPUP "&Administration"
         BEGIN
@@ -1643,6 +1648,8 @@ BEGIN
     ID_SQL_SESSIONS_SCRIPT  "Write the user sessions, their SQL and the statements that would kill them in a SQL script, without running it\nSessions Script"
     ID_SQL_BLOCKING_SCRIPT  "Write who blocks whom and the statements that would kill the blockers in a SQL script, without running it\nBlocking Sessions Script"
     ID_VIEW_MARKDOWN_PREVIEW "Show the document rendered as Markdown in the preview window\nMarkdown Preview"
+    ID_SQL_SCHEMA_DIAGRAM   "Draw the tables of the current schema, their columns and their keys in a Mermaid diagram\nSchema Diagram"
+    ID_DS_TABLE_DIAGRAM     "Draw the selected tables and the tables linked to them by a foreign key in a Mermaid diagram\nTable Diagram"
 END
 
 STRINGTABLE

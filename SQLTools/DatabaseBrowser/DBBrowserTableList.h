@@ -176,4 +176,5 @@ protected:
     afx_msg void OnQuery ();
     afx_msg void OnTruncate ();
     afx_msg void OnTransformTable ();
+    afx_msg void OnTableDiagram ();
 };

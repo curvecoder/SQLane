@@ -53,6 +53,7 @@ add_executable(sqltools_strict_tests
     RandomBookmarkTests.cpp
     ScriptAnalyserTests.cpp
     SessionScriptsTests.cpp
+    SchemaDiagramTests.cpp
     SqlNameQuoterTests.cpp
     SecretCipherTests.cpp
     SecretKeyringTests.cpp

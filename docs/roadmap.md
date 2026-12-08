@@ -18,7 +18,7 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 | 2 | Common mechanism for administration checks, and Markdown audit report | 2 | High | Done in quick mode (2026-12-07) |
 | 3 | First set of administration tools | 2 to 3 per tool | High | In progress (space usage, reclaimable space, unindexed foreign keys and invalid objects done on 2026-12-07, sessions and blocking on 2026-12-08) |
 | 12 | Markdown preview in SQLane (WebView2) | 3 | High | Done (2026-12-08) |
-| 4 | Database diagram in Mermaid or DOT, then in SVG | 2, then 3 to 4 | Medium | Kept |
+| 4 | Database diagram in Mermaid or DOT, then in SVG | 2, then 3 to 4 | Medium | Done in Mermaid (2026-12-08) |
 | 5 | Multi-provider AI assistant, Claude first | 2 to 3 | High | Kept |
 | 6 | Further administration tools | 1 to 2 per tool | Varies | Kept |
 | 7 | Windows 11 look: rounded corners and hover highlights | 1 to 2 | Medium | Kept |
@@ -123,6 +123,9 @@ Requested on 2026-12-08: the reports (health, space) and the Markdown exports op
 
 1. **Mermaid (`erDiagram`) or Graphviz (DOT)**: tables, columns and foreign keys come from `MetaDictionary`, and the layout is left to the rendering tool. Mermaid fits directly into a Markdown export.
 2. **SVG produced by SQLTools**, only if step 1 is not enough: it then needs its own layout algorithm.
+
+- **Decisions of the user on 2026-12-08**: two commands, one for a table and its neighbours, one for the whole schema with a limit; every column of each table; Mermaid shipped with SQLane, so that the preview draws the diagram without any network access.
+- **Done on 2026-12-08 (step 1, Mermaid)**: **Diagram** in the context menu of the tables of the Schema Browser draws the selected tables and the tables of the schema linked to them by a foreign key, either way; **Tools > Schema Diagram** draws the current schema, cut to its 60 most linked tables, the others listed below the diagram. Each table shows its columns with their types, the marks PK, FK and UK, and NOT NULL. A link reads its cardinality from the key: "exactly one" parent when the columns of the key are mandatory, "zero or one" child when a primary or unique key of the child holds the same columns, a solid line when the key is part of the primary key of the child. A table of another schema appears by name only. The diagram is written as a Markdown report under `Reports\<database>` and opened with its preview, which runs Mermaid 12.4.1 (MIT licence, 5.7 MB, embedded in the executable) on the diagram blocks of the page only; the text of the page still runs no script. Strict code in `Diagram/SchemaDiagram` and `Diagram/DiagramReportWriter`.
 
 ## 5. AI assistant
 

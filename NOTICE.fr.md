@@ -35,6 +35,7 @@ Ajouts de cette version :
 |---|---|---|---|
 | Fluent UI System Icons | Microsoft | MIT (`SQLTools/res/FluentSystemIcons-LICENSE.txt`) | Images des barres d'outils, incluses dans l'exécutable |
 | md4c 0.6.0 | Martin Mitáš | MIT (`SQLTools/ThirdParty/md4c/LICENSE.md`) | Conversion du Markdown en HTML pour l'aperçu, incluse dans l'exécutable |
+| Mermaid 12.4.1 | Knut Sveidqvist et contributeurs | MIT (`SQLTools/ThirdParty/mermaid/LICENSE`) ; les bibliothèques qu'il embarque gardent leur licence (MIT, ISC, BSD, Apache 2.0 ou MPL 2.0 pour DOMPurify), citées dans `mermaid.min.js` | Dessine les schémas de base dans l'aperçu, intégré à l'exécutable |
 | SDK WebView2 1.0.4370.26 | Microsoft | BSD 3 clauses (`SQLTools/ThirdParty/WebView2/LICENSE.txt`) | En-têtes, et le chargeur `WebView2Loader.dll` livré à côté de l'exécutable |
 | doctest 2.5.3 | Viktor Kirilov | MIT | Tests unitaires uniquement, téléchargé à la compilation des tests, absent de l'exécutable |
 | jscpd 5.4.2 | Andrey Kucherenko | MIT | Mesure de la duplication du code, outil de développement uniquement |

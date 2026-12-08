@@ -43,6 +43,7 @@
 #include "OpenEditor/OEWorkspaceStore.h"
 #include <App/ActivePrimeExecutionNote.h>
 #include "Text/StringTransforms.h"
+#include "Diagram/DiagramReportTask.h"
 #include "HealthCheck/HealthReportTask.h"
 #include "SchemaTools/ForeignKeyIndexScriptTask.h"
 #include "SchemaTools/RecompileScriptTask.h"
@@ -535,6 +536,15 @@ void CSQLToolsApp::OnSqlBlockingScript()
     try { EXCEPTION_FRAME;
 
         SessionTools::SubmitBlockingScriptTask();
+    }
+    _DEFAULT_HANDLER_
+}
+
+void CSQLToolsApp::OnSqlSchemaDiagram()
+{
+    try { EXCEPTION_FRAME;
+
+        Diagram::SubmitSchemaDiagramTask();
     }
     _DEFAULT_HANDLER_
 }
