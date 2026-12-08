@@ -42,10 +42,13 @@
 // following the "2.5 build 4" of SQLTools, so that the two programs are not confused. The patch
 // number took the place of the build number; the fourth field of the Windows version stays 0.
 // __Package/do*.bat names the archive after ProductVersion, so it follows these lines.
+// SQLTOOLS_PRERELEASE_S is the SemVer pre-release suffix ("-beta.1"), empty for a final version; the
+// numeric Windows version cannot carry it and stays that of the final version.
 #define SQLTOOLS_PATCH          0
 #define SQLTOOLS_PATCH_S        "0"
-#define SQLTOOLS_RELEASE_STR    "SQLane 1.4"
-#define SQLTOOLS_SEMVER_STR     SQLTOOLS_RELEASE_STR "." SQLTOOLS_PATCH_S
+#define SQLTOOLS_PRERELEASE_S   "-beta.1"
+#define SQLTOOLS_RELEASE_STR    "SQLane 1.5"
+#define SQLTOOLS_SEMVER_STR     SQLTOOLS_RELEASE_STR "." SQLTOOLS_PATCH_S SQLTOOLS_PRERELEASE_S
 #define SQLTOOLS_VERSION        SQLTOOLS_SEMVER_STR SQLTOOLS_PLATFORM SQLTOOLS_BUILD_TYPE
-#define SQLTOOLS_VERSION_ID     1, 4, SQLTOOLS_PATCH, 0
-#define SQLTOOLS_VERSION_STR    "1.4." SQLTOOLS_PATCH_S
+#define SQLTOOLS_VERSION_ID     1, 5, SQLTOOLS_PATCH, 0
+#define SQLTOOLS_VERSION_STR    "1.5." SQLTOOLS_PATCH_S SQLTOOLS_PRERELEASE_S

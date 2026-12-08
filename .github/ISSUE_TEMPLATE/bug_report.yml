@@ -12,7 +12,7 @@ body:
     attributes:
       label: SQLane version
       description: Shown in Help > About.
-      placeholder: "1.4.0"
+      placeholder: "1.5.0-beta.1"
     validations:
       required: true
   - type: input
