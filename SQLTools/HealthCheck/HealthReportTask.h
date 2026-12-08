@@ -19,10 +19,13 @@
 
 #pragma once
 
+#include <filesystem>
+
 namespace HealthCheck {
 
 // Runs the quick checks on the open connection in the background, then writes the report (.md) and its
-// measures (.json) under Reports\<database> in the settings folder and opens the report in an editor tab.
-void SubmitHealthReportTask();
+// measures (.json) under Reports\<database> in the settings folder and opens the report in an editor tab. A
+// target rewrites that report in place.
+void SubmitHealthReportTask(const std::filesystem::path& target = std::filesystem::path());
 
 } // namespace HealthCheck

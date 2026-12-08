@@ -48,11 +48,14 @@ struct DiagramReportTask : Threading::Task
     std::string m_database;
     std::string m_markdown;
     std::wstring m_fileStem;
+    std::filesystem::path m_target;
 
-    DiagramReportTask (const std::string& owner, const std::vector<std::string>& tables)
+    DiagramReportTask (const std::string& owner, const std::vector<std::string>& tables,
+                       const std::filesystem::path& target)
         : Threading::Task(tables.empty() ? "Schema diagram" : "Table diagram", 0),
           m_owner(owner),
-          m_tables(tables)
+          m_tables(tables),
+          m_target(target)
     {
     }
 
@@ -99,7 +102,13 @@ struct DiagramReportTask : Threading::Task
 
     void ReturnInForeground () override
     {
-        HealthCheck::SaveAndOpenReport(m_database, m_fileStem, m_markdown, std::string());
+        // Run again, the schema diagram draws the schema it drew, even if the current schema has changed since.
+        const std::string owner = m_owner;
+        const std::vector<std::string> tables = m_tables;
+        HealthCheck::SaveAndOpenReport(m_database, m_fileStem, m_markdown, std::string(),
+                                       [owner, tables](const std::filesystem::path& target)
+                                       { SubmitTableDiagramTask(owner, tables, target); },
+                                       m_target);
     }
 };
 
@@ -107,12 +116,14 @@ struct DiagramReportTask : Threading::Task
 
 void SubmitSchemaDiagramTask ()
 {
-    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new DiagramReportTask(std::string(), {})));
+    Threading::BkgdRequestQueue::Get().Push(
+        Threading::TaskPtr(new DiagramReportTask(std::string(), {}, std::filesystem::path())));
 }
 
-void SubmitTableDiagramTask (const std::string& owner, const std::vector<std::string>& tables)
+void SubmitTableDiagramTask (const std::string& owner, const std::vector<std::string>& tables,
+                             const std::filesystem::path& target)
 {
-    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new DiagramReportTask(owner, tables)));
+    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new DiagramReportTask(owner, tables, target)));
 }
 
 } // namespace Diagram

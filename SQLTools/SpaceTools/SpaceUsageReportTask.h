@@ -19,10 +19,13 @@
 
 #pragma once
 
+#include <filesystem>
+
 namespace SpaceTools {
 
 // Reads where the space of the database goes on the open connection in the background, then writes the space
-// usage report under Reports\<database> in the settings folder and opens it in an editor tab.
-void SubmitSpaceUsageReportTask();
+// usage report under Reports\<database> in the settings folder and opens it in an editor tab. A target rewrites
+// that report in place.
+void SubmitSpaceUsageReportTask(const std::filesystem::path& target = std::filesystem::path());
 
 } // namespace SpaceTools

@@ -40,9 +40,11 @@ struct SpaceUsageReportTask : Threading::Task
     std::string m_database;
     std::string m_markdown;
     std::wstring m_fileStem;
+    std::filesystem::path m_target;
 
-    SpaceUsageReportTask()
-        : Threading::Task("Space usage report", 0)
+    explicit SpaceUsageReportTask(const std::filesystem::path& target)
+        : Threading::Task("Space usage report", 0),
+          m_target(target)
     {
     }
 
@@ -62,15 +64,16 @@ struct SpaceUsageReportTask : Threading::Task
 
     void ReturnInForeground() override
     {
-        HealthCheck::SaveAndOpenReport(m_database, m_fileStem, m_markdown, std::string());
+        HealthCheck::SaveAndOpenReport(m_database, m_fileStem, m_markdown, std::string(),
+                                       &SubmitSpaceUsageReportTask, m_target);
     }
 };
 
 } // namespace
 
-void SubmitSpaceUsageReportTask()
+void SubmitSpaceUsageReportTask(const std::filesystem::path& target)
 {
-    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new SpaceUsageReportTask));
+    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new SpaceUsageReportTask(target)));
 }
 
 } // namespace SpaceTools

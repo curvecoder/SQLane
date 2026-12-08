@@ -57,7 +57,7 @@
 #include "OpenEditor/OEPrintPageSetup.h"
 #include "OpenEditor/OEEditingPageTree.h"
 #include "OpenEditor/OEBlockPageTree.h"
-#include "Markdown/MarkdownPreviewFrame.h"
+#include "Markdown/MarkdownPreviewWnd.h"
 #include "OpenEditor/OEClassPageTree.h"
 #include "OpenEditor/OESettings.h"
 #include "OpenEditor/OEFileInfoDlg.h"
@@ -704,6 +704,8 @@ void COEDocument::OnCloseDocument ()
         if (RecentFileList* rfl = GetRecentFileList())
             rfl->OnCloseDocument(this);
 
+        ForgetMarkdownPreview(*this);
+
         __super::OnCloseDocument();
     }
     _OE_DEFAULT_HANDLER_;
@@ -1347,6 +1349,9 @@ BOOL COEDocument::doSave2 (LPCWSTR lpszPathName, BOOL bReplace, BOOL bMove)
 
         if (RecentFileList* rfl = GetRecentFileList())
             rfl->OnSaveDocument(this);
+
+        if (retVal)
+            RefreshMarkdownPreview(*this);
 
         return retVal;
     }

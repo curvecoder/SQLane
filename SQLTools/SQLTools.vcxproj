@@ -924,7 +924,7 @@
     <ClInclude Include="SchemaTools\InvalidObjects.h" />
     <ClInclude Include="SchemaTools\RecompileScriptTask.h" />
     <ClInclude Include="Markdown\MarkdownPage.h" />
-    <ClInclude Include="Markdown\MarkdownPreviewFrame.h" />
+    <ClInclude Include="Markdown\MarkdownPreviewWnd.h" />
     <ClInclude Include="ThirdParty\md4c\md4c.h" />
     <ClInclude Include="ThirdParty\md4c\md4c-html.h" />
     <ClInclude Include="ThirdParty\md4c\entity.h" />
@@ -1900,7 +1900,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="Markdown\MarkdownPreviewFrame.cpp" />
+    <ClCompile Include="Markdown\MarkdownPreviewWnd.cpp" />
     <ClCompile Include="ThirdParty\md4c\md4c.c">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
       </PrecompiledHeader>

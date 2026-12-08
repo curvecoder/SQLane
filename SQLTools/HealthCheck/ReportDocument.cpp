@@ -20,16 +20,19 @@
 #include "stdafx.h"
 #include "HealthCheck/ReportDocument.h"
 
+#include "App/SQLTools.h"
 #include "HealthCheck/DatabaseIdentity.h"
 #include "HealthCheck/ReportLocation.h"
-#include "Markdown/MarkdownPreviewFrame.h"
+#include "Markdown/MarkdownPreviewWnd.h"
 #include "OpenEditor/OEDocument.h"
 #include "Platform/ConfigFilesLocator.h"
 #include "Text/MyUtf.h"
 #include "VersionInfo.rh"
 
+#include <cwctype>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <optional>
 #include <string>
 #include <system_error>
@@ -104,6 +107,21 @@ std::optional<std::filesystem::path> ChooseOutputFile(const std::filesystem::pat
 // The editor tab of a file about to be rewritten is closed first, so that reopening it reads the new text: a
 // tab left open would hold the old one, and the file itself when the editor locks the files it opens. False
 // when the tab has unsaved edits that the user keeps.
+// The key of a report file: Windows paths differ in case only for the same file.
+std::wstring RerunKey(const std::filesystem::path& file)
+{
+    std::wstring key = file.lexically_normal().wstring();
+    for (wchar_t& c : key)
+        c = static_cast<wchar_t>(std::towlower(c));
+    return key;
+}
+
+std::map<std::wstring, ReportRerun>& Reruns()
+{
+    static std::map<std::wstring, ReportRerun> reruns;
+    return reruns;
+}
+
 bool CloseEditorTab(const std::filesystem::path& file)
 {
     CWinApp* app = AfxGetApp();
@@ -146,11 +164,22 @@ ReportStart StartReport(OraMetaDict::DictionarySession& session, const wchar_t* 
 void SaveAndOpenReport(const std::string& database, const std::wstring& fileStem, const std::string& markdown,
                        const std::string& measures)
 {
+    SaveAndOpenReport(database, fileStem, markdown, measures, ReportRerun(), std::filesystem::path());
+}
+
+void SaveAndOpenReport(const std::string& database, const std::wstring& fileStem, const std::string& markdown,
+                       const std::string& measures, const ReportRerun& rerun, const std::filesystem::path& target)
+{
     const std::filesystem::path folder = ReportFolder(database);
     if (folder.empty())
         return;
 
-    const std::optional<std::filesystem::path> chosen = ChooseOutputFile(folder, fileStem, L".md", L"report");
+    // A report run again from its preview is rewritten in place; when the connection has moved to another
+    // database since, the new report goes to the folder of that database, as from the menu.
+    std::error_code error;
+    const bool sameFolder = !target.empty() && std::filesystem::equivalent(target.parent_path(), folder, error);
+    const std::optional<std::filesystem::path> chosen
+        = sameFolder ? std::optional<std::filesystem::path>(target) : ChooseOutputFile(folder, fileStem, L".md", L"report");
     if (!chosen || !CloseEditorTab(*chosen))
         return;
 
@@ -165,6 +194,9 @@ void SaveAndOpenReport(const std::string& database, const std::wstring& fileStem
     if (!measures.empty() && !WriteReportFile(measuresFile, measures))
         ShowWriteFailure(measuresFile);
 
+    if (rerun)
+        Reruns()[RerunKey(report)] = rerun;
+
     // No language class knows .md, so the editor would take the default one and colour the report as PL/SQL;
     // "Text" is what the Markdown export of the grid uses for the same reason.
     if (CDocument* document = AfxGetApp()->OpenDocumentFile(report.c_str()))
@@ -174,6 +206,26 @@ void SaveAndOpenReport(const std::string& database, const std::wstring& fileStem
             // A report is read more than edited: it is shown rendered as well, beside its text.
             ShowMarkdownPreview(*editorDocument);
         }
+}
+
+bool CanRerunReport(const std::filesystem::path& file)
+{
+    return Reruns().count(RerunKey(file)) != 0;
+}
+
+void RerunReport(const std::filesystem::path& file)
+{
+    const auto found = Reruns().find(RerunKey(file));
+    if (found == Reruns().end())
+        return;
+    if (!theApp.GetConnectOpen())
+    {
+        AfxMessageBox(L"Connect to the database first: the report reads it again.", MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+    // A copy: the task rewrites the entry when its report is written.
+    const ReportRerun rerun = found->second;
+    rerun(file);
 }
 
 void SaveAndOpenScript(const std::string& database, const std::wstring& fileStem, const std::string& sql)
