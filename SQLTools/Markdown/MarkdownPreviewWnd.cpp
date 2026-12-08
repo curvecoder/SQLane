@@ -21,6 +21,7 @@
 #include "Markdown/MarkdownPreviewWnd.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <filesystem>
 #include <wrl.h>
 #include "HealthCheck/ReportDocument.h"
@@ -231,6 +232,7 @@ BEGIN_MESSAGE_MAP(MarkdownPreviewWnd, CWnd)
     ON_WM_PAINT()
     ON_WM_ERASEBKGND()
     ON_WM_DESTROY()
+    ON_WM_TIMER()
     ON_BN_CLICKED(IDC_REFRESH, OnRefresh)
     ON_BN_CLICKED(IDC_RERUN, OnRerun)
 END_MESSAGE_MAP()
@@ -297,6 +299,7 @@ void MarkdownPreviewWnd::Display (COEDocument& document)
     else
     {
         m_scrollY = 0;
+        m_restoreAttempts = 0;
         NavigateToPage();
     }
 }
@@ -315,21 +318,73 @@ void MarkdownPreviewWnd::ReloadAtSameScroll ()
                 MarkdownPreviewWnd* preview = FromWindow(hwnd);
                 if (!preview)
                     return S_OK;
-                preview->m_scrollY = SUCCEEDED(completion) && json ? _wtoi(json) : 0;
+                // A restore still under way means the page has not reached the place read before: keep that one.
+                if (preview->m_restoreAttempts == 0)
+                    preview->m_scrollY = SUCCEEDED(completion) && json ? _wtoi(json) : 0;
                 preview->NavigateToPage();
                 return S_OK;
             }).Get());
     if (FAILED(result))
     {
-        m_scrollY = 0;
+        if (m_restoreAttempts == 0)
+            m_scrollY = 0;
         NavigateToPage();
     }
 }
 
+namespace
+{
+    const UINT_PTR restoreScrollTimer = 1;
+    const UINT restoreScrollPeriod = 100;
+    const int restoreScrollAttempts = 50;
+}
+
+// One scrollTo when the load completes is not enough: a report run again reopens its editor tab, which hides
+// the preview while the page loads, and Mermaid draws its diagrams after the load, so the page is still too
+// short for the place. The place is asked again until the page reports it, for a few seconds at most.
 void MarkdownPreviewWnd::RestoreScroll ()
 {
-    if (m_webView && m_scrollY > 0)
-        m_webView->ExecuteScript((L"window.scrollTo(0, " + std::to_wstring(m_scrollY) + L")").c_str(), nullptr);
+    if (!m_webView || m_scrollY <= 0)
+    {
+        m_restoreAttempts = 0;
+        return;
+    }
+    m_restoreAttempts = restoreScrollAttempts;
+    SetTimer(restoreScrollTimer, restoreScrollPeriod, nullptr);
+    TryRestoreScroll();
+}
+
+void MarkdownPreviewWnd::TryRestoreScroll ()
+{
+    if (!m_webView || m_restoreAttempts <= 0)
+        return;
+    --m_restoreAttempts;
+    const HWND hwnd = m_hWnd;
+    const int target = m_scrollY;
+    const std::wstring script = L"window.scrollTo(0, " + std::to_wstring(target) + L"); window.scrollY";
+    m_webView->ExecuteScript(script.c_str(),
+        Callback<ICoreWebView2ExecuteScriptCompletedHandler>(
+            [hwnd, target](HRESULT completion, LPCWSTR json) -> HRESULT
+            {
+                MarkdownPreviewWnd* preview = FromWindow(hwnd);
+                // The page scrolls by whole device pixels: a place within one pixel is the place asked.
+                if (preview && SUCCEEDED(completion) && json && std::abs(_wtoi(json) - target) <= 1)
+                    preview->m_restoreAttempts = 0;
+                return S_OK;
+            }).Get());
+}
+
+void MarkdownPreviewWnd::OnTimer (UINT_PTR nIDEvent)
+{
+    if (nIDEvent != restoreScrollTimer)
+    {
+        CWnd::OnTimer(nIDEvent);
+        return;
+    }
+    if (m_restoreAttempts <= 0)
+        KillTimer(restoreScrollTimer);
+    else
+        TryRestoreScroll();
 }
 
 void MarkdownPreviewWnd::OnRefresh ()
@@ -606,6 +661,7 @@ void MarkdownPreviewWnd::OnPaint ()
 
 void MarkdownPreviewWnd::OnDestroy ()
 {
+    KillTimer(restoreScrollTimer);
     if (m_controller)
         m_controller->Close();
     m_webView.Reset();

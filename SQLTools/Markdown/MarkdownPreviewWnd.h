@@ -69,6 +69,7 @@ protected:
     void NavigateToPage ();
     void ReloadAtSameScroll ();
     void RestoreScroll ();
+    void TryRestoreScroll ();
     bool HasDiagrams () const;
     void DrawDiagrams ();
     void ShowFailure (const std::wstring& reason);
@@ -83,6 +84,7 @@ protected:
     afx_msg void OnPaint ();
     afx_msg BOOL OnEraseBkgnd (CDC* pDC);
     afx_msg void OnDestroy ();
+    afx_msg void OnTimer (UINT_PTR nIDEvent);
     afx_msg void OnRefresh ();
     afx_msg void OnRerun ();
 
@@ -103,6 +105,8 @@ private:
     int m_pendingNavigations = 0;
     // Where the reader was in the page, restored once the same document has been loaded again.
     int m_scrollY = 0;
+    // Attempts left to bring the page back to m_scrollY; 0 when no restore is under way.
+    int m_restoreAttempts = 0;
     // Set when WebView2 cannot run: painted in place of the page.
     std::wstring m_failure;
 };

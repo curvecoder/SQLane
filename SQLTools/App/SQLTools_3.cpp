@@ -554,7 +554,11 @@ void CSQLToolsApp::OnSqlSchemaDiagram()
 {
     try { EXCEPTION_FRAME;
 
-        Diagram::SubmitSchemaDiagramTask();
+        // The diagram draws the schema the user browses in the Object List, which may not be the account's own.
+        CString schema;
+        if (const CMDIMainFrame* frame = DYNAMIC_DOWNCAST(CMDIMainFrame, AfxGetMainWnd()))
+            schema = frame->GetObjectListSchema();
+        Diagram::SubmitSchemaDiagramTask(Text::str(schema));
     }
     _DEFAULT_HANDLER_
 }

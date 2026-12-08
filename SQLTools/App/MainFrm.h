@@ -59,6 +59,8 @@ public:
 
     CObjectViewerWnd& ShowTreeViewer ();
     ConnectionBar& GetConnectionBar ()     { return m_wndConnectionBar; }
+    // The schema chosen in the Object List, which the schema tools work on; empty before the list is filled.
+    CString GetObjectListSchema () const   { return m_wndDbSourceWnd.m_strSchema; }
 
     CGrepView& ShowGrepViewer ();
     CGrepView& GetGrepView ()              { return m_wndGrepViewer; }
