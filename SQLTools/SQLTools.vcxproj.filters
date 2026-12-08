@@ -2660,6 +2660,9 @@
     <ClCompile Include="Threading\TaskQueue.cpp">
       <Filter>SQLToolsApp\Threading</Filter>
     </ClCompile>
+    <ClCompile Include="Threading\CancelRequest.cpp">
+      <Filter>SQLToolsApp\Threading</Filter>
+    </ClCompile>
     <ClCompile Include="Threading\Thread.cpp">
       <Filter>SQLToolsApp\Threading</Filter>
     </ClCompile>

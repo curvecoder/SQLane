@@ -20,6 +20,7 @@
 #include "stdafx.h"
 #include "MetaDictionary/OciDictionarySession.h"
 #include "OCI8/BCursor.h"
+#include "Threading/CancelRequest.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -30,6 +31,14 @@ static char THIS_FILE[] = __FILE__;
 namespace OraMetaDict {
 
 namespace {
+
+// OCIBreak only stops the statement running when the user cancels: a report between two statements, or reading
+// rows already fetched, stops here. The error is the server's own cancel, which the reports let through.
+void ThrowIfCancelRequested()
+{
+    if (Threading::IsCancelRequested())
+        throw OCI8::UserCancel(1013, "ORA-01013: user requested cancel of current operation");
+}
 
 class OciDictionaryCursor final : public DictionaryCursor {
 public:
@@ -44,8 +53,16 @@ public:
         m_cursor.Bind(name.c_str(), value.c_str(), static_cast<int>(value.size()));
     }
     void Bind(const std::string& name, int value) override { m_cursor.Bind(name.c_str(), value); }
-    void Execute() override { m_cursor.Execute(); }
-    bool Fetch() override { return m_cursor.Fetch(); }
+    void Execute() override
+    {
+        ThrowIfCancelRequested();
+        m_cursor.Execute();
+    }
+    bool Fetch() override
+    {
+        ThrowIfCancelRequested();
+        return m_cursor.Fetch();
+    }
 
     [[nodiscard]] bool IsNull(int col) const override { return m_cursor.IsNull(col); }
     [[nodiscard]] bool IsNumberField(int col) const override { return m_cursor.IsNumberField(col); }
