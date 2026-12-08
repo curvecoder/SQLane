@@ -44,8 +44,8 @@
 // __Package/do*.bat names the archive after ProductVersion, so it follows these lines.
 #define SQLTOOLS_PATCH          0
 #define SQLTOOLS_PATCH_S        "0"
-#define SQLTOOLS_RELEASE_STR    "SQLane 1.3"
+#define SQLTOOLS_RELEASE_STR    "SQLane 1.4"
 #define SQLTOOLS_SEMVER_STR     SQLTOOLS_RELEASE_STR "." SQLTOOLS_PATCH_S
 #define SQLTOOLS_VERSION        SQLTOOLS_SEMVER_STR SQLTOOLS_PLATFORM SQLTOOLS_BUILD_TYPE
-#define SQLTOOLS_VERSION_ID     1, 3, SQLTOOLS_PATCH, 0
-#define SQLTOOLS_VERSION_STR    "1.3." SQLTOOLS_PATCH_S
+#define SQLTOOLS_VERSION_ID     1, 4, SQLTOOLS_PATCH, 0
+#define SQLTOOLS_VERSION_STR    "1.4." SQLTOOLS_PATCH_S
