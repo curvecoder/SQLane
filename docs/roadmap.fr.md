@@ -25,6 +25,7 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 | 9 | Comparateur de schémas entre deux bases | 3 | Élevé | Retenue |
 | 10 | Favoris : fichiers et connexions | 2 | Moyen | Retenue |
 | 11 | Fenêtre hôte : liste des connexions, un SQLane par connexion en onglets, client Oracle par connexion | 3 | Élevé | Retenue |
+| 12 | Aperçu Markdown dans SQLane (WebView2) | 3 | Élevé | Retenue |
 | — | Modèle d'IA local | — | — | Écartée pour l'instant (décision du 2026-11-25) |
 | — | Autres bases (PostgreSQL, SQLite) | 5 | Moyen | Différée |
 | — | SQLane multi-connexion (plusieurs connexions dans un même SQLane) | 5 | Élevé | Différée |
@@ -187,6 +188,16 @@ Demandé le 2026-12-07 : un exe à part, avec la liste des connexions à gauche.
 - **Lancement** : chaque SQLane démarre avec les variables de sa connexion (dossier du client Oracle en tête de `PATH`, `TNS_ADMIN`, `NLS_LANG`), comme `sqlt-launcher` aujourd'hui, que l'hôte remplace. Bouton de test : charger le client dans un processus à part, lire sa version et résoudre l'alias.
 - **Côté SQLane** : une option `/profile=<nom>` qui ouvre un profil enregistré. `/connect=` existe déjà mais porte le mot de passe en clair sur la ligne de commande, visible des autres processus ; l'hôte ne transmet jamais de mot de passe. Éventuellement, l'environnement dans la barre de titre.
 - **Onglets, deux variantes à départager par un prototype** : (1) fenêtres de SQLane intégrées dans l'hôte (`SetParent` entre processus, déconseillé par Microsoft : raccourcis, focus, dialogues qui passent derrière, DPI, files de messages liées qui figent l'hôte avec un SQLane bloqué) ; (2) onglets qui pilotent les fenêtres de SQLane (premier plan, position sous la barre d'onglets), sans ces pièges.
+
+## 12. Aperçu Markdown
+
+Demandé le 2026-12-08 : les rapports (santé, espace) et les exports Markdown s'ouvrent en texte, et les lire mis en forme demande un outil externe. SQLane doit les afficher rendus lui-même.
+
+- **Moteur, choisi par l'utilisateur le 2026-12-08 : WebView2** (Edge, Chromium), plutôt que le moteur d'Internet Explorer (`CHtmlView`) déjà utilisé par le visualiseur de valeurs de la grille (`OpenGrid/PopupViewer`). Microsoft ne fait plus évoluer ce dernier, et il ne peut pas exécuter Mermaid ; WebView2 servira aussi au schéma de base (évolution 4) et aux réponses de l'assistant IA (évolution 5).
+- **Taille** : le moteur WebView2 fait partie de Windows (préinstallé sur Windows 11 et sur les Windows 10 à jour, partagé par toutes les applications) et n'est pas livré. SQLane ajoute le chargeur WebView2, environ 0,2 Mo, lié statiquement dans l'exe, et le convertisseur Markdown, environ 0,1 Mo. Le moteur en version figée livré avec l'application (plus de 150 Mo) est écarté : il multiplierait par vingt la taille de l'archive portable. Sans le moteur, SQLane ouvre le texte comme aujourd'hui.
+- **Conversion** : md4c (C, licence MIT, compatible avec la GPL), qui gère les titres, les tableaux, les listes et les blocs de code, soit tout ce qu'écrivent les rapports. Le HTML reçoit sa propre feuille de style, claire ou sombre comme l'éditeur.
+- **Usage** : un document `.md` s'ouvre dans une vue rendue, avec une bascule vers la source, qui reste éditable et enregistrée comme aujourd'hui. Les liens s'ouvrent dans le navigateur par défaut ; la vue n'exécute aucun script venu du document.
+- **Prérequis** : télécharger le SDK WebView2 (paquet NuGet de Microsoft, licence BSD, utile seulement à la compilation) et md4c, avec l'accord de l'utilisateur ; leurs licences vont dans `NOTICE.md`.
 
 ## Bibliothèques tierces
 

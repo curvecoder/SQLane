@@ -25,6 +25,7 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 | 9 | Schema comparison between two databases | 3 | High | Kept |
 | 10 | Favourites: files and connections | 2 | Medium | Kept |
 | 11 | Host window: list of connections, one SQLane per connection in tabs, Oracle client per connection | 3 | High | Kept |
+| 12 | Markdown preview in SQLane (WebView2) | 3 | High | Kept |
 | — | Local AI model | — | — | Set aside for now (decision of 2026-11-25) |
 | — | Other databases (PostgreSQL, SQLite) | 5 | Medium | Deferred |
 | — | Multi-connection SQLane (several connections in one SQLane) | 5 | High | Deferred |
@@ -187,6 +188,16 @@ Requested on 2026-12-07: a separate exe, with the list of connections on the lef
 - **Start**: each SQLane starts with the variables of its connection (Oracle client folder in front of `PATH`, `TNS_ADMIN`, `NLS_LANG`), like `sqlt-launcher` today, which the host replaces. Test button: load the client in a separate process, read its version and resolve the alias.
 - **On the SQLane side**: a `/profile=<name>` option that opens a saved profile. `/connect=` already exists but carries the password in clear on the command line, visible to other processes; the host never passes a password. Possibly, the environment in the title bar.
 - **Tabs, two variants to settle with a prototype**: (1) SQLane windows embedded in the host (cross-process `SetParent`, discouraged by Microsoft: shortcuts, focus, dialogs falling behind, DPI, linked message queues that freeze the host with a hung SQLane); (2) tabs that drive the SQLane windows (bring to front, position under the tab bar), without those traps.
+
+## 12. Markdown preview
+
+Requested on 2026-12-08: the reports (health, space) and the Markdown exports open as text, and reading them rendered needs an outside tool. SQLane should show them rendered itself.
+
+- **Engine, chosen by the user on 2026-12-08: WebView2** (Edge, Chromium), rather than the Internet Explorer engine (`CHtmlView`) that the grid value viewer (`OpenGrid/PopupViewer`) already uses. Microsoft no longer develops the latter, and it cannot run Mermaid; WebView2 will also serve the database diagram (item 4) and the answers of the AI assistant (item 5).
+- **Size**: the WebView2 runtime is part of Windows (preinstalled on Windows 11 and on up-to-date Windows 10, shared by every application) and is not shipped. SQLane adds the WebView2 loader, about 0.2 MB, linked statically into the exe, and the Markdown converter, about 0.1 MB. The fixed-version runtime shipped with the application (over 150 MB) is set aside: it would multiply the size of the portable archive by twenty. Without the runtime, SQLane opens the text as today.
+- **Conversion**: md4c (C, MIT licence, compatible with the GPL), which handles headings, tables, lists and code blocks, everything the reports write. The HTML gets a style sheet of its own, light or dark like the editor.
+- **Use**: a `.md` document opens in a rendered view, with a switch to the source, which stays editable and saved as today. Links open in the default browser; the view runs no script from the document.
+- **Prerequisites**: downloading the WebView2 SDK (Microsoft NuGet package, BSD licence, needed only to build) and md4c, with the user's approval; their licences go into `NOTICE.md`.
 
 ## Third-party libraries
 
