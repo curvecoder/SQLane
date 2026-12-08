@@ -195,6 +195,7 @@
 #define HID_VIEW_MARKDOWN_PREVIEW               0x1958E
 #define HID_SQL_SCHEMA_DIAGRAM                  0x1958F
 #define HID_DS_TABLE_DIAGRAM                    0x19590
+#define HID_SQL_TABLESPACE_SCRIPT               0x19591
  
 // Prompts (IDP_*) 
  
