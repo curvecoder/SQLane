@@ -122,6 +122,9 @@
     <Filter Include="ThirdParty\WebView2">
       <UniqueIdentifier>{644247f0-8d6c-4206-90dd-0147dc712b41}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Diagram">
+      <UniqueIdentifier>{3f6c2a91-7d48-4e05-b2a7-5c19e8d04b6e}</UniqueIdentifier>
+    </Filter>
     <Filter Include="SessionTools">
       <UniqueIdentifier>{8b41d6e2-5c3a-4f97-b1e8-7a2d90c6f453}</UniqueIdentifier>
     </Filter>
@@ -1048,6 +1051,15 @@
     </ClInclude>
     <ClInclude Include="SessionTools\SessionFormatter.h">
       <Filter>SessionTools</Filter>
+    </ClInclude>
+    <ClInclude Include="Diagram\DiagramReportTask.h">
+      <Filter>Diagram</Filter>
+    </ClInclude>
+    <ClInclude Include="Diagram\DiagramReportWriter.h">
+      <Filter>Diagram</Filter>
+    </ClInclude>
+    <ClInclude Include="Diagram\SchemaDiagram.h">
+      <Filter>Diagram</Filter>
     </ClInclude>
     <ClInclude Include="SessionTools\SessionScriptTasks.h">
       <Filter>SessionTools</Filter>
@@ -2440,6 +2452,15 @@
     </ClCompile>
     <ClCompile Include="SessionTools\SessionFormatter.cpp">
       <Filter>SessionTools</Filter>
+    </ClCompile>
+    <ClCompile Include="Diagram\DiagramReportTask.cpp">
+      <Filter>Diagram</Filter>
+    </ClCompile>
+    <ClCompile Include="Diagram\DiagramReportWriter.cpp">
+      <Filter>Diagram</Filter>
+    </ClCompile>
+    <ClCompile Include="Diagram\SchemaDiagram.cpp">
+      <Filter>Diagram</Filter>
     </ClCompile>
     <ClCompile Include="SessionTools\SessionScriptTasks.cpp">
       <Filter>SessionTools</Filter>

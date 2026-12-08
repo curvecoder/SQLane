@@ -18,7 +18,7 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 | 2 | Mécanisme commun des contrôles d'administration et rapport d'audit Markdown | 2 | Élevé | Faite en mode rapide (2026-12-07) |
 | 3 | Premier lot d'outils d'administration | 2 à 3 par outil | Élevé | En cours (occupation de l'espace, espace récupérable, clés étrangères sans index et objets invalides faits le 2026-12-07, sessions et blocages le 2026-12-08) |
 | 12 | Aperçu Markdown dans SQLane (WebView2) | 3 | Élevé | Fait (2026-12-08) |
-| 4 | Schéma de base en Mermaid ou DOT, puis en SVG | 2, puis 3 à 4 | Moyen | Retenue |
+| 4 | Schéma de base en Mermaid ou DOT, puis en SVG | 2, puis 3 à 4 | Moyen | Faite en Mermaid (2026-12-08) |
 | 5 | Assistant IA multi-fournisseurs, Claude d'abord | 2 à 3 | Élevé | Retenue |
 | 6 | Outils d'administration suivants | 1 à 2 par outil | Variable | Retenue |
 | 7 | Aspect Windows 11 : coins et survols arrondis | 1 à 2 | Moyen | Retenue |
@@ -123,6 +123,9 @@ Demandé le 2026-12-08 : les rapports (santé, espace) et les exports Markdown s
 
 1. **Mermaid (`erDiagram`) ou Graphviz (DOT)** : les tables, colonnes et clés étrangères viennent de `MetaDictionary`, et la disposition est laissée à l'outil de rendu. Le Mermaid s'insère directement dans un export Markdown.
 2. **SVG produit par SQLTools**, seulement si l'étape 1 ne suffit pas : il faut alors un algorithme de disposition propre.
+
+- **Décisions de l'utilisateur le 2026-12-08** : deux commandes, l'une pour une table et ses voisines, l'autre pour le schéma entier avec un plafond ; toutes les colonnes de chaque table ; Mermaid livré avec SQLane, pour que l'aperçu dessine le schéma sans aucun accès au réseau.
+- **Fait le 2026-12-08 (étape 1, Mermaid)** : **Diagram** dans le menu contextuel des tables du Schema Browser dessine les tables choisies et les tables du schéma qui leur sont liées par une clé étrangère, dans un sens ou dans l'autre ; **Tools > Schema Diagram** dessine le schéma courant, réduit à ses 60 tables les plus liées, les autres étant listées sous le schéma. Chaque table montre ses colonnes avec leur type, les marques PK, FK et UK, et NOT NULL. Un lien tire sa cardinalité de la clé : parent « exactement un » quand les colonnes de la clé sont obligatoires, enfant « zéro ou un » quand une clé primaire ou unique de l'enfant porte les mêmes colonnes, trait plein quand la clé fait partie de la clé primaire de l'enfant. Une table d'un autre schéma n'apparaît que par son nom. Le schéma est écrit en rapport Markdown sous `Reports\<base>` et ouvert avec son aperçu, qui exécute Mermaid 12.4.1 (licence MIT, 5,7 Mo, intégré à l'exécutable) sur les seuls blocs de schéma de la page ; le texte de la page n'exécute toujours aucun script. Code strict dans `Diagram/SchemaDiagram` et `Diagram/DiagramReportWriter`.
 
 ## 5. Assistant IA
 

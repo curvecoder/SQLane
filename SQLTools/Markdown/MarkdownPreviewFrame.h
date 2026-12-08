@@ -49,6 +49,8 @@ protected:
     HRESULT OnControllerCreated (HRESULT result, ICoreWebView2Controller* controller);
     void ConfigureWebView ();
     void NavigateToPage ();
+    bool HasDiagrams () const;
+    void DrawDiagrams ();
     void ShowFailure (const std::wstring& reason);
     void FitWebView ();
 

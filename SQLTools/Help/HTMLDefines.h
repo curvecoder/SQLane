@@ -193,6 +193,8 @@
 #define HID_SQL_SESSIONS_SCRIPT                 0x1958C
 #define HID_SQL_BLOCKING_SCRIPT                 0x1958D
 #define HID_VIEW_MARKDOWN_PREVIEW               0x1958E
+#define HID_SQL_SCHEMA_DIAGRAM                  0x1958F
+#define HID_DS_TABLE_DIAGRAM                    0x19590
  
 // Prompts (IDP_*) 
  
@@ -209,6 +211,7 @@
 #define HIDR_ES_FOLDER_OPTIONS                  0x200A9
 #define HIDR_CONNECT                            0x200BE
 #define HIDR_GRIDPOPUP_OPTIONS                  0x200CD
+#define HIDR_MERMAID_JS                         0x20117
 #define HIDR_DATA_GRID_HEADER_POPUP             0x200D6
 #define HIDR_DATAGRID                           0x2012D
  

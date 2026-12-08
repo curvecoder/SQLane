@@ -119,6 +119,7 @@
 #define IDI_CODE_OUTLINE_MONO           276
 #define IDI_SNIPPETS_STRONG             277
 #define IDI_SNIPPETS_MONO               278
+#define IDR_MERMAID_JS                  279
 #define IDI_CODE_OUTLINE                213
 #define IDR_DATA_GRID_HEADER_POPUP      214
 #define IDI_SNIPPETS                    215
@@ -603,14 +604,16 @@
 #define ID_SQL_SESSIONS_SCRIPT          38284
 #define ID_SQL_BLOCKING_SCRIPT          38285
 #define ID_VIEW_MARKDOWN_PREVIEW        38286
+#define ID_SQL_SCHEMA_DIAGRAM           38287
+#define ID_DS_TABLE_DIAGRAM             38288
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
-#define _APS_NEXT_RESOURCE_VALUE        279
-#define _APS_NEXT_COMMAND_VALUE         38287
+#define _APS_NEXT_RESOURCE_VALUE        280
+#define _APS_NEXT_COMMAND_VALUE         38289
 #define _APS_NEXT_CONTROL_VALUE         1422
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

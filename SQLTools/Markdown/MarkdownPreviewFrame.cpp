@@ -80,6 +80,46 @@ namespace
             ::ShellExecuteW(nullptr, L"open", uri, nullptr, nullptr, SW_SHOWNORMAL);
     }
 
+    // Mermaid, embedded in the executable, then the call that draws each diagram block of the page. The blocks
+    // are moved out of their <pre> first: Mermaid draws the elements it is given in their place. "strict" keeps
+    // the labels as text and the diagrams without links.
+    const std::wstring& DiagramScript ()
+    {
+        static const std::wstring script = []() -> std::wstring
+        {
+            const HINSTANCE module = AfxFindResourceHandle(MAKEINTRESOURCE(IDR_MERMAID_JS), RT_RCDATA);
+            const HRSRC resource = ::FindResourceW(module, MAKEINTRESOURCE(IDR_MERMAID_JS), RT_RCDATA);
+            const HGLOBAL loaded = resource ? ::LoadResource(module, resource) : nullptr;
+            const char* data = loaded ? static_cast<const char*>(::LockResource(loaded)) : nullptr;
+            if (!data)
+                return std::wstring();
+            return Text::wstr(std::string(data, ::SizeofResource(module, resource))) + LR"(
+;(function () {
+    var blocks = document.querySelectorAll('pre > code.language-mermaid');
+    if (!blocks.length || !window.mermaid) return;
+    var nodes = [];
+    blocks.forEach(function (code) {
+        var diagram = document.createElement('div');
+        diagram.className = 'mermaid';
+        diagram.textContent = code.textContent;
+        code.parentNode.replaceWith(diagram);
+        nodes.push(diagram);
+    });
+    var dark = getComputedStyle(document.documentElement).colorScheme === 'dark';
+    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default',
+                         maxTextSize: 1000000, maxEdges: 5000, er: { useMaxWidth: false } });
+    // Mermaid draws a generic error picture; its message, which names the line at fault, is shown below.
+    mermaid.run({ nodes: nodes }).catch(function (error) {
+        var message = document.createElement('pre');
+        message.textContent = String(error && error.message || error);
+        document.body.appendChild(message);
+    });
+})();
+)";
+        }();
+        return script;
+    }
+
     std::wstring HexResult (HRESULT result)
     {
         wchar_t text[16];
@@ -242,7 +282,8 @@ HRESULT MarkdownPreviewFrame::OnControllerCreated (HRESULT result, ICoreWebView2
 void MarkdownPreviewFrame::ConfigureWebView ()
 {
     // Nothing of the page runs: the Markdown is turned into HTML without scripts, and these settings hold even
-    // if some markup got through.
+    // if some markup got through. NavigateToPage turns JavaScript on for a page holding a diagram, whose policy
+    // still keeps it to the script SQLane runs there.
     ComPtr<ICoreWebView2Settings> settings;
     if (SUCCEEDED(m_webView->get_Settings(&settings)))
     {
@@ -271,6 +312,16 @@ void MarkdownPreviewFrame::ConfigureWebView ()
             return args->put_Cancel(TRUE);
         }).Get(), &token);
 
+    m_webView->add_NavigationCompleted(Callback<ICoreWebView2NavigationCompletedEventHandler>(
+        [hwnd](ICoreWebView2*, ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT
+        {
+            BOOL success = FALSE;
+            MarkdownPreviewFrame* frame = FromWindow(hwnd);
+            if (frame && SUCCEEDED(args->get_IsSuccess(&success)) && success)
+                frame->DrawDiagrams();
+            return S_OK;
+        }).Get(), &token);
+
     m_webView->add_NewWindowRequested(Callback<ICoreWebView2NewWindowRequestedEventHandler>(
         [](ICoreWebView2*, ICoreWebView2NewWindowRequestedEventArgs* args) -> HRESULT
         {
@@ -295,9 +346,28 @@ void MarkdownPreviewFrame::NavigateToPage ()
         const COREWEBVIEW2_COLOR light { 255, 0xFF, 0xFF, 0xFF };
         controller2->put_DefaultBackgroundColor(m_theme == Markdown::PageTheme::Dark ? dark : light);
     }
+    // Mermaid draws asynchronously, which needs JavaScript in the page: it is turned on for a page holding a
+    // diagram only. The policy of the page still lets no script of its own run, and its text has no markup.
+    ComPtr<ICoreWebView2Settings> settings;
+    if (SUCCEEDED(m_webView->get_Settings(&settings)))
+        settings->put_IsScriptEnabled(HasDiagrams() ? TRUE : FALSE);
+
     ++m_pendingNavigations;
     if (FAILED(m_webView->NavigateToString(m_html.c_str())))
         --m_pendingNavigations;
+}
+
+bool MarkdownPreviewFrame::HasDiagrams () const
+{
+    return m_html.find(L"language-mermaid") != std::wstring::npos && !DiagramScript().empty();
+}
+
+// Run only on a page that holds a diagram, so that the others do not pay for loading Mermaid.
+void MarkdownPreviewFrame::DrawDiagrams ()
+{
+    if (!m_webView || !HasDiagrams())
+        return;
+    m_webView->ExecuteScript(DiagramScript().c_str(), nullptr);
 }
 
 void MarkdownPreviewFrame::ShowFailure (const std::wstring& reason)

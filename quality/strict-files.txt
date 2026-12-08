@@ -151,3 +151,7 @@ SQLTools/SessionTools/UserSessions.cpp
 SQLTools/SessionTools/UserSessions.h
 SQLTools/SchemaTools/UnindexedForeignKeys.cpp
 SQLTools/SchemaTools/UnindexedForeignKeys.h
+SQLTools/Diagram/DiagramReportWriter.cpp
+SQLTools/Diagram/DiagramReportWriter.h
+SQLTools/Diagram/SchemaDiagram.cpp
+SQLTools/Diagram/SchemaDiagram.h

@@ -34,6 +34,7 @@
 #include "App/DbObjectNameFormatter.h"
 #include "Threading/TaskQueue.h"
 #include "TableTransformer/TableTransformer.h"
+#include "Diagram/DiagramReportTask.h"
 #include "App/ConnectionTasks.h"
 #include <App/ActivePrimeExecutionNote.h>
 
@@ -55,6 +56,7 @@ BEGIN_MESSAGE_MAP(DBBrowserTableList, DbBrowserList)
     ON_COMMAND(ID_SQL_QUICK_QUERY, OnQuery)
     ON_COMMAND(ID_DS_TRUNCATE, OnTruncate)
     ON_COMMAND(ID_DS_TRANSFORM_TABLE, OnTransformTable)
+    ON_COMMAND(ID_DS_TABLE_DIAGRAM, OnTableDiagram)
 END_MESSAGE_MAP()
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -259,6 +261,7 @@ void DBBrowserTableList::ExtendContexMenu (CMenu* pMenu)
 //    pMenu->AppendMenu(MF_STRING|grayed, ID_SQL_QUICK_QUERY, "&Query");                      
     pMenu->AppendMenu(MF_STRING|grayed, ID_DS_TRUNCATE, L"Tr&uncate");                   
     pMenu->AppendMenu(MF_STRING|grayed, ID_DS_TRANSFORM_TABLE, L"Create Transformation &Script");                   
+    pMenu->AppendMenu(MF_STRING|grayed, ID_DS_TABLE_DIAGRAM, L"&Diagram");
     pMenu->AppendMenu(MF_SEPARATOR);
 }
 
@@ -515,6 +518,22 @@ void DBBrowserTableList::OnTransformTable ()
         std::vector<unsigned int>::const_iterator it = data.begin();
         for (; it != data.end(); ++it)
             CTableTransformer::MakeScript(schema, GetObjectName(*it));
+    }
+    _DEFAULT_HANDLER_
+}
+
+void DBBrowserTableList::OnTableDiagram ()
+{
+    try { EXCEPTION_FRAME;
+
+        std::vector<unsigned int> data;
+        GetSelEntries(data);
+
+        std::vector<string> tables;
+        for (unsigned int entry : data)
+            tables.push_back(GetObjectName(entry));
+        if (!tables.empty())
+            Diagram::SubmitTableDiagramTask(GetSchema(), tables);
     }
     _DEFAULT_HANDLER_
 }
