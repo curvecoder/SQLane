@@ -20,13 +20,21 @@
 #include "stdafx.h"
 #include "App/FlatVisualStyle.h"
 #include "Controls/ScreenScale.h"
+#include "App/RoundedOutline.h"
+#include "OpenEditor/OEDocument.h"
+
+#include <dwmapi.h>
+#include <gdiplus.h>
+
+#pragma comment(lib, "dwmapi.lib")
 
 IMPLEMENT_DYNCREATE(FlatVisualStyle, CMFCVisualManagerWindows7)
 
 namespace
 {
-    // Windows 11 light palette. The chrome itself is the system button face (see CreateBrushes), so
-    // that dialog bars and child toolbars, which paint their own background with it, blend in.
+    // Windows 11 light palette. The chrome is white, or the system button face when the WhiteChrome setting
+    // is off (see ChromeColor), so that dialog bars and child toolbars, which paint their own background
+    // with the button face, blend in.
     constexpr COLORREF kAccent        = RGB(0, 103, 192);
     constexpr COLORREF kAccentHover   = RGB(25, 125, 210);
     constexpr COLORREF kAccentPressed = RGB(0, 84, 158);
@@ -37,10 +45,71 @@ namespace
     constexpr COLORREF kText          = RGB(26, 26, 26);
     constexpr COLORREF kInactiveText  = RGB(96, 96, 96);
     constexpr COLORREF kCaptionText   = RGB(255, 255, 255);
+    constexpr COLORREF kWhite         = RGB(255, 255, 255);
     constexpr int kAccentThickness = 2;
+    constexpr int kButtonRadius = 4;
+    constexpr int kTabRadius = 6;
+
+    Gdiplus::Color ToGdiplus(COLORREF color)
+    {
+        return Gdiplus::Color(255, GetRValue(color), GetGValue(color), GetBValue(color));
+    }
+
+    void AddOutline(Gdiplus::GraphicsPath& path, const CRect& rect, int radius, RoundedOutline::Corners corners)
+    {
+        const RoundedOutline::Box box{ rect.left, rect.top, rect.right, rect.bottom };
+        for (const RoundedOutline::Corner& corner : RoundedOutline::Outline(box, ScaleToScreen(radius), corners))
+        {
+            if (corner.diameter > 0)
+                path.AddArc(corner.left, corner.top, corner.diameter, corner.diameter, static_cast<Gdiplus::REAL>(corner.startAngle), 90.0f);
+            else
+                path.AddLine(corner.left, corner.top, corner.left, corner.top);
+        }
+        path.CloseFigure();
+    }
+
+    // GDI draws rounded rectangles without antialiasing, which leaves the small radii of Windows 11 jagged.
+    void FillRounded(CDC* pDC, const CRect& rect, COLORREF color, int radius, RoundedOutline::Corners corners = RoundedOutline::Corners::All)
+    {
+        Gdiplus::Graphics graphics(pDC->GetSafeHdc());
+        graphics.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+        // Integer coordinates fall on pixel edges, as for GDI fills, rather than on pixel centres.
+        graphics.SetPixelOffsetMode(Gdiplus::PixelOffsetModeHalf);
+        Gdiplus::GraphicsPath path;
+        AddOutline(path, rect, radius, corners);
+        const Gdiplus::SolidBrush brush(ToGdiplus(color));
+        graphics.FillPath(&brush, &path);
+    }
+
+    void FrameRounded(CDC* pDC, const CRect& rect, COLORREF color, int radius)
+    {
+        Gdiplus::Graphics graphics(pDC->GetSafeHdc());
+        graphics.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+        // A one pixel pen is centred on its line: on pixel centres, the last row and column inside the rectangle.
+        Gdiplus::GraphicsPath path;
+        AddOutline(path, CRect(rect.left, rect.top, rect.right - 1, rect.bottom - 1), radius, RoundedOutline::Corners::All);
+        const Gdiplus::Pen pen(ToGdiplus(color), 1.0f);
+        graphics.DrawPath(&pen, &path);
+    }
+
+    // Windows 11 rounds the menus, tooltips and the autocomplete list itself, but not the floating frames of
+    // MFC, which are plain popup windows. Before Windows 11 the attribute is unknown and the call fails.
+    bool RoundWindowCorners(const CWnd* pWnd)
+    {
+        if (pWnd == nullptr || pWnd->GetSafeHwnd() == nullptr)
+            return false;
+        const DWM_WINDOW_CORNER_PREFERENCE preference = DWMWCP_ROUND;
+        return SUCCEEDED(DwmSetWindowAttribute(pWnd->GetSafeHwnd(), DWMWA_WINDOW_CORNER_PREFERENCE, &preference, sizeof preference));
+    }
+
+    RoundedOutline::Corners TabCorners(const CMFCBaseTabCtrl* pTabWnd)
+    {
+        return pTabWnd->GetLocation() == CMFCBaseTabCtrl::LOCATION_BOTTOM ? RoundedOutline::Corners::Bottom : RoundedOutline::Corners::Top;
+    }
 }
 
 FlatVisualStyle::FlatVisualStyle()
+    : m_whiteChrome(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWhiteChrome())
 {
     // The base constructor refreshes the system colours before this class exists, so its own
     // OnUpdateSystemColors cannot have run yet.
@@ -73,21 +142,56 @@ void FlatVisualStyle::CreateBrushes()
 {
     m_brChrome.DeleteObject();
     m_brBorder.DeleteObject();
-    m_brChrome.CreateSolidBrush(GetGlobalData()->clrBarFace);
+    m_brChrome.CreateSolidBrush(ChromeColor());
     m_brBorder.CreateSolidBrush(kBorder);
+}
+
+COLORREF FlatVisualStyle::ChromeColor() const
+{
+    return m_whiteChrome ? kWhite : GetGlobalData()->clrBarFace;
+}
+
+COLORREF FlatVisualStyle::NativeToolBarColor()
+{
+    const FlatVisualStyle* pStyle = DYNAMIC_DOWNCAST(FlatVisualStyle, CMFCVisualManager::GetInstance());
+    return pStyle != nullptr && !UsesSystemColors() ? pStyle->ChromeColor() : ::GetSysColor(COLOR_BTNFACE);
+}
+
+// Windows 11 paints the title bar in a grey of its own: on a white chrome it gets the same white, so that the
+// frame reads as one surface. Windows 10 does not know the attribute and keeps its own caption, which is the
+// intended fallback.
+void FlatVisualStyle::MatchCaptionColor(const CWnd* pFrame)
+{
+    const FlatVisualStyle* pStyle = DYNAMIC_DOWNCAST(FlatVisualStyle, CMFCVisualManager::GetInstance());
+    if (pStyle == nullptr || !pStyle->m_whiteChrome || UsesSystemColors() || pFrame->GetSafeHwnd() == nullptr)
+        return;
+    const COLORREF color = kWhite;
+    DwmSetWindowAttribute(pFrame->GetSafeHwnd(), DWMWA_CAPTION_COLOR, &color, sizeof color);
+}
+
+// Windows 10 does not know the attribute either and keeps its own frame. In high contrast the border keeps the
+// colour of the system, as everything else this style draws.
+void FlatVisualStyle::ColorWindowBorder(const CWnd* pFrame, COLORREF color)
+{
+    if (UsesSystemColors() || pFrame->GetSafeHwnd() == nullptr)
+        return;
+    DwmSetWindowAttribute(pFrame->GetSafeHwnd(), DWMWA_BORDER_COLOR, &color, sizeof color);
 }
 
 COLORREF FlatVisualStyle::CaptionColor(BOOL bActive) const
 {
-    return bActive ? kAccent : GetGlobalData()->clrBarFace;
+    return bActive ? kAccent : ChromeColor();
 }
 
 // The Windows renderer paints a floating frame with the theme's small caption, the light blue frame of
 // Windows 7, around a flat caption and flat content.
-void FlatVisualStyle::DrawFloatingFrameBorder(CDC* pDC, const CRect& rectBorder)
+// A frame that Windows rounds gets its border from the system: a square one drawn here would be cut at
+// the corners.
+void FlatVisualStyle::DrawFloatingFrameBorder(CDC* pDC, const CRect& rectBorder, const CWnd* pFrame)
 {
     pDC->FillRect(rectBorder, &m_brChrome);
-    pDC->FrameRect(rectBorder, &m_brBorder);
+    if (!RoundWindowCorners(pFrame))
+        pDC->FrameRect(rectBorder, &m_brBorder);
 }
 
 void FlatVisualStyle::OnUpdateSystemColors()
@@ -100,8 +204,10 @@ void FlatVisualStyle::OnFillBarBackground(CDC* pDC, CBasePane* pBar, CRect rectC
 {
     const bool isToolBar = pBar->IsKindOf(RUNTIME_CLASS(CMFCToolBar)) && !pBar->IsKindOf(RUNTIME_CLASS(CMFCPopupMenuBar));
     const bool isDockSite = pBar->IsKindOf(RUNTIME_CLASS(CDockSite)) != FALSE;
+    // The status bar keeps the themed ground of the base renderer on the grey chrome, which it matches.
+    const bool isWhiteStatusBar = m_whiteChrome && pBar->IsKindOf(RUNTIME_CLASS(CMFCStatusBar));
 
-    if (UsesSystemColors() || (!isToolBar && !isDockSite))
+    if (UsesSystemColors() || (!isToolBar && !isDockSite && !isWhiteStatusBar))
     {
         CMFCVisualManagerWindows7::OnFillBarBackground(pDC, pBar, rectClient, rectClip, bNCArea);
         return;
@@ -121,11 +227,11 @@ void FlatVisualStyle::OnFillButtonInterior(CDC* pDC, CMFCToolBarButton* pButton,
     const bool isChecked = (pButton->m_nStyle & TBBS_CHECKED) != 0;
 
     if (state == ButtonsIsPressed)
-        pDC->FillSolidRect(rect, kPressed);
+        FillRounded(pDC, rect, kPressed, kButtonRadius);
     else if (state == ButtonsIsHighlighted)
-        pDC->FillSolidRect(rect, isChecked ? kChecked : kHover);
+        FillRounded(pDC, rect, isChecked ? kChecked : kHover, kButtonRadius);
     else if (isChecked)
-        pDC->FillSolidRect(rect, kChecked);
+        FillRounded(pDC, rect, kChecked, kButtonRadius);
 }
 
 void FlatVisualStyle::OnDrawButtonBorder(CDC* pDC, CMFCToolBarButton* pButton, CRect rect, CMFCVisualManager::AFX_BUTTON_STATE state)
@@ -139,7 +245,7 @@ void FlatVisualStyle::OnDrawButtonBorder(CDC* pDC, CMFCToolBarButton* pButton, C
     // Only a checked button keeps an outline: on a flat bar its fill alone is too faint to tell a
     // toggled option from a hovered one.
     if ((pButton->m_nStyle & TBBS_CHECKED) != 0)
-        pDC->Draw3dRect(rect, kAccent, kAccent);
+        FrameRounded(pDC, rect, kAccent, kButtonRadius);
 }
 
 void FlatVisualStyle::GetTabFrameColors(const CMFCBaseTabCtrl* pTabWnd, COLORREF& clrDark, COLORREF& clrBlack, COLORREF& clrHighlight,
@@ -153,7 +259,7 @@ void FlatVisualStyle::GetTabFrameColors(const CMFCBaseTabCtrl* pTabWnd, COLORREF
     // The tab control draws its frame as 3D edges from these colours; giving every edge the same
     // colour turns them into a single flat line.
     clrDark = clrBlack = clrHighlight = clrDarkShadow = clrLight = kBorder;
-    clrFace = GetGlobalData()->clrBarFace;
+    clrFace = ChromeColor();
     pbrFace = &m_brChrome;
     pbrBlack = &m_brBorder;
 }
@@ -190,26 +296,28 @@ void FlatVisualStyle::OnDrawTab(CDC* pDC, CRect rectTab, int iTab, BOOL bIsActiv
     }
 
     const COLORREF clrTab = pTabWnd->GetTabBkColor(iTab);
+    const RoundedOutline::Corners corners = TabCorners(pTabWnd);
 
     if (bIsActive)
     {
-        pDC->FillSolidRect(rectTab, clrTab != (COLORREF)-1 ? clrTab : GetGlobalData()->clrWindow);
+        FillRounded(pDC, rectTab, clrTab != (COLORREF)-1 ? clrTab : GetGlobalData()->clrWindow, kTabRadius, corners);
 
+        // The accent runs along the square edge, the one the tab shares with its content.
         const int accentThickness = ScaleToScreen(kAccentThickness);
         CRect rectAccent = rectTab;
-        if (pTabWnd->GetLocation() == CMFCBaseTabCtrl::LOCATION_BOTTOM)
-            rectAccent.top = rectAccent.bottom - accentThickness;
-        else
+        if (corners == RoundedOutline::Corners::Bottom)
             rectAccent.bottom = rectAccent.top + accentThickness;
+        else
+            rectAccent.top = rectAccent.bottom - accentThickness;
         pDC->FillSolidRect(rectAccent, kAccent);
     }
     else if (iTab == pTabWnd->GetHighlightedTab())
     {
-        pDC->FillSolidRect(rectTab, kHover);
+        FillRounded(pDC, rectTab, kHover, kTabRadius, corners);
     }
     else if (clrTab != (COLORREF)-1)
     {
-        pDC->FillSolidRect(rectTab, clrTab);
+        FillRounded(pDC, rectTab, clrTab, kTabRadius, corners);
     }
 
     OnDrawTabContent(pDC, rectTab, iTab, bIsActive, pTabWnd, bIsActive ? kText : kInactiveText);
@@ -224,7 +332,7 @@ void FlatVisualStyle::OnDrawTabCloseButton(CDC* pDC, CRect rect, const CMFCBaseT
     }
 
     if (bIsHighlighted && !bIsDisabled)
-        pDC->FillSolidRect(rect, bIsPressed ? kPressed : kHover);
+        FillRounded(pDC, rect, bIsPressed ? kPressed : kHover, kButtonRadius);
 
     CMenuImages::Draw(pDC, CMenuImages::IdClose, rect, bIsDisabled ? CMenuImages::ImageGray : CMenuImages::ImageDkGray);
 }
@@ -287,7 +395,7 @@ void FlatVisualStyle::OnDrawMiniFrameBorder(CDC* pDC, CPaneFrameWnd* pFrameWnd, 
         return;
     }
 
-    DrawFloatingFrameBorder(pDC, rectBorder);
+    DrawFloatingFrameBorder(pDC, rectBorder, pFrameWnd);
 }
 
 void FlatVisualStyle::OnDrawFloatingToolbarBorder(CDC* pDC, CMFCBaseToolBar* pToolBar, CRect rectBorder, CRect rectBorderSize)
@@ -298,5 +406,5 @@ void FlatVisualStyle::OnDrawFloatingToolbarBorder(CDC* pDC, CMFCBaseToolBar* pTo
         return;
     }
 
-    DrawFloatingFrameBorder(pDC, rectBorder);
+    DrawFloatingFrameBorder(pDC, rectBorder, pToolBar->GetParentMiniFrame());
 }

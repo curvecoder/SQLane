@@ -291,6 +291,13 @@ public:
     // The name of an IconStyle (App/IconStyle.h), kept as text so that a name this version does not know
     // is not lost when the settings are written back.
     OES_PROPERTY(std::string, IconStyle, "Colour")
+    // The menus, toolbars, panes and tab strips on a white ground instead of the system button face
+    // (App/FlatVisualStyle), read once at startup.
+    OES_PROPERTY(bool, WhiteChrome, true)
+    // The 1-pixel border Windows 11 draws around the main window, in WindowBorderColor (a COLORREF, by
+    // default the light blue RGB(153, 201, 239)) instead of the system colour; read once at startup.
+    OES_PROPERTY(bool, WindowBorderColored, true)
+    OES_PROPERTY(int, WindowBorderColor, 0xEFC999)
     OES_PROPERTY(bool, MDITabsOnTop, true)
     OES_PROPERTY(bool, MDITabsAutoColor, false)
     OES_PROPERTY(bool, MDITabsDocumentMenuButton, false)

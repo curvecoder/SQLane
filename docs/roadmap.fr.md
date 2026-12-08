@@ -16,12 +16,12 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 |:---:|---|:---:|:---:|---|
 | 1 | Export Markdown des données et du plan d'exécution | 1 | Moyen | Faite (2026-12-06) |
 | 2 | Mécanisme commun des contrôles d'administration et rapport d'audit Markdown | 2 | Élevé | Faite en mode rapide (2026-12-07) |
-| 3 | Premier lot d'outils d'administration | 2 à 3 par outil | Élevé | En cours (occupation de l'espace, espace récupérable, clés étrangères sans index et objets invalides faits le 2026-12-07, sessions et blocages le 2026-12-08) |
+| 3 | Premier lot d'outils d'administration | 2 à 3 par outil | Élevé | Faite (occupation de l'espace, espace récupérable, clés étrangères sans index et objets invalides le 2026-12-07 ; sessions, blocages, seuils, tablespaces et utilisateurs le 2026-12-08) |
 | 12 | Aperçu Markdown dans SQLane (WebView2) | 3 | Élevé | Fait (2026-12-08) |
 | 4 | Schéma de base en Mermaid ou DOT, puis en SVG | 2, puis 3 à 4 | Moyen | Faite en Mermaid (2026-12-08) |
 | 5 | Assistant IA multi-fournisseurs, Claude d'abord | 2 à 3 | Élevé | Retenue |
 | 6 | Outils d'administration suivants | 1 à 2 par outil | Variable | Retenue |
-| 7 | Aspect Windows 11 : coins et survols arrondis | 1 à 2 | Moyen | Retenue |
+| 7 | Aspect Windows 11 : coins et survols arrondis | 1 à 2 | Moyen | Étapes 1 et 2 faites (2026-12-08) |
 | 8 | Icônes en couleur et remplacement des dernières icônes de SQLTools 2.5 | 2 | Moyen | Fait (2026-12-07) |
 | 9 | Comparateur de schémas entre deux bases | 3 | Élevé | Retenue |
 | 10 | Favoris : fichiers et connexions | 2 | Moyen | Retenue |
@@ -163,6 +163,7 @@ Demandé le 2026-12-06 : un aspect plus arrondi, proche de l'Explorateur de Wind
 
 - **Coins arrondis** des fenêtres que MFC dessine lui-même et que Windows 11 laisse carrées : menus déroulants et contextuels, bulles d'aide, volets et barres d'outils flottants, liste d'autocomplétion. Un appel `DwmSetWindowAttribute(DWMWA_WINDOW_CORNER_PREFERENCE)` à leur création ; sans effet sous Windows 10. Complexité 1.
 - **Survols et onglets arrondis** dans `FlatVisualStyle` : surlignage arrondi (rayon d'environ 4 px) des boutons de barre d'outils, onglets aux coins supérieurs arrondis avec une barre d'accent sur l'onglet actif, palette proche de Windows 11 (cadre gris très clair, contenu blanc), Segoe UI Variable si la police est présente. Le contraste élevé reste rendu au système. Complexité 1 à 2.
+- **Étapes 1 et 2 faites le 2026-12-08**, vérifiées sur des captures avant et après. Windows 11 arrondit déjà les menus, les bulles d'aide et la liste d'autocomplétion de SQLane, et donne déjà aux menus un surlignage arrondi : seuls les volets et barres d'outils flottants restaient carrés, et ils reçoivent désormais les coins arrondis, le bord et l'ombre du système. Les surlignages de la barre d'outils, les boutons cochés, les onglets (arrondis du côté extérieur, la barre d'accent du côté de leur contenu) et les boutons de fermeture des onglets sont dessinés avec l'anticrénelage de GDI+. Segoe UI Variable a été essayée puis écartée : le texte paraissait identique et les bandes d'onglets prenaient 3 pixels de haut. Code strict dans `App/RoundedOutline`. Les barres d'outils, les volets, les bandes d'onglets, la barre d'état, l'encadré de connexion et la barre d'outils du volet des résultats prennent aussi un fond blanc, comme la barre de menus native l'avait déjà, de même que la barre de titre de la fenêtre principale sous Windows 11 ; *White menus, toolbars and panes* (Tools > Settings > Editor > General, activé par défaut, pris en compte au démarrage suivant) rend le gris du système. Sous Windows 11, la bordure de 1 pixel de la fenêtre principale est tracée en bleu clair, RGB(153, 201, 239), que *Colour the window border* désactive et que *Window border colour* change (même page, au démarrage suivant) ; Windows trace cette bordure opaque, si bien que la teinte pastel tient lieu de la transparence demandée.
 - **Ensuite, au vu du résultat** : menus dessinés par SQLane au lieu du rendu Windows 7 hérité (espacements et surlignage arrondi). Complexité 2.
 - **Écartés** : fond Mica de la barre de titre (le cadre d'ancrage MFC devrait être rendu transparent et repeint entièrement) et, comme déjà décidé, mode sombre complet et ruban. La grille et l'éditeur gardent leur dessin.
 - Essai : captures avant et après sur le second écran, validées par l'utilisateur avant le commit.

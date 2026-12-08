@@ -16,12 +16,12 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 |:---:|---|:---:|:---:|---|
 | 1 | Markdown export of data and execution plan | 1 | Medium | Done (2026-12-06) |
 | 2 | Common mechanism for administration checks, and Markdown audit report | 2 | High | Done in quick mode (2026-12-07) |
-| 3 | First set of administration tools | 2 to 3 per tool | High | In progress (space usage, reclaimable space, unindexed foreign keys and invalid objects done on 2026-12-07, sessions and blocking on 2026-12-08) |
+| 3 | First set of administration tools | 2 to 3 per tool | High | Done (space usage, reclaimable space, unindexed foreign keys and invalid objects on 2026-12-07; sessions, blocking, thresholds, tablespaces and users on 2026-12-08) |
 | 12 | Markdown preview in SQLane (WebView2) | 3 | High | Done (2026-12-08) |
 | 4 | Database diagram in Mermaid or DOT, then in SVG | 2, then 3 to 4 | Medium | Done in Mermaid (2026-12-08) |
 | 5 | Multi-provider AI assistant, Claude first | 2 to 3 | High | Kept |
 | 6 | Further administration tools | 1 to 2 per tool | Varies | Kept |
-| 7 | Windows 11 look: rounded corners and hover highlights | 1 to 2 | Medium | Kept |
+| 7 | Windows 11 look: rounded corners and hover highlights | 1 to 2 | Medium | Steps 1 and 2 done (2026-12-08) |
 | 8 | Colour icons, and replacement of the last SQLTools 2.5 icons | 2 | Medium | Done (2026-12-07) |
 | 9 | Schema comparison between two databases | 3 | High | Kept |
 | 10 | Favourites: files and connections | 2 | Medium | Kept |
@@ -163,6 +163,7 @@ Requested on 2026-12-06: a more rounded look, close to the Windows 11 File Explo
 
 - **Rounded corners** on the windows that MFC draws itself and that Windows 11 leaves square: drop-down and context menus, tooltips, floating panes and toolbars, the autocompletion list. One `DwmSetWindowAttribute(DWMWA_WINDOW_CORNER_PREFERENCE)` call when they are created; no effect on Windows 10. Complexity 1.
 - **Rounded hover highlights and tabs** in `FlatVisualStyle`: rounded highlight (radius of about 4 px) on toolbar buttons, tabs with rounded top corners and an accent bar on the active tab, a palette close to Windows 11 (very light grey frame, white content), Segoe UI Variable if the font is installed. High contrast is still left to the system. Complexity 1 to 2.
+- **Steps 1 and 2 done on 2026-12-08**, checked on before and after captures. Windows 11 already rounds the menus, the tooltips and the autocompletion list of SQLane, and already gives the menus a rounded highlight: only the floating panes and toolbars were left square, and they now get the rounded corners, border and shadow of the system. The toolbar highlights, the checked buttons, the tabs (rounded on their outer side, the accent bar on the side next to their content) and the tab close buttons are drawn with GDI+ antialiasing. Segoe UI Variable was tried and left out: the text looked the same and the tab strips grew 3 pixels taller. Strict code in `App/RoundedOutline`. The toolbars, panes, tab strips, status bar, connection box and the toolbar of the result pane also get a white ground, as the native menu bar already had, and so does the title bar of the main window on Windows 11; *White menus, toolbars and panes* (Tools > Settings > Editor > General, on by default, taken into account at the next start) brings back the grey of the system. On Windows 11 the 1-pixel border of the main window is drawn in a light blue, RGB(153, 201, 239), which *Colour the window border* turns off and *Window border colour* changes (same page, at the next start); Windows draws that border opaque, so the pastel colour stands in for the transparency asked for.
 - **Then, depending on the result**: menus drawn by SQLane instead of the inherited Windows 7 rendering (spacing and rounded highlight). Complexity 2.
 - **Rejected**: Mica background in the title bar (the MFC docking frame would have to be made transparent and fully repainted) and, as already decided, a full dark mode and the ribbon. The grid and the editor keep their own drawing.
 - Trial: before and after screenshots on the second screen, approved by the user before the commit.

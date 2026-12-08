@@ -30,6 +30,7 @@
 #include "OpenEditor/OESettings.h"
 #include "PropTree/PropTreeItemStatic.h"
 #include "PropTree/PropTreeItemCombo.h"
+#include "PropTree/PropTreeItemColor.h"
 
 	using OpenEditor::SettingsCatalog;
 
@@ -117,6 +118,9 @@ private:
 	CPropTreeItemStatic* m_pSaveMainWindowPosition;
 	CPropTreeItemCombo*  m_pKeymapLayout;
 	CPropTreeItemCombo*  m_pIconStyle;
+	CPropTreeItemStatic* m_pWhiteChrome;
+	CPropTreeItemStatic* m_pWindowBorderColored;
+	CPropTreeItemColor*  m_pWindowBorderColor;
 	CPropTreeItemCombo*  m_pLocale;
 	CPropTreeItemCombo*  m_pEncoding;
 	CPropTreeItemStatic* m_pAsciiAsUtf8;

@@ -956,6 +956,9 @@
     <ClInclude Include="App\IconStyle.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="App\RoundedOutline.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClInclude Include="App\ToolbarImageList.h">
       <Filter>App</Filter>
     </ClInclude>
@@ -2370,6 +2373,9 @@
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="App\IconStyle.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="App\RoundedOutline.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="App\ToolbarImageList.cpp">

@@ -172,6 +172,9 @@ COEGeneralPageTree::COEGeneralPageTree (SettingsCatalog& catalog)
 	, m_pSaveMainWindowPosition(nullptr)
 	, m_pKeymapLayout(nullptr)
 	, m_pIconStyle(nullptr)
+	, m_pWhiteChrome(nullptr)
+	, m_pWindowBorderColored(nullptr)
+	, m_pWindowBorderColor(nullptr)
 	, m_pLocale(nullptr)
 	, m_pEncoding(nullptr)
 	, m_pAsciiAsUtf8(nullptr)
@@ -314,6 +317,21 @@ void COEGeneralPageTree::BuildTree ()
 		_T("How the icons of the toolbars are drawn: in two tones by function family, with a strong fill, or in grey only. Takes effect only after you exit and restart."),
 		&iconStyles[0], (int)iconStyles.size(), nIconStyle);
 	m_lIconStyle = m_pIconStyle->GetItemValue();
+
+	m_pWhiteChrome = InsertCheckedStatic(m_tree, m_pGeneralGroup,
+		_T("White menus, toolbars and panes"),
+		_T("Draw the menu bar, the toolbars, the panes and the tab strips on a white ground, as Windows 11 does, instead of the grey of the system. Takes effect only after you exit and restart."),
+		s->GetWhiteChrome());
+
+	m_pWindowBorderColored = InsertCheckedStatic(m_tree, m_pGeneralGroup,
+		_T("Colour the window border"),
+		_T("Draw the thin border Windows 11 puts around the main window in the colour below instead of the colour of the system. Takes effect only after you exit and restart."),
+		s->GetWindowBorderColored());
+
+	m_pWindowBorderColor = InsertColor(m_tree, m_pGeneralGroup,
+		_T("Window border colour"),
+		_T("The colour of the border of the main window, when \"Colour the window border\" is on. Takes effect only after you exit and restart."),
+		static_cast<COLORREF>(s->GetWindowBorderColor()));
 
 	// The classic page selected the stored locale with CB_FINDSTRINGEXACT and, when it
 	// was in none of the presets, left the combo with NO selection - which wrote an
@@ -528,6 +546,9 @@ BOOL COEGeneralPageTree::ApplyValues ()
 	// the ANSI conversion instead.
 	settings->SetKeymapLayout(Text::str(GetListText(m_pKeymapLayout, m_keymapLayouts)), OpenEditor::Notify::No);
 	settings->SetIconStyle(Text::str(GetListText(m_pIconStyle, m_iconStyleNames)), OpenEditor::Notify::No);
+	settings->SetWhiteChrome(m_pWhiteChrome->IsChecked() ? true : false, OpenEditor::Notify::No);
+	settings->SetWindowBorderColored(m_pWindowBorderColored->IsChecked() ? true : false, OpenEditor::Notify::No);
+	settings->SetWindowBorderColor(static_cast<int>(m_pWindowBorderColor->GetItemValue()), OpenEditor::Notify::No);
 	settings->SetLocale(Text::str(GetListText(m_pLocale, s_localeList,
 		(int)_countof(s_localeList))), OpenEditor::Notify::No);
 

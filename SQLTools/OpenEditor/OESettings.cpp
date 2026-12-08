@@ -186,7 +186,7 @@ std::vector<const SettingAware<Owner>*> Pointers(const std::array<SettingAware<O
 }
 
 // The order of the rows is the order of the attributes in the settings files.
-constexpr std::array<SettingAware<GlobalSettings>, 147> globalSettingsTable{{
+constexpr std::array<SettingAware<GlobalSettings>, 150> globalSettingsTable{{
     OES_SETTING(GlobalSettings, PrintBlackAndWhite),
     OES_SETTING(GlobalSettings, PrintLineNumbers),
     OES_SETTING(GlobalSettings, PrintHeader),
@@ -252,6 +252,9 @@ constexpr std::array<SettingAware<GlobalSettings>, 147> globalSettingsTable{{
     OES_SETTING(GlobalSettings, Locale),
     OES_SETTING(GlobalSettings, KeymapLayout),
     OES_SETTING(GlobalSettings, IconStyle),
+    OES_SETTING(GlobalSettings, WhiteChrome),
+    OES_SETTING(GlobalSettings, WindowBorderColored),
+    OES_SETTING(GlobalSettings, WindowBorderColor),
     OES_SETTING(GlobalSettings, MDITabsOnTop),
     OES_SETTING(GlobalSettings, MDITabsAutoColor),
     OES_SETTING(GlobalSettings, MDITabsDocumentMenuButton),

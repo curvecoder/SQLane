@@ -217,6 +217,12 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
     // FRM
     CMFCVisualManager::SetDefaultManager(RUNTIME_CLASS(FlatVisualStyle));
+    FlatVisualStyle::MatchCaptionColor(this);
+    {
+        const OpenEditor::GlobalSettingsPtr settings = COEDocument::GetSettingsCatalog().GetGlobalSettings();
+        if (settings->GetWindowBorderColored())
+            FlatVisualStyle::ColorWindowBorder(this, static_cast<COLORREF>(settings->GetWindowBorderColor()));
+    }
     // The large toolbar images are drawn at 24 px for the 16 px ones, not at MFC's default double size.
     CMFCToolBar::m_dblLargeImageRatio = 1.5;
     // From 150 % the toolbars load their 24 px images, which MFC would otherwise enlarge by the
