@@ -168,6 +168,7 @@ public:
 	afx_msg void OnSqlSessionsScript();
 	afx_msg void OnSqlBlockingScript();
 	afx_msg void OnSqlTablespaceScript();
+	afx_msg void OnSqlUserScript();
 	afx_msg void OnSqlSchemaDiagram();
 	afx_msg void OnSQLToolsOnTheWeb();
     afx_msg void OnAppSettingsFoder();

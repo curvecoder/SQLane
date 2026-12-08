@@ -131,6 +131,9 @@
     <Filter Include="SchemaTools">
       <UniqueIdentifier>{3c9e5b1a-7d24-4f8e-a6b0-52d1e9f04c87}</UniqueIdentifier>
     </Filter>
+    <Filter Include="UserTools">
+      <UniqueIdentifier>{525c1a6d-cbc9-4c0d-955d-7febc85a457d}</UniqueIdentifier>
+    </Filter>
     <Filter Include="SpaceTools">
       <UniqueIdentifier>{771a671d-28c8-4f95-9ff7-577cb44ac091}</UniqueIdentifier>
     </Filter>
@@ -1021,6 +1024,15 @@
     </ClInclude>
     <ClInclude Include="SpaceTools\TablespaceScriptTask.h">
       <Filter>SpaceTools</Filter>
+    </ClInclude>
+    <ClInclude Include="UserTools\UserScript.h">
+      <Filter>UserTools</Filter>
+    </ClInclude>
+    <ClInclude Include="UserTools\UserScriptTask.h">
+      <Filter>UserTools</Filter>
+    </ClInclude>
+    <ClInclude Include="Text\PasswordClauseMasker.h">
+      <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="SpaceTools\ReclaimScriptWriter.h">
       <Filter>SpaceTools</Filter>
@@ -2431,6 +2443,15 @@
     </ClCompile>
     <ClCompile Include="SpaceTools\TablespaceScriptTask.cpp">
       <Filter>SpaceTools</Filter>
+    </ClCompile>
+    <ClCompile Include="UserTools\UserScript.cpp">
+      <Filter>UserTools</Filter>
+    </ClCompile>
+    <ClCompile Include="UserTools\UserScriptTask.cpp">
+      <Filter>UserTools</Filter>
+    </ClCompile>
+    <ClCompile Include="Text\PasswordClauseMasker.cpp">
+      <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="SpaceTools\ReclaimScriptWriter.cpp">
       <Filter>SpaceTools</Filter>
