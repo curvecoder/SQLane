@@ -114,10 +114,10 @@ struct DiagramReportTask : Threading::Task
 
 } // namespace
 
-void SubmitSchemaDiagramTask ()
+void SubmitSchemaDiagramTask (const std::string& owner)
 {
     Threading::BkgdRequestQueue::Get().Push(
-        Threading::TaskPtr(new DiagramReportTask(std::string(), {}, std::filesystem::path())));
+        Threading::TaskPtr(new DiagramReportTask(owner, {}, std::filesystem::path())));
 }
 
 void SubmitTableDiagramTask (const std::string& owner, const std::vector<std::string>& tables,

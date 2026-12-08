@@ -27,9 +27,9 @@ namespace Diagram {
 
 // Read the dictionary on the open connection in the background, then write the diagram report under
 // Reports\<database> in the settings folder and open it with its preview. The schema diagram draws the
-// current schema, cut to its most linked tables; the table diagram draws the tables given and their
-// neighbours. A target rewrites that report in place.
-void SubmitSchemaDiagramTask();
+// schema given (the current schema when none is given), cut to its most linked tables; the table diagram
+// draws the tables given and their neighbours. A target rewrites that report in place.
+void SubmitSchemaDiagramTask(const std::string& owner);
 void SubmitTableDiagramTask(const std::string& owner, const std::vector<std::string>& tables,
                             const std::filesystem::path& target = std::filesystem::path());
 
