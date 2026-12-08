@@ -36,7 +36,8 @@ LabelWithWaitBar::LabelWithWaitBar()
     m_animation(false),
     m_nTextPosition(DT_CENTER),
     m_dwLastArmTick(0),
-    m_nStallTimeoutMs(0)
+    m_nStallTimeoutMs(0),
+    m_backColor(CLR_NONE)
 {
 }
 
@@ -97,7 +98,7 @@ void LabelWithWaitBar::DrawItem (LPDRAWITEMSTRUCT lpDrawItemStruct)
 {
     if (lpDrawItemStruct)
     {
-        DWORD bkColor = GetSysColor(COLOR_3DFACE);
+        DWORD bkColor = m_backColor != CLR_NONE ? m_backColor : GetSysColor(COLOR_3DFACE);
         HBRUSH hbrush = CreateSolidBrush(bkColor);
         ::FillRect(lpDrawItemStruct->hDC, &lpDrawItemStruct->rcItem, hbrush);
         ::DeleteObject(hbrush);

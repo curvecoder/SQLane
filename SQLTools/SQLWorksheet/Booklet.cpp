@@ -28,6 +28,7 @@
 #include "ExplainPlanView2.h"
 #include "ExplainPlanTextView.h"
 #include "App/ToolbarImageList.h"
+#include "App/FlatVisualStyle.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -199,6 +200,7 @@ BEGIN_MESSAGE_MAP(CBooklet, CView)
     ON_WM_ERASEBKGND()
     ON_MESSAGE_VOID(WM_IDLEUPDATECMDUI, OnIdleUpdateCmdUI)
     ON_NOTIFY(TBN_DROPDOWN, BOOKLET_TOOLBAR_ID, OnPlanDropDown)
+    ON_NOTIFY(NM_CUSTOMDRAW, BOOKLET_TOOLBAR_ID, OnToolbarCustomDraw)
     ON_COMMAND(ID_BOOKLET_SQL_PLAN_TEXT, OnPlanText)
     ON_COMMAND(ID_BOOKLET_SQL_PLAN_TREE, OnPlanTree)
 END_MESSAGE_MAP()
@@ -374,6 +376,21 @@ void CBooklet::OnInitialUpdate()
 BOOL CBooklet::OnEraseBkgnd (CDC*)
 {
     return FALSE;
+}
+
+// The native toolbar erases itself with the system button face: its ground is painted over with the one of
+// the docking frame toolbars before the buttons are drawn, so that it matches them on a white chrome.
+void CBooklet::OnToolbarCustomDraw (NMHDR* pNMHDR, LRESULT* pResult)
+{
+    const NMCUSTOMDRAW* pDraw = reinterpret_cast<const NMCUSTOMDRAW*>(pNMHDR);
+    if (pDraw->dwDrawStage == CDDS_PREPAINT)
+    {
+        CRect rect;
+        m_toolbar.GetClientRect(rect);
+        ::SetBkColor(pDraw->hdc, FlatVisualStyle::NativeToolBarColor());
+        ::ExtTextOut(pDraw->hdc, 0, 0, ETO_OPAQUE, rect, nullptr, 0, nullptr);
+    }
+    *pResult = CDRF_DODEFAULT;
 }
 
 

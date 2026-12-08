@@ -103,6 +103,8 @@ SQLTools/MetaDictionary/DictionarySession.cpp
 SQLTools/MetaDictionary/DictionarySession.h
 SQLTools/App/IconStyle.cpp
 SQLTools/App/IconStyle.h
+SQLTools/App/RoundedOutline.cpp
+SQLTools/App/RoundedOutline.h
 SQLTools/HealthCheck/CheckRunner.cpp
 SQLTools/HealthCheck/CheckRunner.h
 SQLTools/HealthCheck/Finding.h

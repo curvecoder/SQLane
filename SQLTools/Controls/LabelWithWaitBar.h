@@ -36,6 +36,7 @@ class LabelWithWaitBar : public CStatic
     UINT     m_nTextPosition;
     DWORD    m_dwLastArmTick;      // GetTickCount() of the last StartAnimation(true)
     UINT     m_nStallTimeoutMs;    // animation watchdog, 0 = disabled
+    COLORREF m_backColor;          // CLR_NONE: the system button face
 
 public:
 	LabelWithWaitBar ();
@@ -45,6 +46,8 @@ public:
     void SetText (LPCTSTR pText, COLORREF color);
     void AlignLeft ()                               { m_nTextPosition = DT_LEFT; }
     void AlignCenter ()                             { m_nTextPosition = DT_CENTER; }
+    // The ground of the label, so that it matches the toolbar it sits on; CLR_NONE for the button face.
+    void SetBackColor (COLORREF color)              { m_backColor = color; }
     void StartAnimation (bool);
 
     // Animation watchdog.

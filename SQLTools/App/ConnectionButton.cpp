@@ -19,6 +19,7 @@
 
 #include "stdafx.h"
 #include "App/ConnectionButton.h"
+#include "App/FlatVisualStyle.h"
 
 
 IMPLEMENT_SERIAL(ConnectionButton, CMFCToolBarButton, 1)
@@ -90,6 +91,7 @@ void ConnectionButton::OnChangeParentWnd (CWnd* pWndParent)
         hfont = (HFONT)::GetStockObject(SYSTEM_FONT);
 
     m_pLabel->SendMessage(WM_SETFONT, (WPARAM)hfont, (LPARAM)TRUE);
+    m_pLabel->SetBackColor(FlatVisualStyle::NativeToolBarColor());
 
 }
 

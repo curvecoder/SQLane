@@ -19,10 +19,13 @@
 
 #pragma once
 
-// Flat rendering of the docking frame - toolbars, document and pane tabs, pane captions - on a neutral
-// grey chrome with a single accent colour, in the manner of current Windows applications.
+// Flat rendering of the docking frame - toolbars, document and pane tabs, pane captions - on a white or
+// neutral grey chrome (the WhiteChrome setting) with a single accent colour, in the manner of current
+// Windows applications.
 // Everything it does not draw itself (menus, combo boxes, status bar, check boxes, scroll buttons)
 // stays with the Windows 7 renderer it derives from, so those parts keep following the system theme.
+// The highlights and tabs are rounded as in Windows 11, whose rounded corners the floating frames also
+// get from the system.
 // In high contrast mode every override hands back to that renderer: the user's system colours win.
 class FlatVisualStyle : public CMFCVisualManagerWindows7
 {
@@ -49,15 +52,26 @@ public:
     void OnDrawMiniFrameBorder(CDC* pDC, CPaneFrameWnd* pFrameWnd, CRect rectBorder, CRect rectBorderSize) override;
     void OnDrawFloatingToolbarBorder(CDC* pDC, CMFCBaseToolBar* pToolBar, CRect rectBorder, CRect rectBorderSize) override;
 
+    // The ground for the native toolbars that panes create themselves: the chrome of the active style, or
+    // the system button face when this style is not the active one or hands back to the system colours.
+    static COLORREF NativeToolBarColor();
+    // Gives the title bar of the frame the white of the chrome, when the active style draws one.
+    static void MatchCaptionColor(const CWnd* pFrame);
+    // Draws the 1-pixel border Windows 11 puts around the frame in the given colour.
+    static void ColorWindowBorder(const CWnd* pFrame, COLORREF color);
+
 private:
     static bool UsesSystemColors();
     static bool DrawsTabsOf(const CMFCBaseTabCtrl* pTabWnd);
     static bool IsPopupMenuItem(const CMFCToolBarButton* pButton);
 
     void CreateBrushes();
+    COLORREF ChromeColor() const;
     COLORREF CaptionColor(BOOL bActive) const;
-    void DrawFloatingFrameBorder(CDC* pDC, const CRect& rectBorder);
+    void DrawFloatingFrameBorder(CDC* pDC, const CRect& rectBorder, const CWnd* pFrame);
 
+    // Read once: the setting takes effect at the next start, as the icon style does.
+    const bool m_whiteChrome;
     CBrush m_brChrome;
     CBrush m_brBorder;
 };
