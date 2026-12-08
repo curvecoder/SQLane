@@ -19,6 +19,8 @@ ipch/
 *.exe
 *.dll
 # The WebView2 loader, from the Microsoft.Web.WebView2 package, shipped beside SQLane.exe.
+# x64/ above ignores the folder itself, so it is let through first.
+!SQLTools/ThirdParty/WebView2/x64/
 !SQLTools/ThirdParty/WebView2/x64/WebView2Loader.dll
 !SQLTools/ThirdParty/WebView2/x86/WebView2Loader.dll
 *.lib
