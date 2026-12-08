@@ -27,6 +27,7 @@ copy ..\SQLTools\License.txt			%PACKAGE%
 copy ..\SQLTools\History.txt			%PACKAGE%
 copy ..\README.md				%PACKAGE%
 copy ..\NOTICE.md				%PACKAGE%
+copy ..\SQLTools\ThirdParty\WebView2\x86\WebView2Loader.dll	%PACKAGE%
 
 mkdir %PACKAGE%\Launcher
 copy ..\_output_\Release\sqlt-launcher.exe .\%PACKAGE%\Launcher

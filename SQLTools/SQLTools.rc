@@ -744,13 +744,17 @@ BEGIN
     BEGIN
         MENUITEM "E&xtract Schema DDL...",      ID_SQL_EXTRACT_SCHEMA
         MENUITEM "&Table Transformation Helper...", ID_SQL_TABLE_TRANSFORMER
-        MENUITEM "Database &Health Report",    ID_SQL_HEALTH_REPORT
-        MENUITEM "Space &Usage Report",        ID_SQL_SPACE_USAGE_REPORT
-        MENUITEM "&Reclaimable Space Script...", ID_SQL_RECLAIM_SPACE_SCRIPT
-        MENUITEM "Unindexed &Foreign Keys Script", ID_SQL_FK_INDEX_SCRIPT
-        MENUITEM "In&valid Objects Script",    ID_SQL_RECOMPILE_SCRIPT
-        MENUITEM "Se&ssions Script",           ID_SQL_SESSIONS_SCRIPT
-        MENUITEM "&Blocking Sessions Script",  ID_SQL_BLOCKING_SCRIPT
+        MENUITEM SEPARATOR
+        POPUP "&Administration"
+        BEGIN
+            MENUITEM "Database &Health Report",    ID_SQL_HEALTH_REPORT
+            MENUITEM "Space &Usage Report",        ID_SQL_SPACE_USAGE_REPORT
+            MENUITEM "&Reclaimable Space Script...", ID_SQL_RECLAIM_SPACE_SCRIPT
+            MENUITEM "Unindexed &Foreign Keys Script", ID_SQL_FK_INDEX_SCRIPT
+            MENUITEM "In&valid Objects Script",    ID_SQL_RECOMPILE_SCRIPT
+            MENUITEM "Se&ssions Script",           ID_SQL_SESSIONS_SCRIPT
+            MENUITEM "&Blocking Sessions Script",  ID_SQL_BLOCKING_SCRIPT
+        END
         MENUITEM SEPARATOR
         MENUITEM "&Settings...",                ID_APP_SETTINGS
         MENUITEM SEPARATOR
@@ -876,6 +880,7 @@ BEGIN
         MENUITEM "&File Panel",                 ID_VIEW_FILE_PANEL
         MENUITEM "&Open Files",                 ID_VIEW_OPEN_FILES
         MENUITEM "&History",                    ID_VIEW_HISTORY
+        MENUITEM "&Markdown Preview",           ID_VIEW_MARKDOWN_PREVIEW
         MENUITEM SEPARATOR
         MENUITEM "St&atus Bar",                 ID_VIEW_STATUS_BAR
     END
@@ -1098,13 +1103,17 @@ BEGIN
     BEGIN
         MENUITEM "E&xtract Schema DDL...",      ID_SQL_EXTRACT_SCHEMA
         MENUITEM "&Table Transformation Helper...", ID_SQL_TABLE_TRANSFORMER
-        MENUITEM "Database &Health Report",    ID_SQL_HEALTH_REPORT
-        MENUITEM "Space &Usage Report",        ID_SQL_SPACE_USAGE_REPORT
-        MENUITEM "&Reclaimable Space Script...", ID_SQL_RECLAIM_SPACE_SCRIPT
-        MENUITEM "Unindexed &Foreign Keys Script", ID_SQL_FK_INDEX_SCRIPT
-        MENUITEM "In&valid Objects Script",    ID_SQL_RECOMPILE_SCRIPT
-        MENUITEM "Se&ssions Script",           ID_SQL_SESSIONS_SCRIPT
-        MENUITEM "&Blocking Sessions Script",  ID_SQL_BLOCKING_SCRIPT
+        MENUITEM SEPARATOR
+        POPUP "&Administration"
+        BEGIN
+            MENUITEM "Database &Health Report",    ID_SQL_HEALTH_REPORT
+            MENUITEM "Space &Usage Report",        ID_SQL_SPACE_USAGE_REPORT
+            MENUITEM "&Reclaimable Space Script...", ID_SQL_RECLAIM_SPACE_SCRIPT
+            MENUITEM "Unindexed &Foreign Keys Script", ID_SQL_FK_INDEX_SCRIPT
+            MENUITEM "In&valid Objects Script",    ID_SQL_RECOMPILE_SCRIPT
+            MENUITEM "Se&ssions Script",           ID_SQL_SESSIONS_SCRIPT
+            MENUITEM "&Blocking Sessions Script",  ID_SQL_BLOCKING_SCRIPT
+        END
         MENUITEM SEPARATOR
         MENUITEM "&Settings...",                ID_APP_SETTINGS
         MENUITEM SEPARATOR
@@ -1633,6 +1642,7 @@ BEGIN
     ID_SQL_RECOMPILE_SCRIPT "Write the blocks that compile the invalid objects in a SQL script, without running it\nInvalid Objects Script"
     ID_SQL_SESSIONS_SCRIPT  "Write the user sessions, their SQL and the statements that would kill them in a SQL script, without running it\nSessions Script"
     ID_SQL_BLOCKING_SCRIPT  "Write who blocks whom and the statements that would kill the blockers in a SQL script, without running it\nBlocking Sessions Script"
+    ID_VIEW_MARKDOWN_PREVIEW "Show the document rendered as Markdown in the preview window\nMarkdown Preview"
 END
 
 STRINGTABLE

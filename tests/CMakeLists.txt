@@ -61,6 +61,7 @@ add_executable(sqltools_strict_tests
     SqlArenaTests.cpp
     SqlNumberTests.cpp
     InvalidObjectsTests.cpp
+    MarkdownPageTests.cpp
     UnindexedForeignKeysTests.cpp
     SqlFormatTests.cpp
     SqlPlusLaunchTests.cpp

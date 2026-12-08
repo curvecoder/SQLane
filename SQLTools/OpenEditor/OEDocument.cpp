@@ -57,6 +57,7 @@
 #include "OpenEditor/OEPrintPageSetup.h"
 #include "OpenEditor/OEEditingPageTree.h"
 #include "OpenEditor/OEBlockPageTree.h"
+#include "Markdown/MarkdownPreviewFrame.h"
 #include "OpenEditor/OEClassPageTree.h"
 #include "OpenEditor/OESettings.h"
 #include "OpenEditor/OEFileInfoDlg.h"
@@ -106,6 +107,7 @@ BEGIN_MESSAGE_MAP(COEDocument, CDocument)
     //}}AFX_MSG_MAP
     ON_COMMAND(ID_FILE_RELOAD, OnFileReload)
     ON_UPDATE_COMMAND_UI(ID_FILE_RELOAD, OnUpdate_FileReload)
+    ON_COMMAND(ID_VIEW_MARKDOWN_PREVIEW, OnViewMarkdownPreview)
     ON_UPDATE_COMMAND_UI(ID_FILE_SYNC_LOCATION, OnUpdate_FileLocation)
     ON_UPDATE_COMMAND_UI(ID_FILE_COPY_LOCATION, OnUpdate_FileLocation)
     ON_UPDATE_COMMAND_UI(ID_INDICATOR_ENCODING,  OnUpdate_EncodingInd)
@@ -1862,6 +1864,15 @@ void COEDocument::OnWatchedFileChanged ()
             else // do not want to see the same notofication again
                 CFileWatchClient::UpdateWatchInfo();
         }
+    }
+    _OE_DEFAULT_HANDLER_
+}
+
+void COEDocument::OnViewMarkdownPreview ()
+{
+    try { EXCEPTION_FRAME;
+
+        ShowMarkdownPreview(*this);
     }
     _OE_DEFAULT_HANDLER_
 }

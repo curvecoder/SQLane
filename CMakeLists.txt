@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 # The application itself is built by SQLTools/SQLTools.vcxproj (MFC, MSBuild). This project builds and
 # tests the part of the code base that does not depend on MFC, so that it can be checked by the harness
 # (verify.ps1) on Windows and on Linux.
-project(SQLToolsCore LANGUAGES CXX)
+project(SQLToolsCore LANGUAGES C CXX)
 
 option(WARNINGS_AS_ERRORS "Treat warnings as errors in the strict files" OFF)
 option(SQLTOOLS_SANITIZERS "Enable ASan and UBSan (GCC/Clang)" OFF)
@@ -41,6 +41,12 @@ target_include_directories(boost_regex_posix SYSTEM PUBLIC "${boost_root}")
 target_compile_definitions(boost_regex_posix PUBLIC BOOST_REGEX_NO_LIB BOOST_REGEX_STATIC_LINK)
 target_compile_features(boost_regex_posix PUBLIC cxx_std_17)
 
+# md4c, vendored with the application (SQLTools/ThirdParty): the Markdown preview turns text into HTML with it.
+# C code built apart from the strict files, like Boost.Regex.
+set(md4c_root "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools/ThirdParty/md4c")
+add_library(md4c STATIC "${md4c_root}/md4c.c" "${md4c_root}/md4c-html.c" "${md4c_root}/entity.c")
+target_include_directories(md4c SYSTEM PUBLIC "${md4c_root}")
+
 # The strict library is built from quality/strict-files.txt, the list verify.ps1 judges: a file added
 # there is compiled with warnings as errors and measured for coverage without touching this script.
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/quality/strict-files.txt" strict_sources REGEX "^[^#].*\\.cpp$")
@@ -49,7 +55,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_
 
 add_library(sqltools_strict STATIC ${strict_sources})
 target_include_directories(sqltools_strict PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/SQLTools" "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options boost_regex_posix)
+target_link_libraries(sqltools_strict PUBLIC sqltools_strict_options boost_regex_posix md4c)
 
 # The editor's legacy sources (EditContext, Storage, UndoStack, Settings, LanguageSupportFactory and its language
 # supports) and the dictionary loaders of MetaDictionary, compiled outside the strict rules so that they can be

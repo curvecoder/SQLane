@@ -320,6 +320,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 public:
     afx_msg void OnFileReload();
+    afx_msg void OnViewMarkdownPreview();
     afx_msg void OnUpdate_FileReload(CCmdUI *pCmdUI);
     afx_msg void OnUpdate_FileLocation(CCmdUI *pCmdUI);
     afx_msg void OnUpdate_EncodingInd(CCmdUI* pCmdUI);
