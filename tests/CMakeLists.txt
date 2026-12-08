@@ -64,6 +64,8 @@ add_executable(sqltools_strict_tests
     InvalidObjectsTests.cpp
     TablespaceScriptTests.cpp
     CancelRequestTests.cpp
+    PasswordClauseMaskerTests.cpp
+    UserScriptTests.cpp
     MarkdownPageTests.cpp
     UnindexedForeignKeysTests.cpp
     SqlFormatTests.cpp

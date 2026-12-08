@@ -23,6 +23,7 @@
 #include "App/SQLTools.h"
 #include "HistorySource.h"
 #include "HistoryFileStore.h"
+#include "Text/PasswordClauseMasker.h"
 
     using namespace std;
     using namespace OG2;
@@ -63,7 +64,8 @@ void HistorySource::OnSettingsChanged ()
 
 void HistorySource::AddStatement (time_t startTime, const string& duration, const string& connectDesc, const string& sqlSttm)
 {
-    string sttm = sqlSttm;
+    // A password set by the statement is never kept: the history is saved to disk and shown to anyone at the screen.
+    string sttm = Text::MaskPasswordClauses(sqlSttm);
     std::string::size_type end = sttm.find_last_not_of(" \t\n\r");
     if (end != sttm.size() && end != std::string::npos)
         sttm.resize(end+1);

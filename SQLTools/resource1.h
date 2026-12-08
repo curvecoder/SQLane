@@ -607,6 +607,7 @@
 #define ID_SQL_SCHEMA_DIAGRAM           38287
 #define ID_DS_TABLE_DIAGRAM             38288
 #define ID_SQL_TABLESPACE_SCRIPT        38289
+#define ID_SQL_USER_SCRIPT              38290
 
 // Next default values for new objects
 // 
@@ -614,7 +615,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
 #define _APS_NEXT_RESOURCE_VALUE        280
-#define _APS_NEXT_COMMAND_VALUE         38290
+#define _APS_NEXT_COMMAND_VALUE         38291
 #define _APS_NEXT_CONTROL_VALUE         1422
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
