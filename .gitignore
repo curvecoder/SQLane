@@ -18,6 +18,9 @@ ipch/
 *.lastbuildstate
 *.exe
 *.dll
+# The WebView2 loader, from the Microsoft.Web.WebView2 package, shipped beside SQLane.exe.
+!SQLTools/ThirdParty/WebView2/x64/WebView2Loader.dll
+!SQLTools/ThirdParty/WebView2/x86/WebView2Loader.dll
 *.lib
 *.exp
 *.res

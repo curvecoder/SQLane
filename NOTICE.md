@@ -34,6 +34,8 @@ Added in this version:
 | Component | Author | Licence | Use |
 |---|---|---|---|
 | Fluent UI System Icons | Microsoft | MIT (`SQLTools/res/FluentSystemIcons-LICENSE.txt`) | Toolbar images, built into the executable |
+| md4c 0.6.0 | Martin Mitáš | MIT (`SQLTools/ThirdParty/md4c/LICENSE.md`) | Markdown to HTML for the preview, built into the executable |
+| WebView2 SDK 1.0.4370.26 | Microsoft | BSD 3-clause (`SQLTools/ThirdParty/WebView2/LICENSE.txt`) | Headers, and the loader `WebView2Loader.dll` shipped beside the executable |
 | doctest 2.5.3 | Viktor Kirilov | MIT | Unit tests only, downloaded when the tests are built, not in the executable |
 | jscpd 5.4.2 | Andrey Kucherenko | MIT | Code duplication measurement, development tool only |
 

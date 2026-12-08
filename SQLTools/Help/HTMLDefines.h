@@ -192,6 +192,7 @@
 #define HID_SQL_RECOMPILE_SCRIPT                0x1958B
 #define HID_SQL_SESSIONS_SCRIPT                 0x1958C
 #define HID_SQL_BLOCKING_SCRIPT                 0x1958D
+#define HID_VIEW_MARKDOWN_PREVIEW               0x1958E
  
 // Prompts (IDP_*) 
  

@@ -22,6 +22,7 @@
 
 #include "HealthCheck/DatabaseIdentity.h"
 #include "HealthCheck/ReportLocation.h"
+#include "Markdown/MarkdownPreviewFrame.h"
 #include "OpenEditor/OEDocument.h"
 #include "Platform/ConfigFilesLocator.h"
 #include "Text/MyUtf.h"
@@ -100,7 +101,11 @@ void SaveAndOpenReport(const std::string& database, const std::wstring& fileStem
     // "Text" is what the Markdown export of the grid uses for the same reason.
     if (CDocument* document = AfxGetApp()->OpenDocumentFile(report.c_str()))
         if (COEDocument* editorDocument = DYNAMIC_DOWNCAST(COEDocument, document))
+        {
             editorDocument->SetClassSetting("Text");
+            // A report is read more than edited: it is shown rendered as well, beside its text.
+            ShowMarkdownPreview(*editorDocument);
+        }
 }
 
 void SaveAndOpenScript(const std::string& database, const std::wstring& fileStem, const std::string& sql)

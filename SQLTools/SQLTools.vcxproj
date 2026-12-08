@@ -114,7 +114,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>.;OpenEditor;ThirdParty;ThirdParty\ARG\include;ThirdParty\boost_1_88_0;ThirdParty\libxlsxwriter\include;ThirdParty\libxlsxwriter\include\xlsxwriter\third_party;ThirdParty\zlib;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;OpenEditor;ThirdParty;ThirdParty\ARG\include;ThirdParty\boost_1_88_0;ThirdParty\libxlsxwriter\include;ThirdParty\libxlsxwriter\include\xlsxwriter\third_party;ThirdParty\zlib;ThirdParty\md4c;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>DINKUMWARE_CE;WIN32;_DEBUG;_WINDOWS;_AFXDLL;BUILD_TYPE=1;TIXML_USE_STL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <ExceptionHandling>
@@ -171,7 +171,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>.;OpenEditor;ThirdParty;ThirdParty\ARG\include;ThirdParty\boost_1_88_0;ThirdParty\libxlsxwriter\include;ThirdParty\libxlsxwriter\include\xlsxwriter\third_party;ThirdParty\zlib;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;OpenEditor;ThirdParty;ThirdParty\ARG\include;ThirdParty\boost_1_88_0;ThirdParty\libxlsxwriter\include;ThirdParty\libxlsxwriter\include\xlsxwriter\third_party;ThirdParty\zlib;ThirdParty\md4c;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>DINKUMWARE_CE;WIN32;_DEBUG;_WINDOWS;_AFXDLL;BUILD_TYPE=1;TIXML_USE_STL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <ExceptionHandling>
@@ -235,7 +235,7 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <OmitFramePointers>true</OmitFramePointers>
-      <AdditionalIncludeDirectories>.;OpenEditor;ThirdParty;ThirdParty\ARG\include;ThirdParty\boost_1_88_0;ThirdParty\libxlsxwriter\include;ThirdParty\libxlsxwriter\include\xlsxwriter\third_party;ThirdParty\zlib;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;OpenEditor;ThirdParty;ThirdParty\ARG\include;ThirdParty\boost_1_88_0;ThirdParty\libxlsxwriter\include;ThirdParty\libxlsxwriter\include\xlsxwriter\third_party;ThirdParty\zlib;ThirdParty\md4c;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;BUILD_TYPE=3;TIXML_USE_STL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <ExceptionHandling>
@@ -295,7 +295,7 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <OmitFramePointers>true</OmitFramePointers>
-      <AdditionalIncludeDirectories>.;OpenEditor;ThirdParty;ThirdParty\ARG\include;ThirdParty\boost_1_88_0;ThirdParty\libxlsxwriter\include;ThirdParty\libxlsxwriter\include\xlsxwriter\third_party;ThirdParty\zlib;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;OpenEditor;ThirdParty;ThirdParty\ARG\include;ThirdParty\boost_1_88_0;ThirdParty\libxlsxwriter\include;ThirdParty\libxlsxwriter\include\xlsxwriter\third_party;ThirdParty\zlib;ThirdParty\md4c;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;BUILD_TYPE=3;TIXML_USE_STL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <ExceptionHandling>
@@ -923,6 +923,13 @@
     <ClInclude Include="SchemaTools\ForeignKeyIndexScriptTask.h" />
     <ClInclude Include="SchemaTools\InvalidObjects.h" />
     <ClInclude Include="SchemaTools\RecompileScriptTask.h" />
+    <ClInclude Include="Markdown\MarkdownPage.h" />
+    <ClInclude Include="Markdown\MarkdownPreviewFrame.h" />
+    <ClInclude Include="ThirdParty\md4c\md4c.h" />
+    <ClInclude Include="ThirdParty\md4c\md4c-html.h" />
+    <ClInclude Include="ThirdParty\md4c\entity.h" />
+    <ClInclude Include="ThirdParty\WebView2\include\WebView2.h" />
+    <ClInclude Include="ThirdParty\WebView2\include\WebView2EnvironmentOptions.h" />
     <ClInclude Include="SessionTools\BlockingSessions.h" />
     <ClInclude Include="SessionTools\SessionFormatter.h" />
     <ClInclude Include="SessionTools\SessionScriptTasks.h" />
@@ -1884,6 +1891,43 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="SchemaTools\RecompileScriptTask.cpp" />
+    <ClCompile Include="Markdown\MarkdownPage.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Markdown\MarkdownPreviewFrame.cpp" />
+    <ClCompile Include="ThirdParty\md4c\md4c.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\md4c\md4c-html.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="ThirdParty\md4c\entity.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+      </PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="SessionTools\BlockingSessions.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
@@ -2212,6 +2256,16 @@
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="res\sqltools.manifest" />
+  </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="ThirdParty\WebView2\x64\WebView2Loader.dll">
+      <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
+      <FileType>Document</FileType>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="ThirdParty\WebView2\x86\WebView2Loader.dll">
+      <ExcludedFromBuild Condition="'$(Platform)'=='x64'">true</ExcludedFromBuild>
+      <FileType>Document</FileType>
+    </CopyFileToFolders>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
