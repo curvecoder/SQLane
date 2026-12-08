@@ -782,6 +782,9 @@
     <ClInclude Include="Dialogs\GridPageTree.h">
       <Filter>Dialogs</Filter>
     </ClInclude>
+    <ClInclude Include="Dialogs\AdministrationPageTree.h">
+      <Filter>Dialogs</Filter>
+    </ClInclude>
     <ClInclude Include="Dialogs\ObjectViewerPageTree.h">
       <Filter>Dialogs</Filter>
     </ClInclude>
@@ -2145,6 +2148,9 @@
       <Filter>Dialogs</Filter>
     </ClCompile>
     <ClCompile Include="Dialogs\GridPageTree.cpp">
+      <Filter>Dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="Dialogs\AdministrationPageTree.cpp">
       <Filter>Dialogs</Filter>
     </ClCompile>
     <ClCompile Include="Dialogs\ObjectViewerPageTree.cpp">

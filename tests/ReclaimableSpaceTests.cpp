@@ -435,3 +435,23 @@ TEST_CASE("WriteReclaimScript_WhenSegmentsWereNotMeasured_CountsThem")
 
     CHECK(Contains(script, "-- 4 segments could not be measured"));
 }
+
+TEST_CASE("ReclaimLimitsFromSettings_WhenGivenMegabytes_ConvertsThemToBytes")
+{
+    const SpaceTools::ReclaimLimits limits = SpaceTools::ReclaimLimitsFromSettings({25, 30, 50});
+
+    CHECK(limits.minimumSegmentBytes == 25ULL * 1024ULL * 1024ULL);
+    CHECK(limits.minimumReclaimablePercent == 30);
+    CHECK(limits.minimumFileGainBytes == 50ULL * 1024ULL * 1024ULL);
+}
+
+TEST_CASE("ReclaimLimitsFromSettings_WhenAValueIsOutsideItsRange_KeepsItsDefault")
+{
+    const SpaceTools::ReclaimLimits defaults;
+
+    const SpaceTools::ReclaimLimits limits = SpaceTools::ReclaimLimitsFromSettings({0, 100, -5});
+
+    CHECK(limits.minimumSegmentBytes == defaults.minimumSegmentBytes);
+    CHECK(limits.minimumReclaimablePercent == defaults.minimumReclaimablePercent);
+    CHECK(limits.minimumFileGainBytes == defaults.minimumFileGainBytes);
+}

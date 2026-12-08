@@ -209,6 +209,14 @@ public:
     OES_DECL_STREAMABLE_PROPERTY(bool,   AutocompleteInsertColumnsOnSeparateLines);
     OES_DECL_STREAMABLE_PROPERTY(bool,   AutocompleteUseLeadingComma);
 
+    // Administration tools (roadmap item 3): thresholds of the health report and limits of the reclaimable space.
+    OES_DECL_STREAMABLE_PROPERTY(int,    AdminTablespaceWarningPercent);
+    OES_DECL_STREAMABLE_PROPERTY(int,    AdminTablespaceCriticalPercent);
+    OES_DECL_STREAMABLE_PROPERTY(int,    AdminPasswordExpiryWarningDays);
+    OES_DECL_STREAMABLE_PROPERTY(int,    AdminReclaimMinimumSegmentMegabytes);
+    OES_DECL_STREAMABLE_PROPERTY(int,    AdminReclaimMinimumPercent);
+    OES_DECL_STREAMABLE_PROPERTY(int,    AdminReclaimMinimumFileGainMegabytes);
+
     typedef std::vector<VisualAttributesSet> Vasets;
     Vasets m_vasets;
 

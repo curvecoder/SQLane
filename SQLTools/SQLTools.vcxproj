@@ -791,6 +791,7 @@
     <ClInclude Include="Dialogs\ConfirmationDlg.h" />
     <ClInclude Include="Dialogs\DDLPageTree.h" />
     <ClInclude Include="Dialogs\GridPageTree.h" />
+    <ClInclude Include="Dialogs\AdministrationPageTree.h" />
     <ClInclude Include="Dialogs\ObjectViewerPageTree.h" />
     <ClInclude Include="Dialogs\PropServerScriptPageTree.h" />
     <ClInclude Include="Dialogs\SchemaList.h" />
@@ -1528,6 +1529,7 @@
     <ClCompile Include="Dialogs\ConfirmationDlg.cpp" />
     <ClCompile Include="Dialogs\DDLPageTree.cpp" />
     <ClCompile Include="Dialogs\GridPageTree.cpp" />
+    <ClCompile Include="Dialogs\AdministrationPageTree.cpp" />
     <ClCompile Include="Dialogs\ObjectViewerPageTree.cpp" />
     <ClCompile Include="Dialogs\PropServerScriptPageTree.cpp" />
     <ClCompile Include="Dialogs\SchemaList.cpp" />
