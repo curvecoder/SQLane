@@ -50,6 +50,7 @@
 #include "SessionTools/SessionScriptTasks.h"
 #include "SpaceTools/ReclaimScriptTask.h"
 #include "SpaceTools/SpaceUsageReportTask.h"
+#include "SpaceTools/TablespaceScriptTask.h"
 
 
 using namespace OpenEditor;
@@ -536,6 +537,15 @@ void CSQLToolsApp::OnSqlBlockingScript()
     try { EXCEPTION_FRAME;
 
         SessionTools::SubmitBlockingScriptTask();
+    }
+    _DEFAULT_HANDLER_
+}
+
+void CSQLToolsApp::OnSqlTablespaceScript()
+{
+    try { EXCEPTION_FRAME;
+
+        SpaceTools::SubmitTablespaceScriptTask();
     }
     _DEFAULT_HANDLER_
 }

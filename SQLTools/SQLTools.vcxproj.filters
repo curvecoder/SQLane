@@ -1016,6 +1016,12 @@
     <ClInclude Include="SpaceTools\ReclaimScriptTask.h">
       <Filter>SpaceTools</Filter>
     </ClInclude>
+    <ClInclude Include="SpaceTools\TablespaceScript.h">
+      <Filter>SpaceTools</Filter>
+    </ClInclude>
+    <ClInclude Include="SpaceTools\TablespaceScriptTask.h">
+      <Filter>SpaceTools</Filter>
+    </ClInclude>
     <ClInclude Include="SpaceTools\ReclaimScriptWriter.h">
       <Filter>SpaceTools</Filter>
     </ClInclude>
@@ -2418,6 +2424,12 @@
       <Filter>SpaceTools</Filter>
     </ClCompile>
     <ClCompile Include="SpaceTools\ReclaimScriptTask.cpp">
+      <Filter>SpaceTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SpaceTools\TablespaceScript.cpp">
+      <Filter>SpaceTools</Filter>
+    </ClCompile>
+    <ClCompile Include="SpaceTools\TablespaceScriptTask.cpp">
       <Filter>SpaceTools</Filter>
     </ClCompile>
     <ClCompile Include="SpaceTools\ReclaimScriptWriter.cpp">

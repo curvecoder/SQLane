@@ -918,6 +918,8 @@
     <ClInclude Include="SpaceTools\ReclaimableSpace.h" />
     <ClInclude Include="SpaceTools\ReclaimScriptTask.h" />
     <ClInclude Include="SpaceTools\ReclaimScriptWriter.h" />
+    <ClInclude Include="SpaceTools\TablespaceScript.h" />
+    <ClInclude Include="SpaceTools\TablespaceScriptTask.h" />
     <ClInclude Include="Text\SqlNameQuoter.h" />
     <ClInclude Include="HealthCheck\ScriptTitleWriter.h" />
     <ClInclude Include="HealthCheck\UserSchemaFilter.h" />
@@ -1858,6 +1860,13 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="SpaceTools\ReclaimScriptTask.cpp" />
+    <ClCompile Include="SpaceTools\TablespaceScript.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SpaceTools\TablespaceScriptTask.cpp" />
     <ClCompile Include="Text\SqlNameQuoter.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
