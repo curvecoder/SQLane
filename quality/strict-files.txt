@@ -139,6 +139,8 @@ SQLTools/SpaceTools/SpaceUsageReportWriter.cpp
 SQLTools/SpaceTools/SpaceUsageReportWriter.h
 SQLTools/SpaceTools/TablespaceScript.cpp
 SQLTools/SpaceTools/TablespaceScript.h
+SQLTools/Threading/CancelRequest.cpp
+SQLTools/Threading/CancelRequest.h
 SQLTools/SchemaTools/ForeignKeyIndexScriptWriter.cpp
 SQLTools/SchemaTools/ForeignKeyIndexScriptWriter.h
 SQLTools/SchemaTools/InvalidObjects.cpp

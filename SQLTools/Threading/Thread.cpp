@@ -21,6 +21,7 @@
 #include "App/SQLTools.h"
 #include "Threading/Thread.h"
 #include "Threading/TaskQueue.h"
+#include "Threading/CancelRequest.h"
 #include "Threading/MessageOnlyWindow.h"
 #include <OCI8/Statement.h>
 #include <App/ConnectionTasks.h>
@@ -100,9 +101,15 @@ UINT ThreadProc (LPVOID)
 
                         bool is_open = connect.IsOpen();
 
+                        Threading::ClearCancelRequest();
                         try
                         {
                             taskPtr->DoInBackground(connect);
+                        }
+                        catch (const OCI8::UserCancel& x)
+                        {
+                            taskPtr->SetError(x.what());
+                            taskPtr->SetCancelled();
                         }
                         catch (const std::exception& x) 
                         { 
@@ -112,6 +119,7 @@ UINT ThreadProc (LPVOID)
                         catch (CUserException*)
                         {
                             taskPtr->SetError("User canceled operation!"); 
+                            taskPtr->SetCancelled();
                         }
                         catch (...)
                         {

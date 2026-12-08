@@ -70,6 +70,8 @@ protected:
     void ReloadAtSameScroll ();
     void RestoreScroll ();
     void TryRestoreScroll ();
+    void WatchRerun ();
+    void EndRerunWatch ();
     bool HasDiagrams () const;
     void DrawDiagrams ();
     void ShowFailure (const std::wstring& reason);
@@ -87,9 +89,11 @@ protected:
     afx_msg void OnTimer (UINT_PTR nIDEvent);
     afx_msg void OnRefresh ();
     afx_msg void OnRerun ();
+    afx_msg void OnStop ();
 
 private:
     CButton m_rerun;
+    CButton m_stop;
     CButton m_refresh;
     Microsoft::WRL::ComPtr<ICoreWebView2Controller> m_controller;
     Microsoft::WRL::ComPtr<ICoreWebView2> m_webView;
@@ -107,6 +111,10 @@ private:
     int m_scrollY = 0;
     // Attempts left to bring the page back to m_scrollY; 0 when no restore is under way.
     int m_restoreAttempts = 0;
+    // A report run again from this tab: Stop cancels it while it runs. The run starts once the background
+    // thread takes the task, so the watch waits for it a few seconds before giving up.
+    bool m_rerunStarted = false;
+    int m_rerunWaitTicks = 0;
     // Set when WebView2 cannot run: painted in place of the page.
     std::wstring m_failure;
 };

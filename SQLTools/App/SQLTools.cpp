@@ -43,6 +43,7 @@ using namespace Gdiplus;
 #include "DatabaseBrowser/ObjectTree_Builder.h"
 #include "Threading/Thread.h"
 #include "Threading/TaskQueue.h"
+#include "Threading/CancelRequest.h"
 #include "Threading/MessageOnlyWindow.h"
 #include "OpenEditor/OEWorkspaceStore.h"
 #include "OpenEditor/OEParseQueue.h"
@@ -720,6 +721,11 @@ void CSQLToolsApp::OnServerBackground_ResultQueueNotEmpty ()
                     Global::SetStatusText(message, true);
                 }
             }
+            else if (task->IsCancelled())
+            {
+                task->ReturnErrorInForeground();
+                Global::SetStatusText("BkgrThread: Task \"" + task->GetName() + "\" cancelled.", true);
+            }
             else
             {
                 task->ReturnErrorInForeground();
@@ -845,7 +851,8 @@ void CSQLToolsApp::OnUpdateSqlCancel(CCmdUI *pCmdUI)
 using namespace Threading;
 struct BackgroundTask_ResetActivePrimeExecution : Task
 {
-    BackgroundTask_ResetActivePrimeExecution() : Task("Reset active execution indicator", 0) {}
+    // Silent: the status bar keeps saying that the task was cancelled.
+    BackgroundTask_ResetActivePrimeExecution() : Task("Reset active execution indicator", 0) { SetSilent(true); }
 
     void DoInBackground(OciConnect& connect) {}
 
@@ -870,6 +877,7 @@ void CSQLToolsApp::DoCancel (bool silent)
             )
             {
                 m_BreakHandler->Break();
+                Threading::RequestCancel();
                 BkgdRequestQueue::Get().Purge();
                 BkgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_ResetActivePrimeExecution));
             }

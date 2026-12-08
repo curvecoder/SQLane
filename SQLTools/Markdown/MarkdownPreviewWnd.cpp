@@ -24,6 +24,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <wrl.h>
+#include "App/SQLTools.h"
 #include "HealthCheck/ReportDocument.h"
 #include "OpenEditor/OEDocument.h"
 #include "Platform/ConfigFilesLocator.h"
@@ -38,6 +39,7 @@ namespace
 {
     const UINT IDC_REFRESH = 1;
     const UINT IDC_RERUN = 2;
+    const UINT IDC_STOP = 3;
 
     // NavigateToString takes up to 2 MB; a page past that limit is replaced by a notice.
     const std::size_t maxPageLength = 1000000;
@@ -235,6 +237,7 @@ BEGIN_MESSAGE_MAP(MarkdownPreviewWnd, CWnd)
     ON_WM_TIMER()
     ON_BN_CLICKED(IDC_REFRESH, OnRefresh)
     ON_BN_CLICKED(IDC_RERUN, OnRerun)
+    ON_BN_CLICKED(IDC_STOP, OnStop)
 END_MESSAGE_MAP()
 
 MarkdownPreviewWnd::MarkdownPreviewWnd () = default;
@@ -258,12 +261,15 @@ int MarkdownPreviewWnd::OnCreate (LPCREATESTRUCT lpCreateStruct)
 {
     if (CWnd::OnCreate(lpCreateStruct) == -1)
         return -1;
-    // "Refresh data" runs the report again on the database; "Redraw" renders the text of the editor again.
-    if (!m_rerun.Create(L"Refresh data", WS_CHILD | WS_VISIBLE | WS_DISABLED | BS_PUSHBUTTON, CRect(0, 0, 0, 0), this,
-                        IDC_RERUN)
+    // "Refresh data" runs the report again on the database, "Stop" cancels that run; "Redraw" renders the text of
+    // the editor again.
+    if (!m_stop.Create(L"Stop", WS_CHILD | WS_VISIBLE | WS_DISABLED | BS_PUSHBUTTON, CRect(0, 0, 0, 0), this, IDC_STOP)
+        || !m_rerun.Create(L"Refresh data", WS_CHILD | WS_VISIBLE | WS_DISABLED | BS_PUSHBUTTON, CRect(0, 0, 0, 0),
+                           this, IDC_RERUN)
         || !m_refresh.Create(L"Redraw", WS_CHILD | WS_VISIBLE | WS_DISABLED | BS_PUSHBUTTON, CRect(0, 0, 0, 0), this,
                              IDC_REFRESH))
         return -1;
+    m_stop.SetFont(&GetGlobalData()->fontRegular);
     m_rerun.SetFont(&GetGlobalData()->fontRegular);
     m_refresh.SetFont(&GetGlobalData()->fontRegular);
     All().push_back(this);
@@ -335,6 +341,9 @@ void MarkdownPreviewWnd::ReloadAtSameScroll ()
 namespace
 {
     const UINT_PTR restoreScrollTimer = 1;
+    const UINT_PTR rerunWatchTimer = 2;
+    const UINT rerunWatchPeriod = 250;
+    const int rerunWaitTicks = 40;
     const UINT restoreScrollPeriod = 100;
     const int restoreScrollAttempts = 50;
 }
@@ -374,8 +383,32 @@ void MarkdownPreviewWnd::TryRestoreScroll ()
             }).Get());
 }
 
+void MarkdownPreviewWnd::WatchRerun ()
+{
+    m_rerunStarted = false;
+    m_rerunWaitTicks = 0;
+    m_stop.EnableWindow(TRUE);
+    SetTimer(rerunWatchTimer, rerunWatchPeriod, nullptr);
+}
+
+void MarkdownPreviewWnd::EndRerunWatch ()
+{
+    KillTimer(rerunWatchTimer);
+    m_stop.EnableWindow(FALSE);
+}
+
 void MarkdownPreviewWnd::OnTimer (UINT_PTR nIDEvent)
 {
+    if (nIDEvent == rerunWatchTimer)
+    {
+        // The run is over once the execution it started has ended, whether it wrote the report, failed or was
+        // cancelled; a run that never started (no connection) gives up after a few seconds.
+        const bool running = theApp.GetActivePrimeExecution();
+        m_rerunStarted = m_rerunStarted || running;
+        if ((m_rerunStarted && !running) || (!m_rerunStarted && ++m_rerunWaitTicks > rerunWaitTicks))
+            EndRerunWatch();
+        return;
+    }
     if (nIDEvent != restoreScrollTimer)
     {
         CWnd::OnTimer(nIDEvent);
@@ -396,8 +429,16 @@ void MarkdownPreviewWnd::OnRefresh ()
 // The report is read again in the background; once written, it replaces this page through ShowMarkdownPreview.
 void MarkdownPreviewWnd::OnRerun ()
 {
-    if (!m_path.empty())
-        HealthCheck::RerunReport(std::filesystem::path(m_path));
+    if (m_path.empty())
+        return;
+    HealthCheck::RerunReport(std::filesystem::path(m_path));
+    WatchRerun();
+}
+
+// The same command as Session > Cancel: it stops the statement running and the reads after it.
+void MarkdownPreviewWnd::OnStop ()
+{
+    theApp.DoCancel(false);
 }
 
 void MarkdownPreviewWnd::UpdateHeader ()
@@ -428,13 +469,16 @@ void MarkdownPreviewWnd::Layout ()
     CFont* oldFont = dc.SelectObject(&GetGlobalData()->fontRegular);
     const int redrawWidth = dc.GetTextExtent(L"Redraw").cx + header;
     const int rerunWidth = dc.GetTextExtent(L"Refresh data").cx + header;
+    const int stopWidth = dc.GetTextExtent(L"Stop").cx + header;
     dc.SelectObject(oldFont);
-    if (m_refresh.GetSafeHwnd() && m_rerun.GetSafeHwnd())
+    if (m_refresh.GetSafeHwnd() && m_rerun.GetSafeHwnd() && m_stop.GetSafeHwnd())
     {
         const int redrawLeft = client.right - redrawWidth - 3;
+        const int rerunLeft = redrawLeft - rerunWidth - 3;
         m_refresh.SetWindowPos(nullptr, redrawLeft, 3, redrawWidth, header - 6, SWP_NOZORDER | SWP_NOACTIVATE);
-        m_rerun.SetWindowPos(nullptr, redrawLeft - rerunWidth - 3, 3, rerunWidth, header - 6,
-                             SWP_NOZORDER | SWP_NOACTIVATE);
+        m_rerun.SetWindowPos(nullptr, rerunLeft, 3, rerunWidth, header - 6, SWP_NOZORDER | SWP_NOACTIVATE);
+        m_stop.SetWindowPos(nullptr, rerunLeft - stopWidth - 3, 3, stopWidth, header - 6,
+                            SWP_NOZORDER | SWP_NOACTIVATE);
     }
 
     if (!m_controller)
@@ -662,6 +706,7 @@ void MarkdownPreviewWnd::OnPaint ()
 void MarkdownPreviewWnd::OnDestroy ()
 {
     KillTimer(restoreScrollTimer);
+    KillTimer(rerunWatchTimer);
     if (m_controller)
         m_controller->Close();
     m_webView.Reset();

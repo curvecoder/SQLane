@@ -43,6 +43,9 @@ public:
     void SetName  (const string& name)      { m_name = name; }
     void SetSilent (bool silent)            { m_silent = silent; }
     void SetError (const string& error)     { m_error = error; }
+    // A task the user cancelled failed on purpose: it is reported in the status bar, without an error box.
+    bool IsCancelled () const               { return m_cancelled; }
+    void SetCancelled ()                    { m_cancelled = true; }
     void SetGroupId (int groupId)           { m_groupId = groupId; }
     void SetOwner (void* owner)             { m_owner = owner; } 
 
@@ -54,6 +57,7 @@ public:
 protected:
     std::string m_name;
     std::string m_error;
+    bool m_cancelled = false;
     bool m_silent;
     int m_groupId;
     void* m_owner;

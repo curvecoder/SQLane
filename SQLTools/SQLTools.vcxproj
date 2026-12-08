@@ -1635,6 +1635,12 @@
     </ClCompile>
     <ClCompile Include="PropTreeCtrl\PropTreeCtrl.cpp" />
     <ClCompile Include="PropTreeCtrl\PropTreeCtrl2.cpp" />
+    <ClCompile Include="Threading\CancelRequest.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Threading\Thread.cpp" />
     <ClCompile Include="Threading\TaskQueue.cpp" />
     <ClCompile Include="App\SessionCache.cpp" />
