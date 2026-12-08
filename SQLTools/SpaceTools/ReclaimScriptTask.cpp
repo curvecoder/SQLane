@@ -22,6 +22,7 @@
 #include "SpaceTools/ReclaimScriptTask.h"
 
 #include "App/ActivePrimeExecutionNote.h"
+#include "App/SQLTools.h"
 #include "HealthCheck/Finding.h"
 #include "HealthCheck/ReportDocument.h"
 #include "MetaDictionary/OciDictionarySession.h"
@@ -42,10 +43,18 @@ struct ReclaimScriptTask : Threading::Task {
     std::string m_database;
     std::string m_sql;
     std::wstring m_fileStem;
+    ReclaimLimits m_limits;
 
+    // Built in the foreground: the settings are read here, never from the background thread.
     explicit ReclaimScriptTask(HealthCheck::CheckMode mode)
         : Threading::Task("Reclaimable space script", 0), m_mode(mode)
     {
+        const SQLToolsSettings& settings = GetSQLToolsSettings();
+        ReclaimSettings limits;
+        limits.minimumSegmentMegabytes = settings.GetAdminReclaimMinimumSegmentMegabytes();
+        limits.minimumReclaimablePercent = settings.GetAdminReclaimMinimumPercent();
+        limits.minimumFileGainMegabytes = settings.GetAdminReclaimMinimumFileGainMegabytes();
+        m_limits = ReclaimLimitsFromSettings(limits);
     }
 
     void DoInBackground(OciConnect& connect) override
@@ -57,9 +66,8 @@ struct ReclaimScriptTask : Threading::Task {
         m_fileStem = start.fileStem;
         m_database = start.context.database;
 
-        const ReclaimLimits limits;
         std::ostringstream sql;
-        WriteReclaimScript(sql, start.context, ReadReclaimableSpace(session, m_mode, limits), limits);
+        WriteReclaimScript(sql, start.context, ReadReclaimableSpace(session, m_mode, m_limits), m_limits);
         m_sql = sql.str();
     }
 

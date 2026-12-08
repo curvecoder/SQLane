@@ -286,3 +286,62 @@ TEST_CASE("WriteHealthMeasures_WhenAnonymised_MasksTheOwnersAndTheDatabase")
     CHECK(json.find("\"owner\": \"USER_1\"") != std::string::npos);
     CHECK(json.find("HR") == std::string::npos);
 }
+
+TEST_CASE("ThresholdsProblem_WhenTheDefaultsAreUsed_ReturnsNothing")
+{
+    CHECK(HealthCheck::ThresholdsProblem(HealthCheck::Thresholds()).empty());
+}
+
+TEST_CASE("ThresholdsProblem_WhenTheCriticalLevelIsNotAboveTheWarningLevel_NamesBothLevels")
+{
+    HealthCheck::Thresholds thresholds;
+    thresholds.tablespaceWarningPercent = 90;
+    thresholds.tablespaceCriticalPercent = 90;
+
+    CHECK(HealthCheck::ThresholdsProblem(thresholds) ==
+          "The critical level of a tablespace (90%) must be above its warning level (90%).");
+}
+
+TEST_CASE("ThresholdsProblem_WhenALevelIsOutsideItsRange_NamesTheRange")
+{
+    HealthCheck::Thresholds thresholds;
+    thresholds.tablespaceCriticalPercent = 120;
+
+    CHECK(HealthCheck::ThresholdsProblem(thresholds) ==
+          "The critical level of a tablespace must be between 2% and 100%, not 120%.");
+}
+
+TEST_CASE("ThresholdsProblem_WhenThePasswordWarningIsNotPositive_NamesTheRange")
+{
+    HealthCheck::Thresholds thresholds;
+    thresholds.passwordExpiryWarningDays = 0;
+
+    CHECK(HealthCheck::ThresholdsProblem(thresholds) ==
+          "The warning before a password expires must be between 1 and 365 days, not 0.");
+}
+
+TEST_CASE("UsableThresholds_WhenTheThresholdsAreUsable_ReturnsThem")
+{
+    HealthCheck::Thresholds thresholds;
+    thresholds.tablespaceWarningPercent = 70;
+    thresholds.tablespaceCriticalPercent = 80;
+    thresholds.passwordExpiryWarningDays = 30;
+
+    const HealthCheck::Thresholds usable = HealthCheck::UsableThresholds(thresholds);
+
+    CHECK(usable.tablespaceWarningPercent == 70);
+    CHECK(usable.tablespaceCriticalPercent == 80);
+    CHECK(usable.passwordExpiryWarningDays == 30);
+}
+
+TEST_CASE("UsableThresholds_WhenTheThresholdsAreUnusable_ReturnsTheDefaults")
+{
+    HealthCheck::Thresholds thresholds;
+    thresholds.tablespaceWarningPercent = 96;
+    thresholds.passwordExpiryWarningDays = 30;
+
+    const HealthCheck::Thresholds usable = HealthCheck::UsableThresholds(thresholds);
+
+    CHECK(usable.tablespaceWarningPercent == HealthCheck::Thresholds().tablespaceWarningPercent);
+    CHECK(usable.passwordExpiryWarningDays == HealthCheck::Thresholds().passwordExpiryWarningDays);
+}

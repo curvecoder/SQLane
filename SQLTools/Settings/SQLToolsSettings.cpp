@@ -159,6 +159,14 @@ static char THIS_FILE[] = __FILE__;
     CMN_IMPL_PROPERTY(SQLToolsSettings, AutocompleteInsertColumnsOnSeparateLines, true);
     CMN_IMPL_PROPERTY(SQLToolsSettings, AutocompleteUseLeadingComma, true);
 
+    // The defaults of HealthCheck::Thresholds and SpaceTools::ReclaimLimits.
+    CMN_IMPL_PROPERTY(SQLToolsSettings, AdminTablespaceWarningPercent, 85);
+    CMN_IMPL_PROPERTY(SQLToolsSettings, AdminTablespaceCriticalPercent, 95);
+    CMN_IMPL_PROPERTY(SQLToolsSettings, AdminPasswordExpiryWarningDays, 14);
+    CMN_IMPL_PROPERTY(SQLToolsSettings, AdminReclaimMinimumSegmentMegabytes, 10);
+    CMN_IMPL_PROPERTY(SQLToolsSettings, AdminReclaimMinimumPercent, 20);
+    CMN_IMPL_PROPERTY(SQLToolsSettings, AdminReclaimMinimumFileGainMegabytes, 10);
+
 
 SQLToolsSettings::SQLToolsSettings ()
 {

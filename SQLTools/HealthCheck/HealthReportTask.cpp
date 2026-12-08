@@ -25,6 +25,7 @@
 #include "HealthCheck/HealthReportWriter.h"
 #include "HealthCheck/NameMasker.h"
 #include "HealthCheck/QuickChecks.h"
+#include "App/SQLTools.h"
 #include "HealthCheck/ReportDocument.h"
 #include "HealthCheck/Thresholds.h"
 #include "MetaDictionary/OciDictionarySession.h"
@@ -45,11 +46,19 @@ struct HealthReportTask : Threading::Task
     std::string m_measures;
     std::wstring m_fileStem;
     std::filesystem::path m_target;
+    Thresholds m_thresholds;
 
+    // Built in the foreground: the settings are read here, never from the background thread.
     explicit HealthReportTask(const std::filesystem::path& target)
         : Threading::Task("Database health report", 0),
           m_target(target)
     {
+        const SQLToolsSettings& settings = GetSQLToolsSettings();
+        Thresholds thresholds;
+        thresholds.tablespaceWarningPercent = settings.GetAdminTablespaceWarningPercent();
+        thresholds.tablespaceCriticalPercent = settings.GetAdminTablespaceCriticalPercent();
+        thresholds.passwordExpiryWarningDays = settings.GetAdminPasswordExpiryWarningDays();
+        m_thresholds = UsableThresholds(thresholds);
     }
 
     void DoInBackground(OciConnect& connect) override
@@ -62,13 +71,12 @@ struct HealthReportTask : Threading::Task
         m_fileStem = start.fileStem;
         m_database = start.context.database;
 
-        const Thresholds thresholds;
-        const std::vector<CheckResult> results = RunChecks(session, MakeQuickChecks(), thresholds);
+        const std::vector<CheckResult> results = RunChecks(session, MakeQuickChecks(), m_thresholds);
 
         // The report stays on this computer, so the names are kept; masking is for a report that is shared.
         NameMasker reportNames(false);
         std::ostringstream markdown;
-        WriteHealthReport(markdown, start.context, results, thresholds, reportNames);
+        WriteHealthReport(markdown, start.context, results, m_thresholds, reportNames);
         m_markdown = markdown.str();
 
         NameMasker measureNames(false);

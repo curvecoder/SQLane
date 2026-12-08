@@ -32,7 +32,7 @@
 
 namespace SpaceTools {
 
-// Fixed in the code until the settings of the administration tools exist, and restated in the script.
+// Set in Tools > Settings > Administration, and restated in the script.
 struct ReclaimLimits {
     static constexpr std::uint64_t Megabyte = 1024ULL * 1024ULL;
     // Smaller segments are not looked at: the measure costs more than they could give back.
@@ -40,6 +40,33 @@ struct ReclaimLimits {
     int minimumReclaimablePercent = 20;
     std::uint64_t minimumFileGainBytes = 10 * Megabyte;
 };
+
+// The limits as the settings hold them, sizes in megabytes.
+struct ReclaimSettings {
+    int minimumSegmentMegabytes = 0;
+    int minimumReclaimablePercent = 0;
+    int minimumFileGainMegabytes = 0;
+};
+
+// A value out of its range, from a settings file edited by hand, keeps its default rather than making the
+// search look at every segment or at none.
+inline ReclaimLimits ReclaimLimitsFromSettings(const ReclaimSettings& settings)
+{
+    constexpr int MaximumMegabytes = 1024 * 1024;
+    ReclaimLimits limits;
+    if (settings.minimumSegmentMegabytes >= 1 && settings.minimumSegmentMegabytes <= MaximumMegabytes) {
+        limits.minimumSegmentBytes =
+            static_cast<std::uint64_t>(settings.minimumSegmentMegabytes) * ReclaimLimits::Megabyte;
+    }
+    if (settings.minimumReclaimablePercent >= 1 && settings.minimumReclaimablePercent <= 99) {
+        limits.minimumReclaimablePercent = settings.minimumReclaimablePercent;
+    }
+    if (settings.minimumFileGainMegabytes >= 1 && settings.minimumFileGainMegabytes <= MaximumMegabytes) {
+        limits.minimumFileGainBytes =
+            static_cast<std::uint64_t>(settings.minimumFileGainMegabytes) * ReclaimLimits::Megabyte;
+    }
+    return limits;
+}
 
 struct RecycleBinSpace {
     std::string owner;

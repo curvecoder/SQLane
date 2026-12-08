@@ -27,6 +27,7 @@
 #include "Dialogs/GridPageTree.h"
 #include "Dialogs/DDLPageTree.h"
 #include "Dialogs/ObjectViewerPageTree.h"
+#include "Dialogs/AdministrationPageTree.h"
 #include "OpenEditor/OEDocument.h"
 #include "Settings/SQLToolsSettingsXmlStreamer.h"
 #include "OpenEditor/OEDocument.h"
@@ -139,6 +140,7 @@ struct SettingsDialogCallback : COEDocument::SettingsDialogCallback
     CPropAutocompletePageTree m_autocompletePage; // was: CPropAutocompletePage
     CGridPageTree       m_gridPage;         // was: CPropGridPage1 + CPropGridPage2 + CPropGridOutputPage1 + CPropGridOutputPage2
     CVisualAttributesPageTree m_vaPage;     // was: CVisualAttributesPage
+    CAdministrationPageTree m_adminPage;
     bool                m_ok;
 
     SettingsDialogCallback (const SQLToolsSettings& settings)
@@ -149,6 +151,7 @@ struct SettingsDialogCallback : COEDocument::SettingsDialogCallback
         m_autocompletePage(m_settings),
         m_gridPage(m_settings),
         m_vaPage(m_settings.GetVASets()),
+        m_adminPage(m_settings),
         m_ok(false)
     {
         // m_vaPage writes into the attributes of m_settings - the copy OnAppSettings()
@@ -176,6 +179,7 @@ struct SettingsDialogCallback : COEDocument::SettingsDialogCallback
         sheet.AddPage(&m_autocompletePage);
         sheet.AddPage(&m_gridPage);
         sheet.AddPage(&m_vaPage);
+        sheet.AddPage(&m_adminPage);
     }
 
     virtual void AfterPageAdding  (Controls::CPropertySheetMem& /*sheet*/)
