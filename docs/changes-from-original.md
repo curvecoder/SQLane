@@ -379,6 +379,9 @@ Fixes outside the review, in the order they were made:
 - **`OpenEditor/OEContextBulk.cpp` (`EditContext::FindMatch`, `GetMatchInfo`)**
   - **Defect:** Find Match, and the highlight of the matching pair, in an empty document stopped on a "QuickArray" error (index out of range): the language support read line 0 of a text that has none.
   - **Fix:** Past the last line, Find Match says "Match not found." and the highlight finds nothing (tested).
+- **`Markdown/MarkdownPreviewWnd.cpp` (`ShowMarkdownPreview`), `Markdown/PreviewTabPlacement.cpp`**
+  - **Defect:** A new tab goes at the end of the tab bar, and "Refresh data" closes and reopens the editor tab of the report, which then came after its preview: the preview stood at the far right, then moved one place to the left at the first "Refresh data".
+  - **Fix:** Each time it is shown, the preview tab is moved right after the tab of its document, in the same tab group (`PreviewTabDestination`, tested); a preview dragged to another tab group stays there.
 
 ## Defects found, not fixed
 

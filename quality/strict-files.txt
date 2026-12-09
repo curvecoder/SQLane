@@ -165,6 +165,8 @@ SQLTools/SchemaTools/InvalidObjects.cpp
 SQLTools/SchemaTools/InvalidObjects.h
 SQLTools/Markdown/MarkdownPage.cpp
 SQLTools/Markdown/MarkdownPage.h
+SQLTools/Markdown/PreviewTabPlacement.cpp
+SQLTools/Markdown/PreviewTabPlacement.h
 SQLTools/SessionTools/BlockingSessions.cpp
 SQLTools/SessionTools/BlockingSessions.h
 SQLTools/SessionTools/SessionFormatter.cpp

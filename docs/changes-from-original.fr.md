@@ -379,6 +379,9 @@ Corrections hors revue, dans leur ordre de réalisation :
 - **`OpenEditor/OEContextBulk.cpp` (`EditContext::FindMatch`, `GetMatchInfo`)**
   - **Anomalie :** Find Match, et le surlignage de la paire correspondante, dans un document vide s'arrêtaient sur une erreur « QuickArray » (indice hors bornes) : le support du langage lisait la ligne 0 d'un texte qui n'en a pas.
   - **Correction :** Au-delà de la dernière ligne, Find Match affiche « Match not found. » et le surlignage ne trouve rien (testé).
+- **`Markdown/MarkdownPreviewWnd.cpp` (`ShowMarkdownPreview`), `Markdown/PreviewTabPlacement.cpp`**
+  - **Anomalie :** Un nouvel onglet se place à la fin de la barre, et « Refresh data » ferme puis rouvre l'onglet d'éditeur du rapport, qui venait alors après son aperçu : l'aperçu était tout à droite, puis reculait d'une place vers la gauche au premier « Refresh data ».
+  - **Correction :** À chaque affichage, l'onglet d'aperçu est placé juste après l'onglet de son document, dans le même groupe d'onglets (`PreviewTabDestination`, testé) ; un aperçu glissé dans un autre groupe y reste.
 
 ## Anomalies relevées, non corrigées
 
