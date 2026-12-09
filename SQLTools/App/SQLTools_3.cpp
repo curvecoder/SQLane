@@ -278,9 +278,16 @@ void CSQLToolsApp::OnSqlReconnect()
 
 void CSQLToolsApp::OnSqlConnect()
 {
+    ConnectThroughDialog(std::wstring());
+}
+
+void CSQLToolsApp::ConnectThroughDialog (const std::wstring& profile)
+{
     try { EXCEPTION_FRAME;
 
         static CConnectDlg connectDlg(m_pMainWnd);
+
+        connectDlg.RequestProfile(profile);
 
         while (connectDlg.DoModal() == IDOK)
         {

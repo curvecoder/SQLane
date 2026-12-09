@@ -129,6 +129,8 @@ class CConnectDlg : public CDialog
     ConnectEntry m_current;
     // The profiles whose unreadable saved password was reported, so that it is reported once.
     std::set<int> m_unreadablePasswordsReported;
+    // The profile /profile= named, opened by the next DoModal only.
+    std::wstring m_requestedProfile;
     ConnectInfoAdapter m_adapter;
     Controls::CManagedListCtrl m_profiles;
     CImageList m_sortImages;
@@ -141,6 +143,7 @@ class CConnectDlg : public CDialog
     void readProfiles ();
     void keepLegacyFile ();
     void setupProfiles ();
+    void openRequestedProfile ();
     void writeData ();
     bool normalizeCurrent ();
     bool doTest (bool showMessage, std::wstring& error);
@@ -156,6 +159,7 @@ public:
 	CConnectDlg (CWnd* pParent = NULL);
 
     const ConnectEntry& GetConnectEntry () const { return m_current; }
+    void RequestProfile (const std::wstring& reference) { m_requestedProfile = reference; }
 
     static bool GetOnLoginPlSqlBlock (string& block);
 

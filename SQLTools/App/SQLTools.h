@@ -68,6 +68,8 @@ class CSQLToolsApp : public CWinAppEx, SettingsSubscriber
     void InitGUICommand ();
     void UpdateAccelAndMenu ();
     BOOL AllowThisInstance ();
+    // The connection dialog, opening `profile` first when it is not empty (/profile=).
+    void ConnectThroughDialog (const std::wstring& profile);
     BOOL HandleAnotherInstanceRequest (COPYDATASTRUCT* pCopyDataStruct);
 
     friend CWinThread* GetServerBackgroundThread ();

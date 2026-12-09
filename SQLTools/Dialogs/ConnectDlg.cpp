@@ -37,6 +37,7 @@
 #include <OCI8/Connect.h>
 #include "Dialogs/ConnectSettingsDlg.h"
 #include "ConnectData/ConnectDataXmlStreamer.h"
+#include "ConnectData/ProfileReference.h"
 #include <Controls/InputDlg.h>
 #include <Text/MyUtf.h>
 #include <Platform/ClipboardTransfer.h>
@@ -443,10 +444,44 @@ BOOL CConnectDlg::OnInitDialog()
 
         m_profiles.Init();
         setupProfiles ();
+        openRequestedProfile();
     }   
     _DEFAULT_HANDLER_
 
     return TRUE;
+}
+
+// "SQLane /profile=<reference>", as SQLane Hub starts it, names a saved profile instead of passing its
+// password on the command line. The dialog loads the profile as if it were picked in the list and confirms
+// it at once when its password is saved; otherwise it stays open on the profile for the password. Going
+// through the dialog keeps the master password prompt, the usage counter and the script on login.
+void CConnectDlg::openRequestedProfile ()
+{
+    const std::wstring requested = m_requestedProfile;
+    m_requestedProfile.clear();
+    if (requested.empty())
+        return;
+
+    std::vector<ConnectProfiles::ProfileSignature> signatures;
+    for (const ConnectEntry& entry : m_data.GetConnectEntries())
+        signatures.push_back({ entry.m_User, entry.m_Direct, entry.m_Alias, entry.m_Host, entry.m_Port, entry.m_Sid });
+
+    const std::optional<ConnectProfiles::ProfileReference> reference = ConnectProfiles::ProfileReference::Parse(requested);
+    const std::optional<size_t> found = reference ? ConnectProfiles::FindProfile(signatures, *reference) : std::nullopt;
+    if (!found)
+    {
+        MessageBox((L"No saved connection matches \"" + requested + L"\".   ").c_str(), MB_TITLE, MB_OK|MB_ICONEXCLAMATION);
+        return;
+    }
+
+    const int row = static_cast<int>(*found);
+    m_profiles.SelectEntry(row);
+    const bool passwordRead = m_data.GetConnectEntry(row, m_current, m_masterPassword);
+    setupConnectionType();
+    UpdateData(FALSE);
+
+    if (passwordRead && !m_current.m_DecryptedPassword.empty())
+        PostMessage(WM_COMMAND, IDOK);
 }
 
 /////////////////////////////////////////////////////////////////////////////
