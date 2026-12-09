@@ -3,7 +3,7 @@
 > Fichier généré par `tools/Export-ChangeInventory.ps1` : ne pas le modifier à la main, le régénérer. English version: [changes-inventory.md](changes-inventory.md).
 
 - Sources d'origine : commit `526881c` (import tel que reçu de SQLTools 2.5 build 5, © 1997-2015 Aleksey Kochetov).
-- Version décrite : commit `1195f66` du 2026-12-08.
+- Version décrite : commit `08bc499` du 2026-12-09.
 - Le pourquoi de chaque changement est dans [changes-from-original.fr.md](changes-from-original.fr.md).
 
 ## Méthode
@@ -23,12 +23,12 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | Zone | Intact | Forme seule (blancs, fins de ligne) | Corrigé ou complété | Partiellement réécrit | Largement réécrit | Binaire ou UTF-16, non mesuré | Ajouté | Supprimé |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Bibliothèques tierces (SQLTools/ThirdParty) | 1252 | 0 | 5 | 0 | 0 | 0 | 15 | 2 |
-| Application (SQLTools) | 206 | 0 | 256 | 39 | 34 | 25 | 449 | 192 |
-| Lanceur (sqlt-launcher) | 3 | 0 | 0 | 1 | 1 | 1 | 3 | 0 |
+| Application (SQLTools) | 203 | 0 | 255 | 40 | 34 | 25 | 470 | 195 |
+| Lanceur (sqlt-launcher) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6 |
 | Aide de référence SQL (sqlqkref) | 152 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Tests | 0 | 0 | 0 | 0 | 0 | 0 | 121 | 0 |
+| Tests | 0 | 0 | 0 | 0 | 0 | 0 | 128 | 0 |
 | Documentation | 0 | 0 | 0 | 0 | 0 | 0 | 10 | 0 |
-| Outillage et harnais qualité | 5 | 0 | 1 | 0 | 0 | 0 | 36 | 4 |
+| Outillage et harnais qualité | 5 | 0 | 1 | 0 | 0 | 0 | 78 | 4 |
 
 ## Détail par zone
 
@@ -65,8 +65,8 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 |---|---|---:|---:|---:|---:|
 | `SQLTools/App/ActiveIconStyle.cpp` | Ajouté |  |  | 73 | 0 |
 | `SQLTools/App/ActiveIconStyle.h` | Ajouté |  |  | 36 | 0 |
-| `SQLTools/App/CommandLineParser.cpp` | Corrigé ou complété | 327 | 98 % | 6 | 6 |
-| `SQLTools/App/CommandLineParser.h` | Corrigé ou complété | 81 | 98 % | 2 | 2 |
+| `SQLTools/App/CommandLineParser.cpp` | Corrigé ou complété | 327 | 98 % | 34 | 8 |
+| `SQLTools/App/CommandLineParser.h` | Corrigé ou complété | 81 | 98 % | 8 | 2 |
 | `SQLTools/App/ConnectionBar.cpp` | Corrigé ou complété | 102 | 99 % | 2 | 1 |
 | `SQLTools/App/ConnectionBar.h` | Corrigé ou complété | 51 | 98 % | 1 | 1 |
 | `SQLTools/App/ConnectionButton.cpp` | Corrigé ou complété | 126 | 100 % | 2 | 0 |
@@ -87,9 +87,9 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `SQLTools/App/SessionCache.cpp` | Corrigé ou complété | 662 | 99 % | 4 | 4 |
 | `SQLTools/App/SessionCache.h` | Corrigé ou complété | 83 | 98 % | 2 | 2 |
 | `SQLTools/App/SQLTools.cpp` | Corrigé ou complété | 1052 | 92 % | 156 | 79 |
-| `SQLTools/App/SQLTools.h` | Corrigé ou complété | 233 | 100 % | 10 | 0 |
-| `SQLTools/App/SQLTools_2.cpp` | Partiellement réécrit | 572 | 58 % | 240 | 240 |
-| `SQLTools/App/SQLTools_3.cpp` | Corrigé ou complété | 469 | 97 % | 118 | 12 |
+| `SQLTools/App/SQLTools.h` | Corrigé ou complété | 233 | 100 % | 12 | 0 |
+| `SQLTools/App/SQLTools_2.cpp` | Partiellement réécrit | 572 | 58 % | 244 | 242 |
+| `SQLTools/App/SQLTools_3.cpp` | Corrigé ou complété | 469 | 97 % | 125 | 12 |
 | `SQLTools/App/SQLTools_4.cpp` | Corrigé ou complété | 318 | 97 % | 13 | 10 |
 | `SQLTools/App/SQLUtilities.cpp` | Supprimé | 113 | 0 % | 0 | 113 |
 | `SQLTools/App/SQLUtilities.h` | Supprimé | 29 | 0 % | 0 | 29 |
@@ -224,20 +224,34 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `SQLTools/Common/XmlStreamerBase.h` | Supprimé | 105 | 0 % | 0 | 105 |
 | `SQLTools/ConnectData/Base64Text.cpp` | Ajouté |  |  | 122 | 0 |
 | `SQLTools/ConnectData/Base64Text.h` | Ajouté |  |  | 38 | 0 |
-| `SQLTools/ConnectData/ConnectData.cpp` | Corrigé ou complété | 270 | 93 % | 179 | 20 |
-| `SQLTools/ConnectData/ConnectData.h` | Corrigé ou complété | 152 | 96 % | 35 | 6 |
+| `SQLTools/ConnectData/ConnectData.cpp` | Corrigé ou complété | 270 | 93 % | 185 | 20 |
+| `SQLTools/ConnectData/ConnectData.h` | Corrigé ou complété | 152 | 96 % | 52 | 6 |
 | `SQLTools/ConnectData/ConnectData2.cpp` | Partiellement réécrit | 126 | 63 % | 3 | 46 |
 | `SQLTools/ConnectData/ConnectData3.cpp` | Supprimé | 184 | 0 % | 0 | 184 |
-| `SQLTools/ConnectData/ConnectDataXmlStreamer.cpp` | Partiellement réécrit | 119 | 75 % | 43 | 30 |
+| `SQLTools/ConnectData/ConnectDataXmlStreamer.cpp` | Partiellement réécrit | 119 | 76 % | 111 | 29 |
 | `SQLTools/ConnectData/ConnectDataXmlStreamer.h` | Corrigé ou complété | 34 | 97 % | 2 | 1 |
 | `SQLTools/ConnectData/ConnectionElements.cpp` | Ajouté |  |  | 44 | 0 |
 | `SQLTools/ConnectData/ConnectionElements.h` | Ajouté |  |  | 46 | 0 |
+| `SQLTools/ConnectData/ConnectionFolders.cpp` | Ajouté |  |  | 333 | 0 |
+| `SQLTools/ConnectData/ConnectionFolders.h` | Ajouté |  |  | 179 | 0 |
 | `SQLTools/ConnectData/DpapiCipher.cpp` | Ajouté |  |  | 138 | 0 |
 | `SQLTools/ConnectData/DpapiCipher.h` | Ajouté |  |  | 40 | 0 |
+| `SQLTools/ConnectData/HubCatalog.cpp` | Ajouté |  |  | 199 | 0 |
+| `SQLTools/ConnectData/HubCatalog.h` | Ajouté |  |  | 113 | 0 |
+| `SQLTools/ConnectData/HubCatalogEdits.cpp` | Ajouté |  |  | 389 | 0 |
+| `SQLTools/ConnectData/HubCatalogEdits.h` | Ajouté |  |  | 105 | 0 |
+| `SQLTools/ConnectData/HubProbe.cpp` | Ajouté |  |  | 285 | 0 |
+| `SQLTools/ConnectData/HubProbe.h` | Ajouté |  |  | 100 | 0 |
+| `SQLTools/ConnectData/LaunchEnvironment.cpp` | Ajouté |  |  | 144 | 0 |
+| `SQLTools/ConnectData/LaunchEnvironment.h` | Ajouté |  |  | 63 | 0 |
+| `SQLTools/ConnectData/LauncherImport.cpp` | Ajouté |  |  | 124 | 0 |
+| `SQLTools/ConnectData/LauncherImport.h` | Ajouté |  |  | 68 | 0 |
 | `SQLTools/ConnectData/MasterKeyCipher.cpp` | Ajouté |  |  | 255 | 0 |
 | `SQLTools/ConnectData/MasterKeyCipher.h` | Ajouté |  |  | 62 | 0 |
 | `SQLTools/ConnectData/PasswordPrompt.cpp` | Ajouté |  |  | 45 | 0 |
 | `SQLTools/ConnectData/PasswordPrompt.h` | Ajouté |  |  | 41 | 0 |
+| `SQLTools/ConnectData/ProfileReference.cpp` | Ajouté |  |  | 132 | 0 |
+| `SQLTools/ConnectData/ProfileReference.h` | Ajouté |  |  | 69 | 0 |
 | `SQLTools/ConnectData/ProtectedValue.h` | Ajouté |  |  | 77 | 0 |
 | `SQLTools/ConnectData/SecretCipher.h` | Ajouté |  |  | 56 | 0 |
 | `SQLTools/ConnectData/SecretKeyring.cpp` | Ajouté |  |  | 119 | 0 |
@@ -265,6 +279,8 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `SQLTools/Controls/FileExplorerWnd.cpp` | Ajouté |  |  | 932 | 0 |
 | `SQLTools/Controls/FileExplorerWnd.h` | Ajouté |  |  | 121 | 0 |
 | `SQLTools/Controls/FileExplorerWnd2.cpp` | Ajouté |  |  | 366 | 0 |
+| `SQLTools/Controls/FolderTreeImages.cpp` | Ajouté |  |  | 114 | 0 |
+| `SQLTools/Controls/FolderTreeImages.h` | Ajouté |  |  | 54 | 0 |
 | `SQLTools/Controls/InputDlg.cpp` | Ajouté |  |  | 43 | 0 |
 | `SQLTools/Controls/InputDlg.h` | Ajouté |  |  | 62 | 0 |
 | `SQLTools/Controls/LabelWithWaitBar.cpp` | Ajouté |  |  | 172 | 0 |
@@ -359,8 +375,10 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `SQLTools/Dialogs/AboutDlg.cpp` | Corrigé ou complété | 134 | 96 % | 12 | 6 |
 | `SQLTools/Dialogs/AdministrationPageTree.cpp` | Ajouté |  |  | 122 | 0 |
 | `SQLTools/Dialogs/AdministrationPageTree.h` | Ajouté |  |  | 51 | 0 |
-| `SQLTools/Dialogs/ConnectDlg.cpp` | Corrigé ou complété | 1163 | 94 % | 90 | 65 |
-| `SQLTools/Dialogs/ConnectDlg.h` | Corrigé ou complété | 185 | 96 % | 11 | 7 |
+| `SQLTools/Dialogs/ConnectDlg.cpp` | Corrigé ou complété | 1163 | 94 % | 147 | 65 |
+| `SQLTools/Dialogs/ConnectDlg.h` | Corrigé ou complété | 185 | 96 % | 28 | 8 |
+| `SQLTools/Dialogs/ConnectFolderTree.cpp` | Ajouté |  |  | 73 | 0 |
+| `SQLTools/Dialogs/ConnectFolderTree.h` | Ajouté |  |  | 49 | 0 |
 | `SQLTools/Dialogs/ConnectSettingsDlg.cpp` | Corrigé ou complété | 74 | 99 % | 1 | 1 |
 | `SQLTools/Dialogs/DDLPageTree.cpp` | Corrigé ou complété | 307 | 99 % | 3 | 3 |
 | `SQLTools/Dialogs/DDLPageTree.h` | Corrigé ou complété | 81 | 98 % | 2 | 2 |
@@ -430,33 +448,39 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `SQLTools/Help/autocomplete.htm` | Corrigé ou complété | 204 | 94 % | 13 | 13 |
 | `SQLTools/Help/autosave.htm` | Corrigé ou complété | 29 | 93 % | 2 | 2 |
 | `SQLTools/Help/code_outline.htm` | Corrigé ou complété | 176 | 99 % | 1 | 1 |
-| `SQLTools/Help/command_line.htm` | Corrigé ou complété | 30 | 90 % | 3 | 3 |
+| `SQLTools/Help/command_line.htm` | Corrigé ou complété | 30 | 90 % | 5 | 3 |
 | `SQLTools/Help/connect_dialog.htm` | Corrigé ou complété | 90 | 99 % | 1 | 1 |
 | `SQLTools/Help/connect_dialog_settings.htm` | Partiellement réécrit | 59 | 90 % | 8 | 6 |
 | `SQLTools/Help/datagrid.htm` | Corrigé ou complété | 227 | 100 % | 10 | 1 |
 | `SQLTools/Help/editor_features.htm` | Corrigé ou complété | 808 | 100 % | 1 | 1 |
 | `SQLTools/Help/HTMLDefines.h` | Corrigé ou complété | 800 | 99 % | 16 | 8 |
+| `SQLTools/Help/hub.htm` | Ajouté |  |  | 87 | 0 |
+| `SQLTools/Help/Images/sqlt-launcher.jpg` | Supprimé |  |  | 0 | 0 |
+| `SQLTools/Help/Images/sqlt-launcher_editor.jpg` | Supprimé |  |  | 0 | 0 |
 | `SQLTools/Help/init_setup.htm` | Partiellement réécrit | 81 | 89 % | 20 | 9 |
 | `SQLTools/Help/init_setup_x64.htm` | Partiellement réécrit | 80 | 89 % | 20 | 9 |
 | `SQLTools/Help/internal_settings.htm` | Corrigé ou complété | 61 | 97 % | 2 | 2 |
-| `SQLTools/Help/launcher.htm` | Corrigé ou complété | 90 | 99 % | 1 | 1 |
+| `SQLTools/Help/launcher.htm` | Supprimé | 90 | 0 % | 0 | 90 |
 | `SQLTools/Help/license.htm` | Corrigé ou complété | 495 | 100 % | 1 | 1 |
 | `SQLTools/Help/menu_file.htm` | Corrigé ou complété | 122 | 99 % | 1 | 1 |
 | `SQLTools/Help/object_viewer.htm` | Corrigé ou complété | 175 | 97 % | 5 | 5 |
 | `SQLTools/Help/objects_list.htm` | Corrigé ou complété | 110 | 98 % | 2 | 2 |
-| `SQLTools/Help/oracle_instant_client.htm` | Corrigé ou complété | 28 | 96 % | 1 | 1 |
+| `SQLTools/Help/oracle_instant_client.htm` | Partiellement réécrit | 28 | 89 % | 3 | 3 |
 | `SQLTools/Help/regular_expressions.htm` | Corrigé ou complété | 291 | 99 % | 3 | 3 |
 | `SQLTools/Help/script_commands.htm` | Corrigé ou complété | 521 | 99 % | 3 | 3 |
 | `SQLTools/Help/snippets_pane.htm` | Corrigé ou complété | 337 | 99 % | 3 | 3 |
-| `SQLTools/Help/sqltools.hhc` | Corrigé ou complété | 126 | 99 % | 1 | 1 |
-| `SQLTools/Help/sqltools.hhp` | Corrigé ou complété | 237 | 100 % | 1 | 0 |
-| `SQLTools/Help/sqltools_help.html` | Corrigé ou complété | 62 | 95 % | 3 | 3 |
+| `SQLTools/Help/sqltools.hhc` | Corrigé ou complété | 126 | 98 % | 3 | 3 |
+| `SQLTools/Help/sqltools.hhp` | Corrigé ou complété | 237 | 99 % | 2 | 2 |
+| `SQLTools/Help/sqltools_help.html` | Corrigé ou complété | 62 | 94 % | 4 | 4 |
 | `SQLTools/Help/templates.htm` | Corrigé ou complété | 311 | 98 % | 5 | 5 |
+| `SQLTools/Help/whatsnew18.htm` | Corrigé ou complété | 33 | 97 % | 1 | 1 |
 | `SQLTools/Help/working_with_svn.htm` | Corrigé ou complété | 26 | 92 % | 2 | 2 |
 | `SQLTools/Markdown/MarkdownPage.cpp` | Ajouté |  |  | 134 | 0 |
 | `SQLTools/Markdown/MarkdownPage.h` | Ajouté |  |  | 41 | 0 |
-| `SQLTools/Markdown/MarkdownPreviewWnd.cpp` | Ajouté |  |  | 717 | 0 |
+| `SQLTools/Markdown/MarkdownPreviewWnd.cpp` | Ajouté |  |  | 762 | 0 |
 | `SQLTools/Markdown/MarkdownPreviewWnd.h` | Ajouté |  |  | 139 | 0 |
+| `SQLTools/Markdown/PreviewTabPlacement.cpp` | Ajouté |  |  | 36 | 0 |
+| `SQLTools/Markdown/PreviewTabPlacement.h` | Ajouté |  |  | 35 | 0 |
 | `SQLTools/MetaDictionary/Config.h` | Supprimé | 4 | 0 % | 0 | 4 |
 | `SQLTools/MetaDictionary/DdlText.cpp` | Ajouté |  |  | 272 | 0 |
 | `SQLTools/MetaDictionary/DdlText.h` | Ajouté |  |  | 77 | 0 |
@@ -568,7 +592,7 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `SQLTools/OpenEditor/OEContext_4.cpp` | Largement réécrit | 255 | 24 % | 40 | 194 |
 | `SQLTools/OpenEditor/OEContext_5.cpp` | Largement réécrit | 557 | 34 % | 170 | 370 |
 | `SQLTools/OpenEditor/OEContextBlocks.cpp` | Ajouté |  |  | 394 | 0 |
-| `SQLTools/OpenEditor/OEContextBulk.cpp` | Ajouté |  |  | 455 | 0 |
+| `SQLTools/OpenEditor/OEContextBulk.cpp` | Ajouté |  |  | 461 | 0 |
 | `SQLTools/OpenEditor/OEContextColumns.cpp` | Ajouté |  |  | 306 | 0 |
 | `SQLTools/OpenEditor/OEContextIndent.cpp` | Ajouté |  |  | 447 | 0 |
 | `SQLTools/OpenEditor/OEContextSelection.cpp` | Ajouté |  |  | 194 | 0 |
@@ -887,7 +911,7 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `SQLTools/res/valid_btn_mono.ico` | Ajouté |  |  | 0 | 0 |
 | `SQLTools/res/valid_btn_strong.ico` | Ajouté |  |  | 0 | 0 |
 | `SQLTools/res/VersionInfo.rc` | Partiellement réécrit | 39 | 87 % | 5 | 5 |
-| `SQLTools/resource1.h` | Corrigé ou complété | 566 | 95 % | 82 | 26 |
+| `SQLTools/resource1.h` | Corrigé ou complété | 566 | 95 % | 84 | 27 |
 | `SQLTools/SchemaTools/ForeignKeyIndexScriptTask.cpp` | Ajouté |  |  | 76 | 0 |
 | `SQLTools/SchemaTools/ForeignKeyIndexScriptTask.h` | Ajouté |  |  | 28 | 0 |
 | `SQLTools/SchemaTools/ForeignKeyIndexScriptWriter.cpp` | Ajouté |  |  | 84 | 0 |
@@ -916,7 +940,7 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `SQLTools/SpaceTools/ReclaimScriptTask.h` | Ajouté |  |  | 29 | 0 |
 | `SQLTools/SpaceTools/ReclaimScriptWriter.cpp` | Ajouté |  |  | 190 | 0 |
 | `SQLTools/SpaceTools/ReclaimScriptWriter.h` | Ajouté |  |  | 35 | 0 |
-| `SQLTools/SpaceTools/SpaceUsage.cpp` | Ajouté |  |  | 155 | 0 |
+| `SQLTools/SpaceTools/SpaceUsage.cpp` | Ajouté |  |  | 153 | 0 |
 | `SQLTools/SpaceTools/SpaceUsage.h` | Ajouté |  |  | 84 | 0 |
 | `SQLTools/SpaceTools/SpaceUsageReportTask.cpp` | Ajouté |  |  | 79 | 0 |
 | `SQLTools/SpaceTools/SpaceUsageReportTask.h` | Ajouté |  |  | 31 | 0 |
@@ -926,11 +950,11 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `SQLTools/SpaceTools/TablespaceScript.h` | Ajouté |  |  | 71 | 0 |
 | `SQLTools/SpaceTools/TablespaceScriptTask.cpp` | Ajouté |  |  | 75 | 0 |
 | `SQLTools/SpaceTools/TablespaceScriptTask.h` | Ajouté |  |  | 29 | 0 |
-| `SQLTools/SQLTools.rc` | Corrigé ou complété | 1648 | 94 % | 275 | 99 |
+| `SQLTools/SQLTools.rc` | Corrigé ou complété | 1648 | 92 % | 306 | 129 |
 | `SQLTools/SQLTools.reg` | Partiellement réécrit | 17 | 88 % | 2 | 2 |
 | `SQLTools/SQLTools.sln` | Corrigé ou complété | 30 | 100 % | 10 | 0 |
-| `SQLTools/SQLTools.vcxproj` | Partiellement réécrit | 1738 | 87 % | 828 | 232 |
-| `SQLTools/SQLTools.vcxproj.filters` | Partiellement réécrit | 2643 | 86 % | 970 | 362 |
+| `SQLTools/SQLTools.vcxproj` | Partiellement réécrit | 1738 | 87 % | 866 | 233 |
+| `SQLTools/SQLTools.vcxproj.filters` | Partiellement réécrit | 2643 | 86 % | 995 | 363 |
 | `SQLTools/SqlToolsProxy/SqlToolsProxy.cpp` | Corrigé ou complété | 517 | 100 % | 1 | 1 |
 | `SQLTools/SqlValues/DisplayFormatting.cpp` | Ajouté |  |  | 151 | 0 |
 | `SQLTools/SqlValues/DisplayFormatting.h` | Ajouté |  |  | 41 | 0 |
@@ -1063,12 +1087,12 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 
 | Fichier | Catégorie | Lignes d'origine | Conservé | Ajoutées | Supprimées |
 |---|---|---:|---:|---:|---:|
-| `sqlt-launcher/LaunchPlan.cpp` | Ajouté |  |  | 73 | 0 |
-| `sqlt-launcher/LaunchPlan.h` | Ajouté |  |  | 49 | 0 |
-| `sqlt-launcher/sqlt-launcher.cpp` | Partiellement réécrit | 914 | 88 % | 90 | 109 |
-| `sqlt-launcher/sqlt-launcher.rc` | Binaire ou UTF-16, non mesuré |  |  | 0 | 0 |
-| `sqlt-launcher/sqlt-launcher.vcxproj` | Ajouté |  |  | 115 | 0 |
-| `sqlt-launcher/sqlt-launcher.xml` | Largement réécrit | 7 | 43 % | 18 | 4 |
+| `sqlt-launcher/resource.h` | Supprimé |  |  | 0 | 0 |
+| `sqlt-launcher/sqlt-launcher.cpp` | Supprimé | 914 | 0 % | 0 | 914 |
+| `sqlt-launcher/sqlt-launcher.rc` | Supprimé |  |  | 0 | 0 |
+| `sqlt-launcher/sqlt-launcher.xml` | Supprimé | 7 | 0 % | 0 | 7 |
+| `sqlt-launcher/stdafx.cpp` | Supprimé | 8 | 0 % | 0 | 8 |
+| `sqlt-launcher/stdafx.h` | Supprimé | 11 | 0 % | 0 | 11 |
 
 ### Tests
 
@@ -1080,15 +1104,16 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `tests/ByteSizeFormatterTests.cpp` | Ajouté |  |  | 27 | 0 |
 | `tests/CancelRequestTests.cpp` | Ajouté |  |  | 29 | 0 |
 | `tests/CheckRunnerTests.cpp` | Ajouté |  |  | 209 | 0 |
-| `tests/CMakeLists.txt` | Ajouté |  |  | 144 | 0 |
+| `tests/CMakeLists.txt` | Ajouté |  |  | 151 | 0 |
 | `tests/CodeFragmentAlignerTests.cpp` | Ajouté |  |  | 62 | 0 |
 | `tests/CommandParserTests.cpp` | Ajouté |  |  | 794 | 0 |
 | `tests/ConnectionElementsTests.cpp` | Ajouté |  |  | 51 | 0 |
+| `tests/ConnectionFoldersTests.cpp` | Ajouté |  |  | 328 | 0 |
 | `tests/DdlTextTests.cpp` | Ajouté |  |  | 262 | 0 |
 | `tests/DelimitersMapTests.cpp` | Ajouté |  |  | 83 | 0 |
 | `tests/EditContextBaseTests.cpp` | Ajouté |  |  | 49 | 0 |
 | `tests/EditContextBlocksTests.cpp` | Ajouté |  |  | 638 | 0 |
-| `tests/EditContextBulkTests.cpp` | Ajouté |  |  | 392 | 0 |
+| `tests/EditContextBulkTests.cpp` | Ajouté |  |  | 410 | 0 |
 | `tests/EditContextColumnarTests.cpp` | Ajouté |  |  | 520 | 0 |
 | `tests/EditContextColumnsTests.cpp` | Ajouté |  |  | 111 | 0 |
 | `tests/EditContextIndentTests.cpp` | Ajouté |  |  | 868 | 0 |
@@ -1102,11 +1127,15 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `tests/FakeDictionarySession.h` | Ajouté |  |  | 236 | 0 |
 | `tests/GridRowIdEditTests.cpp` | Ajouté |  |  | 384 | 0 |
 | `tests/HealthReportWriterTests.cpp` | Ajouté |  |  | 347 | 0 |
+| `tests/HubCatalogEditsTests.cpp` | Ajouté |  |  | 395 | 0 |
+| `tests/HubCatalogTests.cpp` | Ajouté |  |  | 298 | 0 |
+| `tests/HubProbeTests.cpp` | Ajouté |  |  | 166 | 0 |
 | `tests/IconStyleTests.cpp` | Ajouté |  |  | 114 | 0 |
 | `tests/IndentTypeTests.cpp` | Ajouté |  |  | 18 | 0 |
 | `tests/InvalidObjectsTests.cpp` | Ajouté |  |  | 131 | 0 |
 | `tests/JsonWriterTests.cpp` | Ajouté |  |  | 329 | 0 |
-| `tests/LaunchPlanTests.cpp` | Ajouté |  |  | 108 | 0 |
+| `tests/LaunchEnvironmentTests.cpp` | Ajouté |  |  | 132 | 0 |
+| `tests/LauncherImportTests.cpp` | Ajouté |  |  | 124 | 0 |
 | `tests/LineIdTests.cpp` | Ajouté |  |  | 44 | 0 |
 | `tests/LineSorterTests.cpp` | Ajouté |  |  | 193 | 0 |
 | `tests/LineSplitterTests.cpp` | Ajouté |  |  | 67 | 0 |
@@ -1151,6 +1180,8 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `tests/PlSqlParserExTests.cpp` | Ajouté |  |  | 616 | 0 |
 | `tests/PlsSqlParserTests.cpp` | Ajouté |  |  | 403 | 0 |
 | `tests/PositionTests.cpp` | Ajouté |  |  | 40 | 0 |
+| `tests/PreviewTabPlacementTests.cpp` | Ajouté |  |  | 44 | 0 |
+| `tests/ProfileReferenceTests.cpp` | Ajouté |  |  | 133 | 0 |
 | `tests/ProtectedValueTests.cpp` | Ajouté |  |  | 56 | 0 |
 | `tests/QuickArrayTests.cpp` | Ajouté |  |  | 555 | 0 |
 | `tests/QuickChecksTests.cpp` | Ajouté |  |  | 375 | 0 |
@@ -1169,7 +1200,7 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `tests/SessionScriptsTests.cpp` | Ajouté |  |  | 256 | 0 |
 | `tests/ShippedLanguages.cpp` | Ajouté |  |  | 11 | 0 |
 | `tests/ShippedLanguages.h` | Ajouté |  |  | 8 | 0 |
-| `tests/SpaceUsageTests.cpp` | Ajouté |  |  | 276 | 0 |
+| `tests/SpaceUsageTests.cpp` | Ajouté |  |  | 283 | 0 |
 | `tests/SqlArenaTests.cpp` | Ajouté |  |  | 256 | 0 |
 | `tests/SqlFormatTests.cpp` | Ajouté |  |  | 742 | 0 |
 | `tests/SqlNameQuoterTests.cpp` | Ajouté |  |  | 19 | 0 |
@@ -1202,14 +1233,14 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 |---|---|---:|---:|---:|---:|
 | `docs/adr/0001-protection-des-secrets-de-connexion.md` | Ajouté |  |  | 77 | 0 |
 | `docs/adr/README.md` | Ajouté |  |  | 7 | 0 |
-| `docs/architecture.md` | Ajouté |  |  | 113 | 0 |
-| `docs/changes-from-original.fr.md` | Ajouté |  |  | 736 | 0 |
-| `docs/changes-from-original.md` | Ajouté |  |  | 736 | 0 |
-| `docs/changes-inventory.fr.md` | Ajouté |  |  | 1233 | 0 |
-| `docs/changes-inventory.md` | Ajouté |  |  | 1233 | 0 |
-| `docs/roadmap.fr.md` | Ajouté |  |  | 225 | 0 |
-| `docs/roadmap.md` | Ajouté |  |  | 225 | 0 |
-| `docs/user-guide.md` | Ajouté |  |  | 161 | 0 |
+| `docs/architecture.md` | Ajouté |  |  | 114 | 0 |
+| `docs/changes-from-original.fr.md` | Ajouté |  |  | 749 | 0 |
+| `docs/changes-from-original.md` | Ajouté |  |  | 749 | 0 |
+| `docs/changes-inventory.fr.md` | Ajouté |  |  | 1258 | 0 |
+| `docs/changes-inventory.md` | Ajouté |  |  | 1258 | 0 |
+| `docs/roadmap.fr.md` | Ajouté |  |  | 228 | 0 |
+| `docs/roadmap.md` | Ajouté |  |  | 228 | 0 |
+| `docs/user-guide.md` | Ajouté |  |  | 164 | 0 |
 
 ### Outillage et harnais qualité
 
@@ -1228,8 +1259,8 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `__Install/do_x64.bat` | Supprimé | 17 | 0 % | 0 | 17 |
 | `__Install/SQLTools.nsi` | Supprimé | 209 | 0 % | 0 | 209 |
 | `__Install/SQLTools_x64.nsi` | Supprimé | 209 | 0 % | 0 | 209 |
-| `__Package/do.bat` | Ajouté |  |  | 37 | 0 |
-| `__Package/do_x64.bat` | Ajouté |  |  | 37 | 0 |
+| `__Package/do.bat` | Ajouté |  |  | 34 | 0 |
+| `__Package/do_x64.bat` | Ajouté |  |  | 34 | 0 |
 | `assets/sqlane.png` | Ajouté |  |  | 0 | 0 |
 | `CMakeLists.txt` | Ajouté |  |  | 124 | 0 |
 | `CMakePresets.json` | Ajouté |  |  | 57 | 0 |
@@ -1247,10 +1278,52 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `package.json` | Ajouté |  |  | 6 | 0 |
 | `package-lock.json` | Ajouté |  |  | 162 | 0 |
 | `quality/strict-editor-files.txt` | Ajouté |  |  | 79 | 0 |
-| `quality/strict-files.txt` | Ajouté |  |  | 167 | 0 |
-| `README.fr.md` | Ajouté |  |  | 71 | 0 |
-| `README.md` | Ajouté |  |  | 71 | 0 |
+| `quality/strict-files.txt` | Ajouté |  |  | 181 | 0 |
+| `README.fr.md` | Ajouté |  |  | 72 | 0 |
+| `README.md` | Ajouté |  |  | 72 | 0 |
 | `sonar-project.properties` | Ajouté |  |  | 8 | 0 |
+| `SQLaneHub/ClientChoice.cpp` | Ajouté |  |  | 31 | 0 |
+| `SQLaneHub/ClientChoice.h` | Ajouté |  |  | 16 | 0 |
+| `SQLaneHub/ClientEnvironment.cpp` | Ajouté |  |  | 21 | 0 |
+| `SQLaneHub/ClientEnvironment.h` | Ajouté |  |  | 13 | 0 |
+| `SQLaneHub/CodePageText.cpp` | Ajouté |  |  | 24 | 0 |
+| `SQLaneHub/CodePageText.h` | Ajouté |  |  | 10 | 0 |
+| `SQLaneHub/ConnectionPropertiesDlg.cpp` | Ajouté |  |  | 86 | 0 |
+| `SQLaneHub/ConnectionPropertiesDlg.h` | Ajouté |  |  | 34 | 0 |
+| `SQLaneHub/ConnectionsXmlFile.cpp` | Ajouté |  |  | 268 | 0 |
+| `SQLaneHub/ConnectionsXmlFile.h` | Ajouté |  |  | 36 | 0 |
+| `SQLaneHub/FolderColorRef.h` | Ajouté |  |  | 15 | 0 |
+| `SQLaneHub/FolderPropertiesDlg.cpp` | Ajouté |  |  | 91 | 0 |
+| `SQLaneHub/FolderPropertiesDlg.h` | Ajouté |  |  | 41 | 0 |
+| `SQLaneHub/HostedSQLane.cpp` | Ajouté |  |  | 136 | 0 |
+| `SQLaneHub/HostedSQLane.h` | Ajouté |  |  | 54 | 0 |
+| `SQLaneHub/HubApp.cpp` | Ajouté |  |  | 63 | 0 |
+| `SQLaneHub/HubFrame.cpp` | Ajouté |  |  | 524 | 0 |
+| `SQLaneHub/HubFrame.h` | Ajouté |  |  | 131 | 0 |
+| `SQLaneHub/HubFrameEditing.cpp` | Ajouté |  |  | 300 | 0 |
+| `SQLaneHub/HubProbeRun.cpp` | Ajouté |  |  | 152 | 0 |
+| `SQLaneHub/HubProbeRun.h` | Ajouté |  |  | 56 | 0 |
+| `SQLaneHub/HubTabStrip.cpp` | Ajouté |  |  | 119 | 0 |
+| `SQLaneHub/HubTabStrip.h` | Ajouté |  |  | 32 | 0 |
+| `SQLaneHub/HubTree.cpp` | Ajouté |  |  | 211 | 0 |
+| `SQLaneHub/HubTree.h` | Ajouté |  |  | 57 | 0 |
+| `SQLaneHub/HubTreeDrag.cpp` | Ajouté |  |  | 114 | 0 |
+| `SQLaneHub/HubTreeDrag.h` | Ajouté |  |  | 40 | 0 |
+| `SQLaneHub/LauncherFileReader.cpp` | Ajouté |  |  | 70 | 0 |
+| `SQLaneHub/LauncherFileReader.h` | Ajouté |  |  | 14 | 0 |
+| `SQLaneHub/OciProbe.cpp` | Ajouté |  |  | 211 | 0 |
+| `SQLaneHub/OciProbe.h` | Ajouté |  |  | 13 | 0 |
+| `SQLaneHub/OracleClientsDlg.cpp` | Ajouté |  |  | 311 | 0 |
+| `SQLaneHub/OracleClientsDlg.h` | Ajouté |  |  | 64 | 0 |
+| `SQLaneHub/ProbeResultDlg.cpp` | Ajouté |  |  | 97 | 0 |
+| `SQLaneHub/ProbeResultDlg.h` | Ajouté |  |  | 40 | 0 |
+| `SQLaneHub/resource.h` | Ajouté |  |  | 52 | 0 |
+| `SQLaneHub/SQLaneHub.rc` | Ajouté |  |  | 178 | 0 |
+| `SQLaneHub/SQLaneHub.vcxproj` | Ajouté |  |  | 168 | 0 |
+| `SQLaneHub/stdafx.cpp` | Ajouté |  |  | 1 | 0 |
+| `SQLaneHub/stdafx.h` | Ajouté |  |  | 14 | 0 |
+| `SQLaneHub/SystemErrorText.cpp` | Ajouté |  |  | 12 | 0 |
+| `SQLaneHub/SystemErrorText.h` | Ajouté |  |  | 7 | 0 |
 | `tools/app_icon.py` | Ajouté |  |  | 103 | 0 |
 | `tools/Export-ChangeInventory.ps1` | Ajouté |  |  | 356 | 0 |
 | `tools/Test-EmptyCatch.ps1` | Ajouté |  |  | 85 | 0 |
