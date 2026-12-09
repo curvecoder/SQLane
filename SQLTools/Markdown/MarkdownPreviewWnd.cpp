@@ -19,10 +19,12 @@
 
 #include "stdafx.h"
 #include "Markdown/MarkdownPreviewWnd.h"
+#include "Markdown/PreviewTabPlacement.h"
 
 #include <algorithm>
 #include <cstdlib>
 #include <filesystem>
+#include <optional>
 #include <wrl.h>
 #include "App/SQLTools.h"
 #include "HealthCheck/ReportDocument.h"
@@ -132,6 +134,48 @@ namespace
         swprintf_s(text, L"0x%08X", static_cast<unsigned>(result));
         return text;
     }
+
+    // MFC reorders MDI tabs only by swapping neighbours, as a tab dragged along the bar does: the preview is
+    // carried one tab at a time to the place that follows its document.
+    void PlaceAfterDocument (CWnd& previewFrame, const COEDocument& document)
+    {
+        POSITION viewPosition = document.GetFirstViewPosition();
+        CView* view = viewPosition ? document.GetNextView(viewPosition) : nullptr;
+        CFrameWnd* documentFrame = view ? view->GetParentFrame() : nullptr;
+        auto* mainFrame = dynamic_cast<CMDIFrameWndEx*>(AfxGetMainWnd());
+        if (!documentFrame || !mainFrame)
+            return;
+
+        const CObList& groups = mainFrame->GetMDITabGroups();
+        for (POSITION group = groups.GetHeadPosition(); group != nullptr;)
+        {
+            auto* tabs = DYNAMIC_DOWNCAST(CMFCTabCtrl, groups.GetNext(group));
+            if (!tabs)
+                continue;
+            int previewIndex = -1;
+            int documentIndex = -1;
+            for (int i = 0; i < tabs->GetTabsNum(); ++i)
+            {
+                const CWnd* tab = tabs->GetTabWnd(i);
+                if (tab == &previewFrame)
+                    previewIndex = i;
+                else if (tab == documentFrame)
+                    documentIndex = i;
+            }
+            // A preview dragged to another tab group stays where it was put.
+            if (previewIndex < 0 || documentIndex < 0)
+                continue;
+            const std::optional<int> destination = MarkdownPreview::PreviewTabDestination(previewIndex, documentIndex);
+            if (!destination)
+                return;
+            const int step = *destination > previewIndex ? 1 : -1;
+            for (int i = previewIndex; i != *destination; i += step)
+                tabs->SwapTabs(i, i + step);
+            tabs->RecalcLayout();
+            tabs->SetActiveTab(*destination);
+            return;
+        }
+    }
 }
 
 void ShowMarkdownPreview (COEDocument& document)
@@ -149,6 +193,7 @@ void ShowMarkdownPreview (COEDocument& document)
     if (auto* child = dynamic_cast<MarkdownPreviewChild*>(preview->GetParent()))
     {
         child->SetTabTitle(title);
+        PlaceAfterDocument(*child, document);
         child->MDIActivate();
     }
 }

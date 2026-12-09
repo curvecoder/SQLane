@@ -74,6 +74,7 @@ add_executable(sqltools_strict_tests
     PasswordClauseMaskerTests.cpp
     UserScriptTests.cpp
     MarkdownPageTests.cpp
+    PreviewTabPlacementTests.cpp
     UnindexedForeignKeysTests.cpp
     SqlFormatTests.cpp
     SqlPlusLaunchTests.cpp

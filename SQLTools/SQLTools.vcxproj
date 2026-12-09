@@ -932,6 +932,7 @@
     <ClInclude Include="SchemaTools\RecompileScriptTask.h" />
     <ClInclude Include="Markdown\MarkdownPage.h" />
     <ClInclude Include="Markdown\MarkdownPreviewWnd.h" />
+    <ClInclude Include="Markdown\PreviewTabPlacement.h" />
     <ClInclude Include="ThirdParty\md4c\md4c.h" />
     <ClInclude Include="ThirdParty\md4c\md4c-html.h" />
     <ClInclude Include="ThirdParty\md4c\entity.h" />
@@ -1938,6 +1939,12 @@
     </ClCompile>
     <ClCompile Include="SchemaTools\RecompileScriptTask.cpp" />
     <ClCompile Include="Markdown\MarkdownPage.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Markdown\PreviewTabPlacement.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

@@ -1052,6 +1052,9 @@
     <ClInclude Include="Markdown\MarkdownPage.h">
       <Filter>Markdown</Filter>
     </ClInclude>
+    <ClInclude Include="Markdown\PreviewTabPlacement.h">
+      <Filter>Markdown</Filter>
+    </ClInclude>
     <ClInclude Include="Markdown\MarkdownPreviewWnd.h">
       <Filter>Markdown</Filter>
     </ClInclude>
@@ -2487,6 +2490,9 @@
       <Filter>SchemaTools</Filter>
     </ClCompile>
     <ClCompile Include="Markdown\MarkdownPage.cpp">
+      <Filter>Markdown</Filter>
+    </ClCompile>
+    <ClCompile Include="Markdown\PreviewTabPlacement.cpp">
       <Filter>Markdown</Filter>
     </ClCompile>
     <ClCompile Include="Markdown\MarkdownPreviewWnd.cpp">
