@@ -145,6 +145,54 @@ FolderNode BuildHubTree(const std::vector<FolderSettings>& declaredFolders,
     return root;
 }
 
+FolderNode BuildHubTree(const std::vector<FolderSettings>& declaredFolders,
+                        const std::vector<HubConnection>& connections, std::wstring_view search)
+{
+    const auto blank = [](wchar_t c) {
+        return std::iswspace(std::char_traits<wchar_t>::to_int_type(c)) != 0;
+    };
+    std::size_t first = 0;
+    std::size_t end = search.size();
+    while (first < end && blank(search[first])) {
+        ++first;
+    }
+    while (end > first && blank(search[end - 1])) {
+        --end;
+    }
+    if (first == end) {
+        return BuildHubTree(declaredFolders, connections);
+    }
+    const std::wstring wanted = Folded(std::wstring(search.substr(first, end - first)));
+    std::vector<std::size_t> kept;
+    std::vector<HubConnection> matching;
+    for (std::size_t index = 0; index < connections.size(); ++index) {
+        const HubConnection& connection = connections[index];
+        if (Folded(LabelOf(connection)).find(wanted) != std::wstring::npos ||
+            Folded(connection.folder.ToString()).find(wanted) != std::wstring::npos) {
+            kept.push_back(index);
+            matching.push_back(connection);
+        }
+    }
+    // The declared folders are left out: an empty folder holds nothing that was searched for.
+    FolderNode root = BuildHubTree({}, matching);
+    std::vector<FolderNode*> pending{&root};
+    while (!pending.empty()) {
+        FolderNode* node = pending.back();
+        pending.pop_back();
+        std::transform(node->connections.begin(), node->connections.end(), node->connections.begin(),
+                       [&kept](std::size_t index) { return kept[index]; });
+        std::transform(node->folders.begin(), node->folders.end(), std::back_inserter(pending),
+                       [](FolderNode& folder) { return &folder; });
+    }
+    return root;
+}
+
+int SplitPosition(int requested, const SplitBounds& bounds)
+{
+    const int widest = (std::max)(bounds.minimumPane, bounds.available - bounds.minimumPane);
+    return std::clamp(requested, bounds.minimumPane, widest);
+}
+
 std::wstring SQLaneCommandLine(std::wstring_view executable, const ProfileReference& reference)
 {
     return QuotedArgument(executable) + L" " + QuotedArgument(L"/profile=" + reference.ToString());

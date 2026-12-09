@@ -29,6 +29,7 @@ using ConnectProfiles::ProfileReference;
 using ConnectProfiles::ProfileSignature;
 using ConnectProfiles::ReadHubConnection;
 using ConnectProfiles::SettingsFolders;
+using ConnectProfiles::SplitPosition;
 using ConnectProfiles::SQLaneCommandLine;
 using ConnectProfiles::TabAfterClose;
 using ConnectProfiles::TabClosing;
@@ -189,6 +190,71 @@ TEST_CASE("BuildHubTree_WhenConnectionsAreInSubfolders_SortsEachLevel")
     REQUIRE(production.folders[1].folders.size() == 1);
     CHECK(LabelsIn(production.folders[1].folders[0], connections) ==
           std::vector<std::wstring>{L"C@A", L"Y@A"});
+}
+
+namespace {
+
+std::vector<HubConnection> SearchSample()
+{
+    return {Connection(L"reporting", L"PROD", L"Production"), Connection(L"SCOTT", L"ORCL", L""),
+            Connection(L"APP_OWNER", L"PROD", L"Production/Billing"), Connection(L"BATCH", L"TEST", L"Test")};
+}
+
+} // namespace
+
+TEST_CASE("BuildHubTree_WhenSearchMatchesPartOfALabel_KeepsOnlyThoseConnectionsAndTheFoldersAbove")
+{
+    const std::vector<HubConnection> connections = SearchSample();
+    const std::vector<FolderSettings> declared{
+        FolderSettings{FolderPath::Parse(L"Recette"), std::nullopt, L""}};
+
+    const FolderNode root = BuildHubTree(declared, connections, L"Owner");
+
+    CHECK(root.connections.empty());
+    REQUIRE(root.folders.size() == 1);
+    CHECK(root.folders[0].path == FolderPath::Parse(L"Production"));
+    CHECK(root.folders[0].connections.empty());
+    REQUIRE(root.folders[0].folders.size() == 1);
+    CHECK(LabelsIn(root.folders[0].folders[0], connections) == std::vector<std::wstring>{L"APP_OWNER@PROD"});
+}
+
+TEST_CASE("BuildHubTree_WhenSearchMatchesAFolderName_KeepsEveryConnectionOfThatFolder")
+{
+    const std::vector<HubConnection> connections = SearchSample();
+
+    const FolderNode root = BuildHubTree({}, connections, L"billing");
+
+    REQUIRE(root.folders.size() == 1);
+    REQUIRE(root.folders[0].folders.size() == 1);
+    CHECK(LabelsIn(root.folders[0].folders[0], connections) == std::vector<std::wstring>{L"APP_OWNER@PROD"});
+}
+
+TEST_CASE("BuildHubTree_WhenSearchIsBlank_ShowsEveryFolderAndConnection")
+{
+    const std::vector<HubConnection> connections = SearchSample();
+    const std::vector<FolderSettings> declared{
+        FolderSettings{FolderPath::Parse(L"Recette"), std::nullopt, L""}};
+
+    const FolderNode root = BuildHubTree(declared, connections, L"  ");
+
+    CHECK(LabelsIn(root, connections) == std::vector<std::wstring>{L"SCOTT@ORCL"});
+    CHECK(root.folders.size() == 3);
+}
+
+TEST_CASE("SplitPosition_WhenRequestFitsTheWindow_KeepsIt")
+{
+    CHECK(SplitPosition(400, {1000, 120}) == 400);
+}
+
+TEST_CASE("SplitPosition_WhenRequestLeavesTooLittleOnEitherSide_KeepsTheMinimumOnBothSides")
+{
+    CHECK(SplitPosition(950, {1000, 120}) == 880);
+    CHECK(SplitPosition(40, {1000, 120}) == 120);
+}
+
+TEST_CASE("SplitPosition_WhenWindowIsNarrowerThanBothMinimums_KeepsTheMinimumForTheTree")
+{
+    CHECK(SplitPosition(400, {200, 120}) == 120);
 }
 
 TEST_CASE("SQLaneCommandLine_WhenPathsHaveSpaces_QuotesEachArgument")

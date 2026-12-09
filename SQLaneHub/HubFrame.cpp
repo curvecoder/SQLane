@@ -23,12 +23,11 @@ namespace
     constexpr UINT kStatusBarId = AFX_IDW_CONTROLBAR_FIRST + 0x20;
     constexpr UINT kTreeId = 1;
     constexpr UINT kTabsId = 2;
+    constexpr UINT kSearchId = 3;
     constexpr UINT_PTR kWatchTimer = 1;
     constexpr UINT kWatchPeriod = 250;
     // connections.xml is checked every eighth tick, about every two seconds: SQLane rewrites it seldom.
     constexpr unsigned kCatalogWatchTicks = 8;
-    constexpr int kTreeWidth = 280;
-    constexpr int kGap = 4;
     constexpr UINT kIndicators[] = { ID_INDICATOR_FOLDER, ID_INDICATOR_CLIENT, ID_INDICATOR_OPEN };
 
     std::wstring ModuleFolder()
@@ -93,6 +92,13 @@ BEGIN_MESSAGE_MAP(CHubFrame, CFrameWnd)
     ON_NOTIFY(TVN_ENDLABELEDIT, kTreeId, &CHubFrame::OnTreeEndLabelEdit)
     ON_MESSAGE(WM_HUB_TREE_DROP, &CHubFrame::OnTreeDrop)
     ON_MESSAGE(WM_HUB_RENAME_FOLDER, &CHubFrame::OnRenameFolder)
+    ON_WM_SETCURSOR()
+    ON_WM_LBUTTONDOWN()
+    ON_WM_MOUSEMOVE()
+    ON_WM_LBUTTONUP()
+    ON_WM_CAPTURECHANGED()
+    ON_EN_CHANGE(kSearchId, &CHubFrame::OnSearchChange)
+    ON_COMMAND(ID_HUB_FIND, &CHubFrame::OnFind)
 END_MESSAGE_MAP()
 
 int CHubFrame::Scaled(int value) const
@@ -110,12 +116,14 @@ int CHubFrame::OnCreate(LPCREATESTRUCT createStruct)
     m_font.CreateFontIndirect(&metrics.lfMessageFont);
 
     const DWORD treeStyle = WS_CHILD | WS_VISIBLE | WS_TABSTOP | TVS_HASBUTTONS | TVS_LINESATROOT | TVS_SHOWSELALWAYS | TVS_FULLROWSELECT | TVS_EDITLABELS;
-    if (!m_tree.CreateEx(WS_EX_CLIENTEDGE, treeStyle, CRect(), this, kTreeId)
+    if (!m_search.CreateEx(WS_EX_CLIENTEDGE, L"EDIT", nullptr, WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, CRect(), this, kSearchId)
+        || !m_tree.CreateEx(WS_EX_CLIENTEDGE, treeStyle, CRect(), this, kTreeId)
         || !m_tabs.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | TCS_OWNERDRAWFIXED | TCS_FOCUSNEVER, CRect(), this, kTabsId)
         || !m_status.Create(this, WS_CHILD | WS_VISIBLE | CBRS_BOTTOM, kStatusBarId)
         || !m_status.SetIndicators(kIndicators, static_cast<int>(std::size(kIndicators))))
         return -1;
     ::SetWindowTheme(m_tree.m_hWnd, L"Explorer", nullptr);
+    SetUpLayout();
     m_tree.SetFont(&m_font);
     m_tabs.SetFont(&m_font);
     m_tabs.SetPadding(CSize(Scaled(14), Scaled(5)));
@@ -124,6 +132,16 @@ int CHubFrame::OnCreate(LPCREATESTRUCT createStruct)
     m_status.SetPaneInfo(1, ID_INDICATOR_CLIENT, SBPS_NORMAL, Scaled(240));
     m_status.SetPaneInfo(2, ID_INDICATOR_OPEN, SBPS_NORMAL, Scaled(80));
     m_tree.CreateImages();
+    // The menu bar takes the window colour, white, instead of the grey of the system menu colour, as the
+    // tree and the toolbars of SQLane do; the popup menus keep the system look.
+    MENUINFO menuInfo = { sizeof menuInfo };
+    menuInfo.fMask = MIM_BACKGROUND;
+    menuInfo.hbrBack = ::GetSysColorBrush(COLOR_WINDOW);
+    if (CMenu* menu = GetMenu())
+    {
+        ::SetMenuInfo(menu->GetSafeHmenu(), &menuInfo);
+        DrawMenuBar();
+    }
     Reload(TreeSelection(), ReloadCause::User);
     SetTimer(kWatchTimer, kWatchPeriod, nullptr);
     return 0;
@@ -131,7 +149,8 @@ int CHubFrame::OnCreate(LPCREATESTRUCT createStruct)
 
 void CHubFrame::Reload(const TreeSelection& selection, ReloadCause cause)
 {
-    const std::vector<FolderPath> collapsed = m_tree.CollapsedFolders();
+    if (!m_searching)
+        m_collapsed = m_tree.CollapsedFolders();
     const std::wstring file = FindCatalogFile();
     // Taken before the file is read: a change made while it is read is seen at the next watch.
     const std::optional<ULONGLONG> time = LastWriteTime(file);
@@ -153,7 +172,7 @@ void CHubFrame::Reload(const TreeSelection& selection, ReloadCause cause)
     m_catalogTime = time;
     m_catalogUnread = false;
     m_catalog = std::move(reading.catalog);
-    m_tree.Fill(m_catalog, collapsed);
+    FillTree();
     Reselect(selection);
     UpdateTabColors();
     UpdateStatus();
@@ -388,20 +407,6 @@ void CHubFrame::OnExit()
     PostMessage(WM_CLOSE);
 }
 
-void CHubFrame::RecalcLayout(BOOL notify)
-{
-    CFrameWnd::RecalcLayout(notify);
-    if (!m_tree.GetSafeHwnd())
-        return;
-    CRect area;
-    RepositionBars(AFX_IDW_CONTROLBAR_FIRST, AFX_IDW_CONTROLBAR_LAST, 0, reposQuery, area);
-    const int treeWidth = Scaled(kTreeWidth);
-    const int gap = Scaled(kGap);
-    m_tree.MoveWindow(area.left, area.top, treeWidth, area.Height());
-    m_tabs.MoveWindow(area.left + treeWidth + gap, area.top, (std::max)(0, area.Width() - treeWidth - gap), area.Height());
-    PlaceHosted();
-}
-
 void CHubFrame::OnMove(int x, int y)
 {
     CFrameWnd::OnMove(x, y);
@@ -460,8 +465,11 @@ INT_PTR CHubFrame::RunModal(CDialog& dialog)
 
 BOOL CHubFrame::PreTranslateMessage(MSG* message)
 {
-    // While a folder name is typed in the tree, Delete, F2 and Ctrl+N belong to its edit box, not to the menu.
-    if (message->message >= WM_KEYFIRST && message->message <= WM_KEYLAST && m_tree.GetEditControl())
+    if (HandleSearchKey(*message))
+        return TRUE;
+    // While a folder name or a search is typed, Delete, F2 and Ctrl+N belong to its edit box, not to the menu.
+    const bool typing = m_tree.GetEditControl() || message->hwnd == m_search.GetSafeHwnd();
+    if (message->message >= WM_KEYFIRST && message->message <= WM_KEYLAST && typing)
         return FALSE;
     return CFrameWnd::PreTranslateMessage(message);
 }

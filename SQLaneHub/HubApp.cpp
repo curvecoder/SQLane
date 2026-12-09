@@ -46,6 +46,8 @@ BOOL CHubApp::InitInstance()
         return FALSE;
     }
     CWinApp::InitInstance();
+    // HKCU\Software\SQLane\<application>, beside the settings of SQLane: the Hub keeps its layout there.
+    SetRegistryKey(L"SQLane");
     INITCOMMONCONTROLSEX controls = { sizeof controls, ICC_TREEVIEW_CLASSES | ICC_TAB_CLASSES | ICC_BAR_CLASSES };
     ::InitCommonControlsEx(&controls);
 

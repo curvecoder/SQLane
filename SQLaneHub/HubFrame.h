@@ -1,6 +1,7 @@
-// The window of SQLane Hub: the tree of the saved connections on the left, a tab per SQLane on the right.
-// HubFrame.cpp hosts the SQLanes and follows connections.xml; HubFrameEditing.cpp holds the commands that
-// change the file.
+// The window of SQLane Hub: a search box over the tree of the saved connections on the left, a splitter, a
+// tab per SQLane on the right. HubFrame.cpp hosts the SQLanes and follows connections.xml;
+// HubFrameEditing.cpp holds the commands that change the file; HubFrameLayout.cpp places the panes and
+// runs the splitter and the search.
 
 #pragma once
 
@@ -58,6 +59,13 @@ protected:
     afx_msg void OnTreeEndLabelEdit(NMHDR* header, LRESULT* result);
     afx_msg LRESULT OnTreeDrop(WPARAM item, LPARAM folder);
     afx_msg LRESULT OnRenameFolder(WPARAM, LPARAM);
+    afx_msg BOOL OnSetCursor(CWnd* window, UINT hitTest, UINT message);
+    afx_msg void OnLButtonDown(UINT flags, CPoint point);
+    afx_msg void OnMouseMove(UINT flags, CPoint point);
+    afx_msg void OnLButtonUp(UINT flags, CPoint point);
+    afx_msg void OnCaptureChanged(CWnd* window);
+    afx_msg void OnSearchChange();
+    afx_msg void OnFind();
     DECLARE_MESSAGE_MAP()
 
 private:
@@ -107,6 +115,13 @@ private:
     void UpdateStatus();
     void UpdateTitle();
 
+    void SetUpLayout();
+    std::wstring SearchText() const;
+    void FillTree();
+    void ClearSearch();
+    bool HandleSearchKey(const MSG& message);
+    void MoveSplitter(int x);
+
     bool ApplyEdit(const ConnectProfiles::CatalogEdit& edit);
     void ShowTreeMenu(CPoint screenPoint);
     void ShowFolderProperties(const ConnectProfiles::FolderPath& folder);
@@ -114,10 +129,19 @@ private:
     void MoveConnectionTo(std::size_t index, const ConnectProfiles::FolderPath& target);
     void MoveFolderTo(const ConnectProfiles::FolderPath& folder, const ConnectProfiles::FolderPath& target);
 
+    CEdit m_search;
     CHubTree m_tree;
     CHubTabStrip m_tabs;
     CStatusBar m_status;
     CFont m_font;
+    int m_searchHeight = 0;
+    int m_treeWidth = 0;       // at 96 dpi, as stored in the registry
+    CRect m_splitter;          // the gap between the tree and the tabs, in client coordinates
+    int m_dragOffset = 0;      // where the splitter was grabbed, from its left edge
+    bool m_dragging = false;
+    bool m_searching = false;  // the search box holds more than blanks
+    // The folders the user collapsed, kept while a search shows every folder it keeps expanded.
+    std::vector<ConnectProfiles::FolderPath> m_collapsed;
 
     std::wstring m_catalogFile;
     std::optional<ULONGLONG> m_catalogTime; // when the file was last written, as last read
