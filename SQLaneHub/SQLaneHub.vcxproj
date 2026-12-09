@@ -102,6 +102,7 @@
     <ClCompile Include="HubApp.cpp" />
     <ClCompile Include="HubFrame.cpp" />
     <ClCompile Include="HubFrameEditing.cpp" />
+    <ClCompile Include="HubFrameLayout.cpp" />
     <ClCompile Include="HubProbeRun.cpp" />
     <ClCompile Include="HubTabStrip.cpp" />
     <ClCompile Include="HubTree.cpp" />

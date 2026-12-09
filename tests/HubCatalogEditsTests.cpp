@@ -52,6 +52,7 @@ using ConnectProfiles::RenameFolder;
 using ConnectProfiles::SaveOracleClient;
 using ConnectProfiles::SetConnectionClient;
 using ConnectProfiles::SetFolderLook;
+using ConnectProfiles::ShownFolders;
 
 namespace {
 
@@ -144,6 +145,19 @@ TEST_CASE("FolderExists_WhenFolderIsDeclaredOrHoldsAConnection_ReturnsTrue")
     CHECK(FolderExists(catalog, FolderPath::Parse(L"Production/Payroll")));
     CHECK(FolderExists(catalog, FolderPath::Parse(L"Production/Billing")));
     CHECK_FALSE(FolderExists(catalog, FolderPath::Parse(L"Development")));
+}
+
+TEST_CASE("ShownFolders_WhenFoldersAreNested_ListsTheRootThenEachFolderInTreeOrder")
+{
+    const HubCatalog catalog = Sample();
+
+    const std::vector<FolderPath> folders = ShownFolders(catalog);
+
+    std::vector<std::wstring> names;
+    std::transform(folders.begin(), folders.end(), std::back_inserter(names),
+                   [](const FolderPath& folder) { return folder.ToString(); });
+    CHECK(names == std::vector<std::wstring>{L"", L"Production", L"Production/Billing", L"Production/Payroll",
+                                             L"Recette"});
 }
 
 TEST_CASE("CreateFolder_WhenNameIsNew_DeclaresTheFolder")

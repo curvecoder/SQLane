@@ -57,6 +57,22 @@ struct HubConnection {
 // list of names is read.
 [[nodiscard]] FolderNode BuildHubTree(const std::vector<FolderSettings>& declaredFolders,
                                       const std::vector<HubConnection>& connections);
+// The same tree, reduced to the connections whose label or folder holds `search`, without regard to case,
+// and to the folders above them; a blank search keeps every folder and connection. The indices still name
+// the connections of `connections`.
+[[nodiscard]] FolderNode BuildHubTree(const std::vector<FolderSettings>& declaredFolders,
+                                      const std::vector<HubConnection>& connections,
+                                      std::wstring_view search);
+
+// The room the splitter between the tree and the tabs moves in, in pixels.
+struct SplitBounds {
+    int available = 0;   // the width shared by the tree and the tabs
+    int minimumPane = 0; // the least either side keeps
+};
+
+// Where the splitter goes: `requested`, moved so that each side keeps at least its minimum, the tree first
+// when the window cannot give both.
+[[nodiscard]] int SplitPosition(int requested, const SplitBounds& bounds);
 
 // An argument as CommandLineToArgvW reads it back: between quotes, a quote escaped by a backslash, and the
 // backslashes before a quote, or before the closing one, doubled.

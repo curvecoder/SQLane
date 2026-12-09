@@ -30,6 +30,11 @@
             drag a connection or a folder onto another folder to move it. Deleting a
             folder moves what it holds to its parent; no connection is deleted, which stays
             in the Connect dialog of SQLane.</p>
+        <p>Drag the bar between the tree and the tabs to widen the tree when names are
+            cut; the Hub keeps the width for the next time. The box above the tree
+            (Ctrl+F) shows only the connections whose name or folder holds what you type,
+            without regard to case; Down or Enter goes to the connections found, Escape
+            shows them all again.</p>
         <p>In <b>Folder Properties</b> (Alt+Enter) you choose the colour of the tabs of the
             folder and the Oracle client given to its new connections. A subfolder with no
             colour or client of its own inherits those of its parent.</p>
@@ -68,6 +73,10 @@
             client uses the Windows environment as it is. Changes are written to
             connections.xml when you click OK. The Oracle clients offered in Folder Properties
             and Connection Properties are the ones listed here.</p>
+        <p>In <b>Connection Properties</b>, <b>Folder</b> lists the folders of the tree:
+            choosing one moves the connection into it when you click OK, as dragging it
+            there would. A connection with no Oracle client then takes the default client
+            of that folder.</p>
         <p><b>Test</b> checks an Oracle client without opening a session, so no password is
             asked: it loads OCI.DLL from the folder and asks the listener of each
             connection that uses the client whether it answers. The same button in

@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <functional>
 #include <optional>
+#include <string_view>
 #include <vector>
 
 // wParam: the item dragged; lParam: the folder item it was released on, or null for the root.
@@ -22,8 +23,10 @@ class CHubTree : public CTreeCtrl
 {
 public:
     void CreateImages();
-    // Shows `catalog`, every folder expanded but those of `collapsed`.
-    void Fill(const ConnectProfiles::HubCatalog& catalog, const std::vector<ConnectProfiles::FolderPath>& collapsed);
+    // Shows the connections of `catalog` that `search` finds (all of them when it is blank), every folder
+    // expanded but those of `collapsed`.
+    void Fill(const ConnectProfiles::HubCatalog& catalog, const std::vector<ConnectProfiles::FolderPath>& collapsed,
+              std::wstring_view search);
 
     std::optional<std::size_t> ConnectionOf(HTREEITEM item) const;
     bool IsFolder(HTREEITEM item) const;
@@ -31,6 +34,8 @@ public:
     ConnectProfiles::FolderPath FolderOf(HTREEITEM item) const;
     HTREEITEM ConnectionItem(std::size_t index) const;
     HTREEITEM FolderItem(const ConnectProfiles::FolderPath& folder) const;
+    // The first connection shown from the top, its folders being expanded; null when none is.
+    HTREEITEM FirstVisibleConnection() const;
     std::vector<ConnectProfiles::FolderPath> CollapsedFolders() const;
 
     // While the user drags an item or edits a label, the tree must not be filled again.

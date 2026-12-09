@@ -46,6 +46,7 @@
 #define ID_HUB_DELETE_FOLDER        32776
 #define ID_HUB_PROPERTIES           32777
 #define ID_HUB_ORACLE_CLIENTS       32778
+#define ID_HUB_FIND                 32779
 
 #define ID_INDICATOR_FOLDER         32781
 #define ID_INDICATOR_CLIENT         32782

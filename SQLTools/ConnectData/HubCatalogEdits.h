@@ -61,6 +61,8 @@ struct ConnectionKey {
 
 // Whether `folder` is shown: the root, a declared folder, or a folder holding a connection.
 [[nodiscard]] bool FolderExists(const HubCatalog& catalog, const FolderPath& folder);
+// Every folder shown, the root first, then each folder before its subfolders, in the order of the tree.
+[[nodiscard]] std::vector<FolderPath> ShownFolders(const HubCatalog& catalog);
 
 // Each edit either changes the catalog and returns nothing, or leaves it as it was and returns the reason,
 // in the words shown to the user.

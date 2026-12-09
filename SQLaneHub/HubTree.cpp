@@ -32,7 +32,7 @@ int CHubTree::FolderImage(const FolderSettings* settings)
     return m_images.FolderImage(settings ? settings->color : std::nullopt);
 }
 
-void CHubTree::Fill(const HubCatalog& catalog, const std::vector<FolderPath>& collapsed)
+void CHubTree::Fill(const HubCatalog& catalog, const std::vector<FolderPath>& collapsed, std::wstring_view search)
 {
     SetRedraw(FALSE);
     // DeleteAllItems notifies the selection change, and the parent then asks about an item whose index
@@ -40,7 +40,7 @@ void CHubTree::Fill(const HubCatalog& catalog, const std::vector<FolderPath>& co
     m_connectionCount = 0;
     DeleteAllItems();
     m_connectionCount = catalog.connections.size();
-    const FolderNode root = BuildHubTree(catalog.folders, catalog.connections);
+    const FolderNode root = BuildHubTree(catalog.folders, catalog.connections, search);
     struct Pending { const FolderNode* node; HTREEITEM item; };
     // A list of the folders still to fill rather than a recursion; each parent gets its subfolders, then
     // its connections, in the order of the tree.
@@ -123,6 +123,14 @@ HTREEITEM CHubTree::FolderItem(const FolderPath& folder) const
     if (folder.IsRoot())
         return nullptr;
     return FindItem([this, &folder](HTREEITEM item) { return IsFolder(item) && FolderOf(item) == folder; });
+}
+
+HTREEITEM CHubTree::FirstVisibleConnection() const
+{
+    for (HTREEITEM item = GetRootItem(); item; item = GetNextVisibleItem(item))
+        if (ConnectionOf(item))
+            return item;
+    return nullptr;
 }
 
 std::vector<FolderPath> CHubTree::CollapsedFolders() const

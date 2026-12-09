@@ -75,6 +75,8 @@ void CHubFrame::OnUpdateOpen(CCmdUI* cmdUI)
 
 void CHubFrame::OnNewFolder()
 {
+    // An empty folder matches no search: the tree must show every folder for its name to be typed.
+    ClearSearch();
     const FolderPath parent = m_tree.FolderOf(m_tree.GetSelectedItem());
     std::optional<FolderPath> created;
     const bool applied = ApplyEdit([&parent, &created](HubCatalog& catalog) {
@@ -171,12 +173,19 @@ void CHubFrame::ShowFolderProperties(const FolderPath& folder)
 void CHubFrame::ShowConnectionProperties(std::size_t index)
 {
     const ConnectionKey key = KeyOf(m_catalog, index);
-    const auto apply = [this, &key](const ConnectionClient& setting) {
-        return ApplyEdit(OnConnection(key, [&setting](HubCatalog& catalog, std::size_t found) {
-            return SetConnectionClient(catalog, found, setting);
+    const auto apply = [this, &key](const ConnectionClient& setting, const FolderPath& folder) {
+        // One edit, so that a refused move leaves the client as it was too. The client is set first: a
+        // connection left without one then takes the default client of its new folder, as when dragged.
+        const bool applied = ApplyEdit(OnConnection(key, [&setting, &folder](HubCatalog& catalog, std::size_t found) -> EditRefusal {
+            if (EditRefusal refusal = SetConnectionClient(catalog, found, setting))
+                return refusal;
+            return MoveConnection(catalog, found, folder);
         }));
+        if (applied)
+            Reselect({ key, std::nullopt });
+        return applied;
     };
-    CConnectionPropertiesDlg dialog(this, m_catalog.connections[index], m_catalog.clients, apply);
+    CConnectionPropertiesDlg dialog(this, m_catalog.connections[index], ShownFolders(m_catalog), m_catalog.clients, apply);
     RunModal(dialog);
 }
 

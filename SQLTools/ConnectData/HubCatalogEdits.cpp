@@ -26,6 +26,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cwctype>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -195,6 +196,23 @@ bool FolderExists(const HubCatalog& catalog, const FolderPath& folder)
                [&folder](const HubConnection& connection) { return connection.folder.IsWithin(folder); }) ||
            std::any_of(catalog.folders.begin(), catalog.folders.end(),
                        [&folder](const FolderSettings& declared) { return declared.path.IsWithin(folder); });
+}
+
+std::vector<FolderPath> ShownFolders(const HubCatalog& catalog)
+{
+    const FolderNode root = BuildHubTree(catalog.folders, catalog.connections);
+    std::vector<FolderPath> folders;
+    // A list of the folders still to visit rather than a recursion, which the strict rules refuse; the
+    // subfolders go in backwards, so that the first is taken next.
+    std::vector<const FolderNode*> pending{&root};
+    while (!pending.empty()) {
+        const FolderNode* node = pending.back();
+        pending.pop_back();
+        folders.push_back(node->path);
+        std::transform(node->folders.rbegin(), node->folders.rend(), std::back_inserter(pending),
+                       [](const FolderNode& folder) { return &folder; });
+    }
+    return folders;
 }
 
 EditRefusal CreateFolder(HubCatalog& catalog, const FolderPath& parent, std::wstring_view name)
