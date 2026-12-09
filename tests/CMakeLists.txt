@@ -17,6 +17,7 @@ add_executable(sqltools_strict_tests
     CheckRunnerTests.cpp
     CommandParserTests.cpp
     ConnectionElementsTests.cpp
+    ConnectionFoldersTests.cpp
     BlockModeTests.cpp
     CodeFragmentAlignerTests.cpp
     DelimitersMapTests.cpp
@@ -39,6 +40,7 @@ add_executable(sqltools_strict_tests
     LineTokenizerTests.cpp
     LineTransformsTests.cpp
     LaunchPlanTests.cpp
+    LaunchEnvironmentTests.cpp
     MarkdownTableWriterTests.cpp
     MultilineQuotesScannerTests.cpp
     OEStringTests.cpp

@@ -45,6 +45,9 @@
     CMN_IMPL_PROPERTY(ConnectEntry, LastUsage,      0);
     CMN_IMPL_PROPERTY(ConnectEntry, UsageCounter,   0);
     CMN_IMPL_PROPERTY(ConnectEntry, Slow,           false);
+    CMN_IMPL_PROPERTY(ConnectEntry, Folder,         L"");
+    CMN_IMPL_PROPERTY(ConnectEntry, Client,         L"");
+    CMN_IMPL_PROPERTY(ConnectEntry, NlsLang,        L"");
 
     CMN_IMPL_PROPERTY_BINDER(ConnectData);
     CMN_IMPL_PROPERTY(ConnectData, SavePasswords,               true);
@@ -121,6 +124,9 @@ void ConnectData::Clear ()
     CMN_GET_THIS_PROPERTY_BINDER.initialize(*this);
     m_entries.clear(); 
     m_legacyFormat = false;
+    m_folders.clear();
+    m_oracleClients.clear();
+    m_hubSectionsModified = false;
 }
 
 int ConnectData::Find (const ConnectEntry& entry)

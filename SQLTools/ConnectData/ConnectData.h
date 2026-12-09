@@ -22,6 +22,7 @@
 #include <afxmt.h>
 #include "Platform/ExceptionHandling.h"
 #include "ConnectData/SecretKeyring.h"
+#include "ConnectData/ConnectionFolders.h"
 #include <OpenEditor/OESettings.h>
 
 class TiXmlElement;
@@ -55,6 +56,11 @@ struct ConnectEntry
     CD_STREAMABLE_PROPERTY(time_t,       LastUsage);
     CD_STREAMABLE_PROPERTY(int,          UsageCounter);
     CD_STREAMABLE_PROPERTY(bool,         Slow);
+    // SQLane Hub (roadmap item 11): the folder of the connection, "A/B/C", empty at the root; the named
+    // Oracle client it is started with; its own NLS_LANG, before the client's.
+    CD_STREAMABLE_PROPERTY(std::wstring, Folder);
+    CD_STREAMABLE_PROPERTY(std::wstring, Client);
+    CD_STREAMABLE_PROPERTY(std::wstring, NlsLang);
     CD_SIMPLE_PROPERTY(std::wstring,     DecryptedPassword);
 
     enum Status { UNDEFINED, UPTODATE, MODIFIED, DELETED }; 
@@ -108,6 +114,14 @@ public:
 
     const Entries& GetConnectEntries () const { return m_entries; }
 
+    // The <Folders> and <OracleClients> sections, edited by SQLane Hub only. They are written back only once
+    // set: SQLane, which reads them without changing them, leaves the file's own copy alone, so that it
+    // cannot overwrite what the Hub saved since.
+    const std::vector<ConnectProfiles::FolderSettings>& GetFolders () const       { return m_folders; }
+    const std::vector<ConnectProfiles::OracleClient>& GetOracleClients () const   { return m_oracleClients; }
+    void SetFolders (std::vector<ConnectProfiles::FolderSettings> folders)        { m_folders = std::move(folders); m_hubSectionsModified = true; }
+    void SetOracleClients (std::vector<ConnectProfiles::OracleClient> clients)    { m_oracleClients = std::move(clients); m_hubSectionsModified = true; }
+
     int  Find (const ConnectEntry&); 
     // False when the saved password cannot be read (altered, or of another Windows account): the entry is
     // returned without it.
@@ -134,6 +148,9 @@ private:
     mutable ConnectSecrets::SecretKeyring m_keyring;
     // Read from a file of the original SQLTools: its values are in the legacy format, accepted until migrated.
     bool m_legacyFormat = false;
+    std::vector<ConnectProfiles::FolderSettings> m_folders;
+    std::vector<ConnectProfiles::OracleClient> m_oracleClients;
+    mutable bool m_hubSectionsModified = false;
 
     void EncryptAll (const string& password);
     void DecryptAll (const string& password);
