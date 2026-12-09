@@ -113,24 +113,31 @@ TEST_CASE("ReadSpaceUsage_WhenATablespaceHasNoFile_ReadsZeroSizes")
     CHECK(usage.tablespaces[0].maxBytes == 0);
 }
 
-TEST_CASE("ReadSpaceUsage_WhenTheServerIs11gOrLater_ReadsTemporaryTablespacesFromTheFreeSpaceView")
+namespace {
+
+std::string TablespaceQueryOf(OCI8::EServerVersion version)
 {
-    FakeDictionarySession session(OCI8::esvServer11X);
+    FakeDictionarySession session(version);
     AddEmptyRows(session);
-
     static_cast<void>(ReadSpaceUsage(session, 20));
-
-    CHECK(QueryContaining(session, TablespaceRows).find("dba_temp_free_space") != std::string::npos);
+    return QueryContaining(session, TablespaceRows);
 }
 
-TEST_CASE("ReadSpaceUsage_WhenTheServerIsOlderThan11g_LeavesTemporaryTablespacesOut")
+} // namespace
+
+// DBA_TEMP_FREE_SPACE describes a shared TEMP of Autonomous Database apart from its files: its size less its
+// free space gave 340 GB used out of 12 GB allocated while no block was in use.
+TEST_CASE("ReadSpaceUsage_WhenTemporaryTablespacesAreRead_CountsTheBlocksTheirSortSegmentsUse")
 {
-    FakeDictionarySession session(OCI8::esvServer10X);
-    AddEmptyRows(session);
+    const std::string sql = TablespaceQueryOf(OCI8::esvServer19X);
 
-    static_cast<void>(ReadSpaceUsage(session, 20));
+    CHECK(sql.find("gv$sort_segment") != std::string::npos);
+    CHECK(sql.find("dba_temp_free_space") == std::string::npos);
+}
 
-    CHECK(QueryContaining(session, TablespaceRows).find("dba_temp_free_space") == std::string::npos);
+TEST_CASE("ReadSpaceUsage_WhenTheServerIsOlderThan11g_StillReadsTemporaryTablespaces")
+{
+    CHECK(TablespaceQueryOf(OCI8::esvServer10X).find("gv$sort_segment") != std::string::npos);
 }
 
 // Schemas: owner, bytes, segments, Oracle-maintained flag.
