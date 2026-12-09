@@ -42,6 +42,7 @@ add_executable(sqltools_strict_tests
     LaunchPlanTests.cpp
     HubCatalogEditsTests.cpp
     HubCatalogTests.cpp
+    HubProbeTests.cpp
     LaunchEnvironmentTests.cpp
     ProfileReferenceTests.cpp
     MarkdownTableWriterTests.cpp

@@ -37,6 +37,7 @@ protected:
     afx_msg void OnFieldChange(UINT id);
     afx_msg void OnAdd();
     afx_msg void OnRemove();
+    afx_msg void OnTest();
     afx_msg void OnBrowseBin();
     afx_msg void OnBrowseTnsAdmin();
     DECLARE_MESSAGE_MAP()

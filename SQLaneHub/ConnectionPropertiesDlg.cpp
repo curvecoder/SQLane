@@ -2,8 +2,10 @@
 #include "ConnectionPropertiesDlg.h"
 
 #include "ClientChoice.h"
+#include "ProbeResultDlg.h"
 #include "resource.h"
 
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -11,6 +13,7 @@ using namespace ConnectProfiles;
 
 BEGIN_MESSAGE_MAP(CConnectionPropertiesDlg, CDialog)
     ON_CBN_SELCHANGE(IDC_CONNECTION_CLIENT, &CConnectionPropertiesDlg::OnClientChange)
+    ON_BN_CLICKED(IDC_CONNECTION_TEST, &CConnectionPropertiesDlg::OnTest)
 END_MESSAGE_MAP()
 
 CConnectionPropertiesDlg::CConnectionPropertiesDlg(CWnd* parent, HubConnection connection, std::vector<OracleClient> clients, Apply apply)
@@ -49,6 +52,27 @@ void CConnectionPropertiesDlg::ShowInheritedNlsLang()
 void CConnectionPropertiesDlg::OnClientChange()
 {
     ShowInheritedNlsLang();
+}
+
+// The client and NLS_LANG as chosen in the dialog, not yet written: the user tests before confirming.
+void CConnectionPropertiesDlg::OnTest()
+{
+    CString nlsLang;
+    GetDlgItemText(IDC_CONNECTION_NLS_LANG, nlsLang);
+    const auto* list = static_cast<const CComboBox*>(GetDlgItem(IDC_CONNECTION_CLIENT));
+    const std::wstring name = ChosenClient(*list);
+    std::optional<OracleClient> client;
+    if (!name.empty())
+    {
+        const OracleClient* found = FindOracleClient(m_clients, name);
+        if (!found)
+        {
+            AfxMessageBox((L"The Oracle client \"" + name + L"\" is not declared in connections.xml.").c_str(), MB_OK | MB_ICONEXCLAMATION);
+            return;
+        }
+        client = *found;
+    }
+    CProbeResultDlg::Show(this, client, std::wstring(nlsLang), { m_connection });
 }
 
 void CConnectionPropertiesDlg::OnOK()

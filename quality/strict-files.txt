@@ -98,6 +98,8 @@ SQLTools/ConnectData/ConnectionFolders.h
 SQLTools/ConnectData/HubCatalogEdits.cpp
 SQLTools/ConnectData/HubCatalogEdits.h
 SQLTools/ConnectData/HubCatalog.cpp
+SQLTools/ConnectData/HubProbe.cpp
+SQLTools/ConnectData/HubProbe.h
 SQLTools/ConnectData/HubCatalog.h
 SQLTools/ConnectData/LaunchEnvironment.cpp
 SQLTools/ConnectData/LaunchEnvironment.h

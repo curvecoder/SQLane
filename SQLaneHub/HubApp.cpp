@@ -1,7 +1,12 @@
 #include "stdafx.h"
 
 #include "HubFrame.h"
+#include "OciProbe.h"
 #include "resource.h"
+
+#include <optional>
+#include <string>
+#include <vector>
 
 // Version 6 of the common controls: the themed tree and tabs of Windows, as SQLane uses them.
 #pragma comment(linker, "/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
@@ -10,6 +15,18 @@ namespace
 {
     constexpr int kInitialWidth = 1280;
     constexpr int kInitialHeight = 800;
+
+    // The probe request of the command line, when the Hub was started by its own Test button.
+    std::optional<ConnectProfiles::ProbeRequest> ProbeRequestOfCommandLine()
+    {
+        int count = 0;
+        wchar_t** arguments = ::CommandLineToArgvW(::GetCommandLineW(), &count);
+        if (!arguments)
+            return std::nullopt;
+        const std::vector<std::wstring> split(arguments, arguments + count);
+        ::LocalFree(arguments);
+        return ConnectProfiles::ParseProbeArguments(split);
+    }
 }
 
 class CHubApp : public CWinApp
@@ -22,6 +39,12 @@ CHubApp theApp;
 
 BOOL CHubApp::InitInstance()
 {
+    // FALSE ends the probe before any window, with exit code 0: its outcome is in the report it wrote.
+    if (const std::optional<ConnectProfiles::ProbeRequest> probe = ProbeRequestOfCommandLine())
+    {
+        RunOciProbe(*probe);
+        return FALSE;
+    }
     CWinApp::InitInstance();
     INITCOMMONCONTROLSEX controls = { sizeof controls, ICC_TREEVIEW_CLASSES | ICC_TAB_CLASSES | ICC_BAR_CLASSES };
     ::InitCommonControlsEx(&controls);

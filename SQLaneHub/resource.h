@@ -7,6 +7,7 @@
 #define IDD_FOLDER_PROPERTIES       130
 #define IDD_CONNECTION_PROPERTIES   131
 #define IDD_ORACLE_CLIENTS          132
+#define IDD_PROBE_RESULT            133
 
 #define IDC_FOLDER_NAME             1001
 #define IDC_FOLDER_SWATCH           1002
@@ -19,6 +20,7 @@
 #define IDC_CONNECTION_FOLDER       1012
 #define IDC_CONNECTION_CLIENT       1013
 #define IDC_CONNECTION_NLS_LANG     1014
+#define IDC_CONNECTION_TEST         1015
 
 #define IDC_CLIENTS_LIST            1021
 #define IDC_CLIENTS_ADD             1022
@@ -31,6 +33,9 @@
 #define IDC_CLIENT_TNS_BROWSE       1029
 #define IDC_CLIENT_NLS_LANG         1030
 #define IDC_CLIENT_REFUSAL          1031
+#define IDC_CLIENTS_TEST            1032
+
+#define IDC_PROBE_TEXT              1041
 
 #define ID_HUB_REFRESH              32771
 #define ID_HUB_CLOSE_TAB            32772

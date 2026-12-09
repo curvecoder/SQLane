@@ -42,6 +42,9 @@
     <WholeProgramOptimization>true</WholeProgramOptimization>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <!-- For oci.h only: the probe finds the functions of OCI.DLL by name, so that the Hub starts on a
+       computer without any Oracle client; oci.lib is not linked. -->
+  <Import Project="..\SQLTools\OracleClient.props" />
   <PropertyGroup>
     <!-- Next to SQLane.exe, which the Hub starts. -->
     <OutDir Condition="'$(Platform)'=='Win32'">$(SolutionDir)..\_output_\$(Configuration)\</OutDir>
@@ -90,6 +93,8 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ClientChoice.cpp" />
+    <ClCompile Include="ClientEnvironment.cpp" />
+    <ClCompile Include="CodePageText.cpp" />
     <ClCompile Include="ConnectionPropertiesDlg.cpp" />
     <ClCompile Include="ConnectionsXmlFile.cpp" />
     <ClCompile Include="FolderPropertiesDlg.cpp" />
@@ -97,10 +102,13 @@
     <ClCompile Include="HubApp.cpp" />
     <ClCompile Include="HubFrame.cpp" />
     <ClCompile Include="HubFrameEditing.cpp" />
+    <ClCompile Include="HubProbeRun.cpp" />
     <ClCompile Include="HubTabStrip.cpp" />
     <ClCompile Include="HubTree.cpp" />
     <ClCompile Include="HubTreeDrag.cpp" />
+    <ClCompile Include="OciProbe.cpp" />
     <ClCompile Include="OracleClientsDlg.cpp" />
+    <ClCompile Include="ProbeResultDlg.cpp" />
     <ClCompile Include="stdafx.cpp" />
     <ClCompile Include="SystemErrorText.cpp" />
   </ItemGroup>
@@ -109,6 +117,7 @@
     <ClCompile Include="..\SQLTools\ConnectData\ConnectionFolders.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\HubCatalog.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\HubCatalogEdits.cpp" />
+    <ClCompile Include="..\SQLTools\ConnectData\HubProbe.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\LaunchEnvironment.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\ProfileReference.cpp" />
   </ItemGroup>
@@ -129,16 +138,21 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ClientChoice.h" />
+    <ClInclude Include="ClientEnvironment.h" />
+    <ClInclude Include="CodePageText.h" />
     <ClInclude Include="ConnectionPropertiesDlg.h" />
     <ClInclude Include="ConnectionsXmlFile.h" />
     <ClInclude Include="FolderColorRef.h" />
     <ClInclude Include="FolderPropertiesDlg.h" />
     <ClInclude Include="HostedSQLane.h" />
     <ClInclude Include="HubFrame.h" />
+    <ClInclude Include="HubProbeRun.h" />
     <ClInclude Include="HubTabStrip.h" />
     <ClInclude Include="HubTree.h" />
     <ClInclude Include="HubTreeDrag.h" />
+    <ClInclude Include="OciProbe.h" />
     <ClInclude Include="OracleClientsDlg.h" />
+    <ClInclude Include="ProbeResultDlg.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="SystemErrorText.h" />

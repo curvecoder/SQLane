@@ -1,7 +1,10 @@
 #include "stdafx.h"
 #include "OracleClientsDlg.h"
 
+#include "ProbeResultDlg.h"
 #include "resource.h"
+
+#include "ConnectData/HubProbe.h"
 
 #include <algorithm>
 #include <utility>
@@ -39,6 +42,7 @@ BEGIN_MESSAGE_MAP(COracleClientsDlg, CDialog)
     ON_CONTROL_RANGE(EN_CHANGE, IDC_CLIENT_NAME, IDC_CLIENT_NLS_LANG, &COracleClientsDlg::OnFieldChange)
     ON_BN_CLICKED(IDC_CLIENTS_ADD, &COracleClientsDlg::OnAdd)
     ON_BN_CLICKED(IDC_CLIENTS_REMOVE, &COracleClientsDlg::OnRemove)
+    ON_BN_CLICKED(IDC_CLIENTS_TEST, &COracleClientsDlg::OnTest)
     ON_BN_CLICKED(IDC_CLIENT_BIN_BROWSE, &COracleClientsDlg::OnBrowseBin)
     ON_BN_CLICKED(IDC_CLIENT_TNS_BROWSE, &COracleClientsDlg::OnBrowseTnsAdmin)
 END_MESSAGE_MAP()
@@ -168,6 +172,8 @@ void COracleClientsDlg::ShowRefusal(const EditRefusal& refusal)
     m_list.EnableWindow(accepted);
     GetDlgItem(IDC_CLIENTS_ADD)->EnableWindow(accepted);
     GetDlgItem(IDC_CLIENTS_REMOVE)->EnableWindow(accepted);
+    // A refused client is not the one the user typed: testing it would test something else.
+    GetDlgItem(IDC_CLIENTS_TEST)->EnableWindow(accepted && SelectedRow().has_value());
     GetDlgItem(IDOK)->EnableWindow(accepted);
 }
 
@@ -216,6 +222,19 @@ void COracleClientsDlg::OnRemove()
         return;
     }
     SelectRow((std::min)(*row, static_cast<int>(m_working.clients.size()) - 1));
+}
+
+// The client as its fields show it, not yet written, on the connections that use it under its current name.
+void COracleClientsDlg::OnTest()
+{
+    const std::optional<int> row = SelectedRow();
+    if (!row || !GetDlgItem(IDC_CLIENTS_TEST)->IsWindowEnabled())
+        return;
+    const OracleClient client = m_working.clients[static_cast<std::size_t>(*row)];
+    std::vector<HubConnection> users;
+    for (const std::size_t index : ConnectionsUsing(m_working.connections, client.name))
+        users.push_back(m_working.connections[index]);
+    CProbeResultDlg::Show(this, client, L"", users);
 }
 
 void COracleClientsDlg::Browse(int field)

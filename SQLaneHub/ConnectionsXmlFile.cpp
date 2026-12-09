@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "ConnectionsXmlFile.h"
 
+#include "CodePageText.h"
 #include "SystemErrorText.h"
 
 #include "tinyxml/tinyxml.h"
@@ -19,24 +20,12 @@ namespace
     // ASCII written in another encoding would make SQLane refuse the whole file.
     std::wstring FromUtf8(const char* text)
     {
-        const int length = ::MultiByteToWideChar(CP_UTF8, 0, text, -1, nullptr, 0);
-        if (length <= 1)
-            return std::wstring();
-        std::wstring result(static_cast<size_t>(length), L'\0');
-        ::MultiByteToWideChar(CP_UTF8, 0, text, -1, result.data(), length);
-        result.resize(static_cast<size_t>(length) - 1);
-        return result;
+        return DecodedText(text, CP_UTF8);
     }
 
     std::string ToUtf8(const std::wstring& text)
     {
-        if (text.empty())
-            return std::string();
-        const int size = static_cast<int>(text.size());
-        const int length = ::WideCharToMultiByte(CP_UTF8, 0, text.c_str(), size, nullptr, 0, nullptr, nullptr);
-        std::string result(static_cast<size_t>(length), '\0');
-        ::WideCharToMultiByte(CP_UTF8, 0, text.c_str(), size, result.data(), length, nullptr, nullptr);
-        return result;
+        return EncodedText(text, CP_UTF8);
     }
 
     AttributeReader AttributesOf(const TiXmlElement* element)
