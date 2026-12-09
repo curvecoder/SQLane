@@ -1,0 +1,76 @@
+// Resources of SQLane Hub, written by hand: a menu, its accelerators, the icon shared with SQLane, the
+// texts of the status bar and the version of SQLane, which the Hub is shipped with.
+
+#include "resource.h"
+#include "winres.h"
+#include "afxres.h"
+
+#pragma code_page(1252)
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+IDR_MAINFRAME ICON "res\\SQLane.ico"
+
+IDR_MAINFRAME MENU
+BEGIN
+    POPUP "&File"
+    BEGIN
+        MENUITEM "&Refresh\tF5",            ID_HUB_REFRESH
+        MENUITEM "&Close Tab\tCtrl+F4",     ID_HUB_CLOSE_TAB
+        MENUITEM SEPARATOR
+        MENUITEM "E&xit",                   ID_APP_EXIT
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&About SQLane Hub...",    ID_APP_ABOUT
+    END
+END
+
+IDR_MAINFRAME ACCELERATORS
+BEGIN
+    VK_F5,  ID_HUB_REFRESH,     VIRTKEY, NOINVERT
+    VK_F4,  ID_HUB_CLOSE_TAB,   VIRTKEY, CONTROL, NOINVERT
+END
+
+STRINGTABLE
+BEGIN
+    IDR_MAINFRAME           "SQLane Hub"
+    ID_INDICATOR_FOLDER     " "
+    ID_INDICATOR_CLIENT     " "
+    ID_INDICATOR_OPEN       " "
+END
+
+#include "VersionInfo.rh"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION SQLTOOLS_VERSION_ID
+ PRODUCTVERSION SQLTOOLS_VERSION_ID
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "000004b0"
+        BEGIN
+            VALUE "CompanyName", "Based on SQLTools by Aleksey Kochetov"
+            VALUE "FileDescription", "SQLane Hub"
+            VALUE "FileVersion", SQLTOOLS_VERSION_STR
+            VALUE "InternalName", "SQLaneHub"
+            VALUE "LegalCopyright", SQLTOOLS_COPYRIGHT
+            VALUE "OriginalFilename", "SQLaneHub.exe"
+            VALUE "ProductName", "SQLane"
+            VALUE "ProductVersion", SQLTOOLS_VERSION_STR
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0, 1200
+    END
+END

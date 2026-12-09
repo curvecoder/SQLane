@@ -6,6 +6,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SQLTools", "SQLTools.vcxpro
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sqlt-launcher", "..\sqlt-launcher\sqlt-launcher.vcxproj", "{3B7E52C4-9A61-4E0D-8F2B-6C1D04A9E5B7}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SQLaneHub", "..\SQLaneHub\SQLaneHub.vcxproj", "{801F7C8F-F4E7-4531-BF48-946DAF33E8B3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Win32 = Debug|Win32
@@ -30,6 +32,14 @@ Global
 		{3B7E52C4-9A61-4E0D-8F2B-6C1D04A9E5B7}.Release|Win32.Build.0 = Release|Win32
 		{3B7E52C4-9A61-4E0D-8F2B-6C1D04A9E5B7}.Release|x64.ActiveCfg = Release|x64
 		{3B7E52C4-9A61-4E0D-8F2B-6C1D04A9E5B7}.Release|x64.Build.0 = Release|x64
+		{801F7C8F-F4E7-4531-BF48-946DAF33E8B3}.Debug|Win32.ActiveCfg = Debug|Win32
+		{801F7C8F-F4E7-4531-BF48-946DAF33E8B3}.Debug|Win32.Build.0 = Debug|Win32
+		{801F7C8F-F4E7-4531-BF48-946DAF33E8B3}.Debug|x64.ActiveCfg = Debug|x64
+		{801F7C8F-F4E7-4531-BF48-946DAF33E8B3}.Debug|x64.Build.0 = Debug|x64
+		{801F7C8F-F4E7-4531-BF48-946DAF33E8B3}.Release|Win32.ActiveCfg = Release|Win32
+		{801F7C8F-F4E7-4531-BF48-946DAF33E8B3}.Release|Win32.Build.0 = Release|Win32
+		{801F7C8F-F4E7-4531-BF48-946DAF33E8B3}.Release|x64.ActiveCfg = Release|x64
+		{801F7C8F-F4E7-4531-BF48-946DAF33E8B3}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
