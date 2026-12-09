@@ -169,6 +169,19 @@ void FlatVisualStyle::MatchCaptionColor(const CWnd* pFrame)
     DwmSetWindowAttribute(pFrame->GetSafeHwnd(), DWMWA_CAPTION_COLOR, &color, sizeof color);
 }
 
+// The brush is a stock object: it is never freed, so the menu may keep it for its whole life.
+void FlatVisualStyle::MatchMenuBarColor(HMENU menu)
+{
+    const FlatVisualStyle* pStyle = DYNAMIC_DOWNCAST(FlatVisualStyle, CMFCVisualManager::GetInstance());
+    if (pStyle == nullptr || !pStyle->m_whiteChrome || UsesSystemColors() || menu == nullptr)
+        return;
+    MENUINFO info = {};
+    info.cbSize = sizeof info;
+    info.fMask = MIM_BACKGROUND;
+    info.hbrBack = static_cast<HBRUSH>(::GetStockObject(WHITE_BRUSH));
+    ::SetMenuInfo(menu, &info);
+}
+
 // Windows 10 does not know the attribute either and keeps its own frame. In high contrast the border keeps the
 // colour of the system, as everything else this style draws.
 void FlatVisualStyle::ColorWindowBorder(const CWnd* pFrame, COLORREF color)

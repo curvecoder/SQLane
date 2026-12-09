@@ -25,6 +25,7 @@
 #include <Platform/ConfigFilesLocator.h>
 #include "OpenEditor/OEDocument.h"
 #include "App/MainFrm.h"
+#include "App/FlatVisualStyle.h"
 #include "App/CommandLineParser.h"
 #include <sstream>
 #include "App/ConnectionTasks.h"
@@ -353,6 +354,7 @@ void CSQLToolsApp::UpdateAccelAndMenu ()
             {
                 ((CMultiDocTemplate*)pTemplate)->m_hAccelTable = m_accelTable;
                 Platform::GUICommandDictionary::AddAccelDescriptionToMenu(((CMultiDocTemplate*)pTemplate)->m_hMenuShared);
+                FlatVisualStyle::MatchMenuBarColor(((CMultiDocTemplate*)pTemplate)->m_hMenuShared);
             }
         }
 
@@ -360,6 +362,8 @@ void CSQLToolsApp::UpdateAccelAndMenu ()
         {
             ((CFrameWnd*)m_pMainWnd)->m_hAccelTable = m_accelTable;
             Platform::GUICommandDictionary::AddAccelDescriptionToMenu(((CFrameWnd*)m_pMainWnd)->m_hMenuDefault);
+            FlatVisualStyle::MatchMenuBarColor(((CFrameWnd*)m_pMainWnd)->m_hMenuDefault);
+            m_pMainWnd->DrawMenuBar();
         }
 
     }
