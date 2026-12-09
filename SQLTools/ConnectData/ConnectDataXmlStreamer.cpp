@@ -3,6 +3,8 @@
 #include "ConnectData.h"
 #include "ConnectDataXmlStreamer.h"
 #include "ConnectionElements.h"
+#include "ConnectionFolders.h"
+#include "Text/MyUtf.h"
 
     using namespace std;
 
@@ -15,6 +17,53 @@
     static const char* SETTINGS  = "Settings";
     static const char* CONN_LIST = "Connections";
     static const char* CONN_ELEM = "Connection";
+    static const char* FOLDER_LIST = "Folders";
+    static const char* FOLDER_ELEM = "Folder";
+    static const char* CLIENT_LIST = "OracleClients";
+    static const char* CLIENT_ELEM = "Client";
+
+namespace
+{
+    ConnectProfiles::AttributeReader AttributesOf (const TiXmlElement* elem)
+    {
+        return [elem] (std::string_view name) -> std::optional<std::wstring> {
+            if (const char* value = elem->Attribute(std::string(name).c_str()))
+                return Text::wstr(value);
+            return std::nullopt;
+        };
+    }
+
+    // The items of the section `listName`, each read by `readItem`, those it refuses skipped.
+    template <class Item, class ReadItem>
+    std::vector<Item> ReadSection (const TiXmlElement* settingsElem, const char* listName, const char* itemName, ReadItem readItem)
+    {
+        std::vector<Item> items;
+        if (const TiXmlElement* listElem = settingsElem->FirstChildElement(listName))
+            for (const TiXmlElement* elem = listElem->FirstChildElement(itemName); elem; elem = elem->NextSiblingElement(itemName))
+                if (std::optional<Item> item = readItem(AttributesOf(elem)))
+                    items.push_back(std::move(*item));
+        return items;
+    }
+
+    // Replaces the section `listName` with `items`, each written by `writeItem`; an empty list removes it.
+    template <class Item, class WriteItem>
+    void WriteSection (TiXmlElement* settingsElem, const char* listName, const char* itemName, const std::vector<Item>& items, WriteItem writeItem)
+    {
+        if (TiXmlElement* listElem = settingsElem->FirstChildElement(listName))
+            settingsElem->RemoveChild(listElem);
+        if (items.empty())
+            return;
+        TiXmlElement* listElem = new TiXmlElement(listName);
+        settingsElem->LinkEndChild(listElem);
+        for (const Item& item : items)
+        {
+            TiXmlElement* elem = new TiXmlElement(itemName);
+            for (const auto& [name, value] : writeItem(item))
+                elem->SetAttribute(name.c_str(), Text::str(value).c_str());
+            listElem->LinkEndChild(elem);
+        }
+    }
+}
 
 ConnectDataXmlStreamer::ConnectDataXmlStreamer (const std::wstring& filename, bool backup)
     : XmlStreamerBase(filename, backup), 
@@ -57,6 +106,9 @@ void ConnectDataXmlStreamer::read (const TiXmlDocument& doc, void* ctx)
                         data->m_entries.push_back(entry);
                     }
                 }
+                data->m_folders = ReadSection<ConnectProfiles::FolderSettings>(settingsElem, FOLDER_LIST, FOLDER_ELEM, ConnectProfiles::ReadFolder);
+                data->m_oracleClients = ReadSection<ConnectProfiles::OracleClient>(settingsElem, CLIENT_LIST, CLIENT_ELEM, ConnectProfiles::ReadOracleClient);
+                data->m_hubSectionsModified = false;
             }
         }
         else 
@@ -128,5 +180,12 @@ void ConnectDataXmlStreamer::write (TiXmlDocument& doc, bool createNew, const vo
         }
         writeAwareness(entry, connElem);
         entry.m_status = ConnectEntry::UPTODATE;
+    }
+
+    if (data->m_hubSectionsModified)
+    {
+        WriteSection(settingsElem, FOLDER_LIST, FOLDER_ELEM, data->m_folders, ConnectProfiles::WriteFolder);
+        WriteSection(settingsElem, CLIENT_LIST, CLIENT_ELEM, data->m_oracleClients, ConnectProfiles::WriteOracleClient);
+        data->m_hubSectionsModified = false;
     }
 }

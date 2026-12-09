@@ -93,6 +93,10 @@ SQLTools/ConnectData/ProtectedValue.h
 SQLTools/ConnectData/SecretCipher.h
 SQLTools/ConnectData/ConnectionElements.cpp
 SQLTools/ConnectData/ConnectionElements.h
+SQLTools/ConnectData/ConnectionFolders.cpp
+SQLTools/ConnectData/ConnectionFolders.h
+SQLTools/ConnectData/LaunchEnvironment.cpp
+SQLTools/ConnectData/LaunchEnvironment.h
 SQLTools/ConnectData/DpapiCipher.cpp
 SQLTools/ConnectData/DpapiCipher.h
 SQLTools/ConnectData/MasterKeyCipher.cpp
