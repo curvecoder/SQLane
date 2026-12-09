@@ -54,7 +54,8 @@ BOOL CHubApp::InitInstance()
     auto* frame = new CHubFrame;
     m_pMainWnd = frame;
     // No FWS_ADDTOTITLE: the Hub writes its title itself, with the connection of the current tab.
-    if (!frame->LoadFrame(IDR_MAINFRAME, WS_OVERLAPPEDWINDOW))
+    // WS_CLIPCHILDREN: the frame paints its white background and rules around the panes, not over them.
+    if (!frame->LoadFrame(IDR_MAINFRAME, WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN))
         return FALSE;
     const UINT dpi = ::GetDpiForWindow(frame->m_hWnd);
     frame->SetWindowPos(nullptr, 0, 0, ::MulDiv(kInitialWidth, static_cast<int>(dpi), USER_DEFAULT_SCREEN_DPI),
