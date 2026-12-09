@@ -57,6 +57,9 @@ public:
     static COLORREF NativeToolBarColor();
     // Gives the title bar of the frame the white of the chrome, when the active style draws one.
     static void MatchCaptionColor(const CWnd* pFrame);
+    // Gives a menu bar the white of the chrome, when the active style draws one. Windows draws the bar of a
+    // menu with the system menu colour, a grey, unless the menu carries a background brush of its own.
+    static void MatchMenuBarColor(HMENU menu);
     // Draws the 1-pixel border Windows 11 puts around the frame in the given colour.
     static void ColorWindowBorder(const CWnd* pFrame, COLORREF color);
 
