@@ -17,11 +17,13 @@
 <blockquote>
   <pre> <b>help</b> - show this help </pre>
 </blockquote>
-<pre><b>sqlane [{/n[olog]}|{/c[onnect]=&lt;connection&gt;}] [{/s[tart]}|{/r[euse]}] &lt;file_list&gt; </b></pre>
+<pre><b>sqlane [{/n[olog]}|{/c[onnect]=&lt;connection&gt;}|{/p[rofile]=&lt;profile&gt;}] [{/s[tart]}|{/r[euse]}] &lt;file_list&gt; </b></pre>
 <blockquote>
     <pre><b>nolog</b> - don't try connect or show connection dialog <br>
 <b>connect</b> - connect using &lt;connection&gt; string<br>
 <b>&lt;connection&gt;</b> - user/password@{tnsalias}|{host:port:sid}|{host:port/service}[@{sysdba}|{sysoper}] <br>
+<b>profile</b> - connect to a saved &lt;profile&gt; from the Connect dialog, in a new instance, without a password on the command line<br>
+<b>&lt;profile&gt;</b> - user@{tnsalias}|{host:port:sid}|{host:port/service} <br>
 <b>start</b> - start a new instance of the program <br>
 <b>reuse</b> - reuse already running instance of the program <br>
 <b>&lt;file_list&gt;</b> - a space-separated list of files </pre></p>

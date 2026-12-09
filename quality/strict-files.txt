@@ -97,6 +97,8 @@ SQLTools/ConnectData/ConnectionFolders.cpp
 SQLTools/ConnectData/ConnectionFolders.h
 SQLTools/ConnectData/LaunchEnvironment.cpp
 SQLTools/ConnectData/LaunchEnvironment.h
+SQLTools/ConnectData/ProfileReference.cpp
+SQLTools/ConnectData/ProfileReference.h
 SQLTools/ConnectData/DpapiCipher.cpp
 SQLTools/ConnectData/DpapiCipher.h
 SQLTools/ConnectData/MasterKeyCipher.cpp

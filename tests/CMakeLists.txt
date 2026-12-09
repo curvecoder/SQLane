@@ -41,6 +41,7 @@ add_executable(sqltools_strict_tests
     LineTransformsTests.cpp
     LaunchPlanTests.cpp
     LaunchEnvironmentTests.cpp
+    ProfileReferenceTests.cpp
     MarkdownTableWriterTests.cpp
     MultilineQuotesScannerTests.cpp
     OEStringTests.cpp

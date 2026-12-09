@@ -1154,6 +1154,9 @@
     <ClInclude Include="ConnectData\LaunchEnvironment.h">
       <Filter>ConnectData</Filter>
     </ClInclude>
+    <ClInclude Include="ConnectData\ProfileReference.h">
+      <Filter>ConnectData</Filter>
+    </ClInclude>
     <ClInclude Include="ConnectData\ConnectData.h">
       <Filter>ConnectData</Filter>
     </ClInclude>
@@ -2571,6 +2574,9 @@
       <Filter>ConnectData</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\LaunchEnvironment.cpp">
+      <Filter>ConnectData</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectData\ProfileReference.cpp">
       <Filter>ConnectData</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\ConnectData2.cpp">

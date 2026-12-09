@@ -26,6 +26,7 @@
 #include "Platform/FileSystemAccess.h"
 #include "OpenEditor/OEDocument.h"
 #include "CommandLineparser.h"
+#include "ConnectData/ProfileReference.h"
 
 using std::string;
 
@@ -40,16 +41,18 @@ void CCommandLineParser::Clear ()
     m_reuse = false;
     m_help  = false;
     m_automated_testing = false;
+    m_profile = false;
 
     m_errorMessage.clear();
     m_connectStr.clear();
+    m_profileStr.clear();
     m_files.clear();
 }
 
 void CCommandLineParser::SetStartingDefaults ()
 {
     if (!m_connect)
-        m_connect = !m_nolog && m_files.empty();
+        m_connect = !m_nolog && !m_profile && m_files.empty();
 
     if (m_files.empty()
     && COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetNewDocOnStartup())
@@ -129,6 +132,12 @@ bool CCommandLineParser::Parse ()
                 m_error = !m_start;
                 break;
 
+            case 'P':
+            case 'p':
+                m_profile = check_option(str+1, L"profile", m_profileStr) && !m_profileStr.empty();
+                m_error = !m_profile;
+                break;
+
             case 'R':
             case 'r':
                 m_reuse = check_option(str+1, L"reuse");
@@ -171,6 +180,21 @@ bool CCommandLineParser::Parse ()
             m_error = true;
             m_errorMessage = "You cannot use both \"NOLOG\" or \"CONNECT\" options at the same time.";
         }
+        else if (m_profile && (m_connect || m_nolog))
+        {
+            m_error = true;
+            m_errorMessage = "You cannot use \"PROFILE\" with \"CONNECT\" or \"NOLOG\".";
+        }
+        else if (m_profile && m_reuse)
+        {
+            m_error = true;
+            m_errorMessage = "\"PROFILE\" always starts a new instance: it cannot be used with \"REUSE\".";
+        }
+        else if (m_profile && !ConnectProfiles::ProfileReference::Parse(m_profileStr))
+        {
+            m_error = true;
+            m_errorMessage = "Invalid profile \"" + Text::str(m_profileStr) + "\": expected user@alias, user@host:port:sid or user@host:port/service.";
+        }
         else if (m_start && m_reuse)
         {
             m_error = true;
@@ -191,11 +215,13 @@ bool CCommandLineParser::Parse ()
             L"\n"
                 L"\thelp\t\t- show this help\n"
             L"\n"
-            L"sqltools [{/n[olog]}|{/c[onnect]=<connection>}] [{/s[tart]}|{/r[euse]}] <file_list>\n"
+            L"sqltools [{/n[olog]}|{/c[onnect]=<connection>}|{/p[rofile]=<profile>}] [{/s[tart]}|{/r[euse]}] <file_list>\n"
             L"\n"
                 L"\tnolog\t\t- don't try connect or show connection dialog\n"
                 L"\tconnect\t\t- connect using <connection> string\n"
                 L"\t<connection>\t- user/password@{tnsalias}|{host:port:sid}|{host:port/service}[@{sysdba}|{sysoper}]\n"
+                L"\tprofile\t\t- connect to a saved <profile>, in a new instance\n"
+                L"\t<profile>\t- user@{tnsalias}|{host:port:sid}|{host:port/service}, without password\n"
                 L"\tstart\t\t- start a new instance of the program\n"
                 L"\treuse\t\t- reuse already running instance of the program\n"
                 L"\t<file_list>\t- a space-separated list of files\n",

@@ -41,6 +41,10 @@ public:
     bool GetStartOption   () const { return m_start;   }
     bool GetReuseOption   () const { return m_reuse;   }
     bool GetHelpOption    () const { return m_help;    }
+    // /profile=<reference>: connect to a saved profile, named as ConnectProfiles::ProfileReference reads it,
+    // in an instance of its own (SQLane Hub starts one SQLane per connection).
+    bool GetProfileOption () const { return m_profile; }
+    const std::wstring& GetProfile () const { return m_profileStr; }
     // Undocumented on purpose: /AutomatedTesting. Matched exactly (no
     // abbreviation) and deliberately absent from ShowHelp(). Skips
     // OEWorkspaceStore::Init() so automated tests are not disturbed by
@@ -69,8 +73,10 @@ private:
     bool m_reuse;
     bool m_help;
     bool m_automated_testing;
+    bool m_profile;
 
     std::wstring m_connectStr;
+    std::wstring m_profileStr;
     std::vector<std::wstring> m_files;
 };
 

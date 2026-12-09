@@ -460,7 +460,7 @@ BOOL CSQLToolsApp::AllowThisInstance ()
 {
     if (!m_commandLineParser.GetReuseOption())
     {
-        if (m_commandLineParser.GetStartOption())
+        if (m_commandLineParser.GetStartOption() || m_commandLineParser.GetProfileOption())
             return TRUE;
 
         if (COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetAllowMultipleInstances())
@@ -545,7 +545,9 @@ afx_msg void CSQLToolsApp::OnCommandLineProcess (WPARAM, LPARAM)
 
         m_commandLineParser.Process();
 
-        if (m_commandLineParser.GetConnectOption())
+        if (m_commandLineParser.GetProfileOption())
+            ConnectThroughDialog(m_commandLineParser.GetProfile());
+        else if (m_commandLineParser.GetConnectOption())
         {
             //TODO#TEST: test re-connect from command line (check for an open transaction)
 
