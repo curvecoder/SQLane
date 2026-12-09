@@ -115,8 +115,8 @@
 		<param name="Local" value="working_with_svn.htm">
 		</OBJECT>
 	<LI> <OBJECT type="text/sitemap">
-		<param name="Name" value="Application launcher">
-		<param name="Local" value="launcher.htm">
+		<param name="Name" value="SQLane Hub">
+		<param name="Local" value="hub.htm">
 		</OBJECT>
 	<LI> <OBJECT type="text/sitemap">
 		<param name="Name" value="Internal Settings">

@@ -34,6 +34,7 @@
 #define IDC_CLIENT_NLS_LANG         1030
 #define IDC_CLIENT_REFUSAL          1031
 #define IDC_CLIENTS_TEST            1032
+#define IDC_CLIENTS_IMPORT          1033
 
 #define IDC_PROBE_TEXT              1041
 

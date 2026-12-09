@@ -398,7 +398,7 @@
     <None Include="Help\init_setup_x64.htm">
       <DeploymentContent>true</DeploymentContent>
     </None>
-    <None Include="Help\launcher.htm">
+    <None Include="Help\hub.htm">
       <DeploymentContent>true</DeploymentContent>
     </None>
     <None Include="Help\objects_list.htm">

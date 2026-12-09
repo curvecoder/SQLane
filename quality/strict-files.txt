@@ -47,8 +47,6 @@ SQLTools/SQLWorksheet/SqlPlusLaunch.cpp
 SQLTools/SQLWorksheet/SqlPlusLaunch.h
 SQLTools/SQLWorksheet/QuickQueryStatus.cpp
 SQLTools/SQLWorksheet/QuickQueryStatus.h
-sqlt-launcher/LaunchPlan.cpp
-sqlt-launcher/LaunchPlan.h
 SQLTools/SQLWorksheet/CommandParser.cpp
 SQLTools/SQLWorksheet/CommandParser.h
 SQLTools/PlsSql/PlSqlParserEx.cpp
@@ -100,6 +98,8 @@ SQLTools/ConnectData/HubCatalogEdits.h
 SQLTools/ConnectData/HubCatalog.cpp
 SQLTools/ConnectData/HubProbe.cpp
 SQLTools/ConnectData/HubProbe.h
+SQLTools/ConnectData/LauncherImport.cpp
+SQLTools/ConnectData/LauncherImport.h
 SQLTools/ConnectData/HubCatalog.h
 SQLTools/ConnectData/LaunchEnvironment.cpp
 SQLTools/ConnectData/LaunchEnvironment.h
