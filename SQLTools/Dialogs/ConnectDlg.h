@@ -19,9 +19,13 @@
 
 #pragma once
 
+#include <optional>
 #include <set>
+#include <utility>
 #include <vector>
 #include "ConnectData/ConnectData.h"
+#include "ConnectData/ConnectionFolders.h"
+#include "Dialogs/ConnectFolderTree.h"
 #include "Controls/ListCtrlDataProvider.h"
 #include "Controls/ManagedListCtrl.h"
 
@@ -50,8 +54,12 @@
         }
 
         const std::vector<ConnectEntry>& m_entries;
+        // The folder chosen in the tree of the dialog; nothing shows every connection.
+        std::optional<ConnectProfiles::FolderPath> m_folder;
 
     public:
+        void SetFolder (std::optional<ConnectProfiles::FolderPath> folder) { m_folder = std::move(folder); }
+
         ConnectInfoAdapter (const std::vector<ConnectEntry>& entries) : m_entries(entries) {}
 
         const ConnectEntry& data (int row) const { return m_entries.at(row); }
@@ -94,7 +102,8 @@
         }
 
         bool IsVisibleRow (int row) const {
-            return data(row).m_status != ConnectEntry::DELETED;
+            return data(row).m_status != ConnectEntry::DELETED
+                && ConnectProfiles::IsShownIn(data(row).GetFolder(), m_folder);
         }
 
         virtual int compare (int row1, int row2, int col) const {
@@ -133,6 +142,7 @@ class CConnectDlg : public CDialog
     std::wstring m_requestedProfile;
     ConnectInfoAdapter m_adapter;
     Controls::CManagedListCtrl m_profiles;
+    CConnectFolderTree m_folderTree;
     CImageList m_sortImages;
 
     static bool m_OnLoginPlSqlBlockInitialized;
@@ -150,6 +160,7 @@ class CConnectDlg : public CDialog
     void getConnectionDisplayName (std::wstring&);
 
     void setupConnectionType ();
+    void placeNewConnection ();
 
 	//{{AFX_DATA(CConnectDlg)
 	enum { IDD = IDD_CONNECT_DIALOG };
@@ -176,6 +187,7 @@ protected:
 	DECLARE_MESSAGE_MAP()
 
 	afx_msg void OnItemChanged_Profiles(NMHDR* pNMHDR, LRESULT* pResult);
+	afx_msg void OnSelChanged_Folders(NMHDR* pNMHDR, LRESULT* pResult);
 	afx_msg void OnTest();
 	afx_msg void OnDelete();
 	afx_msg void OnDblClk_Profiles(NMHDR* pNMHDR, LRESULT* pResult);

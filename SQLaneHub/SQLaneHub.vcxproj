@@ -115,6 +115,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- The model shared with SQLane: strict files, tested by the CMake build. -->
+    <ClCompile Include="..\SQLTools\Controls\FolderTreeImages.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\ConnectionFolders.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\HubCatalog.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\HubCatalogEdits.cpp" />

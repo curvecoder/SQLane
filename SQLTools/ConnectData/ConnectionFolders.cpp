@@ -195,6 +195,16 @@ std::optional<FolderPath> FolderPath::Rebased(const FolderPath& from, const Fold
     return FolderPath(std::move(names));
 }
 
+bool IsShownIn(std::wstring_view connectionFolder, const std::optional<FolderPath>& shown)
+{
+    return !shown || FolderPath::Parse(connectionFolder).IsWithin(*shown);
+}
+
+std::wstring FolderOfNewConnection(const std::optional<FolderPath>& shown, std::wstring_view derivedFrom)
+{
+    return shown ? shown->ToString() : std::wstring(derivedFrom);
+}
+
 std::optional<FolderColor> FolderColor::Parse(std::wstring_view text)
 {
     if (text.size() != 7 || text[0] != L'#') {

@@ -158,6 +158,7 @@
 #define IDC_CL_LOAD                     1035
 #define IDC_CL_LOAD_ALL_IN_ONE          1038
 #define IDC_C_PROFILES                  1039
+#define IDC_C_FOLDERS                   1422
 #define IDC_C_DIRECT_CONNECTION         1042
 #define IDC_GRID_PROP_MAX_COLUMN_LENGTH_SPIN 1042
 #define IDC_SERV_PROP_OUTPUT_SIZE_SPIN  1042
@@ -616,7 +617,7 @@
 #define _APS_3D_CONTROLS                     1
 #define _APS_NEXT_RESOURCE_VALUE        280
 #define _APS_NEXT_COMMAND_VALUE         38291
-#define _APS_NEXT_CONTROL_VALUE         1422
+#define _APS_NEXT_CONTROL_VALUE         1424
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif
