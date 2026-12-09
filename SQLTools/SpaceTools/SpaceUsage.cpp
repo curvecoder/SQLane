@@ -53,22 +53,20 @@ std::string TablespaceColumns(const std::string& usedExpression)
            " FROM dba_tablespaces t ";
 }
 
-std::string TablespaceQuery(OCI8::EServerVersion version)
+std::string TablespaceQuery()
 {
-    std::string sql = TablespaceColumns("NVL(f.allocated, 0) - NVL(s.free, 0)") +
-                      FileSizes("dba_data_files") +
-                      "LEFT JOIN (SELECT tablespace_name, SUM(bytes) free FROM dba_free_space "
-                      "GROUP BY tablespace_name) s ON s.tablespace_name = t.tablespace_name "
-                      "WHERE t.contents <> 'TEMPORARY' ";
-    // DBA_TEMP_FREE_SPACE came with 11g; before it, the temporary tablespaces are left out rather than shown
-    // with a use the dictionary cannot tell.
-    if (version >= OCI8::esvServer11X) {
-        sql += "UNION ALL " + TablespaceColumns("NVL(u.tablespace_size - u.free_space, 0)") +
-               FileSizes("dba_temp_files") +
-               "LEFT JOIN dba_temp_free_space u ON u.tablespace_name = t.tablespace_name "
-               "WHERE t.contents = 'TEMPORARY' ";
-    }
-    return sql + "ORDER BY 1";
+    // A temporary tablespace counts as used the blocks its sort segments hold now, on every instance.
+    // DBA_TEMP_FREE_SPACE is not used: on Autonomous Database it describes the shared TEMP apart from its
+    // files, and its size less its free space read 340 GB used out of 12 GB allocated while no block was.
+    return TablespaceColumns("NVL(f.allocated, 0) - NVL(s.free, 0)") + FileSizes("dba_data_files") +
+           "LEFT JOIN (SELECT tablespace_name, SUM(bytes) free FROM dba_free_space "
+           "GROUP BY tablespace_name) s ON s.tablespace_name = t.tablespace_name "
+           "WHERE t.contents <> 'TEMPORARY' "
+           "UNION ALL " +
+           TablespaceColumns("NVL(u.used_blocks, 0) * t.block_size") + FileSizes("dba_temp_files") +
+           "LEFT JOIN (SELECT tablespace_name, SUM(used_blocks) used_blocks FROM gv$sort_segment "
+           "GROUP BY tablespace_name) u ON u.tablespace_name = t.tablespace_name "
+           "WHERE t.contents = 'TEMPORARY' ORDER BY 1";
 }
 
 std::string SchemaQuery(OCI8::EServerVersion version)
@@ -110,7 +108,7 @@ TablespaceContents Contents(const std::string& contents)
 
 void ReadTablespaces(OraMetaDict::DictionarySession& session, SpaceUsage& usage)
 {
-    OraMetaDict::DictionaryQuery query(session, TablespaceQuery(session.GetVersion()));
+    OraMetaDict::DictionaryQuery query(session, TablespaceQuery());
     query.Execute();
     while (query.Fetch()) {
         usage.tablespaces.push_back(TablespaceSpace{query.ToString(0), Contents(query.ToString(1)),
