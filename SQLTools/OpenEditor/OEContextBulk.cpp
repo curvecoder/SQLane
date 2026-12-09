@@ -389,7 +389,8 @@ bool EditContext::ExpandTemplate(const TemplatePtr& tmpl, int index)
 bool EditContext::GetMatchInfo(Position pos, LanguageSupport::Match& match)
 {
     const LanguageSupportPtr support = linkedStorage().GetLanguageSupport();
-    if (!support) {
+    // An empty document has no line 0: the language support would read past its lines.
+    if (!support || pos.line >= GetLineCount()) {
         return false;
     }
 
@@ -416,6 +417,11 @@ void EditContext::FindMatch(bool select)
 {
     const LanguageSupportPtr support = linkedStorage().GetLanguageSupport();
     if (!support) {
+        return;
+    }
+
+    if (m_curPos.line >= GetLineCount()) {
+        ShowStatus("Match not found.");
         return;
     }
 

@@ -380,6 +380,24 @@ TEST_CASE("FindMatch_WhenNotSelecting_ClearsTheSelection")
     CHECK(editor.View().GetPosition() == Position{9, 0});
 }
 
+TEST_CASE("FindMatch_WhenTheDocumentIsEmpty_ReportsThatNoMatchWasFound")
+{
+    TestEditor editor("");
+
+    editor.View().FindMatch();
+
+    CHECK(editor.View().Statuses() == std::vector<std::string>{"Match not found."});
+    CHECK(editor.View().GetPosition() == Position{0, 0});
+}
+
+TEST_CASE("GetMatchInfo_WhenTheDocumentIsEmpty_FindsNothing")
+{
+    TestEditor editor("");
+    LanguageSupport::Match match;
+
+    CHECK_FALSE(editor.View().GetMatchInfo(Position{0, 0}, match));
+}
+
 TEST_CASE("FindMatch_WhenNothingPairs_ReportsThatNoMatchWasFound")
 {
     TestEditor editor("abc");

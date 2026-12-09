@@ -376,6 +376,9 @@ Fixes outside the review, in the order they were made:
 - **`ConnectData/ConnectDataXmlStreamer.cpp` (`write`), `ConnectData/ConnectData.cpp` (`ChangePassword`)**
   - **Defect:** Two profiles with the same signature (user and alias, or user, host, port and SID), which the original lets exist in `connections.xml`, were both written to the first element: one overwrote the other, and the second element kept its previous value. After the password migration, that second element stayed in the SQLTools format; setting a master password then failed with "Master password is invalid.", with no way out from the interface.
   - **Fix:** Each profile gets its own element back, the n-th profile of a signature going to the n-th element of that signature (`ConnectProfiles::AssignElements`, tested). A value left in the SQLTools format in a migrated file is told apart from a wrong password (`OpenFailure::LegacyNotAccepted`): when the master password changes, the profile loses its saved password, which is asked for at the next connection, instead of blocking the change.
+- **`OpenEditor/OEContextBulk.cpp` (`EditContext::FindMatch`, `GetMatchInfo`)**
+  - **Defect:** Find Match, and the highlight of the matching pair, in an empty document stopped on a "QuickArray" error (index out of range): the language support read line 0 of a text that has none.
+  - **Fix:** Past the last line, Find Match says "Match not found." and the highlight finds nothing (tested).
 
 ## Defects found, not fixed
 
