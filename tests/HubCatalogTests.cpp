@@ -287,3 +287,12 @@ TEST_CASE("Observe_WhenPromptShowsAgain_RestartsTheDelay")
     CHECK_FALSE(watch.Observe(ClosingObservation{false, true, 3000}));
     CHECK(watch.Observe(ClosingObservation{false, true, 4500}));
 }
+
+TEST_CASE("ReadHubConnection_WhenUseServiceIsSet_ReadsIt")
+{
+    const std::optional<HubConnection> connection = ReadHubConnection(FakeElement(
+        {{"User", L"APP"}, {"Direct", L"1"}, {"Host", L"db"}, {"Sid", L"ORCL"}, {"UseService", L"1"}}));
+
+    CHECK(connection.has_value());
+    CHECK(connection.value_or(HubConnection{}).useService);
+}

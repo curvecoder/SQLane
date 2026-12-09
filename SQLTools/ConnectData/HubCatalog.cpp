@@ -72,9 +72,9 @@ std::wstring Folded(std::wstring text)
     return text;
 }
 
-// An argument as CommandLineToArgvW reads it back: between quotes, a quote escaped by a backslash, and the
-// backslashes before a quote, or before the closing one, doubled.
-std::wstring Quoted(std::wstring_view argument)
+} // namespace
+
+std::wstring QuotedArgument(std::wstring_view argument)
 {
     std::wstring quoted(1, L'"');
     std::size_t backslashes = 0;
@@ -93,8 +93,6 @@ std::wstring Quoted(std::wstring_view argument)
     return quoted;
 }
 
-} // namespace
-
 std::optional<HubConnection> ReadHubConnection(const AttributeReader& attribute)
 {
     HubConnection connection;
@@ -111,6 +109,7 @@ std::optional<HubConnection> ReadHubConnection(const AttributeReader& attribute)
     connection.folder = FolderPath::Parse(ValueOf(attribute, "Folder"));
     connection.client = ValueOf(attribute, "Client");
     connection.nlsLang = ValueOf(attribute, "NlsLang");
+    connection.useService = FlagOf(attribute, "UseService");
     return connection;
 }
 
@@ -148,7 +147,7 @@ FolderNode BuildHubTree(const std::vector<FolderSettings>& declaredFolders,
 
 std::wstring SQLaneCommandLine(std::wstring_view executable, const ProfileReference& reference)
 {
-    return Quoted(executable) + L" " + Quoted(L"/profile=" + reference.ToString());
+    return QuotedArgument(executable) + L" " + QuotedArgument(L"/profile=" + reference.ToString());
 }
 
 std::optional<std::wstring> ConnectionsFile(const SettingsFolders& folders, const FileExists& exists)

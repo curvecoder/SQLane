@@ -4,9 +4,8 @@
 #include "resource.h"
 #include "VersionInfo.rh"
 
+#include "ClientEnvironment.h"
 #include "FolderColorRef.h"
-
-#include "ConnectData/LaunchEnvironment.h"
 
 #include <shlobj.h>
 #include <uxtheme.h>
@@ -236,15 +235,7 @@ std::optional<std::wstring> CHubFrame::EnvironmentFor(const HubConnection& conne
         }
         client = *found;
     }
-    wchar_t* strings = ::GetEnvironmentStringsW();
-    if (!strings)
-        return LaunchEnvironment::ToBlock(LaunchEnvironment::ForClient({}, client, connection.nlsLang));
-    const wchar_t* end = strings;
-    while (*end)
-        end += wcslen(end) + 1;
-    std::vector<LaunchEnvironment::Variable> inherited = LaunchEnvironment::ParseBlock(std::wstring_view(strings, static_cast<std::size_t>(end - strings)));
-    ::FreeEnvironmentStringsW(strings);
-    return LaunchEnvironment::ToBlock(LaunchEnvironment::ForClient(std::move(inherited), client, connection.nlsLang));
+    return ClientEnvironmentBlock(client, connection.nlsLang);
 }
 
 void CHubFrame::OpenConnection(std::size_t index)

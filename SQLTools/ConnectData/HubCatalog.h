@@ -42,8 +42,9 @@ namespace ConnectProfiles {
 struct HubConnection {
     ProfileSignature signature;
     FolderPath folder;
-    std::wstring client;  // the name of its Oracle client, empty for none
-    std::wstring nlsLang; // its own NLS_LANG, empty for the client's
+    std::wstring client;     // the name of its Oracle client, empty for none
+    std::wstring nlsLang;    // its own NLS_LANG, empty for the client's
+    bool useService = false; // for a direct connection, whether its SID is a service name
 };
 
 // A <Connection> element, or nothing when its user or its target is blank: SQLane could not open it.
@@ -56,6 +57,10 @@ struct HubConnection {
 // list of names is read.
 [[nodiscard]] FolderNode BuildHubTree(const std::vector<FolderSettings>& declaredFolders,
                                       const std::vector<HubConnection>& connections);
+
+// An argument as CommandLineToArgvW reads it back: between quotes, a quote escaped by a backslash, and the
+// backslashes before a quote, or before the closing one, doubled.
+[[nodiscard]] std::wstring QuotedArgument(std::wstring_view argument);
 
 // The command line that starts `executable` on the connection `reference`: each argument quoted as
 // CommandLineToArgvW and the C runtime read it back.
