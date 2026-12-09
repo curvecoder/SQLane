@@ -42,7 +42,7 @@ file_find.htm
 not_implemented.htm
 ..\History.txt
 autosave.htm
-launcher.htm
+hub.htm
 snapshots_and_workspaces.htm
 init_setup.htm
 init_setup_x64.htm
@@ -59,7 +59,6 @@ templates.htm
 snippets_pane.htm
 internal_settings.htm
 Images\BackupAndAutosavePage.jpg
-Images\sqlt-launcher.jpg
 Images\initial_setup.jpg
 Images\connect_settings.jpg
 Images\workspace_toolbar.jpg

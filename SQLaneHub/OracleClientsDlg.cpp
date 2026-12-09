@@ -1,10 +1,12 @@
 #include "stdafx.h"
 #include "OracleClientsDlg.h"
 
+#include "LauncherFileReader.h"
 #include "ProbeResultDlg.h"
 #include "resource.h"
 
 #include "ConnectData/HubProbe.h"
+#include "ConnectData/LauncherImport.h"
 
 #include <algorithm>
 #include <utility>
@@ -43,6 +45,7 @@ BEGIN_MESSAGE_MAP(COracleClientsDlg, CDialog)
     ON_BN_CLICKED(IDC_CLIENTS_ADD, &COracleClientsDlg::OnAdd)
     ON_BN_CLICKED(IDC_CLIENTS_REMOVE, &COracleClientsDlg::OnRemove)
     ON_BN_CLICKED(IDC_CLIENTS_TEST, &COracleClientsDlg::OnTest)
+    ON_BN_CLICKED(IDC_CLIENTS_IMPORT, &COracleClientsDlg::OnImport)
     ON_BN_CLICKED(IDC_CLIENT_BIN_BROWSE, &COracleClientsDlg::OnBrowseBin)
     ON_BN_CLICKED(IDC_CLIENT_TNS_BROWSE, &COracleClientsDlg::OnBrowseTnsAdmin)
 END_MESSAGE_MAP()
@@ -171,6 +174,7 @@ void COracleClientsDlg::ShowRefusal(const EditRefusal& refusal)
     const BOOL accepted = refusal ? FALSE : TRUE;
     m_list.EnableWindow(accepted);
     GetDlgItem(IDC_CLIENTS_ADD)->EnableWindow(accepted);
+    GetDlgItem(IDC_CLIENTS_IMPORT)->EnableWindow(accepted);
     GetDlgItem(IDC_CLIENTS_REMOVE)->EnableWindow(accepted);
     // A refused client is not the one the user typed: testing it would test something else.
     GetDlgItem(IDC_CLIENTS_TEST)->EnableWindow(accepted && SelectedRow().has_value());
@@ -200,6 +204,46 @@ void COracleClientsDlg::OnAdd()
     ShowRow(row);
     SelectRow(row);
     GotoDlgCtrl(GetDlgItem(IDC_CLIENT_NAME));
+}
+
+void COracleClientsDlg::AppendImported(const std::vector<OracleClient>& added)
+{
+    const int first = static_cast<int>(m_working.clients.size());
+    for (const OracleClient& client : added)
+    {
+        // The names were checked against this list by the import; a refusal here would be a bug of the import.
+        if (const EditRefusal refusal = SaveOracleClient(m_working, L"", client))
+        {
+            AfxMessageBox(refusal->c_str(), MB_OK | MB_ICONEXCLAMATION);
+            break;
+        }
+        Record(OracleClientChange{ false, L"", client });
+        const int row = static_cast<int>(m_working.clients.size()) - 1;
+        m_list.InsertItem(row, L"");
+        ShowRow(row);
+    }
+    if (static_cast<int>(m_working.clients.size()) > first)
+        SelectRow(first);
+}
+
+// Nothing reaches connections.xml before OK, as for the other edits of this window.
+void COracleClientsDlg::OnImport()
+{
+    if (!GetDlgItem(IDC_CLIENTS_IMPORT)->IsWindowEnabled())
+        return;
+    CFileDialog picker(TRUE, L"xml", L"sqlt-launcher.xml", OFN_FILEMUSTEXIST | OFN_HIDEREADONLY,
+                       L"sqlt-launcher configuration (*.xml)|*.xml|All files (*.*)|*.*||", this);
+    if (picker.DoModal() != IDOK)
+        return;
+    const LauncherFileReading reading = ReadLauncherFile(std::wstring(picker.GetPathName()));
+    if (!reading.error.empty())
+    {
+        AfxMessageBox(reading.error.c_str(), MB_OK | MB_ICONEXCLAMATION);
+        return;
+    }
+    const LauncherImport import = ImportLauncherPrograms(m_working.clients, reading.file);
+    AppendImported(import.added);
+    AfxMessageBox(DescribeLauncherImport(import).c_str(), MB_OK | MB_ICONINFORMATION);
 }
 
 void COracleClientsDlg::OnRemove()

@@ -23,15 +23,12 @@ mkdir %PACKAGE%
 copy ..\sqlqkref\sqlqkref.chm			%PACKAGE%
 copy ..\_output_\Release\SQLane.chm	%PACKAGE%
 copy %EXE%					%PACKAGE%
+copy ..\_output_\Release\SQLaneHub.exe	%PACKAGE%
 copy ..\SQLTools\License.txt			%PACKAGE%
 copy ..\SQLTools\History.txt			%PACKAGE%
 copy ..\README.md				%PACKAGE%
 copy ..\NOTICE.md				%PACKAGE%
 copy ..\SQLTools\ThirdParty\WebView2\x86\WebView2Loader.dll	%PACKAGE%
-
-mkdir %PACKAGE%\Launcher
-copy ..\_output_\Release\sqlt-launcher.exe .\%PACKAGE%\Launcher
-copy ..\sqlt-launcher\sqlt-launcher.xml .\%PACKAGE%\Launcher
 
 powershell -NoProfile -Command "Compress-Archive -Path '%PACKAGE%' -DestinationPath '%PACKAGE%.zip' -Force"
 rmdir /S /Q %PACKAGE%

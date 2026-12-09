@@ -106,6 +106,7 @@
     <ClCompile Include="HubTabStrip.cpp" />
     <ClCompile Include="HubTree.cpp" />
     <ClCompile Include="HubTreeDrag.cpp" />
+    <ClCompile Include="LauncherFileReader.cpp" />
     <ClCompile Include="OciProbe.cpp" />
     <ClCompile Include="OracleClientsDlg.cpp" />
     <ClCompile Include="ProbeResultDlg.cpp" />
@@ -119,6 +120,7 @@
     <ClCompile Include="..\SQLTools\ConnectData\HubCatalogEdits.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\HubProbe.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\LaunchEnvironment.cpp" />
+    <ClCompile Include="..\SQLTools\ConnectData\LauncherImport.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\ProfileReference.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -150,6 +152,7 @@
     <ClInclude Include="HubTabStrip.h" />
     <ClInclude Include="HubTree.h" />
     <ClInclude Include="HubTreeDrag.h" />
+    <ClInclude Include="LauncherFileReader.h" />
     <ClInclude Include="OciProbe.h" />
     <ClInclude Include="OracleClientsDlg.h" />
     <ClInclude Include="ProbeResultDlg.h" />

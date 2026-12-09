@@ -18,10 +18,10 @@
 */
 
 // The environment of a SQLane started by SQLane Hub on a connection, added on 2026-12-09 (roadmap item 11).
-// sqlt-launcher set the Oracle variables in its own environment before starting SQLane; the Hub stays open
-// and starts SQLane for several clients, so it builds a separate block for each child from its own, which
-// it never changes. No Win32 here: the Hub reads its block with GetEnvironmentStringsW and passes the result
-// to CreateProcessW with CREATE_UNICODE_ENVIRONMENT.
+// The former sqlt-launcher set the Oracle variables in its own environment before starting SQLane; the Hub
+// stays open and starts SQLane for several clients, so it builds a separate block for each child from its
+// own, which it never changes. No Win32 here: the Hub reads its block with GetEnvironmentStringsW and passes
+// the result to CreateProcessW with CREATE_UNICODE_ENVIRONMENT.
 
 #pragma once
 

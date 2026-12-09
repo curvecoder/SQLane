@@ -11,7 +11,7 @@ This guide covers installing SQLane, its first launch, where it keeps its settin
   - [Oracle Instant Client](https://www.oracle.com/database/technologies/instant-client.html) (Basic or Basic Light package), unpacked in a folder;
   - a full Oracle client or database installation, 64-bit.
 
-SQLane loads `OCI.DLL` from the folders in `PATH`. When none of them holds a 64-bit `OCI.DLL`, SQLane stops at start-up with a message saying that it was not found. Either add the client folder to `PATH`, or start SQLane through the launcher described below.
+SQLane loads `OCI.DLL` from the folders in `PATH`. When none of them holds a 64-bit `OCI.DLL`, SQLane stops at start-up with a message saying that it was not found. Either add the client folder to `PATH`, or start SQLane through SQLane Hub, described below.
 
 ### From the release archive
 
@@ -38,7 +38,7 @@ The archive contains:
 | `License.txt` | GNU General Public License version 3 |
 | `README.md`, `NOTICE.md` | Presentation, attribution and licences |
 | `History.txt` | Release history |
-| `Launcher\sqlt-launcher.exe`, `Launcher\sqlt-launcher.xml` | The launcher and its sample configuration |
+| `SQLaneHub.exe` | SQLane Hub, which starts SQLane with a chosen Oracle client |
 
 To remove SQLane, delete its folder, then the settings folder and registry key listed below if you do not want to keep them.
 
@@ -70,23 +70,26 @@ Connection files written by SQLTools are converted when they are first opened; a
 
 ## Start SQLane with a chosen Oracle client
 
-`Launcher\sqlt-launcher.exe` starts SQLane with the Oracle client settings of your choice, without changing the system `PATH`. This is useful when several Oracle clients are installed, or when the client is not on `PATH` at all.
+`SQLaneHub.exe`, in the folder of `SQLane.exe`, starts SQLane with the Oracle client of your choice, without changing the system `PATH`. This is useful when several Oracle clients are installed, or when the client is not on `PATH` at all. Each connection opens in its own SQLane, shown in a tab of the Hub window.
 
-1. Edit `Launcher\sqlt-launcher.xml`, or click **Edit Configurations...** in the launcher. Each `<program>` entry gives:
+1. Start `SQLaneHub.exe`. It lists the connections saved in the Connect dialog of SQLane, read from the same `connections.xml`. If the file does not exist yet, start SQLane once to create it.
+2. Organise the connections in folders: **New Folder...**, **Rename** and **Delete Folder** in the **Edit** menu or the context menu of the tree, and drag a connection or a folder onto another folder to move it. Deleting a folder moves what it holds one level up; it deletes no connection. In **Properties...** (`Alt+Enter`), a folder has a tab colour and a default Oracle client. A subfolder with no colour or client of its own inherits those of its parent.
+3. Declare the Oracle clients in **Oracle Clients...**. Each has a name and:
 
-   | Attribute | Meaning |
+   | Field | Meaning |
    |---|---|
-   | `id` | Identifier, used by `default` |
-   | `name` | Label shown in the launcher |
-   | `executable` | Full path of `SQLane.exe` (required) |
-   | `oracle_bin_path` | Folder of the Oracle client, put in front of `PATH` |
-   | `oracle_home` | `ORACLE_HOME`, for a full Oracle client |
-   | `tns_admin` | Folder of `tnsnames.ora` and `sqlnet.ora` |
-   | `nls_lang` | `NLS_LANG`, for example `AMERICAN_AMERICA.AL32UTF8` |
+   | OCI.DLL folder | Folder of the Oracle client, put in front of `PATH` for that SQLane |
+   | `ORACLE_HOME` | For a full Oracle client |
+   | `TNS_ADMIN` | Folder of `tnsnames.ora` and `sqlnet.ora` |
+   | `NLS_LANG` | For example `AMERICAN_AMERICA.AL32UTF8` |
 
-2. Run `sqlt-launcher.exe` and pick an entry. The launcher sets the variables for SQLane only and starts it.
+   A field left empty keeps the value of the Windows environment. The variables are set for the SQLane started by the Hub only. **Test** loads `OCI.DLL` from the folder and asks the listener of each connection that uses the client whether it answers, without opening a session, so no password is needed. Nothing is written to `connections.xml` before you click **OK**.
+4. In **Properties...** of a connection, choose its Oracle client and, if needed, an `NLS_LANG` that takes precedence over the one of the client. **Test** checks that connection. A connection with no Oracle client runs with the Windows environment as it is. The user, the alias and the password remain in the Connect dialog of SQLane.
+5. Double-click a connection, or press `Enter`, to open it in a new tab. If it is already open, the Hub asks whether to open another SQLane on it. `Ctrl+F4` closes the current tab; the SQLane may ask to save its scripts first.
 
-The `default` attribute of `<programs>` names the entry started without asking; `0` always asks. The `detailed_labels` attribute, set to `1`, shows the Oracle settings under each name.
+### Import the clients of sqlt-launcher
+
+SQLane Hub replaces sqlt-launcher, which is no longer part of the archive. To keep the clients you declared in its `sqlt-launcher.xml`, click **Import...** in the **Oracle Clients** window and pick that file. Each `<program>` becomes an Oracle client with its `name`, `oracle_bin_path`, `oracle_home`, `tns_admin` and `nls_lang`; its `executable` is not kept, because the Hub starts the `SQLane.exe` beside it. A client whose name is already in the list is left as it is. A message names the clients imported and those skipped. Then assign the clients to your connections or folders.
 
 ## Network use and isolated computers
 
@@ -124,7 +127,7 @@ The help describes the editor's shortcuts: press `F1` and search for "Keyboard s
    [Environment]::SetEnvironmentVariable('SQLTOOLS_OCI_SDK', 'C:\Apps\instantclient_23_x64\sdk', 'User')
    ```
 
-2. Open `SQLTools\SQLTools.sln` and build **Release | x64**. The program, its help and the launcher are written to `_output_\Release.x64\`.
+2. Open `SQLTools\SQLTools.sln` and build **Release | x64**. The program, its help and SQLane Hub are written to `_output_\Release.x64\`.
 3. To build the release archive, run `__Package\do_x64.bat` from the `__Package` folder. It names the archive after the version of the built `SQLane.exe`.
 
 ### Build and test the core

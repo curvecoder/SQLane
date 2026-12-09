@@ -38,6 +38,7 @@ protected:
     afx_msg void OnAdd();
     afx_msg void OnRemove();
     afx_msg void OnTest();
+    afx_msg void OnImport();
     afx_msg void OnBrowseBin();
     afx_msg void OnBrowseTnsAdmin();
     DECLARE_MESSAGE_MAP()
@@ -52,6 +53,7 @@ private:
     void ShowRefusal(const ConnectProfiles::EditRefusal& refusal);
     void Browse(int field);
     std::wstring FreeName() const;
+    void AppendImported(const std::vector<ConnectProfiles::OracleClient>& added);
 
     CListCtrl m_list;
     ConnectProfiles::HubCatalog m_working;

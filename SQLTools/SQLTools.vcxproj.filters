@@ -344,7 +344,7 @@
     <None Include="Help\whatsnew.htm">
       <Filter>HTML Help Topics</Filter>
     </None>
-    <None Include="Help\launcher.htm">
+    <None Include="Help\hub.htm">
       <Filter>HTML Help Topics</Filter>
     </None>
     <None Include="Help\snapshots_and_workspaces.htm">

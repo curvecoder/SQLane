@@ -1,0 +1,87 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+<html>
+    <head>
+        <title>SQLane Hub - SQLaneHub.exe</title>
+        <meta http-equiv="Content-Type" content="text/html; charset=Windows-1252">
+        <LINK href="_sqltools.css" type="text/css" rel="stylesheet"></head>
+    <body>
+        <OBJECT classid="clsid:1e2a7bd0-dab9-11d0-b93a-00c04fc99f9e" type="application/x-oleobject"
+            VIEWASTEXT>
+            <PARAM NAME="Keyword" VALUE="SQLane Hub">
+            <PARAM NAME="Keyword" VALUE="SQLaneHub">
+            <PARAM NAME="Keyword" VALUE="Oracle client">
+            <PARAM NAME="Keyword" VALUE="sqlt-launcher">
+        </OBJECT>
+        <h3>SQLane Hub (SQLaneHub.exe)</h3>
+        <HR SIZE="3">
+        <p>SQLane Hub lists the connections saved in the Connect dialog of SQLane, in
+            folders, and opens each one in a tab of its own window. Every tab holds a
+            separate SQLane, started with the Oracle client of that connection, so that
+            you can work on several databases, with different Oracle clients, without
+            changing the PATH of Windows. SQLane Hub replaces sqlt-launcher.</p>
+        <p>SQLaneHub.exe is in the same folder as SQLane.exe, which it starts. It reads
+            and writes the same connections.xml as SQLane. User names, aliases and
+            passwords stay in the Connect dialog of SQLane; the Hub changes only the
+            folder, the Oracle client and the NLS_LANG of a connection.</p>
+
+        <h4>Folders and colours</h4>
+        <p>The tree on the left shows the folders and the connections they hold. Create,
+            rename and delete folders from the <b>Edit</b> menu or the context menu, and
+            drag a connection or a folder onto another folder to move it. Deleting a
+            folder moves what it holds to its parent; no connection is deleted, which stays
+            in the Connect dialog of SQLane.</p>
+        <p>In <b>Folder Properties</b> (Alt+Enter) you choose the colour of the tabs of the
+            folder and the Oracle client given to its new connections. A subfolder with no
+            colour or client of its own inherits those of its parent.</p>
+        <p>Double-click a connection, or press Enter, to open it. When the connection is
+            already open, the Hub asks whether to open another SQLane on it. Close a tab
+            with Ctrl+F4; the SQLane may ask to save its scripts first.</p>
+
+        <h4>Named Oracle clients</h4>
+        <p><b>Oracle Clients...</b> lists the Oracle clients that connections can use.
+            Each has a name and:</p>
+        <table cellSpacing="0" cellPadding="2" border="1" color="#99ccff" width="100%">
+          <tr valign="top">
+            <td width="150" bgColor="#99ccff"><p class="tab_header">field</td>
+            <td bgColor="#99ccff"><p class="tab_header">description</td>
+          </tr>
+          <tr valign="top">
+            <td width="150">OCI.DLL folder</td>
+            <td>the folder of the Oracle client, put in front of PATH for that SQLane</td>
+          </tr>
+          <tr valign="top">
+            <td width="150">ORACLE_HOME</td>
+            <td>optional, for a full Oracle client</td>
+          </tr>
+          <tr valign="top">
+            <td width="150">TNS_ADMIN</td>
+            <td>optional, the folder of tnsnames.ora and sqlnet.ora</td>
+          </tr>
+          <tr valign="top">
+            <td width="150">NLS_LANG</td>
+            <td>optional, for example AMERICAN_AMERICA.AL32UTF8; the NLS_LANG set in the
+                properties of a connection comes first</td>
+          </tr>
+        </table>
+        <p>The settings apply to the SQLane started by the Hub only. A field left empty
+            keeps the value of your Windows environment, and a connection with no Oracle
+            client uses the Windows environment as it is. Changes are written to
+            connections.xml when you click OK. The Oracle clients offered in Folder Properties
+            and Connection Properties are the ones listed here.</p>
+        <p><b>Test</b> checks an Oracle client without opening a session, so no password is
+            asked: it loads OCI.DLL from the folder and asks the listener of each
+            connection that uses the client whether it answers. The same button in
+            Connection Properties tests that connection. The result window names the client
+            and gives one line for each connection tested.</p>
+
+        <h4>Import from sqlt-launcher</h4>
+        <p>Click <b>Import...</b> in the Oracle Clients window and pick the
+            sqlt-launcher.xml you used with sqlt-launcher. Each <code>&lt;program&gt;</code>
+            becomes an Oracle client: its <code>name</code>, <code>oracle_bin_path</code>,
+            <code>oracle_home</code>, <code>tns_admin</code> and <code>nls_lang</code>
+            are kept. The <code>executable</code> is not: the Hub starts the SQLane next to
+            it. A client whose name is already in the list is left as it is. A message
+            names the clients imported and the ones skipped, and nothing is written
+            until you click OK.</p>
+        </body>
+</html>

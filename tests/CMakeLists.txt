@@ -39,10 +39,10 @@ add_executable(sqltools_strict_tests
     LineStatusMapTests.cpp
     LineTokenizerTests.cpp
     LineTransformsTests.cpp
-    LaunchPlanTests.cpp
     HubCatalogEditsTests.cpp
     HubCatalogTests.cpp
     HubProbeTests.cpp
+    LauncherImportTests.cpp
     LaunchEnvironmentTests.cpp
     ProfileReferenceTests.cpp
     MarkdownTableWriterTests.cpp

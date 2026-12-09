@@ -28,7 +28,7 @@ $ErrorActionPreference = 'Stop'
 # Not a default value of the parameter: Windows PowerShell 5.1 leaves $PSScriptRoot empty there under -File.
 if (-not $Root) { $Root = Split-Path -Parent $PSScriptRoot }
 
-$sourceFolders = @('SQLTools', 'sqlt-launcher', 'tests')
+$sourceFolders = @('SQLTools', 'tests')
 $excluded = [IO.Path]::DirectorySeparatorChar + 'ThirdParty' + [IO.Path]::DirectorySeparatorChar
 $extensions = @('.cpp', '.h', '.hpp', '.inl')
 
