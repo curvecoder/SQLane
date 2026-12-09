@@ -4,9 +4,10 @@
 #include "resource.h"
 #include "VersionInfo.rh"
 
+#include "FolderColorRef.h"
+
 #include "ConnectData/LaunchEnvironment.h"
 
-#include <shellapi.h>
 #include <shlobj.h>
 #include <uxtheme.h>
 
@@ -25,6 +26,8 @@ namespace
     constexpr UINT kTabsId = 2;
     constexpr UINT_PTR kWatchTimer = 1;
     constexpr UINT kWatchPeriod = 250;
+    // connections.xml is checked every eighth tick, about every two seconds: SQLane rewrites it seldom.
+    constexpr unsigned kCatalogWatchTicks = 8;
     constexpr int kTreeWidth = 280;
     constexpr int kGap = 4;
     constexpr UINT kIndicators[] = { ID_INDICATOR_FOLDER, ID_INDICATOR_CLIENT, ID_INDICATOR_OPEN };
@@ -47,47 +50,15 @@ namespace
         return folder;
     }
 
-    COLORREF ToColorRef(const FolderColor& color)
+    // Empty when SQLane was never set up; the file itself may not exist yet.
+    std::wstring FindCatalogFile()
     {
-        return RGB(color.red, color.green, color.blue);
+        const SettingsFolders folders = { RoamingFolder() + L"\\SQLane", ModuleFolder() + L"\\SharedDataU" };
+        const std::optional<std::wstring> file = ConnectionsFile(folders,
+            [](const std::wstring& path) { return ::GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES; });
+        return file.value_or(std::wstring());
     }
 
-    HICON StockIcon(SHSTOCKICONID id)
-    {
-        SHSTOCKICONINFO info = {};
-        info.cbSize = sizeof info;
-        return SUCCEEDED(::SHGetStockIconInfo(id, SHGSI_ICON | SHGSI_SMALLICON, &info)) ? info.hIcon : nullptr;
-    }
-
-    // The folder icon with a square of `color` in its lower left corner, as a 32-bit bitmap with alpha:
-    // the square is written pixel by pixel, GDI would leave its alpha at zero.
-    HBITMAP ColoredFolder(HICON folder, int size, COLORREF color)
-    {
-        BITMAPINFO format = {};
-        format.bmiHeader.biSize = sizeof format.bmiHeader;
-        format.bmiHeader.biWidth = size;
-        format.bmiHeader.biHeight = -size;
-        format.bmiHeader.biPlanes = 1;
-        format.bmiHeader.biBitCount = 32;
-        format.bmiHeader.biCompression = BI_RGB;
-        void* bits = nullptr;
-        HBITMAP bitmap = ::CreateDIBSection(nullptr, &format, DIB_RGB_COLORS, &bits, nullptr, 0);
-        if (!bitmap)
-            return nullptr;
-        HDC dc = ::CreateCompatibleDC(nullptr);
-        HGDIOBJ previous = ::SelectObject(dc, bitmap);
-        ::DrawIconEx(dc, 0, 0, folder, size, size, 0, nullptr, DI_NORMAL);
-        ::GdiFlush();
-        auto* pixels = static_cast<DWORD*>(bits);
-        const int square = size * 7 / 16;
-        const DWORD pixel = 0xFF000000 | (GetRValue(color) << 16) | (GetGValue(color) << 8) | GetBValue(color);
-        for (int row = size - square; row < size; ++row)
-            for (int column = 0; column < square; ++column)
-                pixels[row * size + column] = pixel;
-        ::SelectObject(dc, previous);
-        ::DeleteDC(dc);
-        return bitmap;
-    }
 }
 
 BEGIN_MESSAGE_MAP(CHubFrame, CFrameWnd)
@@ -106,6 +77,23 @@ BEGIN_MESSAGE_MAP(CHubFrame, CFrameWnd)
     ON_NOTIFY(TVN_SELCHANGED, kTreeId, &CHubFrame::OnTreeSelChanged)
     ON_NOTIFY(TCN_SELCHANGE, kTabsId, &CHubFrame::OnTabSelChange)
     ON_MESSAGE(WM_HUB_CLOSE_TAB, &CHubFrame::OnCloseTabAt)
+    ON_COMMAND(ID_HUB_OPEN, &CHubFrame::OnOpen)
+    ON_UPDATE_COMMAND_UI(ID_HUB_OPEN, &CHubFrame::OnUpdateOpen)
+    ON_COMMAND(ID_HUB_NEW_FOLDER, &CHubFrame::OnNewFolder)
+    ON_UPDATE_COMMAND_UI(ID_HUB_NEW_FOLDER, &CHubFrame::OnUpdateNewFolder)
+    ON_COMMAND(ID_HUB_RENAME, &CHubFrame::OnRename)
+    ON_UPDATE_COMMAND_UI(ID_HUB_RENAME, &CHubFrame::OnUpdateFolderCommand)
+    ON_COMMAND(ID_HUB_DELETE_FOLDER, &CHubFrame::OnDeleteFolder)
+    ON_UPDATE_COMMAND_UI(ID_HUB_DELETE_FOLDER, &CHubFrame::OnUpdateFolderCommand)
+    ON_COMMAND(ID_HUB_PROPERTIES, &CHubFrame::OnProperties)
+    ON_UPDATE_COMMAND_UI(ID_HUB_PROPERTIES, &CHubFrame::OnUpdateProperties)
+    ON_COMMAND(ID_HUB_ORACLE_CLIENTS, &CHubFrame::OnOracleClients)
+    ON_WM_CONTEXTMENU()
+    ON_NOTIFY(NM_RCLICK, kTreeId, &CHubFrame::OnTreeRightClick)
+    ON_NOTIFY(TVN_BEGINLABELEDIT, kTreeId, &CHubFrame::OnTreeBeginLabelEdit)
+    ON_NOTIFY(TVN_ENDLABELEDIT, kTreeId, &CHubFrame::OnTreeEndLabelEdit)
+    ON_MESSAGE(WM_HUB_TREE_DROP, &CHubFrame::OnTreeDrop)
+    ON_MESSAGE(WM_HUB_RENAME_FOLDER, &CHubFrame::OnRenameFolder)
 END_MESSAGE_MAP()
 
 int CHubFrame::Scaled(int value) const
@@ -122,7 +110,7 @@ int CHubFrame::OnCreate(LPCREATESTRUCT createStruct)
     ::SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof metrics, &metrics, 0, ::GetDpiForWindow(m_hWnd));
     m_font.CreateFontIndirect(&metrics.lfMessageFont);
 
-    const DWORD treeStyle = WS_CHILD | WS_VISIBLE | WS_TABSTOP | TVS_HASBUTTONS | TVS_LINESATROOT | TVS_SHOWSELALWAYS | TVS_FULLROWSELECT;
+    const DWORD treeStyle = WS_CHILD | WS_VISIBLE | WS_TABSTOP | TVS_HASBUTTONS | TVS_LINESATROOT | TVS_SHOWSELALWAYS | TVS_FULLROWSELECT | TVS_EDITLABELS;
     if (!m_tree.CreateEx(WS_EX_CLIENTEDGE, treeStyle, CRect(), this, kTreeId)
         || !m_tabs.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | TCS_OWNERDRAWFIXED | TCS_FOCUSNEVER, CRect(), this, kTabsId)
         || !m_status.Create(this, WS_CHILD | WS_VISIBLE | CBRS_BOTTOM, kStatusBarId)
@@ -136,105 +124,101 @@ int CHubFrame::OnCreate(LPCREATESTRUCT createStruct)
     m_status.SetPaneInfo(0, ID_INDICATOR_FOLDER, SBPS_STRETCH, 0);
     m_status.SetPaneInfo(1, ID_INDICATOR_CLIENT, SBPS_NORMAL, Scaled(240));
     m_status.SetPaneInfo(2, ID_INDICATOR_OPEN, SBPS_NORMAL, Scaled(80));
-    CreateImages();
-    LoadCatalog();
+    m_tree.CreateImages();
+    Reload(TreeSelection(), ReloadCause::User);
     SetTimer(kWatchTimer, kWatchPeriod, nullptr);
     return 0;
 }
 
-void CHubFrame::CreateImages()
+void CHubFrame::Reload(const TreeSelection& selection, ReloadCause cause)
 {
-    const int size = ::GetSystemMetricsForDpi(SM_CXSMICON, ::GetDpiForWindow(m_hWnd));
-    m_images.Create(size, size, ILC_COLOR32, 4, 4);
-    HICON folder = StockIcon(SIID_FOLDER);
-    m_folderImage = m_images.Add(folder);
-    ::DestroyIcon(folder);
-    HICON sqlane = static_cast<HICON>(::LoadImageW(AfxGetResourceHandle(), MAKEINTRESOURCEW(IDR_MAINFRAME), IMAGE_ICON, size, size, 0));
-    m_connectionImage = m_images.Add(sqlane);
-    ::DestroyIcon(sqlane);
-    m_tree.SetImageList(&m_images, TVSIL_NORMAL);
-}
-
-int CHubFrame::FolderImage(const FolderSettings* settings)
-{
-    if (!settings || !settings->color)
-        return m_folderImage;
-    const COLORREF color = ToColorRef(*settings->color);
-    if (const auto known = m_colorImages.find(color); known != m_colorImages.end())
-        return known->second;
-    int width = 0;
-    int height = 0;
-    ::ImageList_GetIconSize(m_images.m_hImageList, &width, &height);
-    HICON folder = StockIcon(SIID_FOLDER);
-    HBITMAP bitmap = ColoredFolder(folder, width, color);
-    ::DestroyIcon(folder);
-    const int image = bitmap ? ::ImageList_Add(m_images.m_hImageList, bitmap, nullptr) : m_folderImage;
-    if (bitmap)
-        ::DeleteObject(bitmap);
-    m_colorImages.emplace(color, image);
-    return image;
-}
-
-void CHubFrame::LoadCatalog()
-{
-    const SettingsFolders folders = { RoamingFolder() + L"\\SQLane", ModuleFolder() + L"\\SharedDataU" };
-    const std::optional<std::wstring> file = ConnectionsFile(folders,
-        [](const std::wstring& path) { return ::GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES; });
-    m_catalog = HubCatalogContent();
-    m_catalogFile = file.value_or(std::wstring());
+    const std::vector<FolderPath> collapsed = m_tree.CollapsedFolders();
+    const std::wstring file = FindCatalogFile();
+    // Taken before the file is read: a change made while it is read is seen at the next watch.
+    const std::optional<ULONGLONG> time = LastWriteTime(file);
     // SQLane writes connections.xml with its first saved connection: until then the tree is just empty.
-    if (file && ::GetFileAttributesW(file->c_str()) != INVALID_FILE_ATTRIBUTES)
+    HubCatalogReading reading;
+    if (time)
+        reading = ReadConnectionsXml(file, cause == ReloadCause::User ? kUserLockTimeout : 0);
+    if (!reading.error.empty())
     {
-        HubCatalogReading reading = ReadConnectionsXml(*file);
-        if (!reading.error.empty())
+        // The tree keeps what was last read, and the file is read again at the next watch: a SQLane
+        // writing it or a program holding it for a moment is not worth a message the user did not ask for.
+        m_catalogFile = file;
+        m_catalogUnread = true;
+        if (cause == ReloadCause::User)
             Ask(reading.error, MB_OK | MB_ICONERROR);
-        m_catalog = std::move(reading.content);
+        return;
     }
-    FillTree();
+    m_catalogFile = file;
+    m_catalogTime = time;
+    m_catalogUnread = false;
+    m_catalog = std::move(reading.catalog);
+    m_tree.Fill(m_catalog, collapsed);
+    Reselect(selection);
+    UpdateTabColors();
     UpdateStatus();
 }
 
-void CHubFrame::FillTree()
+void CHubFrame::WatchCatalog()
 {
-    m_tree.SetRedraw(FALSE);
-    m_tree.DeleteAllItems();
-    const FolderNode root = BuildHubTree(m_catalog.folders, m_catalog.connections);
-    struct Pending { const FolderNode* node; HTREEITEM item; };
-    // A list of the folders still to fill rather than a recursion; each parent gets its subfolders, then
-    // its connections, in the order of the tree.
-    std::vector<Pending> pending = { { &root, TVI_ROOT } };
-    std::vector<HTREEITEM> folders;
-    const UINT mask = TVIF_TEXT | TVIF_IMAGE | TVIF_SELECTEDIMAGE | TVIF_PARAM;
-    while (!pending.empty())
-    {
-        const Pending current = pending.back();
-        pending.pop_back();
-        for (const FolderNode& folder : current.node->folders)
-        {
-            const auto settings = std::find_if(m_catalog.folders.begin(), m_catalog.folders.end(),
-                [&folder](const FolderSettings& declared) { return declared.path == folder.path; });
-            const int image = FolderImage(settings == m_catalog.folders.end() ? nullptr : &*settings);
-            HTREEITEM item = m_tree.InsertItem(mask, folder.path.Names().back().c_str(), image, image, 0, 0, 0, current.item, TVI_LAST);
-            folders.push_back(item);
-            pending.push_back({ &folder, item });
-        }
-        for (const std::size_t index : current.node->connections)
-            m_tree.InsertItem(mask, LabelOf(m_catalog.connections[index]).c_str(), m_connectionImage, m_connectionImage,
-                              0, 0, static_cast<LPARAM>(index + 1), current.item, TVI_LAST);
-    }
-    for (HTREEITEM folder : folders)
-        m_tree.Expand(folder, TVE_EXPAND);
-    m_tree.SetRedraw(TRUE);
-    m_tree.Invalidate();
+    if (++m_watchTicks < kCatalogWatchTicks)
+        return;
+    m_watchTicks = 0;
+    // Filling the tree again would end the drag, the label edit or the mouse action under way.
+    if (m_tree.IsBusy() || ::GetCapture())
+        return;
+    const std::wstring file = FindCatalogFile();
+    if (!m_catalogUnread && file == m_catalogFile && LastWriteTime(file) == m_catalogTime)
+        return;
+    Reload(CurrentSelection(), ReloadCause::Watch);
 }
 
-std::optional<std::size_t> CHubFrame::SelectedConnection() const
+CHubFrame::TreeSelection CHubFrame::CurrentSelection() const
 {
     HTREEITEM item = m_tree.GetSelectedItem();
-    const DWORD_PTR data = item ? m_tree.GetItemData(item) : 0;
-    if (data == 0 || data > m_catalog.connections.size())
-        return std::nullopt;
-    return static_cast<std::size_t>(data - 1);
+    if (const std::optional<std::size_t> index = m_tree.ConnectionOf(item))
+        return { KeyOf(m_catalog, *index), std::nullopt };
+    if (m_tree.IsFolder(item))
+        return { std::nullopt, m_tree.FolderOf(item) };
+    return TreeSelection();
+}
+
+void CHubFrame::Reselect(const TreeSelection& selection)
+{
+    HTREEITEM item = nullptr;
+    if (selection.connection)
+    {
+        if (const std::optional<std::size_t> index = FindConnection(m_catalog, *selection.connection))
+            item = m_tree.ConnectionItem(*index);
+    }
+    if (selection.folder)
+        item = m_tree.FolderItem(*selection.folder);
+    if (!item)
+        return;
+    m_tree.SelectItem(item);
+    m_tree.EnsureVisible(item);
+}
+
+std::optional<COLORREF> CHubFrame::TabColorOf(const FolderPath& folder) const
+{
+    const std::optional<FolderColor> color = InheritedColor(m_catalog.folders, folder);
+    return color ? std::optional<COLORREF>(ToColorRef(*color)) : std::nullopt;
+}
+
+// A tab whose connection is no longer in the file keeps its colour: its SQLane still runs on it.
+void CHubFrame::UpdateTabColors()
+{
+    for (std::size_t tab = 0; tab < m_hosted.size(); ++tab)
+    {
+        const std::optional<std::size_t> index = FindConnection(m_catalog, m_hosted[tab]->Key());
+        if (index)
+            m_tabs.SetTabColor(static_cast<int>(tab), TabColorOf(m_catalog.connections[*index].folder));
+    }
+}
+std::optional<std::size_t> CHubFrame::SelectedConnection() const
+{
+    return m_tree.ConnectionOf(m_tree.GetSelectedItem());
 }
 
 std::optional<std::wstring> CHubFrame::EnvironmentFor(const HubConnection& connection)
@@ -294,15 +278,15 @@ void CHubFrame::OpenConnection(std::size_t index)
     if (!environment)
         return;
     std::wstring error;
-    std::unique_ptr<HostedSQLane> hosted = HostedSQLane::Start(SQLaneCommandLine(executable, reference), *environment, connection, error);
+    std::unique_ptr<HostedSQLane> hosted = HostedSQLane::Start(SQLaneCommandLine(executable, reference), *environment, connection,
+                                                                 KeyOf(m_catalog, index), error);
     if (!hosted)
     {
         Ask(L"Cannot start \"" + executable + L"\".\n" + error, MB_OK | MB_ICONERROR);
         return;
     }
-    const std::optional<FolderColor> color = InheritedColor(m_catalog.folders, connection.folder);
     const int tab = static_cast<int>(m_hosted.size());
-    m_tabs.InsertTab(tab, LabelOf(connection).c_str(), color ? std::optional<COLORREF>(ToColorRef(*color)) : std::nullopt);
+    m_tabs.InsertTab(tab, LabelOf(connection).c_str(), TabColorOf(connection.folder));
     m_hosted.push_back(std::move(hosted));
     ShowTab(static_cast<std::size_t>(tab));
 }
@@ -378,6 +362,7 @@ void CHubFrame::OnTimer(UINT_PTR timerId)
     if (m_modal)
         return;
     WatchHosted();
+    WatchCatalog();
     if (!m_closing)
         return;
     if (m_hosted.empty())
@@ -440,7 +425,7 @@ void CHubFrame::OnSetFocus(CWnd* /*oldWnd*/)
 
 void CHubFrame::OnRefresh()
 {
-    LoadCatalog();
+    Reload(CurrentSelection(), ReloadCause::User);
 }
 
 void CHubFrame::OnCloseTab()
@@ -469,10 +454,25 @@ void CHubFrame::OnAbout()
 
 int CHubFrame::Ask(const std::wstring& text, UINT type)
 {
-    m_modal = true;
-    const int answer = AfxMessageBox(text.c_str(), type);
-    m_modal = false;
-    return answer;
+    const ModalScope modal(m_modal);
+    return AfxMessageBox(text.c_str(), type);
+}
+
+INT_PTR CHubFrame::RunModal(CDialog& dialog)
+{
+    const ModalScope modal(m_modal);
+    const INT_PTR result = dialog.DoModal();
+    if (result == -1)
+        AfxMessageBox(L"Windows could not show the dialog.", MB_OK | MB_ICONERROR);
+    return result;
+}
+
+BOOL CHubFrame::PreTranslateMessage(MSG* message)
+{
+    // While a folder name is typed in the tree, Delete, F2 and Ctrl+N belong to its edit box, not to the menu.
+    if (message->message >= WM_KEYFIRST && message->message <= WM_KEYLAST && m_tree.GetEditControl())
+        return FALSE;
+    return CFrameWnd::PreTranslateMessage(message);
 }
 
 void CHubFrame::OnTreeOpen(NMHDR* /*header*/, LRESULT* result)
@@ -502,11 +502,19 @@ void CHubFrame::UpdateStatus()
         return;
     std::wstring folder;
     std::wstring client;
-    if (const std::optional<std::size_t> index = SelectedConnection())
+    HTREEITEM item = m_tree.GetSelectedItem();
+    if (const std::optional<std::size_t> index = m_tree.ConnectionOf(item))
     {
         const HubConnection& connection = m_catalog.connections[*index];
         folder = connection.folder.IsRoot() ? L"(no folder)" : connection.folder.ToString();
         client = L"Client: " + (connection.client.empty() ? std::wstring(L"Windows environment") : connection.client);
+    }
+    else if (m_tree.IsFolder(item))
+    {
+        const FolderPath path = m_tree.FolderOf(item);
+        const std::wstring defaultClient = InheritedDefaultClient(m_catalog.folders, path);
+        folder = path.ToString();
+        client = defaultClient.empty() ? std::wstring() : L"Default client: " + defaultClient;
     }
     else if (m_catalogFile.empty())
         folder = L"No connections.xml: start SQLane once to create it.";

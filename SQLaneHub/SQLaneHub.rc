@@ -1,5 +1,5 @@
-// Resources of SQLane Hub, written by hand: a menu, its accelerators, the icon shared with SQLane, the
-// texts of the status bar and the version of SQLane, which the Hub is shipped with.
+// Resources of SQLane Hub, written by hand: the menus, their accelerators, the dialogs, the icon shared
+// with SQLane, the texts of the status bar and the version of SQLane, which the Hub is shipped with.
 
 #include "resource.h"
 #include "winres.h"
@@ -20,16 +20,105 @@ BEGIN
         MENUITEM SEPARATOR
         MENUITEM "E&xit",                   ID_APP_EXIT
     END
+    POPUP "&Edit"
+    BEGIN
+        MENUITEM "&New Folder...\tCtrl+N",  ID_HUB_NEW_FOLDER
+        MENUITEM "&Rename\tF2",             ID_HUB_RENAME
+        MENUITEM "&Delete Folder\tDel",     ID_HUB_DELETE_FOLDER
+        MENUITEM SEPARATOR
+        MENUITEM "&Properties...\tAlt+Enter", ID_HUB_PROPERTIES
+    END
+    MENUITEM "&Oracle Clients...",          ID_HUB_ORACLE_CLIENTS
     POPUP "&Help"
     BEGIN
         MENUITEM "&About SQLane Hub...",    ID_APP_ABOUT
     END
 END
 
+// The context menu of the tree: its first popup.
+IDR_TREE_MENU MENU
+BEGIN
+    POPUP "Tree"
+    BEGIN
+        MENUITEM "&Open\tEnter",            ID_HUB_OPEN
+        MENUITEM SEPARATOR
+        MENUITEM "&New Folder...\tCtrl+N",  ID_HUB_NEW_FOLDER
+        MENUITEM "&Rename\tF2",             ID_HUB_RENAME
+        MENUITEM "&Delete Folder\tDel",     ID_HUB_DELETE_FOLDER
+        MENUITEM SEPARATOR
+        MENUITEM "&Properties...\tAlt+Enter", ID_HUB_PROPERTIES
+    END
+END
+
 IDR_MAINFRAME ACCELERATORS
 BEGIN
-    VK_F5,  ID_HUB_REFRESH,     VIRTKEY, NOINVERT
-    VK_F4,  ID_HUB_CLOSE_TAB,   VIRTKEY, CONTROL, NOINVERT
+    VK_F5,      ID_HUB_REFRESH,         VIRTKEY, NOINVERT
+    VK_F4,      ID_HUB_CLOSE_TAB,       VIRTKEY, CONTROL, NOINVERT
+    "N",        ID_HUB_NEW_FOLDER,      VIRTKEY, CONTROL, NOINVERT
+    VK_F2,      ID_HUB_RENAME,          VIRTKEY, NOINVERT
+    VK_DELETE,  ID_HUB_DELETE_FOLDER,   VIRTKEY, NOINVERT
+    VK_RETURN,  ID_HUB_PROPERTIES,      VIRTKEY, ALT, NOINVERT
+END
+
+IDD_FOLDER_PROPERTIES DIALOGEX 0, 0, 270, 92
+STYLE DS_SETFONT | DS_FIXEDSYS | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Folder Properties"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "&Name:", IDC_STATIC, 7, 10, 76, 8
+    EDITTEXT        IDC_FOLDER_NAME, 86, 7, 177, 14, ES_AUTOHSCROLL
+    LTEXT           "Tab colour:", IDC_STATIC, 7, 29, 76, 8
+    CONTROL         "", IDC_FOLDER_SWATCH, "Static", SS_LEFT | WS_BORDER, 86, 27, 14, 12
+    LTEXT           "", IDC_FOLDER_COLOR_TEXT, 104, 29, 75, 8, SS_NOPREFIX
+    PUSHBUTTON      "C&hoose...", IDC_FOLDER_CHOOSE, 181, 26, 40, 14
+    PUSHBUTTON      "&Inherited", IDC_FOLDER_INHERIT, 223, 26, 40, 14
+    LTEXT           "Default Oracle &client:", IDC_STATIC, 7, 48, 76, 8
+    COMBOBOX        IDC_FOLDER_CLIENT, 86, 46, 177, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON   "OK", IDOK, 159, 71, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 213, 71, 50, 14
+END
+
+IDD_CONNECTION_PROPERTIES DIALOGEX 0, 0, 270, 118
+STYLE DS_SETFONT | DS_FIXEDSYS | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Connection Properties"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Connection:", IDC_STATIC, 7, 10, 76, 8
+    EDITTEXT        IDC_CONNECTION_LABEL, 86, 7, 177, 14, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT           "Folder:", IDC_STATIC, 7, 28, 76, 8
+    EDITTEXT        IDC_CONNECTION_FOLDER, 86, 25, 177, 14, ES_AUTOHSCROLL | ES_READONLY
+    LTEXT           "Oracle &client:", IDC_STATIC, 7, 46, 76, 8
+    COMBOBOX        IDC_CONNECTION_CLIENT, 86, 43, 177, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "&NLS_LANG:", IDC_STATIC, 7, 64, 76, 8
+    EDITTEXT        IDC_CONNECTION_NLS_LANG, 86, 61, 177, 14, ES_AUTOHSCROLL
+    LTEXT           "User, alias and password stay in SQLane's Connect dialog.", IDC_STATIC, 7, 82, 256, 8
+    DEFPUSHBUTTON   "OK", IDOK, 159, 97, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 213, 97, 50, 14
+END
+
+IDD_ORACLE_CLIENTS DIALOGEX 0, 0, 340, 237
+STYLE DS_SETFONT | DS_FIXEDSYS | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Oracle Clients"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "", IDC_CLIENTS_LIST, "SysListView32", LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 7, 7, 272, 92
+    PUSHBUTTON      "&Add", IDC_CLIENTS_ADD, 283, 7, 50, 14
+    PUSHBUTTON      "&Remove", IDC_CLIENTS_REMOVE, 283, 25, 50, 14
+    LTEXT           "&Name:", IDC_STATIC, 7, 109, 70, 8
+    EDITTEXT        IDC_CLIENT_NAME, 80, 106, 253, 14, ES_AUTOHSCROLL
+    LTEXT           "&OCI.DLL folder:", IDC_STATIC, 7, 127, 70, 8
+    EDITTEXT        IDC_CLIENT_BIN, 80, 124, 231, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "...", IDC_CLIENT_BIN_BROWSE, 315, 124, 18, 14
+    LTEXT           "ORACLE_&HOME:", IDC_STATIC, 7, 145, 70, 8
+    EDITTEXT        IDC_CLIENT_HOME, 80, 142, 253, 14, ES_AUTOHSCROLL
+    LTEXT           "&TNS_ADMIN:", IDC_STATIC, 7, 163, 70, 8
+    EDITTEXT        IDC_CLIENT_TNS, 80, 160, 231, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "...", IDC_CLIENT_TNS_BROWSE, 315, 160, 18, 14
+    LTEXT           "NLS_&LANG:", IDC_STATIC, 7, 181, 70, 8
+    EDITTEXT        IDC_CLIENT_NLS_LANG, 80, 178, 253, 14, ES_AUTOHSCROLL
+    LTEXT           "", IDC_CLIENT_REFUSAL, 7, 197, 326, 16, SS_NOPREFIX
+    DEFPUSHBUTTON   "OK", IDOK, 229, 216, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 283, 216, 50, 14
 END
 
 STRINGTABLE

@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -157,5 +158,13 @@ using Attributes = std::vector<std::pair<std::string, std::wstring>>;
 // The client named `name`, or nothing; names are compared exactly, as typed in the Hub.
 [[nodiscard]] const OracleClient* FindOracleClient(const std::vector<OracleClient>& clients,
                                                    std::wstring_view name);
+
+// The attributes of a <Connection> that place it for SQLane Hub: its folder, its Oracle client and its own
+// NLS_LANG. The Hub writes them; SQLane, which only shows them, keeps them as the file has them when it
+// writes a connection back, so that a change made in the Hub while a Connect dialog was open is not lost.
+inline constexpr std::array<std::string_view, 3> HubPlacementAttributes = {"Folder", "Client", "NlsLang"};
+
+// The placement attributes that `element` has, with their values, in the order above.
+[[nodiscard]] Attributes HubPlacementOf(const AttributeReader& element);
 
 } // namespace ConnectProfiles

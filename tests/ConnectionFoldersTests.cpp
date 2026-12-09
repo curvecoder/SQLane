@@ -19,6 +19,7 @@ using ConnectProfiles::FolderColor;
 using ConnectProfiles::FolderNode;
 using ConnectProfiles::FolderPath;
 using ConnectProfiles::FolderSettings;
+using ConnectProfiles::HubPlacementOf;
 using ConnectProfiles::InheritedColor;
 using ConnectProfiles::InheritedDefaultClient;
 using ConnectProfiles::OracleClient;
@@ -281,4 +282,17 @@ TEST_CASE("FindOracleClient_WhenNameMatchesExactly_ReturnsTheClient")
     CHECK(FindOracleClient(clients, L"Oracle 11") == &clients.at(1));
     CHECK(FindOracleClient(clients, L"oracle 11") == nullptr);
     CHECK(FindOracleClient(clients, L"") == nullptr);
+}
+
+TEST_CASE("HubPlacementOf_WhenElementHasSomePlacementAttributes_ReturnsThoseInOrder")
+{
+    const Attributes placement = HubPlacementOf(
+        Element({{"User", L"APP"}, {"NlsLang", L"AMERICAN_AMERICA.UTF8"}, {"Folder", L"Prod/Billing"}}));
+
+    CHECK(placement == Attributes{{"Folder", L"Prod/Billing"}, {"NlsLang", L"AMERICAN_AMERICA.UTF8"}});
+}
+
+TEST_CASE("HubPlacementOf_WhenElementHasNone_ReturnsNothing")
+{
+    CHECK(HubPlacementOf(Element({{"User", L"APP"}, {"Alias", L"PROD"}})).empty());
 }

@@ -177,8 +177,18 @@ void ConnectDataXmlStreamer::write (TiXmlDocument& doc, bool createNew, const vo
         {
             connElem = new TiXmlElement(CONN_ELEM);
             connListElem->LinkEndChild(connElem);
+            writeAwareness(entry, connElem);
+            entry.m_status = ConnectEntry::UPTODATE;
+            continue;
         }
+        // Folder, Client and NlsLang belong to SQLane Hub, which may have changed them in the file since
+        // this instance read it: they are kept as the file has them.
+        const ConnectProfiles::Attributes placement = ConnectProfiles::HubPlacementOf(AttributesOf(connElem));
         writeAwareness(entry, connElem);
+        for (const std::string_view name : ConnectProfiles::HubPlacementAttributes)
+            connElem->RemoveAttribute(std::string(name).c_str());
+        for (const auto& [name, value] : placement)
+            connElem->SetAttribute(name.c_str(), Text::str(value).c_str());
         entry.m_status = ConnectEntry::UPTODATE;
     }
 

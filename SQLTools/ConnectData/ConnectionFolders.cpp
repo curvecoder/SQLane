@@ -309,4 +309,15 @@ const OracleClient* FindOracleClient(const std::vector<OracleClient>& clients, s
     return found == clients.end() ? nullptr : &*found;
 }
 
+Attributes HubPlacementOf(const AttributeReader& element)
+{
+    Attributes placement;
+    for (const std::string_view name : HubPlacementAttributes) {
+        if (std::optional<std::wstring> value = element(name)) {
+            placement.emplace_back(std::string(name), std::move(*value));
+        }
+    }
+    return placement;
+}
+
 } // namespace ConnectProfiles

@@ -12,6 +12,7 @@ class CHubTabStrip : public CTabCtrl
 {
 public:
     void InsertTab(int index, const CString& label, std::optional<COLORREF> color);
+    void SetTabColor(int index, std::optional<COLORREF> color);
 
 protected:
     void DrawItem(LPDRAWITEMSTRUCT drawItem) override;

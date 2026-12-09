@@ -1,0 +1,62 @@
+#include "stdafx.h"
+#include "ConnectionPropertiesDlg.h"
+
+#include "ClientChoice.h"
+#include "resource.h"
+
+#include <string>
+#include <utility>
+
+using namespace ConnectProfiles;
+
+BEGIN_MESSAGE_MAP(CConnectionPropertiesDlg, CDialog)
+    ON_CBN_SELCHANGE(IDC_CONNECTION_CLIENT, &CConnectionPropertiesDlg::OnClientChange)
+END_MESSAGE_MAP()
+
+CConnectionPropertiesDlg::CConnectionPropertiesDlg(CWnd* parent, HubConnection connection, std::vector<OracleClient> clients, Apply apply)
+    : CDialog(IDD_CONNECTION_PROPERTIES, parent),
+      m_connection(std::move(connection)),
+      m_clients(std::move(clients)),
+      m_apply(std::move(apply))
+{
+}
+
+BOOL CConnectionPropertiesDlg::OnInitDialog()
+{
+    CDialog::OnInitDialog();
+    SetDlgItemText(IDC_CONNECTION_LABEL, LabelOf(m_connection).c_str());
+    SetDlgItemText(IDC_CONNECTION_FOLDER, m_connection.folder.IsRoot() ? L"(no folder)" : m_connection.folder.ToString().c_str());
+    SetDlgItemText(IDC_CONNECTION_NLS_LANG, m_connection.nlsLang.c_str());
+    auto* client = static_cast<CComboBox*>(GetDlgItem(IDC_CONNECTION_CLIENT));
+    FillClientChoice(*client, L"(Windows environment)", m_clients, m_connection.client);
+    ShowInheritedNlsLang();
+    return TRUE;
+}
+
+// An empty NLS_LANG takes the client's: the cue of the empty field says which it is.
+void CConnectionPropertiesDlg::ShowInheritedNlsLang()
+{
+    const auto* list = static_cast<const CComboBox*>(GetDlgItem(IDC_CONNECTION_CLIENT));
+    const std::wstring name = ChosenClient(*list);
+    const OracleClient* client = name.empty() ? nullptr : FindOracleClient(m_clients, name);
+    std::wstring cue = L"NLS_LANG of the Windows environment";
+    if (client)
+        cue = client->nlsLang.empty() ? L"NLS_LANG of the Windows environment, " + name + L" sets none" : client->nlsLang + L", from " + name;
+    auto* nlsLang = static_cast<CEdit*>(GetDlgItem(IDC_CONNECTION_NLS_LANG));
+    nlsLang->SetCueBanner(cue.c_str(), TRUE);
+}
+
+void CConnectionPropertiesDlg::OnClientChange()
+{
+    ShowInheritedNlsLang();
+}
+
+void CConnectionPropertiesDlg::OnOK()
+{
+    CString nlsLang;
+    GetDlgItemText(IDC_CONNECTION_NLS_LANG, nlsLang);
+    const auto* client = static_cast<const CComboBox*>(GetDlgItem(IDC_CONNECTION_CLIENT));
+    if (!m_apply(ConnectionClient{ ChosenClient(*client), std::wstring(nlsLang) }))
+        return;
+    CDialog::OnOK();
+}

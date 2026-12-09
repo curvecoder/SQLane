@@ -5,6 +5,7 @@
 #pragma once
 
 #include "ConnectData/HubCatalog.h"
+#include "ConnectData/HubCatalogEdits.h"
 
 #include <memory>
 #include <string>
@@ -15,14 +16,17 @@ public:
     // Starts `commandLine` with the environment block `environment`; nothing, with `error` set, when
     // Windows refuses.
     static std::unique_ptr<HostedSQLane> Start(const std::wstring& commandLine, const std::wstring& environment,
-                                               const ConnectProfiles::HubConnection& connection, std::wstring& error);
+                                               const ConnectProfiles::HubConnection& connection,
+                                               const ConnectProfiles::ConnectionKey& key, std::wstring& error);
 
-    HostedSQLane(HANDLE process, DWORD processId, ConnectProfiles::HubConnection connection);
+    HostedSQLane(HANDLE process, DWORD processId, ConnectProfiles::HubConnection connection, ConnectProfiles::ConnectionKey key);
     ~HostedSQLane();
     HostedSQLane(const HostedSQLane&) = delete;
     HostedSQLane& operator=(const HostedSQLane&) = delete;
 
     const ConnectProfiles::HubConnection& Connection() const { return m_connection; }
+    // The connection in connections.xml read anew, to follow the changes made to its folder.
+    const ConnectProfiles::ConnectionKey& Key() const { return m_key; }
     bool IsShown() const { return m_window != nullptr; }
     bool HasExited() const;
 
@@ -44,6 +48,7 @@ private:
     DWORD m_processId;
     HWND m_window = nullptr;
     ConnectProfiles::HubConnection m_connection;
+    ConnectProfiles::ConnectionKey m_key;
     bool m_closeRequested = false;
     ConnectProfiles::CloseRefusalWatch m_refusal;
 };

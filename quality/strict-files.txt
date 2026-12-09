@@ -95,6 +95,8 @@ SQLTools/ConnectData/ConnectionElements.cpp
 SQLTools/ConnectData/ConnectionElements.h
 SQLTools/ConnectData/ConnectionFolders.cpp
 SQLTools/ConnectData/ConnectionFolders.h
+SQLTools/ConnectData/HubCatalogEdits.cpp
+SQLTools/ConnectData/HubCatalogEdits.h
 SQLTools/ConnectData/HubCatalog.cpp
 SQLTools/ConnectData/HubCatalog.h
 SQLTools/ConnectData/LaunchEnvironment.cpp

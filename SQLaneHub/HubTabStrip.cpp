@@ -27,6 +27,17 @@ void CHubTabStrip::InsertTab(int index, const CString& label, std::optional<COLO
     text.ReleaseBuffer();
 }
 
+void CHubTabStrip::SetTabColor(int index, std::optional<COLORREF> color)
+{
+    TCITEMW item = {};
+    item.mask = TCIF_PARAM;
+    item.lParam = color ? static_cast<LPARAM>(*color) | kHasColor : 0;
+    SetItem(index, &item);
+    CRect tab;
+    if (GetItemRect(index, tab))
+        InvalidateRect(tab);
+}
+
 int CHubTabStrip::Scaled(int value) const
 {
     return ::MulDiv(value, static_cast<int>(::GetDpiForWindow(m_hWnd)), USER_DEFAULT_SCREEN_DPI);
