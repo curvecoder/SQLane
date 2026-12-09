@@ -17,11 +17,11 @@
     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
-// What SQLane Hub reads of connections.xml and how it starts a SQLane, added on 2026-12-10 (roadmap item
-// 11, lot 3). The Hub never decrypts a password and never writes the file: it reads the attributes that
-// name and place each connection, shows them as a tree, and starts "SQLane /profile=<reference>", which
-// asks SQLane itself to find the connection and its password. Kept apart from TinyXml, MFC and Win32 so
-// that it is tested on Windows and on Linux.
+// What SQLane Hub reads of connections.xml and how it starts a SQLane, added on 2026-12-09 (roadmap item
+// 11, lot 3). The Hub never decrypts a password: it reads the attributes that name and place each
+// connection (HubCatalogEdits.h says which of them it writes), shows them as a tree, and starts
+// "SQLane /profile=<reference>", which asks SQLane itself to find the connection and its password.
+// Kept apart from TinyXml, MFC and Win32 so that it is tested on Windows and on Linux.
 
 #pragma once
 

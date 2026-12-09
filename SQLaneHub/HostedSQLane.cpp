@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "HostedSQLane.h"
 
+#include "SystemErrorText.h"
+
 #include <utility>
 
 namespace
@@ -36,20 +38,11 @@ namespace
         search->found = window;
         return FALSE;
     }
-
-    std::wstring SystemMessage(DWORD code)
-    {
-        wchar_t* buffer = nullptr;
-        const DWORD length = ::FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
-                                              nullptr, code, 0, reinterpret_cast<wchar_t*>(&buffer), 0, nullptr);
-        std::wstring message = length && buffer ? std::wstring(buffer, length) : L"Error " + std::to_wstring(code);
-        ::LocalFree(buffer);
-        return message;
-    }
 }
 
 std::unique_ptr<HostedSQLane> HostedSQLane::Start(const std::wstring& commandLine, const std::wstring& environment,
-                                                  const ConnectProfiles::HubConnection& connection, std::wstring& error)
+                                                  const ConnectProfiles::HubConnection& connection,
+                                                  const ConnectProfiles::ConnectionKey& key, std::wstring& error)
 {
     // CreateProcessW may write into both: each gets a copy it owns.
     std::wstring command = commandLine;
@@ -60,15 +53,15 @@ std::unique_ptr<HostedSQLane> HostedSQLane::Start(const std::wstring& commandLin
     if (!::CreateProcessW(nullptr, command.data(), nullptr, nullptr, FALSE, CREATE_UNICODE_ENVIRONMENT,
                           block.data(), nullptr, &startup, &started))
     {
-        error = SystemMessage(::GetLastError());
+        error = SystemErrorText(::GetLastError());
         return nullptr;
     }
     ::CloseHandle(started.hThread);
-    return std::make_unique<HostedSQLane>(started.hProcess, started.dwProcessId, connection);
+    return std::make_unique<HostedSQLane>(started.hProcess, started.dwProcessId, connection, key);
 }
 
-HostedSQLane::HostedSQLane(HANDLE process, DWORD processId, ConnectProfiles::HubConnection connection)
-    : m_process(process), m_processId(processId), m_connection(std::move(connection))
+HostedSQLane::HostedSQLane(HANDLE process, DWORD processId, ConnectProfiles::HubConnection connection, ConnectProfiles::ConnectionKey key)
+    : m_process(process), m_processId(processId), m_connection(std::move(connection)), m_key(std::move(key))
 {
 }
 

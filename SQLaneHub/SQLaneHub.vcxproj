@@ -89,17 +89,26 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="ConnectionsXmlReader.cpp" />
+    <ClCompile Include="ClientChoice.cpp" />
+    <ClCompile Include="ConnectionPropertiesDlg.cpp" />
+    <ClCompile Include="ConnectionsXmlFile.cpp" />
+    <ClCompile Include="FolderPropertiesDlg.cpp" />
     <ClCompile Include="HostedSQLane.cpp" />
     <ClCompile Include="HubApp.cpp" />
     <ClCompile Include="HubFrame.cpp" />
+    <ClCompile Include="HubFrameEditing.cpp" />
     <ClCompile Include="HubTabStrip.cpp" />
+    <ClCompile Include="HubTree.cpp" />
+    <ClCompile Include="HubTreeDrag.cpp" />
+    <ClCompile Include="OracleClientsDlg.cpp" />
     <ClCompile Include="stdafx.cpp" />
+    <ClCompile Include="SystemErrorText.cpp" />
   </ItemGroup>
   <ItemGroup>
     <!-- The model shared with SQLane: strict files, tested by the CMake build. -->
     <ClCompile Include="..\SQLTools\ConnectData\ConnectionFolders.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\HubCatalog.cpp" />
+    <ClCompile Include="..\SQLTools\ConnectData\HubCatalogEdits.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\LaunchEnvironment.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\ProfileReference.cpp" />
   </ItemGroup>
@@ -119,12 +128,20 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ConnectionsXmlReader.h" />
+    <ClInclude Include="ClientChoice.h" />
+    <ClInclude Include="ConnectionPropertiesDlg.h" />
+    <ClInclude Include="ConnectionsXmlFile.h" />
+    <ClInclude Include="FolderColorRef.h" />
+    <ClInclude Include="FolderPropertiesDlg.h" />
     <ClInclude Include="HostedSQLane.h" />
     <ClInclude Include="HubFrame.h" />
     <ClInclude Include="HubTabStrip.h" />
+    <ClInclude Include="HubTree.h" />
+    <ClInclude Include="HubTreeDrag.h" />
+    <ClInclude Include="OracleClientsDlg.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="stdafx.h" />
+    <ClInclude Include="SystemErrorText.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="SQLaneHub.rc" />
