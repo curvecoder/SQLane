@@ -6,6 +6,7 @@
 
 #include "ClientEnvironment.h"
 #include "FolderColorRef.h"
+#include "HubColors.h"
 
 #include <shlobj.h>
 #include <uxtheme.h>
@@ -19,16 +20,14 @@ using namespace ConnectProfiles;
 
 namespace
 {
-    // Not AFX_IDW_STATUS_BAR: the frame would write the prompts of the menu items over the folder.
-    constexpr UINT kStatusBarId = AFX_IDW_CONTROLBAR_FIRST + 0x20;
     constexpr UINT kTreeId = 1;
     constexpr UINT kTabsId = 2;
     constexpr UINT kSearchId = 3;
+    constexpr UINT kStatusId = 4;
     constexpr UINT_PTR kWatchTimer = 1;
     constexpr UINT kWatchPeriod = 250;
     // connections.xml is checked every eighth tick, about every two seconds: SQLane rewrites it seldom.
     constexpr unsigned kCatalogWatchTicks = 8;
-    constexpr UINT kIndicators[] = { ID_INDICATOR_FOLDER, ID_INDICATOR_CLIENT, ID_INDICATOR_OPEN };
 
     std::wstring ModuleFolder()
     {
@@ -94,10 +93,14 @@ BEGIN_MESSAGE_MAP(CHubFrame, CFrameWnd)
     ON_MESSAGE(WM_HUB_RENAME_FOLDER, &CHubFrame::OnRenameFolder)
     ON_WM_SETCURSOR()
     ON_WM_LBUTTONDOWN()
+    ON_WM_LBUTTONDBLCLK()
     ON_WM_MOUSEMOVE()
     ON_WM_LBUTTONUP()
     ON_WM_CAPTURECHANGED()
     ON_EN_CHANGE(kSearchId, &CHubFrame::OnSearchChange)
+    ON_EN_SETFOCUS(kSearchId, &CHubFrame::OnSearchFocus)
+    ON_EN_KILLFOCUS(kSearchId, &CHubFrame::OnSearchFocus)
+    ON_WM_ERASEBKGND()
     ON_COMMAND(ID_HUB_FIND, &CHubFrame::OnFind)
 END_MESSAGE_MAP()
 
@@ -116,21 +119,18 @@ int CHubFrame::OnCreate(LPCREATESTRUCT createStruct)
     m_font.CreateFontIndirect(&metrics.lfMessageFont);
 
     const DWORD treeStyle = WS_CHILD | WS_VISIBLE | WS_TABSTOP | TVS_HASBUTTONS | TVS_LINESATROOT | TVS_SHOWSELALWAYS | TVS_FULLROWSELECT | TVS_EDITLABELS;
-    if (!m_search.CreateEx(WS_EX_CLIENTEDGE, L"EDIT", nullptr, WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, CRect(), this, kSearchId)
-        || !m_tree.CreateEx(WS_EX_CLIENTEDGE, treeStyle, CRect(), this, kTreeId)
-        || !m_tabs.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | TCS_OWNERDRAWFIXED | TCS_FOCUSNEVER, CRect(), this, kTabsId)
-        || !m_status.Create(this, WS_CHILD | WS_VISIBLE | CBRS_BOTTOM, kStatusBarId)
-        || !m_status.SetIndicators(kIndicators, static_cast<int>(std::size(kIndicators))))
+    // No sunken borders: the panes sit flat on the white of the frame, parted by rules it draws.
+    if (!m_search.Create(WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, CRect(), this, kSearchId)
+        || !m_tree.Create(treeStyle, CRect(), this, kTreeId)
+        || !m_tabs.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | TCS_FOCUSNEVER, CRect(), this, kTabsId)
+        || !m_status.Create(this, kStatusId, m_font))
         return -1;
     ::SetWindowTheme(m_tree.m_hWnd, L"Explorer", nullptr);
     SetUpLayout();
     m_tree.SetFont(&m_font);
     m_tabs.SetFont(&m_font);
-    m_tabs.SetPadding(CSize(Scaled(14), Scaled(5)));
-    m_status.SetFont(&m_font);
-    m_status.SetPaneInfo(0, ID_INDICATOR_FOLDER, SBPS_STRETCH, 0);
-    m_status.SetPaneInfo(1, ID_INDICATOR_CLIENT, SBPS_NORMAL, Scaled(240));
-    m_status.SetPaneInfo(2, ID_INDICATOR_OPEN, SBPS_NORMAL, Scaled(80));
+    // Room on each side of a label for the folder square on the left and the close cross on the right.
+    m_tabs.SetPadding(CSize(Scaled(24), Scaled(7)));
     m_tree.CreateImages();
     // The menu bar takes the window colour, white, instead of the grey of the system menu colour, as the
     // tree and the toolbars of SQLane do; the popup menus keep the system look.
@@ -316,9 +316,7 @@ void CHubFrame::PlaceHosted()
 {
     if (!m_tabs.GetSafeHwnd() || m_hosted.empty())
         return;
-    CRect area;
-    m_tabs.GetWindowRect(area);
-    m_tabs.AdjustRect(FALSE, area);
+    const CRect area = m_tabs.PageRect();
     const int current = m_tabs.GetCurSel();
     for (std::size_t tab = 0; tab < m_hosted.size(); ++tab)
         m_hosted[tab]->Place(area, static_cast<int>(tab) == current && !IsIconic());
@@ -517,9 +515,9 @@ void CHubFrame::UpdateStatus()
     }
     else if (m_catalogFile.empty())
         folder = L"No connections.xml: start SQLane once to create it.";
-    m_status.SetPaneText(0, folder.c_str());
-    m_status.SetPaneText(1, client.c_str());
-    m_status.SetPaneText(2, (std::to_wstring(m_hosted.size()) + L" open").c_str());
+    m_status.SetPaneText(CHubStatusBar::Folder, folder);
+    m_status.SetPaneText(CHubStatusBar::Client, client);
+    m_status.SetPaneText(CHubStatusBar::Open, std::to_wstring(m_hosted.size()) + L" open");
 }
 
 void CHubFrame::UpdateTitle()

@@ -64,7 +64,7 @@
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalDependencies>uxtheme.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>uxtheme.lib;dwmapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <!-- System DPI awareness, as SQLane: the Hub lays SQLane's window out in the same coordinates. -->
@@ -103,6 +103,7 @@
     <ClCompile Include="HubFrame.cpp" />
     <ClCompile Include="HubFrameEditing.cpp" />
     <ClCompile Include="HubFrameLayout.cpp" />
+    <ClCompile Include="HubStatusBar.cpp" />
     <ClCompile Include="HubProbeRun.cpp" />
     <ClCompile Include="HubTabStrip.cpp" />
     <ClCompile Include="HubTree.cpp" />
@@ -151,6 +152,8 @@
     <ClInclude Include="HostedSQLane.h" />
     <ClInclude Include="HubFrame.h" />
     <ClInclude Include="HubProbeRun.h" />
+    <ClInclude Include="HubColors.h" />
+    <ClInclude Include="HubStatusBar.h" />
     <ClInclude Include="HubTabStrip.h" />
     <ClInclude Include="HubTree.h" />
     <ClInclude Include="HubTreeDrag.h" />

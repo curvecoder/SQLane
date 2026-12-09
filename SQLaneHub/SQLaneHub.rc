@@ -140,9 +140,6 @@ END
 STRINGTABLE
 BEGIN
     IDR_MAINFRAME           "SQLane Hub"
-    ID_INDICATOR_FOLDER     " "
-    ID_INDICATOR_CLIENT     " "
-    ID_INDICATOR_OPEN       " "
 END
 
 #include "VersionInfo.rh"

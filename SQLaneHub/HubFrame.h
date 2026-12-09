@@ -7,6 +7,7 @@
 
 #include "ConnectionsXmlFile.h"
 #include "HostedSQLane.h"
+#include "HubStatusBar.h"
 #include "HubTabStrip.h"
 #include "HubTree.h"
 
@@ -61,11 +62,14 @@ protected:
     afx_msg LRESULT OnRenameFolder(WPARAM, LPARAM);
     afx_msg BOOL OnSetCursor(CWnd* window, UINT hitTest, UINT message);
     afx_msg void OnLButtonDown(UINT flags, CPoint point);
+    afx_msg void OnLButtonDblClk(UINT flags, CPoint point);
     afx_msg void OnMouseMove(UINT flags, CPoint point);
     afx_msg void OnLButtonUp(UINT flags, CPoint point);
     afx_msg void OnCaptureChanged(CWnd* window);
     afx_msg void OnSearchChange();
     afx_msg void OnFind();
+    afx_msg void OnSearchFocus();
+    afx_msg BOOL OnEraseBkgnd(CDC* dc);
     DECLARE_MESSAGE_MAP()
 
 private:
@@ -116,6 +120,7 @@ private:
     void UpdateTitle();
 
     void SetUpLayout();
+    CRect PaneArea() const;
     std::wstring SearchText() const;
     void FillTree();
     void ClearSearch();
@@ -132,9 +137,11 @@ private:
     CEdit m_search;
     CHubTree m_tree;
     CHubTabStrip m_tabs;
-    CStatusBar m_status;
+    CHubStatusBar m_status;
     CFont m_font;
+    CFont m_iconFont;
     int m_searchHeight = 0;
+    CRect m_searchBox;         // the rounded box drawn around the search box and its magnifier
     int m_treeWidth = 0;       // at 96 dpi, as stored in the registry
     CRect m_splitter;          // the gap between the tree and the tabs, in client coordinates
     int m_dragOffset = 0;      // where the splitter was grabbed, from its left edge
