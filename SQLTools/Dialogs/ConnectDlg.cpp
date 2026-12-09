@@ -87,6 +87,7 @@ CConnectDlg::CConnectDlg(CWnd* pParent /*=NULL*/)
 // TODO: attach help to F1
 BEGIN_MESSAGE_MAP(CConnectDlg, CDialog)
     ON_NOTIFY(LVN_ITEMCHANGED, IDC_C_PROFILES, OnItemChanged_Profiles)
+    ON_NOTIFY(TVN_SELCHANGED, IDC_C_FOLDERS, OnSelChanged_Folders)
     ON_BN_CLICKED(IDC_C_TEST, OnTest)
     ON_BN_CLICKED(IDC_C_DELETE, OnDelete)
     ON_WM_PAINT()
@@ -125,6 +126,7 @@ void CConnectDlg::DoDataExchange(CDataExchange* pDX)
     CDialog::DoDataExchange(pDX);
 
     DDX_Control(pDX, IDC_C_PROFILES, m_profiles);
+    DDX_Control(pDX, IDC_C_FOLDERS, m_folderTree);
 
     DDX_Text(pDX, IDC_C_TAG, m_current.m_Tag);
     DDX_Text(pDX, IDC_C_USER, m_current.m_User);
@@ -442,6 +444,8 @@ BOOL CConnectDlg::OnInitDialog()
 
     try { EXCEPTION_FRAME;
 
+        m_folderTree.Fill(m_data.GetFolders(), m_data.GetConnectEntries());
+        m_adapter.SetFolder(std::nullopt);
         m_profiles.Init();
         setupProfiles ();
         openRequestedProfile();
@@ -504,6 +508,20 @@ try {
     }
         
 } _COMMON_DEFAULT_HANDLER_;
+
+void CConnectDlg::OnSelChanged_Folders (NMHDR*, LRESULT* pResult)
+try {
+    *pResult = 0;
+    m_adapter.SetFolder(m_folderTree.SelectedFolder());
+    m_profiles.Refresh();
+} _COMMON_DEFAULT_HANDLER_;
+
+// A connection saved for the first time goes to the folder chosen in the tree; an existing one stays where
+// SQLane Hub put it.
+void CConnectDlg::placeNewConnection ()
+{
+    m_current.m_Folder = ConnectProfiles::FolderOfNewConnection(m_folderTree.SelectedFolder(), m_current.m_Folder);
+}
 
 bool CConnectDlg::doTest (bool showMessage, std::wstring& error) 
 {
@@ -705,7 +723,10 @@ try { EXCEPTION_FRAME;
     if (row != -1)
         m_data.SetConnectEntry(row, m_current, m_masterPassword);
     else
+    {
+        placeNewConnection();
         m_data.AppendConnectEntry(m_current, m_masterPassword);
+    }
     m_last = m_current;
 
     m_OnLoginPlSqlBlockEnabled = m_data.m_OnLoginPlSqlBlockEnabled;
@@ -1031,6 +1052,7 @@ try { EXCEPTION_FRAME;
     }
     else
     {
+        placeNewConnection();
         m_data.AppendConnectEntry(m_current, m_masterPassword);
         m_profiles.OnAppendEntry();
     }

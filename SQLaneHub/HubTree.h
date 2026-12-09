@@ -6,11 +6,12 @@
 
 #include "HubTreeDrag.h"
 
+#include "Controls/FolderTreeImages.h"
+
 #include "ConnectData/HubCatalogEdits.h"
 
 #include <cstddef>
 #include <functional>
-#include <map>
 #include <optional>
 #include <vector>
 
@@ -49,9 +50,7 @@ private:
     HTREEITEM FindItem(const std::function<bool(HTREEITEM)>& matches) const;
     void CancelDrag();
 
-    CImageList m_images;
-    std::map<COLORREF, int> m_colorImages;
-    int m_folderImage = 0;
+    FolderTreeImages m_images;
     int m_connectionImage = 0;
     std::size_t m_connectionCount = 0;
     HubTreeDrag m_drag;

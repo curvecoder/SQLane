@@ -17,11 +17,13 @@ using ConnectProfiles::BuildTree;
 using ConnectProfiles::FindOracleClient;
 using ConnectProfiles::FolderColor;
 using ConnectProfiles::FolderNode;
+using ConnectProfiles::FolderOfNewConnection;
 using ConnectProfiles::FolderPath;
 using ConnectProfiles::FolderSettings;
 using ConnectProfiles::HubPlacementOf;
 using ConnectProfiles::InheritedColor;
 using ConnectProfiles::InheritedDefaultClient;
+using ConnectProfiles::IsShownIn;
 using ConnectProfiles::OracleClient;
 using ConnectProfiles::ReadFolder;
 using ConnectProfiles::ReadOracleClient;
@@ -295,4 +297,32 @@ TEST_CASE("HubPlacementOf_WhenElementHasSomePlacementAttributes_ReturnsThoseInOr
 TEST_CASE("HubPlacementOf_WhenElementHasNone_ReturnsNothing")
 {
     CHECK(HubPlacementOf(Element({{"User", L"APP"}, {"Alias", L"PROD"}})).empty());
+}
+
+TEST_CASE("IsShownIn_WhenNoFolderIsChosen_ShowsEveryConnection")
+{
+    CHECK(IsShownIn(L"", std::nullopt));
+    CHECK(IsShownIn(L"Prod/Billing", std::nullopt));
+}
+
+TEST_CASE("IsShownIn_WhenAFolderIsChosen_ShowsItsConnectionsAndThoseOfItsSubfolders")
+{
+    const std::optional<FolderPath> shown = FolderPath::Parse(L"Prod");
+
+    CHECK(IsShownIn(L"Prod", shown));
+    CHECK(IsShownIn(L" Prod / Billing ", shown));
+    CHECK_FALSE(IsShownIn(L"Production", shown));
+    CHECK_FALSE(IsShownIn(L"", shown));
+}
+
+TEST_CASE("FolderOfNewConnection_WhenAFolderIsChosen_ReturnsThatFolder")
+{
+    CHECK(FolderOfNewConnection(FolderPath::Parse(L"Prod / Billing"), L"Test") == L"Prod/Billing");
+}
+
+// With every connection shown, a connection saved from another keeps the folder of the one it came from.
+TEST_CASE("FolderOfNewConnection_WhenNoFolderIsChosen_KeepsTheFolderItCameFrom")
+{
+    CHECK(FolderOfNewConnection(std::nullopt, L"Test") == L"Test");
+    CHECK(FolderOfNewConnection(std::nullopt, L"").empty());
 }

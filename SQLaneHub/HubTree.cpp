@@ -1,63 +1,12 @@
 #include "stdafx.h"
 #include "HubTree.h"
 
-#include "FolderColorRef.h"
 #include "resource.h"
-
-#include <shellapi.h>
 
 #include <algorithm>
 #include <string>
 
 using namespace ConnectProfiles;
-
-namespace
-{
-    HICON StockIcon(SHSTOCKICONID id)
-    {
-        SHSTOCKICONINFO info = {};
-        info.cbSize = sizeof info;
-        return SUCCEEDED(::SHGetStockIconInfo(id, SHGSI_ICON | SHGSI_SMALLICON, &info)) ? info.hIcon : nullptr;
-    }
-
-    // The folder icon with a square of `color` in its lower left corner, as a 32-bit bitmap with alpha:
-    // the square is written pixel by pixel, GDI would leave its alpha at zero.
-    HBITMAP ColoredFolder(HICON folder, int size, COLORREF color)
-    {
-        BITMAPINFO format = {};
-        format.bmiHeader.biSize = sizeof format.bmiHeader;
-        format.bmiHeader.biWidth = size;
-        format.bmiHeader.biHeight = -size;
-        format.bmiHeader.biPlanes = 1;
-        format.bmiHeader.biBitCount = 32;
-        format.bmiHeader.biCompression = BI_RGB;
-        void* bits = nullptr;
-        // Out of GDI resources, the folder keeps the plain image rather than a blank one.
-        if (!folder)
-            return nullptr;
-        HBITMAP bitmap = ::CreateDIBSection(nullptr, &format, DIB_RGB_COLORS, &bits, nullptr, 0);
-        if (!bitmap)
-            return nullptr;
-        HDC dc = ::CreateCompatibleDC(nullptr);
-        if (!dc)
-        {
-            ::DeleteObject(bitmap);
-            return nullptr;
-        }
-        HGDIOBJ previous = ::SelectObject(dc, bitmap);
-        ::DrawIconEx(dc, 0, 0, folder, size, size, 0, nullptr, DI_NORMAL);
-        ::GdiFlush();
-        auto* pixels = static_cast<DWORD*>(bits);
-        const int square = size * 7 / 16;
-        const DWORD pixel = 0xFF000000 | (GetRValue(color) << 16) | (GetGValue(color) << 8) | GetBValue(color);
-        for (int row = size - square; row < size; ++row)
-            for (int column = 0; column < square; ++column)
-                pixels[row * size + column] = pixel;
-        ::SelectObject(dc, previous);
-        ::DeleteDC(dc);
-        return bitmap;
-    }
-}
 
 BEGIN_MESSAGE_MAP(CHubTree, CTreeCtrl)
     ON_NOTIFY_REFLECT(TVN_BEGINDRAG, &CHubTree::OnBeginDrag)
@@ -70,38 +19,17 @@ END_MESSAGE_MAP()
 
 void CHubTree::CreateImages()
 {
+    m_images.Create(m_hWnd);
     const int size = ::GetSystemMetricsForDpi(SM_CXSMICON, ::GetDpiForWindow(m_hWnd));
-    m_images.Create(size, size, ILC_COLOR32, 4, 4);
-    HICON folder = StockIcon(SIID_FOLDER);
-    m_folderImage = m_images.Add(folder);
-    ::DestroyIcon(folder);
     HICON sqlane = static_cast<HICON>(::LoadImageW(AfxGetResourceHandle(), MAKEINTRESOURCEW(IDR_MAINFRAME), IMAGE_ICON, size, size, 0));
     m_connectionImage = m_images.Add(sqlane);
     ::DestroyIcon(sqlane);
-    SetImageList(&m_images, TVSIL_NORMAL);
+    SetImageList(CImageList::FromHandle(m_images.Handle()), TVSIL_NORMAL);
 }
 
 int CHubTree::FolderImage(const FolderSettings* settings)
 {
-    if (!settings || !settings->color)
-        return m_folderImage;
-    const COLORREF color = ToColorRef(*settings->color);
-    if (const auto known = m_colorImages.find(color); known != m_colorImages.end())
-        return known->second;
-    int width = 0;
-    int height = 0;
-    ::ImageList_GetIconSize(m_images.m_hImageList, &width, &height);
-    HICON folder = StockIcon(SIID_FOLDER);
-    HBITMAP bitmap = ColoredFolder(folder, width, color);
-    if (folder)
-        ::DestroyIcon(folder);
-    if (!bitmap)
-        return m_folderImage;
-    const int added = ::ImageList_Add(m_images.m_hImageList, bitmap, nullptr);
-    ::DeleteObject(bitmap);
-    const int image = added < 0 ? m_folderImage : added;
-    m_colorImages.emplace(color, image);
-    return image;
+    return m_images.FolderImage(settings ? settings->color : std::nullopt);
 }
 
 void CHubTree::Fill(const HubCatalog& catalog, const std::vector<FolderPath>& collapsed)

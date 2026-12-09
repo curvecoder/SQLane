@@ -142,6 +142,15 @@ struct FolderNode {
 [[nodiscard]] FolderNode BuildTree(const std::vector<FolderSettings>& declaredFolders,
                                    const std::vector<FolderPath>& connectionFolders);
 
+// Whether the Connect dialog lists a connection whose Folder attribute is `connectionFolder` while the tree
+// shows `shown`: every connection when no folder is chosen, else those of the folder and of its subfolders.
+[[nodiscard]] bool IsShownIn(std::wstring_view connectionFolder, const std::optional<FolderPath>& shown);
+
+// The Folder attribute of a connection saved for the first time from the Connect dialog: the folder chosen
+// in the tree, or, with every connection shown, that of the connection it was typed over.
+[[nodiscard]] std::wstring FolderOfNewConnection(const std::optional<FolderPath>& shown,
+                                                 std::wstring_view derivedFrom);
+
 // The value of an attribute of the XML element being read, or nothing when it is absent.
 using AttributeReader = std::function<std::optional<std::wstring>(std::string_view name)>;
 // The attributes to write, in order.
