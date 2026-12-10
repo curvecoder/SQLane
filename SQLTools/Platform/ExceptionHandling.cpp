@@ -26,6 +26,7 @@
 #include "StackTracer.h"
 #include "Controls/ErrorDlg.h"
 #include "OsInfo.h"
+#include "ActivityLogFolder.h"
 #include "Text/MyUtf.h"
 
 #ifdef _DEBUG
@@ -154,6 +155,8 @@ namespace Platform
 
 void DefaultHandler (const char* file, int line) // for ...
 {
+    LogError(string("Unknown exception at ") + file + '(' + std::to_string(line) + ')');
+
     string programName, infoText, reportPrefix;
     if (g_AppInfoFn)
         g_AppInfoFn(programName, infoText, reportPrefix);
@@ -183,6 +186,8 @@ void DefaultHandler (const char* file, int line) // for ...
 
 static void defaultHandler (const AppException& x)
 {
+    LogWarning(string("Runtime error: ") + x.what());
+
     // Captured as well: an AppException is untraceable, so it gets no bug report,
     // but it still raises a modal box here - which blocks an unattended run
     // exactly like the report dialog does.
@@ -204,6 +209,8 @@ void DefaultHandler (const std::exception& x, const char* file, int line)
         defaultHandler(*px);
         return;
     }
+
+    LogError(string("Exception at ") + file + '(' + std::to_string(line) + "): " + x.what());
 
     string programName, infoText, reportPrefix;
     if (g_AppInfoFn)
@@ -318,6 +325,8 @@ void CheckExceptionFrame (const char* file, int line)
 
 [[noreturn]] void terminate ()
 {
+    LogError("Unhandled fatal error: the program ends");
+
     string programName, infoText, reportPrefix;
     if (g_AppInfoFn)
         g_AppInfoFn(programName, infoText, reportPrefix);

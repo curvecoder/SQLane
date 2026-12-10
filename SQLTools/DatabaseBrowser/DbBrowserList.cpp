@@ -27,6 +27,7 @@
 #include "MetaDictionary/OciDictionarySession.h"
 #include "SQLWorksheet/SqlDocCreater.h"
 #include "Platform/AppGlobal.h"
+#include "Platform/ActivityLogFolder.h"
 #include "Platform/ClipboardTransfer.h"
 #include "Text/Substitutor.h"
 #include "Dialogs/ConfirmationDlg.h"
@@ -232,6 +233,8 @@ void DbBrowserList::DoSqlForSel (const char* taskName, const char* sttm, bool re
             vector<ObjectDescriptor>::const_iterator it = m_objects.begin();
             for (; it != m_objects.end(); ++it)
               docCreater.Put(m_dictionary.LookupObject({it->owner.c_str(), it->name.c_str()}, it->type.c_str()), m_settings);
+
+            Platform::LogInfo("Load DDL: " + std::to_string(m_objects.size()) + " object(s) written to the editor");
         }
     };
 
@@ -243,6 +246,8 @@ void DbBrowserList::doLoad (bool asOne)
     GetSelEntries(entries);
 
     SQLToolsSettings settings = GetSQLToolsSettings();
+
+    Platform::LogInfo("Load DDL from the Object List: " + std::to_string(entries.size()) + " object(s) selected in " + GetSchema());
 
     if (!entries.empty()
     && ShowDDLPreferences(settings, true)) // it might be shown only if <shift> is pressed 
@@ -268,7 +273,10 @@ void DbBrowserList::doLoad (bool asOne)
         }
 
         if (!objects.empty())
+        {
             BkgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_ListLoad(*this, objects, settings, asOne, preload)));
+            Platform::LogInfo("Load DDL: task queued for " + std::to_string(objects.size()) + " object(s)");
+        }
     }
 }
 

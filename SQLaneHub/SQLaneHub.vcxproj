@@ -125,6 +125,8 @@
     <ClCompile Include="..\SQLTools\ConnectData\LaunchEnvironment.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\LauncherImport.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\ProfileReference.cpp" />
+    <ClCompile Include="..\SQLTools\Platform\ActivityLog.cpp" />
+    <ClCompile Include="..\SQLTools\Platform\ActivityLogFolder.cpp" />
   </ItemGroup>
   <ItemGroup>
     <!-- Third-party code compiled as it is: its warnings are not the Hub's. -->

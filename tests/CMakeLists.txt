@@ -10,6 +10,7 @@ FetchContent_MakeAvailable(doctest)
 
 add_executable(sqltools_strict_tests
     TestMain.cpp
+    ActivityLogTests.cpp
     AlternativeQuoteTests.cpp
     Base64TextTests.cpp
     ByteSizeFormatterTests.cpp

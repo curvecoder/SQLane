@@ -48,6 +48,7 @@
 // 2015-09-27 bug fix, QuickQuery (F11) / QuickQCount (Ctrl+F11) do not work with multiline selection
 
 #include "stdafx.h"
+#include "Platform/ActivityLogFolder.h"
 #include <sstream>
 #include <iomanip>
 #include "Platform/ExceptionHandling.h"
@@ -1106,7 +1107,10 @@ void CPLSWorksheetDoc::OnSqlDescribe()
                 for (int i = 0; i < 2; ++i)
                     if (m_objects[i])
                         docCreater.Put(*m_objects[i], m_settings);
+                Platform::LogInfo("Load DDL: " + m_owner + '.' + m_name + " written to the editor");
             }
+            else
+                Platform::LogWarning("Load DDL: " + m_owner + '.' + m_name + " was not found in the dictionary");
         }
     };
 
@@ -1115,6 +1119,7 @@ void CPLSWorksheetDoc::LoadDDL (const string& owner, const string& name, const s
     CWaitCursor wait;
     // make local copy of sqltools settings
     SQLToolsSettings settings = GetSQLToolsSettings();
+    Platform::LogInfo("Load DDL: " + owner + '.' + name + " (" + type + ')');
     if (ShowDDLPreferences(settings, true/*bLocal*/))
         BkgdRequestQueue::Get().Push(TaskPtr(new BackgroundTask_LoadDDL(settings, owner, name, type)));
 }
@@ -1223,6 +1228,7 @@ void CPLSWorksheetDoc::LoadDDLWithDbmsMetadata (const string& owner, const strin
         {
             if (!m_error.empty())  // too many objects
             {
+                Platform::LogWarning("Load DDL: <" + m_input + ">: " + m_error);
                 ::MessageBeep(MB_ICONSTOP);
                 AfxMessageBox(Text::wstr(m_error).c_str(), MB_OK|MB_ICONSTOP);
             }
@@ -1237,6 +1243,7 @@ void CPLSWorksheetDoc::LoadDDLWithDbmsMetadata (const string& owner, const strin
                 }
                 else
                 {
+                    Platform::LogWarning("Load DDL: <" + m_input + "> not found");
                     ::MessageBeep(MB_ICONSTOP);
                     Global::SetStatusText('<' + m_input + "> not found!", true);
                 }

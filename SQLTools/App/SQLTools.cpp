@@ -28,6 +28,7 @@ using namespace Gdiplus;
 #include "Platform/AppGlobal.h"
 #include "Platform/FileSystemAccess.h"
 #include "Platform/ExceptionHandling.h"
+#include "Platform/ActivityLogFolder.h"
 #include "FileWatch/FileWatch.h"
 #include "App/MainFrm.h"
 #include "App/FlatBorderRenderer.h"
@@ -348,6 +349,9 @@ BOOL CSQLToolsApp::InitInstance()
 
     try { EXCEPTION_FRAME;
 
+        Platform::StartActivityLog(L"SQLane");
+        Platform::LogInfo("Version " SQLTOOLS_VERSION);
+
         SetRegistryKey(L"SQLane");
         SetRegistryBase(L"Workspace_2.5.2");
 
@@ -514,6 +518,7 @@ BOOL CSQLToolsApp::InitInstance()
 
 int CSQLToolsApp::ExitInstance()
 {
+    Platform::LogInfo("Exiting");
     FlatBorderRenderer::Uninstall();
 
     if (m_pMainWnd)

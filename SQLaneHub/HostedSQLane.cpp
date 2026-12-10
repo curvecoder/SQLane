@@ -2,6 +2,8 @@
 #include "HostedSQLane.h"
 
 #include "SystemErrorText.h"
+#include "Platform/ActivityLog.h"
+#include "Platform/ActivityLogFolder.h"
 
 #include <utility>
 
@@ -50,12 +52,15 @@ std::unique_ptr<HostedSQLane> HostedSQLane::Start(const std::wstring& commandLin
     STARTUPINFOW startup = {};
     startup.cb = sizeof startup;
     PROCESS_INFORMATION started = {};
+    Platform::LogInfo(L"Starting SQLane: " + Platform::MaskConnectPasswords(commandLine));
     if (!::CreateProcessW(nullptr, command.data(), nullptr, nullptr, FALSE, CREATE_UNICODE_ENVIRONMENT,
                           block.data(), nullptr, &startup, &started))
     {
         error = SystemErrorText(::GetLastError());
+        Platform::LogError(L"SQLane not started: " + error);
         return nullptr;
     }
+    Platform::LogInfo("SQLane started, pid " + std::to_string(started.dwProcessId));
     ::CloseHandle(started.hThread);
     return std::make_unique<HostedSQLane>(started.hProcess, started.dwProcessId, connection, key);
 }
@@ -67,6 +72,9 @@ HostedSQLane::HostedSQLane(HANDLE process, DWORD processId, ConnectProfiles::Hub
 
 HostedSQLane::~HostedSQLane()
 {
+    DWORD exitCode = 0;
+    if (::GetExitCodeProcess(m_process, &exitCode) && exitCode != STILL_ACTIVE)
+        Platform::LogInfo("SQLane pid " + std::to_string(m_processId) + " ended, exit code " + std::to_string(exitCode));
     ::CloseHandle(m_process);
 }
 
@@ -93,6 +101,7 @@ bool HostedSQLane::TryAdopt(HWND host)
     ::SetWindowPos(m_window, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_ASYNCWINDOWPOS);
     if (m_closeRequested)
         ::PostMessageW(m_window, WM_CLOSE, 0, 0);
+    Platform::LogInfo("SQLane pid " + std::to_string(m_processId) + " hosted");
     return true;
 }
 
@@ -107,8 +116,8 @@ void HostedSQLane::Place(const CRect& screenArea, bool visible) const
 
 void HostedSQLane::Activate() const
 {
-    if (m_window)
-        ::SetForegroundWindow(m_window);
+    if (m_window && !::SetForegroundWindow(m_window))
+        Platform::LogWarning("SQLane pid " + std::to_string(m_processId) + " could not be brought to the foreground");
 }
 
 void HostedSQLane::RequestClose()

@@ -25,6 +25,8 @@
 #include "Threading/MessageOnlyWindow.h"
 #include <OCI8/Statement.h>
 #include <App/ConnectionTasks.h>
+#include "Platform/ActivityLogFolder.h"
+#include "Text/PasswordClauseMasker.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -125,7 +127,12 @@ UINT ThreadProc (LPVOID)
                         {
                             taskPtr->SetError("Unknown error."); 
                         }
-                        
+
+                        // The name of a task may be the statement it runs: a password it sets is masked.
+                        if (!taskPtr->IsOk())
+                            Platform::LogWarning("Task \"" + Text::MaskPasswordClauses(taskPtr->GetName()).substr(0, 200) + "\" "
+                                                 + (taskPtr->IsCancelled() ? "cancelled: " : "failed: ") + taskPtr->GetLastError());
+
                         resultQueue.Push(taskPtr);
 
                         if (is_open && !connect.IsOpen())

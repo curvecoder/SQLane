@@ -181,3 +181,5 @@ SQLTools/Diagram/DiagramReportWriter.cpp
 SQLTools/Diagram/DiagramReportWriter.h
 SQLTools/Diagram/SchemaDiagram.cpp
 SQLTools/Diagram/SchemaDiagram.h
+SQLTools/Platform/ActivityLog.cpp
+SQLTools/Platform/ActivityLog.h
