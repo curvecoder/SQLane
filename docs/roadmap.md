@@ -26,6 +26,7 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 | 9 | Schema comparison between two databases | 3 | High | Kept |
 | 10 | Favourites: files and connections | 2 | Medium | Kept |
 | 11 | Host window: list of connections, one SQLane per connection in tabs, Oracle client per connection | 3 | High | Kept |
+| 13 | Session switcher: the Hub starts SQLane without hosting it, lists the open sessions and brings one forward from a global shortcut | 2 to 3 | High | Kept (2026-12-10) |
 | — | Local AI model | — | — | Set aside for now (decision of 2026-11-25) |
 | — | Other databases (PostgreSQL, SQLite) | 5 | Medium | Deferred |
 | — | Multi-connection SQLane (several connections in one SQLane) | 5 | High | Deferred |
@@ -207,7 +208,18 @@ Requested on 2026-12-07: a separate exe, named **SQLane Hub** (decided on 2026-1
 - **On the SQLane side**: a `/profile=<name>` option that opens a saved profile. `/connect=` already exists but carries the password in clear on the command line, visible to other processes; the host never passes a password. Possibly, the environment in the title bar.
 - **Driven tabs** (decided on 2026-12-09 after a prototype): each SQLane window stays top-level, owned by the host, frameless and fitted to its tab area; the current tab is shown, the others hidden. The prototype compared this variant with windows embedded in the host (cross-process `SetParent`) with two connected SQLane: embedded, SQLane loses its menu bar (a child window has none) and a modal dialog of one SQLane blocks the whole host, and so the other tabs; driven, menus, shortcuts and dialogs work and the host stays usable, even with a frozen SQLane (asynchronous positioning). Still to polish: the host title bar looks inactive while working in SQLane, and the SQLane window shows for a moment before being fitted.
 - **Editing in the host** (decided on 2026-12-09 from a mockup): tree context menu (new folder, in-place rename, delete a folder, properties), drag and drop of connections and folders, properties of a folder (name, colour, default client) and of a connection (client, `NLS_LANG`), list of the Oracle clients. Deleting a folder moves its content one level up: the host never deletes a connection, which SQLane's Connect dialog does. **Sharing the file**: the host writes only the `Folder`, `Client` and `NlsLang` attributes of the connections and the `<Folders>` and `<OracleClients>` sections, reads the file again just before each change and writes it at once; SQLane, when it writes a connection back, keeps these three attributes as the file has them, so that a change made in the host while a Connect dialog is open is not lost. Delivered in two steps: editing (lot 4a), then the test button (lot 4b).
+- **Replaced by item 13** (2026-12-10): the driven tabs give way to a session switcher; the Hub keeps the tree, the folders and the clients, and starts SQLane as an ordinary window.
 - **SQLane alone unchanged**: without the host, SQLane works as today; `/profile=` is optional and the new elements of `connections.xml` are ignored where they are not used.
+
+## 13. Session switcher
+
+Requested on 2026-12-10: the aim of SQLane Hub is to find one's SQLane sessions again quickly; hosting them in tabs (item 11, driven tabs) is replaced by a switcher. Each SQLane goes back to being an ordinary window, and the Hub keeps what it does best: the tree of connections, the folders and their colours, the named Oracle clients, the search, and starting SQLane with the right client.
+
+- **Why stop hosting**: the Hub takes the window of another process and owns it. Windows handles that badly (foreground, modal dialogs, focus, minimizing); Load DDL that sometimes did nothing in a hosted SQLane, without a message and not reproduced (2026-12-10), may come from it. An ordinary window removes this family of faults. What is lost: all the sessions in one window.
+- **Open sessions list**: in the Hub, under the tree or in a pane on the right, one row per SQLane started by the Hub: connection, colour of its folder, and possibly the active script. Double-clicking a row brings that SQLane to the foreground, restored if minimized. Double-clicking a connection already open brings it forward instead of starting another, or offers both.
+- **Global shortcut**: the Hub runs in the background, in the notification area, and registers a shortcut (Ctrl+Alt+S, to be confirmed) that opens, in the middle of the screen, a small window like Alt+Tab listing only the SQLane: arrows or a few letters typed to filter (`prod`, `scott`), Enter to switch, Escape to close. In the Hub rather than in a separate exe: the Hub knows the SQLane it started, with their connection and folder, where a separate program would have to guess them from window titles.
+- **Title of SQLane**: a short title such as `scott@prod – script.sql`, so that the taskbar and Alt+Tab are readable even without the Hub.
+- **Lots**: 1. stop hosting (SQLane started as an ordinary window, tabs removed); 2. open sessions list; 3. global shortcut and switcher; 4. title of SQLane. The activity log (2026-12-10) stays.
 
 ## Third-party libraries
 
