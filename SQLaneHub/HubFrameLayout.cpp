@@ -13,6 +13,8 @@ using namespace ConnectProfiles;
 namespace
 {
     constexpr int kPadding = 8;
+    // The list of the open sessions shows this many rows; more scroll.
+    constexpr int kSessionRows = 6;
     constexpr int kSearchIconWidth = 26;
     // The magnifier of Segoe MDL2 Assets, a font of Windows 10 and 11.
     constexpr wchar_t kSearchGlyph = L'\uE721';
@@ -55,7 +57,7 @@ void CHubFrame::SetUpLayout()
     }
 }
 
-// The client area less the status line, where the search box and the tree go.
+// The client area less the status line, where the search box, the tree and the open sessions go.
 CRect CHubFrame::PaneArea() const
 {
     CRect area;
@@ -80,7 +82,11 @@ void CHubFrame::RecalcLayout(BOOL notify)
     m_search.MoveWindow(m_searchBox.left + Scaled(kSearchIconWidth), m_searchBox.top + (m_searchBox.Height() - editHeight) / 2,
                         (std::max)(0, m_searchBox.Width() - Scaled(kSearchIconWidth) - padding), editHeight);
     const int treeTop = m_searchBox.bottom + padding / 2;
-    m_tree.MoveWindow(area.left, treeTop, area.Width(), (std::max)(0, static_cast<int>(area.bottom) - treeTop));
+    const int listTop = (std::max)(treeTop, static_cast<int>(area.bottom) - m_sessions.HeightFor(kSessionRows));
+    m_sessionsTitle = CRect(area.left + padding, (std::max)(treeTop, listTop - m_searchHeight), area.right - padding, listTop);
+    m_tree.MoveWindow(area.left, treeTop, area.Width(), (std::max)(0, static_cast<int>(m_sessionsTitle.top) - treeTop));
+    m_sessions.MoveWindow(area.left, listTop, area.Width(), (std::max)(0, static_cast<int>(area.bottom) - listTop));
+    m_sessions.FitColumn();
     Invalidate();
 }
 
@@ -89,6 +95,15 @@ BOOL CHubFrame::OnEraseBkgnd(CDC* dc)
     CRect client;
     GetClientRect(client);
     dc->FillSolidRect(client, HubColors::Surface());
+    // A rule over the title of the open sessions parts them from the tree.
+    dc->FillSolidRect(client.left, m_sessionsTitle.top, client.Width(), 1, HubColors::Rule());
+    CFont* titleFont = dc->SelectObject(&m_font);
+    dc->SetBkMode(TRANSPARENT);
+    dc->SetTextColor(HubColors::MutedText());
+    const std::wstring title = L"Open sessions (" + std::to_wstring(m_sessionCount) + L")";
+    CRect titleArea = m_sessionsTitle;
+    dc->DrawText(title.c_str(), static_cast<int>(title.size()), titleArea, DT_SINGLELINE | DT_VCENTER | DT_LEFT | DT_NOPREFIX);
+    dc->SelectObject(titleFont);
     const bool focused = ::GetFocus() == m_search.GetSafeHwnd();
     CPen pen(PS_SOLID, 1, focused ? HubColors::Accent() : HubColors::FieldBorder());
     CPen* previousPen = dc->SelectObject(&pen);

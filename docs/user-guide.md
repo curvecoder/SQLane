@@ -90,6 +90,7 @@ Connection files written by SQLTools are converted when they are first opened; a
    A field left empty keeps the value of the Windows environment. The variables are set for the SQLane started by the Hub only. **Test** loads `OCI.DLL` from the folder and asks the listener of each connection that uses the client whether it answers, without opening a session, so no password is needed. Nothing is written to `connections.xml` before you click **OK**.
 4. In **Properties...** of a connection, choose its folder, which moves it there on **OK**, its Oracle client and, if needed, an `NLS_LANG` that takes precedence over the one of the client. **Test** checks that connection. A connection with no Oracle client runs with the Windows environment as it is. The user, the alias and the password remain in the Connect dialog of SQLane.
 5. Double-click a connection, or press `Enter`, to start SQLane on it. If it is already open, the Hub asks whether to open another SQLane on it; **No** brings the open one to the foreground.
+6. **Open sessions**, under the tree, lists every SQLane running, also those started without the Hub, each by the connection it is on. Double-click one, or press `Enter`, to bring it to the foreground.
 
 ### Import the clients of sqlt-launcher
 

@@ -26,6 +26,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <cwctype>
 #include <iterator>
 #include <optional>
@@ -200,6 +201,51 @@ std::optional<std::wstring> ConnectionsFile(const SettingsFolders& folders, cons
         }
     }
     return std::nullopt;
+}
+
+std::optional<std::wstring> SQLaneTitleConnection(std::wstring_view title)
+{
+    // SQLane writes its title as "<connection> - SQLane <version>", or "SQLane <version>" alone.
+    constexpr std::wstring_view separator = L" - SQLane ";
+    const std::size_t end = title.find(separator);
+    if (end == std::wstring_view::npos || end == 0) {
+        return std::nullopt;
+    }
+    return std::wstring(title.substr(0, end));
+}
+
+std::vector<SessionRow> SessionRows(const std::vector<SessionWindow>& windows,
+                                    const std::vector<StartedSession>& started)
+{
+    const auto windowOf = [&windows](std::uint32_t processId) {
+        return std::find_if(windows.begin(), windows.end(), [processId](const SessionWindow& window) {
+            return window.processId == processId;
+        });
+    };
+    std::vector<SessionRow> rows;
+    rows.reserve(windows.size() + started.size());
+    for (const StartedSession& session : started) {
+        const auto window = windowOf(session.processId);
+        const std::optional<std::wstring> connection =
+            window != windows.end() ? SQLaneTitleConnection(window->title) : std::nullopt;
+        rows.push_back(SessionRow{session.processId, connection.value_or(session.label), session.color});
+    }
+    std::vector<SessionWindow> others;
+    std::copy_if(
+        windows.begin(), windows.end(), std::back_inserter(others), [&started](const SessionWindow& window) {
+            return std::none_of(started.begin(), started.end(), [&window](const StartedSession& session) {
+                return session.processId == window.processId;
+            });
+        });
+    std::sort(others.begin(), others.end(), [](const SessionWindow& left, const SessionWindow& right) {
+        return left.processId < right.processId;
+    });
+    std::transform(others.begin(), others.end(), std::back_inserter(rows), [](const SessionWindow& window) {
+        return SessionRow{window.processId,
+                          SQLaneTitleConnection(window.title).value_or(L"SQLane (not connected)"),
+                          std::nullopt};
+    });
+    return rows;
 }
 
 } // namespace ConnectProfiles
