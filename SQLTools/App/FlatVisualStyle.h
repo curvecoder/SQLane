@@ -39,6 +39,8 @@ public:
     void OnFillBarBackground(CDC* pDC, CBasePane* pBar, CRect rectClient, CRect rectClip, BOOL bNCArea = FALSE) override;
     void OnFillButtonInterior(CDC* pDC, CMFCToolBarButton* pButton, CRect rect, CMFCVisualManager::AFX_BUTTON_STATE state) override;
     void OnDrawButtonBorder(CDC* pDC, CMFCToolBarButton* pButton, CRect rect, CMFCVisualManager::AFX_BUTTON_STATE state) override;
+    void OnDrawSeparator(CDC* pDC, CBasePane* pBar, CRect rect, BOOL bHorz) override;
+    void OnDrawPaneBorder(CDC* pDC, CBasePane* pBar, CRect& rect) override;
 
     void GetTabFrameColors(const CMFCBaseTabCtrl* pTabWnd, COLORREF& clrDark, COLORREF& clrBlack, COLORREF& clrHighlight,
                            COLORREF& clrFace, COLORREF& clrDarkShadow, COLORREF& clrLight, CBrush*& pbrFace, CBrush*& pbrBlack) override;
@@ -62,6 +64,12 @@ public:
     static void MatchMenuBarColor(HMENU menu);
     // Draws the 1-pixel border Windows 11 puts around the frame in the given colour.
     static void ColorWindowBorder(const CWnd* pFrame, COLORREF color);
+    // True when the active style draws the white chrome: the editor margins, the grid headers and the
+    // borders of the views then take its rules (RuleColor) instead of the grey of the system.
+    static bool DrawsWhiteChrome();
+    // The colour of the thin rules of the chrome: the SeparatorColor setting on the white chrome, a
+    // neutral grey on the grey one.
+    static COLORREF RuleColor();
 
 private:
     static bool UsesSystemColors();
@@ -75,6 +83,7 @@ private:
 
     // Read once: the setting takes effect at the next start, as the icon style does.
     const bool m_whiteChrome;
+    const COLORREF m_rule;
     CBrush m_brChrome;
     CBrush m_brBorder;
 };

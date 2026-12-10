@@ -406,6 +406,10 @@ struct PaintGridController : public NavGridController
     PaintGridController (CWnd*, AGridSource*, bool shouldDeleteSource);
     void InitColors ();
 
+    // Called once by the main frame at startup, before any grid paints, when it draws the white chrome:
+    // the headers turn flat on the window colour and every grid line takes the rule colour.
+    static void UseFlatChrome (COLORREF rule);
+
     void Paint (CDC& dc, bool erase, const CRect& rect);
 private:
     void erase      (CDC&, const CRect&) const;

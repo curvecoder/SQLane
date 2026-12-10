@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Resource.h"
 #include "RecentFileWnd.h"
+#include "App/FlatVisualStyle.h"
 #include  "FileExplorerWnd.h"
 #include "Platform/ClipboardTransfer.h"
 #include "Text/MyUtf.h"
@@ -129,7 +130,10 @@ void RecentFileWnd::OnPaint()
     ScreenToClient(rectTree);
 
     rectTree.InflateRect(1, 1);
-    dc.Draw3dRect(rectTree, ::GetSysColor(COLOR_3DSHADOW), ::GetSysColor(COLOR_3DSHADOW));
+    // On the white chrome the list draws its own flat edge, just inside this frame: a rule here too
+    // would read as one line two pixels thick, so the frame takes the window colour.
+    const COLORREF frame = ::GetSysColor(FlatVisualStyle::DrawsWhiteChrome() ? COLOR_WINDOW : COLOR_3DSHADOW);
+    dc.Draw3dRect(rectTree, frame, frame);
 }
 
 void RecentFileWnd::OnSetFocus(CWnd* pOldWnd)

@@ -401,6 +401,15 @@ void GridSourceBase::CalculateCell (DrawCellContexts& dcc, size_t maxTextLength)
 
 void GridSourceBase::DrawDecFrame (DrawCellContexts& dcc) const
 {
+    if (dcc.m_FlatFixCells)
+    {
+        // A selected header is shaded with the rule colour, where the raised one looked pressed. No
+        // edge of its own: the grid lines drawn around the fixed cells already part the headers.
+        dcc.m_Dc->FillRect(dcc.m_Rect, (dcc.m_Select == esNone) ? &dcc.m_FixBrush : &dcc.m_FixSelBrush);
+        dcc.m_Dc->SetBkColor((dcc.m_Select == esNone) ? dcc.m_FixBkColor : dcc.m_FixShdColor);
+        return;
+    }
+
     //dcc.m_Dc->FillRect(dcc.m_Rect, (dcc.m_Select == esNone) ? &dcc.m_FixBrush : &dcc.m_HighlightBrush);
     dcc.m_Dc->FillRect(dcc.m_Rect, &dcc.m_FixBrush);
 

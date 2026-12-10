@@ -24,6 +24,7 @@
 #include "stdafx.h"
 #include "App/SQLTools.h"
 #include "2PaneSplitter.h"
+#include "App/FlatVisualStyle.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -128,6 +129,27 @@ void C2PaneSplitter::StopTracking (BOOL bAccept)
 
     if (bAccept)
         GetRowInfo(1, LowPaneHight[0], LowPaneHight[1]);
+}
+
+void C2PaneSplitter::OnDrawSplitter (CDC* pDC, ESplitType nType, const CRect& rect)
+{
+    if (pDC == nullptr || !FlatVisualStyle::DrawsWhiteChrome())
+    {
+        CSplitterWnd::OnDrawSplitter(pDC, nType, rect);
+        return;
+    }
+
+    const COLORREF window = ::GetSysColor(COLOR_WINDOW);
+    if (nType != splitBorder)
+    {
+        pDC->FillSolidRect(rect, window);
+        return;
+    }
+    const COLORREF rule = FlatVisualStyle::RuleColor();
+    pDC->Draw3dRect(rect, rule, rule);
+    CRect inner = rect;
+    inner.DeflateRect(1, 1);
+    pDC->Draw3dRect(inner, window, window);
 }
 
 void C2PaneSplitter::OnSize (UINT nType, int cx, int cy)

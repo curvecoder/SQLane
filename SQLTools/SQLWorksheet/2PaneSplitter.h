@@ -59,6 +59,9 @@ public:
 public:
 	virtual ~C2PaneSplitter();
     virtual void StopTracking (BOOL bAccept);
+    // On the white chrome, a rule around each pane and a bar in the window colour, where CSplitterWnd
+    // draws a sunken edge and a raised bar in the system greys.
+    void OnDrawSplitter (CDC* pDC, ESplitType nType, const CRect& rect) override;
     void SetActiveView (CView* pView);
     void SetEditorView (CView* pEditor)             { m_pwndSQLEdit = pEditor; }
     CView* GetEditorView ()                         { return m_pwndSQLEdit; }
