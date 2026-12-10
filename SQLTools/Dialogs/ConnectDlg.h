@@ -140,6 +140,8 @@ class CConnectDlg : public CDialog
     std::set<int> m_unreadablePasswordsReported;
     // The profile /profile= named, opened by the next DoModal only.
     std::wstring m_requestedProfile;
+    // Set by OnOK when the connection, of another Oracle client than the one loaded, went to a new SQLane.
+    bool m_openedElsewhere = false;
     ConnectInfoAdapter m_adapter;
     Controls::CManagedListCtrl m_profiles;
     CConnectFolderTree m_folderTree;
@@ -157,6 +159,7 @@ class CConnectDlg : public CDialog
     void writeData ();
     bool normalizeCurrent ();
     bool doTest (bool showMessage, std::wstring& error);
+    std::wstring otherClientMessage ();
     void getConnectionDisplayName (std::wstring&);
 
     void setupConnectionType ();
@@ -170,6 +173,8 @@ public:
 	CConnectDlg (CWnd* pParent = NULL);
 
     const ConnectEntry& GetConnectEntry () const { return m_current; }
+    // True after OK when the connection was opened in a new SQLane instead: there is nothing to connect.
+    bool OpenedElsewhere () const { return m_openedElsewhere; }
     void RequestProfile (const std::wstring& reference) { m_requestedProfile = reference; }
 
     static bool GetOnLoginPlSqlBlock (string& block);

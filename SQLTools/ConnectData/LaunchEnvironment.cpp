@@ -19,6 +19,7 @@
 
 #include "ConnectData/LaunchEnvironment.h"
 
+#include "ConnectData/ClientSelection.h"
 #include "ConnectData/ConnectionFolders.h"
 
 #include <algorithm>
@@ -117,6 +118,25 @@ std::vector<Variable> ForClient(std::vector<Variable> inherited, const ConnectPr
     Set(inherited, L"TNS_ADMIN", client.tnsAdmin);
     Set(inherited, L"NLS_LANG", connectionNlsLang.empty() ? client.nlsLang : std::wstring(connectionNlsLang));
     return inherited;
+}
+
+std::vector<Variable> NameClient(std::vector<Variable> variables, std::wstring_view clientName)
+{
+    if (clientName.empty()) {
+        variables.erase(std::remove_if(variables.begin(), variables.end(),
+                                       [](const Variable& variable) {
+                                           return SameName(variable.name, ClientSelection::ClientVariable);
+                                       }),
+                        variables.end());
+        return variables;
+    }
+    if (Variable* existing = Find(variables, ClientSelection::ClientVariable)) {
+        existing->value = std::wstring(clientName);
+    } else {
+        variables.push_back(
+            Variable{std::wstring(ClientSelection::ClientVariable), std::wstring(clientName)});
+    }
+    return variables;
 }
 
 std::wstring ToBlock(const std::vector<Variable>& variables)

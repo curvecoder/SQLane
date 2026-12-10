@@ -140,11 +140,11 @@
     </ClCompile>
     <Link>
       <AdditionalOptions>/MACHINE:I386 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>Rpcrt4.lib;htmlhelp.lib;imagehlp.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Rpcrt4.lib;htmlhelp.lib;imagehlp.lib;delayimp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>.\..\_output_\Debug/SQLane.exe</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <AddModuleNamesToAssembly>%(AddModuleNamesToAssembly)</AddModuleNamesToAssembly>
-      <DelayLoadDLLs>%(DelayLoadDLLs)</DelayLoadDLLs>
+      <DelayLoadDLLs>oci.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>.\..\_output_\Debug/SQLTools.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
@@ -197,11 +197,11 @@
     </ClCompile>
     <Link>
       <AdditionalOptions>/MACHINE:AMD64 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>Rpcrt4.lib;htmlhelp.lib;imagehlp.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Rpcrt4.lib;htmlhelp.lib;imagehlp.lib;delayimp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>.\..\_output_\Debug.x64\SQLane.exe</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <AddModuleNamesToAssembly>%(AddModuleNamesToAssembly)</AddModuleNamesToAssembly>
-      <DelayLoadDLLs>%(DelayLoadDLLs)</DelayLoadDLLs>
+      <DelayLoadDLLs>oci.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>.\..\_output_\Debug.x64\SQLTools.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
@@ -259,12 +259,12 @@
     </ClCompile>
     <Link>
       <AdditionalOptions>/MACHINE:I386 /OPT:REF,ICF=3 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>Rpcrt4.lib;htmlhelp.lib;imagehlp.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Rpcrt4.lib;htmlhelp.lib;imagehlp.lib;delayimp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>.\..\_output_\Release/SQLane.exe</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <IgnoreSpecificDefaultLibraries>
       </IgnoreSpecificDefaultLibraries>
-      <DelayLoadDLLs>%(DelayLoadDLLs)</DelayLoadDLLs>
+      <DelayLoadDLLs>oci.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>.\..\_output_\Release/SQLTools.pdb</ProgramDatabaseFile>
       <StripPrivateSymbols>
@@ -319,12 +319,12 @@
     </ClCompile>
     <Link>
       <AdditionalOptions>/MACHINE:AMD64 /OPT:REF,ICF=3 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>Rpcrt4.lib;htmlhelp.lib;imagehlp.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Rpcrt4.lib;htmlhelp.lib;imagehlp.lib;delayimp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>.\..\_output_\Release.x64\SQLane.exe</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <IgnoreSpecificDefaultLibraries>
       </IgnoreSpecificDefaultLibraries>
-      <DelayLoadDLLs>%(DelayLoadDLLs)</DelayLoadDLLs>
+      <DelayLoadDLLs>oci.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>.\..\_output_\Release.x64\SQLTools.pdb</ProgramDatabaseFile>
       <StripPrivateSymbols>
@@ -963,6 +963,8 @@
     <ClInclude Include="ConnectData\ConnectionElements.h" />
     <ClInclude Include="ConnectData\ConnectionFolders.h" />
     <ClInclude Include="ConnectData\LaunchEnvironment.h" />
+    <ClInclude Include="ConnectData\ClientSelection.h" />
+    <ClInclude Include="App\OracleClientLoader.h" />
     <ClInclude Include="ConnectData\ProfileReference.h" />
     <ClInclude Include="ConnectData\ConnectData.h" />
     <ClInclude Include="ConnectData\ConnectDataXmlStreamer.h" />
@@ -2055,6 +2057,19 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="ConnectData\LaunchEnvironment.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="ConnectData\ClientSelection.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="App\OracleClientLoader.cpp" />
+    <ClCompile Include="ConnectData\HubCatalog.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

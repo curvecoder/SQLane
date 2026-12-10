@@ -1160,6 +1160,12 @@
     <ClInclude Include="ConnectData\LaunchEnvironment.h">
       <Filter>ConnectData</Filter>
     </ClInclude>
+    <ClInclude Include="ConnectData\ClientSelection.h">
+      <Filter>ConnectData</Filter>
+    </ClInclude>
+    <ClInclude Include="App\OracleClientLoader.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClInclude Include="ConnectData\ProfileReference.h">
       <Filter>ConnectData</Filter>
     </ClInclude>
@@ -2586,6 +2592,15 @@
       <Filter>ConnectData</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\LaunchEnvironment.cpp">
+      <Filter>ConnectData</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectData\ClientSelection.cpp">
+      <Filter>ConnectData</Filter>
+    </ClCompile>
+    <ClCompile Include="App\OracleClientLoader.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectData\HubCatalog.cpp">
       <Filter>ConnectData</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\ProfileReference.cpp">

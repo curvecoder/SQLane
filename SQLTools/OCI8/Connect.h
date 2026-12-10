@@ -159,6 +159,9 @@ public:
 
     static void MakeTNSString (std::string& str, const char* host, const char* port, const char* sid, bool serviceInsteadOfSid = false);
     static EClentVersion GetClientVersion() { return m_clientVersoon; }
+    // Whether OCI.DLL is loaded. It is loaded by the first Open, not before: until then the application may
+    // still choose the Oracle client, through the environment the DLL reads when it loads.
+    static bool IsClientLoaded ();
 
     static bool IsTimestampSupported ();
     static bool IsIntervalSupported ();
@@ -189,9 +192,12 @@ private:
     virtual void check_interrupt ();
     virtual void doOpen();
     void releaseFailedOpen (bool attached, bool sessionBegun);
+    void ensureEnvironment ();
+    static void loadClientLibrary ();
 
     static EClentVersion m_clientVersoon;
 
+    unsigned    m_envMode;
     OCIEnv*     m_envhp;
     OCIServer*  m_srvhp;
     OCISession* m_authp;

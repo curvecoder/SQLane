@@ -103,6 +103,8 @@ SQLTools/ConnectData/LauncherImport.h
 SQLTools/ConnectData/HubCatalog.h
 SQLTools/ConnectData/LaunchEnvironment.cpp
 SQLTools/ConnectData/LaunchEnvironment.h
+SQLTools/ConnectData/ClientSelection.cpp
+SQLTools/ConnectData/ClientSelection.h
 SQLTools/ConnectData/ProfileReference.cpp
 SQLTools/ConnectData/ProfileReference.h
 SQLTools/ConnectData/DpapiCipher.cpp

@@ -56,6 +56,10 @@ struct Variable {
                                               const ConnectProfiles::OracleClient& client,
                                               std::wstring_view connectionNlsLang);
 
+// The variables with ClientSelection::ClientVariable naming `clientName`, the client they hold, so that the
+// SQLane started with them knows it before loading OCI.DLL; an empty name removes an inherited one.
+[[nodiscard]] std::vector<Variable> NameClient(std::vector<Variable> variables, std::wstring_view clientName);
+
 // The block CreateProcessW takes: sorted by name without regard to case, as its documentation requires,
 // and ended by an empty string.
 [[nodiscard]] std::wstring ToBlock(const std::vector<Variable>& variables);
