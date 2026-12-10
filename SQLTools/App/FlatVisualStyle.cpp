@@ -319,6 +319,13 @@ void FlatVisualStyle::OnDrawPaneBorder(CDC* pDC, CBasePane* pBar, CRect& rect)
     if (drawn & CBRS_BORDER_BOTTOM)
         pDC->FillSolidRect(rect.left, rect.bottom - 1, rect.Width(), 1, m_rule);
     pDC->SetBkColor(previous);
+    // The edges left to the neighbouring bar still belong to this one, and nothing else paints them: the
+    // connection bar (WS_EX_COMPOSITED) showed them black.
+    const DWORD undrawn = style & ~drawn;
+    if (undrawn & CBRS_BORDER_LEFT)
+        pDC->FillRect(CRect(rect.left, rect.top, rect.left + 1, rect.bottom), &m_brChrome);
+    if (undrawn & CBRS_BORDER_BOTTOM)
+        pDC->FillRect(CRect(rect.left, rect.bottom - 1, rect.right, rect.bottom), &m_brChrome);
 
     if (style & CBRS_BORDER_LEFT)
         ++rect.left;
