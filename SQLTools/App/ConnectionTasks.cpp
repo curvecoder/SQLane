@@ -27,6 +27,7 @@
 #include "Threading/TaskQueue.h"
 #include <Controls/InputDlg.h>
 #include <Platform/AppGlobal.h>
+#include <Platform/ActivityLogFolder.h>
 #include <App/ActivePrimeExecutionNote.h>
 
 //TODO#2: decide if AfxMessageBox if safe to use from background thread
@@ -371,6 +372,8 @@ void DoConnect (
     connect.Close();
     AfterClosingConnection();
 
+    Platform::LogInfo("Connecting: " + uid + '@' + (direct ? host + ':' + port + '/' + sid : alias));
+
     for (int i = 0; i < attempts; i++)
     {
         string password = _password;
@@ -400,6 +403,7 @@ void DoConnect (
 		catch (const OciException& x)
 		{
             connect.Close(true);
+            Platform::LogError(std::string("Connection failed: ") + x.what());
 
             MessageBeep(MB_ICONSTOP);
 			AfxMessageBox(Text::wstr(x.what()).c_str(), MB_OK|MB_ICONSTOP);
@@ -412,7 +416,10 @@ void DoConnect (
     }
 
     if (connect.IsOpen())
+    {
+        Platform::LogInfo("Connected: " + connect.GetDisplayString(true));
         after_opening_connect(connect);
+    }
 }
 
 void DoConnect (
@@ -552,6 +559,7 @@ void SubmitConnectTask (const string& uid, const string& password, const string&
                 if (!before_closing_connect(connect, m_autocommit, m_commitOnDisconnect))
                     return;
 
+                Platform::LogInfo("Disconnecting");
                 ActivePrimeExecutionOnOff onOff; // can i do that here?
 
                 try

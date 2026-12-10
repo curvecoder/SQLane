@@ -3,6 +3,7 @@
 #include "HubFrame.h"
 #include "OciProbe.h"
 #include "resource.h"
+#include "Platform/ActivityLogFolder.h"
 
 #include <optional>
 #include <string>
@@ -33,6 +34,7 @@ class CHubApp : public CWinApp
 {
 public:
     BOOL InitInstance() override;
+    int ExitInstance() override;
 };
 
 CHubApp theApp;
@@ -45,6 +47,7 @@ BOOL CHubApp::InitInstance()
         RunOciProbe(*probe);
         return FALSE;
     }
+    Platform::StartActivityLog(L"SQLaneHub");
     CWinApp::InitInstance();
     // HKCU\Software\SQLane\<application>, beside the settings of SQLane: the Hub keeps its layout there.
     SetRegistryKey(L"SQLane");
@@ -63,4 +66,10 @@ BOOL CHubApp::InitInstance()
     frame->ShowWindow(m_nCmdShow);
     frame->UpdateWindow();
     return TRUE;
+}
+
+int CHubApp::ExitInstance()
+{
+    Platform::LogInfo("Exiting");
+    return CWinApp::ExitInstance();
 }

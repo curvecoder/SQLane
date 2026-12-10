@@ -1154,6 +1154,12 @@
     <ClInclude Include="ConnectData\ConnectionElements.h">
       <Filter>ConnectData</Filter>
     </ClInclude>
+    <ClInclude Include="Platform\ActivityLog.h">
+      <Filter>Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="Platform\ActivityLogFolder.h">
+      <Filter>Platform</Filter>
+    </ClInclude>
     <ClInclude Include="ConnectData\ConnectionFolders.h">
       <Filter>ConnectData</Filter>
     </ClInclude>
@@ -2587,6 +2593,12 @@
     </ClCompile>
     <ClCompile Include="ConnectData\ConnectionElements.cpp">
       <Filter>ConnectData</Filter>
+    </ClCompile>
+    <ClCompile Include="Platform\ActivityLog.cpp">
+      <Filter>Platform</Filter>
+    </ClCompile>
+    <ClCompile Include="Platform\ActivityLogFolder.cpp">
+      <Filter>Platform</Filter>
     </ClCompile>
     <ClCompile Include="ConnectData\ConnectionFolders.cpp">
       <Filter>ConnectData</Filter>

@@ -22,6 +22,7 @@
 #include "App/MainFrm.h"
 #include "Platform/AppGlobal.h"
 #include "Platform/ExceptionHandling.h"
+#include "Platform/ActivityLogFolder.h"
 #include "Controls/PropertySheetMem.h"
 #include "Dialogs/PropServerScriptPageTree.h"
 #include "Dialogs/GridPageTree.h"
@@ -240,8 +241,24 @@ bool ShowDDLPreferences (SQLToolsSettings& settings, bool bLocal)
         ddlPage.m_bShowOnShiftOnly = showOnShiftOnly;
 
         sheet.AddPage(&ddlPage);
-        
-        if (sheet.DoModal() == IDOK) 
+
+        // Load DDL was reported to do nothing at times, with no message, in a SQLane hosted by SQLane Hub:
+        // the window the sheet is given as owner, and the foreground one, tell whether it opened out of sight.
+        HWND owner = CWnd::GetSafeOwner_(nullptr, nullptr);
+        HWND foreground = ::GetForegroundWindow();
+        char state[160];
+        sprintf_s(state, "DDL preferences: opening, owner %p (visible %d, enabled %d), foreground %p",
+                  static_cast<void*>(owner), owner ? ::IsWindowVisible(owner) : 0, owner ? ::IsWindowEnabled(owner) : 0,
+                  static_cast<void*>(foreground));
+        Platform::LogInfo(state);
+
+        const INT_PTR answer = sheet.DoModal();
+        if (answer == -1)
+            Platform::LogError("DDL preferences: the sheet could not be created, system error " + std::to_string(::GetLastError()));
+        else
+            Platform::LogInfo(answer == IDOK ? "DDL preferences: OK" : "DDL preferences: cancelled");
+
+        if (answer == IDOK) 
         {
             if (!bLocal)
             {
@@ -257,7 +274,10 @@ bool ShowDDLPreferences (SQLToolsSettings& settings, bool bLocal)
             return false;
     } 
     else
+    {
+        Platform::LogInfo("DDL preferences: not shown (only with the Shift key), Load DDL goes on");
         return true;
+    }
 }
 
     using namespace OpenEditor;

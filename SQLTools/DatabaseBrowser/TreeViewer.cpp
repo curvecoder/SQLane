@@ -29,6 +29,7 @@
 #include "TreeViewer.h"
 #include <Platform/ClipboardTransfer.h>
 #include <Platform/ExceptionHandling.h>
+#include "Platform/ActivityLogFolder.h"
 #include "App/MainFrm.h"
 #include "OpenEditor/OEView.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h"
@@ -1153,6 +1154,7 @@ void CTreeViewer::OnSqlLoad ()
                 {
                     if (object->IsTrueObject())
                     {
+                        Platform::LogInfo("Load DDL from the Object Viewer");
                         CPLSWorksheetDoc::LoadDDL(object->GetSchema(), object->GetName(), object->GetType());
                         return; // the only successful exit
                     }
@@ -1161,6 +1163,8 @@ void CTreeViewer::OnSqlLoad ()
         }
     }
 
+    Platform::LogWarning("Load DDL from the Object Viewer: ignored, " + std::to_string(GetSelectedCount())
+                         + " item(s) selected, one database object expected");
     MessageBeep((UINT)-1);
 }
 

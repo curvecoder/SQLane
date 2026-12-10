@@ -55,6 +55,10 @@ The window layout is kept in the registry, under `HKEY_CURRENT_USER\Software\SQL
 
 SQLane never reads or writes the settings of SQLTools after this first launch, so both programs can be used side by side.
 
+### Activity log
+
+SQLane and SQLane Hub write what they do in a `Logs` folder next to `SQLane.exe`: one file a day for each program, such as `SQLane-2026-12-10.log` and `SQLaneHub-2026-12-10.log`. A line holds the time, the process and thread numbers, the level (`INFO`, `WARN`, `ERROR`) and the event: start and exit, connections, Oracle errors, failed tasks, the steps of Load DDL, and in the Hub the SQLane it starts and hosts. Passwords are never written. Each program removes its files older than seven days when it starts. Send the file of the day when you report a problem.
+
 ### Importing SQLTools settings
 
 When SQLTools 2.5 settings are found on the computer, SQLane offers to import them: connections, history, key map and window layout. The SQLTools files are only read. Anything that could not be copied is listed, and SQLane uses its defaults for it.

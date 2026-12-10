@@ -962,6 +962,8 @@
     <ClInclude Include="HealthCheck\UnusableIndexesCheck.h" />
     <ClInclude Include="ConnectData\ConnectionElements.h" />
     <ClInclude Include="ConnectData\ConnectionFolders.h" />
+    <ClInclude Include="Platform\ActivityLog.h" />
+    <ClInclude Include="Platform\ActivityLogFolder.h" />
     <ClInclude Include="ConnectData\LaunchEnvironment.h" />
     <ClInclude Include="ConnectData\ClientSelection.h" />
     <ClInclude Include="App\OracleClientLoader.h" />
@@ -2045,6 +2047,18 @@
     </ClCompile>
     <ClCompile Include="SpaceTools\SpaceUsageReportTask.cpp" />
     <ClCompile Include="ConnectData\ConnectionElements.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Platform\ActivityLog.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Platform\ActivityLogFolder.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

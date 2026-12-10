@@ -22,6 +22,7 @@
 #include "OCI8/BCursor.h"
 #include <Platform/ExceptionHandling.h>
 #include <Platform/OsInfo.h>
+#include <Platform/ActivityLogFolder.h>
 #include <mutex>
 
 // 23.06.2003 bug fix, 8.0.5 compatibility
@@ -91,6 +92,9 @@ void Exception::CHECK (ConnectBase* conn, sword status, const char* text)
             message = Text::str(buff);
         else
             message = "OCI call failed with status " + std::to_string(status) + " and no error record.";
+        // ORA-01406 (a fetched value truncated) comes back with each batch of rows and is not an error here.
+        if (errcode != 1406)
+            Platform::LogWarning("Oracle error " + std::to_string(errcode) + ": " + message);
         bool bIsRemote = strstr(message.c_str(), "ORA-02063") > 0;
 
         switch (errcode)
