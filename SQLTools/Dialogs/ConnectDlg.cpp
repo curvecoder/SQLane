@@ -541,7 +541,7 @@ bool CConnectDlg::doTest (bool showMessage, std::wstring& error)
         m_current.m_Alias = Text::wstr(buff);
     }
 
-    if (OracleClientLoader::Prepare(m_current, m_data.GetOracleClients()) == OracleClientLoader::Outcome::OtherClient)
+    if (OracleClientLoader::Prepare(m_current, m_data) == OracleClientLoader::Outcome::OtherClient)
     {
         error = otherClientMessage() + L"\n\nTest it from SQLane Hub, or click OK to open it in a new SQLane.";
         if (showMessage)
@@ -595,7 +595,7 @@ std::wstring CConnectDlg::otherClientMessage ()
 {
     std::wstring name;
     getConnectionDisplayName(name);
-    return L"The connection \"" + name + L"\" uses the Oracle client \"" + m_current.m_Client
+    return L"The connection \"" + name + L"\" uses the Oracle client \"" + OracleClientLoader::ClientNameOf(m_current, m_data)
         + L"\", but this SQLane has already loaded " + OracleClientLoader::LoadedClientLabel()
         + L", which it cannot change.";
 }
@@ -740,13 +740,13 @@ try { EXCEPTION_FRAME;
     // OCI.DLL keeps the client it was loaded with: a connection of another client goes to a new SQLane, as
     // SQLane Hub would start it, and this one stays as it is.
     m_openedElsewhere = false;
-    if (OracleClientLoader::Prepare(m_current, m_data.GetOracleClients()) == OracleClientLoader::Outcome::OtherClient)
+    if (OracleClientLoader::Prepare(m_current, m_data) == OracleClientLoader::Outcome::OtherClient)
     {
         if (MessageBox((otherClientMessage() + L"\n\nOpen this connection in a new SQLane?").c_str(),
                        L"Oracle client", MB_YESNO|MB_ICONQUESTION) != IDYES)
             return;
         std::wstring error;
-        if (!OracleClientLoader::OpenInNewSQLane(m_current, m_data.GetOracleClients(), error))
+        if (!OracleClientLoader::OpenInNewSQLane(m_current, m_data, error))
         {
             MessageBox(error.c_str(), L"Oracle client", MB_OK|MB_ICONERROR);
             return;

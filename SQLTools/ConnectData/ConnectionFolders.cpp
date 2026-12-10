@@ -235,6 +235,12 @@ std::optional<FolderColor> InheritedColor(const std::vector<FolderSettings>& fol
     return Inherited<FolderColor>(folders, path, [](const FolderSettings& folder) { return folder.color; });
 }
 
+std::wstring EffectiveClient(std::wstring_view ownClient, const std::vector<FolderSettings>& folders,
+                             const FolderPath& folder)
+{
+    return ownClient.empty() ? InheritedDefaultClient(folders, folder) : std::wstring(ownClient);
+}
+
 std::wstring InheritedDefaultClient(const std::vector<FolderSettings>& folders, const FolderPath& path)
 {
     return Inherited<std::wstring>(folders, path,
