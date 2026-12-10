@@ -37,6 +37,7 @@ using namespace Gdiplus;
 #include "Dialogs/AboutDlg.h"
 #include "OpenEditor/OESettings.h"   // OpenEditor::SetKeymapLayoutList
 #include "CommandLineparser.h"
+#include "ConnectData/HubCatalog.h"
 #include "VersionInfo.rh"
 #include <Platform/OsInfo.h>
 #include <Platform/ExceptionHandling.h>
@@ -458,10 +459,7 @@ BOOL CSQLToolsApp::InitInstance()
         OEWorkspaceStore::Get().SetSnapshotExtetion(L".sqlt-snapshot");
         OEWorkspaceStore::Get().SetUpdateApplicationTitle(update_application_title);
 
-        m_orgMainWndTitle = SQLTOOLS_SEMVER_STR SQLTOOLS_PLATFORM_SHORT;
-
-        if (m_commandLineParser.GetAutomatedTesting())
-            m_orgMainWndTitle += " (Automated)";
+        m_orgMainWndTitle = ConnectProfiles::SQLaneFrameTitle(L"", L"", m_commandLineParser.GetAutomatedTesting()).c_str();
 
         InitGUICommand();
         // create main MDI Frame window
@@ -589,37 +587,44 @@ int CSQLToolsApp::ExitInstance()
 
 void CSQLToolsApp::UpdateApplicationTitle ()
 {
-    CString mainWndTitle;
-
+    // A short title, the connection first and MFC appending the active document, so that the taskbar and
+    // Alt+Tab tell the SQLanes apart; the version is in Help > About. SQLane Hub reads the connection back
+    // from it (ConnectProfiles::SQLaneTitleConnection).
+    CString connection;
     if (GetConnectOpen())
     {
-        mainWndTitle = m_displayConnectionString;
-        mainWndTitle.MakeUpper();
-        mainWndTitle += " - ";
+        connection = m_displayConnectionString;
+        connection.MakeUpper();
     }
-   
-    mainWndTitle += m_orgMainWndTitle;
 
-    if (OEWorkspaceStore::Get().HasActiveWorkspace() 
+    if (OEWorkspaceStore::Get().HasActiveWorkspace()
     && COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWorkspaceShowNameInTitleBar())
     {
         CString buffer = ::PathFindFileName(OEWorkspaceStore::Get().GetWorkspacePath().c_str());
         LPWSTR ext = ::PathFindExtension(buffer.GetBuffer());
         if (ext && *ext == '.') *ext = 0;
+        buffer.ReleaseBuffer();
         m_workspaceName = buffer;
-        mainWndTitle += " - ";
-        mainWndTitle += '{';
-        mainWndTitle += buffer;
-        mainWndTitle += '}';
     }
     else
         m_workspaceName.Empty();
 
+    const CString mainWndTitle = ConnectProfiles::SQLaneFrameTitle(
+        static_cast<LPCWSTR>(connection), static_cast<LPCWSTR>(m_workspaceName),
+        m_commandLineParser.GetAutomatedTesting()).c_str();
+
     if (m_pMainWnd && *m_pMainWnd)
     {
-        m_pMainWnd->SetWindowText(mainWndTitle);
         if (m_pMainWnd->IsKindOf(RUNTIME_CLASS(CFrameWnd)))
-            ((CFrameWnd*)m_pMainWnd)->SetTitle(mainWndTitle);
+        {
+            // Through MFC rather than SetWindowText, which dropped the active document from the title
+            // until another document was activated.
+            CFrameWnd* frame = static_cast<CFrameWnd*>(m_pMainWnd);
+            frame->SetTitle(mainWndTitle);
+            frame->OnUpdateFrameTitle(TRUE);
+        }
+        else
+            m_pMainWnd->SetWindowText(mainWndTitle);
     }
 
     free((void*)m_pszAppName);

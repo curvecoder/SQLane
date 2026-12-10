@@ -205,13 +205,26 @@ std::optional<std::wstring> ConnectionsFile(const SettingsFolders& folders, cons
 
 std::optional<std::wstring> SQLaneTitleConnection(std::wstring_view title)
 {
-    // SQLane writes its title as "<connection> - SQLane <version>", or "SQLane <version>" alone.
-    constexpr std::wstring_view separator = L" - SQLane ";
-    const std::size_t end = title.find(separator);
-    if (end == std::wstring_view::npos || end == 0) {
+    // The title starts with the connection, user@database, or with "SQLane" when not connected; the parts
+    // after it (workspace, document) are joined by " - ". The SQLanes before the short title wrote
+    // "<connection> - SQLane <version>", read the same way.
+    const std::wstring_view first = title.substr(0, title.find(L" - "));
+    if (first.find(L'@') == std::wstring_view::npos) {
         return std::nullopt;
     }
-    return std::wstring(title.substr(0, end));
+    return std::wstring(first);
+}
+
+std::wstring SQLaneFrameTitle(std::wstring_view connection, std::wstring_view workspace, bool automated)
+{
+    std::wstring title(connection.empty() ? std::wstring_view(L"SQLane") : connection);
+    if (!workspace.empty()) {
+        title.append(L" - {").append(workspace).append(L"}");
+    }
+    if (automated) {
+        title.append(L" (Automated)");
+    }
+    return title;
 }
 
 std::vector<SessionRow> SessionRows(const std::vector<SessionWindow>& windows,

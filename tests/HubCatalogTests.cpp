@@ -33,6 +33,7 @@ using ConnectProfiles::SessionRows;
 using ConnectProfiles::SessionWindow;
 using ConnectProfiles::SettingsFolders;
 using ConnectProfiles::SQLaneCommandLine;
+using ConnectProfiles::SQLaneFrameTitle;
 using ConnectProfiles::SQLaneTitleConnection;
 using ConnectProfiles::StartedSession;
 
@@ -287,6 +288,37 @@ TEST_CASE("SQLaneTitleConnection_WhenConnected_ReturnsTheConnection")
           std::optional<std::wstring>(L"SCOTT@ORCL"));
     CHECK(SQLaneTitleConnection(L"SQLT_LOW@FREEPDB1:LOCALHOST - SQLane 2.1.0 x64 - {work}") ==
           std::optional<std::wstring>(L"SQLT_LOW@FREEPDB1:LOCALHOST"));
+}
+
+TEST_CASE("SQLaneTitleConnection_WhenShortTitleNamesAConnection_ReturnsIt")
+{
+    CHECK(SQLaneTitleConnection(L"SCOTT@PROD - script.sql") == std::optional<std::wstring>(L"SCOTT@PROD"));
+    CHECK(SQLaneTitleConnection(L"SCOTT@PROD") == std::optional<std::wstring>(L"SCOTT@PROD"));
+    CHECK(SQLaneTitleConnection(L"SCOTT@PROD - {work} - Script 1") ==
+          std::optional<std::wstring>(L"SCOTT@PROD"));
+}
+
+TEST_CASE("SQLaneTitleConnection_WhenShortTitleIsNotConnected_ReturnsNothing")
+{
+    CHECK_FALSE(SQLaneTitleConnection(L"SQLane - Script 1").has_value());
+    CHECK_FALSE(SQLaneTitleConnection(L"SQLane").has_value());
+    CHECK_FALSE(SQLaneTitleConnection(L"SQLane - {a@b} - Script 1").has_value());
+}
+
+TEST_CASE("SQLaneFrameTitle_WhenConnected_IsTheConnection")
+{
+    CHECK(SQLaneFrameTitle(L"SCOTT@PROD", L"", false) == L"SCOTT@PROD");
+}
+
+TEST_CASE("SQLaneFrameTitle_WhenNotConnected_IsTheProductName")
+{
+    CHECK(SQLaneFrameTitle(L"", L"", false) == L"SQLane");
+}
+
+TEST_CASE("SQLaneFrameTitle_WhenWorkspaceIsOpenOrAutomated_AddsThem")
+{
+    CHECK(SQLaneFrameTitle(L"SCOTT@PROD", L"work", false) == L"SCOTT@PROD - {work}");
+    CHECK(SQLaneFrameTitle(L"", L"", true) == L"SQLane (Automated)");
 }
 
 TEST_CASE("SQLaneTitleConnection_WhenNotConnected_ReturnsNothing")

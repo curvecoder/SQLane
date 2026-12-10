@@ -87,6 +87,13 @@ using FileExists = std::function<bool(const std::wstring& path)>;
 // SQLane that is not connected, "SQLane 2.1.0 x64".
 [[nodiscard]] std::optional<std::wstring> SQLaneTitleConnection(std::wstring_view title);
 
+// The title SQLane gives its main window, before MFC appends " - <document>": the connection,
+// `user@database`, or "SQLane" when not connected, so that the taskbar and Alt+Tab show which database each
+// SQLane is on; then " - {workspace}" when a workspace is open and named in the title, and " (Automated)"
+// under /AutomatedTesting. Empty `connection` or `workspace` means none.
+[[nodiscard]] std::wstring SQLaneFrameTitle(std::wstring_view connection, std::wstring_view workspace,
+                                            bool automated);
+
 // The main window of a running SQLane, as the Hub finds it.
 struct SessionWindow {
     std::uint32_t processId = 0;
