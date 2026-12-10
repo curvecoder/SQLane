@@ -160,6 +160,38 @@ TEST_CASE("ShownFolders_WhenFoldersAreNested_ListsTheRootThenEachFolderInTreeOrd
                                              L"Recette"});
 }
 
+namespace {
+std::vector<std::wstring> Described(const std::vector<ConnectProfiles::MoveTarget>& targets)
+{
+    std::vector<std::wstring> described;
+    std::transform(targets.begin(), targets.end(), std::back_inserter(described),
+                   [](const ConnectProfiles::MoveTarget& target) {
+                       return target.folder.ToString() + (target.current ? L" (current)" : L"");
+                   });
+    return described;
+}
+} // namespace
+
+TEST_CASE("ConnectionMoveTargets_WhenConnectionIsInAFolder_ListsEveryFolderAndMarksItsOwn")
+{
+    const HubCatalog catalog = Sample();
+
+    const auto targets =
+        ConnectProfiles::ConnectionMoveTargets(catalog, FolderPath::Parse(L"Production/Billing"));
+
+    CHECK(Described(targets) == std::vector<std::wstring>{L"", L"Production", L"Production/Billing (current)",
+                                                          L"Production/Payroll", L"Recette"});
+}
+
+TEST_CASE("FolderMoveTargets_WhenFolderHasSubfolders_LeavesOutItsBranchAndMarksItsParent")
+{
+    const HubCatalog catalog = Sample();
+
+    const auto targets = ConnectProfiles::FolderMoveTargets(catalog, FolderPath::Parse(L"Production"));
+
+    CHECK(Described(targets) == std::vector<std::wstring>{L" (current)", L"Recette"});
+}
+
 TEST_CASE("CreateFolder_WhenNameIsNew_DeclaresTheFolder")
 {
     HubCatalog catalog = Sample();

@@ -69,6 +69,9 @@ protected:
     afx_msg void OnSearchChange();
     afx_msg void OnFind();
     afx_msg void OnSearchFocus();
+    afx_msg void OnToggleTree();
+    afx_msg void OnUpdateToggleTree(CCmdUI* cmdUI);
+    afx_msg void OnMoveTo(UINT id);
     afx_msg BOOL OnEraseBkgnd(CDC* dc);
     DECLARE_MESSAGE_MAP()
 
@@ -126,6 +129,8 @@ private:
     void ClearSearch();
     bool HandleSearchKey(const MSG& message);
     void MoveSplitter(int x);
+    void ShowTree(bool shown);
+    void AppendMoveTo(CMenu& popup);
 
     bool ApplyEdit(const ConnectProfiles::CatalogEdit& edit);
     void ShowTreeMenu(CPoint screenPoint);
@@ -147,6 +152,10 @@ private:
     int m_dragOffset = 0;      // where the splitter was grabbed, from its left edge
     bool m_dragging = false;
     bool m_searching = false;  // the search box holds more than blanks
+    bool m_treeShown = true;   // View > Connections Pane: hidden, the tabs take the whole width
+    // What the Move To submenu last opened acts on, and the folder of each of its commands.
+    TreeSelection m_moveSource;
+    std::vector<ConnectProfiles::FolderPath> m_moveTargets;
     // The folders the user collapsed, kept while a search shows every folder it keeps expanded.
     std::vector<ConnectProfiles::FolderPath> m_collapsed;
 

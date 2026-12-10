@@ -47,4 +47,8 @@
 #define ID_HUB_PROPERTIES           32777
 #define ID_HUB_ORACLE_CLIENTS       32778
 #define ID_HUB_FIND                 32779
+#define ID_HUB_TOGGLE_TREE          32780
+// The folders of the Move To submenu, built when the context menu opens.
+#define ID_HUB_MOVE_TO_FIRST        33000
+#define ID_HUB_MOVE_TO_LAST         33499
 

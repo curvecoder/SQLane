@@ -116,11 +116,17 @@ void CHubTabStrip::OnPaint()
     memory.SelectObject(previousBitmap);
 }
 
+void CHubTabStrip::SetEmptyHint(const CString& hint)
+{
+    m_emptyHint = hint;
+    Invalidate();
+}
+
 void CHubTabStrip::PaintEmpty(CDC& dc, const CRect& client)
 {
     dc.SetTextColor(HubColors::MutedText());
     CRect text = client;
-    dc.DrawText(L"Double-click a connection to open it", -1, text, DT_SINGLELINE | DT_VCENTER | DT_CENTER | DT_NOPREFIX);
+    dc.DrawText(m_emptyHint, text, DT_SINGLELINE | DT_VCENTER | DT_CENTER | DT_NOPREFIX);
 }
 
 void CHubTabStrip::PaintTab(CDC& dc, int index, const CRect& tab)
