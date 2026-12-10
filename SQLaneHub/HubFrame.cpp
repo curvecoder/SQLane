@@ -57,10 +57,22 @@ namespace
 
 }
 
+// Registered when the Hub starts; ON_REGISTERED_MESSAGE reads them through their address, hence not const.
+static UINT s_taskbarCreatedMessage = ::RegisterWindowMessageW(L"TaskbarCreated");
+static UINT s_showHubMessage = ::RegisterWindowMessageW(kHubShowMessage);
+
 BEGIN_MESSAGE_MAP(CHubFrame, CFrameWnd)
     ON_WM_CREATE()
     ON_WM_SETFOCUS()
     ON_WM_TIMER()
+    ON_WM_CLOSE()
+    ON_WM_DESTROY()
+    ON_WM_HOTKEY()
+    ON_MESSAGE(WM_HUB_TRAY, &CHubFrame::OnTrayNotify)
+    ON_REGISTERED_MESSAGE(s_taskbarCreatedMessage, &CHubFrame::OnTaskbarCreated)
+    ON_REGISTERED_MESSAGE(s_showHubMessage, &CHubFrame::OnShowHub)
+    ON_COMMAND(ID_HUB_SHOW, &CHubFrame::OnShowHubCommand)
+    ON_COMMAND(ID_HUB_SWITCH, &CHubFrame::OnSwitchSession)
     ON_COMMAND(ID_HUB_REFRESH, &CHubFrame::OnRefresh)
     ON_COMMAND(ID_APP_ABOUT, &CHubFrame::OnAbout)
     ON_COMMAND(ID_APP_EXIT, &CHubFrame::OnExit)
@@ -131,6 +143,7 @@ int CHubFrame::OnCreate(LPCREATESTRUCT createStruct)
     }
     Reload(TreeSelection(), ReloadCause::User);
     SetTimer(kWatchTimer, kWatchPeriod, nullptr);
+    StartBackground();
     return 0;
 }
 
@@ -280,6 +293,7 @@ void CHubFrame::WatchStarted()
     }
     const std::vector<SessionRow> rows = SessionRows(FindSQLaneWindows(), started);
     m_sessions.Show(rows);
+    m_sessionRows = rows;
     if (rows.size() == m_sessionCount)
         return;
     m_sessionCount = rows.size();
@@ -311,6 +325,7 @@ void CHubFrame::OnTimer(UINT_PTR timerId)
 
 void CHubFrame::OnExit()
 {
+    m_exiting = true;
     PostMessage(WM_CLOSE);
 }
 

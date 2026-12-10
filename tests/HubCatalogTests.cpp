@@ -18,6 +18,7 @@
 
 using ConnectProfiles::BuildHubTree;
 using ConnectProfiles::ConnectionsFile;
+using ConnectProfiles::FilterSessionRows;
 using ConnectProfiles::FolderColor;
 using ConnectProfiles::FolderNode;
 using ConnectProfiles::FolderPath;
@@ -325,4 +326,33 @@ TEST_CASE("SessionRows_WhenSQLaneWasNotStartedByTheHub_ListsItAfterTheOthersByPr
     CHECK(rows == std::vector<SessionRow>{SessionRow{40, L"SCOTT@PROD", std::nullopt},
                                           SessionRow{12, L"APP@DEV", std::nullopt},
                                           SessionRow{30, L"SQLane (not connected)", std::nullopt}});
+}
+
+namespace {
+
+std::vector<SessionRow> SwitcherRows()
+{
+    return {SessionRow{1, L"SCOTT@PROD", std::nullopt}, SessionRow{2, L"APP@TEST", std::nullopt},
+            SessionRow{3, L"SCOTT@TEST", std::nullopt}};
+}
+
+} // namespace
+
+TEST_CASE("FilterSessionRows_WhenFilterIsBlank_KeepsEveryRow")
+{
+    const std::vector<SessionRow> rows = SwitcherRows();
+    CHECK(FilterSessionRows(rows, L"  ") == rows);
+}
+
+TEST_CASE("FilterSessionRows_WhenFilterIsOneWord_KeepsTheLabelsHoldingItWithoutRegardToCase")
+{
+    const std::vector<SessionRow> rows = SwitcherRows();
+    CHECK(FilterSessionRows(rows, L"test") == std::vector<SessionRow>{rows[1], rows[2]});
+}
+
+TEST_CASE("FilterSessionRows_WhenFilterHasSeveralWords_KeepsTheLabelsHoldingEachOfThem")
+{
+    const std::vector<SessionRow> rows = SwitcherRows();
+    CHECK(FilterSessionRows(rows, L"test scott") == std::vector<SessionRow>{rows[2]});
+    CHECK(FilterSessionRows(rows, L"prod app").empty());
 }

@@ -26,7 +26,7 @@ SQLTools se distingue par un point : c'est un outil Oracle léger, natif et rapi
 | 9 | Comparateur de schémas entre deux bases | 3 | Élevé | Retenue |
 | 10 | Favoris : fichiers et connexions | 2 | Moyen | Retenue |
 | 11 | Fenêtre hôte : liste des connexions, un SQLane par connexion en onglets, client Oracle par connexion | 3 | Élevé | Retenue |
-| 13 | Sélecteur de sessions : le Hub lance SQLane sans l'héberger, liste les sessions ouvertes et en ramène une au premier plan par un raccourci global | 2 à 3 | Élevé | Lots 1 et 2 faits (2026-12-10) |
+| 13 | Sélecteur de sessions : le Hub lance SQLane sans l'héberger, liste les sessions ouvertes et en ramène une au premier plan par un raccourci global | 2 à 3 | Élevé | Lots 1 à 3 faits (2026-12-10) |
 | — | Modèle d'IA local | — | — | Écartée pour l'instant (décision du 2026-11-25) |
 | — | Autres bases (PostgreSQL, SQLite) | 5 | Moyen | Différée |
 | — | SQLane multi-connexion (plusieurs connexions dans un même SQLane) | 5 | Élevé | Différée |
@@ -219,7 +219,7 @@ Demandé le 2026-12-10 : le but de SQLane Hub est de retrouver vite ses sessions
 - **Liste des sessions ouvertes** : dans le Hub, sous l'arbre ou dans un panneau à droite, une ligne par SQLane lancé par le Hub : connexion, couleur de son dossier, et peut-être le script actif. Un double clic sur une ligne ramène ce SQLane au premier plan, restauré s'il est réduit. Un double clic sur une connexion déjà ouverte la ramène au lieu d'en lancer une autre, ou propose les deux.
 - **Raccourci global** : le Hub tourne en fond, dans la zone de notification, et enregistre un raccourci (Ctrl+Alt+S, à confirmer) qui ouvre au centre de l'écran une petite fenêtre façon Alt+Tab avec seulement les SQLane : flèches ou quelques lettres tapées pour filtrer (`prod`, `scott`), Entrée pour basculer, Échap pour fermer. Dans le Hub plutôt que dans un exe à part : le Hub connaît les SQLane qu'il a lancés, avec leur connexion et leur dossier, qu'un programme séparé devrait deviner d'après le titre des fenêtres.
 - **Titre de SQLane** : un titre court comme `scott@prod – script.sql`, pour que la barre des tâches et Alt+Tab soient lisibles même sans le Hub.
-- **Lots** : 1. arrêt de l'hébergement (SQLane lancé en fenêtre ordinaire, onglets retirés ; fait le 2026-12-10, le Hub réduit à la zone de recherche et à l'arbre, sa fermeture laissant les SQLane ouverts) ; 2. liste des sessions ouvertes (fait le 2026-12-10, sous l'arbre, chaque SQLane en cours, y compris ceux lancés sans le Hub) ; 3. raccourci global et sélecteur ; 4. titre de SQLane. Le journal d'activité (2026-12-10) reste.
+- **Lots** : 1. arrêt de l'hébergement (SQLane lancé en fenêtre ordinaire, onglets retirés ; fait le 2026-12-10, le Hub réduit à la zone de recherche et à l'arbre, sa fermeture laissant les SQLane ouverts) ; 2. liste des sessions ouvertes (fait le 2026-12-10, sous l'arbre, chaque SQLane en cours, y compris ceux lancés sans le Hub) ; 3. raccourci global et sélecteur (fait le 2026-12-10 : Ctrl+Alt+S, choisi par l'utilisateur, la croix masquant le Hub dans la zone de notification, un seul Hub à la fois) ; 4. titre de SQLane. Le journal d'activité (2026-12-10) reste.
 
 ## Bibliothèques tierces
 

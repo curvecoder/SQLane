@@ -8,6 +8,7 @@
 #include "ConnectionsXmlFile.h"
 #include "HubSessionList.h"
 #include "HubStatusBar.h"
+#include "HubSwitcher.h"
 #include "HubTree.h"
 #include "StartedSQLane.h"
 
@@ -19,6 +20,12 @@
 
 // Posted by the frame to itself once the tree has closed the edit box of a folder name.
 constexpr UINT WM_HUB_RENAME_FOLDER = WM_APP + 3;
+// Sent by the icon of the Hub in the notification area.
+constexpr UINT WM_HUB_TRAY = WM_APP + 4;
+// The property that marks the frame of a running Hub, and the registered message a second Hub posts to it so
+// that it shows itself, rather than run beside it.
+constexpr const wchar_t* kHubFrameProperty = L"SQLaneHub.Frame";
+constexpr const wchar_t* kHubShowMessage = L"SQLaneHub.Show";
 
 class CHubFrame : public CFrameWnd
 {
@@ -35,6 +42,14 @@ protected:
     afx_msg void OnRefresh();
     afx_msg void OnAbout();
     afx_msg void OnExit();
+    afx_msg void OnClose();
+    afx_msg void OnDestroy();
+    afx_msg void OnHotKey(UINT id, UINT modifiers, UINT key);
+    afx_msg LRESULT OnTrayNotify(WPARAM, LPARAM event);
+    afx_msg LRESULT OnTaskbarCreated(WPARAM, LPARAM);
+    afx_msg LRESULT OnShowHub(WPARAM, LPARAM);
+    afx_msg void OnShowHubCommand();
+    afx_msg void OnSwitchSession();
     afx_msg void OnTreeOpen(NMHDR* header, LRESULT* result);
     afx_msg void OnTreeSelChanged(NMHDR* header, LRESULT* result);
     afx_msg void OnSessionOpen(NMHDR* header, LRESULT* result);
@@ -102,6 +117,9 @@ private:
     void OpenConnection(std::size_t index);
     std::optional<std::wstring> EnvironmentFor(const ConnectProfiles::HubConnection& connection);
     void WatchStarted();
+    void StartBackground();
+    void AddTrayIcon();
+    void ShowHub();
     void UpdateStatus();
 
     void SetUpLayout();
@@ -129,6 +147,11 @@ private:
     CRect m_searchBox;         // the rounded box drawn around the search box and its magnifier
     CRect m_sessionsTitle;     // where "Open sessions" is written, above their list
     std::size_t m_sessionCount = 0;
+    std::vector<ConnectProfiles::SessionRow> m_sessionRows;
+    CHubSwitcher m_switcher;
+    bool m_hotKey = false;      // the global shortcut is registered: another program may hold it
+    bool m_exiting = false;     // File > Exit: closing the window ends the Hub instead of hiding it
+    bool m_toldHidden = false;  // the balloon of the first hiding was shown
     bool m_searching = false;  // the search box holds more than blanks
     // What the Move To submenu last opened acts on, and the folder of each of its commands.
     TreeSelection m_moveSource;

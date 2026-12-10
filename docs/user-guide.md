@@ -91,6 +91,9 @@ Connection files written by SQLTools are converted when they are first opened; a
 4. In **Properties...** of a connection, choose its folder, which moves it there on **OK**, its Oracle client and, if needed, an `NLS_LANG` that takes precedence over the one of the client. **Test** checks that connection. A connection with no Oracle client runs with the Windows environment as it is. The user, the alias and the password remain in the Connect dialog of SQLane.
 5. Double-click a connection, or press `Enter`, to start SQLane on it. If it is already open, the Hub asks whether to open another SQLane on it; **No** brings the open one to the foreground.
 6. **Open sessions**, under the tree, lists every SQLane running, also those started without the Hub, each by the connection it is on. Double-click one, or press `Enter`, to bring it to the foreground.
+7. From any program, press `Ctrl+Alt+S` to open the session switcher: type a few letters of a connection (`prod`, `scott`), move with `Up` and `Down`, press `Enter` to bring that SQLane forward, or `Escape` to close. **File > Switch Session** opens it too.
+
+The close button of the Hub hides it in the notification area, so that `Ctrl+Alt+S` keeps working; click its icon to show the Hub again, or use **Exit** in its menu, or **File > Exit**, to end it. Starting `SQLaneHub.exe` again shows the Hub already running.
 
 ### Import the clients of sqlt-launcher
 

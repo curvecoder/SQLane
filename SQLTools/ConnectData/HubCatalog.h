@@ -119,4 +119,9 @@ struct SessionRow {
 [[nodiscard]] std::vector<SessionRow> SessionRows(const std::vector<SessionWindow>& windows,
                                                   const std::vector<StartedSession>& started);
 
+// The rows the session switcher keeps while `filter` is typed: those whose label holds every word of it,
+// without regard to case, in their order; all of them for a blank filter.
+[[nodiscard]] std::vector<SessionRow> FilterSessionRows(const std::vector<SessionRow>& rows,
+                                                        std::wstring_view filter);
+
 } // namespace ConnectProfiles
