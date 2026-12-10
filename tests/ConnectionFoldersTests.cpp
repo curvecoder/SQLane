@@ -14,6 +14,7 @@
 
 using ConnectProfiles::Attributes;
 using ConnectProfiles::BuildTree;
+using ConnectProfiles::EffectiveClient;
 using ConnectProfiles::FindOracleClient;
 using ConnectProfiles::FolderColor;
 using ConnectProfiles::FolderNode;
@@ -170,6 +171,21 @@ TEST_CASE("InheritedColor_WhenFolderHasNoColor_TakesTheNearestAncestors")
     CHECK(InheritedColor(folders, Path(L"Production/Billing/Client B")) == FolderColor{0xE2, 0x4B, 0x4A});
     CHECK(InheritedColor(folders, Path(L"Production/Billing/Client A/Day")) == FolderColor{0x1D, 0x9E, 0x75});
     CHECK_FALSE(InheritedColor(folders, Path(L"Test")).has_value());
+}
+
+TEST_CASE("EffectiveClient_WhenConnectionNamesNone_TakesTheClientOfItsFolder")
+{
+    const std::vector<FolderSettings> folders{{Path(L"Production"), std::nullopt, L"Oracle 19"}};
+
+    CHECK(EffectiveClient(L"", folders, Path(L"Production/Billing")) == L"Oracle 19");
+    CHECK(EffectiveClient(L"", folders, Path(L"Test")).empty());
+}
+
+TEST_CASE("EffectiveClient_WhenConnectionNamesOne_KeepsItsOwn")
+{
+    const std::vector<FolderSettings> folders{{Path(L"Production"), std::nullopt, L"Oracle 19"}};
+
+    CHECK(EffectiveClient(L"Oracle 23", folders, Path(L"Production")) == L"Oracle 23");
 }
 
 TEST_CASE("InheritedDefaultClient_WhenFolderNamesNone_TakesTheNearestAncestors")

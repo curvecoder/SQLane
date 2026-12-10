@@ -37,13 +37,15 @@ namespace OracleClientLoader
         OtherClient,   // OCI.DLL is loaded with another client: the connection belongs to a new SQLane
     };
 
-    Outcome Prepare (const ConnectEntry& entry, const std::vector<ConnectProfiles::OracleClient>& clients);
+    Outcome Prepare (const ConnectEntry& entry, const ConnectData& data);
+
+    // The name of the client `entry` runs with: its own, or else the default client of its folder.
+    std::wstring ClientNameOf (const ConnectEntry& entry, const ConnectData& data);
 
     // The client this SQLane runs with, for a message: its name in quotes, or what stands for PATH.
     std::wstring LoadedClientLabel ();
 
     // Starts a new SQLane on `entry`, its Connect dialog showing the connection, with the environment the
     // process had at its start and the variables of the client of the connection.
-    bool OpenInNewSQLane (const ConnectEntry& entry, const std::vector<ConnectProfiles::OracleClient>& clients,
-                          std::wstring& error);
+    bool OpenInNewSQLane (const ConnectEntry& entry, const ConnectData& data, std::wstring& error);
 }

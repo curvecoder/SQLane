@@ -92,9 +92,9 @@ namespace
         }
     }
 
-    OracleClient ClientOf (const ConnectEntry& entry, const std::vector<OracleClient>& clients)
+    OracleClient ClientNamed (const std::wstring& name, const std::vector<OracleClient>& clients)
     {
-        const OracleClient* found = ConnectProfiles::FindOracleClient(clients, entry.GetClient());
+        const OracleClient* found = ConnectProfiles::FindOracleClient(clients, name);
         return found ? *found : OracleClient{};
     }
 }
@@ -102,11 +102,17 @@ namespace
 namespace OracleClientLoader
 {
 
-Outcome Prepare (const ConnectEntry& entry, const std::vector<OracleClient>& clients)
+std::wstring ClientNameOf (const ConnectEntry& entry, const ConnectData& data)
+{
+    return ConnectProfiles::EffectiveClient(entry.GetClient(), data.GetFolders(), ConnectProfiles::FolderPath::Parse(entry.GetFolder()));
+}
+
+Outcome Prepare (const ConnectEntry& entry, const ConnectData& data)
 {
     const bool loaded = OciConnect::IsClientLoaded();
-    const OracleClient client = ClientOf(entry, clients);
-    const ClientSelection::Decision decision = ClientSelection::Decide(entry.GetClient(), !client.name.empty(),
+    const std::wstring wanted = ClientNameOf(entry, data);
+    const OracleClient client = ClientNamed(wanted, data.GetOracleClients());
+    const ClientSelection::Decision decision = ClientSelection::Decide(wanted, !client.name.empty(),
         loaded ? std::optional<std::wstring>(CurrentClient()) : std::nullopt, Preset());
 
     if (decision.step == ClientSelection::Step::OpenElsewhere)
@@ -133,7 +139,7 @@ std::wstring LoadedClientLabel ()
     return current.empty() ? std::wstring(L"the Oracle client found on PATH") : L"the Oracle client \"" + current + L"\"";
 }
 
-bool OpenInNewSQLane (const ConnectEntry& entry, const std::vector<OracleClient>& clients, std::wstring& error)
+bool OpenInNewSQLane (const ConnectEntry& entry, const ConnectData& data, std::wstring& error)
 {
     ConnectProfiles::ProfileSignature signature;
     signature.user = entry.GetUser();
@@ -146,7 +152,7 @@ bool OpenInNewSQLane (const ConnectEntry& entry, const std::vector<OracleClient>
     wchar_t executable[MAX_PATH] = {};
     ::GetModuleFileNameW(nullptr, executable, MAX_PATH);
     std::wstring command = ConnectProfiles::SQLaneCommandLine(executable, ConnectProfiles::ProfileReference::Of(signature));
-    std::wstring environment = LaunchEnvironment::ToBlock(EnvironmentFor(ClientOf(entry, clients), entry.GetNlsLang()));
+    std::wstring environment = LaunchEnvironment::ToBlock(EnvironmentFor(ClientNamed(ClientNameOf(entry, data), data.GetOracleClients()), entry.GetNlsLang()));
 
     STARTUPINFOW startup = {};
     startup.cb = sizeof startup;

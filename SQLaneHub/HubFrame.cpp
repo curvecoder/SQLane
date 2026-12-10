@@ -245,12 +245,13 @@ std::optional<std::size_t> CHubFrame::SelectedConnection() const
 std::optional<std::wstring> CHubFrame::EnvironmentFor(const HubConnection& connection)
 {
     OracleClient client;
-    if (!connection.client.empty())
+    const std::wstring name = EffectiveClient(connection.client, m_catalog.folders, connection.folder);
+    if (!name.empty())
     {
-        const OracleClient* found = FindOracleClient(m_catalog.clients, connection.client);
+        const OracleClient* found = FindOracleClient(m_catalog.clients, name);
         if (!found)
         {
-            const std::wstring message = L"The Oracle client \"" + connection.client + L"\" of " + LabelOf(connection)
+            const std::wstring message = L"The Oracle client \"" + name + L"\" of " + LabelOf(connection)
                 + L" is not declared in connections.xml.";
             Ask(message, MB_OK | MB_ICONERROR);
             return std::nullopt;
@@ -509,7 +510,9 @@ void CHubFrame::UpdateStatus()
     {
         const HubConnection& connection = m_catalog.connections[*index];
         folder = connection.folder.IsRoot() ? L"(no folder)" : connection.folder.ToString();
-        client = L"Client: " + (connection.client.empty() ? std::wstring(L"Windows environment") : connection.client);
+        const std::wstring name = EffectiveClient(connection.client, m_catalog.folders, connection.folder);
+        client = L"Client: " + (name.empty() ? std::wstring(L"Windows environment") : name)
+            + (connection.client.empty() && !name.empty() ? L" (folder)" : L"");
     }
     else if (m_tree.IsFolder(item))
     {

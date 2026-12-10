@@ -129,6 +129,13 @@ struct OracleClient {
 [[nodiscard]] std::wstring InheritedDefaultClient(const std::vector<FolderSettings>& folders,
                                                   const FolderPath& path);
 
+// The Oracle client a connection runs with: its own, or else the default client of its folder, inherited.
+// SQLane started on its own and SQLane Hub both take it, so that a connection saved into a folder from the
+// Connect dialog, which names no client, runs with the client of the folder.
+[[nodiscard]] std::wstring EffectiveClient(std::wstring_view ownClient,
+                                           const std::vector<FolderSettings>& folders,
+                                           const FolderPath& folder);
+
 // A folder of the tree, with its subfolders sorted by name and the indexes of its connections in the order
 // they were given.
 struct FolderNode {
