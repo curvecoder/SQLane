@@ -17,8 +17,6 @@
 #include <vector>
 
 using ConnectProfiles::BuildHubTree;
-using ConnectProfiles::CloseRefusalWatch;
-using ConnectProfiles::ClosingObservation;
 using ConnectProfiles::ConnectionsFile;
 using ConnectProfiles::FolderNode;
 using ConnectProfiles::FolderPath;
@@ -29,10 +27,7 @@ using ConnectProfiles::ProfileReference;
 using ConnectProfiles::ProfileSignature;
 using ConnectProfiles::ReadHubConnection;
 using ConnectProfiles::SettingsFolders;
-using ConnectProfiles::SplitPosition;
 using ConnectProfiles::SQLaneCommandLine;
-using ConnectProfiles::TabAfterClose;
-using ConnectProfiles::TabClosing;
 
 namespace {
 
@@ -241,22 +236,6 @@ TEST_CASE("BuildHubTree_WhenSearchIsBlank_ShowsEveryFolderAndConnection")
     CHECK(root.folders.size() == 3);
 }
 
-TEST_CASE("SplitPosition_WhenRequestFitsTheWindow_KeepsIt")
-{
-    CHECK(SplitPosition(400, {1000, 120}) == 400);
-}
-
-TEST_CASE("SplitPosition_WhenRequestLeavesTooLittleOnEitherSide_KeepsTheMinimumOnBothSides")
-{
-    CHECK(SplitPosition(950, {1000, 120}) == 880);
-    CHECK(SplitPosition(40, {1000, 120}) == 120);
-}
-
-TEST_CASE("SplitPosition_WhenWindowIsNarrowerThanBothMinimums_KeepsTheMinimumForTheTree")
-{
-    CHECK(SplitPosition(400, {200, 120}) == 120);
-}
-
 TEST_CASE("SQLaneCommandLine_WhenPathsHaveSpaces_QuotesEachArgument")
 {
     CHECK(CommandLine(L"APP OWNER@PROD") ==
@@ -284,74 +263,6 @@ TEST_CASE("ConnectionsFile_WhenOnlyProgramFolderHoldsSettings_ReturnsThatOne")
 TEST_CASE("ConnectionsFile_WhenNeitherFolderHoldsSettings_ReturnsNothing")
 {
     CHECK_FALSE(FoundWith({L"C:\\Users\\me\\AppData\\Roaming\\SQLane\\connections.xml"}).has_value());
-}
-
-TEST_CASE("TabAfterClose_WhenTabBeforeShownOneCloses_KeepsShownTab")
-{
-    CHECK(TabAfterClose(TabClosing{4, 0, 2}) == std::optional<std::size_t>(1));
-    CHECK(TabAfterClose(TabClosing{4, 3, 2}) == std::optional<std::size_t>(2));
-}
-
-TEST_CASE("TabAfterClose_WhenShownTabCloses_ShowsTheOneTakingItsPlace")
-{
-    CHECK(TabAfterClose(TabClosing{4, 1, 1}) == std::optional<std::size_t>(1));
-    CHECK(TabAfterClose(TabClosing{4, 3, 3}) == std::optional<std::size_t>(2));
-}
-
-TEST_CASE("TabAfterClose_WhenLastTabCloses_ReturnsNothing")
-{
-    CHECK_FALSE(TabAfterClose(TabClosing{1, 0, 0}).has_value());
-}
-
-TEST_CASE("TabAfterClose_WhenNoTabWasShown_ShowsTheFirst")
-{
-    CHECK(TabAfterClose(TabClosing{3, 1, std::nullopt}) == std::optional<std::size_t>(0));
-}
-
-TEST_CASE("TabAfterClose_WhenNoTabIsCounted_ReturnsNothing")
-{
-    CHECK_FALSE(TabAfterClose(TabClosing{0, 0, std::nullopt}).has_value());
-}
-
-TEST_CASE("Observe_WhenNoPromptWasShown_NeverReportsRefusal")
-{
-    CloseRefusalWatch watch;
-
-    CHECK_FALSE(watch.Observe(ClosingObservation{false, true, 0}));
-    CHECK_FALSE(watch.Observe(ClosingObservation{false, true, 60000}));
-}
-
-TEST_CASE("Observe_WhenPromptIsGoneAndSQLaneAnswersForTheDelay_ReportsRefusal")
-{
-    CloseRefusalWatch watch;
-    CHECK_FALSE(watch.Observe(ClosingObservation{true, true, 0}));
-
-    CHECK_FALSE(watch.Observe(ClosingObservation{false, true, 1000}));
-    CHECK_FALSE(watch.Observe(ClosingObservation{false, true, 2000}));
-    CHECK(watch.Observe(ClosingObservation{false, true, 2500}));
-}
-
-TEST_CASE("Observe_WhenSQLaneStopsAnsweringWhileSaving_RestartsTheDelay")
-{
-    CloseRefusalWatch watch;
-    CHECK_FALSE(watch.Observe(ClosingObservation{true, true, 0}));
-    CHECK_FALSE(watch.Observe(ClosingObservation{false, true, 1000}));
-
-    CHECK_FALSE(watch.Observe(ClosingObservation{false, false, 2000}));
-    CHECK_FALSE(watch.Observe(ClosingObservation{false, true, 3000}));
-    CHECK_FALSE(watch.Observe(ClosingObservation{false, true, 4000}));
-    CHECK(watch.Observe(ClosingObservation{false, true, 4500}));
-}
-
-TEST_CASE("Observe_WhenPromptShowsAgain_RestartsTheDelay")
-{
-    CloseRefusalWatch watch;
-    CHECK_FALSE(watch.Observe(ClosingObservation{true, true, 0}));
-    CHECK_FALSE(watch.Observe(ClosingObservation{false, true, 1000}));
-
-    CHECK_FALSE(watch.Observe(ClosingObservation{true, true, 2000}));
-    CHECK_FALSE(watch.Observe(ClosingObservation{false, true, 3000}));
-    CHECK(watch.Observe(ClosingObservation{false, true, 4500}));
 }
 
 TEST_CASE("ReadHubConnection_WhenUseServiceIsSet_ReadsIt")

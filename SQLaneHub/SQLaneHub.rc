@@ -16,7 +16,6 @@ BEGIN
     POPUP "&File"
     BEGIN
         MENUITEM "&Refresh\tF5",            ID_HUB_REFRESH
-        MENUITEM "&Close Tab\tCtrl+F4",     ID_HUB_CLOSE_TAB
         MENUITEM SEPARATOR
         MENUITEM "E&xit",                   ID_APP_EXIT
     END
@@ -29,10 +28,6 @@ BEGIN
         MENUITEM "&Delete Folder\tDel",     ID_HUB_DELETE_FOLDER
         MENUITEM SEPARATOR
         MENUITEM "&Properties...\tAlt+Enter", ID_HUB_PROPERTIES
-    END
-    POPUP "&View"
-    BEGIN
-        MENUITEM "&Connections Pane\tCtrl+B",  ID_HUB_TOGGLE_TREE
     END
     MENUITEM "&Oracle Clients...",          ID_HUB_ORACLE_CLIENTS
     POPUP "&Help"
@@ -59,10 +54,8 @@ END
 IDR_MAINFRAME ACCELERATORS
 BEGIN
     VK_F5,      ID_HUB_REFRESH,         VIRTKEY, NOINVERT
-    VK_F4,      ID_HUB_CLOSE_TAB,       VIRTKEY, CONTROL, NOINVERT
     "N",        ID_HUB_NEW_FOLDER,      VIRTKEY, CONTROL, NOINVERT
     "F",        ID_HUB_FIND,            VIRTKEY, CONTROL, NOINVERT
-    "B",        ID_HUB_TOGGLE_TREE,     VIRTKEY, CONTROL, NOINVERT
     VK_F2,      ID_HUB_RENAME,          VIRTKEY, NOINVERT
     VK_DELETE,  ID_HUB_DELETE_FOLDER,   VIRTKEY, NOINVERT
     VK_RETURN,  ID_HUB_PROPERTIES,      VIRTKEY, ALT, NOINVERT
@@ -75,7 +68,7 @@ FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
     LTEXT           "&Name:", IDC_STATIC, 7, 10, 76, 8
     EDITTEXT        IDC_FOLDER_NAME, 86, 7, 177, 14, ES_AUTOHSCROLL
-    LTEXT           "Tab colour:", IDC_STATIC, 7, 29, 76, 8
+    LTEXT           "Colour:", IDC_STATIC, 7, 29, 76, 8
     CONTROL         "", IDC_FOLDER_SWATCH, "Static", SS_LEFT | WS_BORDER, 86, 27, 14, 12
     LTEXT           "", IDC_FOLDER_COLOR_TEXT, 104, 29, 75, 8, SS_NOPREFIX
     PUSHBUTTON      "C&hoose...", IDC_FOLDER_CHOOSE, 181, 26, 40, 14

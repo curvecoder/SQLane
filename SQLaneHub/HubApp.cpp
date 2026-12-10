@@ -9,13 +9,14 @@
 #include <string>
 #include <vector>
 
-// Version 6 of the common controls: the themed tree and tabs of Windows, as SQLane uses them.
+// Version 6 of the common controls: the themed tree of Windows, as SQLane uses it.
 #pragma comment(linker, "/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
 namespace
 {
-    constexpr int kInitialWidth = 1280;
-    constexpr int kInitialHeight = 800;
+    // The Hub holds the tree of the connections only: each SQLane opens in its own window.
+    constexpr int kInitialWidth = 400;
+    constexpr int kInitialHeight = 760;
 
     // The probe request of the command line, when the Hub was started by its own Test button.
     std::optional<ConnectProfiles::ProbeRequest> ProbeRequestOfCommandLine()
@@ -51,12 +52,12 @@ BOOL CHubApp::InitInstance()
     CWinApp::InitInstance();
     // HKCU\Software\SQLane\<application>, beside the settings of SQLane: the Hub keeps its layout there.
     SetRegistryKey(L"SQLane");
-    INITCOMMONCONTROLSEX controls = { sizeof controls, ICC_TREEVIEW_CLASSES | ICC_TAB_CLASSES | ICC_BAR_CLASSES };
+    INITCOMMONCONTROLSEX controls = { sizeof controls, ICC_TREEVIEW_CLASSES | ICC_BAR_CLASSES };
     ::InitCommonControlsEx(&controls);
 
     auto* frame = new CHubFrame;
     m_pMainWnd = frame;
-    // No FWS_ADDTOTITLE: the Hub writes its title itself, with the connection of the current tab.
+    // No FWS_ADDTOTITLE: the title stays "SQLane Hub", with no document name.
     // WS_CLIPCHILDREN: the frame paints its white background and rules around the panes, not over them.
     if (!frame->LoadFrame(IDR_MAINFRAME, WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN))
         return FALSE;

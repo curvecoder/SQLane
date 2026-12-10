@@ -39,7 +39,6 @@
 #define IDC_PROBE_TEXT              1041
 
 #define ID_HUB_REFRESH              32771
-#define ID_HUB_CLOSE_TAB            32772
 #define ID_HUB_OPEN                 32773
 #define ID_HUB_NEW_FOLDER           32774
 #define ID_HUB_RENAME               32775
@@ -47,7 +46,6 @@
 #define ID_HUB_PROPERTIES           32777
 #define ID_HUB_ORACLE_CLIENTS       32778
 #define ID_HUB_FIND                 32779
-#define ID_HUB_TOGGLE_TREE          32780
 // The folders of the Move To submenu, built when the context menu opens.
 #define ID_HUB_MOVE_TO_FIRST        33000
 #define ID_HUB_MOVE_TO_LAST         33499

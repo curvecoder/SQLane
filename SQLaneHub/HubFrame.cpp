@@ -5,7 +5,6 @@
 #include "VersionInfo.rh"
 
 #include "ClientEnvironment.h"
-#include "FolderColorRef.h"
 #include "HubColors.h"
 
 #include <shlobj.h>
@@ -21,7 +20,6 @@ using namespace ConnectProfiles;
 namespace
 {
     constexpr UINT kTreeId = 1;
-    constexpr UINT kTabsId = 2;
     constexpr UINT kSearchId = 3;
     constexpr UINT kStatusId = 4;
     constexpr UINT_PTR kWatchTimer = 1;
@@ -61,19 +59,13 @@ namespace
 BEGIN_MESSAGE_MAP(CHubFrame, CFrameWnd)
     ON_WM_CREATE()
     ON_WM_SETFOCUS()
-    ON_WM_MOVE()
     ON_WM_TIMER()
-    ON_WM_CLOSE()
     ON_COMMAND(ID_HUB_REFRESH, &CHubFrame::OnRefresh)
-    ON_COMMAND(ID_HUB_CLOSE_TAB, &CHubFrame::OnCloseTab)
-    ON_UPDATE_COMMAND_UI(ID_HUB_CLOSE_TAB, &CHubFrame::OnUpdateCloseTab)
     ON_COMMAND(ID_APP_ABOUT, &CHubFrame::OnAbout)
     ON_COMMAND(ID_APP_EXIT, &CHubFrame::OnExit)
     ON_NOTIFY(NM_DBLCLK, kTreeId, &CHubFrame::OnTreeOpen)
     ON_NOTIFY(NM_RETURN, kTreeId, &CHubFrame::OnTreeOpen)
     ON_NOTIFY(TVN_SELCHANGED, kTreeId, &CHubFrame::OnTreeSelChanged)
-    ON_NOTIFY(TCN_SELCHANGE, kTabsId, &CHubFrame::OnTabSelChange)
-    ON_MESSAGE(WM_HUB_CLOSE_TAB, &CHubFrame::OnCloseTabAt)
     ON_COMMAND(ID_HUB_OPEN, &CHubFrame::OnOpen)
     ON_UPDATE_COMMAND_UI(ID_HUB_OPEN, &CHubFrame::OnUpdateOpen)
     ON_COMMAND(ID_HUB_NEW_FOLDER, &CHubFrame::OnNewFolder)
@@ -91,19 +83,11 @@ BEGIN_MESSAGE_MAP(CHubFrame, CFrameWnd)
     ON_NOTIFY(TVN_ENDLABELEDIT, kTreeId, &CHubFrame::OnTreeEndLabelEdit)
     ON_MESSAGE(WM_HUB_TREE_DROP, &CHubFrame::OnTreeDrop)
     ON_MESSAGE(WM_HUB_RENAME_FOLDER, &CHubFrame::OnRenameFolder)
-    ON_WM_SETCURSOR()
-    ON_WM_LBUTTONDOWN()
-    ON_WM_LBUTTONDBLCLK()
-    ON_WM_MOUSEMOVE()
-    ON_WM_LBUTTONUP()
-    ON_WM_CAPTURECHANGED()
     ON_EN_CHANGE(kSearchId, &CHubFrame::OnSearchChange)
     ON_EN_SETFOCUS(kSearchId, &CHubFrame::OnSearchFocus)
     ON_EN_KILLFOCUS(kSearchId, &CHubFrame::OnSearchFocus)
     ON_WM_ERASEBKGND()
     ON_COMMAND(ID_HUB_FIND, &CHubFrame::OnFind)
-    ON_COMMAND(ID_HUB_TOGGLE_TREE, &CHubFrame::OnToggleTree)
-    ON_UPDATE_COMMAND_UI(ID_HUB_TOGGLE_TREE, &CHubFrame::OnUpdateToggleTree)
     ON_COMMAND_RANGE(ID_HUB_MOVE_TO_FIRST, ID_HUB_MOVE_TO_LAST, &CHubFrame::OnMoveTo)
 END_MESSAGE_MAP()
 
@@ -125,15 +109,11 @@ int CHubFrame::OnCreate(LPCREATESTRUCT createStruct)
     // No sunken borders: the panes sit flat on the white of the frame, parted by rules it draws.
     if (!m_search.Create(WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, CRect(), this, kSearchId)
         || !m_tree.Create(treeStyle, CRect(), this, kTreeId)
-        || !m_tabs.Create(WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | TCS_FOCUSNEVER, CRect(), this, kTabsId)
         || !m_status.Create(this, kStatusId, m_font))
         return -1;
     ::SetWindowTheme(m_tree.m_hWnd, L"Explorer", nullptr);
     SetUpLayout();
     m_tree.SetFont(&m_font);
-    m_tabs.SetFont(&m_font);
-    // Room on each side of a label for the folder square on the left and the close cross on the right.
-    m_tabs.SetPadding(CSize(Scaled(24), Scaled(7)));
     m_tree.CreateImages();
     // The menu bar takes the window colour, white, instead of the grey of the system menu colour, as the
     // tree and the toolbars of SQLane do; the popup menus keep the system look.
@@ -177,7 +157,6 @@ void CHubFrame::Reload(const TreeSelection& selection, ReloadCause cause)
     m_catalog = std::move(reading.catalog);
     FillTree();
     Reselect(selection);
-    UpdateTabColors();
     UpdateStatus();
 }
 
@@ -221,22 +200,6 @@ void CHubFrame::Reselect(const TreeSelection& selection)
     m_tree.EnsureVisible(item);
 }
 
-std::optional<COLORREF> CHubFrame::TabColorOf(const FolderPath& folder) const
-{
-    const std::optional<FolderColor> color = InheritedColor(m_catalog.folders, folder);
-    return color ? std::optional<COLORREF>(ToColorRef(*color)) : std::nullopt;
-}
-
-// A tab whose connection is no longer in the file keeps its colour: its SQLane still runs on it.
-void CHubFrame::UpdateTabColors()
-{
-    for (std::size_t tab = 0; tab < m_hosted.size(); ++tab)
-    {
-        const std::optional<std::size_t> index = FindConnection(m_catalog, m_hosted[tab]->Key());
-        if (index)
-            m_tabs.SetTabColor(static_cast<int>(tab), TabColorOf(m_catalog.connections[*index].folder));
-    }
-}
 std::optional<std::size_t> CHubFrame::SelectedConnection() const
 {
     return m_tree.ConnectionOf(m_tree.GetSelectedItem());
@@ -263,27 +226,20 @@ std::optional<std::wstring> CHubFrame::EnvironmentFor(const HubConnection& conne
 
 void CHubFrame::OpenConnection(std::size_t index)
 {
-    // Opening a connection while the Hub waits for its SQLanes to close means the user changed their mind.
-    if (m_closing)
-    {
-        m_closing = false;
-        for (const auto& hosted : m_hosted)
-            hosted->ForgetCloseRequest();
-    }
     const HubConnection connection = m_catalog.connections[index];
     const ProfileReference reference = ProfileReference::Of(connection.signature);
-    const auto open = std::find_if(m_hosted.begin(), m_hosted.end(),
-        [&reference](const auto& hosted) { return reference.Matches(hosted->Connection().signature); });
-    if (open != m_hosted.end())
+    const auto open = std::find_if(m_started.begin(), m_started.end(),
+        [&reference](const auto& started) { return reference.Matches(started->Connection().signature); });
+    if (open != m_started.end())
     {
-        const HostedSQLane* existing = open->get();
-        const std::wstring question = LabelOf(connection) + L" is already open.\n\nOpen another SQLane on it?";
+        const StartedSQLane* existing = open->get();
+        const std::wstring question = LabelOf(connection) + L" is already open.\n\nOpen another SQLane on it? No brings the open one to the foreground.";
         if (Ask(question, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES)
         {
             // Looked up again: the SQLane may have gone while the question was shown.
-            const auto still = std::find_if(m_hosted.begin(), m_hosted.end(), [existing](const auto& hosted) { return hosted.get() == existing; });
-            if (still != m_hosted.end())
-                ShowTab(static_cast<std::size_t>(still - m_hosted.begin()));
+            const auto still = std::find_if(m_started.begin(), m_started.end(), [existing](const auto& started) { return started.get() == existing; });
+            if (still != m_started.end())
+                (*still)->Activate();
             return;
         }
     }
@@ -292,74 +248,25 @@ void CHubFrame::OpenConnection(std::size_t index)
     if (!environment)
         return;
     std::wstring error;
-    std::unique_ptr<HostedSQLane> hosted = HostedSQLane::Start(SQLaneCommandLine(executable, reference), *environment, connection,
-                                                                 KeyOf(m_catalog, index), error);
-    if (!hosted)
+    std::unique_ptr<StartedSQLane> started = StartedSQLane::Start(SQLaneCommandLine(executable, reference), *environment, connection,
+                                                                  KeyOf(m_catalog, index), error);
+    if (!started)
     {
         Ask(L"Cannot start \"" + executable + L"\".\n" + error, MB_OK | MB_ICONERROR);
         return;
     }
-    const int tab = static_cast<int>(m_hosted.size());
-    m_tabs.InsertTab(tab, LabelOf(connection).c_str(), TabColorOf(connection.folder));
-    m_hosted.push_back(std::move(hosted));
-    ShowTab(static_cast<std::size_t>(tab));
-}
-
-void CHubFrame::ShowTab(std::optional<std::size_t> index)
-{
-    if (index)
-        m_tabs.SetCurSel(static_cast<int>(*index));
-    PlaceHosted();
-    UpdateTitle();
+    m_started.push_back(std::move(started));
     UpdateStatus();
-    if (index)
-        m_hosted[*index]->Activate();
 }
 
-void CHubFrame::PlaceHosted()
+// A SQLane closed by its user, or that ended otherwise, leaves the count of the open ones.
+void CHubFrame::WatchStarted()
 {
-    if (!m_tabs.GetSafeHwnd() || m_hosted.empty())
+    const auto ended = std::remove_if(m_started.begin(), m_started.end(), [](const auto& started) { return started->HasExited(); });
+    if (ended == m_started.end())
         return;
-    const CRect area = m_tabs.PageRect();
-    const int current = m_tabs.GetCurSel();
-    for (std::size_t tab = 0; tab < m_hosted.size(); ++tab)
-        m_hosted[tab]->Place(area, static_cast<int>(tab) == current && !IsIconic());
-}
-
-void CHubFrame::WatchHosted()
-{
-    const int current = m_tabs.GetCurSel();
-    bool changed = false;
-    for (std::size_t tab = 0; tab < m_hosted.size(); ++tab)
-    {
-        if (!m_hosted[tab]->TryAdopt(m_hWnd))
-            continue;
-        changed = true;
-        if (static_cast<int>(tab) == current)
-            m_hosted[tab]->Activate();
-    }
-    bool shownExited = false;
-    for (std::size_t tab = m_hosted.size(); tab-- > 0;)
-    {
-        if (!m_hosted[tab]->HasExited())
-            continue;
-        const std::optional<int> selected = m_tabs.GetCurSel() >= 0 ? std::optional<int>(m_tabs.GetCurSel()) : std::nullopt;
-        shownExited = shownExited || selected == std::optional<int>(static_cast<int>(tab));
-        const TabClosing closing = { m_hosted.size(), tab, selected ? std::optional<std::size_t>(static_cast<std::size_t>(*selected)) : std::nullopt };
-        m_tabs.DeleteItem(static_cast<int>(tab));
-        m_hosted.erase(m_hosted.begin() + static_cast<std::ptrdiff_t>(tab));
-        if (const std::optional<std::size_t> next = TabAfterClose(closing))
-            m_tabs.SetCurSel(static_cast<int>(*next));
-        changed = true;
-    }
-    if (!changed)
-        return;
-    ShowTab(std::nullopt);
-    // The SQLane shown had the focus: the one now shown takes it, unless the user went to another program.
-    const int shown = m_tabs.GetCurSel();
-    HWND foreground = ::GetForegroundWindow();
-    if (shownExited && shown >= 0 && (!foreground || foreground == m_hWnd))
-        m_hosted[static_cast<std::size_t>(shown)]->Activate();
+    m_started.erase(ended, m_started.end());
+    UpdateStatus();
 }
 
 void CHubFrame::OnTimer(UINT_PTR timerId)
@@ -369,39 +276,12 @@ void CHubFrame::OnTimer(UINT_PTR timerId)
         CFrameWnd::OnTimer(timerId);
         return;
     }
-    // While one of the Hub's message boxes is open, its own message loop still runs this timer; the tabs
-    // and the frame must stay as the code that opened the box left them.
+    // While one of the Hub's message boxes is open, its own message loop still runs this timer; the tree
+    // must stay as the code that opened the box left it.
     if (m_modal)
         return;
-    WatchHosted();
+    WatchStarted();
     WatchCatalog();
-    if (!m_closing)
-        return;
-    if (m_hosted.empty())
-    {
-        DestroyWindow();
-        return;
-    }
-    // A SQLane whose user cancelled its prompt keeps the Hub open with it.
-    const bool refused = std::any_of(m_hosted.begin(), m_hosted.end(), [](const auto& hosted) { return hosted->RefusedToClose(); });
-    if (!refused)
-        return;
-    m_closing = false;
-    for (const auto& hosted : m_hosted)
-        hosted->ForgetCloseRequest();
-}
-
-void CHubFrame::OnClose()
-{
-    if (m_hosted.empty())
-    {
-        CFrameWnd::OnClose();
-        return;
-    }
-    // The Hub goes once every SQLane has gone; each may first ask to save its scripts.
-    m_closing = true;
-    for (const auto& hosted : m_hosted)
-        hosted->RequestClose();
 }
 
 void CHubFrame::OnExit()
@@ -409,18 +289,10 @@ void CHubFrame::OnExit()
     PostMessage(WM_CLOSE);
 }
 
-void CHubFrame::OnMove(int x, int y)
-{
-    CFrameWnd::OnMove(x, y);
-    PlaceHosted();
-}
-
 void CHubFrame::OnSetFocus(CWnd* /*oldWnd*/)
 {
-    if (m_treeShown && m_tree.GetSafeHwnd())
+    if (m_tree.GetSafeHwnd())
         m_tree.SetFocus();
-    else if (m_tabs.GetSafeHwnd())
-        m_tabs.SetFocus();
 }
 
 void CHubFrame::OnRefresh()
@@ -428,28 +300,9 @@ void CHubFrame::OnRefresh()
     Reload(CurrentSelection(), ReloadCause::User);
 }
 
-void CHubFrame::OnCloseTab()
-{
-    const int current = m_tabs.GetCurSel();
-    if (current >= 0)
-        m_hosted[static_cast<std::size_t>(current)]->RequestClose();
-}
-
-void CHubFrame::OnUpdateCloseTab(CCmdUI* cmdUI)
-{
-    cmdUI->Enable(m_tabs.GetCurSel() >= 0);
-}
-
-LRESULT CHubFrame::OnCloseTabAt(WPARAM index, LPARAM)
-{
-    if (index < m_hosted.size())
-        m_hosted[index]->RequestClose();
-    return 0;
-}
-
 void CHubFrame::OnAbout()
 {
-    Ask(L"SQLane Hub " _CRT_WIDE(SQLTOOLS_VERSION_STR) L"\n\nOpens each saved connection of SQLane in its own tab.", MB_OK | MB_ICONINFORMATION);
+    Ask(L"SQLane Hub " _CRT_WIDE(SQLTOOLS_VERSION_STR) L"\n\nStarts SQLane on the saved connections, each in its own window.", MB_OK | MB_ICONINFORMATION);
 }
 
 int CHubFrame::Ask(const std::wstring& text, UINT type)
@@ -492,13 +345,6 @@ void CHubFrame::OnTreeSelChanged(NMHDR* /*header*/, LRESULT* result)
     UpdateStatus();
 }
 
-void CHubFrame::OnTabSelChange(NMHDR* /*header*/, LRESULT* result)
-{
-    *result = 0;
-    const int current = m_tabs.GetCurSel();
-    ShowTab(current >= 0 ? std::optional<std::size_t>(static_cast<std::size_t>(current)) : std::nullopt);
-}
-
 void CHubFrame::UpdateStatus()
 {
     if (!m_status.GetSafeHwnd())
@@ -525,14 +371,6 @@ void CHubFrame::UpdateStatus()
         folder = L"No connections.xml: start SQLane once to create it.";
     m_status.SetPaneText(CHubStatusBar::Folder, folder);
     m_status.SetPaneText(CHubStatusBar::Client, client);
-    m_status.SetPaneText(CHubStatusBar::Open, std::to_wstring(m_hosted.size()) + L" open");
+    m_status.SetPaneText(CHubStatusBar::Open, std::to_wstring(m_started.size()) + L" open");
 }
 
-void CHubFrame::UpdateTitle()
-{
-    const int current = m_tabs.GetCurSel();
-    std::wstring title = L"SQLane Hub";
-    if (current >= 0 && static_cast<std::size_t>(current) < m_hosted.size())
-        title += L" - " + LabelOf(m_hosted[static_cast<std::size_t>(current)]->Connection());
-    SetWindowText(title.c_str());
-}

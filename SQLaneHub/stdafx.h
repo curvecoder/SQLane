@@ -1,5 +1,5 @@
-// SQLane Hub: the window that lists the saved connections and shows one SQLane per connection in a tab
-// (roadmap item 11). Built with MFC like SQLane, statically, so that it runs from the folder of SQLane.exe.
+// SQLane Hub: the window that lists the saved connections and starts SQLane on them, each in its own window
+// (roadmap items 11 and 13). Built with MFC like SQLane, statically, so that it runs from the folder of SQLane.exe.
 
 #pragma once
 

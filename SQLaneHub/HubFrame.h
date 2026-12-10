@@ -1,15 +1,14 @@
-// The window of SQLane Hub: a search box over the tree of the saved connections on the left, a splitter, a
-// tab per SQLane on the right. HubFrame.cpp hosts the SQLanes and follows connections.xml;
+// The window of SQLane Hub: a search box over the tree of the saved connections. Each connection opened
+// starts a SQLane in its own window. HubFrame.cpp starts the SQLanes and follows connections.xml;
 // HubFrameEditing.cpp holds the commands that change the file; HubFrameLayout.cpp places the panes and
-// runs the splitter and the search.
+// runs the search.
 
 #pragma once
 
 #include "ConnectionsXmlFile.h"
-#include "HostedSQLane.h"
 #include "HubStatusBar.h"
-#include "HubTabStrip.h"
 #include "HubTree.h"
+#include "StartedSQLane.h"
 
 #include <cstddef>
 #include <memory>
@@ -31,18 +30,12 @@ protected:
 
     afx_msg int OnCreate(LPCREATESTRUCT createStruct);
     afx_msg void OnSetFocus(CWnd* oldWnd);
-    afx_msg void OnMove(int x, int y);
     afx_msg void OnTimer(UINT_PTR timerId);
-    afx_msg void OnClose();
     afx_msg void OnRefresh();
-    afx_msg void OnCloseTab();
-    afx_msg void OnUpdateCloseTab(CCmdUI* cmdUI);
     afx_msg void OnAbout();
     afx_msg void OnExit();
     afx_msg void OnTreeOpen(NMHDR* header, LRESULT* result);
     afx_msg void OnTreeSelChanged(NMHDR* header, LRESULT* result);
-    afx_msg void OnTabSelChange(NMHDR* header, LRESULT* result);
-    afx_msg LRESULT OnCloseTabAt(WPARAM index, LPARAM);
 
     afx_msg void OnOpen();
     afx_msg void OnUpdateOpen(CCmdUI* cmdUI);
@@ -60,24 +53,16 @@ protected:
     afx_msg void OnTreeEndLabelEdit(NMHDR* header, LRESULT* result);
     afx_msg LRESULT OnTreeDrop(WPARAM item, LPARAM folder);
     afx_msg LRESULT OnRenameFolder(WPARAM, LPARAM);
-    afx_msg BOOL OnSetCursor(CWnd* window, UINT hitTest, UINT message);
-    afx_msg void OnLButtonDown(UINT flags, CPoint point);
-    afx_msg void OnLButtonDblClk(UINT flags, CPoint point);
-    afx_msg void OnMouseMove(UINT flags, CPoint point);
-    afx_msg void OnLButtonUp(UINT flags, CPoint point);
-    afx_msg void OnCaptureChanged(CWnd* window);
     afx_msg void OnSearchChange();
     afx_msg void OnFind();
     afx_msg void OnSearchFocus();
-    afx_msg void OnToggleTree();
-    afx_msg void OnUpdateToggleTree(CCmdUI* cmdUI);
     afx_msg void OnMoveTo(UINT id);
     afx_msg BOOL OnEraseBkgnd(CDC* dc);
     DECLARE_MESSAGE_MAP()
 
 private:
     // Set for the time a message box, a dialog or a menu of the Hub is open: their own message loops still
-    // run the timer, which must then leave the tabs and the tree as they are.
+    // run the timer, which must then leave the tree as it is.
     class ModalScope
     {
     public:
@@ -114,13 +99,8 @@ private:
     std::optional<std::size_t> SelectedConnection() const;
     void OpenConnection(std::size_t index);
     std::optional<std::wstring> EnvironmentFor(const ConnectProfiles::HubConnection& connection);
-    std::optional<COLORREF> TabColorOf(const ConnectProfiles::FolderPath& folder) const;
-    void UpdateTabColors();
-    void ShowTab(std::optional<std::size_t> index);
-    void PlaceHosted();
-    void WatchHosted();
+    void WatchStarted();
     void UpdateStatus();
-    void UpdateTitle();
 
     void SetUpLayout();
     CRect PaneArea() const;
@@ -128,8 +108,6 @@ private:
     void FillTree();
     void ClearSearch();
     bool HandleSearchKey(const MSG& message);
-    void MoveSplitter(int x);
-    void ShowTree(bool shown);
     void AppendMoveTo(CMenu& popup);
 
     bool ApplyEdit(const ConnectProfiles::CatalogEdit& edit);
@@ -141,18 +119,12 @@ private:
 
     CEdit m_search;
     CHubTree m_tree;
-    CHubTabStrip m_tabs;
     CHubStatusBar m_status;
     CFont m_font;
     CFont m_iconFont;
     int m_searchHeight = 0;
     CRect m_searchBox;         // the rounded box drawn around the search box and its magnifier
-    int m_treeWidth = 0;       // at 96 dpi, as stored in the registry
-    CRect m_splitter;          // the gap between the tree and the tabs, in client coordinates
-    int m_dragOffset = 0;      // where the splitter was grabbed, from its left edge
-    bool m_dragging = false;
     bool m_searching = false;  // the search box holds more than blanks
-    bool m_treeShown = true;   // View > Connections Pane: hidden, the tabs take the whole width
     // What the Move To submenu last opened acts on, and the folder of each of its commands.
     TreeSelection m_moveSource;
     std::vector<ConnectProfiles::FolderPath> m_moveTargets;
@@ -165,7 +137,6 @@ private:
     unsigned m_watchTicks = 0;
     ConnectProfiles::HubCatalog m_catalog;
     std::optional<PendingRename> m_pendingRename;
-    std::vector<std::unique_ptr<HostedSQLane>> m_hosted;
-    bool m_closing = false;
+    std::vector<std::unique_ptr<StartedSQLane>> m_started;
     bool m_modal = false;
 };
