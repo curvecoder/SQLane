@@ -98,14 +98,12 @@
     <ClCompile Include="ConnectionPropertiesDlg.cpp" />
     <ClCompile Include="ConnectionsXmlFile.cpp" />
     <ClCompile Include="FolderPropertiesDlg.cpp" />
-    <ClCompile Include="HostedSQLane.cpp" />
     <ClCompile Include="HubApp.cpp" />
     <ClCompile Include="HubFrame.cpp" />
     <ClCompile Include="HubFrameEditing.cpp" />
     <ClCompile Include="HubFrameLayout.cpp" />
     <ClCompile Include="HubStatusBar.cpp" />
     <ClCompile Include="HubProbeRun.cpp" />
-    <ClCompile Include="HubTabStrip.cpp" />
     <ClCompile Include="HubTree.cpp" />
     <ClCompile Include="HubTreeDrag.cpp" />
     <ClCompile Include="LauncherFileReader.cpp" />
@@ -113,6 +111,7 @@
     <ClCompile Include="OracleClientsDlg.cpp" />
     <ClCompile Include="ProbeResultDlg.cpp" />
     <ClCompile Include="stdafx.cpp" />
+    <ClCompile Include="StartedSQLane.cpp" />
     <ClCompile Include="SystemErrorText.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -151,12 +150,10 @@
     <ClInclude Include="ConnectionsXmlFile.h" />
     <ClInclude Include="FolderColorRef.h" />
     <ClInclude Include="FolderPropertiesDlg.h" />
-    <ClInclude Include="HostedSQLane.h" />
     <ClInclude Include="HubFrame.h" />
     <ClInclude Include="HubProbeRun.h" />
     <ClInclude Include="HubColors.h" />
     <ClInclude Include="HubStatusBar.h" />
-    <ClInclude Include="HubTabStrip.h" />
     <ClInclude Include="HubTree.h" />
     <ClInclude Include="HubTreeDrag.h" />
     <ClInclude Include="LauncherFileReader.h" />
@@ -165,6 +162,7 @@
     <ClInclude Include="ProbeResultDlg.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="stdafx.h" />
+    <ClInclude Include="StartedSQLane.h" />
     <ClInclude Include="SystemErrorText.h" />
   </ItemGroup>
   <ItemGroup>

@@ -1,0 +1,40 @@
+// A SQLane started by the Hub on a connection. It runs in its own ordinary window, as if started alone:
+// the Hub only keeps its process, to know the connections open and to bring one back to the foreground.
+
+#pragma once
+
+#include "ConnectData/HubCatalog.h"
+#include "ConnectData/HubCatalogEdits.h"
+
+#include <memory>
+#include <string>
+
+class StartedSQLane
+{
+public:
+    // Starts `commandLine` with the environment block `environment`; nothing, with `error` set, when
+    // Windows refuses.
+    static std::unique_ptr<StartedSQLane> Start(const std::wstring& commandLine, const std::wstring& environment,
+                                                const ConnectProfiles::HubConnection& connection,
+                                                const ConnectProfiles::ConnectionKey& key, std::wstring& error);
+
+    StartedSQLane(HANDLE process, DWORD processId, ConnectProfiles::HubConnection connection, ConnectProfiles::ConnectionKey key);
+    ~StartedSQLane();
+    StartedSQLane(const StartedSQLane&) = delete;
+    StartedSQLane& operator=(const StartedSQLane&) = delete;
+
+    const ConnectProfiles::HubConnection& Connection() const { return m_connection; }
+    // The connection in connections.xml when it was started, to find it again in the file read anew.
+    const ConnectProfiles::ConnectionKey& Key() const { return m_key; }
+    bool HasExited() const;
+
+    // Brings the main window of the SQLane to the foreground, restored if minimized; does nothing while
+    // the SQLane has not shown it yet.
+    void Activate() const;
+
+private:
+    HANDLE m_process;
+    DWORD m_processId;
+    ConnectProfiles::HubConnection m_connection;
+    ConnectProfiles::ConnectionKey m_key;
+};

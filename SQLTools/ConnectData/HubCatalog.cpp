@@ -187,12 +187,6 @@ FolderNode BuildHubTree(const std::vector<FolderSettings>& declaredFolders,
     return root;
 }
 
-int SplitPosition(int requested, const SplitBounds& bounds)
-{
-    const int widest = (std::max)(bounds.minimumPane, bounds.available - bounds.minimumPane);
-    return std::clamp(requested, bounds.minimumPane, widest);
-}
-
 std::wstring SQLaneCommandLine(std::wstring_view executable, const ProfileReference& reference)
 {
     return QuotedArgument(executable) + L" " + QuotedArgument(L"/profile=" + reference.ToString());
@@ -206,42 +200,6 @@ std::optional<std::wstring> ConnectionsFile(const SettingsFolders& folders, cons
         }
     }
     return std::nullopt;
-}
-
-std::optional<std::size_t> TabAfterClose(const TabClosing& closing)
-{
-    if (closing.count <= 1) {
-        return std::nullopt;
-    }
-    const std::size_t left = closing.count - 1;
-    if (!closing.selected.has_value()) {
-        return 0;
-    }
-    const std::size_t selected = *closing.selected;
-    if (closing.closed < selected) {
-        return selected - 1;
-    }
-    if (closing.closed > selected) {
-        return selected;
-    }
-    return std::min(selected, left - 1);
-}
-
-bool CloseRefusalWatch::Observe(const ClosingObservation& observation)
-{
-    if (observation.promptShown) {
-        m_sawPrompt = true;
-        m_idleSince.reset();
-        return false;
-    }
-    if (!m_sawPrompt || !observation.responsive) {
-        m_idleSince.reset();
-        return false;
-    }
-    if (!m_idleSince.has_value()) {
-        m_idleSince = observation.nowMs;
-    }
-    return observation.nowMs - *m_idleSince >= RefusalDelayMs;
 }
 
 } // namespace ConnectProfiles

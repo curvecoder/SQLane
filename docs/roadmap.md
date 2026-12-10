@@ -26,7 +26,7 @@ SQLTools stands out for one thing: it is a light, native and fast Oracle tool. T
 | 9 | Schema comparison between two databases | 3 | High | Kept |
 | 10 | Favourites: files and connections | 2 | Medium | Kept |
 | 11 | Host window: list of connections, one SQLane per connection in tabs, Oracle client per connection | 3 | High | Kept |
-| 13 | Session switcher: the Hub starts SQLane without hosting it, lists the open sessions and brings one forward from a global shortcut | 2 to 3 | High | Kept (2026-12-10) |
+| 13 | Session switcher: the Hub starts SQLane without hosting it, lists the open sessions and brings one forward from a global shortcut | 2 to 3 | High | Lot 1 done (2026-12-10) |
 | — | Local AI model | — | — | Set aside for now (decision of 2026-11-25) |
 | — | Other databases (PostgreSQL, SQLite) | 5 | Medium | Deferred |
 | — | Multi-connection SQLane (several connections in one SQLane) | 5 | High | Deferred |
@@ -219,7 +219,7 @@ Requested on 2026-12-10: the aim of SQLane Hub is to find one's SQLane sessions 
 - **Open sessions list**: in the Hub, under the tree or in a pane on the right, one row per SQLane started by the Hub: connection, colour of its folder, and possibly the active script. Double-clicking a row brings that SQLane to the foreground, restored if minimized. Double-clicking a connection already open brings it forward instead of starting another, or offers both.
 - **Global shortcut**: the Hub runs in the background, in the notification area, and registers a shortcut (Ctrl+Alt+S, to be confirmed) that opens, in the middle of the screen, a small window like Alt+Tab listing only the SQLane: arrows or a few letters typed to filter (`prod`, `scott`), Enter to switch, Escape to close. In the Hub rather than in a separate exe: the Hub knows the SQLane it started, with their connection and folder, where a separate program would have to guess them from window titles.
 - **Title of SQLane**: a short title such as `scott@prod – script.sql`, so that the taskbar and Alt+Tab are readable even without the Hub.
-- **Lots**: 1. stop hosting (SQLane started as an ordinary window, tabs removed); 2. open sessions list; 3. global shortcut and switcher; 4. title of SQLane. The activity log (2026-12-10) stays.
+- **Lots**: 1. stop hosting (SQLane started as an ordinary window, tabs removed; done on 2026-12-10, the Hub reduced to the search box and the tree, closing it leaving the SQLane open); 2. open sessions list; 3. global shortcut and switcher; 4. title of SQLane. The activity log (2026-12-10) stays.
 
 ## Third-party libraries
 

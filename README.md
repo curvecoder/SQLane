@@ -28,7 +28,7 @@ SQLane keeps its own settings (`%APPDATA%\SQLane` and `HKCU\Software\SQLane`), s
 - **Defects fixed.** Each fix starts with a test that reproduces the defect. Examples: grid edits written to the wrong column when the `SELECT` used an alias, numbers formatted unlike Oracle's `TO_CHAR`, and the password visible on the command line of "Execute in SQL*Plus".
 - **Stored passwords.** They are protected by your Windows account (DPAPI) when no master password is set. With a master password, the key is derived with PBKDF2-HMAC-SHA256 and values are encrypted with AES-256-GCM. See [docs/architecture.md](docs/architecture.md#security).
 - **Interface.** Flat theme, redrawn 32-bit toolbar icons (Fluent UI System Icons), Segoe UI dialogs, and scaling to the DPI of the primary screen.
-- **SQLane Hub.** `SQLaneHub.exe` arranges the saved connections in a tree of coloured folders and opens each one in its own SQLane, in a tab, with the Oracle client chosen for it (`PATH`, `TNS_ADMIN`, `NLS_LANG`). It replaces `sqlt-launcher`. See the [user guide](docs/user-guide.md).
+- **SQLane Hub.** `SQLaneHub.exe` arranges the saved connections in a tree of coloured folders and opens each one in its own SQLane window, with the Oracle client chosen for it (`PATH`, `TNS_ADMIN`, `NLS_LANG`). It replaces `sqlt-launcher`. See the [user guide](docs/user-guide.md).
 - **Markdown export.** Copy or export a result grid or an explain plan as a GitHub Flavored Markdown table.
 - **Tested core.** The parts of the code that do not depend on MFC are built with CMake, under strict warnings, and covered by unit tests on Windows and Linux.
 

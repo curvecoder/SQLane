@@ -1,4 +1,4 @@
-// The properties of a folder: its name, the colour of the tabs of its connections and the Oracle client
+// The properties of a folder: its name, the colour of its icon in the tree and the Oracle client
 // given to a connection moved into it. OK hands them to the frame, which writes them to connections.xml;
 // the dialog stays open when the change is refused, so that the user can correct it.
 
