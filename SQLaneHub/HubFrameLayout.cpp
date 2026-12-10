@@ -19,6 +19,7 @@ namespace
     constexpr int kSearchIconWidth = 26;
     constexpr const wchar_t* kLayoutSection = L"Layout";
     constexpr const wchar_t* kTreeWidthEntry = L"TreeWidth";
+    constexpr const wchar_t* kTreeShownEntry = L"TreeShown";
     // The magnifier of Segoe MDL2 Assets, a font of Windows 10 and 11.
     constexpr wchar_t kSearchGlyph = L'\uE721';
 
@@ -52,6 +53,7 @@ void CHubFrame::SetUpLayout()
     wcscpy_s(icon.lfFaceName, L"Segoe MDL2 Assets");
     m_iconFont.CreateFontIndirect(&icon);
     m_treeWidth = static_cast<int>(AfxGetApp()->GetProfileInt(kLayoutSection, kTreeWidthEntry, kDefaultTreeWidth));
+    m_treeShown = AfxGetApp()->GetProfileInt(kLayoutSection, kTreeShownEntry, 1) != 0;
     // Windows 11 gives the title bar a grey of its own: white, the frame reads as one surface with the menu
     // bar. Windows 10 does not know the attribute and keeps its caption; high contrast keeps the system's.
     if (!HubColors::UsesSystemColors())
@@ -79,6 +81,20 @@ void CHubFrame::RecalcLayout(BOOL notify)
     GetClientRect(client);
     const CRect area = PaneArea();
     m_status.MoveWindow(client.left, area.bottom, client.Width(), client.bottom - area.bottom);
+    m_search.ShowWindow(m_treeShown ? SW_SHOW : SW_HIDE);
+    m_tree.ShowWindow(m_treeShown ? SW_SHOW : SW_HIDE);
+    m_tabs.SetEmptyHint(m_treeShown ? L"Double-click a connection to open it"
+                                    : L"Ctrl+B or View > Connections Pane shows the connections");
+    if (!m_treeShown)
+    {
+        // Empty, the search box and the splitter are neither drawn nor grabbed.
+        m_searchBox.SetRectEmpty();
+        m_splitter.SetRectEmpty();
+        m_tabs.MoveWindow(area);
+        Invalidate();
+        PlaceHosted();
+        return;
+    }
     const int gap = Scaled(kGap);
     const int padding = Scaled(kPadding);
     const int treeWidth = SplitPosition(Scaled(m_treeWidth), { area.Width() - gap, Scaled(kMinimumPane) });
@@ -233,8 +249,39 @@ void CHubFrame::OnSearchChange()
 
 void CHubFrame::OnFind()
 {
+    ShowTree(true);
     m_search.SetFocus();
     m_search.SetSel(0, -1);
+}
+
+void CHubFrame::OnToggleTree()
+{
+    ShowTree(!m_treeShown);
+}
+
+void CHubFrame::OnUpdateToggleTree(CCmdUI* cmdUI)
+{
+    cmdUI->SetCheck(m_treeShown ? 1 : 0);
+}
+
+void CHubFrame::ShowTree(bool shown)
+{
+    if (shown == m_treeShown)
+        return;
+    m_treeShown = shown;
+    AfxGetApp()->WriteProfileInt(kLayoutSection, kTreeShownEntry, shown ? 1 : 0);
+    RecalcLayout();
+    if (shown)
+    {
+        m_tree.SetFocus();
+        return;
+    }
+    // The focus would stay in a hidden window: it goes to the SQLane shown, or to the tabs without one.
+    const int current = m_tabs.GetCurSel();
+    if (current >= 0 && static_cast<std::size_t>(current) < m_hosted.size())
+        m_hosted[static_cast<std::size_t>(current)]->Activate();
+    else
+        m_tabs.SetFocus();
 }
 
 // Down and Enter go from the search box to the connections found; Escape empties the box, from the box or

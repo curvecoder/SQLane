@@ -215,6 +215,26 @@ std::vector<FolderPath> ShownFolders(const HubCatalog& catalog)
     return folders;
 }
 
+std::vector<MoveTarget> ConnectionMoveTargets(const HubCatalog& catalog, const FolderPath& current)
+{
+    const std::vector<FolderPath> folders = ShownFolders(catalog);
+    std::vector<MoveTarget> targets;
+    targets.reserve(folders.size());
+    std::transform(folders.begin(), folders.end(), std::back_inserter(targets),
+                   [&current](const FolderPath& folder) { return MoveTarget{folder, folder == current}; });
+    return targets;
+}
+
+std::vector<MoveTarget> FolderMoveTargets(const HubCatalog& catalog, const FolderPath& folder)
+{
+    std::vector<MoveTarget> targets = ConnectionMoveTargets(catalog, folder.Parent());
+    targets.erase(
+        std::remove_if(targets.begin(), targets.end(),
+                       [&folder](const MoveTarget& target) { return target.folder.IsWithin(folder); }),
+        targets.end());
+    return targets;
+}
+
 EditRefusal CreateFolder(HubCatalog& catalog, const FolderPath& parent, std::wstring_view name)
 {
     const ChildNaming naming = FreeChild(catalog, parent, name);

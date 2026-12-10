@@ -14,6 +14,8 @@ class CHubTabStrip : public CTabCtrl
 public:
     void InsertTab(int index, const CString& label, std::optional<COLORREF> color);
     void SetTabColor(int index, std::optional<COLORREF> color);
+    // The text shown with no tab open, which names how to open a connection.
+    void SetEmptyHint(const CString& hint);
     // Where the SQLane of the current tab goes, in screen coordinates: the strip below the row of tabs.
     CRect PageRect() const;
 
@@ -41,4 +43,5 @@ private:
     int m_pressedCross = -1;
     int m_hotTab = -1;
     bool m_tracking = false;
+    CString m_emptyHint;
 };

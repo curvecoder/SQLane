@@ -208,9 +208,63 @@ void CHubFrame::ShowTreeMenu(CPoint screenPoint)
     if (!popup)
         return;
     popup->SetDefaultItem(ID_HUB_OPEN);
+    AppendMoveTo(*popup);
     const ModalScope modal(m_modal);
     // The command chosen is posted, so it runs once the menu is closed, outside the modal scope.
     popup->TrackPopupMenu(TPM_LEFTALIGN | TPM_RIGHTBUTTON, screenPoint.x, screenPoint.y, this);
+}
+
+// Move To lists every folder, also those a search hides, where dragging cannot reach them. It is put before
+// the last separator, above Properties.
+void CHubFrame::AppendMoveTo(CMenu& popup)
+{
+    m_moveTargets.clear();
+    HTREEITEM item = m_tree.GetSelectedItem();
+    std::vector<MoveTarget> targets;
+    if (const std::optional<std::size_t> index = m_tree.ConnectionOf(item))
+    {
+        m_moveSource = { KeyOf(m_catalog, *index), std::nullopt };
+        targets = ConnectionMoveTargets(m_catalog, m_catalog.connections[*index].folder);
+    }
+    else if (m_tree.IsFolder(item) && !m_tree.FolderOf(item).IsRoot())
+    {
+        m_moveSource = { std::nullopt, m_tree.FolderOf(item) };
+        targets = FolderMoveTargets(m_catalog, m_tree.FolderOf(item));
+    }
+    if (targets.empty())
+        return;
+    CMenu folders;
+    folders.CreatePopupMenu();
+    const std::size_t room = ID_HUB_MOVE_TO_LAST - ID_HUB_MOVE_TO_FIRST + 1;
+    for (std::size_t index = 0; index < targets.size() && index < room; ++index)
+    {
+        const FolderPath& folder = targets[index].folder;
+        std::wstring label = folder.IsRoot() ? std::wstring(L"(no folder)") : folder.ToString();
+        // A '&' in a folder name would otherwise underline the next letter.
+        for (std::size_t at = label.find(L'&'); at != std::wstring::npos; at = label.find(L'&', at + 2))
+            label.insert(at, 1, L'&');
+        const UINT flags = MF_STRING | (targets[index].current ? MF_CHECKED | MF_GRAYED : 0);
+        folders.AppendMenu(flags, ID_HUB_MOVE_TO_FIRST + static_cast<UINT>(index), label.c_str());
+        m_moveTargets.push_back(folder);
+    }
+    const int position = popup.GetMenuItemCount() - 2;
+    popup.InsertMenu(position, MF_BYPOSITION | MF_POPUP | MF_STRING, reinterpret_cast<UINT_PTR>(folders.Detach()), L"&Move To");
+}
+
+void CHubFrame::OnMoveTo(UINT id)
+{
+    const std::size_t index = id - ID_HUB_MOVE_TO_FIRST;
+    if (index >= m_moveTargets.size())
+        return;
+    const FolderPath target = m_moveTargets[index];
+    if (m_moveSource.connection)
+    {
+        // Found again by its key: the catalog may have been read anew since the menu opened.
+        if (const std::optional<std::size_t> connection = FindConnection(m_catalog, *m_moveSource.connection))
+            MoveConnectionTo(*connection, target);
+    }
+    else if (m_moveSource.folder)
+        MoveFolderTo(*m_moveSource.folder, target);
 }
 
 void CHubFrame::OnTreeRightClick(NMHDR* /*header*/, LRESULT* result)

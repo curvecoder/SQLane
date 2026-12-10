@@ -64,6 +64,17 @@ struct ConnectionKey {
 // Every folder shown, the root first, then each folder before its subfolders, in the order of the tree.
 [[nodiscard]] std::vector<FolderPath> ShownFolders(const HubCatalog& catalog);
 
+// A folder offered by Move To, and whether it is where the item already is.
+struct MoveTarget {
+    FolderPath folder;
+    bool current = false;
+};
+// The folders a connection in `current` may move to: every folder shown, whatever the search hides.
+[[nodiscard]] std::vector<MoveTarget> ConnectionMoveTargets(const HubCatalog& catalog,
+                                                            const FolderPath& current);
+// The folders `folder` may move into: every folder shown but itself and its subfolders.
+[[nodiscard]] std::vector<MoveTarget> FolderMoveTargets(const HubCatalog& catalog, const FolderPath& folder);
+
 // Each edit either changes the catalog and returns nothing, or leaves it as it was and returns the reason,
 // in the words shown to the user.
 using EditRefusal = std::optional<std::wstring>;

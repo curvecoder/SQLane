@@ -102,6 +102,9 @@ BEGIN_MESSAGE_MAP(CHubFrame, CFrameWnd)
     ON_EN_KILLFOCUS(kSearchId, &CHubFrame::OnSearchFocus)
     ON_WM_ERASEBKGND()
     ON_COMMAND(ID_HUB_FIND, &CHubFrame::OnFind)
+    ON_COMMAND(ID_HUB_TOGGLE_TREE, &CHubFrame::OnToggleTree)
+    ON_UPDATE_COMMAND_UI(ID_HUB_TOGGLE_TREE, &CHubFrame::OnUpdateToggleTree)
+    ON_COMMAND_RANGE(ID_HUB_MOVE_TO_FIRST, ID_HUB_MOVE_TO_LAST, &CHubFrame::OnMoveTo)
 END_MESSAGE_MAP()
 
 int CHubFrame::Scaled(int value) const
@@ -413,8 +416,10 @@ void CHubFrame::OnMove(int x, int y)
 
 void CHubFrame::OnSetFocus(CWnd* /*oldWnd*/)
 {
-    if (m_tree.GetSafeHwnd())
+    if (m_treeShown && m_tree.GetSafeHwnd())
         m_tree.SetFocus();
+    else if (m_tabs.GetSafeHwnd())
+        m_tabs.SetFocus();
 }
 
 void CHubFrame::OnRefresh()
