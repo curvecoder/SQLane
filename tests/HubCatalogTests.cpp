@@ -18,6 +18,7 @@
 
 using ConnectProfiles::BuildHubTree;
 using ConnectProfiles::ConnectionsFile;
+using ConnectProfiles::FolderColor;
 using ConnectProfiles::FolderNode;
 using ConnectProfiles::FolderPath;
 using ConnectProfiles::FolderSettings;
@@ -26,8 +27,13 @@ using ConnectProfiles::LabelOf;
 using ConnectProfiles::ProfileReference;
 using ConnectProfiles::ProfileSignature;
 using ConnectProfiles::ReadHubConnection;
+using ConnectProfiles::SessionRow;
+using ConnectProfiles::SessionRows;
+using ConnectProfiles::SessionWindow;
 using ConnectProfiles::SettingsFolders;
 using ConnectProfiles::SQLaneCommandLine;
+using ConnectProfiles::SQLaneTitleConnection;
+using ConnectProfiles::StartedSession;
 
 namespace {
 
@@ -272,4 +278,51 @@ TEST_CASE("ReadHubConnection_WhenUseServiceIsSet_ReadsIt")
 
     CHECK(connection.has_value());
     CHECK(connection.value_or(HubConnection{}).useService);
+}
+
+TEST_CASE("SQLaneTitleConnection_WhenConnected_ReturnsTheConnection")
+{
+    CHECK(SQLaneTitleConnection(L"SCOTT@ORCL - SQLane 2.1.0 x64") ==
+          std::optional<std::wstring>(L"SCOTT@ORCL"));
+    CHECK(SQLaneTitleConnection(L"SQLT_LOW@FREEPDB1:LOCALHOST - SQLane 2.1.0 x64 - {work}") ==
+          std::optional<std::wstring>(L"SQLT_LOW@FREEPDB1:LOCALHOST"));
+}
+
+TEST_CASE("SQLaneTitleConnection_WhenNotConnected_ReturnsNothing")
+{
+    CHECK_FALSE(SQLaneTitleConnection(L"SQLane 2.1.0 x64").has_value());
+    CHECK_FALSE(SQLaneTitleConnection(L"SQLane 2.1.0 x64 - {work}").has_value());
+    CHECK_FALSE(SQLaneTitleConnection(L"").has_value());
+}
+
+TEST_CASE("SessionRows_WhenSQLaneIsConnected_LabelsItByItsTitle")
+{
+    const std::optional<FolderColor> red = FolderColor::Parse(L"#C00000");
+
+    const std::vector<SessionRow> rows = SessionRows({SessionWindow{7, L"SCOTT@TEST - SQLane 2.1.0 x64"}},
+                                                     {StartedSession{7, L"scott@prod", red}});
+
+    CHECK(rows == std::vector<SessionRow>{SessionRow{7, L"SCOTT@TEST", red}});
+}
+
+TEST_CASE("SessionRows_WhenStartedSQLaneIsNotConnectedOrNotShown_KeepsTheLabelOfTheHub")
+{
+    const std::vector<SessionRow> rows =
+        SessionRows({SessionWindow{7, L"SQLane 2.1.0 x64"}}, {StartedSession{7, L"scott@prod", std::nullopt},
+                                                              StartedSession{9, L"app@test", std::nullopt}});
+
+    CHECK(rows == std::vector<SessionRow>{SessionRow{7, L"scott@prod", std::nullopt},
+                                          SessionRow{9, L"app@test", std::nullopt}});
+}
+
+TEST_CASE("SessionRows_WhenSQLaneWasNotStartedByTheHub_ListsItAfterTheOthersByProcess")
+{
+    const std::vector<SessionRow> rows =
+        SessionRows({SessionWindow{30, L"SQLane 2.1.0 x64"}, SessionWindow{12, L"APP@DEV - SQLane 2.1.0 x64"},
+                     SessionWindow{40, L"SCOTT@PROD - SQLane 2.1.0 x64"}},
+                    {StartedSession{40, L"scott@prod", std::nullopt}});
+
+    CHECK(rows == std::vector<SessionRow>{SessionRow{40, L"SCOTT@PROD", std::nullopt},
+                                          SessionRow{12, L"APP@DEV", std::nullopt},
+                                          SessionRow{30, L"SQLane (not connected)", std::nullopt}});
 }

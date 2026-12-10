@@ -9,28 +9,70 @@
 
 namespace
 {
+    // The main window of SQLane: visible, without owner, of a class named after SQLane ("SQLane.MainFrame",
+    // or "Automated SQLane" under /AutomatedTesting). Its dialogs are owned windows of class #32770. The
+    // windows of the Hub itself are left out.
+    bool IsSQLaneMainWindow(HWND window, DWORD processId)
+    {
+        if (processId == ::GetCurrentProcessId() || !::IsWindowVisible(window) || ::GetWindow(window, GW_OWNER))
+            return false;
+        wchar_t className[64] = {};
+        ::GetClassNameW(window, className, static_cast<int>(std::size(className)));
+        return wcsstr(className, L"SQLane") != nullptr;
+    }
+
     struct WindowSearch
     {
         DWORD processId;
         HWND found;
     };
 
-    // The main window of SQLane: visible, without owner, of a class named after SQLane ("SQLane.MainFrame",
-    // or "Automated SQLane" under /AutomatedTesting). Its dialogs are owned windows of class #32770.
     BOOL CALLBACK FindMainWindow(HWND window, LPARAM parameter)
     {
         auto* search = reinterpret_cast<WindowSearch*>(parameter);
         DWORD processId = 0;
         ::GetWindowThreadProcessId(window, &processId);
-        if (processId != search->processId || !::IsWindowVisible(window) || ::GetWindow(window, GW_OWNER))
-            return TRUE;
-        wchar_t className[64] = {};
-        ::GetClassNameW(window, className, static_cast<int>(std::size(className)));
-        if (!wcsstr(className, L"SQLane"))
+        if (processId != search->processId || !IsSQLaneMainWindow(window, processId))
             return TRUE;
         search->found = window;
         return FALSE;
     }
+
+    BOOL CALLBACK CollectMainWindow(HWND window, LPARAM parameter)
+    {
+        auto* found = reinterpret_cast<std::vector<ConnectProfiles::SessionWindow>*>(parameter);
+        DWORD processId = 0;
+        ::GetWindowThreadProcessId(window, &processId);
+        if (!IsSQLaneMainWindow(window, processId))
+            return TRUE;
+        // InternalGetWindowText reads the title Windows keeps, without sending WM_GETTEXT: a SQLane busy with a
+        // long query on its interface thread must not freeze the Hub, which reads the titles four times a second.
+        wchar_t title[256] = {};
+        ::InternalGetWindowText(window, title, static_cast<int>(std::size(title)));
+        found->push_back(ConnectProfiles::SessionWindow{ processId, title });
+        return TRUE;
+    }
+}
+
+std::vector<ConnectProfiles::SessionWindow> FindSQLaneWindows()
+{
+    std::vector<ConnectProfiles::SessionWindow> found;
+    ::EnumWindows(CollectMainWindow, reinterpret_cast<LPARAM>(&found));
+    return found;
+}
+
+void ActivateSQLane(DWORD processId)
+{
+    WindowSearch search = { processId, nullptr };
+    ::EnumWindows(FindMainWindow, reinterpret_cast<LPARAM>(&search));
+    if (!search.found)
+        return;
+    // Asynchronous: a SQLane busy with a long query must not freeze the Hub while it is restored.
+    if (::IsIconic(search.found))
+        ::ShowWindowAsync(search.found, SW_RESTORE);
+    // Windows lets the Hub give the foreground away: the double click that asked for it was the last input.
+    if (!::SetForegroundWindow(search.found))
+        Platform::LogWarning("SQLane pid " + std::to_string(processId) + " could not be brought to the foreground");
 }
 
 std::unique_ptr<StartedSQLane> StartedSQLane::Start(const std::wstring& commandLine, const std::wstring& environment,
@@ -74,16 +116,3 @@ bool StartedSQLane::HasExited() const
     return ::WaitForSingleObject(m_process, 0) == WAIT_OBJECT_0;
 }
 
-void StartedSQLane::Activate() const
-{
-    WindowSearch search = { m_processId, nullptr };
-    ::EnumWindows(FindMainWindow, reinterpret_cast<LPARAM>(&search));
-    if (!search.found)
-        return;
-    // Asynchronous: a SQLane busy with a long query must not freeze the Hub while it is restored.
-    if (::IsIconic(search.found))
-        ::ShowWindowAsync(search.found, SW_RESTORE);
-    // Windows lets the Hub give the foreground away: the double click that asked for it was the last input.
-    if (!::SetForegroundWindow(search.found))
-        Platform::LogWarning("SQLane pid " + std::to_string(m_processId) + " could not be brought to the foreground");
-}

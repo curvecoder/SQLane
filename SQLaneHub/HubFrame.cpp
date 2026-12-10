@@ -22,6 +22,7 @@ namespace
     constexpr UINT kTreeId = 1;
     constexpr UINT kSearchId = 3;
     constexpr UINT kStatusId = 4;
+    constexpr UINT kSessionsId = 5;
     constexpr UINT_PTR kWatchTimer = 1;
     constexpr UINT kWatchPeriod = 250;
     // connections.xml is checked every eighth tick, about every two seconds: SQLane rewrites it seldom.
@@ -66,6 +67,8 @@ BEGIN_MESSAGE_MAP(CHubFrame, CFrameWnd)
     ON_NOTIFY(NM_DBLCLK, kTreeId, &CHubFrame::OnTreeOpen)
     ON_NOTIFY(NM_RETURN, kTreeId, &CHubFrame::OnTreeOpen)
     ON_NOTIFY(TVN_SELCHANGED, kTreeId, &CHubFrame::OnTreeSelChanged)
+    ON_NOTIFY(NM_DBLCLK, kSessionsId, &CHubFrame::OnSessionOpen)
+    ON_NOTIFY(NM_RETURN, kSessionsId, &CHubFrame::OnSessionOpen)
     ON_COMMAND(ID_HUB_OPEN, &CHubFrame::OnOpen)
     ON_UPDATE_COMMAND_UI(ID_HUB_OPEN, &CHubFrame::OnUpdateOpen)
     ON_COMMAND(ID_HUB_NEW_FOLDER, &CHubFrame::OnNewFolder)
@@ -109,6 +112,7 @@ int CHubFrame::OnCreate(LPCREATESTRUCT createStruct)
     // No sunken borders: the panes sit flat on the white of the frame, parted by rules it draws.
     if (!m_search.Create(WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, CRect(), this, kSearchId)
         || !m_tree.Create(treeStyle, CRect(), this, kTreeId)
+        || !m_sessions.Create(this, kSessionsId, m_font)
         || !m_status.Create(this, kStatusId, m_font))
         return -1;
     ::SetWindowTheme(m_tree.m_hWnd, L"Explorer", nullptr);
@@ -239,7 +243,7 @@ void CHubFrame::OpenConnection(std::size_t index)
             // Looked up again: the SQLane may have gone while the question was shown.
             const auto still = std::find_if(m_started.begin(), m_started.end(), [existing](const auto& started) { return started.get() == existing; });
             if (still != m_started.end())
-                (*still)->Activate();
+                ActivateSQLane((*still)->ProcessId());
             return;
         }
     }
@@ -259,14 +263,35 @@ void CHubFrame::OpenConnection(std::size_t index)
     UpdateStatus();
 }
 
-// A SQLane closed by its user, or that ended otherwise, leaves the count of the open ones.
+// The open sessions, read again at each tick: a SQLane started, closed, connected elsewhere, or started
+// without the Hub, shows in the list within a quarter of a second.
 void CHubFrame::WatchStarted()
 {
-    const auto ended = std::remove_if(m_started.begin(), m_started.end(), [](const auto& started) { return started->HasExited(); });
-    if (ended == m_started.end())
+    m_started.erase(std::remove_if(m_started.begin(), m_started.end(), [](const auto& started) { return started->HasExited(); }),
+                    m_started.end());
+    std::vector<StartedSession> started;
+    started.reserve(m_started.size());
+    for (const auto& sqlane : m_started)
+    {
+        // The folder as connections.xml has it now: the connection may have been moved since it was opened.
+        const std::optional<std::size_t> index = FindConnection(m_catalog, sqlane->Key());
+        const FolderPath& folder = index ? m_catalog.connections[*index].folder : sqlane->Connection().folder;
+        started.push_back(StartedSession{ sqlane->ProcessId(), LabelOf(sqlane->Connection()), InheritedColor(m_catalog.folders, folder) });
+    }
+    const std::vector<SessionRow> rows = SessionRows(FindSQLaneWindows(), started);
+    m_sessions.Show(rows);
+    if (rows.size() == m_sessionCount)
         return;
-    m_started.erase(ended, m_started.end());
+    m_sessionCount = rows.size();
     UpdateStatus();
+    InvalidateRect(m_sessionsTitle);
+}
+
+void CHubFrame::OnSessionOpen(NMHDR* /*header*/, LRESULT* result)
+{
+    *result = 0;
+    if (const std::optional<DWORD> process = m_sessions.SelectedProcess())
+        ActivateSQLane(*process);
 }
 
 void CHubFrame::OnTimer(UINT_PTR timerId)
@@ -371,6 +396,6 @@ void CHubFrame::UpdateStatus()
         folder = L"No connections.xml: start SQLane once to create it.";
     m_status.SetPaneText(CHubStatusBar::Folder, folder);
     m_status.SetPaneText(CHubStatusBar::Client, client);
-    m_status.SetPaneText(CHubStatusBar::Open, std::to_wstring(m_started.size()) + L" open");
+    m_status.SetPaneText(CHubStatusBar::Open, std::to_wstring(m_sessionCount) + L" open");
 }
 

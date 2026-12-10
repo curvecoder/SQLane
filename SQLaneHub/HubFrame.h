@@ -1,11 +1,12 @@
-// The window of SQLane Hub: a search box over the tree of the saved connections. Each connection opened
-// starts a SQLane in its own window. HubFrame.cpp starts the SQLanes and follows connections.xml;
+// The window of SQLane Hub: a search box over the tree of the saved connections, and the open sessions under
+// it. Each connection opened starts a SQLane in its own window. HubFrame.cpp starts the SQLanes and follows connections.xml;
 // HubFrameEditing.cpp holds the commands that change the file; HubFrameLayout.cpp places the panes and
 // runs the search.
 
 #pragma once
 
 #include "ConnectionsXmlFile.h"
+#include "HubSessionList.h"
 #include "HubStatusBar.h"
 #include "HubTree.h"
 #include "StartedSQLane.h"
@@ -36,6 +37,7 @@ protected:
     afx_msg void OnExit();
     afx_msg void OnTreeOpen(NMHDR* header, LRESULT* result);
     afx_msg void OnTreeSelChanged(NMHDR* header, LRESULT* result);
+    afx_msg void OnSessionOpen(NMHDR* header, LRESULT* result);
 
     afx_msg void OnOpen();
     afx_msg void OnUpdateOpen(CCmdUI* cmdUI);
@@ -119,11 +121,14 @@ private:
 
     CEdit m_search;
     CHubTree m_tree;
+    CHubSessionList m_sessions;
     CHubStatusBar m_status;
     CFont m_font;
     CFont m_iconFont;
     int m_searchHeight = 0;
     CRect m_searchBox;         // the rounded box drawn around the search box and its magnifier
+    CRect m_sessionsTitle;     // where "Open sessions" is written, above their list
+    std::size_t m_sessionCount = 0;
     bool m_searching = false;  // the search box holds more than blanks
     // What the Move To submenu last opened acts on, and the folder of each of its commands.
     TreeSelection m_moveSource;

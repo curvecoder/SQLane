@@ -29,6 +29,7 @@
 #include "ConnectData/ProfileReference.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <optional>
 #include <string>
@@ -81,5 +82,41 @@ struct SettingsFolders {
 using FileExists = std::function<bool(const std::wstring& path)>;
 [[nodiscard]] std::optional<std::wstring> ConnectionsFile(const SettingsFolders& folders,
                                                           const FileExists& exists);
+
+// The connection a SQLane names in its title, "SCOTT@ORCL - SQLane 2.1.0 x64"; nothing for the title of a
+// SQLane that is not connected, "SQLane 2.1.0 x64".
+[[nodiscard]] std::optional<std::wstring> SQLaneTitleConnection(std::wstring_view title);
+
+// The main window of a running SQLane, as the Hub finds it.
+struct SessionWindow {
+    std::uint32_t processId = 0;
+    std::wstring title;
+};
+
+// A SQLane the Hub started: the label of its connection, and the colour of the folder of that connection.
+struct StartedSession {
+    std::uint32_t processId = 0;
+    std::wstring label;
+    std::optional<FolderColor> color;
+};
+
+// A row of the list of the open sessions.
+struct SessionRow {
+    std::uint32_t processId = 0;
+    std::wstring label;
+    std::optional<FolderColor> color;
+
+    friend bool operator==(const SessionRow& left, const SessionRow& right)
+    {
+        return left.processId == right.processId && left.label == right.label && left.color == right.color;
+    }
+};
+
+// The rows of the open sessions: those the Hub started, in the order it started them, then the other SQLane
+// windows, by process. A row is labelled by the connection its title names, the one in use even when the user
+// connected elsewhere since; a SQLane not connected keeps the label the Hub gave it, if any. A SQLane started
+// by the Hub whose window is not shown yet has its row already.
+[[nodiscard]] std::vector<SessionRow> SessionRows(const std::vector<SessionWindow>& windows,
+                                                  const std::vector<StartedSession>& started);
 
 } // namespace ConnectProfiles
