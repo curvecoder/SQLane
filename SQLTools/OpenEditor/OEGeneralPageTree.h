@@ -121,6 +121,7 @@ private:
 	CPropTreeItemStatic* m_pWhiteChrome;
 	CPropTreeItemStatic* m_pWindowBorderColored;
 	CPropTreeItemColor*  m_pWindowBorderColor;
+	CPropTreeItemColor*  m_pSeparatorColor;
 	CPropTreeItemCombo*  m_pLocale;
 	CPropTreeItemCombo*  m_pEncoding;
 	CPropTreeItemStatic* m_pAsciiAsUtf8;

@@ -42,6 +42,18 @@ namespace OG2
 
     DrawCellContexts PaintGridController::m_Dcc;
 
+    namespace
+    {
+        bool     g_flatChrome = false;
+        COLORREF g_flatChromeRule = RGB(212, 212, 212);
+    }
+
+void PaintGridController::UseFlatChrome (COLORREF rule)
+{
+    g_flatChrome = true;
+    g_flatChromeRule = rule;
+}
+
 
 PaintGridController::PaintGridController (CWnd* client, AGridSource* source, bool shouldDeleteSource)
 : NavGridController(client, source, shouldDeleteSource)
@@ -60,6 +72,16 @@ void PaintGridController::InitColors ()
     m_Dcc.m_FixShdColor         = GetSysColor(COLOR_BTNSHADOW);
     m_Dcc.m_LightColor          = GetSysColor(COLOR_BTNHILIGHT);
     m_Dcc.m_UnusedColor         = GetSysColor(COLOR_WINDOW/*COLOR_APPWORKSPACE*/);
+    m_Dcc.m_GridLineColor       = m_Dcc.m_FixBkColor;
+    m_Dcc.m_FixLineColor        = m_Dcc.m_FixTextColor;
+    m_Dcc.m_FlatFixCells        = g_flatChrome;
+    if (g_flatChrome)
+    {
+        m_Dcc.m_FixBkColor    = GetSysColor(COLOR_WINDOW);
+        m_Dcc.m_FixShdColor   = g_flatChromeRule;
+        m_Dcc.m_GridLineColor = g_flatChromeRule;
+        m_Dcc.m_FixLineColor  = g_flatChromeRule;
+    }
     m_Dcc.m_HighlightColor     = GetSysColor(COLOR_HIGHLIGHT);
     m_Dcc.m_HighlightTextColor = GetSysColor(COLOR_HIGHLIGHTTEXT);
 
@@ -77,6 +99,8 @@ void PaintGridController::InitColors ()
     m_Dcc.m_BkBrush[1].CreateSolidBrush(m_Dcc.m_BkColor[1]);
     m_Dcc.m_FixBrush.DeleteObject();
     m_Dcc.m_FixBrush.CreateSolidBrush(m_Dcc.m_FixBkColor);
+    m_Dcc.m_FixSelBrush.DeleteObject();
+    m_Dcc.m_FixSelBrush.CreateSolidBrush(m_Dcc.m_FixShdColor);
     m_Dcc.m_HighlightBrush.DeleteObject();
     m_Dcc.m_HighlightBrush.CreateSolidBrush(m_Dcc.m_HighlightColor);
     m_Dcc.m_HighlightPen.DeleteObject();
@@ -330,42 +354,42 @@ void PaintGridController::Paint (CDC& dc, bool erase_flag, const CRect& rect)
     int lim[4];
     m_Rulers[edHorz].GetDataLoc(lim);
     m_Rulers[edVert].GetDataLoc(lim+2);
-    drawLines(edHorz, dc, lim, m_Dcc.m_FixBkColor);
-    drawLines(edVert, dc, lim, m_Dcc.m_FixBkColor);
+    drawLines(edHorz, dc, lim, m_Dcc.m_GridLineColor);
+    drawLines(edVert, dc, lim, m_Dcc.m_GridLineColor);
 
     if (m_Rulers[edVert].GetFirstFixCount())
     {
         m_Rulers[edHorz].GetLeftFixDataLoc(lim);
         m_Rulers[edVert].GetLeftFixLoc(lim+2);
-        drawLines(edHorz, dc, lim, m_Dcc.m_FixTextColor);
-        drawLines(edVert, dc, lim, m_Dcc.m_FixTextColor);
+        drawLines(edHorz, dc, lim, m_Dcc.m_FixLineColor);
+        drawLines(edVert, dc, lim, m_Dcc.m_FixLineColor);
     }
     if (m_Rulers[edHorz].GetFirstFixCount())
     {
         m_Rulers[edHorz].GetLeftFixLoc(lim);
         m_Rulers[edVert].GetLeftFixDataLoc(lim+2);
-        drawLines(edHorz, dc, lim, m_Dcc.m_FixTextColor);
-        drawLines(edVert, dc, lim, m_Dcc.m_FixTextColor);
+        drawLines(edHorz, dc, lim, m_Dcc.m_FixLineColor);
+        drawLines(edVert, dc, lim, m_Dcc.m_FixLineColor);
     }
     if (m_Rulers[edVert].GetLastFixCount())
     {
         m_Rulers[edHorz].GetLeftFixDataLoc(lim);
         m_Rulers[edVert].GetRightFixLoc(lim+2);
-        drawLines(edHorz, dc, lim, m_Dcc.m_FixTextColor);
-        drawLines(edVert, dc, lim, m_Dcc.m_FixTextColor);
+        drawLines(edHorz, dc, lim, m_Dcc.m_FixLineColor);
+        drawLines(edVert, dc, lim, m_Dcc.m_FixLineColor);
         lim[3] = lim[2];
         lim[2] -= m_Rulers[edVert].GetLineSize();
-        drawLines(edVert, dc, lim, m_Dcc.m_FixTextColor);
+        drawLines(edVert, dc, lim, m_Dcc.m_FixLineColor);
     }
     if (m_Rulers[edHorz].GetLastFixCount())
     {
         m_Rulers[edHorz].GetRightFixLoc(lim);
         m_Rulers[edVert].GetLeftFixDataLoc(lim+2);
-        drawLines(edHorz, dc, lim, m_Dcc.m_FixTextColor);
-        drawLines(edVert, dc, lim, m_Dcc.m_FixTextColor);
+        drawLines(edHorz, dc, lim, m_Dcc.m_FixLineColor);
+        drawLines(edVert, dc, lim, m_Dcc.m_FixLineColor);
         lim[1] = lim[0];
         lim[0] -= m_Rulers[edHorz].GetLineSize();
-        drawLines(edHorz, dc, lim, m_Dcc.m_FixTextColor);
+        drawLines(edHorz, dc, lim, m_Dcc.m_FixLineColor);
     }
 
     DrawFocus(dc);

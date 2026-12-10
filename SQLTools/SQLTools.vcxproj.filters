@@ -950,6 +950,9 @@
     <ClInclude Include="App\FlatVisualStyle.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="App\FlatBorderRenderer.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClInclude Include="App\ActiveIconStyle.h">
       <Filter>App</Filter>
     </ClInclude>
@@ -2379,6 +2382,9 @@
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="App\FlatVisualStyle.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="App\FlatBorderRenderer.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="App\ActiveIconStyle.cpp">

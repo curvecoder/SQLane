@@ -87,6 +87,18 @@ struct COEViewPaintAccessories
 
     static CBrush m_BtnFaceBrush;
 
+    // The ground of the margins - line numbers, syntax and folding bands, column ruler - and the rule
+    // that parts them from the text: the button face and shadow of the system, or, once UseFlatChrome
+    // has been called, the window colour and the rule colour of the white chrome.
+    COLORREF m_GutterBackground;
+    CBrush   m_GutterBrush;
+    CPen     m_GutterRulePen;
+
+    // Called once by the main frame at startup, before any view paints, when it draws the white chrome.
+    static void UseFlatChrome (COLORREF rule);
+    static bool     m_FlatChrome;
+    static COLORREF m_FlatChromeRule;
+
     static COEViewPaintAccessoriesPtr GetPaintAccessories (const std::string&);
 
     COEViewPaintAccessories ();

@@ -175,6 +175,7 @@ COEGeneralPageTree::COEGeneralPageTree (SettingsCatalog& catalog)
 	, m_pWhiteChrome(nullptr)
 	, m_pWindowBorderColored(nullptr)
 	, m_pWindowBorderColor(nullptr)
+	, m_pSeparatorColor(nullptr)
 	, m_pLocale(nullptr)
 	, m_pEncoding(nullptr)
 	, m_pAsciiAsUtf8(nullptr)
@@ -332,6 +333,11 @@ void COEGeneralPageTree::BuildTree ()
 		_T("Window border colour"),
 		_T("The colour of the border of the main window, when \"Colour the window border\" is on. Takes effect only after you exit and restart."),
 		static_cast<COLORREF>(s->GetWindowBorderColor()));
+
+	m_pSeparatorColor = InsertColor(m_tree, m_pGeneralGroup,
+		_T("Separator colour"),
+		_T("The colour of the thin lines of the white chrome: borders of the panes, the views and the editor margin, separators of the toolbars, grid lines and headers. Used while \"White menus, toolbars and panes\" is on. Takes effect only after you exit and restart."),
+		static_cast<COLORREF>(s->GetSeparatorColor()));
 
 	// The classic page selected the stored locale with CB_FINDSTRINGEXACT and, when it
 	// was in none of the presets, left the combo with NO selection - which wrote an
@@ -549,6 +555,7 @@ BOOL COEGeneralPageTree::ApplyValues ()
 	settings->SetWhiteChrome(m_pWhiteChrome->IsChecked() ? true : false, OpenEditor::Notify::No);
 	settings->SetWindowBorderColored(m_pWindowBorderColored->IsChecked() ? true : false, OpenEditor::Notify::No);
 	settings->SetWindowBorderColor(static_cast<int>(m_pWindowBorderColor->GetItemValue()), OpenEditor::Notify::No);
+	settings->SetSeparatorColor(static_cast<int>(m_pSeparatorColor->GetItemValue()), OpenEditor::Notify::No);
 	settings->SetLocale(Text::str(GetListText(m_pLocale, s_localeList,
 		(int)_countof(s_localeList))), OpenEditor::Notify::No);
 

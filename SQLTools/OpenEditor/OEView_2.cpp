@@ -187,9 +187,9 @@ void COEditorView::DrawRandomBookmark (CDC& dc, RECT rc, int index, bool halfcli
 void COEditorView::DrawHorzRuler (CDC& realDc, const CRect& rc, int start, int end)
 {
     MyMemDC::CMemDC dc(&realDc, &rc);
-    dc.FillRect(&rc, &m_paintAccessories->m_BtnFaceBrush);
+    dc.FillRect(&rc, &m_paintAccessories->m_GutterBrush);
 
-    COLORREF bkColor = dc.SetBkColor(m_paintAccessories->m_COLOR_BTNFACE);
+    COLORREF bkColor = dc.SetBkColor(m_paintAccessories->m_GutterBackground);
     COLORREF txtColor = dc.SetTextColor(m_paintAccessories->m_COLOR_BTNTEXT);
     CFont* pOrgFont = dc.SelectObject(&m_paintAccessories->m_RulerFont);
     CPen* pOrgPen = dc.SelectObject(&m_paintAccessories->m_BmkPen);
@@ -246,7 +246,9 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
 
     MyMemDC::CMemDC dc(&realDc, &rc);
     COLORREF bkColor = dc.SetBkColor(m_paintAccessories->m_COLOR_BTNHIGHLIGHT);
-    COLORREF txtColor = dc.SetTextColor(m_paintAccessories->m_COLOR_BTNFACE);
+    // The halftone brush below dithers these two colours: on the white chrome both are the window
+    // colour, and the bands are plain.
+    COLORREF txtColor = dc.SetTextColor(m_paintAccessories->m_GutterBackground);
 
     RECT stdGutterRc, extGutterRc;
     stdGutterRc.left   = 0;
@@ -254,7 +256,7 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
     stdGutterRc.top    = rc.top;
     stdGutterRc.bottom = rc.bottom;
 
-    CPen* pOrgPen = dc.SelectObject(&m_paintAccessories->m_BtnShadowPen);
+    CPen* pOrgPen = dc.SelectObject(&m_paintAccessories->m_GutterRulePen);
 
     LanguageSupportPtr ls = GetLanguageSupport();
     bool syntaxExtendedSupport = m_syntaxGutter && ls.get() && ls->HasExtendedSupport(); // it can be a memeber
@@ -291,7 +293,7 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
         stdGutterRc.right -= ExtSynGutterWidth();
         extGutterRc.left   = stdGutterRc.right;
         dc.FillRect(&extGutterRc, dc.GetHalftoneBrush());
-        dc.FillSolidRect(&stdGutterRc, m_paintAccessories->m_COLOR_BTNFACE);
+        dc.FillSolidRect(&stdGutterRc, m_paintAccessories->m_GutterBackground);
         extGutterRc.right--;
         stdGutterRc.right--;
 
@@ -303,8 +305,12 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
         dc.FillRect(&stdGutterRc, dc.GetHalftoneBrush());
         stdGutterRc.right--;
     }
-    dc.MoveTo(stdGutterRc.right, stdGutterRc.top);
-    dc.LineTo(stdGutterRc.right, stdGutterRc.bottom);
+    // On the white chrome the two bands read as one margin: only its outer edge gets a rule.
+    if (!COEViewPaintAccessories::m_FlatChrome || !(syntaxExtendedSupport || foldingGutter))
+    {
+        dc.MoveTo(stdGutterRc.right, stdGutterRc.top);
+        dc.LineTo(stdGutterRc.right, stdGutterRc.bottom);
+    }
     dc.SelectObject(pOrgPen);
 
     dc.SetBkColor(bkColor);
@@ -549,7 +555,7 @@ void COEditorView::DrawFoldGlyph (CDC& dc, const RECT& rc, bool collapsed)
 
     const int sz = box.Width();
 
-    dc.FillSolidRect(&box, m_paintAccessories->m_COLOR_BTNFACE);
+    dc.FillSolidRect(&box, m_paintAccessories->m_GutterBackground);
 
     CPen*   pOrgPen   = dc.SelectObject(&COEViewPaintAccessories::m_BtnShadowPen);
     CBrush* pOrgBrush = (CBrush*)dc.SelectStockObject(NULL_BRUSH);

@@ -24,6 +24,7 @@
 #include "OpenEditor/OEDocument.h"
 
 #include <dwmapi.h>
+#include <algorithm>
 #include <gdiplus.h>
 
 #pragma comment(lib, "dwmapi.lib")
@@ -110,6 +111,7 @@ namespace
 
 FlatVisualStyle::FlatVisualStyle()
     : m_whiteChrome(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetWhiteChrome())
+    , m_rule(m_whiteChrome ? static_cast<COLORREF>(COEDocument::GetSettingsCatalog().GetGlobalSettings()->GetSeparatorColor()) : kBorder)
 {
     // The base constructor refreshes the system colours before this class exists, so its own
     // OnUpdateSystemColors cannot have run yet.
@@ -143,7 +145,7 @@ void FlatVisualStyle::CreateBrushes()
     m_brChrome.DeleteObject();
     m_brBorder.DeleteObject();
     m_brChrome.CreateSolidBrush(ChromeColor());
-    m_brBorder.CreateSolidBrush(kBorder);
+    m_brBorder.CreateSolidBrush(m_rule);
 }
 
 COLORREF FlatVisualStyle::ChromeColor() const
@@ -184,6 +186,18 @@ void FlatVisualStyle::MatchMenuBarColor(HMENU menu)
 
 // Windows 10 does not know the attribute either and keeps its own frame. In high contrast the border keeps the
 // colour of the system, as everything else this style draws.
+bool FlatVisualStyle::DrawsWhiteChrome()
+{
+    const FlatVisualStyle* pStyle = DYNAMIC_DOWNCAST(FlatVisualStyle, CMFCVisualManager::GetInstance());
+    return pStyle != nullptr && pStyle->m_whiteChrome && !UsesSystemColors();
+}
+
+COLORREF FlatVisualStyle::RuleColor()
+{
+    const FlatVisualStyle* pStyle = DYNAMIC_DOWNCAST(FlatVisualStyle, CMFCVisualManager::GetInstance());
+    return pStyle != nullptr ? pStyle->m_rule : kBorder;
+}
+
 void FlatVisualStyle::ColorWindowBorder(const CWnd* pFrame, COLORREF color)
 {
     if (UsesSystemColors() || pFrame->GetSafeHwnd() == nullptr)
@@ -261,6 +275,61 @@ void FlatVisualStyle::OnDrawButtonBorder(CDC* pDC, CMFCToolBarButton* pButton, C
         FrameRounded(pDC, rect, kAccent, kButtonRadius);
 }
 
+// One flat rule in the middle of the separator, shorter than the bar by a few pixels at each end, where
+// the theme of the base renderer draws an etched groove.
+void FlatVisualStyle::OnDrawSeparator(CDC* pDC, CBasePane* pBar, CRect rect, BOOL bHorz)
+{
+    if (UsesSystemColors() || DYNAMIC_DOWNCAST(CMFCPopupMenuBar, pBar) != nullptr || pBar->IsDialogControl())
+    {
+        CMFCVisualManagerWindows7::OnDrawSeparator(pDC, pBar, rect, bHorz);
+        return;
+    }
+
+    const int inset = ScaleToScreen(3);
+    if (bHorz)
+        pDC->FillSolidRect(rect.CenterPoint().x, rect.top + inset, 1, (std::max)(0, rect.Height() - 2 * inset), m_rule);
+    else
+        pDC->FillSolidRect(rect.left + inset, rect.CenterPoint().y, (std::max)(0, rect.Width() - 2 * inset), 1, m_rule);
+}
+
+// The borders a docked bar asks for (CBRS_BORDER_*) as single rules, where the base renderer draws a
+// highlight on two sides and a shadow on the others. The rectangle shrinks by the same pixel per side,
+// so the layout of the bar does not move.
+// Toolbars docked side by side or in stacked rows would each draw the edge they share, a rule two
+// pixels thick: a horizontal toolbar draws only its top and right edges, the bar below or to the right
+// giving the other two.
+void FlatVisualStyle::OnDrawPaneBorder(CDC* pDC, CBasePane* pBar, CRect& rect)
+{
+    const DWORD style = pBar->GetPaneStyle();
+    if (UsesSystemColors() || pBar->IsFloating() || (style & CBRS_BORDER_ANY) == 0)
+    {
+        CMFCVisualManagerWindows7::OnDrawPaneBorder(pDC, pBar, rect);
+        return;
+    }
+
+    const bool rowOfToolbars = DYNAMIC_DOWNCAST(CMFCToolBar, pBar) != nullptr && pBar->IsHorizontal();
+    const DWORD drawn = rowOfToolbars ? (style & ~(CBRS_BORDER_LEFT | CBRS_BORDER_BOTTOM)) : style;
+    const COLORREF previous = pDC->GetBkColor();
+    if (drawn & CBRS_BORDER_LEFT)
+        pDC->FillSolidRect(rect.left, rect.top, 1, rect.Height(), m_rule);
+    if (drawn & CBRS_BORDER_TOP)
+        pDC->FillSolidRect(rect.left, rect.top, rect.Width(), 1, m_rule);
+    if (drawn & CBRS_BORDER_RIGHT)
+        pDC->FillSolidRect(rect.right - 1, rect.top, 1, rect.Height(), m_rule);
+    if (drawn & CBRS_BORDER_BOTTOM)
+        pDC->FillSolidRect(rect.left, rect.bottom - 1, rect.Width(), 1, m_rule);
+    pDC->SetBkColor(previous);
+
+    if (style & CBRS_BORDER_LEFT)
+        ++rect.left;
+    if (style & CBRS_BORDER_TOP)
+        ++rect.top;
+    if (style & CBRS_BORDER_RIGHT)
+        --rect.right;
+    if (style & CBRS_BORDER_BOTTOM)
+        --rect.bottom;
+}
+
 void FlatVisualStyle::GetTabFrameColors(const CMFCBaseTabCtrl* pTabWnd, COLORREF& clrDark, COLORREF& clrBlack, COLORREF& clrHighlight,
                                         COLORREF& clrFace, COLORREF& clrDarkShadow, COLORREF& clrLight, CBrush*& pbrFace, CBrush*& pbrBlack)
 {
@@ -271,7 +340,7 @@ void FlatVisualStyle::GetTabFrameColors(const CMFCBaseTabCtrl* pTabWnd, COLORREF
 
     // The tab control draws its frame as 3D edges from these colours; giving every edge the same
     // colour turns them into a single flat line.
-    clrDark = clrBlack = clrHighlight = clrDarkShadow = clrLight = kBorder;
+    clrDark = clrBlack = clrHighlight = clrDarkShadow = clrLight = m_rule;
     clrFace = ChromeColor();
     pbrFace = &m_brChrome;
     pbrBlack = &m_brBorder;

@@ -30,6 +30,7 @@ using namespace Gdiplus;
 #include "Platform/ExceptionHandling.h"
 #include "FileWatch/FileWatch.h"
 #include "App/MainFrm.h"
+#include "App/FlatBorderRenderer.h"
 #include "App/ChildFrm.h"
 #include "SQLWorksheet/SQLWorksheetDoc.h"
 #include "Dialogs/AboutDlg.h"
@@ -513,6 +514,8 @@ BOOL CSQLToolsApp::InitInstance()
 
 int CSQLToolsApp::ExitInstance()
 {
+    FlatBorderRenderer::Uninstall();
+
     if (m_pMainWnd)
         DestroyAcceleratorTable(((CMDIMainFrame*)m_pMainWnd)->m_hAccelTable); // there is a better way
 

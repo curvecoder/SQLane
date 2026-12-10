@@ -298,6 +298,10 @@ public:
     // default the light blue RGB(153, 201, 239)) instead of the system colour; read once at startup.
     OES_PROPERTY(bool, WindowBorderColored, true)
     OES_PROPERTY(int, WindowBorderColor, 0xEFC999)
+    // The thin rules of the white chrome: borders of the panes and views, separators of the toolbars, the
+    // edge of the editor margin and of the grid headers. A COLORREF, by default the pale blue
+    // RGB(211, 228, 245); read once at startup.
+    OES_PROPERTY(int, SeparatorColor, 0xF5E4D3)
     OES_PROPERTY(bool, MDITabsOnTop, true)
     OES_PROPERTY(bool, MDITabsAutoColor, false)
     OES_PROPERTY(bool, MDITabsDocumentMenuButton, false)

@@ -63,8 +63,12 @@ namespace OG2 /* OpenGrid v2 */
                  m_TruncatedTextColor,
                  // A NULL cell's marker text, dimmed so an absent value reads differently from an
                  // empty one. The same swap-and-back, and the same kind of second text colour.
-                 m_NullTextColor;
-        CBrush   m_BkBrush[2], m_FixBrush, m_HighlightBrush;
+                 m_NullTextColor,
+                 // The lines between the data cells, and those around the fixed (header) cells.
+                 m_GridLineColor, m_FixLineColor;
+        // The headers drawn flat, a rule on their right and bottom edges, instead of raised.
+        bool     m_FlatFixCells;
+        CBrush   m_BkBrush[2], m_FixBrush, m_FixSelBrush, m_HighlightBrush;
         CPen     m_HighlightPen;
         ESelect  m_Select;
         EFixType m_Type[2];

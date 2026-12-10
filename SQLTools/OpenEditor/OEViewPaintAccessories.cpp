@@ -47,6 +47,14 @@ static char THIS_FILE[] = __FILE__;
     CPen COEViewPaintAccessories::m_IndentGuidelinePen;
     CPen COEViewPaintAccessories::m_BtnShadowPen;
     CBrush COEViewPaintAccessories::m_BtnFaceBrush;
+    bool COEViewPaintAccessories::m_FlatChrome = false;
+    COLORREF COEViewPaintAccessories::m_FlatChromeRule = RGB(212, 212, 212);
+
+void COEViewPaintAccessories::UseFlatChrome (COLORREF rule)
+{
+    m_FlatChrome = true;
+    m_FlatChromeRule = rule;
+}
 
 
 COEViewPaintAccessoriesPtr COEViewPaintAccessories::GetPaintAccessories (const std::string& category)
@@ -77,6 +85,7 @@ COEViewPaintAccessories::COEViewPaintAccessories ()
     // value comes from the "Find Match" attribute (soft amber, see
     // OESettingsXmlStreamer's default).
     m_FindMatchBackground = RGB(255,236,150);
+    m_GutterBackground = GetSysColor(COLOR_BTNFACE);
 }
 
 void COEViewPaintAccessories::OnSettingsChanged (CWnd* pwnd, const VisualAttributesSet& set_)
@@ -273,5 +282,11 @@ void COEViewPaintAccessories::OnSettingsChanged (CWnd* pwnd, const VisualAttribu
 
     m_BtnFaceBrush.DeleteObject();
     m_BtnFaceBrush.CreateSysColorBrush(COLOR_BTNFACE);
+
+    m_GutterBackground = m_FlatChrome ? GetSysColor(COLOR_WINDOW) : m_COLOR_BTNFACE;
+    m_GutterBrush.DeleteObject();
+    m_GutterBrush.CreateSolidBrush(m_GutterBackground);
+    m_GutterRulePen.DeleteObject();
+    m_GutterRulePen.CreatePen(PS_SOLID, 1, m_FlatChrome ? m_FlatChromeRule : m_COLOR_BTNSHADOW);
 }
 

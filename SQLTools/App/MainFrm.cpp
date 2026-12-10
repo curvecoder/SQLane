@@ -24,6 +24,9 @@
 #include "App/SQLTools.h"
 #include "App/MainFrm.h"
 #include "App/FlatVisualStyle.h"
+#include "App/FlatBorderRenderer.h"
+#include "OpenEditor/OEViewPaintAccessories.h"
+#include "OpenGrid/GridController.h"
 #include "App/ToolbarImageList.h"
 #include "App/ActiveIconStyle.h"
 #include "Controls/ScreenScale.h"
@@ -218,6 +221,15 @@ int CMDIMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     // FRM
     CMFCVisualManager::SetDefaultManager(RUNTIME_CLASS(FlatVisualStyle));
     FlatVisualStyle::MatchCaptionColor(this);
+    // The editor margins, the grid headers and the borders of the views are drawn outside the visual
+    // manager: they take the rules of the white chrome from here, before any of them paints.
+    if (FlatVisualStyle::DrawsWhiteChrome())
+    {
+        const COLORREF rule = FlatVisualStyle::RuleColor();
+        COEViewPaintAccessories::UseFlatChrome(rule);
+        OG2::PaintGridController::UseFlatChrome(rule);
+        FlatBorderRenderer::Install(*this, rule);
+    }
     {
         const OpenEditor::GlobalSettingsPtr settings = COEDocument::GetSettingsCatalog().GetGlobalSettings();
         if (settings->GetWindowBorderColored())
