@@ -37,7 +37,7 @@ La liste complète des changements, avec le commit de chacun, est dans [docs/cha
 ## Prérequis
 
 - Windows 10 ou 11, 64 bits.
-- Un client Oracle 64 bits, par exemple [Oracle Instant Client](https://www.oracle.com/database/technologies/instant-client.html). SQLane n'en contient pas. Sans client, il ne démarre pas et signale que `OCI.DLL` est introuvable.
+- Un client Oracle 64 bits, par exemple [Oracle Instant Client](https://www.oracle.com/database/technologies/instant-client.html). SQLane n'en contient pas. Il démarre sans client, et charge celui d'une connexion quand il l'ouvre : le client choisi dans SQLane Hub, sinon l'`OCI.DLL` trouvé dans le `PATH`.
 
 ## Installation
 

@@ -11,7 +11,7 @@ This guide covers installing SQLane, its first launch, where it keeps its settin
   - [Oracle Instant Client](https://www.oracle.com/database/technologies/instant-client.html) (Basic or Basic Light package), unpacked in a folder;
   - a full Oracle client or database installation, 64-bit.
 
-SQLane loads `OCI.DLL` from the folders in `PATH`. When none of them holds a 64-bit `OCI.DLL`, SQLane stops at start-up with a message saying that it was not found. Either add the client folder to `PATH`, or start SQLane through SQLane Hub, described below.
+SQLane starts without an Oracle client and loads `OCI.DLL` when it opens its first connection. If that connection has an Oracle client, chosen in SQLane Hub (described below), SQLane loads it, whether the Hub started it or you did; otherwise it takes the 64-bit `OCI.DLL` of the folders in `PATH`. When there is none, the connection fails with a message saying that `OCI.DLL` was not found: give the connection an Oracle client in SQLane Hub, or add the client folder to `PATH`. A SQLane keeps the client it loaded until it closes: for a connection of another client, it offers to open it in a new SQLane.
 
 ### From the release archive
 

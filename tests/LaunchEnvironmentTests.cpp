@@ -9,6 +9,7 @@
 
 using ConnectProfiles::OracleClient;
 using LaunchEnvironment::ForClient;
+using LaunchEnvironment::NameClient;
 using LaunchEnvironment::ParseBlock;
 using LaunchEnvironment::ToBlock;
 using LaunchEnvironment::Variable;
@@ -129,4 +130,28 @@ TEST_CASE("ToBlock_WhenParsedBack_GivesTheSameVariables")
     const std::vector<Variable> variables{{L"A", L"1"}, {L"b", L"x=y"}};
 
     CHECK(ParseBlock(ToBlock(variables)) == variables);
+}
+
+TEST_CASE("NameClient_WhenClientIsNamed_SetsTheClientVariable")
+{
+    const std::vector<Variable> variables = NameClient({{L"Path", L"C:\\Windows"}}, L"Oracle 19");
+
+    CHECK(variables ==
+          std::vector<Variable>{{L"Path", L"C:\\Windows"}, {L"SQLANE_ORACLE_CLIENT", L"Oracle 19"}});
+}
+
+TEST_CASE("NameClient_WhenTheVariableIsInherited_ReplacesItWhateverItsCase")
+{
+    const std::vector<Variable> variables =
+        NameClient({{L"sqlane_oracle_client", L"Oracle 11"}}, L"Oracle 19");
+
+    CHECK(variables == std::vector<Variable>{{L"sqlane_oracle_client", L"Oracle 19"}});
+}
+
+TEST_CASE("NameClient_WhenNoClientIsNamed_RemovesTheInheritedVariable")
+{
+    const std::vector<Variable> variables =
+        NameClient({{L"SQLANE_ORACLE_CLIENT", L"Oracle 19"}, {L"Path", L"C:\\Windows"}}, L"");
+
+    CHECK(variables == std::vector<Variable>{{L"Path", L"C:\\Windows"}});
 }

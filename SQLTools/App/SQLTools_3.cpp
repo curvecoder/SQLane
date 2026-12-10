@@ -293,6 +293,9 @@ void CSQLToolsApp::ConnectThroughDialog (const std::wstring& profile)
         {
             const ConnectEntry& entry = connectDlg.GetConnectEntry();
 
+            if (connectDlg.OpenedElsewhere())
+                break;
+
             if (!entry.m_Direct)
                 ConnectionTasks::SubmitConnectTask(Text::str(entry.m_User), Text::str(entry.m_DecryptedPassword), Text::str(entry.m_Alias), 
                     ConnectionTasks::ToConnectionMode(entry.m_Mode), entry.m_Safety ? true : false, entry.m_Slow

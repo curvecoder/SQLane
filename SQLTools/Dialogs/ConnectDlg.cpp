@@ -38,6 +38,7 @@
 #include "Dialogs/ConnectSettingsDlg.h"
 #include "ConnectData/ConnectDataXmlStreamer.h"
 #include "ConnectData/ProfileReference.h"
+#include "App/OracleClientLoader.h"
 #include <Controls/InputDlg.h>
 #include <Text/MyUtf.h>
 #include <Platform/ClipboardTransfer.h>
@@ -540,6 +541,14 @@ bool CConnectDlg::doTest (bool showMessage, std::wstring& error)
         m_current.m_Alias = Text::wstr(buff);
     }
 
+    if (OracleClientLoader::Prepare(m_current, m_data.GetOracleClients()) == OracleClientLoader::Outcome::OtherClient)
+    {
+        error = otherClientMessage() + L"\n\nTest it from SQLane Hub, or click OK to open it in a new SQLane.";
+        if (showMessage)
+            MessageBox(error.c_str(), L"Connection test", MB_OK|MB_ICONINFORMATION);
+        return false;
+    }
+
     try { EXCEPTION_FRAME;
 
         OciConnect connect;
@@ -580,6 +589,15 @@ bool CConnectDlg::doTest (bool showMessage, std::wstring& error)
     _COMMON_DEFAULT_HANDLER_
 
     return true;
+}
+
+std::wstring CConnectDlg::otherClientMessage ()
+{
+    std::wstring name;
+    getConnectionDisplayName(name);
+    return L"The connection \"" + name + L"\" uses the Oracle client \"" + m_current.m_Client
+        + L"\", but this SQLane has already loaded " + OracleClientLoader::LoadedClientLabel()
+        + L", which it cannot change.";
 }
 
 void CConnectDlg::OnTest () 
@@ -718,6 +736,23 @@ try { EXCEPTION_FRAME;
     UpdateData();
     if (normalizeCurrent())
         UpdateData(FALSE);
+
+    // OCI.DLL keeps the client it was loaded with: a connection of another client goes to a new SQLane, as
+    // SQLane Hub would start it, and this one stays as it is.
+    m_openedElsewhere = false;
+    if (OracleClientLoader::Prepare(m_current, m_data.GetOracleClients()) == OracleClientLoader::Outcome::OtherClient)
+    {
+        if (MessageBox((otherClientMessage() + L"\n\nOpen this connection in a new SQLane?").c_str(),
+                       L"Oracle client", MB_YESNO|MB_ICONQUESTION) != IDYES)
+            return;
+        std::wstring error;
+        if (!OracleClientLoader::OpenInNewSQLane(m_current, m_data.GetOracleClients(), error))
+        {
+            MessageBox(error.c_str(), L"Oracle client", MB_OK|MB_ICONERROR);
+            return;
+        }
+        m_openedElsewhere = true;
+    }
 
     int row = m_data.Find(m_current);
     if (row != -1)

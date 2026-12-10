@@ -22,6 +22,7 @@
 #include "OCI8/BCursor.h"
 #include <Platform/ExceptionHandling.h>
 #include <Platform/OsInfo.h>
+#include <mutex>
 
 // 23.06.2003 bug fix, 8.0.5 compatibility
 // 26.10.2003 bug fix, any sql statement which is executed after cancelation will be also canceled
@@ -36,6 +37,9 @@
 // 2018-01-01 improvement, Dbms_Output supports unlimited size (enter 0), contributed by Tomas
 
 #pragma comment ( lib, "oci" )
+// OCI.DLL is delay-loaded (DelayLoadDLLs in SQLTools.vcxproj): SQLane starts without an Oracle client on
+// PATH, and loads the one of the first connection, whose variables the application sets beforehand.
+#pragma comment ( lib, "delayimp" )
 
 #ifdef _AFX
 #   define SHOW_WAIT CWaitCursor wait
@@ -47,6 +51,12 @@
 #define OCI_RAISE(x)	 do { Platform::TraceStackOnThrow(); throw (x); } while(false)
 #else
 #define OCI_RAISE(x)	 do { throw (x); } while(false)
+#endif
+
+#ifdef _WIN64
+#define SQLANE_CLIENT_BITS "64-bit"
+#else
+#define SQLANE_CLIENT_BITS "32-bit"
 #endif
 
 
@@ -191,6 +201,7 @@ Object::~Object ()
                     sb4 *yr, sb4 *mnth, CONST OCIInterval *result);
 
     static HINSTANCE g_ociDll = NULL;
+    static std::mutex g_ociDllMutex;
 
     OCI_DECL_PROC(OCIEnvCreate)
     OCI_DECL_PROC(OCIDateTimeToText)
@@ -238,11 +249,25 @@ ConnectBase::ConnectBase (unsigned mode)
     m_slow = false;
     m_lastExecutionClockTime = 0;
 
+    m_envMode = mode;
     m_envhp   = 0;
     m_srvhp   = 0;
     m_authp   = 0;
     m_svchp   = 0;
     m_errhp   = 0;
+}
+
+bool ConnectBase::IsClientLoaded ()
+{
+    std::lock_guard<std::mutex> lock(g_ociDllMutex);
+    return g_ociDll != NULL;
+}
+
+// The worker thread opens the session and the Connect dialog tests a connection on the user interface
+// thread: either may come first.
+void ConnectBase::loadClientLibrary ()
+{
+    std::lock_guard<std::mutex> lock(g_ociDllMutex);
 
     // 23.06.2003 bug fix, 8.0.5 compatibility
 
@@ -250,7 +275,14 @@ ConnectBase::ConnectBase (unsigned mode)
     {
         g_ociDll = LoadLibrary(_T("oci.dll"));
 
-        if (g_ociDll)
+        if (!g_ociDll && GetLastError() == ERROR_BAD_EXE_FORMAT)
+            OCI_RAISE(Exception(0, "The OCI.DLL found is not a " SQLANE_CLIENT_BITS " Oracle client, which this SQLane "
+                                   "needs. Give this connection a " SQLANE_CLIENT_BITS " Oracle client in SQLane Hub, or put "
+                                   "the folder of one first in PATH and restart SQLane."));
+        else if (!g_ociDll)
+            OCI_RAISE(Exception(0, "OCI.DLL, the Oracle client, was not found. Give this connection an Oracle client "
+                                   "in SQLane Hub, or add the folder of OCI.DLL to PATH and restart SQLane."));
+        else
         {
             OCI_INIT_PROC(OCIEnvCreate);
             OCI_INIT_PROC(OCIDateTimeToText)
@@ -277,17 +309,25 @@ ConnectBase::ConnectBase (unsigned mode)
 
         }
     }
+}
+
+void ConnectBase::ensureEnvironment ()
+{
+    if (m_envhp)
+        return;
+
+    loadClientLibrary();
 
     if (g_OCIEnvCreate)
     {
-        CHECK_ALLOC(g_OCIEnvCreate((OCIEnv**)&m_envhp, mode, 0, 0, 0, 0, 0, 0));
+        CHECK_ALLOC(g_OCIEnvCreate((OCIEnv**)&m_envhp, m_envMode, 0, 0, 0, 0, 0, 0));
     }
     else
     {
         static bool g_ociInitialized = false;
         if (!g_ociInitialized)
         {
-            OCIInitialize(mode, 0, 0, 0, 0);
+            OCIInitialize(m_envMode, 0, 0, 0, 0);
             g_ociInitialized = true;
         }
         CHECK_ALLOC(OCIEnvInit((OCIEnv**)&m_envhp, OCI_DEFAULT, 0, 0));
@@ -300,13 +340,16 @@ ConnectBase::~ConnectBase ()
 
         if (m_open) Close();
 
-        OCIHandleFree(m_envhp, OCI_HTYPE_ENV);
+        if (m_envhp)
+            OCIHandleFree(m_envhp, OCI_HTYPE_ENV);
     }
     _DESTRUCTOR_HANDLER_;
 }
 
 void ConnectBase::doOpen()
 {
+    ensureEnvironment();
+
     // Close frees these without clearing them, so a failure below must not mistake one of those for its own.
     m_errhp = 0;
     m_srvhp = 0;

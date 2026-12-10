@@ -44,6 +44,7 @@ add_executable(sqltools_strict_tests
     HubProbeTests.cpp
     LauncherImportTests.cpp
     LaunchEnvironmentTests.cpp
+    ClientSelectionTests.cpp
     ProfileReferenceTests.cpp
     MarkdownTableWriterTests.cpp
     MultilineQuotesScannerTests.cpp
