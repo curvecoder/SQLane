@@ -57,6 +57,14 @@ std::optional<DWORD> CHubSessionList::SelectedProcess() const
     return static_cast<DWORD>(GetItemData(item));
 }
 
+void CHubSessionList::Select(int row)
+{
+    if (row < 0 || row >= GetItemCount())
+        return;
+    SetItemState(row, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+    EnsureVisible(row, FALSE);
+}
+
 int CHubSessionList::HeightFor(int rows) const
 {
     const UINT dpi = ::GetDpiForWindow(m_hWnd);

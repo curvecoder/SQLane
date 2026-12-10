@@ -248,4 +248,31 @@ std::vector<SessionRow> SessionRows(const std::vector<SessionWindow>& windows,
     return rows;
 }
 
+std::vector<SessionRow> FilterSessionRows(const std::vector<SessionRow>& rows, std::wstring_view filter)
+{
+    std::vector<std::wstring> words;
+    std::wstring word;
+    for (const wchar_t c : filter) {
+        if (std::iswspace(std::char_traits<wchar_t>::to_int_type(c)) == 0) {
+            word += c;
+            continue;
+        }
+        if (!word.empty()) {
+            words.push_back(Folded(word));
+            word.clear();
+        }
+    }
+    if (!word.empty()) {
+        words.push_back(Folded(word));
+    }
+    std::vector<SessionRow> kept;
+    std::copy_if(rows.begin(), rows.end(), std::back_inserter(kept), [&words](const SessionRow& row) {
+        const std::wstring label = Folded(row.label);
+        return std::all_of(words.begin(), words.end(), [&label](const std::wstring& part) {
+            return label.find(part) != std::wstring::npos;
+        });
+    });
+    return kept;
+}
+
 } // namespace ConnectProfiles

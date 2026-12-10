@@ -100,10 +100,12 @@
     <ClCompile Include="FolderPropertiesDlg.cpp" />
     <ClCompile Include="HubApp.cpp" />
     <ClCompile Include="HubFrame.cpp" />
+    <ClCompile Include="HubFrameBackground.cpp" />
     <ClCompile Include="HubFrameEditing.cpp" />
     <ClCompile Include="HubFrameLayout.cpp" />
     <ClCompile Include="HubSessionList.cpp" />
     <ClCompile Include="HubStatusBar.cpp" />
+    <ClCompile Include="HubSwitcher.cpp" />
     <ClCompile Include="HubProbeRun.cpp" />
     <ClCompile Include="HubTree.cpp" />
     <ClCompile Include="HubTreeDrag.cpp" />
@@ -156,6 +158,7 @@
     <ClInclude Include="HubColors.h" />
     <ClInclude Include="HubSessionList.h" />
     <ClInclude Include="HubStatusBar.h" />
+    <ClInclude Include="HubSwitcher.h" />
     <ClInclude Include="HubTree.h" />
     <ClInclude Include="HubTreeDrag.h" />
     <ClInclude Include="LauncherFileReader.h" />

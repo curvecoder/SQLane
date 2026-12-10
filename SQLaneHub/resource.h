@@ -8,6 +8,7 @@
 #define IDD_CONNECTION_PROPERTIES   131
 #define IDD_ORACLE_CLIENTS          132
 #define IDD_PROBE_RESULT            133
+#define IDR_TRAY_MENU               134
 
 #define IDC_FOLDER_NAME             1001
 #define IDC_FOLDER_SWATCH           1002
@@ -46,6 +47,8 @@
 #define ID_HUB_PROPERTIES           32777
 #define ID_HUB_ORACLE_CLIENTS       32778
 #define ID_HUB_FIND                 32779
+#define ID_HUB_SHOW                 32781
+#define ID_HUB_SWITCH               32782
 // The folders of the Move To submenu, built when the context menu opens.
 #define ID_HUB_MOVE_TO_FIRST        33000
 #define ID_HUB_MOVE_TO_LAST         33499

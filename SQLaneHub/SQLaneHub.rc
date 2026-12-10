@@ -16,6 +16,7 @@ BEGIN
     POPUP "&File"
     BEGIN
         MENUITEM "&Refresh\tF5",            ID_HUB_REFRESH
+        MENUITEM "&Switch Session...\tCtrl+Alt+S", ID_HUB_SWITCH
         MENUITEM SEPARATOR
         MENUITEM "E&xit",                   ID_APP_EXIT
     END
@@ -33,6 +34,18 @@ BEGIN
     POPUP "&Help"
     BEGIN
         MENUITEM "&About SQLane Hub...",    ID_APP_ABOUT
+    END
+END
+
+// The menu of the icon in the notification area: its first popup.
+IDR_TRAY_MENU MENU
+BEGIN
+    POPUP "Tray"
+    BEGIN
+        MENUITEM "&Show SQLane Hub",        ID_HUB_SHOW
+        MENUITEM "S&witch Session...\tCtrl+Alt+S", ID_HUB_SWITCH
+        MENUITEM SEPARATOR
+        MENUITEM "E&xit",                   ID_APP_EXIT
     END
 END
 

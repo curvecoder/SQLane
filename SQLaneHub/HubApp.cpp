@@ -31,11 +31,32 @@ namespace
     }
 }
 
+// Asks the Hub already running to show itself, hidden in the notification area as it may be. Windows lets it
+// take the foreground only if this process, started by the user, hands over that right.
+static BOOL CALLBACK ShowHubWindow(HWND window, LPARAM)
+{
+    if (!::GetPropW(window, kHubFrameProperty))
+        return TRUE;
+    DWORD processId = 0;
+    ::GetWindowThreadProcessId(window, &processId);
+    ::AllowSetForegroundWindow(processId);
+    ::PostMessageW(window, ::RegisterWindowMessageW(kHubShowMessage), 0, 0);
+    return FALSE;
+}
+
+static void ShowRunningHub()
+{
+    ::EnumWindows(ShowHubWindow, 0);
+}
+
 class CHubApp : public CWinApp
 {
 public:
     BOOL InitInstance() override;
     int ExitInstance() override;
+
+private:
+    HANDLE m_instance = nullptr;
 };
 
 CHubApp theApp;
@@ -49,6 +70,15 @@ BOOL CHubApp::InitInstance()
         return FALSE;
     }
     Platform::StartActivityLog(L"SQLaneHub");
+    // One Hub at a time: it holds the global shortcut and may be hidden in the notification area, where a
+    // user starting it again expects to find it.
+    m_instance = ::CreateMutexW(nullptr, FALSE, L"Local\\SQLaneHub.Instance");
+    if (m_instance && ::GetLastError() == ERROR_ALREADY_EXISTS)
+    {
+        Platform::LogInfo("Already running: the running Hub is shown");
+        ShowRunningHub();
+        return FALSE;
+    }
     CWinApp::InitInstance();
     // HKCU\Software\SQLane\<application>, beside the settings of SQLane: the Hub keeps its layout there.
     SetRegistryKey(L"SQLane");
@@ -71,6 +101,8 @@ BOOL CHubApp::InitInstance()
 
 int CHubApp::ExitInstance()
 {
+    if (m_instance)
+        ::CloseHandle(m_instance);
     Platform::LogInfo("Exiting");
     return CWinApp::ExitInstance();
 }
