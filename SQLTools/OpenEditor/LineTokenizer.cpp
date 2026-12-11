@@ -63,12 +63,12 @@ bool LineTokenizer::HidesBlanks() const
 
 bool LineTokenizer::IsDelimiter(wchar_t ch) const
 {
-    return m_delimiters[static_cast<unsigned int>(ch)];
+    return m_delimiters.Contains(static_cast<unsigned int>(ch));
 }
 
 int LineTokenizer::NextTabStop(int position) const
 {
-    return (position / m_tabSpacing + 1) * m_tabSpacing;
+    return ((position / m_tabSpacing) + 1) * m_tabSpacing;
 }
 
 bool LineTokenizer::Eol() const
@@ -78,13 +78,13 @@ bool LineTokenizer::Eol() const
 
 bool LineTokenizer::IsSpace() const
 {
-    return !Eol() && IsBlank(m_line[m_offset]);
+    return !Eol() && IsBlank(m_line.at(m_offset));
 }
 
 void LineTokenizer::SkipBlanks()
 {
-    for (; m_offset < m_line.size() && IsBlank(m_line[m_offset]); ++m_offset) {
-        m_position = m_line[m_offset] == L'\t' ? NextTabStop(m_position) : m_position + 1;
+    for (; m_offset < m_line.size() && IsBlank(m_line.at(m_offset)); ++m_offset) {
+        m_position = m_line.at(m_offset) == L'\t' ? NextTabStop(m_position) : m_position + 1;
     }
 }
 
@@ -107,10 +107,10 @@ bool LineTokenizer::Next()
     const bool isSpace = IsSpace();
     if (!isSpace) {
         const std::size_t start = m_offset;
-        if (IsDelimiter(m_line[m_offset])) {
+        if (IsDelimiter(m_line.at(m_offset))) {
             ++m_offset;
         } else {
-            while (m_offset < m_line.size() && !IsDelimiter(m_line[m_offset])) {
+            while (m_offset < m_line.size() && !IsDelimiter(m_line.at(m_offset))) {
                 ++m_offset;
             }
         }
@@ -141,8 +141,8 @@ LineTokenizer::Piece LineTokenizer::GetCurrentWord() const
 
     m_whitespaces.clear();
     int position = m_position;
-    for (std::size_t offset = 0; offset < rest.size() && IsBlank(rest[offset]); ++offset) {
-        if (rest[offset] == L'\t') {
+    for (std::size_t offset = 0; offset < rest.size() && IsBlank(rest.at(offset)); ++offset) {
+        if (rest.at(offset) == L'\t') {
             position = NextTabStop(position);
             m_whitespaces += m_tabChar;
             m_whitespaces.resize(static_cast<std::size_t>(position - m_position), SpaceMark);

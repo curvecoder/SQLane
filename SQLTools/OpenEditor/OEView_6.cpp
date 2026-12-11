@@ -46,7 +46,7 @@ bool COEditorView::PreNormalizeOnChar (NormalizeOnCharCxt& cxt, wchar_t ch)
         
         if (phighlighter 
         && IsSelectionEmpty()
-        && (phighlighter->GetDelimiters()[ch])
+        && (phighlighter->GetDelimiters().Contains(ch))
         && pos.line < GetLineCount())
         {
             OEStringW lineBuff;
@@ -55,7 +55,7 @@ bool COEditorView::PreNormalizeOnChar (NormalizeOnCharCxt& cxt, wchar_t ch)
             int len = lineBuff.length();
             pos.column = pos2inx(std::wstring_view(str, len), pos.column);
             int i = pos.column - 1;
-            for (; i >= 0 && !phighlighter->GetDelimiters()[str[i]]; i--)
+            for (; i >= 0 && !phighlighter->GetDelimiters().Contains(str[i]); i--)
                 ;
             if (i != pos.column - 1)
             {

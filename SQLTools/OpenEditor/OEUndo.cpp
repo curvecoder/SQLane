@@ -342,7 +342,8 @@ unsigned UndoInsert::GetMemUsage() const
 bool UndoInsert::Append(Position at, wchar_t character, const DelimitersMap& delimiters)
 {
     if (m_position.line != at.line || m_position.column + LengthOf(m_str) != at.column ||
-        delimiters[static_cast<unsigned>(m_str.last())] != delimiters[static_cast<unsigned>(character)]) {
+        delimiters.Contains(static_cast<unsigned>(m_str.last())) !=
+            delimiters.Contains(static_cast<unsigned>(character))) {
         return false;
     }
     m_str.append(&character, 1);

@@ -36,7 +36,7 @@ public:
     void Add(unsigned int ch);
 
     // Takes an unsigned int so that a plain char, sign-extended on the way, matches no Latin-1 entry.
-    [[nodiscard]] bool operator[](unsigned int ch) const;
+    [[nodiscard]] bool Contains(unsigned int ch) const;
 
 private:
     // The highlighter looks up every character it draws: the first 256 are a bit test, the rest a binary

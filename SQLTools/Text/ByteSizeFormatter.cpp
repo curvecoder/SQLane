@@ -51,7 +51,7 @@ std::string FormatByteSize(std::uint64_t bytes)
     // as no tablespace or segment is that small.
     const Unit& unit = *std::find_if(Units.begin(), std::prev(Units.end()),
                                      [bytes](const Unit& candidate) { return bytes >= candidate.bytes; });
-    return FormatTenths((bytes * TenthsPerUnit + unit.bytes / 2) / unit.bytes) + " " + unit.name;
+    return FormatTenths(((bytes * TenthsPerUnit) + (unit.bytes / 2)) / unit.bytes) + " " + unit.name;
 }
 
 } // namespace Text

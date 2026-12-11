@@ -64,10 +64,10 @@ TEST_CASE("ReadInvalidObjects_WhenTheDictionaryListsObjects_ReturnsOwnerTypeAndN
     const std::vector<InvalidObject> objects = ReadInvalidObjects(session);
 
     REQUIRE(objects.size() == 2);
-    CHECK(objects[0].owner == "APP");
-    CHECK(objects[0].type == "VIEW");
-    CHECK(objects[0].name == "ORDER_TOTALS");
-    CHECK(objects[1].type == "PACKAGE BODY");
+    CHECK(objects.at(0).owner == "APP");
+    CHECK(objects.at(0).type == "VIEW");
+    CHECK(objects.at(0).name == "ORDER_TOTALS");
+    CHECK(objects.at(1).type == "PACKAGE BODY");
 }
 
 TEST_CASE("ReadInvalidObjects_Always_ReadsOnlyInvalidObjectsOfTheUserSchemas")
@@ -78,7 +78,7 @@ TEST_CASE("ReadInvalidObjects_Always_ReadsOnlyInvalidObjectsOfTheUserSchemas")
     static_cast<void>(ReadInvalidObjects(session));
 
     REQUIRE(session.Queries().size() == 1);
-    const std::string& sql = session.Queries()[0].sql;
+    const std::string& sql = session.Queries().at(0).sql;
     CHECK(Contains(sql, "status = 'INVALID'"));
     CHECK(Contains(sql, "oracle_maintained = 'Y'"));
     CHECK(Contains(sql, "NOT LIKE 'BIN$%'"));

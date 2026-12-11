@@ -16,7 +16,7 @@ std::vector<std::optional<std::size_t>> Assign(const std::vector<std::string>& p
                                                const std::vector<std::string>& elements)
 {
     return AssignElements({profiles.size(), elements.size()}, [&](std::size_t profile, std::size_t element) {
-        return profiles[profile] == elements[element];
+        return profiles.at(profile) == elements.at(element);
     });
 }
 

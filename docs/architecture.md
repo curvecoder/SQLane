@@ -6,7 +6,7 @@ This page explains how SQLane is put together: its modules, how work is split be
 
 SQLane is a C++17 MFC application. The same sources are built in two ways:
 
-- **The application.** `SQLTools/SQLTools.vcxproj`, built by MSBuild with Visual Studio 2022 (toolset v143), produces `SQLane.exe`, the help file `SQLane.chm`. The solution also builds `SQLaneHub/SQLaneHub.vcxproj`, which produces `SQLaneHub.exe`, the window that starts one SQLane per connection in its tabs; it shares the connection model of `SQLTools/ConnectData/` with the tested core.
+- **The application.** `SQLTools/SQLTools.vcxproj`, built by MSBuild with Visual Studio 2026 (toolset v145), produces `SQLane.exe`, the help file `SQLane.chm`. The solution also builds `SQLaneHub/SQLaneHub.vcxproj`, which produces `SQLaneHub.exe`, the window that starts one SQLane per connection in its tabs; it shares the connection model of `SQLTools/ConnectData/` with the tested core.
 - **The tested core.** `CMakeLists.txt` builds the files that do not depend on MFC, listed in `quality/strict-files.txt`, under strict warnings (`/W4 /permissive-` with MSVC, `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow` with GCC and Clang), and runs the doctest tests of `tests/` on them. On Linux, it also builds the editor's sources (`quality/strict-editor-files.txt` and the legacy files they need), with the Win32 calls they make answered by `compat/winapi`.
 
 A file joins the strict list when it has been cleaned and covered by tests; from then on, any warning in it fails the build.

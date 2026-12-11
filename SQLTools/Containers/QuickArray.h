@@ -53,15 +53,15 @@ public:
     [[nodiscard]] size_type size() const noexcept { return m_items.size(); }
     [[nodiscard]] size_type capacity() const noexcept { return m_items.capacity(); }
 
-    T& operator[](size_type i) { return m_items[i]; }
-    const T& operator[](size_type i) const { return m_items[i]; }
+    T& operator[](size_type i) { return m_items.at(i); }
+    const T& operator[](size_type i) const { return m_items.at(i); }
 
     T& at(size_type i)
     {
         if (i >= size()) {
             ThrowOutOfRange();
         }
-        return m_items[i];
+        return m_items.at(i);
     }
 
     [[nodiscard]] const T& at(size_type i) const
@@ -69,7 +69,7 @@ public:
         if (i >= size()) {
             ThrowOutOfRange();
         }
-        return m_items[i];
+        return m_items.at(i);
     }
 
     T& last() { return m_items.back(); }

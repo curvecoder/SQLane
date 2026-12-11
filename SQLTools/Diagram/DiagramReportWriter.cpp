@@ -174,7 +174,7 @@ void WriteLeftOut(std::ostream& out, const std::vector<std::string>& leftOut)
         << " left out of the diagram, the least linked: ";
     const std::size_t listed = std::min(leftOut.size(), ListedLeftOut);
     for (std::size_t index = 0; index < listed; ++index) {
-        out << (index == 0 ? "" : ", ") << leftOut[index];
+        out << (index == 0 ? "" : ", ") << leftOut.at(index);
     }
     if (listed < leftOut.size()) {
         out << ", and " << leftOut.size() - listed << " more";

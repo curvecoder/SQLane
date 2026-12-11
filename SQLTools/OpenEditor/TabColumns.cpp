@@ -46,7 +46,7 @@ TabColumns::TabColumns(int tabSpacing) : m_tabSpacing(tabSpacing)
 
 int TabColumns::NextTabStop(int column) const
 {
-    return (column / m_tabSpacing + 1) * m_tabSpacing;
+    return ((column / m_tabSpacing) + 1) * m_tabSpacing;
 }
 
 int TabColumns::Advance(int column, wchar_t ch) const
@@ -105,12 +105,12 @@ std::wstring TabColumns::Tabify(std::wstring_view text, int startColumn, TabScop
     std::wstring result;
     std::size_t index = 0;
     while (index < scanned.size()) {
-        if (scanned[index] != L' ') {
+        if (scanned.at(index) != L' ') {
             if (scope == TabScope::Leading) {
                 result.append(text.substr(index));
                 break;
             }
-            result += scanned[index++];
+            result += scanned.at(index++);
             continue;
         }
         const int column = startColumn + static_cast<int>(index);
@@ -134,7 +134,7 @@ std::wstring TabColumns::Untabify(std::wstring_view text, int startColumn, TabSc
     std::wstring result;
     int column = startColumn;
     for (std::size_t index = 0; index < scanned.size(); ++index) {
-        const wchar_t ch = scanned[index];
+        const wchar_t ch = scanned.at(index);
         if (ch == L'\t') {
             const int stop = NextTabStop(column);
             result.append(static_cast<std::size_t>(stop - column), L' ');

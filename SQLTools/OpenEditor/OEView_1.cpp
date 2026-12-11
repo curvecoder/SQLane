@@ -4538,10 +4538,10 @@ void COEditorView::OnEditJoinLines ()
         bool spaceNeeded = false;
         while (*textPtr)
         {
-            while (*textPtr && space[*textPtr]) 
+            while (*textPtr && space.Contains(*textPtr)) 
                 ++textPtr;
 
-            while (*textPtr && !space[*textPtr]) 
+            while (*textPtr && !space.Contains(*textPtr)) 
                 buff += *(textPtr++);
 
             if (!buff.empty())
@@ -4687,7 +4687,7 @@ struct SplitLineContext
 
         //skip spaces
         int newLines = 0;
-        while (*textPtr && m_spaceChar[*textPtr]) 
+        while (*textPtr && m_spaceChar.Contains(*textPtr)) 
         {
             if (*textPtr == '\n') ++newLines;
             ++textPtr;
@@ -4700,13 +4700,13 @@ struct SplitLineContext
             return !buff.empty();
         }
 
-        while (*textPtr && (IsLiteral() || !m_spaceChar[*textPtr]))
+        while (*textPtr && (IsLiteral() || !m_spaceChar.Contains(*textPtr)))
         {
             scanChar(*textPtr);
 
             buff += *textPtr;
 
-            if (!IsLiteral() && !IsSkippingNewLineAfter() && m_newLineAfterDelim[*textPtr])
+            if (!IsLiteral() && !IsSkippingNewLineAfter() && m_newLineAfterDelim.Contains(*textPtr))
             {
                 newLineAfter = true;
                 ++textPtr;

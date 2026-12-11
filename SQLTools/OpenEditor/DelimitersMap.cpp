@@ -52,7 +52,7 @@ void DelimitersMap::Add(unsigned int ch)
     }
 }
 
-bool DelimitersMap::operator[](unsigned int ch) const
+bool DelimitersMap::Contains(unsigned int ch) const
 {
     return ch < m_latin1.size() ? m_latin1.test(ch)
                                 : std::binary_search(m_others.begin(), m_others.end(), ch);

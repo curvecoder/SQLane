@@ -61,9 +61,9 @@ std::string TrailingName(const std::string& s)
     bool inQuotes = false;
 
     for (std::size_t i = 0; i < s.size(); ++i) {
-        if (s[i] == '"') {
+        if (s.at(i) == '"') {
             inQuotes = !inQuotes;
-        } else if (s[i] == '.' && !inQuotes) {
+        } else if (s.at(i) == '.' && !inQuotes) {
             start = i + 1;
         }
     }
@@ -113,7 +113,7 @@ private:
 
     bool ReadNext(std::vector<Token>& out)
     {
-        const char c = m_sql[m_pos];
+        const char c = m_sql.at(m_pos);
 
         if (IsSpace(c)) {
             ++m_pos;
@@ -159,18 +159,18 @@ private:
     // A '...' string or a "..." identifier. False when the closing quote is missing.
     bool ReadQuoted(std::vector<Token>& out)
     {
-        const char quote = m_sql[m_pos];
+        const char quote = m_sql.at(m_pos);
         std::string text(1, quote);
         std::size_t j = m_pos + 1;
 
         while (j < m_sql.size()) {
-            text += m_sql[j];
+            text += m_sql.at(j);
 
-            if (m_sql[j] != quote) {
+            if (m_sql.at(j) != quote) {
                 ++j;
                 continue;
             }
-            if (j + 1 < m_sql.size() && m_sql[j + 1] == quote) { // '' and "" are an escaped quote
+            if (j + 1 < m_sql.size() && m_sql.at(j + 1) == quote) { // '' and "" are an escaped quote
                 text += quote;
                 j += 2;
                 continue;
@@ -187,7 +187,7 @@ private:
     void ReadWord(std::vector<Token>& out)
     {
         std::size_t j = m_pos;
-        while (j < m_sql.size() && IsNameChar(m_sql[j])) {
+        while (j < m_sql.size() && IsNameChar(m_sql.at(j))) {
             ++j;
         }
 
@@ -252,12 +252,12 @@ std::size_t FindOuterFrom(const std::vector<Token>& tokens)
     int depth = 0;
 
     for (std::size_t i = 1; i < tokens.size(); ++i) {
-        depth += ParenthesisDepthChange(tokens[i]);
+        depth += ParenthesisDepthChange(tokens.at(i));
 
-        if (depth < 0 || (depth == 0 && IsAnyKeyword(tokens[i], SetOperators))) {
+        if (depth < 0 || (depth == 0 && IsAnyKeyword(tokens.at(i), SetOperators))) {
             return none;
         }
-        if (depth == 0 && from == none && IsKeyword(tokens[i], "FROM")) {
+        if (depth == 0 && from == none && IsKeyword(tokens.at(i), "FROM")) {
             from = i;
         }
     }
@@ -270,16 +270,16 @@ std::size_t FindOuterFrom(const std::vector<Token>& tokens)
 std::string ReadTableName(const std::vector<Token>& tokens, std::size_t& next)
 {
     std::string table;
-    if (next >= tokens.size() || !IsName(tokens[next])) {
+    if (next >= tokens.size() || !IsName(tokens.at(next))) {
         return table;
     }
 
-    table = tokens[next].text;
+    table = tokens.at(next).text;
     ++next;
 
-    while (next + 1 < tokens.size() && IsSymbol(tokens[next], ".") && IsName(tokens[next + 1])) {
+    while (next + 1 < tokens.size() && IsSymbol(tokens.at(next), ".") && IsName(tokens.at(next + 1))) {
         table += '.';
-        table += tokens[next + 1].text;
+        table += tokens.at(next + 1).text;
         next += 2;
     }
 
@@ -293,16 +293,16 @@ bool SkipTableAlias(const std::vector<Token>& tokens, std::size_t& next)
         return true;
     }
 
-    if (IsKeyword(tokens[next], "AS")) {
+    if (IsKeyword(tokens.at(next), "AS")) {
         ++next;
-        if (next >= tokens.size() || !IsName(tokens[next])) {
+        if (next >= tokens.size() || !IsName(tokens.at(next))) {
             return false;
         }
         ++next;
         return true;
     }
 
-    if (IsName(tokens[next]) && !IsClauseEnd(tokens[next])) {
+    if (IsName(tokens.at(next)) && !IsClauseEnd(tokens.at(next))) {
         ++next; // a bare alias
     }
 
@@ -328,12 +328,12 @@ std::string ReportedName(const Token& t)
 // Whether tokens [first, last) are one column, qualified or not: `a`, `t.a`, `s.t."A"`.
 bool IsColumnReference(const std::vector<Token>& tokens, std::size_t first, std::size_t last)
 {
-    if (first >= last || !IsName(tokens[first])) {
+    if (first >= last || !IsName(tokens.at(first))) {
         return false;
     }
 
     std::size_t i = first + 1;
-    while (i + 1 < last && IsSymbol(tokens[i], ".") && IsName(tokens[i + 1])) {
+    while (i + 1 < last && IsSymbol(tokens.at(i), ".") && IsName(tokens.at(i + 1))) {
         i += 2;
     }
 
@@ -346,18 +346,18 @@ bool IsColumnReference(const std::vector<Token>& tokens, std::size_t first, std:
 std::optional<std::string> RenamingAlias(const std::vector<Token>& tokens, std::size_t first,
                                          std::size_t last)
 {
-    if (last - first < 2 || !IsName(tokens[last - 1]) || IsSymbol(tokens[last - 2], ".")) {
+    if (last - first < 2 || !IsName(tokens.at(last - 1)) || IsSymbol(tokens.at(last - 2), ".")) {
         return std::nullopt;
     }
 
-    std::string alias = ReportedName(tokens[last - 1]);
+    std::string alias = ReportedName(tokens.at(last - 1));
     std::size_t sourceEnd = last - 1;
-    if (IsKeyword(tokens[sourceEnd - 1], "AS")) {
+    if (IsKeyword(tokens.at(sourceEnd - 1), "AS")) {
         --sourceEnd;
     }
 
     const bool repeatsItsColumn =
-        IsColumnReference(tokens, first, sourceEnd) && ReportedName(tokens[sourceEnd - 1]) == alias;
+        IsColumnReference(tokens, first, sourceEnd) && ReportedName(tokens.at(sourceEnd - 1)) == alias;
     if (repeatsItsColumn) {
         return std::nullopt;
     }
@@ -416,7 +416,7 @@ int DetectRowIdColumn(const std::vector<std::string>& rawHeaders)
     int found = ercNone;
 
     for (std::size_t i = 0; i < rawHeaders.size(); ++i) {
-        if (!SameNoCase(TrailingName(rawHeaders[i]), "ROWID")) {
+        if (!SameNoCase(TrailingName(rawHeaders.at(i)), "ROWID")) {
             continue;
         }
         if (found != ercNone) {
@@ -448,7 +448,7 @@ std::string ResolveSingleTable(const std::string& sql)
     // Past the alias only a clause end or the end of the query is acceptable, so a comma and a JOIN
     // both land here and are refused - which is what stops a two-table query writing to the first one.
     const bool readsOneTable = !table.empty() && SkipTableAlias(tokens, next) &&
-                               (next >= tokens.size() || IsClauseEnd(tokens[next]));
+                               (next >= tokens.size() || IsClauseEnd(tokens.at(next)));
     if (!readsOneTable) {
         table.clear();
     }
@@ -474,14 +474,15 @@ bool MovesRows(const std::vector<Token>& tokens, std::size_t next)
 {
     int depth = 0;
     for (std::size_t i = next; i < tokens.size(); ++i) {
-        depth += ParenthesisDepthChange(tokens[i]);
+        depth += ParenthesisDepthChange(tokens.at(i));
         if (depth != 0) {
             continue;
         }
-        if (IsKeyword(tokens[i], "MOVE")) {
+        if (IsKeyword(tokens.at(i), "MOVE")) {
             return true;
         }
-        if (IsKeyword(tokens[i], "SHRINK") && i + 1 < tokens.size() && IsKeyword(tokens[i + 1], "SPACE")) {
+        if (IsKeyword(tokens.at(i), "SHRINK") && i + 1 < tokens.size() &&
+            IsKeyword(tokens.at(i + 1), "SPACE")) {
             return true;
         }
     }
@@ -499,7 +500,7 @@ std::vector<std::string> FlashedBackTables(const std::vector<Token>& tokens)
             return {};
         }
         tables.push_back(std::move(table));
-        if (next >= tokens.size() || !IsSymbol(tokens[next], ",")) {
+        if (next >= tokens.size() || !IsSymbol(tokens.at(next), ",")) {
             return tables;
         }
         ++next;
@@ -516,11 +517,11 @@ std::vector<std::string> StoredNameParts(const std::string& name)
     }
     for (std::size_t i = 0; i < tokens.size(); ++i) {
         const bool isPart = i % 2 == 0;
-        if (isPart ? !IsName(tokens[i]) : !IsSymbol(tokens[i], ".")) {
+        if (isPart ? !IsName(tokens.at(i)) : !IsSymbol(tokens.at(i), ".")) {
             return {};
         }
         if (isPart) {
-            parts.push_back(ReportedName(tokens[i]));
+            parts.push_back(ReportedName(tokens.at(i)));
         }
     }
     return parts;
@@ -531,13 +532,13 @@ std::vector<std::string> StoredNameParts(const std::string& name)
 std::vector<std::string> TablesWhoseRowIdsChange(const std::string& sql)
 {
     const std::vector<Token> tokens = ReadTokens(sql);
-    if (tokens.size() < 3 || !IsKeyword(tokens[1], "TABLE")) {
+    if (tokens.size() < 3 || !IsKeyword(tokens.at(1), "TABLE")) {
         return {};
     }
-    if (IsKeyword(tokens[0], "FLASHBACK")) {
+    if (IsKeyword(tokens.at(0), "FLASHBACK")) {
         return FlashedBackTables(tokens);
     }
-    if (!IsKeyword(tokens[0], "ALTER")) {
+    if (!IsKeyword(tokens.at(0), "ALTER")) {
         return {};
     }
 
@@ -561,7 +562,7 @@ bool SameTableName(const std::string& left, const std::string& right)
     // the same one, which costs a grid a re-run rather than a write to another row.
     const std::size_t leftCount = leftParts.size();
     const std::size_t rightCount = rightParts.size();
-    return leftCount < 2 || rightCount < 2 || leftParts[leftCount - 2] == rightParts[rightCount - 2];
+    return leftCount < 2 || rightCount < 2 || leftParts.at(leftCount - 2) == rightParts.at(rightCount - 2);
 }
 
 std::string BuildValueExpr(const std::string& bind, const std::string& func, const std::string& picture,
@@ -644,12 +645,12 @@ std::string BuildInsertSql(const std::string& table, const std::vector<std::stri
             values += ", ";
         }
 
-        names += columns[i];
+        names += columns.at(i);
 
         // The bind name stays the same either way, which is what lets the caller bind by name without
         // knowing whether a conversion ended up wrapped around it.
-        const bool hasValueExpr = i < valueExprs.size() && !valueExprs[i].empty();
-        values += hasValueExpr ? valueExprs[i] : ":v" + std::to_string(i + 1);
+        const bool hasValueExpr = i < valueExprs.size() && !valueExprs.at(i).empty();
+        values += hasValueExpr ? valueExprs.at(i) : ":v" + std::to_string(i + 1);
     }
 
     return "INSERT INTO " + table + " (" + names + ") VALUES (" + values +
@@ -670,12 +671,12 @@ WritableColumnPolicy::WritableColumnPolicy(const std::string& sql)
 
     // The select list runs from after SELECT (and DISTINCT, UNIQUE or ALL) to the outer FROM; its items
     // are split at the commas outside parentheses, so `NVL(a, b) c` stays one item.
-    std::size_t first = IsAnyKeyword(tokens[1], SetQuantifiers) ? 2 : 1;
+    std::size_t first = IsAnyKeyword(tokens.at(1), SetQuantifiers) ? 2 : 1;
     int depth = 0;
 
     for (std::size_t i = first; i <= from; ++i) {
-        if (i < from && (depth != 0 || !IsSymbol(tokens[i], ","))) {
-            depth += ParenthesisDepthChange(tokens[i]);
+        if (i < from && (depth != 0 || !IsSymbol(tokens.at(i), ","))) {
+            depth += ParenthesisDepthChange(tokens.at(i));
             continue;
         }
         if (std::optional<std::string> alias = RenamingAlias(tokens, first, i)) {
@@ -716,7 +717,7 @@ std::vector<int> SelectInsertColumns(const std::vector<std::string>& rawHeaders,
         // The same test SET applies: an expression, a qualified name, a renaming alias or ROWID has no
         // place here.
         const bool insertable =
-            !staged[c].empty() && static_cast<int>(c) != rowIdColumn && policy.Allows(rawHeaders[c]);
+            !staged.at(c).empty() && static_cast<int>(c) != rowIdColumn && policy.Allows(rawHeaders.at(c));
         if (insertable) {
             cols.push_back(static_cast<int>(c));
         }

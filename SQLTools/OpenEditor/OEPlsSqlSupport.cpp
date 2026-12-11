@@ -230,10 +230,10 @@ void PlSqlSupport::GetLineStatus (LineStatusMap& statusMap, int baseLine, int co
 
         int line = m_currLine > mapBase ? m_currLine : mapBase;
         for (; line < mapEnd; line++)
-            statusMap[line].unparsed = true;
+            statusMap.At(line).unparsed = true;
 
         if (m_currLine >= mapBase && m_currLine < mapEnd)
-            statusMap[m_currLine].unparsedBoundary = true;
+            statusMap.At(m_currLine).unparsedBoundary = true;
     }
 
     if (m_done)

@@ -97,11 +97,11 @@ TEST_CASE("ReadUnindexedForeignKeys_WhenNoIndexHasTheColumns_ReturnsTheKey")
                            {IndexColumn("LINES", "LINES_PK", "LINE_ID")});
 
     REQUIRE(keys.size() == 1);
-    CHECK(keys[0].table == "LINES");
-    CHECK(keys[0].columns == std::vector<std::string>{"ORDER_ID"});
-    CHECK(keys[0].parentTable == "ORDERS");
-    CHECK(keys[0].childRows == 1000);
-    CHECK(keys[0].indexName == "LINES_ORDER_FK_IX");
+    CHECK(keys.at(0).table == "LINES");
+    CHECK(keys.at(0).columns == std::vector<std::string>{"ORDER_ID"});
+    CHECK(keys.at(0).parentTable == "ORDERS");
+    CHECK(keys.at(0).childRows == 1000);
+    CHECK(keys.at(0).indexName == "LINES_ORDER_FK_IX");
 }
 
 TEST_CASE("ReadUnindexedForeignKeys_WhenAnIndexLeadsWithTheColumnsInAnyOrder_LeavesTheKeyOut")
@@ -130,7 +130,7 @@ TEST_CASE("ReadUnindexedForeignKeys_WhenTheIndexCoversPartOfTheKey_ReturnsTheKey
              {IndexColumn("LINES", "LINES_IX", "ORDER_ID")});
 
     REQUIRE(keys.size() == 1);
-    CHECK(keys[0].columns == std::vector<std::string>{"ORDER_ID", "KIND"});
+    CHECK(keys.at(0).columns == std::vector<std::string>{"ORDER_ID", "KIND"});
 }
 
 TEST_CASE("ReadUnindexedForeignKeys_WhenTheIndexIsOnAnotherTable_ReturnsTheKey")
@@ -149,10 +149,10 @@ TEST_CASE("ReadUnindexedForeignKeys_WhenSeveralKeysLackAnIndex_PutsTheLargestChi
                            {});
 
     REQUIRE(keys.size() == 3);
-    CHECK(keys[0].table == "C");
-    CHECK(keys[1].table == "A");
-    CHECK(keys[2].table == "B");
-    CHECK(keys[2].childRows < 0);
+    CHECK(keys.at(0).table == "C");
+    CHECK(keys.at(1).table == "A");
+    CHECK(keys.at(2).table == "B");
+    CHECK(keys.at(2).childRows < 0);
 }
 
 TEST_CASE("ReadUnindexedForeignKeys_WhenTheServerTakesShortNames_ShortensTheIndexName")
@@ -162,10 +162,10 @@ TEST_CASE("ReadUnindexedForeignKeys_WhenTheServerTakesShortNames_ShortensTheInde
     const auto longKeys = Read({KeyColumn(longName, "LINES", "ORDER_ID")}, {}, OCI8::esvServer19X);
 
     REQUIRE(shortKeys.size() == 1);
-    CHECK(shortKeys[0].indexName == "ORDER_LINES_REFERENCE_ORDER_IX");
-    CHECK(shortKeys[0].indexName.size() == 30);
+    CHECK(shortKeys.at(0).indexName == "ORDER_LINES_REFERENCE_ORDER_IX");
+    CHECK(shortKeys.at(0).indexName.size() == 30);
     REQUIRE(longKeys.size() == 1);
-    CHECK(longKeys[0].indexName == longName + "_IX");
+    CHECK(longKeys.at(0).indexName == longName + "_IX");
 }
 
 TEST_CASE("ReadUnindexedForeignKeys_Always_ReadsOnlyEnabledKeysOfTheUserSchemas")
@@ -177,7 +177,7 @@ TEST_CASE("ReadUnindexedForeignKeys_Always_ReadsOnlyEnabledKeysOfTheUserSchemas"
     static_cast<void>(ReadUnindexedForeignKeys(session));
 
     REQUIRE(session.Queries().size() == 2);
-    const std::string& sql = session.Queries()[0].sql;
+    const std::string& sql = session.Queries().at(0).sql;
     CHECK(Contains(sql, "c.status = 'ENABLED'"));
     CHECK(Contains(sql, "oracle_maintained = 'Y'"));
     CHECK(Contains(sql, "NOT LIKE 'BIN$%'"));

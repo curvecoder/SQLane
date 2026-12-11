@@ -378,8 +378,8 @@ TEST_CASE("GetDelimitersMap_WhenSet_ReturnsTheSameDelimiters")
 
     scanner.SetDelimitersMap(DelimitersMap(L",;"));
 
-    CHECK(scanner.GetDelimitersMap()[L';']);
-    CHECK_FALSE(scanner.GetDelimitersMap()[L'a']);
+    CHECK(scanner.GetDelimitersMap().Contains(L';'));
+    CHECK_FALSE(scanner.GetDelimitersMap().Contains(L'a'));
 }
 
 TEST_CASE("StateAfter_WhenQuoteIsBeyondLatin1_OpensAndClosesIt")

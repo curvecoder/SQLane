@@ -167,7 +167,7 @@ private:
             if (m_next >= m_rows.size()) {
                 return false;
             }
-            m_current = m_rows[m_next];
+            m_current = m_rows.at(m_next);
             ++m_next;
             return true;
         }

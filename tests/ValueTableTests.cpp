@@ -679,7 +679,7 @@ TEST_CASE("GetMaxRowWidthByFirstLine_WhenTableHasNoColumn_ReturnsAZeroPerRow")
     small.Table().GetMaxRowWidthByFirstLine(widths, {0, INT_MAX});
 
     REQUIRE(widths.size() == 1);
-    CHECK(widths[0] == 0);
+    CHECK(widths.at(0) == 0);
 }
 
 TEST_CASE("GetMaxLinesInColumn_WhenCellsSpanSeveralLines_ReturnsTheMostUpToTheLimit")

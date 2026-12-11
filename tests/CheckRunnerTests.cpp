@@ -85,13 +85,13 @@ TEST_CASE("RunChecks_WhenEveryCheckRuns_ReturnsOneDoneResultPerCheckWithItsIdent
     const std::vector<CheckResult> results = RunChecks(session, checks, Thresholds{});
 
     REQUIRE(results.size() == 2);
-    CHECK(results[0].id == "a");
-    CHECK(results[0].title == "Title of a");
-    CHECK(results[0].section == Section::Objects);
-    CHECK(results[0].status == CheckStatus::Done);
-    CHECK(results[0].findings.size() == 2);
-    CHECK(results[1].id == "b");
-    CHECK(results[1].findings.empty());
+    CHECK(results.at(0).id == "a");
+    CHECK(results.at(0).title == "Title of a");
+    CHECK(results.at(0).section == Section::Objects);
+    CHECK(results.at(0).status == CheckStatus::Done);
+    CHECK(results.at(0).findings.size() == 2);
+    CHECK(results.at(1).id == "b");
+    CHECK(results.at(1).findings.empty());
 }
 
 TEST_CASE("RunChecks_WhenAViewIsNotGranted_MarksTheCheckNotRunAndRunsTheNextOne")
@@ -105,11 +105,11 @@ TEST_CASE("RunChecks_WhenAViewIsNotGranted_MarksTheCheckNotRunAndRunsTheNextOne"
     const std::vector<CheckResult> results = RunChecks(session, checks, Thresholds{});
 
     REQUIRE(results.size() == 2);
-    CHECK(results[0].status == CheckStatus::NotRun);
-    CHECK(results[0].notRunReason == "missing privilege (ORA-00942)");
-    CHECK(results[0].findings.empty());
-    CHECK(results[1].status == CheckStatus::Done);
-    CHECK(results[1].findings.size() == 1);
+    CHECK(results.at(0).status == CheckStatus::NotRun);
+    CHECK(results.at(0).notRunReason == "missing privilege (ORA-00942)");
+    CHECK(results.at(0).findings.empty());
+    CHECK(results.at(1).status == CheckStatus::Done);
+    CHECK(results.at(1).findings.size() == 1);
 }
 
 TEST_CASE("RunChecks_WhenThePrivilegeIsInsufficient_GivesTheMissingPrivilegeReason")
@@ -121,7 +121,7 @@ TEST_CASE("RunChecks_WhenThePrivilegeIsInsufficient_GivesTheMissingPrivilegeReas
 
     const std::vector<CheckResult> results = RunChecks(session, checks, Thresholds{});
 
-    CHECK(results[0].notRunReason == "missing privilege (ORA-01031)");
+    CHECK(results.at(0).notRunReason == "missing privilege (ORA-01031)");
 }
 
 TEST_CASE("RunChecks_WhenAnotherServerErrorOccurs_MarksTheCheckNotRunWithTheErrorNumber")
@@ -133,9 +133,9 @@ TEST_CASE("RunChecks_WhenAnotherServerErrorOccurs_MarksTheCheckNotRunWithTheErro
 
     const std::vector<CheckResult> results = RunChecks(session, checks, Thresholds{});
 
-    CHECK(results[0].status == CheckStatus::NotRun);
-    CHECK(results[0].notRunReason == "failed with ORA-01555");
-    CHECK(results[1].status == CheckStatus::Done);
+    CHECK(results.at(0).status == CheckStatus::NotRun);
+    CHECK(results.at(0).notRunReason == "failed with ORA-01555");
+    CHECK(results.at(1).status == CheckStatus::Done);
 }
 
 TEST_CASE("RunChecks_WhenAFindingWasAddedBeforeTheError_DropsThePartialFindings")
@@ -149,9 +149,9 @@ TEST_CASE("RunChecks_WhenAFindingWasAddedBeforeTheError_DropsThePartialFindings"
 
     const std::vector<CheckResult> results = RunChecks(session, checks, Thresholds{});
 
-    CHECK(results[1].status == CheckStatus::NotRun);
-    CHECK(results[1].findings.empty());
-    CHECK(results[1].measures.empty());
+    CHECK(results.at(1).status == CheckStatus::NotRun);
+    CHECK(results.at(1).findings.empty());
+    CHECK(results.at(1).measures.empty());
 }
 
 TEST_CASE("RunChecks_WhenTheUserCancels_PropagatesTheCancel")

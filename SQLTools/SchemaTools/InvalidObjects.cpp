@@ -63,7 +63,8 @@ void WriteSchema(std::ostream& out, const SchemaObjects& schema)
 {
     out << "-- " << schema.owner << ": " << Counted(schema.objects.size(), "object") << " (";
     for (std::size_t i = 0; i < schema.objects.size() && i < ListedObjects; ++i) {
-        out << (i == 0 ? "" : ", ") << schema.objects[i]->type << " " << schema.objects[i]->name;
+        const auto& object = *schema.objects.at(i);
+        out << (i == 0 ? "" : ", ") << object.type << " " << object.name;
     }
     if (schema.objects.size() > ListedObjects) {
         out << ", and " << schema.objects.size() - ListedObjects << " more";
@@ -78,7 +79,7 @@ void WriteRemainingQuery(std::ostream& out, const std::vector<SchemaObjects>& sc
            "shows.\n"
         << "SELECT owner, object_type, object_name FROM dba_objects WHERE status = 'INVALID' AND owner IN (";
     for (std::size_t i = 0; i < schemas.size(); ++i) {
-        out << (i == 0 ? "" : ", ") << Text::QuoteSqlLiteral(schemas[i].owner);
+        out << (i == 0 ? "" : ", ") << Text::QuoteSqlLiteral(schemas.at(i).owner);
     }
     out << ") ORDER BY owner, object_type, object_name;\n";
 }

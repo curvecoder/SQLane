@@ -2,7 +2,7 @@
 // "stdafx.h" first, and this directory comes before SQLTools/ on their include path. It gives them what the
 // MFC precompiled header gave them (Win32 types, the MFC diagnostics macros, the using declarations of the
 // original), without MFC. _AFX stays undefined, so the MFC-only parts of the sources are left out as they
-// were written to be; _MFC_VER is the version the application is built with (Visual Studio 2022).
+// were written to be; _MFC_VER is the version the application is built with (Visual Studio 2026, MFC 14.00).
 #pragma once
 
 #include "Win32Api.h"

@@ -123,12 +123,12 @@ int WordBounds::Length() const
 wchar_t WordBounds::At(int index) const
 {
     // The editor's line buffers end with a null character, which the word steps have always read.
-    return index >= 0 && index < Length() ? m_line[static_cast<std::size_t>(index)] : L'\0';
+    return index >= 0 && index < Length() ? m_line.at(static_cast<std::size_t>(index)) : L'\0';
 }
 
 bool WordBounds::IsDelimiterAt(int index) const
 {
-    return m_delimiters.get()[static_cast<unsigned int>(At(index))];
+    return m_delimiters.get().Contains(static_cast<unsigned int>(At(index)));
 }
 
 bool WordBounds::IsSymbolAt(int index) const
@@ -138,12 +138,14 @@ bool WordBounds::IsSymbolAt(int index) const
 
 std::function<bool(wchar_t)> WordBounds::IsSymbolOf() const
 {
-    return [this](wchar_t ch) { return !IsBlank(ch) && m_delimiters.get()[static_cast<unsigned int>(ch)]; };
+    return [this](wchar_t ch) {
+        return !IsBlank(ch) && m_delimiters.get().Contains(static_cast<unsigned int>(ch));
+    };
 }
 
 std::function<bool(wchar_t)> WordBounds::IsLetterOf() const
 {
-    return [this](wchar_t ch) { return !m_delimiters.get()[static_cast<unsigned int>(ch)]; };
+    return [this](wchar_t ch) { return !m_delimiters.get().Contains(static_cast<unsigned int>(ch)); };
 }
 
 int WordBounds::SkipRight(int from, const std::function<bool(wchar_t)>& inRun) const

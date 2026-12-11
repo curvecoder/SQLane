@@ -621,7 +621,7 @@ void CPLSWorksheetDoc::OnSqlExplainPlan()
         if (!str) return true;
 
         for (int i = 0; i < len; i++)
-            if (!s_delim[*(str + i)])
+            if (!s_delim.Contains(*(str + i)))
                 return false;
 
         return true;
@@ -637,7 +637,7 @@ void CPLSWorksheetDoc::OnSqlExplainPlan()
         int i = 0;
         // skip spaces before
         for (; i < len; i++)
-            if (!s_delim[*(str + i)])
+            if (!s_delim.Contains(*(str + i)))
                 break;
 
         if (i >= len || str[i++] != '/')
@@ -645,7 +645,7 @@ void CPLSWorksheetDoc::OnSqlExplainPlan()
 
         // check the restof the string
         for (; i < len; i++)
-            if (!s_delim[*(str + i)])
+            if (!s_delim.Contains(*(str + i)))
                 return false;
 
         return true;

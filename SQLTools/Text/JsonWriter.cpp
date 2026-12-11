@@ -40,7 +40,7 @@ constexpr std::string_view kHexDigits = "0123456789abcdef";
 
 unsigned ByteAt(std::string_view text, std::size_t pos)
 {
-    return static_cast<unsigned char>(text[pos]);
+    return static_cast<unsigned char>(text.at(pos));
 }
 
 bool IsContinuation(unsigned byte)
@@ -51,10 +51,10 @@ bool IsContinuation(unsigned byte)
 void AppendHex4(std::string& out, unsigned value)
 {
     out += "\\u";
-    out += kHexDigits[(value >> 12U) & 0xFU];
-    out += kHexDigits[(value >> 8U) & 0xFU];
-    out += kHexDigits[(value >> 4U) & 0xFU];
-    out += kHexDigits[value & 0xFU];
+    out += kHexDigits.at((value >> 12U) & 0xFU);
+    out += kHexDigits.at((value >> 8U) & 0xFU);
+    out += kHexDigits.at((value >> 4U) & 0xFU);
+    out += kHexDigits.at(value & 0xFU);
 }
 
 // --- UTF-8 decoding ------------------------------------------------------------------------------
@@ -212,14 +212,14 @@ bool IsDigit(char c)
 
 bool IsAt(std::string_view text, std::size_t pos, char c)
 {
-    return pos < text.size() && text[pos] == c;
+    return pos < text.size() && text.at(pos) == c;
 }
 
 // 1*DIGIT: false when no digit is there.
 bool ScanDigits(std::string_view text, std::size_t& pos)
 {
     const std::size_t start = pos;
-    while (pos < text.size() && IsDigit(text[pos])) {
+    while (pos < text.size() && IsDigit(text.at(pos))) {
         ++pos;
     }
     return pos != start;

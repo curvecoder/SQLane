@@ -148,11 +148,11 @@ std::optional<TargetOutcome> ReadTarget(const std::vector<std::wstring_view>& fi
     if (fields.size() < 4) {
         return std::nullopt;
     }
-    const std::optional<unsigned> milliseconds = Milliseconds(fields[2]);
+    const std::optional<unsigned> milliseconds = Milliseconds(fields.at(2));
     if (!milliseconds) {
         return std::nullopt;
     }
-    return TargetOutcome{fields[1] == L"reached", *milliseconds, Unescaped(fields[3])};
+    return TargetOutcome{fields.at(1) == L"reached", *milliseconds, Unescaped(fields.at(3))};
 }
 
 void ReadLine(ProbeReport& report, std::wstring_view line)
@@ -161,13 +161,13 @@ void ReadLine(ProbeReport& report, std::wstring_view line)
     if (fields.size() < 2) {
         return;
     }
-    if (fields[0] == L"oci") {
-        report.ociDll = Unescaped(fields[1]);
-    } else if (fields[0] == L"version") {
-        report.version = Unescaped(fields[1]);
-    } else if (fields[0] == L"load-error") {
-        report.loadError = Unescaped(fields[1]);
-    } else if (fields[0] == L"target") {
+    if (fields.at(0) == L"oci") {
+        report.ociDll = Unescaped(fields.at(1));
+    } else if (fields.at(0) == L"version") {
+        report.version = Unescaped(fields.at(1));
+    } else if (fields.at(0) == L"load-error") {
+        report.loadError = Unescaped(fields.at(1));
+    } else if (fields.at(0) == L"target") {
         if (std::optional<TargetOutcome> target = ReadTarget(fields)) {
             report.targets.push_back(std::move(*target));
         }
@@ -179,7 +179,7 @@ std::wstring Outcome(const ProbeReport& report, std::size_t index)
     if (index >= report.targets.size()) {
         return L"not tested";
     }
-    const TargetOutcome& target = report.targets[index];
+    const TargetOutcome& target = report.targets.at(index);
     if (target.reached) {
         return L"listener reached (" + std::to_wstring(target.milliseconds) + L" ms)";
     }
@@ -213,7 +213,7 @@ std::vector<std::size_t> ConnectionsUsing(const std::vector<HubConnection>& conn
     std::vector<std::size_t> users(connections.size());
     std::iota(users.begin(), users.end(), std::size_t{0});
     users.erase(std::remove_if(users.begin(), users.end(),
-                               [&](std::size_t index) { return connections[index].client != client; }),
+                               [&](std::size_t index) { return connections.at(index).client != client; }),
                 users.end());
     return users;
 }
@@ -230,10 +230,10 @@ std::wstring ProbeCommandLine(std::wstring_view executable, const ProbeRequest& 
 
 std::optional<ProbeRequest> ParseProbeArguments(const std::vector<std::wstring>& arguments)
 {
-    if (arguments.size() < 3 || !SameText(arguments[1], ProbeSwitch)) {
+    if (arguments.size() < 3 || !SameText(arguments.at(1), ProbeSwitch)) {
         return std::nullopt;
     }
-    return ProbeRequest{arguments[2],
+    return ProbeRequest{arguments.at(2),
                         std::vector<std::wstring>(std::next(arguments.begin(), 3), arguments.end())};
 }
 
@@ -270,14 +270,14 @@ std::wstring DescribeProbe(const ProbeReport& report, const std::vector<std::wst
         lines.emplace_back();
     }
     for (std::size_t index = 0; index < labels.size(); ++index) {
-        lines.push_back(labels[index] + L": " + Outcome(report, index));
+        lines.push_back(labels.at(index) + L": " + Outcome(report, index));
     }
     std::wstring text;
     for (std::size_t index = 0; index < lines.size(); ++index) {
         if (index > 0) {
             text.append(kLineEnd);
         }
-        text.append(lines[index]);
+        text.append(lines.at(index));
     }
     return text;
 }

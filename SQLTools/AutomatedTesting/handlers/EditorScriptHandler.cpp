@@ -2848,7 +2848,7 @@ namespace
 
         for (int i = 0; i < lines; i++)
         {
-            const OpenEditor::LineStatus& st = map[i];
+            const OpenEditor::LineStatus& st = map.At(i);
 
             if (st.unparsed)
             {
@@ -3640,7 +3640,7 @@ namespace
             // and `unparsed=` there cannot disagree.
             for (int i = 0; i < lines; i++)
             {
-                if (map[i].unparsed)
+                if (map.At(i).unparsed)
                 {
                     if (first < 0)
                         first = i;
@@ -3648,7 +3648,7 @@ namespace
                     count++;
                 }
 
-                if (map[i].unparsedBoundary)
+                if (map.At(i).unparsedBoundary)
                     mark = i;
             }
 

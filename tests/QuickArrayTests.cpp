@@ -86,7 +86,7 @@ std::vector<int> Values(const QuickArray<int>& array)
     std::vector<int> values;
     values.reserve(array.size());
     for (std::size_t i = 0; i < array.size(); ++i) {
-        values.push_back(array[i]);
+        values.push_back(array.at(i));
     }
     return values;
 }
@@ -96,7 +96,7 @@ std::vector<int> Values(const QuickArray<Item>& array)
     std::vector<int> values;
     values.reserve(array.size());
     for (std::size_t i = 0; i < array.size(); ++i) {
-        values.push_back(array[i].Value());
+        values.push_back(array.at(i).Value());
     }
     return values;
 }
@@ -180,7 +180,7 @@ TEST_CASE("Append_WhenFullWithoutGrowthStep_GrowsByAnEighthOfTheSizeButAtLeastFo
 
     CHECK(capacities == std::vector<std::size_t>{4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 45});
     CHECK(array.size() == 41);
-    CHECK(array[40] == 40);
+    CHECK(array.at(40) == 40);
 }
 
 TEST_CASE("Append_WhenFullWithoutGrowthStep_GrowsByAtMost1024")
@@ -252,7 +252,7 @@ TEST_CASE("At_WhenIndexIsInRange_ReturnsTheElement")
     array.at(1) = 20;
 
     CHECK(view.at(1) == 20);
-    CHECK(view[2] == 3);
+    CHECK(view.at(2) == 3);
 }
 
 TEST_CASE("At_WhenIndexIsPastTheEnd_ThrowsOutOfRange")
@@ -490,7 +490,7 @@ TEST_CASE("Copy_WhenConstructed_CopiesTheElementsAndTheGrowthStep")
     const QuickArray<int> source = Numbers({1, 2, 3}, 7);
 
     QuickArray<int> copy = CopyOf(source);
-    copy[0] = 10;
+    copy.at(0) = 10;
 
     CHECK(Values(copy) == std::vector<int>{10, 2, 3});
     CHECK(copy.increment() == 7);
@@ -527,7 +527,7 @@ TEST_CASE("Append_WhenGivenOneOfItsOwnElementsWhileFull_CopiesIt")
 {
     QuickArray<int> array = Numbers({1, 2, 3, 4});
 
-    array.append(array[0]);
+    array.append(array.at(0));
 
     CHECK(Values(array) == std::vector<int>{1, 2, 3, 4, 1});
 }
@@ -536,7 +536,7 @@ TEST_CASE("Insert_WhenGivenOneOfItsOwnElementsWhileFull_CopiesIt")
 {
     QuickArray<int> array = Numbers({1, 2, 3, 4});
 
-    array.insert(array[3], 0);
+    array.insert(array.at(3), 0);
 
     CHECK(Values(array) == std::vector<int>{4, 1, 2, 3, 4});
 }

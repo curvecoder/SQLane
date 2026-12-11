@@ -89,8 +89,8 @@ public:
     }
 
     // Throws std::out_of_range for a line outside the window.
-    [[nodiscard]] LineStatus& operator[](int line) { return m_lines[IndexOf(line)]; }
-    [[nodiscard]] const LineStatus& operator[](int line) const { return m_lines[IndexOf(line)]; }
+    [[nodiscard]] LineStatus& At(int line) { return m_lines.at(IndexOf(line)); }
+    [[nodiscard]] const LineStatus& At(int line) const { return m_lines.at(IndexOf(line)); }
 
     [[nodiscard]] int GetBaseLine() const { return m_baseLine; }
     [[nodiscard]] int GetLineCount() const { return static_cast<int>(m_lines.size()); }

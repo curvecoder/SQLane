@@ -80,7 +80,7 @@ std::vector<std::wstring> LabelsIn(const FolderNode& node, const std::vector<Hub
     std::vector<std::wstring> labels;
     labels.reserve(node.connections.size());
     std::transform(node.connections.begin(), node.connections.end(), std::back_inserter(labels),
-                   [&connections](std::size_t index) { return LabelOf(connections[index]); });
+                   [&connections](std::size_t index) { return LabelOf(connections.at(index)); });
     return labels;
 }
 
@@ -171,7 +171,7 @@ TEST_CASE("BuildHubTree_WhenFolderHoldsSeveralConnections_SortsThemByLabelIgnori
 
     CHECK(LabelsIn(root, connections) == std::vector<std::wstring>{L"ADMIN@ORCL", L"SCOTT@ORCL"});
     REQUIRE(root.folders.size() == 1);
-    CHECK(LabelsIn(root.folders[0], connections) ==
+    CHECK(LabelsIn(root.folders.at(0), connections) ==
           std::vector<std::wstring>{L"APP_OWNER@PROD", L"Batch@PROD", L"reporting@PROD"});
 }
 
@@ -186,12 +186,12 @@ TEST_CASE("BuildHubTree_WhenConnectionsAreInSubfolders_SortsEachLevel")
     const FolderNode root = BuildHubTree(declared, connections);
 
     REQUIRE(root.folders.size() == 2);
-    CHECK(root.folders[1].path == FolderPath::Parse(L"Recette"));
-    const FolderNode& production = root.folders[0];
+    CHECK(root.folders.at(1).path == FolderPath::Parse(L"Recette"));
+    const FolderNode& production = root.folders.at(0);
     REQUIRE(production.folders.size() == 2);
-    CHECK(LabelsIn(production.folders[0], connections) == std::vector<std::wstring>{L"B@A", L"Z@A"});
-    REQUIRE(production.folders[1].folders.size() == 1);
-    CHECK(LabelsIn(production.folders[1].folders[0], connections) ==
+    CHECK(LabelsIn(production.folders.at(0), connections) == std::vector<std::wstring>{L"B@A", L"Z@A"});
+    REQUIRE(production.folders.at(1).folders.size() == 1);
+    CHECK(LabelsIn(production.folders.at(1).folders.at(0), connections) ==
           std::vector<std::wstring>{L"C@A", L"Y@A"});
 }
 
@@ -215,10 +215,11 @@ TEST_CASE("BuildHubTree_WhenSearchMatchesPartOfALabel_KeepsOnlyThoseConnectionsA
 
     CHECK(root.connections.empty());
     REQUIRE(root.folders.size() == 1);
-    CHECK(root.folders[0].path == FolderPath::Parse(L"Production"));
-    CHECK(root.folders[0].connections.empty());
-    REQUIRE(root.folders[0].folders.size() == 1);
-    CHECK(LabelsIn(root.folders[0].folders[0], connections) == std::vector<std::wstring>{L"APP_OWNER@PROD"});
+    CHECK(root.folders.at(0).path == FolderPath::Parse(L"Production"));
+    CHECK(root.folders.at(0).connections.empty());
+    REQUIRE(root.folders.at(0).folders.size() == 1);
+    CHECK(LabelsIn(root.folders.at(0).folders.at(0), connections) ==
+          std::vector<std::wstring>{L"APP_OWNER@PROD"});
 }
 
 TEST_CASE("BuildHubTree_WhenSearchMatchesAFolderName_KeepsEveryConnectionOfThatFolder")
@@ -228,8 +229,9 @@ TEST_CASE("BuildHubTree_WhenSearchMatchesAFolderName_KeepsEveryConnectionOfThatF
     const FolderNode root = BuildHubTree({}, connections, L"billing");
 
     REQUIRE(root.folders.size() == 1);
-    REQUIRE(root.folders[0].folders.size() == 1);
-    CHECK(LabelsIn(root.folders[0].folders[0], connections) == std::vector<std::wstring>{L"APP_OWNER@PROD"});
+    REQUIRE(root.folders.at(0).folders.size() == 1);
+    CHECK(LabelsIn(root.folders.at(0).folders.at(0), connections) ==
+          std::vector<std::wstring>{L"APP_OWNER@PROD"});
 }
 
 TEST_CASE("BuildHubTree_WhenSearchIsBlank_ShowsEveryFolderAndConnection")
@@ -379,12 +381,12 @@ TEST_CASE("FilterSessionRows_WhenFilterIsBlank_KeepsEveryRow")
 TEST_CASE("FilterSessionRows_WhenFilterIsOneWord_KeepsTheLabelsHoldingItWithoutRegardToCase")
 {
     const std::vector<SessionRow> rows = SwitcherRows();
-    CHECK(FilterSessionRows(rows, L"test") == std::vector<SessionRow>{rows[1], rows[2]});
+    CHECK(FilterSessionRows(rows, L"test") == std::vector<SessionRow>{rows.at(1), rows.at(2)});
 }
 
 TEST_CASE("FilterSessionRows_WhenFilterHasSeveralWords_KeepsTheLabelsHoldingEachOfThem")
 {
     const std::vector<SessionRow> rows = SwitcherRows();
-    CHECK(FilterSessionRows(rows, L"test scott") == std::vector<SessionRow>{rows[2]});
+    CHECK(FilterSessionRows(rows, L"test scott") == std::vector<SessionRow>{rows.at(2)});
     CHECK(FilterSessionRows(rows, L"prod app").empty());
 }

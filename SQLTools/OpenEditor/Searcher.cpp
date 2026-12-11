@@ -99,7 +99,7 @@ public:
         return message;
     }
 
-    // Searches the range groups[0] of the line; the offsets found count from the start of the line.
+    // Searches the range groups.front() of the line; the offsets found count from the start of the line.
     bool Search(const std::wstring& line, Groups& groups, bool notAtLineStart) const
     {
         const int flags = static_cast<int>(boost::REG_STARTEND) |
@@ -130,16 +130,16 @@ public:
             return std::nullopt;
         }
         Groups groups{};
-        groups[0].rm_so = offset;
-        groups[0].rm_eo = length;
+        groups.front().rm_so = offset;
+        groups.front().rm_eo = length;
         // "^$" must be able to match an empty line, where the range is empty from the start.
         bool emptyLine = length == 0;
         // The line start is decided by the requested offset, not by the place a whole-word retry starts.
-        while ((groups[0].rm_so < length || emptyLine) && m_pattern->Search(line, groups, offset != 0)) {
+        while ((groups.front().rm_so < length || emptyLine) && m_pattern->Search(line, groups, offset != 0)) {
             emptyLine = false;
-            if (m_wholeWords && !IsWholeWord(line, groups[0])) {
-                ++groups[0].rm_so;
-                groups[0].rm_eo = length;
+            if (m_wholeWords && !IsWholeWord(line, groups.front())) {
+                ++groups.front().rm_so;
+                groups.front().rm_eo = length;
                 continue;
             }
             return groups;
@@ -152,24 +152,24 @@ public:
     {
         const int length = static_cast<int>(line.size());
         Groups groups{};
-        groups[0].rm_so = 0;
-        groups[0].rm_eo = length;
+        groups.front().rm_so = 0;
+        groups.front().rm_eo = length;
         bool emptyLine = length == 0;
         std::optional<Span> found;
-        while ((groups[0].rm_so < length || emptyLine) && m_pattern->Search(line, groups, false)) {
+        while ((groups.front().rm_so < length || emptyLine) && m_pattern->Search(line, groups, false)) {
             emptyLine = false;
-            const boost::regmatch_t match = groups[0];
+            const boost::regmatch_t match = groups.front();
             if (m_wholeWords && !IsWholeWord(line, match)) {
-                ++groups[0].rm_so;
-                groups[0].rm_eo = length;
+                ++groups.front().rm_so;
+                groups.front().rm_eo = length;
                 continue;
             }
             if (match.rm_eo > limit && (match.rm_so != 0 || match.rm_eo != 0)) {
                 break;
             }
             found = Span{Offset(match.rm_so), Offset(match.rm_eo)};
-            groups[0].rm_so = match.rm_so + 1;
-            groups[0].rm_eo = length;
+            groups.front().rm_so = match.rm_so + 1;
+            groups.front().rm_eo = length;
         }
         return found;
     }
@@ -179,14 +179,14 @@ private:
     {
         const auto start = static_cast<std::size_t>(match.rm_so);
         const auto end = static_cast<std::size_t>(match.rm_eo);
-        const bool startsWord = start == 0 || IsDelimiter(line[start - 1]);
-        const bool endsWord = end >= line.size() || IsDelimiter(line[end]);
+        const bool startsWord = start == 0 || IsDelimiter(line.at(start - 1));
+        const bool endsWord = end >= line.size() || IsDelimiter(line.at(end));
         return startsWord && endsWord;
     }
 
     [[nodiscard]] bool IsDelimiter(wchar_t ch) const
     {
-        return (*m_delimiters)[static_cast<unsigned int>(ch)];
+        return m_delimiters->Contains(static_cast<unsigned int>(ch));
     }
 
     const SearchPattern* m_pattern;
@@ -202,8 +202,8 @@ bool IsSelectionMatched(const SearchPattern& pattern, const FindCtx& ctx)
     }
     const std::wstring line = ctx.m_storage->LineText(ctx.m_line);
     Groups groups{};
-    groups[0].rm_so = ctx.m_start;
-    groups[0].rm_eo = ctx.m_end;
+    groups.front().rm_so = ctx.m_start;
+    groups.front().rm_eo = ctx.m_end;
     return static_cast<int>(line.size()) >= ctx.m_end && pattern.Search(line, groups, false);
 }
 
@@ -264,7 +264,8 @@ private:
     {
         for (int line = m_ctx->m_line; line < lineCount; ++line) {
             if (const auto groups = matcher.Forward(target.LineText(line), m_left)) {
-                return Found(target, line, Span{Offset((*groups)[0].rm_so), Offset((*groups)[0].rm_eo)});
+                return Found(target, line,
+                             Span{Offset(groups->front().rm_so), Offset(groups->front().rm_eo)});
             }
             m_left = 0;
         }
@@ -369,14 +370,14 @@ std::wstring ExpandGroups(const std::wstring& replacement, const Groups& groups,
 {
     std::wstring expanded;
     for (std::size_t index = 0; index < replacement.size(); ++index) {
-        const wchar_t ch = replacement[index];
+        const wchar_t ch = replacement.at(index);
         const bool isGroup = ch == L'\\' && index + 1 < replacement.size() &&
-                             std::iswdigit(static_cast<std::wint_t>(replacement[index + 1])) != 0;
+                             std::iswdigit(static_cast<std::wint_t>(replacement.at(index + 1))) != 0;
         if (!isGroup) {
             expanded += ch;
             continue;
         }
-        const wchar_t digit = replacement[++index];
+        const wchar_t digit = replacement.at(++index);
         // A digit outside 0-9 reads as 0, as _wtoi read it.
         const auto group = static_cast<std::size_t>(digit >= L'0' && digit <= L'9' ? digit - L'0' : 0);
         const boost::regmatch_t& match = groups.at(group);
@@ -508,7 +509,8 @@ bool Searcher::Replace(FindCtx& ctx) const
     const std::wstring line = ctx.m_storage->LineText(ctx.m_line);
     const LineMatcher matcher(Pattern(), ctx.m_storage->Delimiters(), m_options.wholeWords);
     const auto groups = matcher.Forward(line, ctx.m_start);
-    if (!groups || Offset((*groups)[0].rm_so) != ctx.m_start || Offset((*groups)[0].rm_eo) != ctx.m_end) {
+    if (!groups || Offset(groups->front().rm_so) != ctx.m_start ||
+        Offset(groups->front().rm_eo) != ctx.m_end) {
         return false;
     }
 

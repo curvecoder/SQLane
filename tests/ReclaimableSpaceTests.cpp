@@ -119,10 +119,10 @@ TEST_CASE("ReadReclaimableSpace_WhenTheRecycleBinHoldsObjects_ReadsThemByOwnerAn
     const ReclaimableSpace space = Read(session, CheckMode::Quick);
 
     REQUIRE(space.recycleBin.size() == 1);
-    CHECK(space.recycleBin[0].owner == "APP");
-    CHECK(space.recycleBin[0].tablespace == "USERS");
-    CHECK(space.recycleBin[0].objects == 3);
-    CHECK(space.recycleBin[0].bytes == 5 * MB);
+    CHECK(space.recycleBin.at(0).owner == "APP");
+    CHECK(space.recycleBin.at(0).tablespace == "USERS");
+    CHECK(space.recycleBin.at(0).objects == 3);
+    CHECK(space.recycleBin.at(0).bytes == 5 * MB);
 }
 
 TEST_CASE("ReadReclaimableSpace_WhenAFileEndsWellAfterItsLastUsedBlock_ProposesItRoundedUpToTheMegabyte")
@@ -139,13 +139,13 @@ TEST_CASE("ReadReclaimableSpace_WhenAFileEndsWellAfterItsLastUsedBlock_ProposesI
     const ReclaimableSpace space = Read(session, CheckMode::Quick);
 
     REQUIRE(space.files.size() == 2);
-    const ShrinkableFile& users = space.files[0];
+    const ShrinkableFile& users = space.files.at(0);
     CHECK(users.fileName == "/u01/users01.dbf");
     CHECK(users.tablespace == "USERS");
     CHECK(users.bytes == 100 * MB);
     CHECK(users.minimumBytes == 6 * MB);
-    CHECK(space.files[1].tablespace == "EMPTY");
-    CHECK(space.files[1].minimumBytes == 1 * MB);
+    CHECK(space.files.at(1).tablespace == "EMPTY");
+    CHECK(space.files.at(1).minimumBytes == 1 * MB);
 }
 
 TEST_CASE("ReadReclaimableSpace_WhenQuick_EstimatesTablesFromStatisticsAndBindsTheMinimumSize")
@@ -202,7 +202,7 @@ TEST_CASE("ReadReclaimableSpace_WhenASegmentIsMostlyEmpty_ProposesAShrinkWithIts
                                                 {Segment("ORDERS", "TABLE", FakeValue("41943040"))});
 
     REQUIRE(space.segments.size() == 1);
-    const ReclaimableSegment& orders = space.segments[0];
+    const ReclaimableSegment& orders = space.segments.at(0);
     CHECK(orders.owner == "APP");
     CHECK(orders.name == "ORDERS");
     CHECK(orders.type == "TABLE");
@@ -243,11 +243,11 @@ TEST_CASE("ReadReclaimableSpace_WhenATableCannotBeShrunk_ProposesAMoveAndSaysWhy
                       Segment("MANUAL", "TABLE", FakeValue("10485760"), "MANUAL")});
 
     REQUIRE(space.segments.size() == 4);
-    CHECK(space.segments[0].shrinkObstacle == "LONG column");
-    CHECK(space.segments[1].action == SegmentAction::MoveTableOnline);
-    CHECK(space.segments[1].shrinkObstacle == "function-based, domain or bitmap join index");
-    CHECK(space.segments[2].shrinkObstacle == "compressed table");
-    CHECK(space.segments[3].shrinkObstacle == "manual segment space management");
+    CHECK(space.segments.at(0).shrinkObstacle == "LONG column");
+    CHECK(space.segments.at(1).action == SegmentAction::MoveTableOnline);
+    CHECK(space.segments.at(1).shrinkObstacle == "function-based, domain or bitmap join index");
+    CHECK(space.segments.at(2).shrinkObstacle == "compressed table");
+    CHECK(space.segments.at(3).shrinkObstacle == "manual segment space management");
 }
 
 TEST_CASE("ReadReclaimableSpace_WhenATableHasALongColumn_ProposesNoStatement")
@@ -257,7 +257,7 @@ TEST_CASE("ReadReclaimableSpace_WhenATableHasALongColumn_ProposesNoStatement")
                      {Segment("WITH_LONG", "TABLE", FakeValue("10485760"), "AUTO", "1")});
 
     REQUIRE(space.segments.size() == 1);
-    CHECK(space.segments[0].action == SegmentAction::CopyOnly);
+    CHECK(space.segments.at(0).action == SegmentAction::CopyOnly);
 }
 
 TEST_CASE("ReadReclaimableSpace_WhenATableCannotBeShrunkBefore19c_ProposesAPlainMove")
@@ -267,7 +267,7 @@ TEST_CASE("ReadReclaimableSpace_WhenATableCannotBeShrunkBefore19c_ProposesAPlain
                      {Segment("COMPRESSED", "TABLE", FakeValue("10485760"), "AUTO", "0", "0", "ENABLED")});
 
     REQUIRE(space.segments.size() == 1);
-    CHECK(space.segments[0].action == SegmentAction::MoveTable);
+    CHECK(space.segments.at(0).action == SegmentAction::MoveTable);
 }
 
 TEST_CASE("ReadReclaimableSpace_WhenAnIndexIsMostlyEmpty_ProposesAShrinkOfTheIndex")
@@ -276,7 +276,7 @@ TEST_CASE("ReadReclaimableSpace_WhenAnIndexIsMostlyEmpty_ProposesAShrinkOfTheInd
                                                 {Segment("ORDERS_IX", "INDEX", FakeValue("10485760"))});
 
     REQUIRE(space.segments.size() == 1);
-    CHECK(space.segments[0].action == SegmentAction::ShrinkIndex);
+    CHECK(space.segments.at(0).action == SegmentAction::ShrinkIndex);
 }
 
 TEST_CASE("ReadReclaimableSpace_WhenSegmentsAreRead_SortsThemByReclaimableSpace")
@@ -286,8 +286,8 @@ TEST_CASE("ReadReclaimableSpace_WhenSegmentsAreRead_SortsThemByReclaimableSpace"
         {Segment("HALF", "TABLE", FakeValue("52428800")), Segment("MOST", "TABLE", FakeValue("10485760"))});
 
     REQUIRE(space.segments.size() == 2);
-    CHECK(space.segments[0].name == "MOST");
-    CHECK(space.segments[1].name == "HALF");
+    CHECK(space.segments.at(0).name == "MOST");
+    CHECK(space.segments.at(1).name == "HALF");
 }
 
 // The script.

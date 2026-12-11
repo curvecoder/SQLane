@@ -52,7 +52,7 @@ std::string EscapeMarkdownCell(std::string_view utf8)
     // Every byte tested is ASCII, and no byte of a UTF-8 multibyte sequence is, so the text is
     // scanned byte by byte without decoding it.
     for (std::size_t i = 0; i < utf8.size(); ++i) {
-        const char c = utf8[i];
+        const char c = utf8.at(i);
         switch (c) {
         case '\\':
         case '|':
@@ -61,7 +61,7 @@ std::string EscapeMarkdownCell(std::string_view utf8)
             break;
         case '\r':
             escaped += kLineBreak;
-            if (i + 1 < utf8.size() && '\n' == utf8[i + 1]) {
+            if (i + 1 < utf8.size() && '\n' == utf8.at(i + 1)) {
                 ++i;
             }
             break;
@@ -119,7 +119,7 @@ void MarkdownTableWriter::WriteMarkdownRow(const std::vector<std::string>& markd
     for (std::size_t col = 0; col < m_columns.size(); ++col) {
         m_out << ' ';
         if (col < markdownCells.size()) {
-            m_out << markdownCells[col];
+            m_out << markdownCells.at(col);
         }
         m_out << " |";
     }
