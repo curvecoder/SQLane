@@ -23,6 +23,7 @@
 
 #include "HealthCheck/HealthReportWriter.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
 
 #include <optional>
 #include <ostream>
@@ -51,7 +52,8 @@ struct UserSession {
 
 // The user sessions of this instance but the caller's own, active ones first, then the longest since their
 // last call. A server error on a dynamic view propagates.
-[[nodiscard]] std::vector<UserSession> ReadUserSessions(OraMetaDict::DictionarySession& session);
+[[nodiscard]] std::vector<UserSession> ReadUserSessions(OraMetaDict::DictionarySession& session,
+                                                        const ReportScope::Scope& scope = {});
 
 // One commented block per session, with its wait, its SQL and the statement that kills it, as a comment too.
 void WriteSessionsScript(std::ostream& out, const HealthCheck::ReportContext& context,

@@ -23,6 +23,8 @@
 #include "HealthCheck/Thresholds.h"
 #include "MetaDictionary/DictionarySession.h"
 #include "OCI8/ServerVersion.h"
+#include "ReportScope/ReportScope.h"
+#include "ReportScope/ScopePreview.h"
 
 #include <string>
 
@@ -31,7 +33,7 @@ namespace HealthCheck {
 namespace {
 
 // The days left before expiry, rounded down: an account that expires tomorrow afternoon has 1 day left.
-std::string AccountQuery(OCI8::EServerVersion version)
+std::string AccountQuery(OCI8::EServerVersion version, const ReportScope::SqlCondition& scope)
 {
     std::string sql = "SELECT u.username, u.account_status, TO_CHAR(u.expiry_date, 'YYYY-MM-DD'), "
                       "CASE WHEN u.expiry_date IS NULL THEN NULL ELSE FLOOR(u.expiry_date - SYSDATE) END "
@@ -40,7 +42,7 @@ std::string AccountQuery(OCI8::EServerVersion version)
     if (version >= OCI8::esvServer12X) {
         sql += "AND u.oracle_maintained = 'N' ";
     }
-    return sql + "ORDER BY u.username";
+    return sql + ReportScope::ConditionClause("AND", scope) + "ORDER BY u.username";
 }
 
 bool Contains(const std::string& text, const char* part)
@@ -76,8 +78,11 @@ Finding AccountFinding(const std::string& status, const std::string& expiry, int
 void AccountStatusCheck::Run(OraMetaDict::DictionarySession& session, const Thresholds& thresholds,
                              CheckResult& result) const
 {
-    OraMetaDict::DictionaryQuery query(session, AccountQuery(session.GetVersion()));
+    const ReportScope::SqlCondition scope = ReportScope::ScopeCondition(
+        ReportScope::SchemasOf(m_scope), ReportScope::ScopeColumns{"u.username", "", "", ""});
+    OraMetaDict::DictionaryQuery query(session, AccountQuery(session.GetVersion(), scope));
     query.Bind(":days", thresholds.passwordExpiryWarningDays);
+    ReportScope::BindCondition(query, scope);
     query.Execute();
     while (query.Fetch()) {
         const bool hasExpiry = !query.IsNull(3);

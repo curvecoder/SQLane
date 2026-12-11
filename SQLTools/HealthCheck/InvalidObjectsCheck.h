@@ -23,8 +23,10 @@
 #include "HealthCheck/Finding.h"
 #include "HealthCheck/Thresholds.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
 
 #include <string>
+#include <utility>
 
 namespace HealthCheck {
 
@@ -32,11 +34,16 @@ namespace HealthCheck {
 // server marks them (12c and later): their invalid objects are Oracle's to fix.
 class InvalidObjectsCheck final : public Check {
 public:
+    explicit InvalidObjectsCheck(ReportScope::Scope scope = {}) : m_scope(std::move(scope)) {}
+
     [[nodiscard]] std::string Id() const override { return "invalid-objects"; }
     [[nodiscard]] std::string Title() const override { return "Invalid objects"; }
     [[nodiscard]] Section GetSection() const override { return Section::Objects; }
     void Run(OraMetaDict::DictionarySession& session, const Thresholds& thresholds,
              CheckResult& result) const override;
+
+private:
+    ReportScope::Scope m_scope;
 };
 
 } // namespace HealthCheck

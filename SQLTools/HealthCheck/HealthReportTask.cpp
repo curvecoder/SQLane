@@ -46,12 +46,14 @@ struct HealthReportTask : Threading::Task
     std::string m_measures;
     std::wstring m_fileStem;
     std::filesystem::path m_target;
+    ReportScope::Scope m_scope;
     Thresholds m_thresholds;
 
     // Built in the foreground: the settings are read here, never from the background thread.
-    explicit HealthReportTask(const std::filesystem::path& target)
+    HealthReportTask(const ReportScope::Scope& scope, const std::filesystem::path& target)
         : Threading::Task("Database health report", 0),
-          m_target(target)
+          m_target(target),
+          m_scope(scope)
     {
         const SQLToolsSettings& settings = GetSQLToolsSettings();
         Thresholds thresholds;
@@ -68,10 +70,11 @@ struct HealthReportTask : Threading::Task
         OraMetaDict::OciDictionarySession session(connect);
         ReportStart start = StartReport(session, L"health");
         start.context.mode = CheckMode::Quick;
+        start.context.scope = ReportScope::DescribeScope(m_scope);
         m_fileStem = start.fileStem;
         m_database = start.context.database;
 
-        const std::vector<CheckResult> results = RunChecks(session, MakeQuickChecks(), m_thresholds);
+        const std::vector<CheckResult> results = RunChecks(session, MakeQuickChecks(m_scope), m_thresholds);
 
         // The report stays on this computer, so the names are kept; masking is for a report that is shared.
         NameMasker reportNames(false);
@@ -87,15 +90,19 @@ struct HealthReportTask : Threading::Task
 
     void ReturnInForeground() override
     {
-        SaveAndOpenReport(m_database, m_fileStem, m_markdown, m_measures, &SubmitHealthReportTask, m_target);
+        // Run again, the report keeps the scope it was written with.
+        const ReportScope::Scope scope = m_scope;
+        SaveAndOpenReport(
+            m_database, m_fileStem, m_markdown, m_measures,
+            [scope](const std::filesystem::path& target) { SubmitHealthReportTask(scope, target); }, m_target);
     }
 };
 
 } // namespace
 
-void SubmitHealthReportTask(const std::filesystem::path& target)
+void SubmitHealthReportTask(const ReportScope::Scope& scope, const std::filesystem::path& target)
 {
-    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new HealthReportTask(target)));
+    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new HealthReportTask(scope, target)));
 }
 
 } // namespace HealthCheck

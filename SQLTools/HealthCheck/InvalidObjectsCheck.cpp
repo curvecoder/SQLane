@@ -23,6 +23,8 @@
 #include "HealthCheck/Thresholds.h"
 #include "MetaDictionary/DictionarySession.h"
 #include "OCI8/ServerVersion.h"
+#include "ReportScope/ReportScope.h"
+#include "ReportScope/ScopePreview.h"
 
 #include <string>
 
@@ -30,14 +32,15 @@ namespace HealthCheck {
 
 namespace {
 
-std::string InvalidObjectsQuery(OCI8::EServerVersion version)
+std::string InvalidObjectsQuery(OCI8::EServerVersion version, const ReportScope::SqlCondition& scope)
 {
     std::string sql =
         "SELECT o.owner, o.object_type, COUNT(*) FROM dba_objects o WHERE o.status = 'INVALID' ";
     if (version >= OCI8::esvServer12X) {
         sql += "AND o.owner NOT IN (SELECT u.username FROM dba_users u WHERE u.oracle_maintained = 'Y') ";
     }
-    return sql + "GROUP BY o.owner, o.object_type ORDER BY o.owner, o.object_type";
+    return sql + ReportScope::ConditionClause("AND", scope) +
+           "GROUP BY o.owner, o.object_type ORDER BY o.owner, o.object_type";
 }
 
 // The invalid objects of one schema, as the rows of the query give them type by type.
@@ -67,7 +70,10 @@ struct SchemaTally {
 void InvalidObjectsCheck::Run(OraMetaDict::DictionarySession& session, const Thresholds& /*thresholds*/,
                               CheckResult& result) const
 {
-    OraMetaDict::DictionaryQuery query(session, InvalidObjectsQuery(session.GetVersion()));
+    const ReportScope::SqlCondition scope = ReportScope::ScopeCondition(
+        ReportScope::SchemasOf(m_scope), ReportScope::ScopeColumns{"o.owner", "", "", ""});
+    OraMetaDict::DictionaryQuery query(session, InvalidObjectsQuery(session.GetVersion(), scope));
+    ReportScope::BindCondition(query, scope);
     query.Execute();
     SchemaTally tally;
     while (query.Fetch()) {

@@ -23,6 +23,9 @@
 #include "HealthCheck/UserSchemaFilter.h"
 #include "MetaDictionary/DictionarySession.h"
 #include "OCI8/ServerVersion.h"
+#include "ReportScope/ReportScope.h"
+#include "ReportScope/ScopePreview.h"
+#include "ReportScope/ScopeTarget.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -64,7 +67,7 @@ constexpr const char* UsedBytesFunction =
 constexpr const char* EstimatedUsedBytes =
     "CEIL(tb.num_rows * tb.avg_row_len * 100 / (100 - NVL(tb.pct_free, 10)))";
 
-std::string SegmentQuery(OCI8::EServerVersion version, CheckMode mode)
+std::string SegmentQuery(OCI8::EServerVersion version, CheckMode mode, const ReportScope::SqlCondition& scope)
 {
     const bool full = mode == CheckMode::Full;
     return std::string(full ? UsedBytesFunction : "") + "SELECT s.owner, s.segment_name, s.segment_type, " +
@@ -84,26 +87,28 @@ std::string SegmentQuery(OCI8::EServerVersion version, CheckMode mode)
            "WHERE s.segment_type IN (" +
            (full ? "'TABLE', 'INDEX'" : "'TABLE'") +
            ") AND s.bytes >= TO_NUMBER(:min_bytes) AND s.segment_name NOT LIKE 'BIN$%' AND " +
-           HealthCheck::UserSchemaCondition(version, "s.owner") +
+           HealthCheck::UserSchemaCondition(version, "s.owner") + ReportScope::ConditionClause("AND", scope) +
            "ORDER BY s.bytes DESC, s.owner, s.segment_name";
 }
 
 // The end of the last extent of each permanent data file. An empty file has none, hence the outer join.
-std::string FileQuery()
+std::string FileQuery(const ReportScope::SqlCondition& scope)
 {
     return "SELECT f.file_name, f.tablespace_name, " + BytesColumn("f.bytes") + ", " +
            BytesColumn("NVL(MAX(e.block_id + e.blocks), 0) * t.block_size") +
            " FROM dba_data_files f JOIN dba_tablespaces t ON t.tablespace_name = f.tablespace_name "
            "LEFT JOIN dba_extents e ON e.file_id = f.file_id "
-           "WHERE t.contents = 'PERMANENT' "
+           "WHERE t.contents = 'PERMANENT' " +
+           ReportScope::ConditionClause("AND", scope) +
            "GROUP BY f.file_name, f.tablespace_name, f.bytes, t.block_size "
            "ORDER BY f.tablespace_name, f.file_name";
 }
 
-std::string RecycleBinQuery()
+std::string RecycleBinQuery(const ReportScope::SqlCondition& scope)
 {
     return "SELECT r.owner, r.ts_name, COUNT(*), " + BytesColumn("SUM(r.space * t.block_size)") +
-           " FROM dba_recyclebin r JOIN dba_tablespaces t ON t.tablespace_name = r.ts_name "
+           " FROM dba_recyclebin r JOIN dba_tablespaces t ON t.tablespace_name = r.ts_name " +
+           ReportScope::ConditionClause("WHERE", scope) +
            "GROUP BY r.owner, r.ts_name ORDER BY r.owner, r.ts_name";
 }
 
@@ -117,9 +122,15 @@ std::uint64_t RoundUpToMegabyte(std::uint64_t bytes)
     return (std::max(bytes, Megabyte) + Megabyte - 1) / Megabyte * Megabyte;
 }
 
-void ReadRecycleBin(OraMetaDict::DictionarySession& session, ReclaimableSpace& space)
+// The recycle bin is purged by schema and tablespace: the objects field does not apply to it.
+void ReadRecycleBin(OraMetaDict::DictionarySession& session, const ReportScope::Scope& scope,
+                    ReclaimableSpace& space)
 {
-    OraMetaDict::DictionaryQuery query(session, RecycleBinQuery());
+    const ReportScope::SqlCondition where =
+        ReportScope::ScopeCondition(ReportScope::SchemasAndTablespacesOf(scope),
+                                    ReportScope::ScopeColumns{"r.owner", "", "r.ts_name", ""});
+    OraMetaDict::DictionaryQuery query(session, RecycleBinQuery(where));
+    ReportScope::BindCondition(query, where);
     query.Execute();
     while (query.Fetch()) {
         space.recycleBin.push_back(
@@ -127,9 +138,14 @@ void ReadRecycleBin(OraMetaDict::DictionarySession& session, ReclaimableSpace& s
     }
 }
 
-void ReadFiles(OraMetaDict::DictionarySession& session, const ReclaimLimits& limits, ReclaimableSpace& space)
+// A file belongs to a tablespace, not to a schema: only the tablespaces field applies to it.
+void ReadFiles(OraMetaDict::DictionarySession& session, const ReclaimLimits& limits,
+               const ReportScope::Scope& scope, ReclaimableSpace& space)
 {
-    OraMetaDict::DictionaryQuery query(session, FileQuery());
+    const ReportScope::SqlCondition where = ReportScope::ScopeCondition(
+        ReportScope::TablespacesOf(scope), ReportScope::ScopeColumns{"", "", "f.tablespace_name", ""});
+    OraMetaDict::DictionaryQuery query(session, FileQuery(where));
+    ReportScope::BindCondition(query, where);
     query.Execute();
     while (query.Fetch()) {
         const ShrinkableFile file{query.ToString(0), query.ToString(1), Bytes(query, 2),
@@ -189,11 +205,14 @@ void SetAction(const OraMetaDict::DictionaryQuery& query, OCI8::EServerVersion v
 }
 
 void ReadSegments(OraMetaDict::DictionarySession& session, const ReclaimLimits& limits,
-                  ReclaimableSpace& space)
+                  const ReportScope::Scope& scope, ReclaimableSpace& space)
 {
     const OCI8::EServerVersion version = session.GetVersion();
-    OraMetaDict::DictionaryQuery query(session, SegmentQuery(version, space.mode));
+    const ReportScope::SqlCondition where = ReportScope::ScopeCondition(
+        scope, ReportScope::DefineTarget(ReportScope::ScopeTarget::Segments, version).columns);
+    OraMetaDict::DictionaryQuery query(session, SegmentQuery(version, space.mode, where));
     query.Bind("min_bytes", std::to_string(limits.minimumSegmentBytes));
+    ReportScope::BindCondition(query, where);
     query.Execute();
     while (query.Fetch()) {
         constexpr int UsedColumn = 5;
@@ -225,14 +244,14 @@ void ReadSegments(OraMetaDict::DictionarySession& session, const ReclaimLimits& 
 } // namespace
 
 ReclaimableSpace ReadReclaimableSpace(OraMetaDict::DictionarySession& session, CheckMode mode,
-                                      const ReclaimLimits& limits)
+                                      const ReclaimLimits& limits, const ReportScope::Scope& scope)
 {
     ReclaimableSpace space;
     // A function in the WITH clause, which the full measure needs, came with 12c.
     space.mode = session.GetVersion() >= OCI8::esvServer12X ? mode : CheckMode::Quick;
-    ReadRecycleBin(session, space);
-    ReadSegments(session, limits, space);
-    ReadFiles(session, limits, space);
+    ReadRecycleBin(session, scope, space);
+    ReadSegments(session, limits, scope, space);
+    ReadFiles(session, limits, scope, space);
     return space;
 }
 

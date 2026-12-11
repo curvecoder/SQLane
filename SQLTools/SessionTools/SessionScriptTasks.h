@@ -19,11 +19,13 @@
 
 #pragma once
 
+#include "ReportScope/ReportScope.h"
+
 namespace SessionTools {
 
 // Read the sessions on the open connection in the background and open the script under Reports\<database> in
 // the settings folder. Nothing is run on the database: the statements that kill a session are comments.
-void SubmitSessionsScriptTask();
+void SubmitSessionsScriptTask(const ReportScope::Scope& scope);
 void SubmitBlockingScriptTask();
 
 } // namespace SessionTools

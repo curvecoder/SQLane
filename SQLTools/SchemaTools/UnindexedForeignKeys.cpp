@@ -22,6 +22,8 @@
 #include "HealthCheck/UserSchemaFilter.h"
 #include "MetaDictionary/DictionarySession.h"
 #include "OCI8/ServerVersion.h"
+#include "ReportScope/ReportScope.h"
+#include "ReportScope/ScopePreview.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -38,7 +40,7 @@ constexpr std::size_t ShortNameLength = 30;
 constexpr std::size_t LongNameLength = 128;
 constexpr const char* IndexSuffix = "_IX";
 
-std::string ForeignKeyQuery(OCI8::EServerVersion version)
+std::string ForeignKeyQuery(OCI8::EServerVersion version, const ReportScope::SqlCondition& scope)
 {
     return "SELECT c.owner, c.constraint_name, c.table_name, p.owner, p.table_name, cc.column_name, "
            "TO_CHAR(t.num_rows) "
@@ -47,18 +49,18 @@ std::string ForeignKeyQuery(OCI8::EServerVersion version)
            "JOIN dba_constraints p ON p.owner = c.r_owner AND p.constraint_name = c.r_constraint_name "
            "LEFT JOIN dba_tables t ON t.owner = c.owner AND t.table_name = c.table_name "
            "WHERE c.constraint_type = 'R' AND c.status = 'ENABLED' AND c.table_name NOT LIKE 'BIN$%' AND " +
-           HealthCheck::UserSchemaCondition(version, "c.owner") +
+           HealthCheck::UserSchemaCondition(version, "c.owner") + ReportScope::ConditionClause("AND", scope) +
            "ORDER BY c.owner, c.table_name, c.constraint_name, cc.position";
 }
 
 // The columns of the indexes of the tables that have a foreign key, index by index in column order.
-std::string IndexQuery(OCI8::EServerVersion version)
+std::string IndexQuery(OCI8::EServerVersion version, const ReportScope::SqlCondition& scope)
 {
     return "SELECT ic.table_owner, ic.table_name, ic.index_owner, ic.index_name, ic.column_name "
            "FROM dba_ind_columns ic WHERE (ic.table_owner, ic.table_name) IN "
            "(SELECT c.owner, c.table_name FROM dba_constraints c WHERE c.constraint_type = 'R' AND "
            "c.status = 'ENABLED' AND " +
-           HealthCheck::UserSchemaCondition(version, "c.owner") +
+           HealthCheck::UserSchemaCondition(version, "c.owner") + ReportScope::ConditionClause("AND", scope) +
            ") ORDER BY ic.table_owner, ic.table_name, ic.index_owner, ic.index_name, ic.column_position";
 }
 
@@ -69,10 +71,12 @@ struct TableIndex {
     std::vector<std::string> columns;
 };
 
-std::vector<TableIndex> ReadIndexes(OraMetaDict::DictionarySession& session, OCI8::EServerVersion version)
+std::vector<TableIndex> ReadIndexes(OraMetaDict::DictionarySession& session, OCI8::EServerVersion version,
+                                    const ReportScope::SqlCondition& scope)
 {
     std::vector<TableIndex> indexes;
-    OraMetaDict::DictionaryQuery query(session, IndexQuery(version));
+    OraMetaDict::DictionaryQuery query(session, IndexQuery(version, scope));
+    ReportScope::BindCondition(query, scope);
     query.Execute();
     while (query.Fetch()) {
         const std::string key = query.ToString(2) + "." + query.ToString(3);
@@ -92,10 +96,12 @@ std::string IndexName(const std::string& constraintName, OCI8::EServerVersion ve
 }
 
 std::vector<UnindexedForeignKey> ReadForeignKeys(OraMetaDict::DictionarySession& session,
-                                                 OCI8::EServerVersion version)
+                                                 OCI8::EServerVersion version,
+                                                 const ReportScope::SqlCondition& scope)
 {
     std::vector<UnindexedForeignKey> keys;
-    OraMetaDict::DictionaryQuery query(session, ForeignKeyQuery(version));
+    OraMetaDict::DictionaryQuery query(session, ForeignKeyQuery(version, scope));
+    ReportScope::BindCondition(query, scope);
     query.Execute();
     while (query.Fetch()) {
         const std::string owner = query.ToString(0);
@@ -128,11 +134,15 @@ bool Covers(const TableIndex& index, const UnindexedForeignKey& key)
 
 } // namespace
 
-std::vector<UnindexedForeignKey> ReadUnindexedForeignKeys(OraMetaDict::DictionarySession& session)
+std::vector<UnindexedForeignKey> ReadUnindexedForeignKeys(OraMetaDict::DictionarySession& session,
+                                                          const ReportScope::Scope& scope)
 {
     const OCI8::EServerVersion version = session.GetVersion();
-    std::vector<UnindexedForeignKey> keys = ReadForeignKeys(session, version);
-    const std::vector<TableIndex> indexes = ReadIndexes(session, version);
+    // The key and the indexes are those of the child table, which the scope names.
+    const ReportScope::SqlCondition where =
+        ReportScope::ScopeCondition(scope, ReportScope::ScopeColumns{"c.owner", "c.table_name", "", ""});
+    std::vector<UnindexedForeignKey> keys = ReadForeignKeys(session, version, where);
+    const std::vector<TableIndex> indexes = ReadIndexes(session, version, where);
 
     keys.erase(std::remove_if(keys.begin(), keys.end(),
                               [&indexes](const UnindexedForeignKey& key) {

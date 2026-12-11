@@ -22,6 +22,9 @@
 #include "HealthCheck/HealthReportWriter.h"
 #include "HealthCheck/ScriptTitleWriter.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
+#include "ReportScope/ScopePreview.h"
+#include "ReportScope/ScopeTarget.h"
 #include "SessionTools/SessionFormatter.h"
 
 #include <algorithm>
@@ -88,15 +91,20 @@ void WriteSession(std::ostream& out, const UserSession& session)
 
 } // namespace
 
-std::vector<UserSession> ReadUserSessions(OraMetaDict::DictionarySession& session)
+std::vector<UserSession> ReadUserSessions(OraMetaDict::DictionarySession& session,
+                                          const ReportScope::Scope& scope)
 {
+    const ReportScope::SqlCondition where = ReportScope::ScopeCondition(
+        scope, ReportScope::DefineTarget(ReportScope::ScopeTarget::Sessions, session.GetVersion()).columns);
     OraMetaDict::DictionaryQuery query(
         session, "SELECT s.sid, s.serial#, s.username, s.status, s.osuser, s.machine, s.program, s.module, "
                  "s.event, s.wait_class, s.last_call_et, s.sql_id, "
                  "(SELECT SUBSTR(q.sql_text, 1, 400) FROM v$sqlarea q WHERE q.sql_id = s.sql_id), "
                  "s.blocking_session FROM v$session s "
-                 "WHERE s.type = 'USER' AND s.sid <> SYS_CONTEXT('USERENV', 'SID') "
-                 "ORDER BY DECODE(s.status, 'ACTIVE', 0, 1), s.last_call_et DESC, s.sid");
+                 "WHERE s.type = 'USER' AND s.sid <> SYS_CONTEXT('USERENV', 'SID') " +
+                     ReportScope::ConditionClause("AND", where) +
+                     "ORDER BY DECODE(s.status, 'ACTIVE', 0, 1), s.last_call_et DESC, s.sid");
+    ReportScope::BindCondition(query, where);
     query.Execute();
     std::vector<UserSession> sessions;
     while (query.Fetch()) {

@@ -40,9 +40,11 @@ struct ForeignKeyIndexScriptTask : Threading::Task
     std::string m_database;
     std::string m_sql;
     std::wstring m_fileStem;
+    ReportScope::Scope m_scope;
 
-    ForeignKeyIndexScriptTask()
-        : Threading::Task("Unindexed foreign keys script", 0)
+    explicit ForeignKeyIndexScriptTask(const ReportScope::Scope& scope)
+        : Threading::Task("Unindexed foreign keys script", 0),
+          m_scope(scope)
     {
     }
 
@@ -55,8 +57,10 @@ struct ForeignKeyIndexScriptTask : Threading::Task
         m_fileStem = start.fileStem;
         m_database = start.context.database;
 
+        HealthCheck::ReportContext context = start.context;
+        context.scope = ReportScope::DescribeScope(m_scope);
         std::ostringstream sql;
-        WriteForeignKeyIndexScript(sql, start.context, ReadUnindexedForeignKeys(session));
+        WriteForeignKeyIndexScript(sql, context, ReadUnindexedForeignKeys(session, m_scope));
         m_sql = sql.str();
     }
 
@@ -68,9 +72,9 @@ struct ForeignKeyIndexScriptTask : Threading::Task
 
 } // namespace
 
-void SubmitForeignKeyIndexScriptTask()
+void SubmitForeignKeyIndexScriptTask(const ReportScope::Scope& scope)
 {
-    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new ForeignKeyIndexScriptTask()));
+    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new ForeignKeyIndexScriptTask(scope)));
 }
 
 } // namespace SchemaTools

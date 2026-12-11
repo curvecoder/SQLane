@@ -96,6 +96,15 @@ struct SqlCondition {
 [[nodiscard]] SqlCondition PatternCondition(const ScopePattern& pattern, const std::string& ownerColumn,
                                             const std::string& nameColumn, const std::string& bindPrefix);
 
+/// The fields a part of a report reads: a part about schemas or tablespaces only applies those fields, rather
+/// than failing on the others.
+[[nodiscard]] Scope SchemasOf(const Scope& scope);
+[[nodiscard]] Scope TablespacesOf(const Scope& scope);
+[[nodiscard]] Scope SchemasAndTablespacesOf(const Scope& scope);
+
+/// The condition after a keyword such as AND or WHERE, followed by a space; empty when the condition is.
+[[nodiscard]] std::string ConditionClause(const char* keyword, const SqlCondition& condition);
+
 /// The fields of a scope as the user typed them, kept between two runs of a report.
 struct ScopeTexts {
     std::string schemas;

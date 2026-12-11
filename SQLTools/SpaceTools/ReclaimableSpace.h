@@ -25,6 +25,7 @@
 
 #include "HealthCheck/Finding.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
 
 #include <cstdint>
 #include <string>
@@ -119,6 +120,7 @@ struct ReclaimableSpace {
 
 // Reads the recycle bin, the segments and the data files. A server error on a dictionary view propagates.
 [[nodiscard]] ReclaimableSpace ReadReclaimableSpace(OraMetaDict::DictionarySession& session,
-                                                    HealthCheck::CheckMode mode, const ReclaimLimits& limits);
+                                                    HealthCheck::CheckMode mode, const ReclaimLimits& limits,
+                                                    const ReportScope::Scope& scope = {});
 
 } // namespace SpaceTools

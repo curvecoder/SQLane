@@ -39,9 +39,11 @@ struct UserScriptTask : Threading::Task
     std::string m_database;
     std::string m_sql;
     std::wstring m_fileStem;
+    ReportScope::Scope m_scope;
 
-    UserScriptTask()
-        : Threading::Task("Users script", 0)
+    explicit UserScriptTask(const ReportScope::Scope& scope)
+        : Threading::Task("Users script", 0),
+          m_scope(scope)
     {
     }
 
@@ -54,8 +56,10 @@ struct UserScriptTask : Threading::Task
         m_fileStem = start.fileStem;
         m_database = start.context.database;
 
+        HealthCheck::ReportContext context = start.context;
+        context.scope = ReportScope::DescribeScope(m_scope);
         std::ostringstream sql;
-        WriteUserScript(sql, start.context, ReadUserSetup(session));
+        WriteUserScript(sql, context, ReadUserSetup(session, m_scope));
         m_sql = sql.str();
     }
 
@@ -67,9 +71,9 @@ struct UserScriptTask : Threading::Task
 
 } // namespace
 
-void SubmitUserScriptTask()
+void SubmitUserScriptTask(const ReportScope::Scope& scope)
 {
-    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new UserScriptTask()));
+    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new UserScriptTask(scope)));
 }
 
 } // namespace UserTools

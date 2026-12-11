@@ -19,11 +19,13 @@
 
 #pragma once
 
+#include "ReportScope/ReportScope.h"
+
 namespace SpaceTools {
 
 // Reads the tablespaces and their files on the open connection in the background and opens the statements
 // that change them, all commented, as a SQL script under Reports\<database> in the settings folder. Nothing is
 // run on the database.
-void SubmitTablespaceScriptTask();
+void SubmitTablespaceScriptTask(const ReportScope::Scope& scope);
 
 } // namespace SpaceTools

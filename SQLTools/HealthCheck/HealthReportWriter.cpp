@@ -138,6 +138,18 @@ void WriteHeader(std::ostream& out, const ReportContext& context, NameMasker& ma
     out << ")\n\nGenerated on " << context.generatedAt << " by " << context.product << ", account "
         << masker.MaskUser(context.account) << ", " << (context.mode == CheckMode::Quick ? "quick" : "full")
         << " mode.\n\n";
+    if (context.scope.empty()) {
+        return;
+    }
+    // The patterns would show the names the masking hides.
+    if (masker.IsEnabled()) {
+        out << "Scope: limited by the user; the patterns are masked with the names.\n\n";
+        return;
+    }
+    for (const std::string& line : context.scope) {
+        out << "Scope: " << line << "\n";
+    }
+    out << "\n";
 }
 
 void WriteSummary(std::ostream& out, const std::vector<CheckResult>& results, NameMasker& masker)

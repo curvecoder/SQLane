@@ -34,6 +34,8 @@ namespace ReportScope {
 /// The rows an administration report reads.
 enum class ScopeTarget {
     Segments,
+    AllSegments,
+    SchemasAndTablespaces,
     Tables,
     InvalidObjects,
     Tablespaces,
@@ -55,6 +57,9 @@ struct TargetDefinition {
     /// A row, and the owners, as the preview counts them: "segment", "schema".
     std::string noun;
     std::string ownerNoun;
+    /// Rows of two kinds, schemas and tablespaces, each with the other column NULL: each field then applies
+    /// to the rows of its own kind only.
+    bool fieldsApart = false;
 };
 
 [[nodiscard]] TargetDefinition DefineTarget(ScopeTarget target, OCI8::EServerVersion version);

@@ -23,8 +23,10 @@
 #include "HealthCheck/Finding.h"
 #include "HealthCheck/Thresholds.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
 
 #include <string>
+#include <utility>
 
 namespace HealthCheck {
 
@@ -33,11 +35,16 @@ namespace HealthCheck {
 // and goes with the activity.
 class TablespaceUsageCheck final : public Check {
 public:
+    explicit TablespaceUsageCheck(ReportScope::Scope scope = {}) : m_scope(std::move(scope)) {}
+
     [[nodiscard]] std::string Id() const override { return "tablespace-usage"; }
     [[nodiscard]] std::string Title() const override { return "Tablespace usage"; }
     [[nodiscard]] Section GetSection() const override { return Section::Storage; }
     void Run(OraMetaDict::DictionarySession& session, const Thresholds& thresholds,
              CheckResult& result) const override;
+
+private:
+    ReportScope::Scope m_scope;
 };
 
 } // namespace HealthCheck

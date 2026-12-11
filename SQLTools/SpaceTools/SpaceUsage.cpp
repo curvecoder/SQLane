@@ -21,6 +21,9 @@
 
 #include "MetaDictionary/DictionarySession.h"
 #include "OCI8/ServerVersion.h"
+#include "ReportScope/ReportScope.h"
+#include "ReportScope/ScopePreview.h"
+#include "ReportScope/ScopeTarget.h"
 
 #include <cstdint>
 #include <string>
@@ -53,7 +56,7 @@ std::string TablespaceColumns(const std::string& usedExpression)
            " FROM dba_tablespaces t ";
 }
 
-std::string TablespaceQuery()
+std::string TablespaceQuery(const ReportScope::SqlCondition& scope)
 {
     // A temporary tablespace counts as used the blocks its sort segments hold now, on every instance.
     // DBA_TEMP_FREE_SPACE is not used: on Autonomous Database it describes the shared TEMP apart from its
@@ -61,15 +64,16 @@ std::string TablespaceQuery()
     return TablespaceColumns("NVL(f.allocated, 0) - NVL(s.free, 0)") + FileSizes("dba_data_files") +
            "LEFT JOIN (SELECT tablespace_name, SUM(bytes) free FROM dba_free_space "
            "GROUP BY tablespace_name) s ON s.tablespace_name = t.tablespace_name "
-           "WHERE t.contents <> 'TEMPORARY' "
-           "UNION ALL " +
+           "WHERE t.contents <> 'TEMPORARY' " +
+           ReportScope::ConditionClause("AND", scope) + "UNION ALL " +
            TablespaceColumns("NVL(u.used_blocks, 0) * t.block_size") + FileSizes("dba_temp_files") +
            "LEFT JOIN (SELECT tablespace_name, SUM(used_blocks) used_blocks FROM gv$sort_segment "
            "GROUP BY tablespace_name) u ON u.tablespace_name = t.tablespace_name "
-           "WHERE t.contents = 'TEMPORARY' ORDER BY 1";
+           "WHERE t.contents = 'TEMPORARY' " +
+           ReportScope::ConditionClause("AND", scope) + "ORDER BY 1";
 }
 
-std::string SchemaQuery(OCI8::EServerVersion version)
+std::string SchemaQuery(OCI8::EServerVersion version, const ReportScope::SqlCondition& scope)
 {
     // ORACLE_MAINTAINED came with 12c.
     const bool knowsMaintained = version >= OCI8::esvServer12X;
@@ -77,18 +81,20 @@ std::string SchemaQuery(OCI8::EServerVersion version)
            (knowsMaintained ? "MAX(CASE WHEN u.oracle_maintained = 'Y' THEN 1 ELSE 0 END) "
                               "FROM dba_segments s LEFT JOIN dba_users u ON u.username = s.owner "
                             : "0 FROM dba_segments s ") +
+           ReportScope::ConditionClause("WHERE", scope) +
            "GROUP BY s.owner ORDER BY SUM(s.bytes) DESC, s.owner";
 }
 
 // A LOB segment or LOB index is named SYS_LOB... or SYS_IL...: the table and column it belongs to say more.
-std::string LargestSegmentsQuery()
+std::string LargestSegmentsQuery(const ReportScope::SqlCondition& scope)
 {
     return "SELECT * FROM (SELECT s.owner, s.segment_name, s.partition_name, s.segment_type, "
            "s.tablespace_name, " +
            BytesColumn("s.bytes") +
            ", CASE WHEN l.table_name IS NOT NULL THEN l.table_name || '.' || l.column_name END "
            "FROM dba_segments s LEFT JOIN dba_lobs l ON l.owner = s.owner "
-           "AND (l.segment_name = s.segment_name OR l.index_name = s.segment_name) "
+           "AND (l.segment_name = s.segment_name OR l.index_name = s.segment_name) " +
+           ReportScope::ConditionClause("WHERE", scope) +
            "ORDER BY s.bytes DESC, s.owner, s.segment_name, s.partition_name) "
            "WHERE ROWNUM <= :limit";
 }
@@ -106,9 +112,14 @@ TablespaceContents Contents(const std::string& contents)
     return contents == "TEMPORARY" ? TablespaceContents::Temporary : TablespaceContents::Permanent;
 }
 
-void ReadTablespaces(OraMetaDict::DictionarySession& session, SpaceUsage& usage)
+// The totals of a tablespace stay those of the whole tablespace: only the tablespaces field applies to them.
+void ReadTablespaces(OraMetaDict::DictionarySession& session, const ReportScope::Scope& scope,
+                     SpaceUsage& usage)
 {
-    OraMetaDict::DictionaryQuery query(session, TablespaceQuery());
+    const ReportScope::SqlCondition where = ReportScope::ScopeCondition(
+        ReportScope::TablespacesOf(scope), ReportScope::ScopeColumns{"", "", "t.tablespace_name", ""});
+    OraMetaDict::DictionaryQuery query(session, TablespaceQuery(where));
+    ReportScope::BindCondition(query, where);
     query.Execute();
     while (query.Fetch()) {
         usage.tablespaces.push_back(TablespaceSpace{query.ToString(0), Contents(query.ToString(1)),
@@ -117,9 +128,11 @@ void ReadTablespaces(OraMetaDict::DictionarySession& session, SpaceUsage& usage)
     }
 }
 
-void ReadSchemas(OraMetaDict::DictionarySession& session, SpaceUsage& usage)
+void ReadSchemas(OraMetaDict::DictionarySession& session, const ReportScope::SqlCondition& where,
+                 SpaceUsage& usage)
 {
-    OraMetaDict::DictionaryQuery query(session, SchemaQuery(session.GetVersion()));
+    OraMetaDict::DictionaryQuery query(session, SchemaQuery(session.GetVersion(), where));
+    ReportScope::BindCondition(query, where);
     query.Execute();
     while (query.Fetch()) {
         usage.schemas.push_back(
@@ -127,10 +140,12 @@ void ReadSchemas(OraMetaDict::DictionarySession& session, SpaceUsage& usage)
     }
 }
 
-void ReadLargestSegments(OraMetaDict::DictionarySession& session, int count, SpaceUsage& usage)
+void ReadLargestSegments(OraMetaDict::DictionarySession& session, int count,
+                         const ReportScope::SqlCondition& where, SpaceUsage& usage)
 {
-    OraMetaDict::DictionaryQuery query(session, LargestSegmentsQuery());
+    OraMetaDict::DictionaryQuery query(session, LargestSegmentsQuery(where));
     query.Bind("limit", count);
+    ReportScope::BindCondition(query, where);
     query.Execute();
     while (query.Fetch()) {
         usage.largestSegments.push_back(SegmentSpace{query.ToString(0), query.ToString(1), query.ToString(2),
@@ -141,12 +156,16 @@ void ReadLargestSegments(OraMetaDict::DictionarySession& session, int count, Spa
 
 } // namespace
 
-SpaceUsage ReadSpaceUsage(OraMetaDict::DictionarySession& session, int largestSegments)
+SpaceUsage ReadSpaceUsage(OraMetaDict::DictionarySession& session, int largestSegments,
+                          const ReportScope::Scope& scope)
 {
+    const ReportScope::SqlCondition segments = ReportScope::ScopeCondition(
+        scope,
+        ReportScope::DefineTarget(ReportScope::ScopeTarget::AllSegments, session.GetVersion()).columns);
     SpaceUsage usage;
-    ReadTablespaces(session, usage);
-    ReadSchemas(session, usage);
-    ReadLargestSegments(session, largestSegments, usage);
+    ReadTablespaces(session, scope, usage);
+    ReadSchemas(session, segments, usage);
+    ReadLargestSegments(session, largestSegments, segments, usage);
     return usage;
 }
 

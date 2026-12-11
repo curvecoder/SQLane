@@ -494,7 +494,9 @@ void CSQLToolsApp::OnSqlHealthReport()
 {
     try { EXCEPTION_FRAME;
 
-        HealthCheck::SubmitHealthReportTask();
+        ReportScope::Scope scope;
+        if (ReportScope::AskReportScope(m_pMainWnd, ReportScope::ScopeTarget::SchemasAndTablespaces, L"HealthReport", L"Health Report", scope))
+            HealthCheck::SubmitHealthReportTask(scope);
     }
     _DEFAULT_HANDLER_
 }
@@ -503,7 +505,9 @@ void CSQLToolsApp::OnSqlSpaceUsageReport()
 {
     try { EXCEPTION_FRAME;
 
-        SpaceTools::SubmitSpaceUsageReportTask();
+        ReportScope::Scope scope;
+        if (ReportScope::AskReportScope(m_pMainWnd, ReportScope::ScopeTarget::AllSegments, L"SpaceUsage", L"Space Usage", scope))
+            SpaceTools::SubmitSpaceUsageReportTask(scope);
     }
     _DEFAULT_HANDLER_
 }
@@ -512,7 +516,9 @@ void CSQLToolsApp::OnSqlReclaimSpaceScript()
 {
     try { EXCEPTION_FRAME;
 
-        SpaceTools::SubmitReclaimScriptTask();
+        ReportScope::Scope scope;
+        if (ReportScope::AskReportScope(m_pMainWnd, ReportScope::ScopeTarget::Segments, L"ReclaimableSpace", L"Reclaimable Space", scope))
+            SpaceTools::SubmitReclaimScriptTask(scope);
     }
     _DEFAULT_HANDLER_
 }
@@ -521,7 +527,9 @@ void CSQLToolsApp::OnSqlForeignKeyIndexScript()
 {
     try { EXCEPTION_FRAME;
 
-        SchemaTools::SubmitForeignKeyIndexScriptTask();
+        ReportScope::Scope scope;
+        if (ReportScope::AskReportScope(m_pMainWnd, ReportScope::ScopeTarget::Tables, L"UnindexedForeignKeys", L"Unindexed Foreign Keys", scope))
+            SchemaTools::SubmitForeignKeyIndexScriptTask(scope);
     }
     _DEFAULT_HANDLER_
 }
@@ -542,7 +550,9 @@ void CSQLToolsApp::OnSqlSessionsScript()
 {
     try { EXCEPTION_FRAME;
 
-        SessionTools::SubmitSessionsScriptTask();
+        ReportScope::Scope scope;
+        if (ReportScope::AskReportScope(m_pMainWnd, ReportScope::ScopeTarget::Sessions, L"Sessions", L"Sessions", scope))
+            SessionTools::SubmitSessionsScriptTask(scope);
     }
     _DEFAULT_HANDLER_
 }
@@ -560,7 +570,9 @@ void CSQLToolsApp::OnSqlTablespaceScript()
 {
     try { EXCEPTION_FRAME;
 
-        SpaceTools::SubmitTablespaceScriptTask();
+        ReportScope::Scope scope;
+        if (ReportScope::AskReportScope(m_pMainWnd, ReportScope::ScopeTarget::Tablespaces, L"Tablespaces", L"Tablespaces", scope))
+            SpaceTools::SubmitTablespaceScriptTask(scope);
     }
     _DEFAULT_HANDLER_
 }
@@ -569,7 +581,9 @@ void CSQLToolsApp::OnSqlUserScript()
 {
     try { EXCEPTION_FRAME;
 
-        UserTools::SubmitUserScriptTask();
+        ReportScope::Scope scope;
+        if (ReportScope::AskReportScope(m_pMainWnd, ReportScope::ScopeTarget::Accounts, L"Users", L"Users", scope))
+            UserTools::SubmitUserScriptTask(scope);
     }
     _DEFAULT_HANDLER_
 }

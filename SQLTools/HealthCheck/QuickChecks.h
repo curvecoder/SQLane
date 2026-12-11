@@ -20,13 +20,15 @@
 #pragma once
 
 #include "HealthCheck/CheckRunner.h"
+#include "ReportScope/ReportScope.h"
 
 #include <memory>
 #include <vector>
 
 namespace HealthCheck {
 
-// The checks of the quick mode, in the order of the report sections.
-[[nodiscard]] std::vector<std::unique_ptr<Check>> MakeQuickChecks();
+// The checks of the quick mode, in the order of the report sections, limited to the scope: the schemas for
+// the objects and accounts, the tablespaces for their usage.
+[[nodiscard]] std::vector<std::unique_ptr<Check>> MakeQuickChecks(const ReportScope::Scope& scope = {});
 
 } // namespace HealthCheck

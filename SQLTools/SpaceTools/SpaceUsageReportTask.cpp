@@ -41,10 +41,12 @@ struct SpaceUsageReportTask : Threading::Task
     std::string m_markdown;
     std::wstring m_fileStem;
     std::filesystem::path m_target;
+    ReportScope::Scope m_scope;
 
-    explicit SpaceUsageReportTask(const std::filesystem::path& target)
+    SpaceUsageReportTask(const ReportScope::Scope& scope, const std::filesystem::path& target)
         : Threading::Task("Space usage report", 0),
-          m_target(target)
+          m_target(target),
+          m_scope(scope)
     {
     }
 
@@ -57,23 +59,28 @@ struct SpaceUsageReportTask : Threading::Task
         m_fileStem = start.fileStem;
         m_database = start.context.database;
 
+        HealthCheck::ReportContext context = start.context;
+        context.scope = ReportScope::DescribeScope(m_scope);
         std::ostringstream markdown;
-        WriteSpaceUsageReport(markdown, start.context, ReadSpaceUsage(session, DefaultLargestSegments));
+        WriteSpaceUsageReport(markdown, context, ReadSpaceUsage(session, DefaultLargestSegments, m_scope));
         m_markdown = markdown.str();
     }
 
     void ReturnInForeground() override
     {
-        HealthCheck::SaveAndOpenReport(m_database, m_fileStem, m_markdown, std::string(),
-                                       &SubmitSpaceUsageReportTask, m_target);
+        // Run again, the report keeps the scope it was written with.
+        const ReportScope::Scope scope = m_scope;
+        HealthCheck::SaveAndOpenReport(
+            m_database, m_fileStem, m_markdown, std::string(),
+            [scope](const std::filesystem::path& target) { SubmitSpaceUsageReportTask(scope, target); }, m_target);
     }
 };
 
 } // namespace
 
-void SubmitSpaceUsageReportTask(const std::filesystem::path& target)
+void SubmitSpaceUsageReportTask(const ReportScope::Scope& scope, const std::filesystem::path& target)
 {
-    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new SpaceUsageReportTask(target)));
+    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new SpaceUsageReportTask(scope, target)));
 }
 
 } // namespace SpaceTools

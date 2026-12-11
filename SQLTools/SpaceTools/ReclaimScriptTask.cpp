@@ -44,10 +44,11 @@ struct ReclaimScriptTask : Threading::Task {
     std::string m_sql;
     std::wstring m_fileStem;
     ReclaimLimits m_limits;
+    ReportScope::Scope m_scope;
 
     // Built in the foreground: the settings are read here, never from the background thread.
-    explicit ReclaimScriptTask(HealthCheck::CheckMode mode)
-        : Threading::Task("Reclaimable space script", 0), m_mode(mode)
+    ReclaimScriptTask(HealthCheck::CheckMode mode, const ReportScope::Scope& scope)
+        : Threading::Task("Reclaimable space script", 0), m_mode(mode), m_scope(scope)
     {
         const SQLToolsSettings& settings = GetSQLToolsSettings();
         ReclaimSettings limits;
@@ -66,8 +67,10 @@ struct ReclaimScriptTask : Threading::Task {
         m_fileStem = start.fileStem;
         m_database = start.context.database;
 
+        HealthCheck::ReportContext context = start.context;
+        context.scope = ReportScope::DescribeScope(m_scope);
         std::ostringstream sql;
-        WriteReclaimScript(sql, start.context, ReadReclaimableSpace(session, m_mode, m_limits), m_limits);
+        WriteReclaimScript(sql, context, ReadReclaimableSpace(session, m_mode, m_limits, m_scope), m_limits);
         m_sql = sql.str();
     }
 
@@ -76,7 +79,7 @@ struct ReclaimScriptTask : Threading::Task {
 
 } // namespace
 
-void SubmitReclaimScriptTask()
+void SubmitReclaimScriptTask(const ReportScope::Scope& scope)
 {
     const int answer =
         AfxMessageBox(L"Measure the segments exactly with DBMS_SPACE?\n\n"
@@ -88,7 +91,7 @@ void SubmitReclaimScriptTask()
 
     const HealthCheck::CheckMode mode =
         answer == IDYES ? HealthCheck::CheckMode::Full : HealthCheck::CheckMode::Quick;
-    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new ReclaimScriptTask(mode)));
+    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new ReclaimScriptTask(mode, scope)));
 }
 
 } // namespace SpaceTools
