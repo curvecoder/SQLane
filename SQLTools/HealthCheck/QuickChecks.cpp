@@ -24,19 +24,20 @@
 #include "HealthCheck/InvalidObjectsCheck.h"
 #include "HealthCheck/TablespaceUsageCheck.h"
 #include "HealthCheck/UnusableIndexesCheck.h"
+#include "ReportScope/ReportScope.h"
 
 #include <memory>
 #include <vector>
 
 namespace HealthCheck {
 
-std::vector<std::unique_ptr<Check>> MakeQuickChecks()
+std::vector<std::unique_ptr<Check>> MakeQuickChecks(const ReportScope::Scope& scope)
 {
     std::vector<std::unique_ptr<Check>> checks;
-    checks.push_back(std::make_unique<TablespaceUsageCheck>());
-    checks.push_back(std::make_unique<AccountStatusCheck>());
-    checks.push_back(std::make_unique<InvalidObjectsCheck>());
-    checks.push_back(std::make_unique<UnusableIndexesCheck>());
+    checks.push_back(std::make_unique<TablespaceUsageCheck>(scope));
+    checks.push_back(std::make_unique<AccountStatusCheck>(scope));
+    checks.push_back(std::make_unique<InvalidObjectsCheck>(scope));
+    checks.push_back(std::make_unique<UnusableIndexesCheck>(scope));
     return checks;
 }
 

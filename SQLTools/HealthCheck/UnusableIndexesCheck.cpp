@@ -23,6 +23,8 @@
 #include "HealthCheck/Thresholds.h"
 #include "MetaDictionary/DictionarySession.h"
 #include "OCI8/ServerVersion.h"
+#include "ReportScope/ReportScope.h"
+#include "ReportScope/ScopePreview.h"
 
 #include <string>
 
@@ -33,7 +35,7 @@ namespace {
 // The schemas Oracle maintains are left out where the server marks them (12c and later): an unusable
 // partition of one of their indexes is Oracle's to handle, and a REBUILD proposed on SYS would be a bad
 // script (the first live run reported SYS.COMMIT_SCN_LOG$_IDX on Free 23ai).
-std::string UnusableQuery(OCI8::EServerVersion version)
+std::string UnusableQuery(OCI8::EServerVersion version, const ReportScope::SqlCondition& scope)
 {
     std::string sql = "SELECT u.owner, u.index_name, u.partition_name, u.subpartition_name FROM ("
                       "SELECT i.owner, i.index_name, CAST(NULL AS VARCHAR2(128)) partition_name, "
@@ -45,10 +47,12 @@ std::string UnusableQuery(OCI8::EServerVersion version)
                       "UNION ALL "
                       "SELECT s.index_owner, s.index_name, s.partition_name, s.subpartition_name "
                       "FROM dba_ind_subpartitions s WHERE s.status = 'UNUSABLE') u ";
-    if (version >= OCI8::esvServer12X) {
+    const bool knowsMaintained = version >= OCI8::esvServer12X;
+    if (knowsMaintained) {
         sql += "WHERE u.owner NOT IN (SELECT d.username FROM dba_users d WHERE d.oracle_maintained = 'Y') ";
     }
-    return sql + "ORDER BY 1, 2, 3, 4";
+    return sql + ReportScope::ConditionClause(knowsMaintained ? "AND" : "WHERE", scope) +
+           "ORDER BY 1, 2, 3, 4";
 }
 
 // A quoted Oracle identifier: a double quote inside the name is doubled.
@@ -69,7 +73,10 @@ std::string Quoted(const std::string& name)
 void UnusableIndexesCheck::Run(OraMetaDict::DictionarySession& session, const Thresholds& /*thresholds*/,
                                CheckResult& result) const
 {
-    OraMetaDict::DictionaryQuery query(session, UnusableQuery(session.GetVersion()));
+    const ReportScope::SqlCondition scope = ReportScope::ScopeCondition(
+        ReportScope::SchemasOf(m_scope), ReportScope::ScopeColumns{"u.owner", "", "", ""});
+    OraMetaDict::DictionaryQuery query(session, UnusableQuery(session.GetVersion(), scope));
+    ReportScope::BindCondition(query, scope);
     query.Execute();
     int count = 0;
     while (query.Fetch()) {

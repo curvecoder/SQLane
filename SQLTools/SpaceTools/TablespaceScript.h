@@ -26,6 +26,7 @@
 
 #include "HealthCheck/HealthReportWriter.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
 #include "SpaceTools/SpaceUsage.h"
 
 #include <cstdint>
@@ -61,7 +62,8 @@ struct TablespaceSetup {
 
 // The tablespaces of the container of the connection, with their data and temp files. A server error on a
 // dictionary view propagates.
-[[nodiscard]] TablespaceSetup ReadTablespaceSetup(OraMetaDict::DictionarySession& session);
+[[nodiscard]] TablespaceSetup ReadTablespaceSetup(OraMetaDict::DictionarySession& session,
+                                                  const ReportScope::Scope& scope = {});
 
 // For each tablespace, its files, then the statements that add a file, resize one and set its autoextend;
 // then the statements that create a tablespace of each kind. Every statement is a comment.

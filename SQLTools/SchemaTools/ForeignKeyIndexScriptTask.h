@@ -19,10 +19,12 @@
 
 #pragma once
 
+#include "ReportScope/ReportScope.h"
+
 namespace SchemaTools {
 
 // Reads the unindexed foreign keys on the open connection in the background and opens the CREATE INDEX
 // statements as a SQL script under Reports\<database> in the settings folder. Nothing is run on the database.
-void SubmitForeignKeyIndexScriptTask();
+void SubmitForeignKeyIndexScriptTask(const ReportScope::Scope& scope);
 
 } // namespace SchemaTools

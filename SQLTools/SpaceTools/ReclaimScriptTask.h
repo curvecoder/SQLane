@@ -19,11 +19,13 @@
 
 #pragma once
 
+#include "ReportScope/ReportScope.h"
+
 namespace SpaceTools {
 
 // Asks whether to measure the segments exactly (full mode, DBMS_SPACE) or from the statistics (quick mode),
 // then reads the reclaimable space on the open connection in the background and opens the statements as a
 // SQL script under Reports\<database> in the settings folder. Nothing is run on the database.
-void SubmitReclaimScriptTask();
+void SubmitReclaimScriptTask(const ReportScope::Scope& scope);
 
 } // namespace SpaceTools

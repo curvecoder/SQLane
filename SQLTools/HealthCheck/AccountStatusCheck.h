@@ -23,8 +23,10 @@
 #include "HealthCheck/Finding.h"
 #include "HealthCheck/Thresholds.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
 
 #include <string>
+#include <utility>
 
 namespace HealthCheck {
 
@@ -32,11 +34,16 @@ namespace HealthCheck {
 // accounts. No script is proposed: a new password or an unlock is the owner's decision.
 class AccountStatusCheck final : public Check {
 public:
+    explicit AccountStatusCheck(ReportScope::Scope scope = {}) : m_scope(std::move(scope)) {}
+
     [[nodiscard]] std::string Id() const override { return "account-status"; }
     [[nodiscard]] std::string Title() const override { return "Account status"; }
     [[nodiscard]] Section GetSection() const override { return Section::Security; }
     void Run(OraMetaDict::DictionarySession& session, const Thresholds& thresholds,
              CheckResult& result) const override;
+
+private:
+    ReportScope::Scope m_scope;
 };
 
 } // namespace HealthCheck

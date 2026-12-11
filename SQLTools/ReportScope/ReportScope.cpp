@@ -334,4 +334,34 @@ std::vector<std::string> DescribeScope(const Scope& scope)
     return lines;
 }
 
+Scope SchemasOf(const Scope& scope)
+{
+    Scope kept;
+    kept.schemas = scope.schemas;
+    return kept;
+}
+
+Scope TablespacesOf(const Scope& scope)
+{
+    Scope kept;
+    kept.tablespaces = scope.tablespaces;
+    return kept;
+}
+
+Scope SchemasAndTablespacesOf(const Scope& scope)
+{
+    Scope kept;
+    kept.schemas = scope.schemas;
+    kept.tablespaces = scope.tablespaces;
+    return kept;
+}
+
+std::string ConditionClause(const char* keyword, const SqlCondition& condition)
+{
+    if (condition.text.empty()) {
+        return {};
+    }
+    return std::string(keyword) + " " + condition.text + " ";
+}
+
 } // namespace ReportScope

@@ -24,6 +24,7 @@
 #pragma once
 
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
 
 #include <cstdint>
 #include <string>
@@ -50,6 +51,6 @@ struct UnindexedForeignKey {
 // covers a key when its leading columns are the columns of the key, in any order. A server error on a
 // dictionary view propagates.
 [[nodiscard]] std::vector<UnindexedForeignKey>
-ReadUnindexedForeignKeys(OraMetaDict::DictionarySession& session);
+ReadUnindexedForeignKeys(OraMetaDict::DictionarySession& session, const ReportScope::Scope& scope = {});
 
 } // namespace SchemaTools

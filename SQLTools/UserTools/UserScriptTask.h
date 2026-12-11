@@ -19,11 +19,13 @@
 
 #pragma once
 
+#include "ReportScope/ReportScope.h"
+
 namespace UserTools {
 
 // Reads the user accounts on the open connection in the background and opens the statements that change them,
 // all commented and with a marker in place of each password, as a SQL script under Reports\<database> in the
 // settings folder. Nothing is run on the database.
-void SubmitUserScriptTask();
+void SubmitUserScriptTask(const ReportScope::Scope& scope);
 
 } // namespace UserTools

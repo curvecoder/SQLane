@@ -23,8 +23,10 @@
 #include "HealthCheck/Finding.h"
 #include "HealthCheck/Thresholds.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
 
 #include <string>
+#include <utility>
 
 namespace HealthCheck {
 
@@ -32,11 +34,16 @@ namespace HealthCheck {
 // first sign is often a slow plan, or ORA-01502 on DML when the index is unique.
 class UnusableIndexesCheck final : public Check {
 public:
+    explicit UnusableIndexesCheck(ReportScope::Scope scope = {}) : m_scope(std::move(scope)) {}
+
     [[nodiscard]] std::string Id() const override { return "unusable-indexes"; }
     [[nodiscard]] std::string Title() const override { return "Unusable indexes"; }
     [[nodiscard]] Section GetSection() const override { return Section::Objects; }
     void Run(OraMetaDict::DictionarySession& session, const Thresholds& thresholds,
              CheckResult& result) const override;
+
+private:
+    ReportScope::Scope m_scope;
 };
 
 } // namespace HealthCheck

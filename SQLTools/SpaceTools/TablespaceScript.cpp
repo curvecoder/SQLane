@@ -22,6 +22,9 @@
 #include "HealthCheck/HealthReportWriter.h"
 #include "HealthCheck/ScriptTitleWriter.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
+#include "ReportScope/ScopePreview.h"
+#include "ReportScope/ScopeTarget.h"
 #include "SpaceTools/SpaceUsage.h"
 #include "Text/ByteSizeFormatter.h"
 #include "Text/SqlNameQuoter.h"
@@ -71,10 +74,18 @@ TablespaceContents Contents(const std::string& contents)
     return contents == "UNDO" ? TablespaceContents::Undo : TablespaceContents::Permanent;
 }
 
-void ReadTablespaces(OraMetaDict::DictionarySession& session, TablespaceSetup& setup)
+// The files are read for every tablespace and kept for those read here.
+void ReadTablespaces(OraMetaDict::DictionarySession& session, const ReportScope::Scope& scope,
+                     TablespaceSetup& setup)
 {
-    OraMetaDict::DictionaryQuery query(
-        session, "SELECT t.tablespace_name, t.contents, t.bigfile FROM dba_tablespaces t ORDER BY 1");
+    const ReportScope::SqlCondition where = ReportScope::ScopeCondition(
+        scope,
+        ReportScope::DefineTarget(ReportScope::ScopeTarget::Tablespaces, session.GetVersion()).columns);
+    OraMetaDict::DictionaryQuery query(session, "SELECT t.tablespace_name, t.contents, t.bigfile "
+                                                "FROM dba_tablespaces t " +
+                                                    ReportScope::ConditionClause("WHERE", where) +
+                                                    "ORDER BY 1");
+    ReportScope::BindCondition(query, where);
     query.Execute();
     while (query.Fetch()) {
         TablespaceLayout tablespace;
@@ -276,10 +287,10 @@ void WriteHeader(std::ostream& out, const HealthCheck::ReportContext& context, c
 
 } // namespace
 
-TablespaceSetup ReadTablespaceSetup(OraMetaDict::DictionarySession& session)
+TablespaceSetup ReadTablespaceSetup(OraMetaDict::DictionarySession& session, const ReportScope::Scope& scope)
 {
     TablespaceSetup setup;
-    ReadTablespaces(session, setup);
+    ReadTablespaces(session, scope, setup);
     ReadFiles(session, setup);
     OraMetaDict::DictionaryQuery query(session,
                                        "SELECT value FROM v$parameter WHERE name = 'db_create_file_dest'");

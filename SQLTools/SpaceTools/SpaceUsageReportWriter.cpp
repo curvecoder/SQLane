@@ -86,6 +86,12 @@ void WriteHeader(std::ostream& out, const HealthCheck::ReportContext& context)
     }
     out << ")\n\nGenerated on " << context.generatedAt << " by " << context.product << ", account "
         << context.account << ".\n\n";
+    for (const std::string& line : context.scope) {
+        out << "Scope: " << line << "\n";
+    }
+    if (!context.scope.empty()) {
+        out << "\n";
+    }
 }
 
 void WriteTablespaces(std::ostream& out, const SpaceUsage& usage)

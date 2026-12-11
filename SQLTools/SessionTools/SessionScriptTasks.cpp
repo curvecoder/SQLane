@@ -76,12 +76,15 @@ struct SessionScriptTask : Threading::Task
 
 } // namespace
 
-void SubmitSessionsScriptTask()
+void SubmitSessionsScriptTask(const ReportScope::Scope& scope)
 {
     Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new SessionScriptTask(
         "Sessions script", L"sessions",
-        [](std::ostream& out, const HealthCheck::ReportContext& context, OraMetaDict::DictionarySession& session) {
-            WriteSessionsScript(out, context, ReadUserSessions(session));
+        [scope](std::ostream& out, const HealthCheck::ReportContext& context,
+                OraMetaDict::DictionarySession& session) {
+            HealthCheck::ReportContext scoped = context;
+            scoped.scope = ReportScope::DescribeScope(scope);
+            WriteSessionsScript(out, scoped, ReadUserSessions(session, scope));
         })));
 }
 

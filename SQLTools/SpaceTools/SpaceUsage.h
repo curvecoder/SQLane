@@ -24,6 +24,7 @@
 #pragma once
 
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
 
 #include <cstdint>
 #include <string>
@@ -79,6 +80,7 @@ inline constexpr int DefaultLargestSegments = 20;
 
 // Reads the three views of the space usage. A server error, such as a missing grant on a DBA view,
 // propagates: the report is not written from part of them.
-[[nodiscard]] SpaceUsage ReadSpaceUsage(OraMetaDict::DictionarySession& session, int largestSegments);
+[[nodiscard]] SpaceUsage ReadSpaceUsage(OraMetaDict::DictionarySession& session, int largestSegments,
+                                        const ReportScope::Scope& scope = {});
 
 } // namespace SpaceTools

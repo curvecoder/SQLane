@@ -22,6 +22,8 @@
 #include "HealthCheck/Finding.h"
 #include "HealthCheck/Thresholds.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
+#include "ReportScope/ScopePreview.h"
 #include "Text/ByteSizeFormatter.h"
 
 #include <cstdint>
@@ -32,13 +34,16 @@ namespace HealthCheck {
 namespace {
 
 // Bytes are read as text: a tablespace passes the range of an int, which is all the cursor converts to.
-constexpr const char* UsageQuery = "SELECT m.tablespace_name, ROUND(m.used_percent * 10), "
-                                   "TO_CHAR(m.used_space * t.block_size, 'FM99999999999999999999'), "
-                                   "TO_CHAR(m.tablespace_size * t.block_size, 'FM99999999999999999999') "
-                                   "FROM dba_tablespace_usage_metrics m "
-                                   "JOIN dba_tablespaces t ON t.tablespace_name = m.tablespace_name "
-                                   "WHERE t.contents = 'PERMANENT' "
-                                   "ORDER BY m.tablespace_name";
+std::string UsageQuery(const ReportScope::SqlCondition& scope)
+{
+    return "SELECT m.tablespace_name, ROUND(m.used_percent * 10), "
+           "TO_CHAR(m.used_space * t.block_size, 'FM99999999999999999999'), "
+           "TO_CHAR(m.tablespace_size * t.block_size, 'FM99999999999999999999') "
+           "FROM dba_tablespace_usage_metrics m "
+           "JOIN dba_tablespaces t ON t.tablespace_name = m.tablespace_name "
+           "WHERE t.contents = 'PERMANENT' " +
+           ReportScope::ConditionClause("AND", scope) + "ORDER BY m.tablespace_name";
+}
 
 constexpr int TenthsPerUnit = 10;
 
@@ -47,7 +52,10 @@ constexpr int TenthsPerUnit = 10;
 void TablespaceUsageCheck::Run(OraMetaDict::DictionarySession& session, const Thresholds& thresholds,
                                CheckResult& result) const
 {
-    OraMetaDict::DictionaryQuery query(session, UsageQuery);
+    const ReportScope::SqlCondition scope = ReportScope::ScopeCondition(
+        ReportScope::TablespacesOf(m_scope), ReportScope::ScopeColumns{"", "", "m.tablespace_name", ""});
+    OraMetaDict::DictionaryQuery query(session, UsageQuery(scope));
+    ReportScope::BindCondition(query, scope);
     query.Execute();
     while (query.Fetch()) {
         const ObjectRef tablespace{"TABLESPACE", "", query.ToString(0)};

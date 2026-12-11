@@ -24,6 +24,9 @@
 #include "HealthCheck/UserSchemaFilter.h"
 #include "MetaDictionary/DictionarySession.h"
 #include "OCI8/ServerVersion.h"
+#include "ReportScope/ReportScope.h"
+#include "ReportScope/ScopePreview.h"
+#include "ReportScope/ScopeTarget.h"
 #include "Text/ByteSizeFormatter.h"
 #include "Text/PasswordClauseMasker.h"
 #include "Text/SqlNameQuoter.h"
@@ -54,17 +57,22 @@ UserAuthentication Authentication(const std::string& type)
     return type == "NONE" ? UserAuthentication::None : UserAuthentication::Password;
 }
 
-void ReadAccounts(OraMetaDict::DictionarySession& session, UserSetup& setup)
+// The quotas, roles and privileges are read for every account and kept for those read here.
+void ReadAccounts(OraMetaDict::DictionarySession& session, const ReportScope::Scope& scope, UserSetup& setup)
 {
     // AUTHENTICATION_TYPE came with 11g; before it, every account of a user had a password.
     const OCI8::EServerVersion version = session.GetVersion();
     const std::string authentication =
         version >= OCI8::esvServer11X ? "u.authentication_type" : "'PASSWORD' u.authentication_type";
+    const ReportScope::SqlCondition where = ReportScope::ScopeCondition(
+        scope, ReportScope::DefineTarget(ReportScope::ScopeTarget::Accounts, version).columns);
     OraMetaDict::DictionaryQuery query(
         session,
         "SELECT u.username, u.account_status, u.default_tablespace, u.temporary_tablespace, u.profile, " +
             authentication + " FROM dba_users u WHERE " +
-            HealthCheck::UserSchemaCondition(version, "u.username") + "ORDER BY 1");
+            HealthCheck::UserSchemaCondition(version, "u.username") +
+            ReportScope::ConditionClause("AND", where) + "ORDER BY 1");
+    ReportScope::BindCondition(query, where);
     query.Execute();
     while (query.Fetch()) {
         UserAccount account;
@@ -277,10 +285,10 @@ void WriteHeader(std::ostream& out, const HealthCheck::ReportContext& context)
 
 } // namespace
 
-UserSetup ReadUserSetup(OraMetaDict::DictionarySession& session)
+UserSetup ReadUserSetup(OraMetaDict::DictionarySession& session, const ReportScope::Scope& scope)
 {
     UserSetup setup;
-    ReadAccounts(session, setup);
+    ReadAccounts(session, scope, setup);
     ReadQuotas(session, setup);
     ReadRoles(session, setup);
     ReadPrivileges(session, setup);

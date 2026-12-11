@@ -26,6 +26,7 @@
 
 #include "HealthCheck/HealthReportWriter.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
 
 #include <cstdint>
 #include <ostream>
@@ -71,7 +72,8 @@ struct UserSetup {
     std::string temporaryTablespace;
 };
 
-[[nodiscard]] UserSetup ReadUserSetup(OraMetaDict::DictionarySession& session);
+[[nodiscard]] UserSetup ReadUserSetup(OraMetaDict::DictionarySession& session,
+                                      const ReportScope::Scope& scope = {});
 
 void WriteUserScript(std::ostream& out, const HealthCheck::ReportContext& context, const UserSetup& setup);
 

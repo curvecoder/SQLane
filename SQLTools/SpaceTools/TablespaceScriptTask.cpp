@@ -39,9 +39,11 @@ struct TablespaceScriptTask : Threading::Task
     std::string m_database;
     std::string m_sql;
     std::wstring m_fileStem;
+    ReportScope::Scope m_scope;
 
-    TablespaceScriptTask()
-        : Threading::Task("Tablespaces script", 0)
+    explicit TablespaceScriptTask(const ReportScope::Scope& scope)
+        : Threading::Task("Tablespaces script", 0),
+          m_scope(scope)
     {
     }
 
@@ -54,8 +56,10 @@ struct TablespaceScriptTask : Threading::Task
         m_fileStem = start.fileStem;
         m_database = start.context.database;
 
+        HealthCheck::ReportContext context = start.context;
+        context.scope = ReportScope::DescribeScope(m_scope);
         std::ostringstream sql;
-        WriteTablespaceScript(sql, start.context, ReadTablespaceSetup(session));
+        WriteTablespaceScript(sql, context, ReadTablespaceSetup(session, m_scope));
         m_sql = sql.str();
     }
 
@@ -67,9 +71,9 @@ struct TablespaceScriptTask : Threading::Task
 
 } // namespace
 
-void SubmitTablespaceScriptTask()
+void SubmitTablespaceScriptTask(const ReportScope::Scope& scope)
 {
-    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new TablespaceScriptTask()));
+    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new TablespaceScriptTask(scope)));
 }
 
 } // namespace SpaceTools
