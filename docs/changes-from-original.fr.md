@@ -385,6 +385,9 @@ Corrections hors revue, dans leur ordre de réalisation :
 - **`App/SQLTools.cpp` (`InitInstance`), `App/SQLTools_2.cpp` (`HandleAnotherInstanceRequest`), `App/MainFrm.cpp`**
   - **Anomalie :** La ligne de commande était traitée par un message posté au thread, sans fenêtre. Quand un SQLane démarrait après l'arrêt brutal d'un autre, la question « Terminated program snapshot ... found in Backup folder! Would you like to restore it? » s'ouvrait avant la lecture de ce message, et la boucle modale de la question le perdait : `/profile` (un double-clic dans SQLane Hub), `/connect` et les fichiers à ouvrir étaient ignorés, sans Script 1 ni boîte Connect. La même perte pouvait toucher la ligne de commande transmise par une autre instance.
   - **Correction :** Le message est posté à la fenêtre principale (`UM_COMMAND_LINE_PROCESS`), qu'une boucle modale distribue ; la boîte Connect, et le mot de passe maître quand il y en a un, s'ouvrent maintenant d'abord, puis la question de restauration (vérifié avec le Hub après l'arrêt forcé d'un SQLane).
+- **`Common/MyUtf.h` (`is_right_to_left_lang`)**
+  - **Défaut :** La fonction comptait la plage du vieux perse (U+103A0 à U+103DF) parmi les écritures de droite à gauche, alors que cette écriture va de gauche à droite (classe bidi Unicode L). Sous Windows la comparaison ne pouvait jamais être vraie, un `wchar_t` UTF-16 ne contenant pas de point de code hors du plan de base ; la construction du cœur par clang-cl l'a signalé.
+  - **Correction :** La plage est retirée ; l'application sous Windows se comporte comme avant (testé).
 
 ## Anomalies relevées, non corrigées
 

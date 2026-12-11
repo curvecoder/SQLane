@@ -50,6 +50,7 @@ add_executable(sqltools_strict_tests
     ProfileReferenceTests.cpp
     MarkdownTableWriterTests.cpp
     MultilineQuotesScannerTests.cpp
+    MyUtfTests.cpp
     OEStringTests.cpp
     OutlineProductsTests.cpp
     PlSqlAnalyserTests.cpp
@@ -95,9 +96,10 @@ add_executable(sqltools_strict_tests
     WordBoundsTests.cpp
     XlsxCellMapTests.cpp)
 target_link_libraries(sqltools_strict_tests PRIVATE sqltools_strict doctest::doctest)
-# doctest 2.5.3 under MSVC 14.5x: errors C2027 on std::basic_ostream without the standard headers.
+# doctest 2.5.3 with the MSVC 14.5x standard library, under cl as under clang-cl: std::basic_ostream is
+# incomplete without the standard headers.
 target_compile_definitions(sqltools_strict_tests PRIVATE
-    $<$<CXX_COMPILER_ID:MSVC>:DOCTEST_CONFIG_USE_STD_HEADERS>)
+    $<$<BOOL:${MSVC}>:DOCTEST_CONFIG_USE_STD_HEADERS>)
 # The TO_CHAR corpus is read where it is committed, so that a regenerated corpus needs no rebuild.
 target_compile_definitions(sqltools_strict_tests PRIVATE
     SQLTOOLS_TOCHAR_CORPUS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/oracle")

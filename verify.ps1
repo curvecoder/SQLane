@@ -13,7 +13,9 @@
     C++ source outside SQLTools/ThirdParty is also checked for catch blocks left empty without a comment.
 .PARAMETER Preset
     CMake preset (CMakePresets.json). Default: windows-msvc on Windows, linux-gcc on Linux. The coverage
-    thresholds are checked by the linux-coverage preset; the duplication threshold on Windows, where Node runs.
+    thresholds are checked by the linux-coverage preset, and on Windows by a second build of the core with
+    clang-cl (windows-coverage preset), which measures the files compiled only there; the duplication
+    threshold on Windows, where Node runs.
 .PARAMETER SkipApplication
     Skips the MSBuild build of the application (several minutes).
 .PARAMETER SkipStaticAnalysis
@@ -246,15 +248,17 @@ $maximumDuplication = 2
 $minimumCloneTokens = 75
 
 $coverageReport = Join-Path (Join-Path $root 'coverage') 'sonarqube.xml'
+# Only the strict files are measured: the legacy files compiled next to them are not instrumented and
+# must not dilute the figure. Headers count too, or a header-only class would be tested but never
+# measured. The branches gcov adds for exceptions and destructors are not decisions of the code.
+# A single filter, not one per file: gcovr resolves the real path of every .gcov file once per filter,
+# which cost 80 s of file system calls under WSL with one filter per strict file.
+$strictPattern = ($strictRelative | ForEach-Object { [regex]::Escape($_.Replace('\', '/')) }) -join '|'
+$gcovrThresholds = @('--exclude-throw-branches', '--exclude-unreachable-branches',
+    '--fail-under-line', $minimumLineCoverage, '--fail-under-branch', $minimumBranchCoverage, '--print-summary')
 if ($Preset -eq 'linux-coverage') {
     if (-not $gcovr) { throw 'gcovr missing: coverage impossible for the linux-coverage preset.' }
     New-Item -ItemType Directory -Force (Split-Path $coverageReport) | Out-Null
-    # Only the strict files are measured: the legacy files compiled next to them are not instrumented and
-    # must not dilute the figure. Headers count too, or a header-only class would be tested but never
-    # measured. The branches gcov adds for exceptions and destructors are not decisions of the code.
-    # A single filter, not one per file: gcovr resolves the real path of every .gcov file once per filter,
-    # which cost 80 s of file system calls under WSL with one filter per strict file.
-    $strictPattern = ($strictRelative | ForEach-Object { [regex]::Escape($_.Replace('\', '/')) }) -join '|'
     # gcov writes a .gcov file for every source and header a .gcda file touches into its working directory,
     # which gcovr derives from --gcov-object-directory. On the Windows drive seen from WSL those writes took
     # 125 s; in a Linux temporary directory they take 20 s. The sources are compiled with absolute paths, so
@@ -264,12 +268,40 @@ if ($Preset -eq 'linux-coverage') {
     try {
         Invoke-Step '5/7 Coverage (gcovr)' {
             & $gcovr --root $root --filter "(?:$strictPattern)$" --gcov-object-directory $gcovWorkDir `
-                --exclude-throw-branches --exclude-unreachable-branches `
-                --fail-under-line $minimumLineCoverage --fail-under-branch $minimumBranchCoverage `
-                --print-summary --sonarqube $coverageReport $buildDir
+                $gcovrThresholds --sonarqube $coverageReport $buildDir
         }
     } finally {
         Remove-Item -Recurse -Force $gcovWorkDir
+    }
+} elseif ($onWindows) {
+    # The files compiled only under Windows (DPAPI and BCrypt ciphers, VirtualAlloc arena) escape the
+    # linux-coverage pass: the core is built a second time, by clang-cl with instrumentation, and held to
+    # the same thresholds. No report goes to SonarQube, which does not analyze C++: the thresholds judge.
+    if (-not $gcovr) { throw 'gcovr missing (python -m pip install gcovr): Windows coverage impossible.' }
+    $coveragePreset = 'windows-coverage'
+    $coverageBuildDir = Join-Path (Join-Path $root 'build') $coveragePreset
+    $pathBeforeCoverage = $env:PATH
+    # clang-cl and llvm-cov come with Visual Studio, outside the PATH of its developer environment.
+    $env:PATH = $llvmBin + [System.IO.Path]::PathSeparator + $env:PATH
+    try {
+        Invoke-Step "5/7 Coverage configuration ($coveragePreset)" {
+            & $cmake --preset $coveragePreset -DWARNINGS_AS_ERRORS=ON --log-level=WARNING
+        }
+        Invoke-Step '5/7 Coverage build (clang-cl)' { & $cmake --build --preset $coveragePreset }
+        # The counters of a previous pass would add up with this one.
+        Get-ChildItem $coverageBuildDir -Recurse -Filter '*.gcda' | Remove-Item
+        Invoke-Step '5/7 Coverage tests' { & $ctest --preset $coveragePreset }
+        # gcov writes its .gcov files into its working directory, derived from --gcov-object-directory,
+        # which gcovr wants on the drive of the sources.
+        $gcovWorkDir = Join-Path $coverageBuildDir 'gcov-work'
+        if (Test-Path $gcovWorkDir) { Remove-Item -Recurse -Force $gcovWorkDir }
+        New-Item -ItemType Directory $gcovWorkDir | Out-Null
+        Invoke-Step '5/7 Coverage (gcovr, llvm-cov gcov)' {
+            & $gcovr --root $root --filter "(?:$strictPattern)$" --gcov-executable 'llvm-cov gcov' `
+                --gcov-object-directory $gcovWorkDir $gcovrThresholds $coverageBuildDir
+        }
+    } finally {
+        $env:PATH = $pathBeforeCoverage
     }
 } else {
     Write-Host '[5/7 Coverage] checked by the linux-coverage preset' -ForegroundColor DarkGray

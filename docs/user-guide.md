@@ -145,6 +145,7 @@ The part of the code that does not depend on MFC is built and tested with CMake 
 | Preset | Platform |
 |---|---|
 | `windows-msvc` | Windows, MSVC |
+| `windows-coverage` | Windows, clang-cl, with coverage |
 | `linux-gcc`, `linux-clang` | Linux |
 | `linux-asan` | Linux, with AddressSanitizer and UndefinedBehaviorSanitizer |
 | `linux-coverage` | Linux, with coverage |
