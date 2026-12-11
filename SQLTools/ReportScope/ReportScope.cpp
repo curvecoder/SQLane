@@ -284,6 +284,32 @@ SqlCondition PatternCondition(const ScopePattern& pattern, const std::string& ow
     return condition;
 }
 
+ScopeReading ReadScopeTexts(const ScopeTexts& texts)
+{
+    struct Field {
+        const char* label;
+        const std::string* text;
+        bool qualified;
+        std::vector<ScopePattern>* patterns;
+    };
+    ScopeReading reading;
+    const std::array<Field, 4> fields{{
+        {"Schemas", &texts.schemas, false, &reading.scope.schemas},
+        {"Tablespaces", &texts.tablespaces, false, &reading.scope.tablespaces},
+        {"Objects", &texts.objects, true, &reading.scope.objects},
+        {"Excluded objects", &texts.excludedObjects, true, &reading.scope.excludedObjects},
+    }};
+    for (const Field& field : fields) {
+        PatternList list = ParsePatterns(*field.text, field.qualified);
+        if (!list.error.empty()) {
+            return ScopeReading{Scope{}, std::string(field.label) + ": " + list.error};
+        }
+        *field.patterns = std::move(list.patterns);
+    }
+    reading.scope.objectTypes = texts.objectTypes;
+    return reading;
+}
+
 std::vector<std::string> DescribeScope(const Scope& scope)
 {
     std::vector<std::string> lines;

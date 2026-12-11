@@ -34,6 +34,9 @@ void WriteScriptTitle(std::ostream& out, const std::string& title, const ReportC
     }
     out << ")\n-- Generated on " << context.generatedAt << " by " << context.product << ", account "
         << context.account << ".\n";
+    for (const std::string& line : context.scope) {
+        out << "-- Scope: " << line << "\n";
+    }
 }
 
 } // namespace HealthCheck

@@ -34,6 +34,7 @@
 #define IDI_ICONQUESTION                170
 #define IDD_CONFIRMATION                171
 #define IDD_COMPILATION_ERRORS          280
+#define IDD_REPORT_SCOPE                281
 #define IDI_FILTER                      171
 #define IDI_SETTINGS                    172
 #define IDD_CONNECT_DIALOG              173
@@ -271,6 +272,24 @@
 #define IDC_CE_SUMMARY                  1440
 #define IDC_CE_LIST                     1441
 #define IDC_CE_COPY                     1442
+#define IDC_RS_SCHEMAS_LABEL            1443
+#define IDC_RS_SCHEMAS                  1444
+#define IDC_RS_TABLESPACES_LABEL        1445
+#define IDC_RS_TABLESPACES              1446
+#define IDC_RS_OBJECTS_LABEL            1447
+#define IDC_RS_OBJECTS                  1448
+#define IDC_RS_EXCLUDED_LABEL           1449
+#define IDC_RS_EXCLUDED                 1450
+#define IDC_RS_TYPES_LABEL              1451
+#define IDC_RS_TYPES                    1452
+#define IDC_RS_ERROR                    1453
+#define IDC_RS_SUMMARY                  1454
+#define IDC_RS_ITEMS                    1455
+#define IDC_RS_COUNTS                   1456
+#define IDC_RS_REFRESH                  1457
+#define IDC_RS_STOP                     1458
+#define IDC_RS_CLEAR                    1459
+#define IDC_RS_HINT                     1460
 #define IDC_GOO2_ROOT_ELEMENT           1370
 #define IDC_GOO2_RECORD_ELEMENT         1371
 #define IDC_DBSP_SQLPLUS_COMPATIBILITY  1372
@@ -619,7 +638,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
-#define _APS_NEXT_RESOURCE_VALUE        281
+#define _APS_NEXT_RESOURCE_VALUE        282
 #define _APS_NEXT_COMMAND_VALUE         38291
 #define _APS_NEXT_CONTROL_VALUE         1424
 #define _APS_NEXT_SYMED_VALUE           101

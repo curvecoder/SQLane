@@ -40,6 +40,8 @@ struct ReportContext {
     std::string generatedAt;
     std::string product;
     CheckMode mode = CheckMode::Quick;
+    // The scope the user chose for the report, one field per line; empty when it reads everything.
+    std::vector<std::string> scope;
 };
 
 // The health report in Markdown: header, summary by severity, one section per area (with the checks that

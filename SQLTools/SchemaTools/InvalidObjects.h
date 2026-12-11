@@ -25,8 +25,10 @@
 
 #include "HealthCheck/HealthReportWriter.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "ReportScope/ReportScope.h"
 #include "SchemaTools/CompilationErrors.h"
 
+#include <cstdint>
 #include <optional>
 #include <ostream>
 #include <string>
@@ -47,11 +49,23 @@ struct InvalidObject {
 
 // The invalid objects of the user schemas, by owner, type and name, with their recorded errors. A server
 // error on a dictionary view propagates.
-[[nodiscard]] std::vector<InvalidObject> ReadInvalidObjects(OraMetaDict::DictionarySession& session);
+[[nodiscard]] std::vector<InvalidObject> ReadInvalidObjects(OraMetaDict::DictionarySession& session,
+                                                            const ReportScope::Scope& scope = {});
+
+// How the script compiles: a whole schema compiles every invalid object of it, in the order of their
+// dependencies, which is right only when the scope keeps whole schemas.
+enum class RecompileUnit : std::uint8_t {
+    Schema,
+    Object,
+};
+
+// Object as soon as the scope keeps some objects of a schema only: by name, by exclusion or by type.
+[[nodiscard]] RecompileUnit RecompileUnitFor(const ReportScope::Scope& scope);
 
 // One DBMS_UTILITY.COMPILE_SCHEMA block per schema, after a comment listing its invalid objects, then the
 // query that lists those still invalid. The tool runs none of them.
 void WriteRecompileScript(std::ostream& out, const HealthCheck::ReportContext& context,
-                          const std::vector<InvalidObject>& objects);
+                          const std::vector<InvalidObject>& objects,
+                          RecompileUnit unit = RecompileUnit::Schema);
 
 } // namespace SchemaTools

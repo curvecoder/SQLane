@@ -23,6 +23,7 @@
 #include "App/ActivePrimeExecutionNote.h"
 #include "HealthCheck/ReportDocument.h"
 #include "MetaDictionary/OciDictionarySession.h"
+#include "ReportScope/ReportScope.h"
 #include "SchemaTools/InvalidObjects.h"
 #include "Threading/TaskQueue.h"
 
@@ -39,9 +40,11 @@ struct RecompileScriptTask : Threading::Task
     std::string m_database;
     std::string m_sql;
     std::wstring m_fileStem;
+    ReportScope::Scope m_scope;
 
-    RecompileScriptTask()
-        : Threading::Task("Invalid objects script", 0)
+    explicit RecompileScriptTask(const ReportScope::Scope& scope)
+        : Threading::Task("Invalid objects script", 0),
+          m_scope(scope)
     {
     }
 
@@ -50,12 +53,13 @@ struct RecompileScriptTask : Threading::Task
         ActivePrimeExecutionOnOff onOff;
 
         OraMetaDict::OciDictionarySession session(connect);
-        const HealthCheck::ReportStart start = HealthCheck::StartReport(session, L"recompile");
+        HealthCheck::ReportStart start = HealthCheck::StartReport(session, L"recompile");
+        start.context.scope = ReportScope::DescribeScope(m_scope);
         m_fileStem = start.fileStem;
         m_database = start.context.database;
 
         std::ostringstream sql;
-        WriteRecompileScript(sql, start.context, ReadInvalidObjects(session));
+        WriteRecompileScript(sql, start.context, ReadInvalidObjects(session, m_scope), RecompileUnitFor(m_scope));
         m_sql = sql.str();
     }
 
@@ -67,9 +71,9 @@ struct RecompileScriptTask : Threading::Task
 
 } // namespace
 
-void SubmitRecompileScriptTask()
+void SubmitRecompileScriptTask(const ReportScope::Scope& scope)
 {
-    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new RecompileScriptTask()));
+    Threading::BkgdRequestQueue::Get().Push(Threading::TaskPtr(new RecompileScriptTask(scope)));
 }
 
 } // namespace SchemaTools
