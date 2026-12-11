@@ -23,9 +23,13 @@
 #include "HealthCheck/ScriptTitleWriter.h"
 #include "HealthCheck/UserSchemaFilter.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "OCI8/ServerVersion.h"
+#include "SchemaTools/CompilationErrors.h"
 #include "Text/SqlNameQuoter.h"
 
+#include <algorithm>
 #include <cstddef>
+#include <optional>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -59,6 +63,28 @@ std::vector<SchemaObjects> BySchema(const std::vector<InvalidObject>& objects)
     return schemas;
 }
 
+// A message of DBA_ERRORS may span lines; a comment holds one.
+std::string OneLine(std::string text)
+{
+    std::replace(text.begin(), text.end(), '\n', ' ');
+    text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
+    return text;
+}
+
+void WriteFirstError(std::ostream& out, const InvalidObject& object)
+{
+    if (!object.firstError.has_value()) {
+        return;
+    }
+    const std::string place = ErrorPlace(*object.firstError);
+    out << "--   " << object.type << " " << object.name << (place.empty() ? "" : ", " + place) << ": "
+        << OneLine(object.firstError->text);
+    if (object.errorCount > 1) {
+        out << " (and " << Counted(static_cast<std::size_t>(object.errorCount) - 1, "more error") << ")";
+    }
+    out << "\n";
+}
+
 void WriteSchema(std::ostream& out, const SchemaObjects& schema)
 {
     out << "-- " << schema.owner << ": " << Counted(schema.objects.size(), "object") << " (";
@@ -69,7 +95,11 @@ void WriteSchema(std::ostream& out, const SchemaObjects& schema)
     if (schema.objects.size() > ListedObjects) {
         out << ", and " << schema.objects.size() - ListedObjects << " more";
     }
-    out << ")\nBEGIN\n    DBMS_UTILITY.COMPILE_SCHEMA(schema => " << Text::QuoteSqlLiteral(schema.owner)
+    out << ")\n";
+    for (std::size_t i = 0; i < schema.objects.size() && i < ListedObjects; ++i) {
+        WriteFirstError(out, *schema.objects.at(i));
+    }
+    out << "BEGIN\n    DBMS_UTILITY.COMPILE_SCHEMA(schema => " << Text::QuoteSqlLiteral(schema.owner)
         << ", compile_all => FALSE);\nEND;\n/\n";
 }
 
@@ -88,15 +118,34 @@ void WriteRemainingQuery(std::ostream& out, const std::vector<SchemaObjects>& sc
 
 std::vector<InvalidObject> ReadInvalidObjects(OraMetaDict::DictionarySession& session)
 {
+    const OCI8::EServerVersion version = session.GetVersion();
+    // DBA_ERRORS.ATTRIBUTE came with 10g; before it, the view held only errors.
+    const std::string errorsOnly = version >= OCI8::esvServer10X ? "AND e.attribute = 'ERROR' " : "";
     OraMetaDict::DictionaryQuery query(
-        session, "SELECT o.owner, o.object_type, o.object_name FROM dba_objects o WHERE o.status = 'INVALID' "
-                 "AND o.object_name NOT LIKE 'BIN$%' AND " +
-                     HealthCheck::UserSchemaCondition(session.GetVersion(), "o.owner") +
-                     "ORDER BY o.owner, o.object_type, o.object_name");
+        session,
+        "SELECT o.owner, o.object_type, o.object_name, e.line, e.position, e.text FROM dba_objects o "
+        "LEFT JOIN dba_errors e ON e.owner = o.owner AND e.name = o.object_name "
+        "AND e.type = o.object_type " +
+            errorsOnly + "WHERE o.status = 'INVALID' AND o.object_name NOT LIKE 'BIN$%' AND " +
+            HealthCheck::UserSchemaCondition(version, "o.owner") +
+            "ORDER BY o.owner, o.object_type, o.object_name, e.sequence");
     query.Execute();
     std::vector<InvalidObject> objects;
     while (query.Fetch()) {
-        objects.push_back(InvalidObject{query.ToString(0), query.ToString(1), query.ToString(2)});
+        const InvalidObject read{query.ToString(0), query.ToString(1), query.ToString(2), std::nullopt, 0};
+        if (objects.empty() || objects.back().owner != read.owner || objects.back().type != read.type ||
+            objects.back().name != read.name) {
+            objects.push_back(read);
+        }
+        if (query.IsNull(3)) {
+            continue;
+        }
+        InvalidObject& object = objects.back();
+        if (!object.firstError.has_value()) {
+            object.firstError =
+                CompilationError{object.type, query.ToInt(3), query.ToInt(4), query.ToString(5)};
+        }
+        ++object.errorCount;
     }
     return objects;
 }

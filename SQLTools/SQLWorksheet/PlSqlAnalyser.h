@@ -41,7 +41,10 @@ enum class SqlStatementType : std::uint8_t {
     Type,
     TypeBody,
     Java,
-    JavaSource
+    JavaSource,
+    View,
+    // ALTER of a stored unit: compiles it with COMPILE, and ends as an SQL statement.
+    AlterUnit
 };
 
 // The name of the program unit a statement creates. owner is etNONE when the name was written without
@@ -82,6 +85,10 @@ public:
     [[nodiscard]] bool mayHaveCompilationErrors() const;
     // The name read after the type; none when no name was read.
     [[nodiscard]] std::optional<ProgramUnitName> GetProgramUnitName() const;
+    // For ALTER VIEW, PROCEDURE, FUNCTION, PACKAGE, TRIGGER or TYPE ... COMPILE, the type of the unit as
+    // ALL_OBJECTS names it; null for any other statement. Oracle reports its errors against the stored
+    // source, not against the statement.
+    [[nodiscard]] const char* GetCompiledUnitType() const;
     // The keyword compilation errors are counted from: the last keyword kept (BODY excepted), which for a
     // trigger is the first keyword of its body.
     [[nodiscard]] Token GetCompilationErrorBaseToken() const;
@@ -111,5 +118,7 @@ private:
     Token m_secondNameToken;
     // The kind of the previous token, to find a dotted name and the colon before a bind variable.
     EToken m_lastToken = EToken::etNONE;
+    // COMPILE was read in an ALTER of a stored unit.
+    bool m_compiles = false;
     Token m_endOfStatementToken;
 };

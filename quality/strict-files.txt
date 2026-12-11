@@ -167,6 +167,8 @@ SQLTools/SchemaTools/ForeignKeyIndexScriptWriter.cpp
 SQLTools/SchemaTools/ForeignKeyIndexScriptWriter.h
 SQLTools/SchemaTools/InvalidObjects.cpp
 SQLTools/SchemaTools/InvalidObjects.h
+SQLTools/SchemaTools/CompilationErrors.cpp
+SQLTools/SchemaTools/CompilationErrors.h
 SQLTools/Markdown/MarkdownPage.cpp
 SQLTools/Markdown/MarkdownPage.h
 SQLTools/Markdown/PreviewTabPlacement.cpp

@@ -227,12 +227,12 @@ void DBBrowserCodeList::ExtendContexMenu (CMenu* pMenu)
 
 void DBBrowserCodeList::OnCompile ()
 {
-    DoSqlForSel("Compile selection", "ALTER <TYPE> \"<SCHEMA>\".\"<NAME>\" COMPILE");
+    CompileSel("Compile selection", "ALTER <TYPE> \"<SCHEMA>\".\"<NAME>\" COMPILE");
 }
 
 void DBBrowserPackageBodyList::OnCompile ()
 {
-    DoSqlForSel("Compile selection", "ALTER PACKAGE \"<SCHEMA>\".\"<NAME>\" COMPILE BODY");
+    CompileSel("Compile selection", "ALTER PACKAGE \"<SCHEMA>\".\"<NAME>\" COMPILE BODY");
 }
 
 void DBBrowserJavaList::ExtendContexMenu (CMenu* pMenu)

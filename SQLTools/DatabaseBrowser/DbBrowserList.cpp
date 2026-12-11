@@ -31,6 +31,8 @@
 #include "Platform/ClipboardTransfer.h"
 #include "Text/Substitutor.h"
 #include "Dialogs/ConfirmationDlg.h"
+#include "DatabaseBrowser/CompilationErrorsDlg.h"
+#include "SchemaTools/CompilationErrors.h"
 #include "MetaDictionary/TextOutput.h"
 #include "Controls/SimpleDragDataSource.h"
 #include "App/MainFrm.h"
@@ -40,6 +42,9 @@
 #include "Threading/TaskQueue.h"
 #include "ObjectTree_Builder.h" // for ObjectTree::ObjectDescriptor
 #include <App/ActivePrimeExecutionNote.h>
+#include <algorithm>
+#include <memory>
+#include <optional>
 
 // 24.09.2007 some improvements taken from sqltools++ by Randolf Geist
 
@@ -87,14 +92,27 @@ bool DbBrowserList::IsSelectionEmpty () const
     return GetNextItem(-1, LVNI_SELECTED) == -1;
 }
 
+    // The outcomes of the objects one Compile command compiles: ALTER ... COMPILE succeeds even when the object
+    // stays invalid, so each task reads what Oracle recorded, and the last one shows them all.
+    struct CompileReport
+    {
+        std::vector<SchemaTools::CompilationOutcome> outcomes;
+        size_t expected = 0;
+        size_t returned = 0;
+    };
+
 	struct BackgroundTask_ListSqlBatch : Task
     {
         DbBrowserList& m_list;
         unsigned int m_entry;
         string m_statement;
         bool m_refresh;
+        std::shared_ptr<CompileReport> m_report;
+        SchemaTools::CompiledObject m_object;
+        std::optional<SchemaTools::CompilationOutcome> m_outcome;
 
-        static void Schedule (DbBrowserList& list, const char* taskName, const char* sttm, bool refresh)
+        static void Schedule (DbBrowserList& list, const char* taskName, const char* sttm, bool refresh,
+                              std::shared_ptr<CompileReport> report = nullptr)
         {
             CWaitCursor wait;
 
@@ -113,7 +131,14 @@ bool DbBrowserList::IsSelectionEmpty () const
                 subst.AddPair("<TYPE>", list.GetObjectType(*it));
                 subst << list.refineDoSqlForSel(sttm, *it);
 
-                group.push_back(TaskPtr(new BackgroundTask_ListSqlBatch(list, taskName, *it, subst.GetResult(), refresh)));
+                auto task = std::make_shared<BackgroundTask_ListSqlBatch>(list, taskName, *it, subst.GetResult(), refresh);
+                if (report)
+                {
+                    task->m_report = report;
+                    task->m_object = SchemaTools::CompiledObject{ list.GetSchema(), list.GetObjectType(*it), list.GetObjectName(*it) };
+                    ++report->expected;
+                }
+                group.push_back(task);
             }
 
             BkgdRequestQueue::Get().PushGroup(group);
@@ -135,6 +160,12 @@ bool DbBrowserList::IsSelectionEmpty () const
                 ActivePrimeExecutionOnOff onOff;
 
                 connect.ExecuteStatement(m_statement.c_str());
+
+                if (m_report)
+                {
+                    OraMetaDict::OciDictionarySession session(connect);
+                    m_outcome = SchemaTools::ReadCompilationOutcome(session, m_object);
+                }
             }
             catch (const OciException& x)
             {
@@ -156,6 +187,14 @@ bool DbBrowserList::IsSelectionEmpty () const
         {
             if (m_refresh)
                 m_list.RefreshEntry(m_entry);
+
+            if (!m_report)
+                return;
+            // An object whose statement failed already had its error box; it is left out of the report.
+            if (m_outcome)
+                m_report->outcomes.push_back(*m_outcome);
+            if (++m_report->returned == m_report->expected && !m_report->outcomes.empty())
+                m_list.ShowCompileReport(m_report->outcomes);
         }
     };
 
@@ -164,6 +203,40 @@ bool DbBrowserList::IsSelectionEmpty () const
 void DbBrowserList::DoSqlForSel (const char* taskName, const char* sttm, bool refresh)
 {
     BackgroundTask_ListSqlBatch::Schedule(*this, taskName, sttm, refresh);
+}
+
+void DbBrowserList::CompileSel (const char* taskName, const char* sttm)
+{
+    BackgroundTask_ListSqlBatch::Schedule(*this, taskName, sttm, true, std::make_shared<CompileReport>());
+}
+
+void DbBrowserList::ShowCompileReport (const std::vector<SchemaTools::CompilationOutcome>& outcomes)
+{
+    const bool allValid = std::all_of(outcomes.begin(), outcomes.end(),
+        [](const SchemaTools::CompilationOutcome& outcome) { return outcome.valid; });
+    if (allValid)
+    {
+        Global::SetStatusText(SchemaTools::SummarizeOutcomes(outcomes), false);
+        return;
+    }
+
+    MessageBeep(MB_ICONHAND);
+    CCompilationErrorsDlg dialog(outcomes, this);
+    if (dialog.DoModal() != IDOK || !dialog.ObjectToLoad())
+        return;
+
+    const SchemaTools::CompiledObject& object = *dialog.ObjectToLoad();
+    for (int item = 0; item < GetItemCount(); ++item)
+    {
+        const unsigned int entry = static_cast<unsigned int>(GetItemData(item));
+        if (object.name != GetObjectName(entry) || object.type != GetObjectType(entry))
+            continue;
+        SetItemState(-1, 0, LVIS_SELECTED);
+        SetItemState(item, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+        EnsureVisible(item, FALSE);
+        doLoad(false);
+        return;
+    }
 }
 
     struct ObjectDescriptor 

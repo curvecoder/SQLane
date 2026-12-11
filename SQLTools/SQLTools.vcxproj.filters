@@ -1100,6 +1100,9 @@
     <ClInclude Include="SchemaTools\InvalidObjects.h">
       <Filter>SchemaTools</Filter>
     </ClInclude>
+    <ClInclude Include="SchemaTools\CompilationErrors.h">
+      <Filter>SchemaTools</Filter>
+    </ClInclude>
     <ClInclude Include="SchemaTools\RecompileScriptTask.h">
       <Filter>SchemaTools</Filter>
     </ClInclude>
@@ -1224,6 +1227,9 @@
       <Filter>DatabaseBrowser\ObjectList</Filter>
     </ClInclude>
     <ClInclude Include="DatabaseBrowser\DbBrowserList.h">
+      <Filter>DatabaseBrowser\ObjectList</Filter>
+    </ClInclude>
+    <ClInclude Include="DatabaseBrowser\CompilationErrorsDlg.h">
       <Filter>DatabaseBrowser\ObjectList</Filter>
     </ClInclude>
     <ClInclude Include="DatabaseBrowser\DBBrowserRecyclebinList.h">
@@ -2549,6 +2555,9 @@
     <ClCompile Include="SchemaTools\InvalidObjects.cpp">
       <Filter>SchemaTools</Filter>
     </ClCompile>
+    <ClCompile Include="SchemaTools\CompilationErrors.cpp">
+      <Filter>SchemaTools</Filter>
+    </ClCompile>
     <ClCompile Include="SchemaTools\RecompileScriptTask.cpp">
       <Filter>SchemaTools</Filter>
     </ClCompile>
@@ -2664,6 +2673,9 @@
       <Filter>DatabaseBrowser\ObjectList</Filter>
     </ClCompile>
     <ClCompile Include="DatabaseBrowser\DbBrowserList.cpp">
+      <Filter>DatabaseBrowser\ObjectList</Filter>
+    </ClCompile>
+    <ClCompile Include="DatabaseBrowser\CompilationErrorsDlg.cpp">
       <Filter>DatabaseBrowser\ObjectList</Filter>
     </ClCompile>
     <ClCompile Include="DatabaseBrowser\DBBrowserRecyclebinList.cpp">

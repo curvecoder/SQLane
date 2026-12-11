@@ -525,6 +525,25 @@ CommandParser::CodeName CommandParser::GetCodeName() const
     return codeName;
 }
 
+std::optional<CommandParser::CodeName> CommandParser::GetCompiledObject() const
+{
+    if (!IsReadingPlSql()) {
+        return std::nullopt;
+    }
+    const char* type = m_plsqlAnalyser.GetCompiledUnitType();
+    const std::optional<ProgramUnitName> unit = m_plsqlAnalyser.GetProgramUnitName();
+    if (type == nullptr || !unit.has_value()) {
+        return std::nullopt;
+    }
+    CodeName codeName;
+    if (unit->owner.token != EToken::etNONE) {
+        codeName.owner = NameOf(m_text, unit->owner, m_baseLine);
+    }
+    codeName.name = NameOf(m_text, unit->name, m_baseLine);
+    codeName.type = type;
+    return codeName;
+}
+
 int CommandParser::GetErrorBaseLine() const
 {
     return IsReadingPlSql() ? m_plsqlAnalyser.GetCompilationErrorBaseToken().line : m_baseLine;

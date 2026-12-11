@@ -238,7 +238,7 @@ void DBBrowserViewList::ExtendContexMenu (CMenu* pMenu)
 
 void DBBrowserViewList::OnCompile ()
 {
-    DoSqlForSel("Compile selection", "ALTER VIEW \"<SCHEMA>\".\"<NAME>\" COMPILE");
+    CompileSel("Compile selection", "ALTER VIEW \"<SCHEMA>\".\"<NAME>\" COMPILE");
 }
 
 // copy of DBBrowserTableList::OnQuery

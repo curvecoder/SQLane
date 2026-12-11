@@ -25,7 +25,9 @@
 
 #include "HealthCheck/HealthReportWriter.h"
 #include "MetaDictionary/DictionarySession.h"
+#include "SchemaTools/CompilationErrors.h"
 
+#include <optional>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -36,10 +38,15 @@ struct InvalidObject {
     std::string owner;
     std::string type;
     std::string name;
+    // The first error Oracle recorded for the object, and how many it recorded; none for an object
+    // invalidated by a change in an object it depends on, which Oracle explains only when it compiles it
+    // again.
+    std::optional<CompilationError> firstError = std::nullopt;
+    int errorCount = 0;
 };
 
-// The invalid objects of the user schemas, by owner, type and name. A server error on a dictionary view
-// propagates.
+// The invalid objects of the user schemas, by owner, type and name, with their recorded errors. A server
+// error on a dictionary view propagates.
 [[nodiscard]] std::vector<InvalidObject> ReadInvalidObjects(OraMetaDict::DictionarySession& session);
 
 // One DBMS_UTILITY.COMPILE_SCHEMA block per schema, after a comment listing its invalid objects, then the

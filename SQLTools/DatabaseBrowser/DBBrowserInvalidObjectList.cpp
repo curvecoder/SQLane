@@ -255,7 +255,7 @@ const char* DBBrowserInvalidObjectList::refineDoSqlForSel (const char* sttm, uns
 
 void DBBrowserInvalidObjectList::OnCompile ()
 {
-    DoSqlForSel("Compile selection", "{COMPILE}");
+    CompileSel("Compile selection", "{COMPILE}");
 }
 
 	struct BackgroundTask_ListCompileSchema : Task

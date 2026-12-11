@@ -22,6 +22,8 @@
 // 24.09.2007 some improvements taken from sqltools++ by Randolf Geist
 
 #include "Controls/ManagedListCtrl.h"
+#include "SchemaTools/CompilationErrors.h"
+#include <vector>
 
     enum IDB_DB_OBJ_IMAGE_INDEX
     {
@@ -66,9 +68,15 @@ protected:
     bool IsSelectionEmpty () const;
     // Parameter "sttm" might constains placeholders <SCHEMA>, <NAME> , <TYPE>
     void DoSqlForSel (const char* taskName, const char* sttm, bool refresh = true);
+    // As DoSqlForSel for ALTER ... COMPILE, then shows the objects that stay invalid and why.
+    void CompileSel (const char* taskName, const char* sttm);
     virtual const char* refineDoSqlForSel (const char* sttm, unsigned int /*dataInx*/) { return sttm; }
 
     void doLoad (bool bAsOne);
+
+public:
+    // Called by the last compile task of a Compile command.
+    void ShowCompileReport (const std::vector<SchemaTools::CompilationOutcome>&);
 
 public:
     DbBrowserList (Controls::ListCtrlDataProvider&, bool useStateImage = false);
