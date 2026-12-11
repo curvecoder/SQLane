@@ -125,7 +125,10 @@ int CHubFrame::OnCreate(LPCREATESTRUCT createStruct)
     if (!m_search.Create(WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL, CRect(), this, kSearchId)
         || !m_tree.Create(treeStyle, CRect(), this, kTreeId)
         || !m_sessions.Create(this, kSessionsId, m_font)
-        || !m_status.Create(this, kStatusId, m_font))
+        || !m_status.Create(this, kStatusId, m_font)
+        || !m_treeVerticalBar.Create(m_tree, SB_VERT)
+        || !m_treeHorizontalBar.Create(m_tree, SB_HORZ)
+        || !m_sessionsBar.Create(m_sessions, SB_VERT))
         return -1;
     ::SetWindowTheme(m_tree.m_hWnd, L"Explorer", nullptr);
     SetUpLayout();

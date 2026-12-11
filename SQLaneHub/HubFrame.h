@@ -6,6 +6,7 @@
 #pragma once
 
 #include "ConnectionsXmlFile.h"
+#include "HubScrollBar.h"
 #include "HubSessionList.h"
 #include "HubStatusBar.h"
 #include "HubSwitcher.h"
@@ -141,6 +142,10 @@ private:
     CHubTree m_tree;
     CHubSessionList m_sessions;
     CHubStatusBar m_status;
+    // Created after the panes they cover, so that they lie above them.
+    CHubScrollBar m_treeVerticalBar;
+    CHubScrollBar m_treeHorizontalBar;
+    CHubScrollBar m_sessionsBar;
     CFont m_font;
     CFont m_iconFont;
     int m_searchHeight = 0;

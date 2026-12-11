@@ -108,6 +108,8 @@ SQLTools/ConnectData/ClientSelection.h
 SQLTools/ConnectData/ProfileReference.cpp
 SQLTools/ConnectData/ProfileReference.h
 SQLTools/ConnectData/DpapiCipher.cpp
+SQLTools/Controls/ScrollThumbGeometry.cpp
+SQLTools/Controls/ScrollThumbGeometry.h
 SQLTools/ConnectData/DpapiCipher.h
 SQLTools/ConnectData/MasterKeyCipher.cpp
 SQLTools/ConnectData/MasterKeyCipher.h
