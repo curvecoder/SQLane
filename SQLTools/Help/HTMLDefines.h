@@ -229,6 +229,7 @@
 #define HIDD_TABLE_TRANSFOMER                   0x200A5
 #define HIDD_CONFIRMATION                       0x200AB
 #define HIDD_COMPILATION_ERRORS                 0x20118
+#define HIDD_REPORT_SCOPE                       0x20119
 #define HIDD_CONNECT_DIALOG                     0x200AD
 #define HIDD_PROP_GRID_OUTPUT                   0x200AE
 #define HIDD_PROP_GRID_OUTPUT_CSV               0x200AF

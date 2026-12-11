@@ -1109,6 +1109,15 @@
     <ClInclude Include="ReportScope\ReportScope.h">
       <Filter>ReportScope</Filter>
     </ClInclude>
+    <ClInclude Include="ReportScope\ReportScopeDlg.h">
+      <Filter>ReportScope</Filter>
+    </ClInclude>
+    <ClInclude Include="ReportScope\ScopePreview.h">
+      <Filter>ReportScope</Filter>
+    </ClInclude>
+    <ClInclude Include="ReportScope\ScopeTarget.h">
+      <Filter>ReportScope</Filter>
+    </ClInclude>
     <ClInclude Include="SchemaTools\RecompileScriptTask.h">
       <Filter>SchemaTools</Filter>
     </ClInclude>
@@ -2565,6 +2574,15 @@
       <Filter>SchemaTools</Filter>
     </ClCompile>
     <ClCompile Include="ReportScope\ReportScope.cpp">
+      <Filter>ReportScope</Filter>
+    </ClCompile>
+    <ClCompile Include="ReportScope\ScopePreview.cpp">
+      <Filter>ReportScope</Filter>
+    </ClCompile>
+    <ClCompile Include="ReportScope\ScopeTarget.cpp">
+      <Filter>ReportScope</Filter>
+    </ClCompile>
+    <ClCompile Include="ReportScope\ReportScopeDlg.cpp">
       <Filter>ReportScope</Filter>
     </ClCompile>
     <ClCompile Include="SchemaTools\RecompileScriptTask.cpp">

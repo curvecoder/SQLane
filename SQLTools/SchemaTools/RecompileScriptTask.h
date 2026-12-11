@@ -19,10 +19,13 @@
 
 #pragma once
 
+#include "ReportScope/ReportScope.h"
+
 namespace SchemaTools {
 
-// Reads the invalid objects on the open connection in the background and opens the blocks that compile them as
-// a SQL script under Reports\<database> in the settings folder. Nothing is run on the database.
-void SubmitRecompileScriptTask();
+// Reads the invalid objects on the open connection in the background and opens the blocks that compile them
+// as a SQL script under Reports\<database> in the settings folder, limited to the scope the user chose.
+// Nothing is run on the database.
+void SubmitRecompileScriptTask(const ReportScope::Scope& scope);
 
 } // namespace SchemaTools

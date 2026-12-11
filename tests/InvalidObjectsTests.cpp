@@ -1,6 +1,7 @@
 #include "FakeDictionarySession.h"
 #include "HealthCheck/HealthReportWriter.h"
 #include "OCI8/ServerVersion.h"
+#include "ReportScope/ReportScope.h"
 #include "SchemaTools/CompilationErrors.h"
 #include "SchemaTools/InvalidObjects.h"
 
@@ -14,6 +15,8 @@
 
 using SchemaTools::InvalidObject;
 using SchemaTools::ReadInvalidObjects;
+using SchemaTools::RecompileUnit;
+using SchemaTools::RecompileUnitFor;
 using SchemaTools::WriteRecompileScript;
 
 namespace {
@@ -86,6 +89,24 @@ TEST_CASE("ReadInvalidObjects_Always_ReadsOnlyInvalidObjectsOfTheUserSchemas")
     CHECK(Contains(sql, "status = 'INVALID'"));
     CHECK(Contains(sql, "oracle_maintained = 'Y'"));
     CHECK(Contains(sql, "NOT LIKE 'BIN$%'"));
+}
+
+TEST_CASE("ReadInvalidObjects_WhenAScopeIsGiven_AppliesItWithBindVariables")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows(ObjectRows, {});
+    ReportScope::ScopeTexts texts;
+    texts.schemas = "hr";
+    texts.objectTypes = {"VIEW"};
+
+    static_cast<void>(ReadInvalidObjects(session, ReportScope::ReadScopeTexts(texts).scope));
+
+    REQUIRE(session.Queries().size() == 1);
+    const auto& query = session.Queries().at(0);
+    CHECK(Contains(query.sql, "AND (o.owner = :sc_s0n) AND o.object_type IN (:sc_y0) ORDER BY"));
+    CHECK(Contains(query.sql, "status = 'INVALID'"));
+    CHECK(query.binds.at("sc_s0n") == "HR");
+    CHECK(query.binds.at("sc_y0") == "VIEW");
 }
 
 TEST_CASE("ReadInvalidObjects_WhenAnObjectHasErrors_KeepsTheFirstAndCountsThem")
@@ -189,4 +210,55 @@ TEST_CASE("WriteRecompileScript_WhenNoObjectIsInvalid_SaysSoWithoutBlock")
     CHECK(Contains(script, "-- Invalid objects: FREE"));
     CHECK(Contains(script, "-- No object of the user schemas is invalid.\n"));
     CHECK_FALSE(Contains(script, "COMPILE_SCHEMA("));
+}
+
+TEST_CASE("WriteRecompileScript_WhenEachObjectIsCompiledAlone_WritesOneAlterPerObject")
+{
+    std::ostringstream out;
+    const std::vector<InvalidObject> objects{
+        InvalidObject{"APP", "PACKAGE BODY", "BILLING", std::nullopt, 0},
+        InvalidObject{"APP", "VIEW", "ORDER_TOTALS", std::nullopt, 0},
+        InvalidObject{"HR", "JAVA CLASS", "Payroll", std::nullopt, 0},
+        InvalidObject{"HR", "TYPE BODY", "ADDRESS_T", std::nullopt, 0},
+    };
+
+    WriteRecompileScript(out, Context(), objects, RecompileUnit::Object);
+
+    const std::string script = out.str();
+    CHECK(Contains(script, "ALTER PACKAGE \"APP\".\"BILLING\" COMPILE BODY;\n"));
+    CHECK(Contains(script, "ALTER VIEW \"APP\".\"ORDER_TOTALS\" COMPILE;\n"));
+    CHECK(Contains(script, "ALTER JAVA CLASS \"HR\".\"Payroll\" RESOLVE;\n"));
+    CHECK(Contains(script, "ALTER TYPE \"HR\".\"ADDRESS_T\" COMPILE BODY;\n"));
+    CHECK_FALSE(Contains(script, "COMPILE_SCHEMA("));
+    CHECK(Contains(script, "-- APP: 2 objects (PACKAGE BODY BILLING, VIEW ORDER_TOTALS)\n"));
+}
+
+TEST_CASE("RecompileUnitFor_WhenTheScopeNamesObjectsOrTypes_CompilesObjectByObject")
+{
+    ReportScope::ScopeTexts schemasOnly;
+    schemasOnly.schemas = "HR";
+    ReportScope::ScopeTexts objects;
+    objects.objects = "EMP%";
+    ReportScope::ScopeTexts excluded;
+    excluded.excludedObjects = "TMP%";
+    ReportScope::ScopeTexts types;
+    types.objectTypes = {"VIEW"};
+
+    CHECK(RecompileUnitFor(ReportScope::Scope{}) == RecompileUnit::Schema);
+    CHECK(RecompileUnitFor(ReportScope::ReadScopeTexts(schemasOnly).scope) == RecompileUnit::Schema);
+    CHECK(RecompileUnitFor(ReportScope::ReadScopeTexts(objects).scope) == RecompileUnit::Object);
+    CHECK(RecompileUnitFor(ReportScope::ReadScopeTexts(excluded).scope) == RecompileUnit::Object);
+    CHECK(RecompileUnitFor(ReportScope::ReadScopeTexts(types).scope) == RecompileUnit::Object);
+}
+
+TEST_CASE("WriteRecompileScript_WhenTheReportHasAScope_WritesItUnderTheTitle")
+{
+    HealthCheck::ReportContext context = Context();
+    context.scope = {"Schemas: hr, app_%", "Types: VIEW"};
+    std::ostringstream out;
+
+    WriteRecompileScript(out, context, {});
+
+    CHECK(Contains(out.str(), "account SYSTEM.\n-- Scope: Schemas: hr, app_%\n-- Scope: Types: VIEW\n"));
+    CHECK(Contains(out.str(), "-- No object within the scope is invalid.\n"));
 }

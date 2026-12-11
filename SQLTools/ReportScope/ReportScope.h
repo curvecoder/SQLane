@@ -96,6 +96,24 @@ struct SqlCondition {
 [[nodiscard]] SqlCondition PatternCondition(const ScopePattern& pattern, const std::string& ownerColumn,
                                             const std::string& nameColumn, const std::string& bindPrefix);
 
+/// The fields of a scope as the user typed them, kept between two runs of a report.
+struct ScopeTexts {
+    std::string schemas;
+    std::string tablespaces;
+    std::string objects;
+    std::string excludedObjects;
+    std::vector<std::string> objectTypes;
+};
+
+/// A scope read from its texts, or the reason it cannot be: the field, then the pattern at fault.
+struct ScopeReading {
+    Scope scope;
+    std::string error;
+};
+
+/// Reads every field: schemas and tablespaces take names only, objects and excluded objects may be qualified.
+[[nodiscard]] ScopeReading ReadScopeTexts(const ScopeTexts& texts);
+
 /// The scope in words for the header of a report, one field per line ("Schemas: HR, APP_%"); empty when the
 /// scope restricts nothing.
 [[nodiscard]] std::vector<std::string> DescribeScope(const Scope& scope);

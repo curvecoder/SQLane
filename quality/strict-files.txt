@@ -171,6 +171,10 @@ SQLTools/SchemaTools/CompilationErrors.cpp
 SQLTools/SchemaTools/CompilationErrors.h
 SQLTools/ReportScope/ReportScope.cpp
 SQLTools/ReportScope/ReportScope.h
+SQLTools/ReportScope/ScopePreview.cpp
+SQLTools/ReportScope/ScopePreview.h
+SQLTools/ReportScope/ScopeTarget.cpp
+SQLTools/ReportScope/ScopeTarget.h
 SQLTools/Markdown/MarkdownPage.cpp
 SQLTools/Markdown/MarkdownPage.h
 SQLTools/Markdown/PreviewTabPlacement.cpp

@@ -47,6 +47,7 @@
 #include "HealthCheck/HealthReportTask.h"
 #include "SchemaTools/ForeignKeyIndexScriptTask.h"
 #include "SchemaTools/RecompileScriptTask.h"
+#include "ReportScope/ReportScopeDlg.h"
 #include "SessionTools/SessionScriptTasks.h"
 #include "SpaceTools/ReclaimScriptTask.h"
 #include "SpaceTools/SpaceUsageReportTask.h"
@@ -529,7 +530,10 @@ void CSQLToolsApp::OnSqlRecompileScript()
 {
     try { EXCEPTION_FRAME;
 
-        SchemaTools::SubmitRecompileScriptTask();
+        ReportScope::Scope scope;
+        if (ReportScope::AskReportScope(m_pMainWnd, ReportScope::ScopeTarget::InvalidObjects, L"InvalidObjects",
+                                        L"Invalid Objects", scope))
+            SchemaTools::SubmitRecompileScriptTask(scope);
     }
     _DEFAULT_HANDLER_
 }
