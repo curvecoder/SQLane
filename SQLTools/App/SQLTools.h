@@ -51,6 +51,11 @@ class CSQLToolsApp : public CWinAppEx, SettingsSubscriber
 
     static const int UM_REQUEST_QUEUE_NOT_EMPTY = WM_USER + 1;
     static const int UM_REQUEST_QUEUE_EMPTY     = WM_USER + 2;
+    // Posted to the main window, not to the thread: a thread message is lost when a
+    // modal loop runs while it waits in the queue, which is the case at start-up
+    // when the restore question of a terminated instance opens before the command
+    // line is processed (/profile from SQLane Hub then did nothing).
+    static const int UM_COMMAND_LINE_PROCESS    = WM_USER + 3;
 
     CString m_displayConnectionString;
     CString m_orgMainWndTitle, m_workspaceName;
@@ -120,8 +125,6 @@ class CSQLToolsApp : public CWinAppEx, SettingsSubscriber
     APP_DECLARE_PROPERTY(bool, ActivePrimeExecution);
 
 public:
-    static const UINT m_msgCommandLineProcess;
-
     CSQLToolsApp ();
     ~CSQLToolsApp ();
 
@@ -185,7 +188,7 @@ public:
     afx_msg void OnFileSaveAll();
     afx_msg void OnUpdate_FileSaveAll(CCmdUI *pCmdUI);
     virtual BOOL OnIdle(LONG lCount);
-    afx_msg void OnCommandLineProcess (WPARAM, LPARAM);
+    void OnCommandLineProcess ();
     afx_msg void OnFileNewExt ();
     afx_msg void OnSqlHaltOnError();
     afx_msg void OnUpdate_SqlHaltOnError(CCmdUI* pCmdUI);

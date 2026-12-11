@@ -532,7 +532,7 @@ BOOL CSQLToolsApp::HandleAnotherInstanceRequest (COPYDATASTRUCT* pCopyDataStruct
             if (pCopyDataStruct->cbData)
             {
                 m_commandLineParser.Unpack((LPCWSTR)pCopyDataStruct->lpData, pCopyDataStruct->cbData / sizeof(TCHAR)); // FRM
-                PostThreadMessage(m_msgCommandLineProcess, 0, 0);
+                m_pMainWnd->PostMessage(UM_COMMAND_LINE_PROCESS);
             }
             return TRUE;
         }
@@ -543,7 +543,7 @@ BOOL CSQLToolsApp::HandleAnotherInstanceRequest (COPYDATASTRUCT* pCopyDataStruct
 }
 
 
-afx_msg void CSQLToolsApp::OnCommandLineProcess (WPARAM, LPARAM)
+void CSQLToolsApp::OnCommandLineProcess ()
 {
     try { EXCEPTION_FRAME;
 
