@@ -6,7 +6,7 @@ project(SQLToolsCore LANGUAGES C CXX)
 
 option(WARNINGS_AS_ERRORS "Treat warnings as errors in the strict files" OFF)
 option(SQLTOOLS_SANITIZERS "Enable ASan and UBSan (GCC/Clang)" OFF)
-option(SQLTOOLS_COVERAGE "Instrument coverage (GCC)" OFF)
+option(SQLTOOLS_COVERAGE "Instrument coverage (GCC, or clang-cl on Windows)" OFF)
 option(BUILD_TESTING "Build the tests" ON)
 
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -17,7 +17,10 @@ add_library(sqltools_strict_options INTERFACE)
 target_compile_features(sqltools_strict_options INTERFACE cxx_std_17)
 if(MSVC)
     target_compile_options(sqltools_strict_options INTERFACE
-        /W4 /permissive- /utf-8 /external:anglebrackets /external:W0
+        /W4 /permissive- /utf-8 /external:W0
+        # clang-cl has no /external:anglebrackets: it already treats the SYSTEM directories, passed as
+        # -imsvc, and the standard library as system headers.
+        $<$<CXX_COMPILER_ID:MSVC>:/external:anglebrackets>
         $<$<BOOL:${WARNINGS_AS_ERRORS}>:/WX>)
 else()
     target_compile_options(sqltools_strict_options INTERFACE
@@ -31,6 +34,15 @@ endif()
 if(SQLTOOLS_COVERAGE AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(sqltools_strict_options INTERFACE --coverage)
     target_link_options(sqltools_strict_options INTERFACE --coverage)
+elseif(SQLTOOLS_COVERAGE AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND MSVC)
+    # clang-cl writes the same .gcno/.gcda files as GCC, read by gcovr through llvm-cov gcov. The files
+    # compiled only under Windows (DPAPI and BCrypt ciphers, VirtualAlloc arena) are measured only here.
+    # CMake links with lld-link or link.exe, not through the driver, so the profile runtime is named here.
+    target_compile_options(sqltools_strict_options INTERFACE /clang:--coverage)
+    execute_process(COMMAND "${CMAKE_CXX_COMPILER}" /clang:-print-resource-dir
+        OUTPUT_VARIABLE clang_resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+    target_link_directories(sqltools_strict_options INTERFACE "${clang_resource_dir}/lib/windows")
+    target_link_libraries(sqltools_strict_options INTERFACE clang_rt.profile-x86_64)
 endif()
 
 # Boost.Regex, vendored with the application (SQLTools/ThirdParty): the editor's search goes through its

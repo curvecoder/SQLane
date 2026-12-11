@@ -18,6 +18,17 @@
       "cacheVariables": { "CMAKE_CXX_COMPILER": "cl" }
     },
     {
+      "name": "windows-coverage",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "SQLTOOLS_COVERAGE": "ON"
+      }
+    },
+    {
       "name": "linux-gcc",
       "inherits": "base",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
@@ -42,6 +53,7 @@
   ],
   "buildPresets": [
     { "name": "windows-msvc", "configurePreset": "windows-msvc" },
+    { "name": "windows-coverage", "configurePreset": "windows-coverage" },
     { "name": "linux-gcc", "configurePreset": "linux-gcc" },
     { "name": "linux-clang", "configurePreset": "linux-clang" },
     { "name": "linux-asan", "configurePreset": "linux-asan" },
@@ -49,6 +61,7 @@
   ],
   "testPresets": [
     { "name": "windows-msvc", "configurePreset": "windows-msvc", "output": { "outputOnFailure": true } },
+    { "name": "windows-coverage", "configurePreset": "windows-coverage", "output": { "outputOnFailure": true } },
     { "name": "linux-gcc", "configurePreset": "linux-gcc", "output": { "outputOnFailure": true } },
     { "name": "linux-clang", "configurePreset": "linux-clang", "output": { "outputOnFailure": true } },
     { "name": "linux-asan", "configurePreset": "linux-asan", "output": { "outputOnFailure": true } },

@@ -107,7 +107,7 @@ Result grids can hold many rows, so their values are not stored one `std::string
 2. Formatting (clang-format) of the strict files, and a search for empty `catch` blocks in the whole code base.
 3. CMake configuration with warnings as errors.
 4. Build of the core and, on Windows, of the application (MSBuild, Release x64).
-5. Tests (CTest), then line and branch coverage of the strict files (gcovr, on Linux) and code duplication (jscpd).
+5. Tests (CTest), then line and branch coverage of the strict files (gcovr) and code duplication (jscpd). Coverage is measured on Linux (GCC) and, on Windows, by a second build of the core with the clang-cl of Visual Studio, which also measures the files compiled only on Windows (DPAPI and BCrypt ciphers, memory arena). gcovr is installed with `python -m pip install gcovr`.
 6. Static analysis with clang-tidy and cppcheck.
 7. SonarQube analysis and its Quality Gate.
 
