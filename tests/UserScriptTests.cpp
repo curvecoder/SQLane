@@ -138,11 +138,11 @@ TEST_CASE("ReadUserSetup_WhenTheDictionaryListsAccounts_ReadsTheirSettings")
     const UserSetup setup = ReadUserSetup(session);
 
     REQUIRE(setup.users.size() == 2);
-    CHECK(setup.users[0].name == "APP");
-    CHECK(setup.users[0].authentication == UserAuthentication::Password);
-    CHECK(setup.users[1].status == "EXPIRED & LOCKED");
-    CHECK(setup.users[1].authentication == UserAuthentication::External);
-    CHECK(setup.users[1].profile == "APP_PROFILE");
+    CHECK(setup.users.at(0).name == "APP");
+    CHECK(setup.users.at(0).authentication == UserAuthentication::Password);
+    CHECK(setup.users.at(1).status == "EXPIRED & LOCKED");
+    CHECK(setup.users.at(1).authentication == UserAuthentication::External);
+    CHECK(setup.users.at(1).profile == "APP_PROFILE");
     CHECK(setup.defaultTablespace == "USERS");
     CHECK(setup.temporaryTablespace == "TEMP");
 }
@@ -155,16 +155,16 @@ TEST_CASE("ReadUserSetup_WhenQuotasAndGrantsAreRead_AttachesThemToTheirAccount")
     const UserSetup setup = ReadUserSetup(session);
 
     REQUIRE(setup.users.size() == 2);
-    const UserAccount& app = setup.users[0];
+    const UserAccount& app = setup.users.at(0);
     REQUIRE(app.quotas.size() == 2);
-    CHECK(app.quotas[0].tablespace == "DATA");
-    CHECK(app.quotas[0].megabytes == 100);
-    CHECK(app.quotas[1].unlimited);
+    CHECK(app.quotas.at(0).tablespace == "DATA");
+    CHECK(app.quotas.at(0).megabytes == 100);
+    CHECK(app.quotas.at(1).unlimited);
     REQUIRE(app.roles.size() == 2);
-    CHECK(app.roles[1].adminOption);
-    CHECK_FALSE(app.roles[1].defaultRole);
-    REQUIRE(setup.users[1].privileges.size() == 1);
-    CHECK(setup.users[1].privileges[0].name == "CREATE VIEW");
+    CHECK(app.roles.at(1).adminOption);
+    CHECK_FALSE(app.roles.at(1).defaultRole);
+    REQUIRE(setup.users.at(1).privileges.size() == 1);
+    CHECK(setup.users.at(1).privileges.at(0).name == "CREATE VIEW");
 }
 
 TEST_CASE("ReadUserSetup_WhenServerIsBefore12c_LeavesOutTheDictionaryOwnersByName")

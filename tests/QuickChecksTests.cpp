@@ -87,13 +87,13 @@ TEST_CASE("TablespaceUsageCheck_WhenRun_MeasuresEveryTablespace")
 
     CHECK(result.findings.empty());
     REQUIRE(result.measures.size() == 3);
-    CHECK(result.measures[0].name == "used_percent");
-    CHECK(result.measures[0].value == "50.0");
-    CHECK(result.measures[0].object.name == "SYSAUX");
-    CHECK(result.measures[1].name == "used_bytes");
-    CHECK(result.measures[1].value == "536870912");
-    CHECK(result.measures[2].name == "max_bytes");
-    CHECK(result.measures[2].value == "1073741824");
+    CHECK(result.measures.at(0).name == "used_percent");
+    CHECK(result.measures.at(0).value == "50.0");
+    CHECK(result.measures.at(0).object.name == "SYSAUX");
+    CHECK(result.measures.at(1).name == "used_bytes");
+    CHECK(result.measures.at(1).value == "536870912");
+    CHECK(result.measures.at(2).name == "max_bytes");
+    CHECK(result.measures.at(2).value == "1073741824");
 }
 
 TEST_CASE("TablespaceUsageCheck_WhenThresholdsAreLowered_ReportsAgainstTheGivenThresholds")
@@ -108,7 +108,7 @@ TEST_CASE("TablespaceUsageCheck_WhenThresholdsAreLowered_ReportsAgainstTheGivenT
     const CheckResult result = Run<TablespaceUsageCheck>(session, thresholds);
 
     REQUIRE(result.findings.size() == 1);
-    CHECK(result.findings[0].severity == Severity::Critical);
+    CHECK(result.findings.at(0).severity == Severity::Critical);
 }
 
 TEST_CASE("TablespaceUsageCheck_WhenQueried_LeavesUndoAndTemporaryTablespacesOut")
@@ -118,7 +118,7 @@ TEST_CASE("TablespaceUsageCheck_WhenQueried_LeavesUndoAndTemporaryTablespacesOut
     static_cast<void>(Run<TablespaceUsageCheck>(session));
 
     REQUIRE(session.Queries().size() == 1);
-    CHECK(session.Queries()[0].sql.find("contents = 'PERMANENT'") != std::string::npos);
+    CHECK(session.Queries().at(0).sql.find("contents = 'PERMANENT'") != std::string::npos);
 }
 
 // Invalid objects: owner, object type, count.
@@ -144,7 +144,7 @@ TEST_CASE("InvalidObjectsCheck_WhenSchemasHoldInvalidObjects_ReportsOneFindingPe
     REQUIRE(scott != nullptr);
     CHECK(scott->detail == "1 invalid: 1 PROCEDURE");
     REQUIRE(result.measures.size() == 2);
-    CHECK(result.measures[0].value == "5");
+    CHECK(result.measures.at(0).value == "5");
 }
 
 TEST_CASE("InvalidObjectsCheck_WhenTheServerKnowsOracleMaintainedUsers_LeavesThemOut")
@@ -154,7 +154,7 @@ TEST_CASE("InvalidObjectsCheck_WhenTheServerKnowsOracleMaintainedUsers_LeavesThe
     static_cast<void>(Run<InvalidObjectsCheck>(session));
 
     REQUIRE(session.Queries().size() == 1);
-    CHECK(session.Queries()[0].sql.find("oracle_maintained") != std::string::npos);
+    CHECK(session.Queries().at(0).sql.find("oracle_maintained") != std::string::npos);
 }
 
 TEST_CASE("InvalidObjectsCheck_WhenTheServerIsOlderThan12c_QueriesWithoutOracleMaintained")
@@ -164,7 +164,7 @@ TEST_CASE("InvalidObjectsCheck_WhenTheServerIsOlderThan12c_QueriesWithoutOracleM
     static_cast<void>(Run<InvalidObjectsCheck>(session));
 
     REQUIRE(session.Queries().size() == 1);
-    CHECK(session.Queries()[0].sql.find("oracle_maintained") == std::string::npos);
+    CHECK(session.Queries().at(0).sql.find("oracle_maintained") == std::string::npos);
 }
 
 // Unusable indexes: owner, index, partition, subpartition.
@@ -176,7 +176,7 @@ TEST_CASE("UnusableIndexesCheck_WhenTheServerKnowsOracleMaintainedUsers_LeavesTh
     static_cast<void>(Run<UnusableIndexesCheck>(session));
 
     REQUIRE(session.Queries().size() == 1);
-    CHECK(session.Queries()[0].sql.find("oracle_maintained") != std::string::npos);
+    CHECK(session.Queries().at(0).sql.find("oracle_maintained") != std::string::npos);
 }
 
 TEST_CASE("UnusableIndexesCheck_WhenTheServerIsOlderThan12c_QueriesWithoutOracleMaintained")
@@ -186,7 +186,7 @@ TEST_CASE("UnusableIndexesCheck_WhenTheServerIsOlderThan12c_QueriesWithoutOracle
     static_cast<void>(Run<UnusableIndexesCheck>(session));
 
     REQUIRE(session.Queries().size() == 1);
-    CHECK(session.Queries()[0].sql.find("oracle_maintained") == std::string::npos);
+    CHECK(session.Queries().at(0).sql.find("oracle_maintained") == std::string::npos);
 }
 
 TEST_CASE("UnusableIndexesCheck_WhenIndexesOrPartitionsAreUnusable_ProposesTheMatchingRebuild")
@@ -200,18 +200,20 @@ TEST_CASE("UnusableIndexesCheck_WhenIndexesOrPartitionsAreUnusable_ProposesTheMa
     const CheckResult result = Run<UnusableIndexesCheck>(session);
 
     REQUIRE(result.findings.size() == 3);
-    CHECK(result.findings[0].severity == Severity::Warning);
-    CHECK(result.findings[0].object.kind == "INDEX");
-    CHECK(result.findings[0].object.name == "EMP_PK");
-    CHECK(result.findings[0].detail == "Unusable: queries skip it and DML on a unique index fails");
-    CHECK(result.findings[0].script == "ALTER INDEX \"{owner}\".\"EMP_PK\" REBUILD;");
-    CHECK(result.findings[1].detail == "Partition P2026 unusable");
-    CHECK(result.findings[1].script == "ALTER INDEX \"{owner}\".\"SALES_IX\" REBUILD PARTITION \"P2026\";");
-    CHECK(result.findings[2].detail == "Subpartition P1_S2 unusable");
-    CHECK(result.findings[2].script == "ALTER INDEX \"{owner}\".\"LOG_IX\" REBUILD SUBPARTITION \"P1_S2\";");
+    CHECK(result.findings.at(0).severity == Severity::Warning);
+    CHECK(result.findings.at(0).object.kind == "INDEX");
+    CHECK(result.findings.at(0).object.name == "EMP_PK");
+    CHECK(result.findings.at(0).detail == "Unusable: queries skip it and DML on a unique index fails");
+    CHECK(result.findings.at(0).script == "ALTER INDEX \"{owner}\".\"EMP_PK\" REBUILD;");
+    CHECK(result.findings.at(1).detail == "Partition P2026 unusable");
+    CHECK(result.findings.at(1).script ==
+          "ALTER INDEX \"{owner}\".\"SALES_IX\" REBUILD PARTITION \"P2026\";");
+    CHECK(result.findings.at(2).detail == "Subpartition P1_S2 unusable");
+    CHECK(result.findings.at(2).script ==
+          "ALTER INDEX \"{owner}\".\"LOG_IX\" REBUILD SUBPARTITION \"P1_S2\";");
     REQUIRE(result.measures.size() == 1);
-    CHECK(result.measures[0].name == "unusable_indexes");
-    CHECK(result.measures[0].value == "3");
+    CHECK(result.measures.at(0).name == "unusable_indexes");
+    CHECK(result.measures.at(0).value == "3");
 }
 
 TEST_CASE("UnusableIndexesCheck_WhenANameHoldsAQuote_DoublesItInTheScript")
@@ -222,7 +224,7 @@ TEST_CASE("UnusableIndexesCheck_WhenANameHoldsAQuote_DoublesItInTheScript")
     const CheckResult result = Run<UnusableIndexesCheck>(session);
 
     REQUIRE(result.findings.size() == 1);
-    CHECK(result.findings[0].script == "ALTER INDEX \"{owner}\".\"ODD\"\"IX\" REBUILD;");
+    CHECK(result.findings.at(0).script == "ALTER INDEX \"{owner}\".\"ODD\"\"IX\" REBUILD;");
 }
 
 // Account status: user, account status, expiry date, whole days left before expiry.
@@ -307,8 +309,8 @@ TEST_CASE("AccountStatusCheck_WhenRun_BindsTheExpiryThresholdAndSkipsOracleMaint
     static_cast<void>(Run<AccountStatusCheck>(session, thresholds));
 
     REQUIRE(session.Queries().size() == 1);
-    CHECK(session.Queries()[0].binds.at(":days") == "30");
-    CHECK(session.Queries()[0].sql.find("oracle_maintained") != std::string::npos);
+    CHECK(session.Queries().at(0).binds.at(":days") == "30");
+    CHECK(session.Queries().at(0).sql.find("oracle_maintained") != std::string::npos);
 }
 
 TEST_CASE("AccountStatusCheck_WhenAnExpiringAccountHasOneDayLeft_SaysDayInTheSingular")
@@ -320,7 +322,7 @@ TEST_CASE("AccountStatusCheck_WhenAnExpiringAccountHasOneDayLeft_SaysDayInTheSin
     const CheckResult result = Run<AccountStatusCheck>(session);
 
     REQUIRE(result.findings.size() == 1);
-    CHECK(result.findings[0].detail == "Expires on 2026-12-08, in 1 day");
+    CHECK(result.findings.at(0).detail == "Expires on 2026-12-08, in 1 day");
 }
 
 // The identity written in the header of the report.
@@ -360,7 +362,7 @@ TEST_CASE("ReadDatabaseIdentity_WhenTheServerIsOlderThan18c_ReadsTheShortVersion
     HealthCheck::ReadDatabaseIdentity(session, context);
 
     REQUIRE(session.Queries().size() == 2);
-    CHECK(session.Queries()[1].sql.find("version_full") == std::string::npos);
+    CHECK(session.Queries().at(1).sql.find("version_full") == std::string::npos);
 }
 
 TEST_CASE("MakeQuickChecks_WhenCalled_ReturnsTheFourChecksInReportOrder")
@@ -368,8 +370,8 @@ TEST_CASE("MakeQuickChecks_WhenCalled_ReturnsTheFourChecksInReportOrder")
     const std::vector<std::unique_ptr<HealthCheck::Check>> checks = HealthCheck::MakeQuickChecks();
 
     REQUIRE(checks.size() == 4);
-    CHECK(checks[0]->GetSection() == Section::Storage);
-    CHECK(checks[1]->GetSection() == Section::Security);
-    CHECK(checks[2]->GetSection() == Section::Objects);
-    CHECK(checks[3]->GetSection() == Section::Objects);
+    CHECK(checks.at(0)->GetSection() == Section::Storage);
+    CHECK(checks.at(1)->GetSection() == Section::Security);
+    CHECK(checks.at(2)->GetSection() == Section::Objects);
+    CHECK(checks.at(3)->GetSection() == Section::Objects);
 }

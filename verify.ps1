@@ -98,13 +98,13 @@ $hasMfc = $false
 if ($onWindows) {
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
     $cppTools = 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64'
-    # The application targets the v143 toolset, so Visual Studio 2022 is preferred: one installation then
+    # The application targets the v145 toolset, so Visual Studio 2026 is preferred: one installation then
     # provides the compiler, its standard library and the clang-tidy that understands that library.
-    # Among several 2022 installations (Community, Build Tools), the one that has MFC can build the application.
-    $vsPath = & $vswhere -products * -version '[17.0,18.0)' -requires $cppTools 'Microsoft.VisualStudio.Component.VC.ATLMFC' `
+    # Among several 2026 installations (Community, Build Tools), the one that has MFC can build the application.
+    $vsPath = & $vswhere -products * -version '[18.0,19.0)' -requires $cppTools 'Microsoft.VisualStudio.Component.VC.ATLMFC' `
         -property installationPath | Select-Object -First 1
     if (-not $vsPath) {
-        $vsPath = & $vswhere -products * -version '[17.0,18.0)' -requires $cppTools -property installationPath |
+        $vsPath = & $vswhere -products * -version '[18.0,19.0)' -requires $cppTools -property installationPath |
             Select-Object -First 1
     }
     if (-not $vsPath) { $vsPath = & $vswhere -latest -products * -requires $cppTools -property installationPath }

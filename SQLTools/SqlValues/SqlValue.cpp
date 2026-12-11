@@ -339,8 +339,8 @@ std::string HexLiteral(std::string_view bytes)
     std::string out = "HEXTORAW('";
     for (const char character : bytes) {
         const auto byte = static_cast<unsigned char>(character);
-        out += digits[byte >> 4U];
-        out += digits[byte & 0x0FU];
+        out += digits.at(byte >> 4U);
+        out += digits.at(byte & 0x0FU);
     }
     out += "')";
     return out;

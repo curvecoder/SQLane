@@ -177,7 +177,7 @@ std::optional<std::size_t> FindConnection(const HubCatalog& catalog, const Conne
 {
     std::size_t seen = 0;
     for (std::size_t index = 0; index < catalog.connections.size(); ++index) {
-        if (!SameSignature(catalog.connections[index].signature, key.signature)) {
+        if (!SameSignature(catalog.connections.at(index).signature, key.signature)) {
             continue;
         }
         if (seen == key.occurrence) {
@@ -331,11 +331,11 @@ EditRefusal MoveConnection(HubCatalog& catalog, std::size_t index, const FolderP
     if (index >= catalog.connections.size()) {
         return L"The connection is no longer in connections.xml.";
     }
-    if (catalog.connections[index].folder == folder) {
+    HubConnection& connection = catalog.connections.at(index);
+    if (connection.folder == folder) {
         return std::nullopt;
     }
-    KeepFolder(catalog, catalog.connections[index].folder);
-    HubConnection& connection = catalog.connections[index];
+    KeepFolder(catalog, connection.folder);
     connection.folder = folder;
     if (connection.client.empty()) {
         connection.client = InheritedDefaultClient(catalog.folders, folder);
@@ -369,8 +369,9 @@ EditRefusal SetConnectionClient(HubCatalog& catalog, std::size_t index, const Co
     if (!IsKnownClient(catalog, setting.client)) {
         return UnknownClient(setting.client);
     }
-    catalog.connections[index].client = setting.client;
-    catalog.connections[index].nlsLang = Trimmed(setting.nlsLang);
+    HubConnection& connection = catalog.connections.at(index);
+    connection.client = setting.client;
+    connection.nlsLang = Trimmed(setting.nlsLang);
     return std::nullopt;
 }
 

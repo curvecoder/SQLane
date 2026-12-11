@@ -54,12 +54,12 @@ void ValueDict::BeginColumn(unsigned col, bool internable)
     if (m_internable.size() <= col) {
         m_internable.resize(std::size_t{col} + 1, 0);
     }
-    m_internable[col] = internable ? 1 : 0;
+    m_internable.at(col) = internable ? 1 : 0;
 }
 
 bool ValueDict::IsInternable(unsigned col) const
 {
-    return col < m_internable.size() && 0 != m_internable[col];
+    return col < m_internable.size() && 0 != m_internable.at(col);
 }
 
 // The table dies; the payloads it pointed at do not. Every offset already published into a cell
@@ -98,7 +98,7 @@ std::size_t ValueDict::FreeSlot(const std::vector<Entry>& table, unsigned hash)
 {
     const std::size_t mask = table.size() - 1;
     std::size_t slot = hash & mask;
-    while (SqlArena::NullOffset != table[slot].offset) {
+    while (SqlArena::NullOffset != table.at(slot).offset) {
         slot = (slot + 1) & mask;
     }
     return slot;
@@ -115,7 +115,7 @@ void ValueDict::Grow()
     }
     for (const Entry& entry : m_table) {
         if (SqlArena::NullOffset != entry.offset) {
-            table[FreeSlot(table, entry.hash)] = entry;
+            table.at(FreeSlot(table, entry.hash)) = entry;
         }
     }
     m_table = std::move(table);
@@ -158,9 +158,9 @@ bool ValueDict::Matches(const SqlArena& arena, SqlArena::CellOffset offset, cons
 SqlArena::CellOffset ValueDict::Find(const SqlArena& arena, const Key& key, unsigned hash) const
 {
     const std::size_t mask = m_table.size() - 1;
-    for (std::size_t slot = hash & mask; SqlArena::NullOffset != m_table[slot].offset;
+    for (std::size_t slot = hash & mask; SqlArena::NullOffset != m_table.at(slot).offset;
          slot = (slot + 1) & mask) {
-        const Entry& entry = m_table[slot];
+        const Entry& entry = m_table.at(slot);
         if (entry.hash == hash && Matches(arena, entry.offset, key)) {
             return entry.offset;
         }
@@ -194,7 +194,7 @@ void ValueDict::Record(unsigned hash, SqlArena::CellOffset offset)
 {
     ++m_stored;
     ++m_misses;
-    m_table[FreeSlot(m_table, hash)] = Entry{hash, offset};
+    m_table.at(FreeSlot(m_table, hash)) = Entry{hash, offset};
     ++m_count;
 }
 

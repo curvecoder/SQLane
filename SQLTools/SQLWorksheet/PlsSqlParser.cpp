@@ -67,7 +67,7 @@ char ToUpperAscii(char letter)
 // Reads the word, or the single delimiter, that starts at offset (not a blank) into token.
 std::size_t ReadWord(std::string_view text, std::size_t offset, Token& token)
 {
-    const std::size_t end = Delimiters.find(text[offset]) != std::string_view::npos
+    const std::size_t end = Delimiters.find(text.at(offset)) != std::string_view::npos
                                 ? offset + 1
                                 : std::min(text.find_first_of(Delimiters, offset), text.size());
 
@@ -80,7 +80,7 @@ std::size_t ReadWord(std::string_view text, std::size_t offset, Token& token)
 
 bool Follows(std::string_view text, std::size_t offset, char expected)
 {
-    return offset < text.size() && text[offset] == expected;
+    return offset < text.size() && text.at(offset) == expected;
 }
 
 } // namespace
@@ -199,12 +199,12 @@ std::size_t SimplePlsSqlParser::OpenWordSequence(std::string_view text, std::siz
 // "myq'[x]'" is read as the word MYQ, which is not a prefix, followed by an ordinary string.
 bool SimplePlsSqlParser::OpenAlternativeQuote(std::string_view text, std::size_t offset, const Token& word)
 {
-    if ((word.value != "Q" && word.value != "NQ") || offset + 1 >= text.size() || text[offset] != '\'') {
+    if ((word.value != "Q" && word.value != "NQ") || offset + 1 >= text.size() || text.at(offset) != '\'') {
         return false;
     }
 
     // A blank or a quote cannot delimit a q-literal: the word is an identifier after all.
-    const char closer = Text::q_closer_for(text[offset + 1]);
+    const char closer = Text::q_closer_for(text.at(offset + 1));
     if (closer == '\0') {
         return false;
     }

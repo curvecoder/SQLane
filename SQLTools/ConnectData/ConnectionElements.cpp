@@ -31,9 +31,9 @@ std::vector<std::optional<std::size_t>> AssignElements(ListSizes sizes, const Sa
     std::vector<bool> taken(sizes.elements, false);
     for (std::size_t profile = 0; profile < sizes.profiles; ++profile) {
         for (std::size_t element = 0; element < sizes.elements; ++element) {
-            if (!taken[element] && sameSignature(profile, element)) {
-                assigned[profile] = element;
-                taken[element] = true;
+            if (!taken.at(element) && sameSignature(profile, element)) {
+                assigned.at(profile) = element;
+                taken.at(element) = true;
                 break;
             }
         }

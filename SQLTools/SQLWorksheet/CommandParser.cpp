@@ -450,14 +450,14 @@ std::string CommandParser::Substitute(std::string_view line)
     std::string substituted;
     std::size_t position = 0;
     while (position < line.size()) {
-        if (line[position] != '&') {
-            substituted += line[position];
+        if (line.at(position) != '&') {
+            substituted += line.at(position);
             ++position;
             continue;
         }
 
         ++position;
-        const bool save = position < line.size() && line[position] == '&';
+        const bool save = position < line.size() && line.at(position) == '&';
         if (save) {
             ++position;
         }
@@ -468,7 +468,7 @@ std::string CommandParser::Substitute(std::string_view line)
         const std::string name = ToUpper(rest.substr(0, nameLength));
         position += nameLength;
         // 23.09.2013 bug fix, substitution fails sometimes on text pasted from clipboard
-        if (position < line.size() && line[position] == '.') {
+        if (position < line.size() && line.at(position) == '.') {
             ++position;
         }
 

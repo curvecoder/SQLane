@@ -36,8 +36,8 @@ TEST_CASE("LineStatusMap_WhenGivenNothing_CoversNoLine")
 
     CHECK(map.GetBaseLine() == -1);
     CHECK(map.GetLineCount() == 0);
-    CHECK_THROWS_WITH_AS(static_cast<void>(map[-1]), OutOfRangeMessage, std::out_of_range);
-    CHECK_THROWS_WITH_AS(static_cast<void>(map[0]), OutOfRangeMessage, std::out_of_range);
+    CHECK_THROWS_WITH_AS(static_cast<void>(map.At(-1)), OutOfRangeMessage, std::out_of_range);
+    CHECK_THROWS_WITH_AS(static_cast<void>(map.At(0)), OutOfRangeMessage, std::out_of_range);
 }
 
 TEST_CASE("Reset_WhenGivenAWindow_CoversItsLinesWithUntouchedStatuses")
@@ -48,55 +48,55 @@ TEST_CASE("Reset_WhenGivenAWindow_CoversItsLinesWithUntouchedStatuses")
 
     CHECK(map.GetBaseLine() == 10);
     CHECK(map.GetLineCount() == 3);
-    CHECK(IsUntouched(map[10]));
-    CHECK(IsUntouched(map[12]));
+    CHECK(IsUntouched(map.At(10)));
+    CHECK(IsUntouched(map.At(12)));
 }
 
-TEST_CASE("Index_WhenOutsideTheWindow_ThrowsOutOfRange")
+TEST_CASE("At_WhenOutsideTheWindow_ThrowsOutOfRange")
 {
     LineStatusMap map;
     map.Reset({10, 3});
     const LineStatusMap& view = map;
 
-    CHECK_THROWS_WITH_AS(static_cast<void>(map[9]), OutOfRangeMessage, std::out_of_range);
-    CHECK_THROWS_WITH_AS(static_cast<void>(map[13]), OutOfRangeMessage, std::out_of_range);
-    CHECK_THROWS_WITH_AS(static_cast<void>(view[9]), OutOfRangeMessage, std::out_of_range);
-    CHECK_THROWS_WITH_AS(static_cast<void>(view[13]), OutOfRangeMessage, std::out_of_range);
+    CHECK_THROWS_WITH_AS(static_cast<void>(map.At(9)), OutOfRangeMessage, std::out_of_range);
+    CHECK_THROWS_WITH_AS(static_cast<void>(map.At(13)), OutOfRangeMessage, std::out_of_range);
+    CHECK_THROWS_WITH_AS(static_cast<void>(view.At(9)), OutOfRangeMessage, std::out_of_range);
+    CHECK_THROWS_WITH_AS(static_cast<void>(view.At(13)), OutOfRangeMessage, std::out_of_range);
 }
 
-TEST_CASE("Index_WhenWritten_KeepsTheStatusOfThatLineOnly")
+TEST_CASE("At_WhenWritten_KeepsTheStatusOfThatLineOnly")
 {
     LineStatusMap map;
     map.Reset({10, 3});
 
-    map[11].level = 2;
-    map[11].syntaxError = true;
-    map[12].unparsed = true;
-    map[12].unparsedBoundary = true;
+    map.At(11).level = 2;
+    map.At(11).syntaxError = true;
+    map.At(12).unparsed = true;
+    map.At(12).unparsedBoundary = true;
 
     const LineStatusMap& view = map;
-    CHECK(IsUntouched(view[10]));
-    CHECK(view[11].level == 2);
-    CHECK(view[11].syntaxError);
-    CHECK_FALSE(view[11].unparsed);
-    CHECK(view[12].unparsed);
-    CHECK(view[12].unparsedBoundary);
+    CHECK(IsUntouched(view.At(10)));
+    CHECK(view.At(11).level == 2);
+    CHECK(view.At(11).syntaxError);
+    CHECK_FALSE(view.At(11).unparsed);
+    CHECK(view.At(12).unparsed);
+    CHECK(view.At(12).unparsedBoundary);
 }
 
 TEST_CASE("Reset_WhenStatusesWereWritten_StartsAgainFromUntouchedStatuses")
 {
     LineStatusMap map;
     map.Reset({10, 3});
-    map[11].beginCounter = 4;
-    map[11].endCounter = 5;
+    map.At(11).beginCounter = 4;
+    map.At(11).endCounter = 5;
 
     map.Reset({11, 2});
 
     CHECK(map.GetBaseLine() == 11);
     CHECK(map.GetLineCount() == 2);
-    CHECK(IsUntouched(map[11]));
-    CHECK(IsUntouched(map[12]));
-    CHECK_THROWS_AS(static_cast<void>(map[10]), std::out_of_range);
+    CHECK(IsUntouched(map.At(11)));
+    CHECK(IsUntouched(map.At(12)));
+    CHECK_THROWS_AS(static_cast<void>(map.At(10)), std::out_of_range);
 }
 
 TEST_CASE("IsSameProviderAction_WhenNothingWasSet_MatchesNoProviderAndNoStamp")

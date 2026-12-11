@@ -230,7 +230,7 @@ TEST_CASE("WriteHealthReport_WhenThereAreMoreThanFiveFindings_SummarisesTheFiveM
 TEST_CASE("WriteHealthReport_WhenACellHoldsAPipe_EscapesIt")
 {
     CheckResult result = TablespaceUsage();
-    result.findings[0].detail = "a|b";
+    result.findings.at(0).detail = "a|b";
 
     const std::string report = Report(Context(), {result});
 
@@ -271,7 +271,7 @@ TEST_CASE("WriteHealthMeasures_WhenChecksRan_WritesTheContextAndEachMeasureAsANu
 TEST_CASE("WriteHealthMeasures_WhenAValueIsNotANumber_WritesItAsAString")
 {
     CheckResult result = TablespaceUsage();
-    result.measures[0].value = "n/a";
+    result.measures.at(0).value = "n/a";
 
     const std::string json = Measures({result});
 

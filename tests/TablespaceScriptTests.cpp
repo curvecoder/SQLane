@@ -115,11 +115,11 @@ TEST_CASE("ReadTablespaceSetup_WhenTheDictionaryListsFiles_GroupsThemUnderTheirT
     const TablespaceSetup setup = ReadTablespaceSetup(session);
 
     REQUIRE(setup.tablespaces.size() == 2);
-    CHECK(setup.tablespaces[0].contents == TablespaceContents::Temporary);
-    CHECK_FALSE(setup.tablespaces[0].bigfile);
-    REQUIRE(setup.tablespaces[1].files.size() == 1);
-    CHECK(setup.tablespaces[1].bigfile);
-    const TablespaceFile& file = setup.tablespaces[1].files[0];
+    CHECK(setup.tablespaces.at(0).contents == TablespaceContents::Temporary);
+    CHECK_FALSE(setup.tablespaces.at(0).bigfile);
+    REQUIRE(setup.tablespaces.at(1).files.size() == 1);
+    CHECK(setup.tablespaces.at(1).bigfile);
+    const TablespaceFile& file = setup.tablespaces.at(1).files.at(0);
     CHECK(file.name == "/u01/users01.dbf");
     CHECK(file.megabytes == 5);
     CHECK(file.autoextend);

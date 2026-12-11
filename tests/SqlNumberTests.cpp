@@ -111,8 +111,8 @@ TEST_CASE("Decode_WhenBytesEncodeAPositiveNumber_ReturnsItsDigitsAndExponent")
     CHECK(number.len == 2);
     CHECK(number.exp == 2);
     CHECK_FALSE(number.neg);
-    CHECK(number.digits[0] == 1);
-    CHECK(number.digits[1] == 23);
+    CHECK(number.digits.at(0) == 1);
+    CHECK(number.digits.at(1) == 23);
 }
 
 TEST_CASE("Decode_WhenBytesEncodeANegativeNumber_StopsAtTheTerminator")
@@ -164,7 +164,7 @@ TEST_CASE("Decode_WhenMantissaByteIsOutOfRange_ReturnsFalse")
 TEST_CASE("Decode_WhenMantissaIsFull_KeepsTwentyDigits")
 {
     Bytes bytes(21, 100);
-    bytes[0] = 0xC1;
+    bytes.at(0) = 0xC1;
 
     const SqlValues::SqlNumber number = Decoded(bytes);
 
@@ -200,7 +200,7 @@ TEST_CASE("ToOciBytes_WhenNumberIsDecoded_ReturnsTheSameBytes")
 TEST_CASE("ToOciBytes_WhenNegativeMantissaIsFull_OmitsTheTerminator")
 {
     Bytes bytes(21, 2);
-    bytes[0] = 0x3E;
+    bytes.at(0) = 0x3E;
 
     CHECK(Encoded(Decoded(bytes)) == bytes);
 }

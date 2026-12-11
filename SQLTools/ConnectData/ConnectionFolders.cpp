@@ -63,8 +63,8 @@ std::optional<std::uint8_t> HexDigit(wchar_t c)
 
 std::optional<std::uint8_t> HexByte(std::wstring_view digits)
 {
-    const std::optional<std::uint8_t> high = HexDigit(digits[0]);
-    const std::optional<std::uint8_t> low = HexDigit(digits[1]);
+    const std::optional<std::uint8_t> high = HexDigit(digits.at(0));
+    const std::optional<std::uint8_t> low = HexDigit(digits.at(1));
     if (!high || !low) {
         return std::nullopt;
     }
@@ -207,7 +207,7 @@ std::wstring FolderOfNewConnection(const std::optional<FolderPath>& shown, std::
 
 std::optional<FolderColor> FolderColor::Parse(std::wstring_view text)
 {
-    if (text.size() != 7 || text[0] != L'#') {
+    if (text.size() != 7 || text.front() != L'#') {
         return std::nullopt;
     }
     const std::optional<std::uint8_t> red = HexByte(text.substr(1, 2));
@@ -224,8 +224,8 @@ std::wstring FolderColor::ToString() const
     constexpr std::wstring_view kDigits = L"0123456789ABCDEF";
     std::wstring text(1, L'#');
     for (const std::uint8_t component : {red, green, blue}) {
-        text += kDigits[component / 16];
-        text += kDigits[component % 16];
+        text += kDigits.at(component / 16);
+        text += kDigits.at(component % 16);
     }
     return text;
 }
@@ -267,7 +267,7 @@ FolderNode BuildTree(const std::vector<FolderSettings>& declaredFolders,
         NodeOf(root, path);
     }
     for (std::size_t connection = 0; connection < connectionFolders.size(); ++connection) {
-        NodeOf(root, connectionFolders[connection]).connections.push_back(connection);
+        NodeOf(root, connectionFolders.at(connection)).connections.push_back(connection);
     }
     return root;
 }

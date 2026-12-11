@@ -84,9 +84,9 @@ public:
     // The walk is at `index`, which is code or not; every position up to it is answered.
     void Pass(std::size_t index, bool isCode)
     {
-        while (m_next < m_positions->size() && IsAtOrBefore((*m_positions)[m_next], index)) {
-            if (isCode && static_cast<std::size_t>((*m_positions)[m_next]) == index) {
-                m_isCode[m_next] = true;
+        while (m_next < m_positions->size() && IsAtOrBefore(m_positions->at(m_next), index)) {
+            if (isCode && static_cast<std::size_t>(m_positions->at(m_next)) == index) {
+                m_isCode.at(m_next) = true;
             }
             ++m_next;
         }
@@ -135,8 +135,8 @@ public:
             if (probe != nullptr) {
                 probe->Pass(m_pos, m_state.kind == QuoteKind::Plain);
             }
-            const wchar_t ch = m_line[m_pos];
-            const std::uint8_t marks = m_scanner->m_openings[ch];
+            const wchar_t ch = m_line.at(m_pos);
+            const std::uint8_t marks = m_scanner->m_openings.KindsOf(ch);
             if (!InsideTag(marks)) {
                 continue;
             }
@@ -196,7 +196,7 @@ private:
     // False when the rest of the line is a comment.
     bool Step(std::uint8_t marks)
     {
-        const wchar_t ch = m_line[m_pos];
+        const wchar_t ch = m_line.at(m_pos);
         switch (m_state.kind) {
         case QuoteKind::Plain:
             return StepInCode(marks);
@@ -264,7 +264,7 @@ private:
     void StepInAlternative(wchar_t ch)
     {
         if (ch != m_closingChar || m_pos + 1 >= m_line.size() ||
-            m_line[m_pos + 1] != m_scanner->m_alternativeQuote) {
+            m_line.at(m_pos + 1) != m_scanner->m_alternativeQuote) {
             return;
         }
         m_state.kind = QuoteKind::Plain;
@@ -327,7 +327,7 @@ void MultilineQuotesScanner::OpeningMarks::Mark(wchar_t ch, QuoteOpening kind)
     found->second = static_cast<std::uint8_t>(found->second | kinds);
 }
 
-std::uint8_t MultilineQuotesScanner::OpeningMarks::operator[](wchar_t ch) const
+std::uint8_t MultilineQuotesScanner::OpeningMarks::KindsOf(wchar_t ch) const
 {
     const unsigned int code = Code(ch);
     if (code < m_latin1.size()) {
@@ -526,12 +526,13 @@ bool MultilineQuotesScanner::MatchesAt(std::wstring_view line, std::size_t offse
         !SameText(line.substr(offset, shape.size()), shape)) {
         return false;
     }
-    if (!m_delimiters[Code(shape.front())] && offset > 0 && !m_delimiters[Code(line[offset - 1])]) {
+    if (!m_delimiters.Contains(Code(shape.front())) && offset > 0 &&
+        !m_delimiters.Contains(Code(line.at(offset - 1)))) {
         return false;
     }
     const std::size_t end = offset + shape.size();
-    return m_delimiters[Code(shape.back())] || end >= line.size() || line[end] == 0 ||
-           m_delimiters[Code(line[end])];
+    return m_delimiters.Contains(Code(shape.back())) || end >= line.size() || line.at(end) == 0 ||
+           m_delimiters.Contains(Code(line.at(end)));
 }
 
 bool MultilineQuotesScanner::AnyMatchesAt(std::wstring_view line, std::size_t offset,
@@ -552,19 +553,20 @@ MultilineQuotesScanner::AlternativeOpeningAt(std::wstring_view line, std::size_t
         return {};
     }
     std::size_t prefix = 0;
-    if (Lower(line[offset]) == L'q') {
+    if (Lower(line.at(offset)) == L'q') {
         prefix = 1;
-    } else if (offset + 1 < line.size() && Lower(line[offset]) == L'n' && Lower(line[offset + 1]) == L'q') {
+    } else if (offset + 1 < line.size() && Lower(line.at(offset)) == L'n' &&
+               Lower(line.at(offset + 1)) == L'q') {
         prefix = 2;
     }
-    if (prefix == 0 || (offset > 0 && !m_delimiters[Code(line[offset - 1])])) {
+    if (prefix == 0 || (offset > 0 && !m_delimiters.Contains(Code(line.at(offset - 1))))) {
         return {};
     }
-    if (offset + prefix + 1 >= line.size() || line[offset + prefix] != m_alternativeQuote) {
+    if (offset + prefix + 1 >= line.size() || line.at(offset + prefix) != m_alternativeQuote) {
         return {};
     }
     // 0 for a blank or the quote itself: the construct is rejected rather than left open for ever.
-    const wchar_t closer = Text::q_closer_for(line[offset + prefix + 1]);
+    const wchar_t closer = Text::q_closer_for(line.at(offset + prefix + 1));
     if (closer == 0) {
         return {};
     }

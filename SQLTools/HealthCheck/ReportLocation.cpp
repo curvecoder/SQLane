@@ -46,8 +46,8 @@ bool IsTimeSuffix(const std::string& name, std::size_t start)
         return false;
     }
     for (std::size_t index = 0; index < TimeSuffix.size(); ++index) {
-        const char expected = TimeSuffix[index];
-        const char actual = name[start + index];
+        const char expected = TimeSuffix.at(index);
+        const char actual = name.at(start + index);
         if (expected == '-' ? actual != '-' : (actual < '0' || actual > '9')) {
             return false;
         }

@@ -512,7 +512,7 @@ Chaque module ci-dessous a d'abord reçu des tests de caractérisation, verts su
 
 - **`Common/QuickArray`** (`259c8b6`)
   - **Tests de caractérisation :** 42
-  - **Changements dans le code :** Tableau sur un `std::vector`, à la croissance d'origine. Écarts : une affectation à soi-même ne vide plus le tableau, et l'ajout ou l'insertion d'un de ses propres éléments ne lit plus un tampon libéré (aucun appelant n'atteignait ces cas) ; une copie réserve exactement ses éléments ; `insert` hors limites lève « invalid QuickArray<T> subscript » au lieu de « invalid FakeArray<T> subscript ».
+  - **Changements dans le code :** Tableau sur un `std::vector`, à la croissance d'origine. Écarts : une affectation à soi-même ne vide plus le tableau, et l'ajout ou l'insertion d'un de ses propres éléments ne lit plus un tampon libéré (aucun appelant n'atteignait ces cas) ; une copie réserve exactement ses éléments ; `insert` hors limites lève « invalid QuickArray<T> subscript » au lieu de « invalid FakeArray<T> subscript » ; `operator[]` contrôle aussi son indice et lève `std::out_of_range` là où un indice hors limites était un comportement indéfini.
 
 - **`OpenEditor/StorageString`** (`e85caf1`)
   - **Tests de caractérisation :** 12

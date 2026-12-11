@@ -184,14 +184,14 @@ TEST_CASE("ReadSchemaKeys_WhenDictionaryListsTablesAndKeys_GroupsTheKeyColumnsBy
 
     CHECK(model.owner == "SCOTT");
     REQUIRE(model.tables.size() == 2);
-    REQUIRE(model.tables[0].keys.size() == 1);
-    CHECK(model.tables[0].keys[0].kind == KeyKind::Primary);
-    REQUIRE(model.tables[1].keys.size() == 2);
-    CHECK(model.tables[1].keys[0].kind == KeyKind::Foreign);
-    CHECK(model.tables[1].keys[0].parentTable == "DEPT");
-    CHECK(model.tables[1].keys[1].columns == std::vector<std::string>{"ENAME", "HIREDATE"});
-    CHECK(dictionary.Queries()[0].binds.at(":owner") == "SCOTT");
-    CHECK(Contains(dictionary.Queries()[1].sql, "constraint_type IN ('P', 'U', 'R')"));
+    REQUIRE(model.tables.at(0).keys.size() == 1);
+    CHECK(model.tables.at(0).keys.at(0).kind == KeyKind::Primary);
+    REQUIRE(model.tables.at(1).keys.size() == 2);
+    CHECK(model.tables.at(1).keys.at(0).kind == KeyKind::Foreign);
+    CHECK(model.tables.at(1).keys.at(0).parentTable == "DEPT");
+    CHECK(model.tables.at(1).keys.at(1).columns == std::vector<std::string>{"ENAME", "HIREDATE"});
+    CHECK(dictionary.Queries().at(0).binds.at(":owner") == "SCOTT");
+    CHECK(Contains(dictionary.Queries().at(1).sql, "constraint_type IN ('P', 'U', 'R')"));
 }
 
 TEST_CASE("ReadColumns_WhenDictionaryListsColumns_FormatsTheirTypes")
@@ -208,11 +208,11 @@ TEST_CASE("ReadColumns_WhenDictionaryListsColumns_FormatsTheirTypes")
     Diagram::ReadColumns(dictionary, "SCOTT", table);
 
     REQUIRE(table.columns.size() == 2);
-    CHECK(table.columns[0].type == "VARCHAR2(10)");
-    CHECK_FALSE(table.columns[0].nullable);
-    CHECK(table.columns[1].type == "NUMBER(7,2)");
-    CHECK(table.columns[1].nullable);
-    CHECK(dictionary.Queries()[0].binds.at(":name") == "EMP");
+    CHECK(table.columns.at(0).type == "VARCHAR2(10)");
+    CHECK_FALSE(table.columns.at(0).nullable);
+    CHECK(table.columns.at(1).type == "NUMBER(7,2)");
+    CHECK(table.columns.at(1).nullable);
+    CHECK(dictionary.Queries().at(0).binds.at(":name") == "EMP");
 }
 
 TEST_CASE("ReadCurrentSchema_WhenSessionAnswers_ReturnsTheSchema")
@@ -236,8 +236,8 @@ TEST_CASE("ReadSchemaDiagram_WhenSchemaExceedsTheLimit_ReadsColumnsOfTheKeptTabl
     const DiagramContent content = Diagram::ReadSchemaDiagram(dictionary, "SCOTT", 2);
 
     REQUIRE(content.model.tables.size() == 2);
-    CHECK(content.model.tables[0].name == "DEPT");
-    CHECK(content.model.tables[1].columns.size() == 1);
+    CHECK(content.model.tables.at(0).name == "DEPT");
+    CHECK(content.model.tables.at(1).columns.size() == 1);
     CHECK(content.leftOut == std::vector<std::string>{"SALGRADE"});
     CHECK(dictionary.Queries().size() == 4);
 }
@@ -253,7 +253,7 @@ TEST_CASE("ReadNeighboursDiagram_WhenTableSelected_KeepsItsNeighboursAndLeavesNo
     const DiagramContent content = Diagram::ReadNeighboursDiagram(dictionary, "SCOTT", {"DEPT"});
 
     REQUIRE(content.model.tables.size() == 2);
-    CHECK(content.model.tables[1].name == "EMP");
+    CHECK(content.model.tables.at(1).name == "EMP");
     CHECK(content.leftOut.empty());
 }
 

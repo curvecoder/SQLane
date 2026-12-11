@@ -54,7 +54,7 @@ public:
     std::string Run()
     {
         while (m_pos < m_sql.size()) {
-            const char c = m_sql[m_pos];
+            const char c = m_sql.at(m_pos);
             if (c == '\'' || c == '"') {
                 CopyTo(QuotedEnd(m_pos));
             } else if (IsWordChar(c)) {
@@ -74,7 +74,7 @@ public:
 private:
     [[nodiscard]] std::size_t WordEnd(std::size_t pos) const
     {
-        while (pos < m_sql.size() && IsWordChar(m_sql[pos])) {
+        while (pos < m_sql.size() && IsWordChar(m_sql.at(pos))) {
             ++pos;
         }
         return pos;
@@ -82,7 +82,7 @@ private:
 
     [[nodiscard]] std::size_t SpaceEnd(std::size_t pos) const
     {
-        while (pos < m_sql.size() && std::isspace(static_cast<unsigned char>(m_sql[pos])) != 0) {
+        while (pos < m_sql.size() && std::isspace(static_cast<unsigned char>(m_sql.at(pos))) != 0) {
             ++pos;
         }
         return pos;
@@ -91,12 +91,12 @@ private:
     // The end of the literal or quoted name starting at pos; '' and "" inside it are its own quotes.
     [[nodiscard]] std::size_t QuotedEnd(std::size_t pos) const
     {
-        const char quote = m_sql[pos];
+        const char quote = m_sql.at(pos);
         for (++pos; pos < m_sql.size(); ++pos) {
-            if (m_sql[pos] != quote) {
+            if (m_sql.at(pos) != quote) {
                 continue;
             }
-            if (pos + 1 < m_sql.size() && m_sql[pos + 1] == quote) {
+            if (pos + 1 < m_sql.size() && m_sql.at(pos + 1) == quote) {
                 ++pos;
                 continue;
             }
@@ -108,11 +108,11 @@ private:
     // The end of the password at pos: quoted, or up to a space or a character that ends a clause.
     [[nodiscard]] std::size_t PasswordEnd(std::size_t pos) const
     {
-        if (pos < m_sql.size() && (m_sql[pos] == '"' || m_sql[pos] == '\'')) {
+        if (pos < m_sql.size() && (m_sql.at(pos) == '"' || m_sql.at(pos) == '\'')) {
             return QuotedEnd(pos);
         }
-        while (pos < m_sql.size() && std::isspace(static_cast<unsigned char>(m_sql[pos])) == 0 &&
-               m_sql[pos] != ';' && m_sql[pos] != ',' && m_sql[pos] != ')') {
+        while (pos < m_sql.size() && std::isspace(static_cast<unsigned char>(m_sql.at(pos))) == 0 &&
+               m_sql.at(pos) != ';' && m_sql.at(pos) != ',' && m_sql.at(pos) != ')') {
             ++pos;
         }
         return pos;

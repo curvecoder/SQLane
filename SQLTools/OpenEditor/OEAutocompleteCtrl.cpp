@@ -232,7 +232,7 @@ void COEAutocompleteCtrl::CheckMatch (bool init)
 
             // selection must not contain delemiters
             for (auto it = substring.begin(); it != substring.end(); ++it)
-                if (pEditor->GetDelimiters()[*it] && *it != '*')
+                if (pEditor->GetDelimiters().Contains(*it) && *it != '*')
                 {
                     resetSelecetion = true;
                     break;

@@ -74,7 +74,7 @@ bool IsWordCharacter(wchar_t ch)
 
 std::size_t SkipBlanks(std::wstring_view text, std::size_t pos)
 {
-    while (pos < text.size() && IsBlank(text[pos])) {
+    while (pos < text.size() && IsBlank(text.at(pos))) {
         ++pos;
     }
     return pos;
@@ -82,7 +82,7 @@ std::size_t SkipBlanks(std::wstring_view text, std::size_t pos)
 
 std::size_t WordEnd(std::wstring_view text, std::size_t pos)
 {
-    while (pos < text.size() && IsWordCharacter(text[pos])) {
+    while (pos < text.size() && IsWordCharacter(text.at(pos))) {
         ++pos;
     }
     return pos;
@@ -280,24 +280,24 @@ bool IsUnaryContext(wchar_t previous)
 std::size_t NumberEnd(std::wstring_view text, std::size_t digitStart)
 {
     const auto digitsEnd = [text](std::size_t pos) {
-        while (pos < text.size() && IsDigit(text[pos])) {
+        while (pos < text.size() && IsDigit(text.at(pos))) {
             ++pos;
         }
         return pos;
     };
     std::size_t pos = digitsEnd(digitStart);
-    if (pos < text.size() && text[pos] == L'.') {
+    if (pos < text.size() && text.at(pos) == L'.') {
         pos = digitsEnd(pos + 1);
     }
-    if (pos >= text.size() || (text[pos] != L'E' && text[pos] != L'e')) {
+    if (pos >= text.size() || (text.at(pos) != L'E' && text.at(pos) != L'e')) {
         return pos;
     }
     std::size_t exponent = pos + 1;
-    if (exponent < text.size() && (text[exponent] == L'+' || text[exponent] == L'-')) {
+    if (exponent < text.size() && (text.at(exponent) == L'+' || text.at(exponent) == L'-')) {
         ++exponent;
     }
     // An exponent without digits is not part of the number.
-    return exponent < text.size() && IsDigit(text[exponent]) ? digitsEnd(exponent) : pos;
+    return exponent < text.size() && IsDigit(text.at(exponent)) ? digitsEnd(exponent) : pos;
 }
 
 // The quote that closes a string, searched from `from`: a doubled quote stands for a quote and does not
@@ -305,7 +305,7 @@ std::size_t NumberEnd(std::wstring_view text, std::size_t digitStart)
 std::size_t ClosingQuote(std::wstring_view text, std::size_t from)
 {
     std::size_t quote = text.find(L'\'', from);
-    while (quote != npos && quote + 1 < text.size() && text[quote + 1] == L'\'') {
+    while (quote != npos && quote + 1 < text.size() && text.at(quote + 1) == L'\'') {
         quote = text.find(L'\'', quote + 2);
     }
     return quote;
@@ -525,7 +525,7 @@ void PlSqlParserEx::ScanLine(int line, std::wstring_view text, std::size_t from)
             ScanOperator(cursor)) {
             continue;
         }
-        if (IsDelimiter(text[cursor.pos])) {
+        if (IsDelimiter(text.at(cursor.pos))) {
             ScanDelimiter(cursor);
         } else {
             ScanWord(cursor);
@@ -542,7 +542,7 @@ void PlSqlParserEx::ProbeLineCommand(Cursor& cursor) const
     const std::size_t wordStart = SkipBlanks(text, 0);
     const std::size_t wordEnd = WordEnd(text, wordStart);
     const std::wstring_view word = text.substr(wordStart, wordEnd - wordStart);
-    if (word.empty() || (wordEnd < text.size() && !IsBlank(text[wordEnd]))) {
+    if (word.empty() || (wordEnd < text.size() && !IsBlank(text.at(wordEnd)))) {
         return;
     }
 
@@ -582,15 +582,15 @@ bool PlSqlParserEx::ScanQLiteral(Cursor& cursor)
     const std::wstring_view text = cursor.text;
     const std::size_t start = cursor.pos;
     const auto isQ = [text](std::size_t pos) {
-        return pos < text.size() && (text[pos] == L'q' || text[pos] == L'Q');
+        return pos < text.size() && (text.at(pos) == L'q' || text.at(pos) == L'Q');
     };
-    const bool national = text[start] == L'n' || text[start] == L'N';
+    const bool national = text.at(start) == L'n' || text.at(start) == L'N';
     const std::size_t qPos = national ? start + 1 : start;
-    const bool tokenStart = start == 0 || IsBlank(text[start - 1]) || IsDelimiter(text[start - 1]);
-    if (!isQ(qPos) || !tokenStart || qPos + 2 >= text.size() || text[qPos + 1] != L'\'') {
+    const bool tokenStart = start == 0 || IsBlank(text.at(start - 1)) || IsDelimiter(text.at(start - 1));
+    if (!isQ(qPos) || !tokenStart || qPos + 2 >= text.size() || text.at(qPos + 1) != L'\'') {
         return false;
     }
-    const wchar_t close = Text::q_closer_for(text[qPos + 2]);
+    const wchar_t close = Text::q_closer_for(text.at(qPos + 2));
     if (close == 0) {
         return false;
     }
@@ -614,7 +614,7 @@ bool PlSqlParserEx::ScanString(Cursor& cursor)
 {
     const std::wstring_view text = cursor.text;
     const std::size_t start = cursor.pos;
-    if (text[start] != L'\'') {
+    if (text.at(start) != L'\'') {
         return false;
     }
 
@@ -636,7 +636,7 @@ bool PlSqlParserEx::ScanQuotedName(Cursor& cursor) const
 {
     const std::wstring_view text = cursor.text;
     const std::size_t start = cursor.pos;
-    if (text[start] != L'"') {
+    if (text.at(start) != L'"') {
         return false;
     }
 
@@ -699,12 +699,12 @@ bool PlSqlParserEx::ScanSignedNumber(Cursor& cursor) const
 {
     const std::wstring_view text = cursor.text;
     const std::size_t start = cursor.pos;
-    const wchar_t sign = text[start];
+    const wchar_t sign = text.at(start);
     if (sign != L'+' && sign != L'-') {
         return false;
     }
     const std::size_t digitStart = SkipBlanks(text, start + 1);
-    if (digitStart >= text.size() || !IsDigit(text[digitStart])) {
+    if (digitStart >= text.size() || !IsDigit(text.at(digitStart))) {
         return false;
     }
     const std::wstring_view before = text.substr(0, start);
@@ -726,7 +726,8 @@ bool PlSqlParserEx::ScanLoneSlash(Cursor& cursor) const
 {
     const std::wstring_view text = cursor.text;
     const std::size_t start = cursor.pos;
-    if (text[start] != L'/' || SkipBlanks(text, 0) != start || SkipBlanks(text, start + 1) != text.size()) {
+    if (text.at(start) != L'/' || SkipBlanks(text, 0) != start ||
+        SkipBlanks(text, start + 1) != text.size()) {
         return false;
     }
 
@@ -753,7 +754,7 @@ bool PlSqlParserEx::ScanOperator(Cursor& cursor) const
 void PlSqlParserEx::ScanDelimiter(Cursor& cursor) const
 {
     const std::size_t start = cursor.pos;
-    const std::wstring value(1, cursor.text[start]);
+    const std::wstring value(1, cursor.text.at(start));
     const auto mapped = m_tokenMap->find(std::wstring(1, ToUpper(value.front())));
     const EToken kind = mapped != m_tokenMap->end() ? static_cast<EToken>(mapped->second)
                                                     : KindOf(DelimiterKinds, value, etUNKNOWN);

@@ -41,7 +41,7 @@ struct IdentifierName {
     // Only ASCII letters are folded, as in the lexer's other case-insensitive comparisons.
     [[nodiscard]] constexpr wchar_t ResolvedAt(std::size_t pos) const
     {
-        const wchar_t ch = text[pos];
+        const wchar_t ch = text.at(pos);
         if (quoted || ch < L'a' || ch > L'z') {
             return ch;
         }

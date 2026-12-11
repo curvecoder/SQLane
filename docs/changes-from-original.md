@@ -512,7 +512,7 @@ Each module below first received characterisation tests, green on the original c
 
 - **`Common/QuickArray`** (`259c8b6`)
   - **Characterisation tests:** 42
-  - **Changes in the code:** Array built on a `std::vector`, with the original growth policy. Differences: self-assignment no longer empties the array, and appending or inserting one of its own elements no longer reads a freed buffer (no caller reached these cases); a copy reserves exactly its elements; an out-of-range `insert` throws "invalid QuickArray<T> subscript" instead of "invalid FakeArray<T> subscript".
+  - **Changes in the code:** Array built on a `std::vector`, with the original growth policy. Differences: self-assignment no longer empties the array, and appending or inserting one of its own elements no longer reads a freed buffer (no caller reached these cases); a copy reserves exactly its elements; an out-of-range `insert` throws "invalid QuickArray<T> subscript" instead of "invalid FakeArray<T> subscript"; `operator[]` checks its index too, and throws `std::out_of_range` where an out-of-range index was undefined behaviour.
 
 - **`OpenEditor/StorageString`** (`e85caf1`)
   - **Characterisation tests:** 12

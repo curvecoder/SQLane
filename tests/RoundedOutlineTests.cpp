@@ -45,46 +45,46 @@ TEST_CASE("Outline_WhenAllCornersAreRounded_ListsFourArcsClockwiseFromTopLeft")
 {
     const auto corners = Outline(Box{10, 20, 50, 40}, 4, Corners::All);
 
-    CHECK(IsArc(corners[0], 10, 20, 8, 180));
-    CHECK(IsArc(corners[1], 42, 20, 8, 270));
-    CHECK(IsArc(corners[2], 42, 32, 8, 0));
-    CHECK(IsArc(corners[3], 10, 32, 8, 90));
+    CHECK(IsArc(corners.at(0), 10, 20, 8, 180));
+    CHECK(IsArc(corners.at(1), 42, 20, 8, 270));
+    CHECK(IsArc(corners.at(2), 42, 32, 8, 0));
+    CHECK(IsArc(corners.at(3), 10, 32, 8, 90));
 }
 
 TEST_CASE("Outline_WhenOnlyTopCornersAreRounded_KeepsSquareBottomCorners")
 {
     const auto corners = Outline(Box{10, 20, 50, 40}, 4, Corners::Top);
 
-    CHECK(IsArc(corners[0], 10, 20, 8, 180));
-    CHECK(IsArc(corners[1], 42, 20, 8, 270));
-    CHECK(IsPoint(corners[2], 50, 40));
-    CHECK(IsPoint(corners[3], 10, 40));
+    CHECK(IsArc(corners.at(0), 10, 20, 8, 180));
+    CHECK(IsArc(corners.at(1), 42, 20, 8, 270));
+    CHECK(IsPoint(corners.at(2), 50, 40));
+    CHECK(IsPoint(corners.at(3), 10, 40));
 }
 
 TEST_CASE("Outline_WhenOnlyBottomCornersAreRounded_KeepsSquareTopCorners")
 {
     const auto corners = Outline(Box{10, 20, 50, 40}, 4, Corners::Bottom);
 
-    CHECK(IsPoint(corners[0], 10, 20));
-    CHECK(IsPoint(corners[1], 50, 20));
-    CHECK(IsArc(corners[2], 42, 32, 8, 0));
-    CHECK(IsArc(corners[3], 10, 32, 8, 90));
+    CHECK(IsPoint(corners.at(0), 10, 20));
+    CHECK(IsPoint(corners.at(1), 50, 20));
+    CHECK(IsArc(corners.at(2), 42, 32, 8, 0));
+    CHECK(IsArc(corners.at(3), 10, 32, 8, 90));
 }
 
 TEST_CASE("Outline_WhenRadiusDoesNotFit_UsesTheFittedRadius")
 {
     const auto corners = Outline(Box{0, 0, 30, 6}, 10, Corners::All);
 
-    CHECK(IsArc(corners[0], 0, 0, 6, 180));
-    CHECK(IsArc(corners[2], 24, 0, 6, 0));
+    CHECK(IsArc(corners.at(0), 0, 0, 6, 180));
+    CHECK(IsArc(corners.at(2), 24, 0, 6, 0));
 }
 
 TEST_CASE("Outline_WhenRadiusIsZero_ListsTheFourPoints")
 {
     const auto corners = Outline(Box{10, 20, 50, 40}, 0, Corners::All);
 
-    CHECK(IsPoint(corners[0], 10, 20));
-    CHECK(IsPoint(corners[1], 50, 20));
-    CHECK(IsPoint(corners[2], 50, 40));
-    CHECK(IsPoint(corners[3], 10, 40));
+    CHECK(IsPoint(corners.at(0), 10, 20));
+    CHECK(IsPoint(corners.at(1), 50, 20));
+    CHECK(IsPoint(corners.at(2), 50, 40));
+    CHECK(IsPoint(corners.at(3), 10, 40));
 }

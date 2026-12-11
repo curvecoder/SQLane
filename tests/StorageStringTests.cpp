@@ -187,8 +187,8 @@ TEST_CASE("StringArray_WhenItGrows_KeepsTheTextAndTagOfEachLine")
     AppendNumberedLines(lines, 1, 20);
 
     CHECK(lines.size() == 20);
-    CHECK(IsTaggedLine(lines[0]));
-    CHECK(TextOf(lines[19]) == L"19");
+    CHECK(IsTaggedLine(lines.at(0)));
+    CHECK(TextOf(lines.at(19)) == L"19");
 }
 
 TEST_CASE("BookmarkGroupBit_WhenGivenEachGroup_ReturnsItsBitInTheMask")

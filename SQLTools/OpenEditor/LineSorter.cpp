@@ -109,9 +109,8 @@ std::vector<int> LineSorter::Order(const std::vector<std::wstring>& keys) const
 {
     std::vector<KeyedLine> lines;
     lines.reserve(keys.size());
-    for (std::size_t index = 0; index < keys.size(); ++index) {
-        lines.push_back(KeyedLine{keys[index], static_cast<int>(index)});
-    }
+    std::transform(keys.begin(), keys.end(), std::back_inserter(lines),
+                   [index = 0](const std::wstring& key) mutable { return KeyedLine{key, index++}; });
     std::sort(lines.begin(), lines.end(),
               [this](const KeyedLine& lhs, const KeyedLine& rhs) { return Precedes(lhs, rhs); });
 

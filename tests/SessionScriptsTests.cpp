@@ -125,14 +125,14 @@ TEST_CASE("ReadUserSessions_WhenTheViewListsSessions_ReturnsTheirColumns")
     const std::vector<UserSession> sessions = SessionTools::ReadUserSessions(dictionary);
 
     REQUIRE(sessions.size() == 2);
-    CHECK(sessions[0].sid == 142);
-    CHECK(sessions[0].serial == 5871);
-    CHECK(sessions[0].machine == "WS01");
-    CHECK(sessions[0].lastCallSeconds == 192);
-    CHECK(sessions[0].sqlText == "UPDATE orders SET status = :1");
-    CHECK(sessions[0].blockingSid == std::optional<int>(151));
-    CHECK_FALSE(sessions[1].blockingSid.has_value());
-    const std::string& sql = dictionary.Queries()[0].sql;
+    CHECK(sessions.at(0).sid == 142);
+    CHECK(sessions.at(0).serial == 5871);
+    CHECK(sessions.at(0).machine == "WS01");
+    CHECK(sessions.at(0).lastCallSeconds == 192);
+    CHECK(sessions.at(0).sqlText == "UPDATE orders SET status = :1");
+    CHECK(sessions.at(0).blockingSid == std::optional<int>(151));
+    CHECK_FALSE(sessions.at(1).blockingSid.has_value());
+    const std::string& sql = dictionary.Queries().at(0).sql;
     CHECK(Contains(sql, "s.type = 'USER'"));
     CHECK(Contains(sql, "SYS_CONTEXT('USERENV', 'SID')"));
 }
@@ -193,11 +193,11 @@ TEST_CASE("ReadBlockingSessions_Always_ReadsTheWaitersAndTheirBlockers")
     const std::vector<BlockingSession> sessions = SessionTools::ReadBlockingSessions(dictionary);
 
     REQUIRE(sessions.size() == 1);
-    CHECK(sessions[0].sid == 151);
-    CHECK(sessions[0].waitSeconds == 65);
-    CHECK(sessions[0].blockingSid == std::optional<int>(142));
-    CHECK(sessions[0].waitObject == "APP.ORDERS");
-    const std::string& sql = dictionary.Queries()[0].sql;
+    CHECK(sessions.at(0).sid == 151);
+    CHECK(sessions.at(0).waitSeconds == 65);
+    CHECK(sessions.at(0).blockingSid == std::optional<int>(142));
+    CHECK(sessions.at(0).waitObject == "APP.ORDERS");
+    const std::string& sql = dictionary.Queries().at(0).sql;
     CHECK(Contains(sql, "blocking_session IS NOT NULL"));
     CHECK(Contains(sql, "wait_time_micro"));
 }
@@ -210,7 +210,7 @@ TEST_CASE("ReadBlockingSessions_WhenTheServerIsOlderThan11g_ReadsSecondsInWait")
     static_cast<void>(SessionTools::ReadBlockingSessions(dictionary));
 
     REQUIRE(dictionary.Queries().size() == 1);
-    CHECK(Contains(dictionary.Queries()[0].sql, "seconds_in_wait"));
+    CHECK(Contains(dictionary.Queries().at(0).sql, "seconds_in_wait"));
 }
 
 TEST_CASE("WriteBlockingScript_WhenAChainExists_WritesTheBlockerThenItsWaitersIndented")

@@ -228,7 +228,7 @@ TEST_CASE("RenameFolder_WhenSiblingHasTheName_Refuses")
 
     CHECK(RenameFolder(catalog, FolderPath::Parse(L"Production"), L"Recette").has_value());
     CHECK(RenameFolder(catalog, FolderPath(), L"Root").has_value());
-    CHECK(FoldersOfConnections(catalog)[1] == L"Production");
+    CHECK(FoldersOfConnections(catalog).at(1) == L"Production");
 }
 
 TEST_CASE("MoveFolder_WhenTargetIsFree_MovesEverythingItHolds")
@@ -238,7 +238,7 @@ TEST_CASE("MoveFolder_WhenTargetIsFree_MovesEverythingItHolds")
     CHECK_FALSE(MoveFolder(catalog, FolderPath::Parse(L"Production/Billing"), FolderPath::Parse(L"Recette"))
                     .has_value());
 
-    CHECK(FoldersOfConnections(catalog)[0] == L"Recette/Billing");
+    CHECK(FoldersOfConnections(catalog).at(0) == L"Recette/Billing");
     CHECK(FolderExists(catalog, FolderPath::Parse(L"Production")));
 }
 
@@ -250,7 +250,7 @@ TEST_CASE("MoveFolder_WhenTargetLiesWithinTheFolder_Refuses")
               .has_value());
     CHECK(
         MoveFolder(catalog, FolderPath::Parse(L"Production"), FolderPath::Parse(L"Production")).has_value());
-    CHECK(FoldersOfConnections(catalog)[1] == L"Production");
+    CHECK(FoldersOfConnections(catalog).at(1) == L"Production");
 }
 
 TEST_CASE("MoveFolder_WhenParentHoldsAFolderOfTheSameName_Refuses")
@@ -260,7 +260,7 @@ TEST_CASE("MoveFolder_WhenParentHoldsAFolderOfTheSameName_Refuses")
 
     CHECK(MoveFolder(catalog, FolderPath::Parse(L"Production/Billing"), FolderPath::Parse(L"Recette"))
               .has_value());
-    CHECK(FoldersOfConnections(catalog)[0] == L"Production/Billing");
+    CHECK(FoldersOfConnections(catalog).at(0) == L"Production/Billing");
 }
 
 TEST_CASE("DeleteFolder_WhenItHoldsConnectionsAndSubfolders_MovesThemOneLevelUp")
@@ -305,16 +305,16 @@ TEST_CASE("RenameMoveDeleteFolder_WhenFolderIsGone_RefuseAndKeepTheCatalog")
 TEST_CASE("MoveConnection_WhenConnectionHasNoClient_TakesTheDefaultClientOfItsNewFolder")
 {
     HubCatalog catalog = Sample();
-    catalog.folders[2].defaultClient = L"IC19";
-    catalog.connections[1].client = L"IC23";
+    catalog.folders.at(2).defaultClient = L"IC19";
+    catalog.connections.at(1).client = L"IC23";
 
     CHECK_FALSE(MoveConnection(catalog, 3, FolderPath::Parse(L"Recette")).has_value());
     CHECK_FALSE(MoveConnection(catalog, 1, FolderPath::Parse(L"Recette")).has_value());
 
     CHECK(FoldersOfConnections(catalog) ==
           std::vector<std::wstring>{L"Production/Billing", L"Recette", L"Recette", L"Recette"});
-    CHECK(catalog.connections[3].client == L"IC19");
-    CHECK(catalog.connections[1].client == L"IC23");
+    CHECK(catalog.connections.at(3).client == L"IC19");
+    CHECK(catalog.connections.at(1).client == L"IC23");
 }
 
 TEST_CASE("MoveConnection_WhenItLeavesAnUndeclaredFolderEmpty_KeepsThatFolder")
@@ -352,7 +352,7 @@ TEST_CASE("SetFolderLook_WhenDefaultClientIsUnknown_Refuses")
     CHECK(
         SetFolderLook(catalog, FolderPath::Parse(L"Recette"), FolderLook{std::nullopt, L"IC11"}).has_value());
     CHECK(SetFolderLook(catalog, FolderPath::Parse(L"Development"), FolderLook{}).has_value());
-    CHECK(catalog.folders[2].defaultClient.empty());
+    CHECK(catalog.folders.at(2).defaultClient.empty());
 }
 
 TEST_CASE("SetConnectionClient_WhenClientIsKnown_SetsClientAndTrimmedNlsLang")
@@ -362,8 +362,8 @@ TEST_CASE("SetConnectionClient_WhenClientIsKnown_SetsClientAndTrimmedNlsLang")
     CHECK_FALSE(
         SetConnectionClient(catalog, 2, ConnectionClient{L"IC19", L" FRENCH_FRANCE.AL32UTF8 "}).has_value());
 
-    CHECK(catalog.connections[2].client == L"IC19");
-    CHECK(catalog.connections[2].nlsLang == L"FRENCH_FRANCE.AL32UTF8");
+    CHECK(catalog.connections.at(2).client == L"IC19");
+    CHECK(catalog.connections.at(2).nlsLang == L"FRENCH_FRANCE.AL32UTF8");
 }
 
 TEST_CASE("SetConnectionClient_WhenClientIsUnknown_Refuses")
@@ -371,7 +371,7 @@ TEST_CASE("SetConnectionClient_WhenClientIsUnknown_Refuses")
     HubCatalog catalog = Sample();
 
     CHECK(SetConnectionClient(catalog, 2, ConnectionClient{L"IC11", L""}).has_value());
-    CHECK(catalog.connections[2].client.empty());
+    CHECK(catalog.connections.at(2).client.empty());
 }
 
 TEST_CASE("SaveOracleClient_WhenNewNameIsFree_AddsTheClient")
@@ -381,7 +381,7 @@ TEST_CASE("SaveOracleClient_WhenNewNameIsFree_AddsTheClient")
     CHECK_FALSE(SaveOracleClient(catalog, L"", Client(L" IC21 ")).has_value());
 
     REQUIRE(catalog.clients.size() == 3);
-    CHECK(catalog.clients[2].name == L"IC21");
+    CHECK(catalog.clients.at(2).name == L"IC21");
 }
 
 TEST_CASE("SaveOracleClient_WhenNameIsTaken_Refuses")
@@ -405,21 +405,21 @@ TEST_CASE("SaveOracleClient_WhenNameIsBlankOrOriginalIsGone_Refuses")
 TEST_CASE("SaveOracleClient_WhenClientIsRenamed_CarriesTheNameToItsUsers")
 {
     HubCatalog catalog = Sample();
-    catalog.connections[0].client = L"IC19";
-    catalog.folders[0].defaultClient = L"IC19";
+    catalog.connections.at(0).client = L"IC19";
+    catalog.folders.at(0).defaultClient = L"IC19";
 
     CHECK_FALSE(SaveOracleClient(catalog, L"IC19", Client(L"Instant Client 19")).has_value());
 
-    CHECK(catalog.clients[0].name == L"Instant Client 19");
-    CHECK(catalog.connections[0].client == L"Instant Client 19");
-    CHECK(catalog.folders[0].defaultClient == L"Instant Client 19");
+    CHECK(catalog.clients.at(0).name == L"Instant Client 19");
+    CHECK(catalog.connections.at(0).client == L"Instant Client 19");
+    CHECK(catalog.folders.at(0).defaultClient == L"Instant Client 19");
 }
 
 TEST_CASE("RemoveOracleClient_WhenUsed_RefusesAndNamesTheUsers")
 {
     HubCatalog catalog = Sample();
-    catalog.connections[2].client = L"IC23";
-    catalog.folders[1].defaultClient = L"IC23";
+    catalog.connections.at(2).client = L"IC23";
+    catalog.folders.at(1).defaultClient = L"IC23";
 
     const auto refusal = RemoveOracleClient(catalog, L"IC23");
 
@@ -437,5 +437,5 @@ TEST_CASE("RemoveOracleClient_WhenUnused_RemovesIt")
     CHECK(RemoveOracleClient(catalog, L"IC23").has_value());
 
     REQUIRE(catalog.clients.size() == 1);
-    CHECK(catalog.clients[0].name == L"IC19");
+    CHECK(catalog.clients.at(0).name == L"IC19");
 }

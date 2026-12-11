@@ -539,7 +539,7 @@ TEST_CASE_TEMPLATE("Erase_WhenTheHeadOfExternalText_AdvancesThePointer", T, char
     s.erase(0, 2);
 
     CHECK(Contents(s) == Str<T>("cdef"));
-    CHECK(s.data() == &external[2]);
+    CHECK(s.data() == &external.at(2));
     CHECK(s.capacity() == 0);
 }
 

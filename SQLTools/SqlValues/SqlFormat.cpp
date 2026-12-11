@@ -111,8 +111,11 @@ public:
             return std::nullopt;
         }
         const std::size_t next = m_position + 2;
-        if (next < m_picture.size() && '1' <= m_picture[next] && m_picture[next] <= '9') {
-            return FractionToken{static_cast<std::size_t>(m_picture[next] - '0'), 3, true};
+        if (next < m_picture.size()) {
+            const char digit = m_picture.at(next);
+            if ('1' <= digit && digit <= '9') {
+                return FractionToken{static_cast<std::size_t>(digit - '0'), 3, true};
+            }
         }
         return FractionToken{};
     }
@@ -126,12 +129,12 @@ public:
     // A literal + or - written just before the current element is that element's sign.
     [[nodiscard]] bool FollowsSign() const
     {
-        return 0 < m_position && ('+' == m_picture[m_position - 1] || '-' == m_picture[m_position - 1]);
+        return 0 < m_position && ('+' == m_picture.at(m_position - 1) || '-' == m_picture.at(m_position - 1));
     }
 
     bool CopyQuoted(std::string& out)
     {
-        if ('"' != m_picture[m_position]) {
+        if ('"' != m_picture.at(m_position)) {
             return false;
         }
         const std::size_t close = m_picture.find('"', m_position + 1);
@@ -145,7 +148,7 @@ public:
 
     char Take()
     {
-        const char c = m_picture[m_position];
+        const char c = m_picture.at(m_position);
         ++m_position;
         return c;
     }
@@ -335,7 +338,7 @@ LetterCase CaseOf(std::string_view element)
     if (element.empty() || IsLower(element.front())) {
         return LetterCase::Lower;
     }
-    return 1 < element.size() && IsLower(element[1]) ? LetterCase::Capitalized : LetterCase::Upper;
+    return 1 < element.size() && IsLower(element.at(1)) ? LetterCase::Capitalized : LetterCase::Upper;
 }
 
 // How an element is written: the case of its name, and FM, which drops the padding of names and the
@@ -861,7 +864,7 @@ std::string AddOne(std::string digits)
     if (std::string::npos == last) {
         return '1' + std::string(digits.size(), '0');
     }
-    ++digits[last];
+    ++digits.at(last);
     std::fill(std::next(digits.begin(), static_cast<std::ptrdiff_t>(last) + 1), digits.end(), '0');
     return digits;
 }
@@ -872,7 +875,7 @@ std::string RoundHalfUp(std::string digits, std::size_t keep)
     if (digits.size() < keep) {
         digits.resize(keep, '0');
     }
-    const bool up = digits.size() > keep && digits[keep] >= '5';
+    const bool up = digits.size() > keep && digits.at(keep) >= '5';
     digits.resize(keep);
     return up ? AddOne(digits) : digits;
 }
@@ -926,7 +929,7 @@ std::string IntegerPart(const std::string& integer, const NumberModel& model, bo
     }
     std::string out;
     for (std::size_t position = start; position < width; ++position) {
-        out += digits[position];
+        out += digits.at(position);
         if (position + 1 < width) {
             out += SeparatorAfter(model, position + 1);
         }
@@ -1130,8 +1133,8 @@ std::string SqlFormat::FormatIntervalYm(const SqlIntervalYm& v) const
     fields.values = {std::abs(v.years), std::abs(v.months), 0, 0};
     fields.negative = v.years < 0 || v.months < 0;
     if (m_intervalYmFormat.empty()) {
-        return (fields.negative ? "-" : "+") + std::to_string(fields.values[0]) + '-' +
-               PaddedDecimal(fields.values[1], Width{2});
+        return (fields.negative ? "-" : "+") + std::to_string(fields.values.at(0)) + '-' +
+               PaddedDecimal(fields.values.at(1), Width{2});
     }
     return RenderInterval(m_intervalYmFormat, YearMonthTokens, fields);
 }
@@ -1143,10 +1146,10 @@ std::string SqlFormat::FormatIntervalDs(const SqlIntervalDs& v) const
     fields.nanoseconds = std::abs(v.fsec);
     fields.negative = v.days < 0 || v.hours < 0 || v.minutes < 0 || v.seconds < 0 || v.fsec < 0;
     if (m_intervalDsFormat.empty()) {
-        return (fields.negative ? "-" : "+") + std::to_string(fields.values[0]) + ' ' +
-               PaddedDecimal(fields.values[1], Width{2}) + ':' + PaddedDecimal(fields.values[2], Width{2}) +
-               ':' + PaddedDecimal(fields.values[3], Width{2}) + '.' +
-               PaddedDecimal(std::abs(v.fsec), Width{9});
+        return (fields.negative ? "-" : "+") + std::to_string(fields.values.at(0)) + ' ' +
+               PaddedDecimal(fields.values.at(1), Width{2}) + ':' +
+               PaddedDecimal(fields.values.at(2), Width{2}) + ':' +
+               PaddedDecimal(fields.values.at(3), Width{2}) + '.' + PaddedDecimal(std::abs(v.fsec), Width{9});
     }
     return RenderInterval(m_intervalDsFormat, DaySecondTokens, fields);
 }
@@ -1160,8 +1163,8 @@ std::string SqlFormat::FormatRaw(std::string_view bytes) const
     out.reserve(bytes.size() * 2);
     for (const char byte : bytes) {
         const unsigned value = static_cast<unsigned char>(byte);
-        out += HexDigits[value >> 4U];
-        out += HexDigits[value & 0x0FU];
+        out += HexDigits.at(value >> 4U);
+        out += HexDigits.at(value & 0x0FU);
     }
     return out;
 }

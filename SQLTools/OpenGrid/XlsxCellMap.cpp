@@ -206,7 +206,7 @@ std::string Utf8Cut(const std::string& s, std::size_t maxChars, bool& cut)
     std::size_t chars = 0;
     std::size_t pos = 0;
     while (pos < s.size() && chars < maxChars) {
-        const std::size_t width = Utf8Width(static_cast<unsigned char>(s[pos]));
+        const std::size_t width = Utf8Width(static_cast<unsigned char>(s.at(pos)));
         if (pos + width > s.size()) {
             break; // a truncated tail: stop in front of it rather than emit half of it
         }

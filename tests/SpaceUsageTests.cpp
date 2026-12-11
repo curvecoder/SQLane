@@ -85,16 +85,16 @@ TEST_CASE("ReadSpaceUsage_WhenTablespacesAreListed_ReadsTheirContentsAndSizes")
     const SpaceUsage usage = ReadSpaceUsage(session, 20);
 
     REQUIRE(usage.tablespaces.size() == 3);
-    const TablespaceSpace& temp = usage.tablespaces[0];
+    const TablespaceSpace& temp = usage.tablespaces.at(0);
     CHECK(temp.name == "TEMP");
     CHECK(temp.contents == TablespaceContents::Temporary);
     CHECK_FALSE(temp.bigfile);
     CHECK(temp.allocatedBytes == 100 * MB);
     CHECK(temp.usedBytes == 2 * MB);
     CHECK(temp.maxBytes == 34359721984ULL);
-    CHECK(usage.tablespaces[1].contents == TablespaceContents::Undo);
-    CHECK(usage.tablespaces[2].contents == TablespaceContents::Permanent);
-    CHECK(usage.tablespaces[2].bigfile);
+    CHECK(usage.tablespaces.at(1).contents == TablespaceContents::Undo);
+    CHECK(usage.tablespaces.at(2).contents == TablespaceContents::Permanent);
+    CHECK(usage.tablespaces.at(2).bigfile);
 }
 
 TEST_CASE("ReadSpaceUsage_WhenATablespaceHasNoFile_ReadsZeroSizes")
@@ -108,9 +108,9 @@ TEST_CASE("ReadSpaceUsage_WhenATablespaceHasNoFile_ReadsZeroSizes")
     const SpaceUsage usage = ReadSpaceUsage(session, 20);
 
     REQUIRE(usage.tablespaces.size() == 1);
-    CHECK(usage.tablespaces[0].allocatedBytes == 0);
-    CHECK(usage.tablespaces[0].usedBytes == 0);
-    CHECK(usage.tablespaces[0].maxBytes == 0);
+    CHECK(usage.tablespaces.at(0).allocatedBytes == 0);
+    CHECK(usage.tablespaces.at(0).usedBytes == 0);
+    CHECK(usage.tablespaces.at(0).maxBytes == 0);
 }
 
 namespace {
@@ -154,12 +154,12 @@ TEST_CASE("ReadSpaceUsage_WhenSchemasAreListed_ReadsTheirSizeAndOrigin")
     const SpaceUsage usage = ReadSpaceUsage(session, 20);
 
     REQUIRE(usage.schemas.size() == 2);
-    const SchemaSpace& sys = usage.schemas[0];
+    const SchemaSpace& sys = usage.schemas.at(0);
     CHECK(sys.owner == "SYS");
     CHECK(sys.bytes == 1024 * MB);
     CHECK(sys.segments == 2500);
     CHECK(sys.oracleMaintained);
-    CHECK_FALSE(usage.schemas[1].oracleMaintained);
+    CHECK_FALSE(usage.schemas.at(1).oracleMaintained);
 }
 
 TEST_CASE("ReadSpaceUsage_WhenTheServerIsOlderThan12c_DoesNotAskWhichSchemasOracleMaintains")
@@ -189,7 +189,7 @@ TEST_CASE("ReadSpaceUsage_WhenSegmentsAreListed_ReadsThemAndBindsTheCount")
     const SpaceUsage usage = ReadSpaceUsage(session, 5);
 
     REQUIRE(usage.largestSegments.size() == 2);
-    const SegmentSpace& lob = usage.largestSegments[0];
+    const SegmentSpace& lob = usage.largestSegments.at(0);
     CHECK(lob.owner == "SQLT_TEST");
     CHECK(lob.name == "SYS_LOB0000073193C00002$$");
     CHECK(lob.partition.empty());
@@ -197,8 +197,8 @@ TEST_CASE("ReadSpaceUsage_WhenSegmentsAreListed_ReadsThemAndBindsTheCount")
     CHECK(lob.tablespace == "USERS");
     CHECK(lob.bytes == 8 * MB);
     CHECK(lob.lobColumn == "DOCS.BODY");
-    CHECK(usage.largestSegments[1].partition == "P2024");
-    CHECK(usage.largestSegments[1].lobColumn.empty());
+    CHECK(usage.largestSegments.at(1).partition == "P2024");
+    CHECK(usage.largestSegments.at(1).lobColumn.empty());
     const FakeQuery& query = session.Queries().back();
     REQUIRE(query.binds.count("limit") == 1);
     CHECK(query.binds.at("limit") == "5");

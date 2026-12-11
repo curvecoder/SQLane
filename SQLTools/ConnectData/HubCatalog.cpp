@@ -137,9 +137,10 @@ FolderNode BuildHubTree(const std::vector<FolderSettings>& declaredFolders,
     while (!pending.empty()) {
         FolderNode* node = pending.back();
         pending.pop_back();
-        std::stable_sort(
-            node->connections.begin(), node->connections.end(),
-            [&sortKeys](std::size_t left, std::size_t right) { return sortKeys[left] < sortKeys[right]; });
+        std::stable_sort(node->connections.begin(), node->connections.end(),
+                         [&sortKeys](std::size_t left, std::size_t right) {
+                             return sortKeys.at(left) < sortKeys.at(right);
+                         });
         std::transform(node->folders.begin(), node->folders.end(), std::back_inserter(pending),
                        [](FolderNode& folder) { return &folder; });
     }
@@ -154,10 +155,10 @@ FolderNode BuildHubTree(const std::vector<FolderSettings>& declaredFolders,
     };
     std::size_t first = 0;
     std::size_t end = search.size();
-    while (first < end && blank(search[first])) {
+    while (first < end && blank(search.at(first))) {
         ++first;
     }
-    while (end > first && blank(search[end - 1])) {
+    while (end > first && blank(search.at(end - 1))) {
         --end;
     }
     if (first == end) {
@@ -167,7 +168,7 @@ FolderNode BuildHubTree(const std::vector<FolderSettings>& declaredFolders,
     std::vector<std::size_t> kept;
     std::vector<HubConnection> matching;
     for (std::size_t index = 0; index < connections.size(); ++index) {
-        const HubConnection& connection = connections[index];
+        const HubConnection& connection = connections.at(index);
         if (Folded(LabelOf(connection)).find(wanted) != std::wstring::npos ||
             Folded(connection.folder.ToString()).find(wanted) != std::wstring::npos) {
             kept.push_back(index);
@@ -181,7 +182,7 @@ FolderNode BuildHubTree(const std::vector<FolderSettings>& declaredFolders,
         FolderNode* node = pending.back();
         pending.pop_back();
         std::transform(node->connections.begin(), node->connections.end(), node->connections.begin(),
-                       [&kept](std::size_t index) { return kept[index]; });
+                       [&kept](std::size_t index) { return kept.at(index); });
         std::transform(node->folders.begin(), node->folders.end(), std::back_inserter(pending),
                        [](FolderNode& folder) { return &folder; });
     }

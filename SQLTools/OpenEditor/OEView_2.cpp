@@ -397,17 +397,17 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
             extGutterRc.bottom = stdGutterRc.bottom;
 
             // Unparsed-tail band, filled FIRST so it sits under the error fill and the guides.
-            if (m_statusMap[line].unparsed)
+            if (m_statusMap.At(line).unparsed)
                 dc.FillSolidRect(&extGutterRc, m_paintAccessories->m_UnparsedBandBackground);
 
-            if (m_statusMap[line].syntaxError)
+            if (m_statusMap.At(line).syntaxError)
                 dc.FillSolidRect(&extGutterRc, m_paintAccessories->m_ErrorHighlightingBackground);
 
             // Level guides are the non-folding rendering of the outline; with folding
             // on the connectors drawn after this loop replace them.
             if (!pFolds)
             {
-                if (int level = m_statusMap[line].level)
+                if (int level = m_statusMap.At(line).level)
                 {
                     const int indent = ExtSynLineIndent();
                     int lim2 = min(EXT_SYN_NESTED_LIMIT, level);
@@ -415,11 +415,11 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
                         dc.MoveTo(extGutterRc.left + i2 * indent, extGutterRc.top);
                         dc.LineTo(extGutterRc.left + i2 * indent, extGutterRc.bottom);
 
-                        if (level - m_statusMap[line].beginCounter < i2) {
+                        if (level - m_statusMap.At(line).beginCounter < i2) {
                             dc.MoveTo(extGutterRc.left + i2 * indent, extGutterRc.top);
                             dc.LineTo(extGutterRc.left + (i2+1) * indent, extGutterRc.top);
                         }
-                        if (level - m_statusMap[line].endCounter < i2) {
+                        if (level - m_statusMap.At(line).endCounter < i2) {
                             dc.MoveTo(extGutterRc.left + i2 * indent, extGutterRc.bottom-1);
                             dc.LineTo(extGutterRc.left + (i2+1) * indent, extGutterRc.bottom-1);
                         }
@@ -432,7 +432,7 @@ void COEditorView::DrawVertRuler (CDC& realDc, const CRect& rc, int start, int e
             // cannot be mistaken for a vertical level guide. Outside the BtnShadowPen
             // scope above because it wants its own colour. `right` stops one pixel
             // short of the separator, LineTo excluding its endpoint.
-            if (m_statusMap[line].unparsedBoundary)
+            if (m_statusMap.At(line).unparsedBoundary)
             {
                 CPen* pOrgPen3 = dc.SelectObject(&m_paintAccessories->m_UnparsedBandPen);
 

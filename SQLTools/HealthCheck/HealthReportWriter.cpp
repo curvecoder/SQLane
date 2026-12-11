@@ -163,7 +163,7 @@ void WriteSummary(std::ostream& out, const std::vector<CheckResult>& results, Na
         out << "Most severe findings:\n\n";
         const std::size_t listed = std::min(findings.size(), SummaryFindings);
         for (std::size_t index = 0; index < listed; ++index) {
-            const Finding& finding = *findings[index];
+            const Finding& finding = *findings.at(index);
             out << "- **" << SeverityLabel(finding.severity) << "**: " << finding.title << " ("
                 << ObjectText(finding.object, masker) << ")\n";
         }

@@ -72,7 +72,7 @@ std::optional<int> DigitsValue(std::wstring_view digits)
 
 std::optional<LogDate> ParseDate(std::wstring_view text)
 {
-    if (text.size() != DateLength || text[4] != L'-' || text[7] != L'-') {
+    if (text.size() != DateLength || text.at(4) != L'-' || text.at(7) != L'-') {
         return std::nullopt;
     }
 
@@ -108,7 +108,7 @@ const char* LevelText(LogLevel level)
 // /connect=, /c=, -conn= and so on: the option takes any leading part of its name.
 bool IsConnectOption(std::wstring_view token)
 {
-    if (token.size() < 3 || (token[0] != L'/' && token[0] != L'-')) {
+    if (token.size() < 3 || (token.front() != L'/' && token.front() != L'-')) {
         return false;
     }
 
@@ -154,7 +154,7 @@ std::int64_t LogDate::DayNumber() const
     const std::int64_t era = year / 400;
     const std::int64_t yearOfEra = year - (era * 400);
     const std::int64_t month = m_month > 2 ? m_month - 3 : m_month + 9;
-    const std::int64_t dayOfYear = ((153 * month + 2) / 5) + m_day - 1;
+    const std::int64_t dayOfYear = (((153 * month) + 2) / 5) + m_day - 1;
     const std::int64_t dayOfEra = (yearOfEra * 365) + (yearOfEra / 4) - (yearOfEra / 100) + dayOfYear;
     return (era * 146097) + dayOfEra - 719468;
 }
@@ -190,7 +190,7 @@ std::wstring ActivityLogFileName(std::wstring_view program, const LogDate& date)
 std::optional<LogDate> ActivityLogDateOf(std::wstring_view program, std::wstring_view fileName)
 {
     const std::size_t length = program.size() + 1 + DateLength + LogExtension.size();
-    if (fileName.size() != length || fileName[program.size()] != L'-' ||
+    if (fileName.size() != length || fileName.at(program.size()) != L'-' ||
         !SameLetters(fileName.substr(0, program.size()), program) ||
         !SameLetters(fileName.substr(length - LogExtension.size()), LogExtension)) {
         return std::nullopt;

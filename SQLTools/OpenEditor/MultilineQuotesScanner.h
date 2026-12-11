@@ -148,7 +148,7 @@ private:
     public:
         void Clear();
         void Mark(wchar_t ch, QuoteOpening kind);
-        [[nodiscard]] std::uint8_t operator[](wchar_t ch) const;
+        [[nodiscard]] std::uint8_t KindsOf(wchar_t ch) const;
 
     private:
         std::array<std::uint8_t, 256> m_latin1{};

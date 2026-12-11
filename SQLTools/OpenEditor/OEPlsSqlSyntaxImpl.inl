@@ -97,17 +97,17 @@ namespace OpenEditor
             if (typeid(*this) != typeid(ExpressionNode))
             {
                 if (line <= begin && begin < line + count) 
-                    statusMap[begin].beginCounter++;
+                    statusMap.At(begin).beginCounter++;
 
                 if (line <= end && end < line + count) 
-                    statusMap[end].endCounter++;
+                    statusMap.At(end).endCounter++;
                 
                 for (int i = max(begin, line), limit = min(end + 1, line + count); i < limit; i++)
                 {
-                    statusMap[i].level++;
-                    //TRACE("i=%d, statusMap[i].level=%d\n",  i,  statusMap[i].level);
+                    statusMap.At(i).level++;
+                    //TRACE("i=%d, statusMap.At(i).level=%d\n",  i,  statusMap.At(i).level);
                     if (IsFailed() && GeFailureLine() <= i) 
-                        statusMap[i].syntaxError = true;
+                        statusMap.At(i).syntaxError = true;
                 }
             }
 

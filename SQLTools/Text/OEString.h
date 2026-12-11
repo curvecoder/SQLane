@@ -68,7 +68,7 @@ public:
         if (pos >= length()) {
             ThrowOutOfRange("OEString<T>::at");
         }
-        return m_text[pos];
+        return m_text.at(pos);
     }
 
     // Not terminated; null for a string that never had text, or whose text was released.
@@ -119,7 +119,7 @@ public:
     {
         const size_type oldLength = length();
         [[maybe_unused]] const Buffer previous = PrepareChange(oldLength + 1);
-        (*m_owned)[oldLength] = ch;
+        m_owned->at(oldLength) = ch;
         SetLength(oldLength + 1);
     }
 
@@ -165,7 +165,7 @@ public:
             ThrowOutOfRange("OEString<T>::replace");
         }
         [[maybe_unused]] const Buffer previous = PrepareChange(length());
-        (*m_owned)[pos] = ch;
+        m_owned->at(pos) = ch;
     }
 
     void erase(size_type from, size_type count = maxlen)

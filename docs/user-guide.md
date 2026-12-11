@@ -123,7 +123,7 @@ The help describes the editor's shortcuts: press `F1` and search for "Keyboard s
 
 ### Prerequisites
 
-- Visual Studio 2022 with the **Desktop development with C++** workload, toolset v143, and the **C++ MFC for latest v143 build tools (x86 & x64)** component.
+- Visual Studio 2026 with the **Desktop development with C++** workload, toolset v145, and the **C++ MFC for latest v145 build tools (x86 & x64)** component.
 - The SDK of an Oracle Instant Client (the `sdk` folder of the "SDK" package), pointed to by the `SQLTOOLS_OCI_SDK` environment variable.
 - HTML Help Workshop (`hhc.exe` on `PATH`), to build the help file.
 
