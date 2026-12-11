@@ -44,7 +44,7 @@ struct PlSqlKeyword {
     std::string_view keyword;
 };
 
-constexpr std::array<PlSqlKeyword, 55> Keywords{{
+constexpr std::array<PlSqlKeyword, 61> Keywords{{
     PlSqlKeyword{EToken::etDECLARE, "DECLARE"},
     PlSqlKeyword{EToken::etFUNCTION, "FUNCTION"},
     PlSqlKeyword{EToken::etPROCEDURE, "PROCEDURE"},
@@ -100,6 +100,12 @@ constexpr std::array<PlSqlKeyword, 55> Keywords{{
     PlSqlKeyword{EToken::etCOMPILE, "COMPILE"},
     PlSqlKeyword{EToken::etNAMED, "NAMED"},
     PlSqlKeyword{EToken::etWITH, "WITH"},
+    PlSqlKeyword{EToken::etVIEW, "VIEW"},
+    PlSqlKeyword{EToken::etFORCE, "FORCE"},
+    PlSqlKeyword{EToken::etNO, "NO"},
+    PlSqlKeyword{EToken::etEDITIONABLE, "EDITIONABLE"},
+    PlSqlKeyword{EToken::etNONEDITIONABLE, "NONEDITIONABLE"},
+    PlSqlKeyword{EToken::etEDITIONING, "EDITIONING"},
 }};
 
 constexpr std::size_t MaxSequenceLength = 8;
@@ -111,7 +117,7 @@ struct RecognitionSequence {
     std::array<EToken, MaxSequenceLength> tokens{};
 };
 
-constexpr std::array<RecognitionSequence, 27> Sequences{{
+constexpr std::array<RecognitionSequence, 35> Sequences{{
     RecognitionSequence{SqlStatementType::WithQuery12c, {EToken::etWITH, EToken::etPROCEDURE}},
     RecognitionSequence{SqlStatementType::WithQuery12c, {EToken::etWITH, EToken::etFUNCTION}},
     RecognitionSequence{SqlStatementType::Block, {EToken::etLESS, EToken::etLESS}},
@@ -158,6 +164,15 @@ constexpr std::array<RecognitionSequence, 27> Sequences{{
     RecognitionSequence{SqlStatementType::Java,
                         {EToken::etCREATE, EToken::etAND, EToken::etCOMPILE, EToken::etJAVA}},
     RecognitionSequence{SqlStatementType::Java, {EToken::etCREATE, EToken::etJAVA}},
+    RecognitionSequence{SqlStatementType::View, {EToken::etCREATE, EToken::etVIEW}},
+    RecognitionSequence{SqlStatementType::View,
+                        {EToken::etCREATE, EToken::etOR, EToken::etREPLACE, EToken::etVIEW}},
+    RecognitionSequence{SqlStatementType::AlterUnit, {EToken::etALTER, EToken::etVIEW}},
+    RecognitionSequence{SqlStatementType::AlterUnit, {EToken::etALTER, EToken::etPROCEDURE}},
+    RecognitionSequence{SqlStatementType::AlterUnit, {EToken::etALTER, EToken::etFUNCTION}},
+    RecognitionSequence{SqlStatementType::AlterUnit, {EToken::etALTER, EToken::etPACKAGE}},
+    RecognitionSequence{SqlStatementType::AlterUnit, {EToken::etALTER, EToken::etTRIGGER}},
+    RecognitionSequence{SqlStatementType::AlterUnit, {EToken::etALTER, EToken::etTYPE}},
 }};
 
 std::size_t LengthOf(const RecognitionSequence& sequence)
@@ -206,7 +221,7 @@ struct TypeTraits {
     bool compilationErrors = false;
 };
 
-constexpr std::array<TypeTraits, 12> Traits{{
+constexpr std::array<TypeTraits, 14> Traits{{
     {SqlStatementType::Sql, "SQL", false, false},
     {SqlStatementType::WithQuery12c, "WITH_QUERY_12C", false, false},
     {SqlStatementType::Block, "BLOCK", true, false},
@@ -219,6 +234,8 @@ constexpr std::array<TypeTraits, 12> Traits{{
     {SqlStatementType::TypeBody, "TYPE BODY", true, true},
     {SqlStatementType::Java, "JAVA", false, true},
     {SqlStatementType::JavaSource, "JAVA SOURCE", false, true},
+    {SqlStatementType::View, "VIEW", false, true},
+    {SqlStatementType::AlterUnit, "ALTER", false, false},
 }};
 
 constexpr bool TraitsFollowTheTypes()
@@ -242,11 +259,41 @@ bool EndsStatement(SqlStatementType type, EToken token)
     if (token == EToken::etEOS) {
         return true;
     }
-    if (type == SqlStatementType::Sql) {
+    if (type == SqlStatementType::Sql || type == SqlStatementType::View ||
+        type == SqlStatementType::AlterUnit) {
         return token == EToken::etSEMICOLON;
     }
     // A query declaring functions contains semicolons and is read up to the slash, even at the end of file.
     return type != SqlStatementType::WithQuery12c && token == EToken::etEOF;
+}
+
+// The words between CREATE [OR REPLACE] and the type of a view or a unit: [NO] FORCE, EDITIONABLE,
+// NONEDITIONABLE, EDITIONING. They change nothing the analyser reads.
+bool IsCreateModifier(EToken token)
+{
+    return token == EToken::etFORCE || token == EToken::etNO || token == EToken::etEDITIONABLE ||
+           token == EToken::etNONEDITIONABLE || token == EToken::etEDITIONING;
+}
+
+// The type of the unit an ALTER names, as ALL_OBJECTS names it.
+const char* AlteredUnitType(EToken token)
+{
+    switch (token) {
+    case EToken::etVIEW:
+        return "VIEW";
+    case EToken::etPROCEDURE:
+        return "PROCEDURE";
+    case EToken::etFUNCTION:
+        return "FUNCTION";
+    case EToken::etPACKAGE:
+        return "PACKAGE";
+    case EToken::etTRIGGER:
+        return "TRIGGER";
+    case EToken::etTYPE:
+        return "TYPE";
+    default:
+        return nullptr;
+    }
 }
 
 bool StartsTriggerBody(EToken token)
@@ -274,6 +321,7 @@ void PlSqlAnalyser::Clear()
     m_firstNameToken = Token();
     m_secondNameToken = Token();
     m_lastToken = EToken::etNONE;
+    m_compiles = false;
 }
 
 const char* PlSqlAnalyser::GetSqlType() const
@@ -300,6 +348,14 @@ std::optional<ProgramUnitName> PlSqlAnalyser::GetProgramUnitName() const
         return ProgramUnitName{Token(), m_firstNameToken};
     }
     return std::nullopt;
+}
+
+const char* PlSqlAnalyser::GetCompiledUnitType() const
+{
+    if (m_sqlType != SqlStatementType::AlterUnit || !m_compiles || m_tokens.size() < 2) {
+        return nullptr;
+    }
+    return AlteredUnitType(m_tokens.at(1).token);
 }
 
 Token PlSqlAnalyser::GetCompilationErrorBaseToken() const
@@ -349,6 +405,9 @@ void PlSqlAnalyser::PutToken(const Token& token)
 
 void PlSqlAnalyser::RecognizeType(const Token& token)
 {
+    if (!m_tokens.empty() && m_tokens.front().token == EToken::etCREATE && IsCreateModifier(token.token)) {
+        return;
+    }
     // An exact match is not final: a longer sequence may follow (CREATE PACKAGE, then BODY).
     m_tokens.push_back(token);
     if (Recognize(m_tokens).match != Match::None) {
@@ -377,11 +436,16 @@ void PlSqlAnalyser::RecognizeName(const Token& token)
         m_secondNameToken = token;
         return;
     }
+    // The word after the name may already end the statement, or be the COMPILE of an ALTER.
     m_state = State::Pending;
+    FindEndOfStatement(token);
 }
 
 void PlSqlAnalyser::FindEndOfStatement(const Token& token)
 {
+    if (m_sqlType == SqlStatementType::AlterUnit && token.token == EToken::etCOMPILE) {
+        m_compiles = true;
+    }
     if (m_sqlType == SqlStatementType::Trigger && m_tokens.back().token == EToken::etTRIGGER &&
         StartsTriggerBody(token.token)) {
         m_tokens.push_back(token);

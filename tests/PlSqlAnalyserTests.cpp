@@ -76,7 +76,7 @@ TEST_CASE("getTokenMap_WhenWordIsAKeyword_MapsOnlyTheFullWord")
     CHECK(Keyword("COMPOUND") == EToken::etCOMPOUND);
     CHECK(Keyword("BEGI") == EToken::etNONE);
     CHECK(Keyword("TABLE") == EToken::etNONE);
-    CHECK(PlSqlAnalyser::getTokenMap()->size() == 55);
+    CHECK(PlSqlAnalyser::getTokenMap()->size() == 61);
 }
 
 TEST_CASE("getTokenMap_WhenWordIsADelimiter_MapsTheCharacter")
@@ -347,4 +347,76 @@ TEST_CASE("Clear_AfterAColon_DoesNotTakeTheNextWordForABindVariable")
     statement.Lines({"select y from dual;"});
 
     CHECK(statement.BindVariables().empty());
+}
+
+// Views and ALTER ... COMPILE, whose errors the worksheet shows since 2026-12-11.
+
+TEST_CASE("PutToken_WhenAForceViewIsCreated_RecognizesTheViewAndItsName")
+{
+    Statement statement;
+
+    statement.Lines({"create or replace force view app.order_totals as", "select 1 x from dual;"});
+
+    CHECK(statement.State() == "VIEW done");
+    CHECK(statement.Name() == "APP.ORDER_TOTALS");
+    CHECK(statement.BaseToken() == "VIEW");
+    CHECK(statement.EndToken() == EToken::etSEMICOLON);
+    CHECK(statement.Analyser().mayHaveCompilationErrors());
+    CHECK_FALSE(statement.Analyser().mustHaveClosingSemicolon());
+}
+
+TEST_CASE("PutToken_WhenAViewHasEditionAndNoForceModifiers_SkipsThem")
+{
+    Statement statement;
+
+    statement.Lines({"create or replace no force editionable editioning view v as select 1 x from dual;"});
+
+    CHECK(statement.State() == "VIEW done");
+    CHECK(statement.Name() == "V");
+}
+
+TEST_CASE("PutToken_WhenAnEditionablePackageIsCreated_RecognizesThePackage")
+{
+    Statement statement;
+
+    statement.Lines({"create or replace editionable package p is", "end;", "/"});
+
+    CHECK(statement.State() == "PACKAGE done");
+    CHECK(statement.Name() == "P");
+}
+
+TEST_CASE("GetCompiledUnitType_WhenAlterViewCompiles_ReturnsView")
+{
+    Statement statement;
+
+    statement.Lines({"alter view app.order_totals compile;"});
+
+    CHECK(statement.State() == "ALTER done");
+    CHECK(statement.Name() == "APP.ORDER_TOTALS");
+    REQUIRE(statement.Analyser().GetCompiledUnitType() != nullptr);
+    CHECK(std::string(statement.Analyser().GetCompiledUnitType()) == "VIEW");
+    CHECK_FALSE(statement.Analyser().mayHaveCompilationErrors());
+}
+
+TEST_CASE("GetCompiledUnitType_WhenAlterPackageCompilesItsBody_ReturnsPackage")
+{
+    Statement statement;
+
+    statement.Lines({"alter package payroll compile body;"});
+
+    REQUIRE(statement.Analyser().GetCompiledUnitType() != nullptr);
+    CHECK(std::string(statement.Analyser().GetCompiledUnitType()) == "PACKAGE");
+}
+
+TEST_CASE("GetCompiledUnitType_WhenAlterDoesNotCompile_ReturnsNull")
+{
+    Statement view;
+    Statement table;
+
+    view.Lines({"alter view v read only;"});
+    table.Lines({"alter table t add (n number);"});
+
+    CHECK(view.State() == "ALTER done");
+    CHECK(view.Analyser().GetCompiledUnitType() == nullptr);
+    CHECK(table.Analyser().GetCompiledUnitType() == nullptr);
 }

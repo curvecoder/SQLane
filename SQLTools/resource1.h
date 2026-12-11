@@ -33,6 +33,7 @@
 #define IDR_ES_FOLDER_OPTIONS           169
 #define IDI_ICONQUESTION                170
 #define IDD_CONFIRMATION                171
+#define IDD_COMPILATION_ERRORS          280
 #define IDI_FILTER                      171
 #define IDI_SETTINGS                    172
 #define IDD_CONNECT_DIALOG              173
@@ -267,6 +268,9 @@
 #define IDC_GOO2_QUOTE_ESC_CHAR         1368
 #define IDC_GOO2_PREFIX_CHAR            1369
 #define ID_CNF_ALL                      1370
+#define IDC_CE_SUMMARY                  1440
+#define IDC_CE_LIST                     1441
+#define IDC_CE_COPY                     1442
 #define IDC_GOO2_ROOT_ELEMENT           1370
 #define IDC_GOO2_RECORD_ELEMENT         1371
 #define IDC_DBSP_SQLPLUS_COMPATIBILITY  1372
@@ -615,7 +619,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_3D_CONTROLS                     1
-#define _APS_NEXT_RESOURCE_VALUE        280
+#define _APS_NEXT_RESOURCE_VALUE        281
 #define _APS_NEXT_COMMAND_VALUE         38291
 #define _APS_NEXT_CONTROL_VALUE         1424
 #define _APS_NEXT_SYMED_VALUE           101

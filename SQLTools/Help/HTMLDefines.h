@@ -228,6 +228,7 @@
 #define HIDD_ES_OPTION_PAGE                     0x200A3
 #define HIDD_TABLE_TRANSFOMER                   0x200A5
 #define HIDD_CONFIRMATION                       0x200AB
+#define HIDD_COMPILATION_ERRORS                 0x20118
 #define HIDD_CONNECT_DIALOG                     0x200AD
 #define HIDD_PROP_GRID_OUTPUT                   0x200AE
 #define HIDD_PROP_GRID_OUTPUT_CSV               0x200AF
@@ -303,7 +304,7 @@
 // OLE menu and aliases
 #define HID_OLE_VERB_1                          0x1E21F
 
-// Commands (HID_*) 
+// Commands (HID_*)
 #define HID_FILE_NEW                            0x1E100
 #define HID_FILE_OPEN                           0x1E101
 #define HID_FILE_CLOSE                          0x1E102

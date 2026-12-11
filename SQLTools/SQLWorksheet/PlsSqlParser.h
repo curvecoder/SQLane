@@ -223,6 +223,14 @@ enum class EToken : std::int16_t {
     etAFTER,
     etINSTEAD,
     etCOMPOUND,
+
+    // for views, edition modifiers and ALTER ... COMPILE
+    etVIEW,
+    etFORCE,
+    etNO,
+    etEDITIONABLE,
+    etNONEDITIONABLE,
+    etEDITIONING,
 };
 
 using TokenMap = std::map<std::string, EToken>;

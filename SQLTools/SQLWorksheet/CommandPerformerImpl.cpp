@@ -36,6 +36,8 @@
 #include <SqlValues/DisplayFormatting.h>
 #include <Controls/InputDlg.h>
 #include "ErrorLoader.h"
+#include "MetaDictionary/OciDictionarySession.h"
+#include "SchemaTools/CompilationErrors.h"
 #include "OpenGrid/GridRowIdEdit.h"
 #include "App/ConnectionTasks.h"
 #include "BindSource.h" // for BindVarHolder
@@ -176,6 +178,26 @@ void CommandPerformerImpl::DoExecuteSql (CommandParser& commandParser, const str
         {
             const CommandParser::CodeName unit = commandParser.GetCodeName();
             m_errors |= ErrorLoader::Load(m_proxy, m_connect, unit.owner.c_str(), unit.name.c_str(), unit.type.c_str(), commandParser.GetErrorBaseLine()) > 0;
+        }
+
+        // ALTER ... COMPILE succeeds even when the unit stays invalid; its errors refer to the stored source,
+        // so they are written on the line of the statement, each with its place in that source.
+        if (const std::optional<CommandParser::CodeName> compiled = commandParser.GetCompiledObject())
+        {
+            OraMetaDict::OciDictionarySession session(m_connect);
+            const SchemaTools::CompilationOutcome outcome = SchemaTools::ReadCompilationOutcome(
+                session, SchemaTools::CompiledObject{ compiled->owner, compiled->type, compiled->name });
+            const std::string name = (compiled->owner.empty() ? std::string() : compiled->owner + ".") + compiled->name;
+            for (const SchemaTools::CompilationError& error : outcome.errors)
+            {
+                const std::string place = SchemaTools::ErrorPlace(error);
+                m_proxy.PutError(error.type + " " + name + (place.empty() ? std::string() : ", " + place) + ": " + error.text,
+                                 commandParser.GetBaseLine(), -1, true);
+            }
+            if (!outcome.valid && outcome.errors.empty())
+                m_proxy.PutError(compiled->type + " " + name + " is invalid; Oracle recorded no error. Compile the objects it depends on, then compile it again.",
+                                 commandParser.GetBaseLine(), -1, true);
+            m_errors |= !outcome.valid;
         }
 
         if (n_SqlFunctionCode == OCI8::OFN_ALTER_SESSION)

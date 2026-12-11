@@ -775,6 +775,7 @@
     <ClInclude Include="DatabaseBrowser\DBBrowserGranteeList.h" />
     <ClInclude Include="DatabaseBrowser\DBBrowserIndexList.h" />
     <ClInclude Include="DatabaseBrowser\DbBrowserList.h" />
+    <ClInclude Include="DatabaseBrowser\CompilationErrorsDlg.h" />
     <ClInclude Include="DatabaseBrowser\DBBrowserRecyclebinList.h" />
     <ClInclude Include="DatabaseBrowser\DBBrowserSequenceList.h" />
     <ClInclude Include="DatabaseBrowser\DBBrowserSynonymList.h" />
@@ -930,6 +931,7 @@
     <ClInclude Include="HealthCheck\UserSchemaFilter.h" />
     <ClInclude Include="SchemaTools\ForeignKeyIndexScriptTask.h" />
     <ClInclude Include="SchemaTools\InvalidObjects.h" />
+    <ClInclude Include="SchemaTools\CompilationErrors.h" />
     <ClInclude Include="SchemaTools\RecompileScriptTask.h" />
     <ClInclude Include="Markdown\MarkdownPage.h" />
     <ClInclude Include="Markdown\MarkdownPreviewWnd.h" />
@@ -1531,6 +1533,7 @@
     <ClCompile Include="DatabaseBrowser\DBBrowserGranteeList.cpp" />
     <ClCompile Include="DatabaseBrowser\DBBrowserIndexList.cpp" />
     <ClCompile Include="DatabaseBrowser\DbBrowserList.cpp" />
+    <ClCompile Include="DatabaseBrowser\CompilationErrorsDlg.cpp" />
     <ClCompile Include="DatabaseBrowser\DBBrowserRecyclebinList.cpp" />
     <ClCompile Include="DatabaseBrowser\DBBrowserSequenceList.cpp" />
     <ClCompile Include="DatabaseBrowser\DBBrowserSynonymList.cpp" />
@@ -1946,6 +1949,12 @@
     </ClCompile>
     <ClCompile Include="SchemaTools\ForeignKeyIndexScriptTask.cpp" />
     <ClCompile Include="SchemaTools\InvalidObjects.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SchemaTools\CompilationErrors.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

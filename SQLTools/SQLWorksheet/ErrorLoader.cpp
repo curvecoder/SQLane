@@ -99,6 +99,14 @@ namespace ErrorLoader
         vector<comp_error>::iterator it = errors.begin();
         for (; it != errors.end(); ++it)
         {
+            // Oracle gives line 0 to the errors of a view, which have no place in its text: they go on the line
+            // of the statement, without a column.
+            if (it->line == 0)
+            {
+                it->line = line;
+                it->position = -1;
+                continue;
+            }
             it->line += line - 1;
             it->position -= 1;
         }

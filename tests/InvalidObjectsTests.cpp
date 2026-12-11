@@ -1,11 +1,13 @@
 #include "FakeDictionarySession.h"
 #include "HealthCheck/HealthReportWriter.h"
 #include "OCI8/ServerVersion.h"
+#include "SchemaTools/CompilationErrors.h"
 #include "SchemaTools/InvalidObjects.h"
 
 #include <doctest/doctest.h>
 
 #include <cstddef>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -58,8 +60,10 @@ std::size_t Count(const std::string& text, const std::string& part)
 TEST_CASE("ReadInvalidObjects_WhenTheDictionaryListsObjects_ReturnsOwnerTypeAndName")
 {
     FakeDictionarySession session(OCI8::esvServer19X);
-    session.AddRows(ObjectRows, {{FakeValue("APP"), FakeValue("VIEW"), FakeValue("ORDER_TOTALS")},
-                                 {FakeValue("HR"), FakeValue("PACKAGE BODY"), FakeValue("PAYROLL")}});
+    session.AddRows(ObjectRows, {{FakeValue("APP"), FakeValue("VIEW"), FakeValue("ORDER_TOTALS"), FakeValue(),
+                                  FakeValue(), FakeValue()},
+                                 {FakeValue("HR"), FakeValue("PACKAGE BODY"), FakeValue("PAYROLL"),
+                                  FakeValue(), FakeValue(), FakeValue()}});
 
     const std::vector<InvalidObject> objects = ReadInvalidObjects(session);
 
@@ -84,7 +88,64 @@ TEST_CASE("ReadInvalidObjects_Always_ReadsOnlyInvalidObjectsOfTheUserSchemas")
     CHECK(Contains(sql, "NOT LIKE 'BIN$%'"));
 }
 
+TEST_CASE("ReadInvalidObjects_WhenAnObjectHasErrors_KeepsTheFirstAndCountsThem")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows(
+        ObjectRows,
+        {{FakeValue("APP"), FakeValue("SYNONYM"), FakeValue("ORDERS"), FakeValue(), FakeValue(), FakeValue()},
+         {FakeValue("HR"), FakeValue("PACKAGE BODY"), FakeValue("PAYROLL"), FakeValue("12"), FakeValue("5"),
+          FakeValue("PLS-00201: identifier 'X' must be declared")},
+         {FakeValue("HR"), FakeValue("PACKAGE BODY"), FakeValue("PAYROLL"), FakeValue("12"), FakeValue("5"),
+          FakeValue("PL/SQL: Statement ignored")}});
+
+    const std::vector<InvalidObject> objects = ReadInvalidObjects(session);
+
+    REQUIRE(objects.size() == 2);
+    CHECK_FALSE(objects.at(0).firstError.has_value());
+    CHECK(objects.at(0).errorCount == 0);
+    REQUIRE(objects.at(1).firstError.has_value());
+    const SchemaTools::CompilationError& error =
+        objects.at(1).firstError.value_or(SchemaTools::CompilationError{});
+    CHECK(error.line == 12);
+    CHECK(error.position == 5);
+    CHECK(error.text == "PLS-00201: identifier 'X' must be declared");
+    CHECK(objects.at(1).errorCount == 2);
+}
+
+TEST_CASE("ReadInvalidObjects_OnOracle10gAndLater_JoinsOnlyTheErrors")
+{
+    FakeDictionarySession session(OCI8::esvServer19X);
+    session.AddRows(ObjectRows, {});
+
+    static_cast<void>(ReadInvalidObjects(session));
+
+    REQUIRE(session.Queries().size() == 1);
+    CHECK(Contains(session.Queries().at(0).sql, "LEFT JOIN dba_errors e"));
+    CHECK(Contains(session.Queries().at(0).sql, "e.attribute = 'ERROR'"));
+}
+
 // Writing.
+
+TEST_CASE("WriteRecompileScript_WhenAnObjectHasErrors_WritesTheFirstUnderItsSchema")
+{
+    InvalidObject payroll{"HR", "PACKAGE BODY", "PAYROLL"};
+    payroll.firstError = SchemaTools::CompilationError{"PACKAGE BODY", 12, 5, "PLS-00201: identifier 'X'"};
+    payroll.errorCount = 2;
+    InvalidObject totals{"HR", "VIEW", "ORDER_TOTALS"};
+    totals.firstError = SchemaTools::CompilationError{"VIEW", 0, 0, "ORA-00904: \"ZZ\": invalid\nidentifier"};
+    totals.errorCount = 1;
+
+    const std::string script = Script({payroll, totals, {"HR", "SYNONYM", "ORDERS"}});
+
+    CHECK(Contains(script,
+                   "-- HR: 3 objects (PACKAGE BODY PAYROLL, VIEW ORDER_TOTALS, SYNONYM ORDERS)\n"
+                   "--   PACKAGE BODY PAYROLL, line 12, column 5: PLS-00201: identifier 'X' (and 1 more "
+                   "error)\n"
+                   "--   VIEW ORDER_TOTALS: ORA-00904: \"ZZ\": invalid identifier\n"
+                   "BEGIN\n"));
+    CHECK_FALSE(Contains(script, "--   SYNONYM"));
+}
 
 TEST_CASE("WriteRecompileScript_WhenTwoSchemasHaveInvalidObjects_WritesOneBlockPerSchema")
 {

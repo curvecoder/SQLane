@@ -31,6 +31,9 @@ public:
         if (parser.MayHaveCompilationErrors()) {
             LogUnit(parser);
         }
+        if (const std::optional<CommandParser::CodeName> compiled = parser.GetCompiledObject()) {
+            Append("COMPILED " + compiled->owner + "." + compiled->name + " " + compiled->type);
+        }
         if (m_errorQuery.has_value()) {
             LogErrorPosition(parser, *m_errorQuery);
         }
@@ -702,6 +705,33 @@ TEST_CASE("GetCodeName_WhenNoProgramUnitIsRead_ReturnsEmptyNames")
     Worksheet sheet;
     const CommandParser::CodeName unit = sheet.Parser().GetCodeName();
     CHECK(unit.owner + unit.name + unit.type == "");
+}
+
+TEST_CASE("GetCodeName_WhenAViewIsCreated_ReturnsItsNameAndType")
+{
+    Worksheet sheet;
+    CHECK(sheet.Run({"create or replace force view v as", "select 1 x from dual;"}) ==
+          "SQL[0-1] create or replace force view v as\nselect 1 x from dual | UNIT .V VIEW @0");
+}
+
+TEST_CASE("GetCompiledObject_WhenAlterPackageCompiles_ReturnsOwnerNameAndType")
+{
+    Worksheet sheet;
+    CHECK(sheet.Line("alter package scott.payroll compile body;") ==
+          "SQL[0-0] alter package scott.payroll compile body | COMPILED SCOTT.PAYROLL PACKAGE");
+}
+
+TEST_CASE("GetCompiledObject_WhenAlterViewHasNoOwner_ReturnsAnEmptyOwner")
+{
+    Worksheet sheet;
+    CHECK(sheet.Line("alter view \"Mixed\" compile;") ==
+          "SQL[0-0] alter view \"Mixed\" compile | COMPILED .Mixed VIEW");
+}
+
+TEST_CASE("GetCompiledObject_WhenAlterDoesNotCompile_ReturnsNothing")
+{
+    Worksheet sheet;
+    CHECK(sheet.Line("alter view v read only;") == "SQL[0-0] alter view v read only");
 }
 
 TEST_CASE("MayHaveCompilationErrors_WhenSql_ReadsNoUnit")

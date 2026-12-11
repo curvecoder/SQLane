@@ -255,7 +255,7 @@ void DBBrowserTriggerList::ExtendContexMenu (CMenu* pMenu)
 
 void DBBrowserTriggerList::OnCompile ()
 {
-    DoSqlForSel("Compile selection", "ALTER TRIGGER \"<SCHEMA>\".\"<NAME>\" COMPILE");
+    CompileSel("Compile selection", "ALTER TRIGGER \"<SCHEMA>\".\"<NAME>\" COMPILE");
 }
 
 void DBBrowserTriggerList::OnEnable ()

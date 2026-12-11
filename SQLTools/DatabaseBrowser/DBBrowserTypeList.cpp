@@ -251,11 +251,11 @@ void DBBrowserTypeCodeList::ExtendContexMenu (CMenu* pMenu)
 
 void DBBrowserTypeCodeList::OnCompile ()
 {
-    DoSqlForSel("Compile selection", "ALTER <TYPE> \"<SCHEMA>\".\"<NAME>\" COMPILE");
+    CompileSel("Compile selection", "ALTER <TYPE> \"<SCHEMA>\".\"<NAME>\" COMPILE");
 }
 
 void DBBrowserTypeBodyList::OnCompile ()
 {
-    DoSqlForSel("Compile selection", "ALTER TYPE \"<SCHEMA>\".\"<NAME>\" COMPILE BODY");
+    CompileSel("Compile selection", "ALTER TYPE \"<SCHEMA>\".\"<NAME>\" COMPILE BODY");
 }
 

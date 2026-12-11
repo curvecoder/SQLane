@@ -126,6 +126,8 @@ public:
     // The program unit, all empty when the statement creates none. Throws std::runtime_error when its
     // name cannot be read back from the statement.
     [[nodiscard]] CodeName GetCodeName() const;
+    // The unit an ALTER ... COMPILE compiles; its owner is empty when the statement names none.
+    [[nodiscard]] std::optional<CodeName> GetCompiledObject() const;
     // The line compilation errors are counted from.
     [[nodiscard]] int GetErrorBaseLine() const;
     // The position in the editor of the error Oracle reported for the statement: read from the message

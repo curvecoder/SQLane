@@ -351,7 +351,7 @@ void DBBrowserSynonymList::ExtendContexMenu (CMenu* pMenu)
 
 void DBBrowserSynonymList::OnCompile ()
 {
-    DoSqlForSel("Compile selection", "ALTER <TYPE> \"<SCHEMA>\".\"<NAME>\" COMPILE");
+    CompileSel("Compile selection", "ALTER <TYPE> \"<SCHEMA>\".\"<NAME>\" COMPILE");
 }
 
 
