@@ -79,8 +79,6 @@ static ITaskbarList3* g_pTaskbarList = 0;
 GdiplusStartupInput g_gdiplusStartupInput;
 ULONG_PTR           g_gdiplusToken;
 
-const UINT CSQLToolsApp::m_msgCommandLineProcess = WM_USER + 1;
-
 SQLToolsSettings* CSQLToolsApp::m_pSettings = NULL;
 
 IMPLEMENT_DYNCREATE(CSQLToolsApp, CWinAppEx)
@@ -149,7 +147,6 @@ BEGIN_MESSAGE_MAP(CSQLToolsApp, CWinAppEx)
     ON_UPDATE_COMMAND_UI(ID_INDICATOR_WORKSPACE_NAME, OnUpdate_IndicatorWorkspaceName)
 
     ON_THREAD_MESSAGE(CFileWatch::m_msgFileWatchNotify, OnFileWatchNotify)
-    ON_THREAD_MESSAGE(m_msgCommandLineProcess, OnCommandLineProcess)
 
     ON_COMMAND(ID_FILE_NEW_EXT, OnFileNewExt)
 
@@ -483,7 +480,7 @@ BOOL CSQLToolsApp::InitInstance()
         // it has to be called after creating of main window but befor command line processing 
         SetupRecentFileList(pMainFrame);
 
-        PostThreadMessage(m_msgCommandLineProcess, 0, 0);
+        m_pMainWnd->PostMessage(UM_COMMAND_LINE_PROCESS);
 
         m_pMainWnd->ShowWindow(m_nCmdShow); // The main window has been
         m_pMainWnd->UpdateWindow();         // initialized, so show and update it.

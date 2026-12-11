@@ -382,6 +382,9 @@ Corrections hors revue, dans leur ordre de réalisation :
 - **`Markdown/MarkdownPreviewWnd.cpp` (`ShowMarkdownPreview`), `Markdown/PreviewTabPlacement.cpp`**
   - **Anomalie :** Un nouvel onglet se place à la fin de la barre, et « Refresh data » ferme puis rouvre l'onglet d'éditeur du rapport, qui venait alors après son aperçu : l'aperçu était tout à droite, puis reculait d'une place vers la gauche au premier « Refresh data ».
   - **Correction :** À chaque affichage, l'onglet d'aperçu est placé juste après l'onglet de son document, dans le même groupe d'onglets (`PreviewTabDestination`, testé) ; un aperçu glissé dans un autre groupe y reste.
+- **`App/SQLTools.cpp` (`InitInstance`), `App/SQLTools_2.cpp` (`HandleAnotherInstanceRequest`), `App/MainFrm.cpp`**
+  - **Anomalie :** La ligne de commande était traitée par un message posté au thread, sans fenêtre. Quand un SQLane démarrait après l'arrêt brutal d'un autre, la question « Terminated program snapshot ... found in Backup folder! Would you like to restore it? » s'ouvrait avant la lecture de ce message, et la boucle modale de la question le perdait : `/profile` (un double-clic dans SQLane Hub), `/connect` et les fichiers à ouvrir étaient ignorés, sans Script 1 ni boîte Connect. La même perte pouvait toucher la ligne de commande transmise par une autre instance.
+  - **Correction :** Le message est posté à la fenêtre principale (`UM_COMMAND_LINE_PROCESS`), qu'une boucle modale distribue ; la boîte Connect, et le mot de passe maître quand il y en a un, s'ouvrent maintenant d'abord, puis la question de restauration (vérifié avec le Hub après l'arrêt forcé d'un SQLane).
 
 ## Anomalies relevées, non corrigées
 

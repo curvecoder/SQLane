@@ -117,6 +117,7 @@ BEGIN_MESSAGE_MAP(CMDIMainFrame, CWorkbookMDIFrame)
     ON_MESSAGE(WM_SETMESSAGESTRING, &CMDIMainFrame::OnSetMessageString)
     ON_MESSAGE(CSQLToolsApp::UM_REQUEST_QUEUE_NOT_EMPTY, RequestQueueNotEmpty)
     ON_MESSAGE(CSQLToolsApp::UM_REQUEST_QUEUE_EMPTY,     RequestQueueEmpty)
+    ON_MESSAGE(CSQLToolsApp::UM_COMMAND_LINE_PROCESS,    OnCommandLineProcess)
 
     ON_WM_ENDSESSION()
     ON_WM_QUERYENDSESSION()
@@ -843,6 +844,12 @@ LRESULT CMDIMainFrame::RequestQueueEmpty (WPARAM, LPARAM)
         theApp.SetActivePrimeExecution(false);
     }
     _DEFAULT_HANDLER_
+    return 0L;
+}
+
+LRESULT CMDIMainFrame::OnCommandLineProcess (WPARAM, LPARAM)
+{
+    theApp.OnCommandLineProcess();
     return 0L;
 }
 

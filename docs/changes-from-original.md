@@ -382,6 +382,9 @@ Fixes outside the review, in the order they were made:
 - **`Markdown/MarkdownPreviewWnd.cpp` (`ShowMarkdownPreview`), `Markdown/PreviewTabPlacement.cpp`**
   - **Defect:** A new tab goes at the end of the tab bar, and "Refresh data" closes and reopens the editor tab of the report, which then came after its preview: the preview stood at the far right, then moved one place to the left at the first "Refresh data".
   - **Fix:** Each time it is shown, the preview tab is moved right after the tab of its document, in the same tab group (`PreviewTabDestination`, tested); a preview dragged to another tab group stays there.
+- **`App/SQLTools.cpp` (`InitInstance`), `App/SQLTools_2.cpp` (`HandleAnotherInstanceRequest`), `App/MainFrm.cpp`**
+  - **Defect:** The command line was processed through a message posted to the thread, with no window. When a SQLane started after another one had ended abruptly, the question "Terminated program snapshot ... found in Backup folder! Would you like to restore it?" opened before that message was read, and the modal loop of the question dropped it: `/profile` (a double click in SQLane Hub), `/connect` and the files to open were ignored, without a Script 1 nor the Connect box. The same loss could hit the command line another instance forwards.
+  - **Fix:** The message is posted to the main window (`UM_COMMAND_LINE_PROCESS`), which a modal loop dispatches; the Connect box, and the master password when one is set, now open first, then the restore question (checked with the Hub after a SQLane was killed).
 
 ## Defects found, not fixed
 
