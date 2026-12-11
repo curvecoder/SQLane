@@ -5,6 +5,7 @@
 #include "resource.h"
 #include "Platform/ActivityLogFolder.h"
 
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <vector>
@@ -92,8 +93,16 @@ BOOL CHubApp::InitInstance()
     if (!frame->LoadFrame(IDR_MAINFRAME, WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN))
         return FALSE;
     const UINT dpi = ::GetDpiForWindow(frame->m_hWnd);
-    frame->SetWindowPos(nullptr, 0, 0, ::MulDiv(kInitialWidth, static_cast<int>(dpi), USER_DEFAULT_SCREEN_DPI),
-                        ::MulDiv(kInitialHeight, static_cast<int>(dpi), USER_DEFAULT_SCREEN_DPI), SWP_NOMOVE | SWP_NOZORDER);
+    // In the middle of the work area of the screen under the mouse, where the Hub was started from, and
+    // never taller than that area.
+    POINT cursor = {};
+    ::GetCursorPos(&cursor);
+    MONITORINFO monitor = { sizeof monitor };
+    ::GetMonitorInfoW(::MonitorFromPoint(cursor, MONITOR_DEFAULTTOPRIMARY), &monitor);
+    const CRect work(monitor.rcWork);
+    const int width = (std::min)(::MulDiv(kInitialWidth, static_cast<int>(dpi), USER_DEFAULT_SCREEN_DPI), work.Width());
+    const int height = (std::min)(::MulDiv(kInitialHeight, static_cast<int>(dpi), USER_DEFAULT_SCREEN_DPI), work.Height());
+    frame->SetWindowPos(nullptr, work.left + (work.Width() - width) / 2, work.top + (work.Height() - height) / 2, width, height, SWP_NOZORDER);
     frame->ShowWindow(m_nCmdShow);
     frame->UpdateWindow();
     return TRUE;

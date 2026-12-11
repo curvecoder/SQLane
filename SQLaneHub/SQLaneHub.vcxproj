@@ -103,6 +103,7 @@
     <ClCompile Include="HubFrameBackground.cpp" />
     <ClCompile Include="HubFrameEditing.cpp" />
     <ClCompile Include="HubFrameLayout.cpp" />
+    <ClCompile Include="HubScrollBar.cpp" />
     <ClCompile Include="HubSessionList.cpp" />
     <ClCompile Include="HubStatusBar.cpp" />
     <ClCompile Include="HubSwitcher.cpp" />
@@ -120,6 +121,7 @@
   <ItemGroup>
     <!-- The model shared with SQLane: strict files, tested by the CMake build. -->
     <ClCompile Include="..\SQLTools\Controls\FolderTreeImages.cpp" />
+    <ClCompile Include="..\SQLTools\Controls\ScrollThumbGeometry.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\ConnectionFolders.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\HubCatalog.cpp" />
     <ClCompile Include="..\SQLTools\ConnectData\HubCatalogEdits.cpp" />
@@ -157,6 +159,7 @@
     <ClInclude Include="HubProbeRun.h" />
     <ClInclude Include="HubColors.h" />
     <ClInclude Include="HubSessionList.h" />
+    <ClInclude Include="HubScrollBar.h" />
     <ClInclude Include="HubStatusBar.h" />
     <ClInclude Include="HubSwitcher.h" />
     <ClInclude Include="HubTree.h" />
