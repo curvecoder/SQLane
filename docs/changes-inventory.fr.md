@@ -3,7 +3,7 @@
 > Fichier généré par `tools/Export-ChangeInventory.ps1` : ne pas le modifier à la main, le régénérer. English version: [changes-inventory.md](changes-inventory.md).
 
 - Sources d'origine : commit `526881c` (import tel que reçu de SQLTools 2.5 build 5, © 1997-2015 Aleksey Kochetov).
-- Version décrite : commit `d27a715` du 2026-12-11.
+- Version décrite : commit `e3276a1` du 2026-12-11.
 - Le pourquoi de chaque changement est dans [changes-from-original.fr.md](changes-from-original.fr.md).
 
 ## Méthode
@@ -23,10 +23,10 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | Zone | Intact | Forme seule (blancs, fins de ligne) | Corrigé ou complété | Partiellement réécrit | Largement réécrit | Binaire ou UTF-16, non mesuré | Ajouté | Supprimé |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Bibliothèques tierces (SQLTools/ThirdParty) | 1252 | 0 | 5 | 0 | 0 | 0 | 15 | 2 |
-| Application (SQLTools) | 199 | 0 | 259 | 39 | 35 | 25 | 486 | 195 |
+| Application (SQLTools) | 199 | 0 | 259 | 39 | 35 | 25 | 488 | 195 |
 | Lanceur (sqlt-launcher) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6 |
 | Aide de référence SQL (sqlqkref) | 152 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Tests | 0 | 0 | 0 | 0 | 0 | 0 | 133 | 0 |
+| Tests | 0 | 0 | 0 | 0 | 0 | 0 | 134 | 0 |
 | Documentation | 0 | 0 | 0 | 0 | 0 | 0 | 10 | 0 |
 | Outillage et harnais qualité | 5 | 0 | 1 | 0 | 0 | 0 | 87 | 4 |
 
@@ -826,6 +826,8 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `SQLTools/PlsSql/PlSqlParserEx.h` | Ajouté |  |  | 118 | 0 |
 | `SQLTools/PropTreeCtrl/PropTreeCtrl.cpp` | Corrigé ou complété | 65 | 97 % | 2 | 2 |
 | `SQLTools/PropTreeCtrl/PropTreeCtrl2.cpp` | Partiellement réécrit | 127 | 87 % | 17 | 17 |
+| `SQLTools/ReportScope/ReportScope.cpp` | Ajouté |  |  | 311 | 0 |
+| `SQLTools/ReportScope/ReportScope.h` | Ajouté |  |  | 103 | 0 |
 | `SQLTools/res/as_list_btn.ico` | Binaire ou UTF-16, non mesuré |  |  | 0 | 0 |
 | `SQLTools/res/as_list_btn_mono.ico` | Ajouté |  |  | 0 | 0 |
 | `SQLTools/res/as_list_btn_strong.ico` | Ajouté |  |  | 0 | 0 |
@@ -969,8 +971,8 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `SQLTools/SQLTools.rc` | Corrigé ou complété | 1648 | 92 % | 318 | 129 |
 | `SQLTools/SQLTools.reg` | Partiellement réécrit | 17 | 88 % | 2 | 2 |
 | `SQLTools/SQLTools.sln` | Corrigé ou complété | 30 | 100 % | 10 | 0 |
-| `SQLTools/SQLTools.vcxproj` | Partiellement réécrit | 1738 | 86 % | 918 | 245 |
-| `SQLTools/SQLTools.vcxproj.filters` | Partiellement réécrit | 2643 | 86 % | 1040 | 363 |
+| `SQLTools/SQLTools.vcxproj` | Partiellement réécrit | 1738 | 86 % | 925 | 245 |
+| `SQLTools/SQLTools.vcxproj.filters` | Partiellement réécrit | 2643 | 86 % | 1049 | 363 |
 | `SQLTools/SqlToolsProxy/SqlToolsProxy.cpp` | Corrigé ou complété | 517 | 100 % | 1 | 1 |
 | `SQLTools/SqlToolsProxy/SqlToolsProxy.vcxproj` | Corrigé ou complété | 241 | 98 % | 4 | 4 |
 | `SQLTools/SqlValues/DisplayFormatting.cpp` | Ajouté |  |  | 151 | 0 |
@@ -1126,7 +1128,7 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `tests/CancelRequestTests.cpp` | Ajouté |  |  | 29 | 0 |
 | `tests/CheckRunnerTests.cpp` | Ajouté |  |  | 209 | 0 |
 | `tests/ClientSelectionTests.cpp` | Ajouté |  |  | 60 | 0 |
-| `tests/CMakeLists.txt` | Ajouté |  |  | 157 | 0 |
+| `tests/CMakeLists.txt` | Ajouté |  |  | 158 | 0 |
 | `tests/CodeFragmentAlignerTests.cpp` | Ajouté |  |  | 62 | 0 |
 | `tests/CommandParserTests.cpp` | Ajouté |  |  | 824 | 0 |
 | `tests/CompilationErrorsTests.cpp` | Ajouté |  |  | 184 | 0 |
@@ -1214,6 +1216,7 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `tests/ReclaimableSpaceTests.cpp` | Ajouté |  |  | 457 | 0 |
 | `tests/RecordingEditView.h` | Ajouté |  |  | 95 | 0 |
 | `tests/ReportLocationTests.cpp` | Ajouté |  |  | 77 | 0 |
+| `tests/ReportScopeTests.cpp` | Ajouté |  |  | 227 | 0 |
 | `tests/RoundedOutlineTests.cpp` | Ajouté |  |  | 90 | 0 |
 | `tests/SchemaDiagramTests.cpp` | Ajouté |  |  | 332 | 0 |
 | `tests/ScriptAnalyserTests.cpp` | Ajouté |  |  | 270 | 0 |
@@ -1261,8 +1264,8 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `docs/architecture.md` | Ajouté |  |  | 114 | 0 |
 | `docs/changes-from-original.fr.md` | Ajouté |  |  | 773 | 0 |
 | `docs/changes-from-original.md` | Ajouté |  |  | 773 | 0 |
-| `docs/changes-inventory.fr.md` | Ajouté |  |  | 1358 | 0 |
-| `docs/changes-inventory.md` | Ajouté |  |  | 1358 | 0 |
+| `docs/changes-inventory.fr.md` | Ajouté |  |  | 1365 | 0 |
+| `docs/changes-inventory.md` | Ajouté |  |  | 1365 | 0 |
 | `docs/roadmap.fr.md` | Ajouté |  |  | 240 | 0 |
 | `docs/roadmap.md` | Ajouté |  |  | 240 | 0 |
 | `docs/user-guide.md` | Ajouté |  |  | 173 | 0 |
@@ -1303,7 +1306,7 @@ Limite : une ligne reformatée (coupée autrement, renommée) compte comme suppr
 | `package.json` | Ajouté |  |  | 6 | 0 |
 | `package-lock.json` | Ajouté |  |  | 162 | 0 |
 | `quality/strict-editor-files.txt` | Ajouté |  |  | 79 | 0 |
-| `quality/strict-files.txt` | Ajouté |  |  | 189 | 0 |
+| `quality/strict-files.txt` | Ajouté |  |  | 191 | 0 |
 | `README.fr.md` | Ajouté |  |  | 72 | 0 |
 | `README.md` | Ajouté |  |  | 72 | 0 |
 | `sonar-project.properties` | Ajouté |  |  | 8 | 0 |

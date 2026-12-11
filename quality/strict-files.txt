@@ -169,6 +169,8 @@ SQLTools/SchemaTools/InvalidObjects.cpp
 SQLTools/SchemaTools/InvalidObjects.h
 SQLTools/SchemaTools/CompilationErrors.cpp
 SQLTools/SchemaTools/CompilationErrors.h
+SQLTools/ReportScope/ReportScope.cpp
+SQLTools/ReportScope/ReportScope.h
 SQLTools/Markdown/MarkdownPage.cpp
 SQLTools/Markdown/MarkdownPage.h
 SQLTools/Markdown/PreviewTabPlacement.cpp

@@ -128,6 +128,9 @@
     <Filter Include="SessionTools">
       <UniqueIdentifier>{8b41d6e2-5c3a-4f97-b1e8-7a2d90c6f453}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ReportScope">
+      <UniqueIdentifier>{aee9116e-5a1d-4993-8d74-505ecacbd658}</UniqueIdentifier>
+    </Filter>
     <Filter Include="SchemaTools">
       <UniqueIdentifier>{3c9e5b1a-7d24-4f8e-a6b0-52d1e9f04c87}</UniqueIdentifier>
     </Filter>
@@ -1102,6 +1105,9 @@
     </ClInclude>
     <ClInclude Include="SchemaTools\CompilationErrors.h">
       <Filter>SchemaTools</Filter>
+    </ClInclude>
+    <ClInclude Include="ReportScope\ReportScope.h">
+      <Filter>ReportScope</Filter>
     </ClInclude>
     <ClInclude Include="SchemaTools\RecompileScriptTask.h">
       <Filter>SchemaTools</Filter>
@@ -2557,6 +2563,9 @@
     </ClCompile>
     <ClCompile Include="SchemaTools\CompilationErrors.cpp">
       <Filter>SchemaTools</Filter>
+    </ClCompile>
+    <ClCompile Include="ReportScope\ReportScope.cpp">
+      <Filter>ReportScope</Filter>
     </ClCompile>
     <ClCompile Include="SchemaTools\RecompileScriptTask.cpp">
       <Filter>SchemaTools</Filter>
