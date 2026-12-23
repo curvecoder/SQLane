@@ -45,6 +45,8 @@
   <!-- For oci.h only: the probe finds the functions of OCI.DLL by name, so that the Hub starts on a
        computer without any Oracle client; oci.lib is not linked. -->
   <Import Project="..\SQLTools\OracleClient.props" />
+  <!-- Release builds without the folders of the build machine, as SQLane. -->
+  <Import Project="..\SQLTools\ReleasePaths.props" />
   <PropertyGroup>
     <!-- Next to SQLane.exe, which the Hub starts. -->
     <OutDir Condition="'$(Platform)'=='Win32'">$(SolutionDir)..\_output_\$(Configuration)\</OutDir>

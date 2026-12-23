@@ -772,7 +772,10 @@ Sans effet sur l'exécutable :
 - 54 fichiers de tests (doctest) et un corpus de référence `TO_CHAR` (`tests/oracle`) ;
 - sous GCC et Clang, l'éditeur compilé hors règles strictes (`sqltools_editor` : `EditContext`, stockage, annulation, réglages, gestionnaire de langages et supports PL/SQL) sur une couche `compat/winapi` qui tient lieu de MFC et de Win32 (threads, pages de code, chemins), et les tests de l'éditeur (`sqltools_editor_tests`) avec une vue de test ; les fichiers stricts de l'éditeur (`quality/strict-editor-files.txt`), construits et jugés sous GCC et Clang ;
 - `verify.ps1`, qui enchaîne formatage, recherche des `catch` vides sans commentaire (`tools/Test-EmptyCatch.ps1`), compilation sans avertissement, tests, couverture, duplication, `clang-tidy`, `cppcheck` et SonarQube ;
-- les fichiers de configuration de ces outils (`.clang-format`, `.clang-tidy`, `.editorconfig`, `sonar-project.properties`, `quality/strict-files.txt`).
+- les fichiers de configuration de ces outils (`.clang-format`, `.clang-tidy`, `.editorconfig`, `sonar-project.properties`, `quality/strict-files.txt`) ;
+- `tools/Test-PackageTraces.ps1`, appelé par `__Package/do*.bat` avant l'écriture de l'archive : il arrête la publication quand un fichier à publier contient le dossier parent du dépôt, le dossier de profil de l'utilisateur ou un terme d'un fichier privé facultatif, rangé hors du dépôt.
+
+Avec un effet sur l'exécutable : en Release, la compilation passe `/experimental:deterministic /pathmap:<dépôt>=.` et l'édition de liens `/PDBALTPATH:%_PDB%` (`SQLTools/ReleasePaths.props`). Les exécutables publiés ne contiennent plus les dossiers de la machine de compilation. Le journal d'erreurs et le rapport d'anomalie nomment le fichier source depuis la racine du dépôt (`.\SQLTools\...`) au lieu de son chemin absolu.
 
 ## Avant une publication
 

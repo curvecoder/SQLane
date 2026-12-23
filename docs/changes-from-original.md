@@ -772,7 +772,10 @@ With no effect on the executable:
 - 54 test files (doctest) and a `TO_CHAR` reference corpus (`tests/oracle`);
 - under GCC and Clang, the editor compiled outside the strict rules (`sqltools_editor`: `EditContext`, storage, undo, settings, language manager and PL/SQL support) on a `compat/winapi` layer that stands in for MFC and Win32 (threads, code pages, paths), and the editor tests (`sqltools_editor_tests`) with a test view; the strict editor files (`quality/strict-editor-files.txt`), built and checked under GCC and Clang;
 - `verify.ps1`, which runs in sequence formatting, a search for empty `catch` blocks without a comment (`tools/Test-EmptyCatch.ps1`), warning-free compilation, tests, coverage, duplication, `clang-tidy`, `cppcheck` and SonarQube;
-- the configuration files of these tools (`.clang-format`, `.clang-tidy`, `.editorconfig`, `sonar-project.properties`, `quality/strict-files.txt`).
+- the configuration files of these tools (`.clang-format`, `.clang-tidy`, `.editorconfig`, `sonar-project.properties`, `quality/strict-files.txt`);
+- `tools/Test-PackageTraces.ps1`, called by `__Package/do*.bat` before the archive is written: it stops the release when a file to publish holds the parent folder of the repository, the profile folder of the user or a term of an optional private file kept outside the repository.
+
+With an effect on the executable: Release builds compile with `/experimental:deterministic /pathmap:<repository>=.` and link with `/PDBALTPATH:%_PDB%` (`SQLTools/ReleasePaths.props`), so that the published executables no longer hold the folders of the build machine. The error log and the bug report name the source file from the repository root (`.\SQLTools\...`) instead of its absolute path.
 
 ## Before a release
 

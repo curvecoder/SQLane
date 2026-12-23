@@ -136,7 +136,7 @@ The help describes the editor's shortcuts: press `F1` and search for "Keyboard s
    ```
 
 2. Open `SQLTools\SQLTools.sln` and build **Release | x64**. The program, its help and SQLane Hub are written to `_output_\Release.x64\`.
-3. To build the release archive, run `__Package\do_x64.bat` from the `__Package` folder. It names the archive after the version of the built `SQLane.exe`.
+3. To build the release archive, run `__Package\do_x64.bat` from the `__Package` folder. It names the archive after the version of the built `SQLane.exe`. Before writing it, `tools\Test-PackageTraces.ps1` reads every file to publish and stops the script when one holds the parent folder of the repository, the profile folder of the user or a line of the optional file `%USERPROFILE%\.tidhold\release-private-terms.txt`, a list of private terms kept outside the repository.
 
 ### Build and test the core
 

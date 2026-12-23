@@ -30,5 +30,14 @@ copy ..\README.md				%PACKAGE%
 copy ..\NOTICE.md				%PACKAGE%
 copy ..\SQLTools\ThirdParty\WebView2\x64\WebView2Loader.dll	%PACKAGE%
 
+rem A release must not tell where, or by whom, it was built: stop before the archive when a file holds
+rem a folder of the build machine or a private term (tools\Test-PackageTraces.ps1).
+powershell -NoProfile -ExecutionPolicy Bypass -File ..\tools\Test-PackageTraces.ps1 -Path %PACKAGE%
+if errorlevel 1 (
+    echo %PACKAGE% holds a trace of the build machine: no archive written.
+    rmdir /S /Q %PACKAGE%
+    exit /b 1
+)
+
 powershell -NoProfile -Command "Compress-Archive -Path '%PACKAGE%' -DestinationPath '%PACKAGE%.zip' -Force"
 rmdir /S /Q %PACKAGE%
